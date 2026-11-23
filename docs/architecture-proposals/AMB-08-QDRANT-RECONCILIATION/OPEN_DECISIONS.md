@@ -1,105 +1,131 @@
-# AMB-08 — Open Decisions Register
+# AMB-08 — Open Decisions Register (revision 2)
 
-**Status:** PROPOSAL for owner decision. **AMB-08 is not resolved.** Every row below is an *open*
-decision; the "Recommended" option is the architect's recommendation, not a decision. Nothing here
-amends `architecture-design/v0.9.3/`, `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md`,
+**Status:** PROPOSAL for owner decision. **AMB-08 is not resolved.** Every decision below is
+*open*; "Recommended" is the architect's recommendation, not a decision. Nothing here amends
+`architecture-design/v0.9.3/`, `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md`,
 ADR-0004 (Qdrant) or ADR-0013.
-**Date:** 2026-11-23 · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18` ·
-**Part of:** `OWNER_DECISION_BRIEF.md` (start there) · companions: `CANONICAL_PAYLOAD_PROPOSAL.md`,
-`COMPATIBILITY_AND_REBUILD_ANALYSIS.md`, `TRACEABILITY_MATRIX.md`.
+**Date:** 2026-11-23 (revision 2 of the same day) · **Base:** PR #4 head
+`47e765825ac221908fbcca6b86c3d37f1fa25f18` · **Part of:** `OWNER_DECISION_BRIEF.md` (start there; its
+§4 is the one-page decision matrix) · companions: `CANONICAL_PAYLOAD_PROPOSAL.md`,
+`COMPATIBILITY_AND_REBUILD_ANALYSIS.md`, `TRACEABILITY_MATRIX.md`, `EVIDENCE_LOG.md`.
 
-**Identifiers.** Decisions are `AMB08-D01 … AMB08-D12`. They are deliberately *not* numbered `D-nn`
-because the sealed register already uses `D-01 … D-41`
-(`architecture-design/v0.9.3/registers/UNRESOLVED_DECISIONS_REGISTER.md`); mapping them into that
-register is the owner's step.
+**Identifiers.** Decisions are `AMB08-D01 … AMB08-D12` (short form `D01 … D12` inside this
+package). They are deliberately *not* numbered `D-nn`: the sealed register already uses
+`D-01 … D-41` (`architecture-design/v0.9.3/registers/UNRESOLVED_DECISIONS_REGISTER.md`); mapping them
+into that register is the owner's step.
 
 **Source abbreviations** are defined in `TRACEABILITY_MATRIX.md` §1 (`S` = spec v1.0.1, `H`, `E`,
-`F`, `C` = conventions, `A10` = sealed ADR-0010, `A4` = `docs/decisions/ADR-0004…`, `CHK` =
-`specs/chunking_experiments.v1.0.yaml`, `PF` = `specs/integration_preflight.v1.1.yaml`).
-**Evidence levels:** **R** repo-recorded (read in this session) · **V** vendor claim cited by a repo
-document, not re-verified (the Qdrant documentation host did not resolve from this session) ·
-**L** needs live Qdrant 1.20.2 verification · **I** inference by the author of this package.
+`F`, `G`, `C` = conventions, `A10` = sealed ADR-0010, `A4` = `docs/decisions/ADR-0004…`, `CHK` =
+`specs/chunking_experiments.v1.0.yaml`, `PF` = `specs/integration_preflight.v1.1.yaml`). Vendor
+statements `CI-n` and `QD-n` and tokenizer measurements are in `EVIDENCE_LOG.md`.
+**Evidence levels:** **R** repo-recorded · **D** vendor-documented (read this session at a pinned
+commit; not observed on the owner's cluster) · **M** measured locally · **V** vendor claim cited by a
+repo document, not re-read · **L** needs live Qdrant 1.20.2 verification · **I** inference.
 
-## 0. Summary
+## Authority of the sources — what "binding" means in this register
 
-"Blocks" uses these gate points (from milestone plan `O` §2, §3.1):
+| Class | Documents | Effect here |
+|---|---|---|
+| **A1 owner-accepted** | E (D-29; Q §2.3 ticked 2026-11-23); S v1.0.1 ("Owner-approved design", S L3); A4 ("Accepted for implementation on the feature branch; merge remains subject to PR review", A4 L3); D-15 (Qdrant Free); D-01 (package adopted as the controlling proposed baseline) | Binding |
+| **A2 controlling baseline, individually unticked** | C, F, G, H, I, L, N, O, A10, A13 and `specs/` (Q §2.2–§2.3 unticked; ADRs "Proposed") | Binding unless amended; D-01 requires changes "recorded as ADR amendments" |
+| **A3 proposal** | this package; PR #5's existing AMB-08 proposal | No authority |
+
+A **binding requirement** below is an A1 or A2 statement that no option contradicts. Where an A1 or
+A2 statement conflicts with another (chiefly S against C, E and H), the conflict *is* the decision:
+no precedence is assumed and each side is cited. Standing restrictions for this work: the sealed
+package and spec v1.0.1 are never edited; no collection is created and nothing is upserted.
+
+## 0. Index of decisions
+
+Gate tags (from milestone plan `O` §2 and `CHK` freeze fields):
 
 | Tag | Meaning |
 |---|---|
-| **B-M3** | Must be closed before M3 chunker output (`ChunkText.embed_text`, F §4.6) is treated as final |
-| **B-CREATE** | Must be closed before the first collection or `index_manifest` row is created (first M6 experiment index) |
-| **B-BUILD** | Must be closed before the first embedding/upsert |
-| **B-FREEZE** | Must be closed before the retrieval freeze (`CHK` `experiment.freeze.frozen_fields`) |
-| **B-M1** | Touches the wording of the M1 exit criterion |
+| **B-M3** | Before M3 chunk sets (`ChunkText.embed_text`, F §4.6) are used for M6. Soft gate: chunk sets regenerate deterministically from stored normalized artifacts without SEC re-fetch (G L500 counts documents, never chunks), so a late change costs re-chunking plus any index built from the old chunks |
+| **B-CREATE** | Before the first collection or `index_manifest` row (first M6 experiment index) |
+| **B-BUILD** | Before the first embedding/upsert |
+| **B-FREEZE** | Before the retrieval freeze (`CHK` `experiment.freeze.frozen_fields`) |
+| **B-M1** | Wording of the M1 exit criterion (N §7 L87) |
 
-No decision here blocks M2, M4 or M5: M5 freezes the corpus with no index (`O` §3 critical-path note;
-`N` §7 M5 row).
+No decision blocks M2 (catalogue), M4 (availability/XBRL) or M5 (corpus frozen with no index;
+`O` §2 M5 row "no embedding or indexing"). The full matrix with alternatives, consequences,
+milestone impact and live dependency is `OWNER_DECISION_BRIEF.md` §4; this index must agree with it.
 
-| ID | Decision | Recommended | Blocks M6? | Blocks |
+| ID | Decision | Recommended | Gate | Live dependency |
 |---|---|---|---|---|
-| AMB08-D01 | Payload status enumeration | **A** `{active, withdrawn, superseded}`, field `doc_status`, allow-list filter `== active` | Yes | B-CREATE |
-| AMB08-D02 | Date representation | **A** integer `YYYYMMDD` | Yes | B-CREATE |
-| AMB08-D03 | Payload schema version identifier | **A** `payload.v1` (first materialised version, with explicit supersession of the H §4.2 table) | Yes | B-CREATE |
-| AMB08-D04 | Point-ID rule | **A** `point_id = chunk_id` | Yes | B-CREATE |
-| AMB08-D05 | Collection naming | **A** `cii_{env}_{index_id}` + reserved canary prefix | Yes | B-CREATE |
-| AMB08-D06 | Embedding input format | **A** H-literal with a fixed serialization; no caller prefixes | Yes | **B-M3**, B-BUILD |
-| AMB08-D07 | BM25 phrase matching and scoring configuration | **A** word + lowercase + English Snowball + English stopwords + BM25 + phrase matching, *conditional* on live verification | Yes | B-CREATE, B-FREEZE |
-| AMB08-D08 | Authority and amendment vehicle | **A** align S to the architecture (spec v2.0.0 + ADR-0004 amendment note; sealed package untouched) | Yes (root) | B-CREATE |
-| AMB08-D09 | Citation-text placement | **A** store verbatim `text` and `lexical_text` in the payload | Yes | B-CREATE |
-| AMB08-D10 | Required payload-index set and provenance echoes | **B** filter-driven minimal set (11 indexes) | Yes | B-CREATE |
-| AMB08-D11 | `fiscal_year` derivation rule | **A** derive at index time; null when not derivable | Yes | B-BUILD |
-| AMB08-D12 | Dense-embedding port, canary procedure and amendment of IIT-embedding text | **A** text-Document `VectorStore` contract; canary from a canary collection | Yes | B-BUILD, B-M1 |
+| AMB08-D01 | Payload status enumeration | **A** `{active, withdrawn, superseded}`, field `doc_status`, allow-list `== active` | B-CREATE | L-10 |
+| AMB08-D02 | Date representation | **A** integer `YYYYMMDD` | B-CREATE | L-05, L-10 |
+| AMB08-D03 | Payload schema version | **A** `payload.v1` + explicit supersession of the H §4.2 table | B-CREATE | none |
+| AMB08-D04 | Point-ID rule | **A** `point_id = chunk_id` | B-CREATE, B-BUILD | L-07 (minor) |
+| AMB08-D05 | Collection naming | **A** `cii_{env}_{index_id}` + reserved canary prefix + segment definitions | B-CREATE | L-09 |
+| AMB08-D06 | Embedding input and size | **a-A** fixed serialization, no caller prefix · **b-T1** tokenizer-aware cap of 500 tokens · **c-Z1** keep targets, report effective sizes | B-M3, B-BUILD | L-06 |
+| AMB08-D07 | BM25 text-index configuration | **B** word + lowercase + English Snowball + English stopwords + BM25, **no phrase matching** | B-CREATE, B-FREEZE | L-01, L-02, L-04, L-11 |
+| AMB08-D08 | Authority and amendment vehicle | **A** spec v2.0.0 + ADR-0004 amendment note; sealed package untouched | B-CREATE (root) | none |
+| AMB08-D09 | Citation-text placement | **A** store verbatim `text` and `lexical_text` | B-CREATE | L-11 |
+| AMB08-D10 | Payload-index set and provenance echoes | **B** 11 filter-driven indexes; `normalized_artifact_id` required; echoes omitted (E1); display fields in `locator` (D1) | B-CREATE | L-05, L-08, L-11 |
+| AMB08-D11 | `fiscal_year` rule | **A1** derive at index time from the verified header's fiscal-year end, `report_date` and form; null when not derivable; no new canonical source | B-BUILD | none (L-10 for absent keys) |
+| AMB08-D12 | Embedding port, canary, IIT-text amendment | **A** dual-mode Document-aware `VectorStore`; canary from a canary collection | B-BUILD, B-M1 | L-06 |
 
-**If the owner accepts every recommendation**, the canonical design is the one tabulated in
-`OWNER_DECISION_BRIEF.md` §3 and specified in `CANONICAL_PAYLOAD_PROPOSAL.md`; the remaining
-blockers are then only the live-verification items L-01 … L-11
-(`COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §10).
+**Changes from revision 1** (same day): every decision now separates binding requirements from
+choices; D04's gate adds B-BUILD (the summary table had omitted it); D06 is split into
+serialization (a), cap rule (b) and size targets (c) with measured tokenizer evidence; **D07's
+recommendation changes from A to B** because the vendor documents phrase matching as a filter-only
+feature independent of BM25 (QD-2) and no CII filter uses it; D11 is rewritten as a deterministic
+rule with seven alternatives; D12's option B is marked "not documented" (CI-11) and a raw-vector
+path for CI is added (CI-12).
 
-**Suggested order:** D08 first (it fixes which sources are canonical), then D01–D05, D09–D11 (all
-are fixed by D08's direction and mostly independent), then D06, D07, D12, which also need the live
+**Suggested order:** D08 first (it fixes which sources are canonical), then D01–D05 and D09–D11
+(fixed by D08's direction and mostly independent), then D06, D07 and D12, which also carry live
 checks.
 
-Each block ends with an owner line to tick. A decision is recorded only when the owner ticks it.
+Each block ends with an owner line. A decision is recorded only when the owner ticks it.
 
 ---
 
 ## AMB08-D01 — Payload status enumeration
 
-**Question.** Which values may the Qdrant payload status field take, what is the field called, and
-which value(s) does retrieval admit?
+**Question.** Which values may the payload status field take, what is the field called, and which
+value(s) does retrieval admit?
 
-**Evidence.**
-S §3.3 (L99–107): field `document_status` ∈ {`staged`, `indexable`, `superseded`, `quarantined`},
-filter `= indexable` (R). H §4.2 (L119) and §4.3 (L128): field `doc_status` ∈ {`active`,
-`withdrawn`, `superseded`}, filter `= active` always added (R). G §9.2 (L589): SEC-deleted filings
-are excluded "(`doc_status = withdrawn` in payload), artifacts retained for audit" (R). C §3.6b
-(L199): `DerivedRowStatus` = {`active`, `superseded`} for `document_section.status` and
-`document_chunk.status` (R). C §3 (L77) requires every enumeration to be registered in the
-conventions; neither payload set is (R). Pipeline order: fetch → parse → validate → index
-(C §3.3 `PipelineStage`, L118), so points are upserted only after validation (R/I).
+**Binding requirements (not choices).**
 
-**Options.**
+* The retrieval filter is an **allow-list** (`must … == <eligible value>`), never a deny-list, so an
+  unknown or missing value fails closed — stated by both sides: H §4.3 L128 (A2) and S §3.3 L107 (A1).
+* SEC-deleted filings are excluded from retrieval while their artifacts are retained (G §9.2 L589, A2).
+* Points are upserted only after validation (pipeline order fetch → parse → validate → index,
+  C §3.3 L118, A2).
+* The value strings of an enumeration are normative only when listed in C §3 (C L77, L5; A2); neither
+  candidate set is listed today.
+
+**Conflict to decide.** S §3.3 L99–107 (A1): `document_status` ∈ {`staged`, `indexable`,
+`superseded`, `quarantined`}, filter `= indexable`. H §4.2 L119 and §4.3 L128 (A2): `doc_status` ∈
+{`active`, `withdrawn`, `superseded`}, filter `= active`. C §3.6b L199 (A2): `DerivedRowStatus` =
+{`active`, `superseded`} for `document_chunk.status`.
+
+**Options requiring approval.**
 
 | Option | Values · field · filter | Consequences |
 |---|---|---|
-| **A** (H) | `active`, `withdrawn`, `superseded` · `doc_status` · `== active` | + Matches H and G §9.2; superset-compatible with `DerivedRowStatus` (`active`, `superseded` keep their names) so `document_chunk.status` maps directly. + `withdrawn` covers SEC deletion and a post-index integrity failure; flipping status is a cheap payload update, no re-embedding. − Needs a new conventions enum (register amendment). − No separate `quarantined` value; the reason lives in PostgreSQL |
-| **B** | Existing `DerivedRowStatus` `active`, `superseded` · `status` | + No new enum. + A point exists only while eligible. − Withdrawal and quarantine become **deletion**, so reinstating re-embeds (token cost) and contradicts G §9.2's payload flag. − Collapses "superseded by newer revision" and "removed at source" into delete vs flag with different mechanics |
-| **C** (S) | `staged`, `indexable`, `superseded`, `quarantined` · `document_status` · `== indexable` | + Richer lifecycle. − `staged` has no producer: the pipeline upserts only after validation, so a staged point would be a state nothing sets. − Neither G §9.2 nor H uses these values; "indexable" reads as an index state, not an eligibility state. − Needs a new enum and rewrites H/G |
-| **D** | `active`, `superseded`, `withdrawn`, `quarantined` · `doc_status` · `== active` | + Distinguishes integrity quarantine. − Four states to keep consistent with `filing.quarantined_at`, `ArtifactStatus`, `SecPresence`; no consumer needs the distinction today |
+| **A** (H) | `active`, `withdrawn`, `superseded` · `doc_status` · `== active` | + Matches H and G §9.2 (`doc_status = withdrawn`); superset of `DerivedRowStatus`, so `document_chunk.status` maps directly. + Withdrawal or a post-index integrity failure is a cheap payload update (`set_payload`, QD-13 family), no re-embedding. − Needs a C §3 enum registration. − No separate `quarantined` value; the reason stays in PostgreSQL |
+| **B** | `active`, `superseded` (existing `DerivedRowStatus`) · `status` | + No new enum. − Withdrawal and quarantine become **deletion**, so reinstatement re-embeds and contradicts G §9.2's payload flag |
+| **C** (S) | `staged`, `indexable`, `superseded`, `quarantined` · `document_status` · `== indexable` | + Richer lifecycle. − `staged` has no producer (points are written only after validation). − Neither G nor H uses these values; needs a new enum and rewrites of H and G |
+| **D** | `active`, `superseded`, `withdrawn`, `quarantined` · `doc_status` · `== active` | + Quarantine distinguishable in the index. − A fourth state to keep consistent with `filing.quarantined_at`; no consumer needs it today |
 
-**Applies to every option.** The retrieval filter is an **allow-list** (`must … == <eligible value>`),
-never a deny-list, so an unknown or missing value fails closed (H §4.3 L128, S §3.3 L107). Whether a
-point lacking the key is excluded by an equality condition is L-10.
+**Recommendation: A.** It is the only option already written into two baseline documents (H, G),
+costs one enum registration and keeps status flips cheap. Choose D only if quarantine must be
+visible in the index.
 
-**Recommendation: A.** It is the only option already written into two sealed documents (H, G), costs
-one enum registration, and keeps status flips cheap. Choose D only if the owner wants quarantine
-distinguishable in the index.
+**If delayed.** The `StrEnum`, `PayloadV1`, the always-on status filter and its index cannot be
+written; retrieval safety (never return ineligible evidence) cannot be tested.
 
-**If delayed.** The `StrEnum` and `PayloadV1` cannot be written; the always-on status filter and its
-index cannot be specified; G §9.2's withdrawal path stays undefined. Retrieval safety (never return
-ineligible evidence) cannot be tested.
+**Impact.** M2: none. M3: none (`document_chunk.status` is unchanged). M6: status field, keyword
+index, filter translator, G §9.2 withdrawal path. M8: none beyond relying on the filter (the agent
+never sees ineligible evidence).
 
-**Blocks M6:** Yes — **B-CREATE.** **Related:** AMB-08, C §3, D08.
+**Live dependency.** L-10: documentation implies that a point without the key is not matched by an
+equality condition (QD-10, QD-11, D); confirm live before relying on fail-closed behaviour.
+
+**Gate:** B-CREATE. **Related:** AMB-08, C §3, D08.
 
 Owner: ☐ A ☐ B ☐ C ☐ D ☐ other: ________ Field name: ☐ `doc_status` ☐ `status` ☐ other: ______
 
@@ -109,36 +135,46 @@ Owner: ☐ A ☐ B ☐ C ☐ D ☐ other: ________ Field name: ☐ `doc_status` 
 
 **Question.** How are SEC `filingDate` and `reportDate` stored and range-filtered in Qdrant?
 
-**Evidence.** C §4 (L245–246): `filingDate` is a `date`, "treated as an EDGAR business date (Eastern
-Time)" (A-18); `reportDate` a `date`, empty → NULL (R). F §4.7 (L773–774):
-`RetrievalFilters.filing_date_from/to`, `report_period_from/to` are `date` (R). H §4.2 (L113):
-`filing_date_int`, `report_period_end_int`, integer `YYYYMMDD`, indexed for range (R). S §3 (L52–53)
-and §5 (L132): `filing_date` RFC 3339 UTC datetime at midnight, datetime index; `report_period_end`
-optional (R). PR #4/#5 validators and fixtures currently require a `filing_date` **datetime** index
-(R, `cii/preflight.py`, `cii/platform/vectorstore/qdrant_schema.py`).
+**Binding requirements (not choices).**
 
-**Options.**
+* Both values are calendar **dates**: `filingDate` is an EDGAR business date in Eastern Time (A-18),
+  `reportDate` empty → NULL (C §4 L245–246, A2; E `filing` L691–692, A1).
+* `RetrievalFilters.filing_date_from/to` and `report_period_from/to` are `date` (F §4.7 L773–774, A2);
+  both bounds are inclusive (C §4 trailing-period convention).
+* A null `report_period_end` is an absent key and must not match a range filter (SQL `NULL`
+  semantics).
+* Indexes are created before bulk ingestion (S §5 L122, A1).
+
+**Conflict to decide.** H §4.2 L113 (A2): `filing_date_int`, `report_period_end_int`, integer
+`YYYYMMDD`, range index. S §3 L52–53 and §5 L132 (A1): `filing_date` RFC 3339 UTC datetime at
+midnight, datetime index; PR #4/#5 validators and fixtures already require a `filing_date` datetime
+index (R).
+
+**Documented facts (D).** Integer indexes support lookup and range, both on by default (QD-8).
+Datetime payloads accept date-only `YYYY-MM-DD` with midnight UTC assumed (QD-9). Range is not
+available on keyword fields (QD-10).
+
+**Options requiring approval.**
 
 | Option | Fields · index | Consequences |
 |---|---|---|
-| **A** (H) | `filing_date_int`, `report_period_end_int` · integer range | + Stores a *date* as a date: no time zone, no UTC-midnight pseudo-instant, so no ET/UTC off-by-one. + Derived with one deterministic expression from the `date` already in `filing`. + Matches H and the `date` types of F/C. − Conversion at both boundaries; the encoding is non-obvious to a reader. − Integer-index parameters (range/lookup) must be captured live (L-05). − PR #4/#5 validator list and fixtures change (small) |
-| **B** (S) | `filing_date`, `report_period_end` · datetime | + Native datetime type; readable; already implemented in the PR #4/#5 validator. − Encodes a date as an instant; EDGAR dates are ET business dates, so "UTC midnight" is a convention that any time-zone "fix" silently breaks. − Inclusive upper bound needs care (`lte` midnight). − Datetime parsing/serialization specifics on 1.20.2 unverified (L-05) |
-| **C** | Both A and B | − Double index cost and a consistency invariant to maintain, on a 1 GiB RAM cluster. Not recommended |
-| **D** | ISO `YYYY-MM-DD` keyword string | − Range semantics are not available on a keyword field (I; V to confirm). Not viable for `Range` filters |
+| **A** (H) | `filing_date_int`, `report_period_end_int` · integer range | + Stores a date as a date: no time zone, no UTC-midnight pseudo-instant, no ET/UTC off-by-one. + One deterministic expression from the stored `date`. − Encoding is non-obvious to a reader. − PR #4/#5 validator list and fixtures change (small; already needed for D04/D10) |
+| **B** (S) | `filing_date`, `report_period_end` · datetime | + Native type; readable; date-only strings are documented (QD-9). − Still an instant at UTC midnight: any later time-zone "fix" breaks inclusive bounds silently |
+| **C** | Both A and B | − Two indexes and an invariant on a 1 GiB cluster. Not recommended |
+| **D** | ISO `YYYY-MM-DD` keyword | − **Not viable**: range does not apply to keyword fields (QD-10) |
 
-**Common rules (any option).** Both bounds inclusive (C §4 trailing-period convention). A null
-`report_period_end` is represented by an absent key; whether a range filter then excludes the point
-is L-05 and must match SQL `NULL` semantics (excluded). Contextual-header dates are formatted
-separately as ISO `YYYY-MM-DD` text (D06) and are unaffected.
+**Recommendation: A.** The value is a calendar date everywhere else in the architecture.
 
-**Recommendation: A.** The value is a calendar date everywhere else in the architecture; A keeps it
-one. The cost is a one-time validator/fixture update that is already needed for D04/D10 anyway.
+**If delayed.** The date index type cannot be created before ingestion; the filter translator and
+`PayloadV1` cannot be written; period dev cases (`RET-WRONG-PERIOD`, L §6) cannot run.
 
-**If delayed.** The date index type cannot be created (indexes must exist before bulk ingestion, S §5
-L122), the filter translator and `PayloadV1` cannot be written, and the dev cases that fix a period
-(`RET-WRONG-PERIOD`, L §6) cannot be exercised.
+**Impact.** M2/M3: none. M6: filter translator, index type, validator and fixtures of PR #4/#5.
+M8: the planner's `filing_date_range` scope (I §3) is translated into this encoding; no planner
+change.
 
-**Blocks M6:** Yes — **B-CREATE.** **Related:** AMB-08, A-18, D06 (header date text).
+**Live dependency.** L-05 (read-back shape of the integer or datetime index), L-10 (absent key).
+
+**Gate:** B-CREATE. **Related:** AMB-08, A-18, D06 (header dates are ISO text and unaffected).
 
 Owner: ☐ A ☐ B ☐ C ☐ D ☐ other: ________
 
@@ -149,35 +185,41 @@ Owner: ☐ A ☐ B ☐ C ☐ D ☐ other: ________
 **Question.** What string is written into every point and into `index_manifest.payload_schema_version`,
 and what does it mean when the canonical payload differs from the H §4.2 table?
 
-**Evidence.** H §4.2 (L104): `payload.v1`. E §3.9 (L1137): `payload_schema_version text NOT NULL --
-'payload.v1'` (a comment, no `CHECK`). S §3 (L63): `1.0.1`. F §7 (L958–962): "Qdrant payload model
-`PayloadV1`"; additive optional fields → minor; anything else → major + ADR amendment; persisted
-documents carry a `schema_version` such as `payload.v1` (R). No point exists under either string and
-`PayloadV1` is not implemented (PR #5 AMB-08 row: "`PayloadV1` … not implemented") (R). H is
-**PROPOSED** (H header L3), so its table is a proposal, not a released contract (R).
+**Binding requirements (not choices).**
 
-**Options.**
+* `index_manifest.payload_schema_version text NOT NULL` (E L1137, A1): no manifest row, hence no
+  collection, without a value.
+* F §7 L958–962 (A2): additive optional fields → minor version; anything else → major version and
+  an ADR amendment; persisted documents carry a `schema_version` such as `payload.v1`; a JSON Schema
+  snapshot is committed.
+* Readers reject an index whose version they do not support (`INDEX_NOT_READY`).
+
+**Note (I).** The spec-document version is a separate axis (file-name pattern of C §6 L276;
+precedent v1.0.0 → v1.0.1). Applying F §7's rule by analogy, a non-additive change of the collection
+contract is a new major spec version (`v2.0.0`) under every option.
+
+**Conflict to decide.** H §4.2 L104 (A2) and E's column comment L1137 (A1): `payload.v1`. S §3 L63
+(A1): `1.0.1`. No point exists under either string and `PayloadV1` is not implemented (PR #5 AMB-08
+row, R).
+
+**Options requiring approval.**
 
 | Option | Identifier | Consequences |
 |---|---|---|
-| **A** | `payload.v1` | + First schema actually materialised; keeps E's comment, F's `PayloadV1` and every sealed reference valid. + No data exists to be incompatible. − H §4.2's *table* then differs from `payload.v1` as built (rename `accession`→`accession_number`, added fields, dropped indexes); a reader could compare the sealed table with the code. **Mitigation required:** the amendment states that the canonical table supersedes H §4.2 and records every delta |
-| **B** | `payload.v2` | + Signals "differs from H's v1"; no ambiguity. − Implies a v1 existed; E's comment, F §7 and the `PayloadV1` name need amending; F §7's major-bump rule is formally triggered by a contract that was never released |
-| **C** | S-style semver (`1.0.1`, `2.0.0`) | − Different format from E/F/H (`payload.vN`); mixes the spec-document version with the payload version; needs E/F amendments |
+| **A** | `payload.v1` | + First schema actually materialised; keeps E's comment, F's `PayloadV1` and every sealed reference valid. − H §4.2's table then differs from `payload.v1` as built; **mitigation required:** the amendment states that the canonical table supersedes H §4.2 and lists every delta (`CANONICAL_PAYLOAD_PROPOSAL.md` §5) |
+| **B** | `payload.v2` | + No ambiguity with H's table. − Implies a v1 existed; E's comment, F §7 and the `PayloadV1` name need amending |
+| **C** | Semver (`1.0.1`, `2.0.0`) | − Different format from E/F/H; mixes the document version with the payload version |
 
-**Whatever is chosen.** The string is written to every point and to the manifest; a validator and the
-retriever reject an index whose version they do not support (`INDEX_NOT_READY`); a JSON Schema
-snapshot is committed (F §7); an additive optional field does not change it; any non-additive change
-creates a new `index_version` (`COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §8–§9). The version of the
-*spec document* (`qdrant-dev-collection-spec.vX.Y.Z`) is a separate axis and gets a major bump to
-`v2.0.0` under either option (config-file naming rule, C §6 L276).
+**Recommendation: A**, with the supersession statement.
 
-**Recommendation: A**, with the supersession statement. It treats H's table as the proposal it is and
-avoids renaming a contract nobody has built.
+**If delayed.** No manifest row and no collection; the contract model cannot be named.
 
-**If delayed.** `index_manifest.payload_schema_version` is `NOT NULL`, so no manifest row (hence no
-collection) can be created; the contract model cannot be named.
+**Impact.** M2/M3: none. M6: manifest writer, `PayloadV1`, JSON Schema snapshot. M8: none (the
+reader check happens inside retrieval).
 
-**Blocks M6:** Yes — **B-CREATE.** **Related:** D08, F §7.
+**Live dependency.** None.
+
+**Gate:** B-CREATE. **Related:** D08, F §7.
 
 Owner: ☐ A ☐ B ☐ C ☐ other: ________
 
@@ -187,35 +229,40 @@ Owner: ☐ A ☐ B ☐ C ☐ other: ________
 
 **Question.** What is the Qdrant point ID of a chunk?
 
-**Evidence.** C §2.2 (L60–61): `chunk_id = uuid5(NS_CII, "chunk:" + normalized_artifact_id + ":" +
-chunker_id + ":" + char_start + ":" + char_end)`; `point_id = chunk_id` ("one collection per
-index, see ADR-0010") (R). H §4.1 (L98) "Point ID `chunk_id`" (R). A10 decision 3 (L13)
-"`point_id = chunk_id`" (R). E §3.9 (L1156) `chunk_index_entry.point_id uuid NOT NULL -- = chunk_id`
-(R). F §4.7 (L792) `RetrievedChunk` carries both `chunk_id: UUID` and `point_id: UUID` (does not
-itself force equality) (R). S §4 (L109–118): `UUIDv5(fixed CII namespace, chunk_id)`, namespace
-"recorded in the index manifest before the first write" (R); S §3 (L47) types `chunk_id` as
-"string". E's `index_manifest` (L1125–1151) has **no column** for such a namespace or mapping
-version (R, finding N-01). `LIN-03` (N L55) requires a rebuilt index to yield "the same point IDs" (R).
-Qdrant accepts UUID or unsigned-integer point IDs (S §4, V).
+**Binding requirements (not choices).**
 
-**Options.**
+* The ID is deterministic, retry-stable and rebuild-stable: a rebuild into a new collection yields
+  "the same point IDs" (`LIN-03`, N L55, A2) and `CT-03` pins UUIDv5 vectors (N L32, A2).
+* `chunk_id = uuid5(NS_CII, "chunk:" + normalized_artifact_id + ":" + chunker_id + ":" + char_start +
+  ":" + char_end)` (C §2.2 L60, A2); it is the same under every option.
+* Qdrant accepts UUID strings as point IDs in every request (QD-12, D).
+
+**Conflict to decide.** `point_id = chunk_id`: C §2.2 L61 (A2), H §4.1 L98 (A2), A10 decision 3
+L13 (A2) and E `chunk_index_entry.point_id … -- = chunk_id` L1156 (A1, a comment, not a `CHECK`).
+`UUIDv5(fixed CII namespace, chunk_id)` with the namespace "recorded in the index manifest before
+the first write": S §4 L109–118 (A1); E's `index_manifest` has no column for it (N-01).
+
+**Options requiring approval.**
 
 | Option | Rule | Consequences |
 |---|---|---|
-| **A** (C/H/A10/E) | `point_id = chunk_id` | + Already a deterministic UUIDv5; no new constant. + Identical ID in PostgreSQL, Qdrant, `chunk_index_entry`, `RetrievedChunk`. + A `chunk_id` payload index is unnecessary (lookup by ID is native) — removes the reason PR #4 made it required. + `LIN-03` is satisfied by `CT-03` UUIDv5 vectors alone. − Couples the Qdrant ID to the domain ID: a future change to the `chunk_id` formula changes point IDs (the same is true of B) |
-| **B** (S) | `UUIDv5(NS_POINT, chunk_id)` | + Decouples the store ID from the domain ID. − Needs a new namespace constant and a mapping version recorded in the manifest (E amendment, N-01). − Extra indirection; `chunk_id` payload index becomes necessary for lookup. − Contradicts four sealed documents; no consumer needs the decoupling |
+| **A** (C/H/A10/E) | `point_id = chunk_id` | + No new constant; one ID in PostgreSQL, Qdrant, `chunk_index_entry` and `RetrievedChunk`. + Lookup by ID is native, so a `chunk_id` payload index is unnecessary. + `CT-03` vectors suffice for `LIN-03`. − A future change of the `chunk_id` formula changes point IDs (equally true of B) |
+| **B** (S) | `UUIDv5(NS_POINT, chunk_id)` | + Decouples store ID from domain ID. − New namespace constant and a manifest column (E amendment, N-01). − `chunk_id` index needed for lookup. − Contradicts four baseline documents; no consumer needs the decoupling |
 | **C** | A for serving, B for experiments | − Two rules for one contract. Not recommended |
 
-A worked comparison with synthetic inputs is in `COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §2: the two
-rules yield different IDs for the same chunk; both are deterministic.
+A worked comparison with synthetic inputs is in `COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §2.
 
-**Recommendation: A.** It is the rule consistent with C, E, H and F; S's rule is the outlier.
+**Recommendation: A.** It is the rule of C, E, H and A10; S's rule is the outlier.
 
-**If delayed.** The required-index set (whether `chunk_id` is indexed), the upsert mapper, the
-`CT-03` vectors and `chunk_index_entry.point_id` semantics stay open; PR #4's owner-reviewed
-`chunk_id` index requirement cannot be settled.
+**If delayed.** The required-index set (whether `chunk_id` is indexed), the upsert mapper, `CT-03`
+vectors and `chunk_index_entry.point_id` semantics stay open.
 
-**Blocks M6:** Yes — **B-CREATE** (index set) and **B-BUILD** (IDs). **Related:** D08, D10, AMB-08.
+**Impact.** M2/M3: none (`chunk_id` is produced at M3 identically under A and B). M6: upsert mapper,
+required-index list, `CT-03` vectors. M8: none (`RetrievedChunk` carries both IDs).
+
+**Live dependency.** L-07 (minor): the canonical form in which UUIDs are returned.
+
+**Gate:** B-CREATE (index set) and B-BUILD (IDs). **Related:** D08, D10, AMB-08.
 
 Owner: ☐ A ☐ B ☐ C ☐ other: ________
 
@@ -225,149 +272,207 @@ Owner: ☐ A ☐ B ☐ C ☐ other: ________
 
 **Question.** How is a Qdrant collection named, and what do the segments mean?
 
-**Evidence.** C §6 (L274): Qdrant collection `cii_{env}_{index_id}`, example `cii_prod_c2_v1_e1`.
-C §2.2 (L66): `index_id = {chunker_short}_{index_version}_{embedding_alias}` — exactly three
-segments, e.g. serving `c2_v1_e1`, experiment `c2_expv1_e1`; "the environment is **not** part of
-`index_id`". H §4.1 (L93), §4.5 (L134–136): same; `embedding_alias` "maps to the model ID and
-canary hash in configuration". `CHK` `experiment.index_id_pattern` `c{n}_expv1_{embedding_alias}`
-and `serving_index_id_pattern` `{chunker_short}_v1_{embedding_alias}`. A10 decision 3 (L13) one
-collection per index version; A10 alternatives (L33) reject "single collection with all chunkers".
-E §3.9 (L1127) `qdrant_collection text NOT NULL UNIQUE -- 'cii_{env}_{index_id}'`. S §2 (L22):
-`cii_dev_v1`. PR #4 `CII_QDRANT_COLLECTION` default `cii_dev_v1` (R, `cii/config.py`).
-`Environment` = {`dev`, `ci`, `prod`} (C §3.6b L216), but PR #4 uses `CII_ENVIRONMENT` ∈
-{`local`, `test`, `staging`, `production`} (PR #5 AMB-10) (R). `chunker_short` and what increments
-`index_version` are used but never defined (R, finding N-08).
+**Binding requirements (not choices).**
 
-**Options.**
+* One chunker per collection and per-index rollback; a single collection for all chunkers is
+  rejected (A10 decision 3 L13 and alternatives L33, A2).
+* `index_manifest.qdrant_collection text NOT NULL UNIQUE` (E L1127, A1).
+* The environment is **not** part of `index_id` (C §2.2 L66, A2).
+* M6 builds at least three experiment indexes plus a serving index (H §2.2, A2).
+
+**Conflict to decide.** `cii_{env}_{index_id}` with a three-segment `index_id`: C §6 L274, C §2.2
+L66, H §4.1 L93 and §4.5 L134–136, `CHK` index patterns (A2) and E's comment L1127 (A1). `cii_dev_v1`:
+S §2 L22 (A1) and the PR #4 default `CII_QDRANT_COLLECTION` (R). `Environment` = {`dev`, `ci`,
+`prod`} (C §3.6b L216) versus the implemented `CII_ENVIRONMENT` ∈ {`local`, `test`, `staging`,
+`production`} (PR #5 AMB-10). `chunker_short` and `index_version` are used but never defined (N-08).
+
+**Documented facts (D).** Collection aliases switch atomically; no rename operation is documented
+(QD-14). Name constraints and collection-count limits of the free tier are not documented in the
+pages read (L-09).
+
+**Client-side rule (R).** PR #5 at `660f08f` (it advanced during this revision) refuses, before any
+request, a collection name that does not match `cii_[a-z0-9]+(?:_[a-z0-9]+)*` with at most 64
+characters (`cii/config.py` `validate_collection_name`). The canonical names (`cii_dev_c2_expv1_e1`),
+the canary prefix `cii_{env}_canary_…` with a lower-case suffix and the smoke collection
+`cii_inference_smoke_20261123` all satisfy it.
+
+**Options requiring approval.**
 
 | Option | Rule | Consequences |
 |---|---|---|
-| **A** | `cii_{env}_{index_id}` for every manifest-tracked index; reserve a distinct prefix for canary/smoke collections (e.g. `cii_{env}_canary_…`), outside `index_manifest` | + Matches C, E, H, A10, CHK. + One collection per chunker/index lets M6 build C1–C3 experiment indexes and swap/roll back/retire each. + Environment isolation on the single shared dev cluster. − `cii_dev_v1` and the config default change. − `{env}` vocabulary must be mapped (AMB-10). − Needs the missing definitions below |
-| **B** (S) | Single collection `cii_dev_v1` | − Mixes chunkers and vector spaces (A10 L33). − No per-index rollback/verify/retire. − M6 needs ≥ 3 experiment indexes plus a serving index |
-| **C** | S's `cii_dev_v1` for the dev canary only; A for everything else | + Keeps S §9's synthetic-canary gates. − Two regimes; `cii_dev_v1` reads as "the" collection. Subsumed by A's reserved canary prefix |
+| **A** | `cii_{env}_{index_id}` for every manifest-tracked index; a reserved prefix for canary/smoke collections (`cii_{env}_canary_…`), outside `index_manifest` | + Matches C, E, H, A10, `CHK`. + Per-index build, swap, rollback and retirement. + Environment isolation on the shared dev cluster. − `cii_dev_v1` and the config default change (code only while no collection exists). − `{env}` vocabulary must be mapped (AMB-10) |
+| **B** (S) | Single collection `cii_dev_v1` | − Mixes chunkers and vector spaces (A10 L33); no per-index rollback; cannot host M6 |
+| **C** | `cii_dev_v1` for the dev canary only; A for everything else | − Two regimes; subsumed by A's canary prefix |
 
-**Definitions to add (any option that keeps A's pattern).**
-`chunker_short` := the first segment of `chunker_id` (`c1`, `c2`, `c3`); `index_version` := a rebuild
-generation, incremented for any change that requires a new collection other than chunker or embedding
-(non-additive payload version, point-ID rule, lexical text composition, lexical configuration if
-re-creation is chosen — `COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §9); `embedding_alias` := an
-entry in configuration naming model ID, dimension, distance, input contract and canary hash
-(`e1` = `intfloat/multilingual-e5-small` via Cloud Inference, 384, Cosine). The collection name is
-a **routing key only**; exact provenance lives in `index_manifest` (`chunker_id`,
-`embedding_model_id`, `payload_schema_version`, `lexical_config`).
+**Definitions to add with A.** `chunker_short` := first segment of `chunker_id` (`c1`, `c2`, `c3`);
+`index_version` := rebuild generation, incremented for a change that needs a new collection other
+than chunker or embedding (`COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §9); `embedding_alias` := a
+configuration entry naming model ID, dimension, distance, input contract (D06) and canary hash
+(`e1` = `intfloat/multilingual-e5-small` via Cloud Inference, 384, Cosine). The name is a routing
+key; exact provenance is in `index_manifest`.
 
-**Recommendation: A**, plus the definitions above and a reserved canary prefix.
+**Recommendation: A**, with the definitions and the canary prefix; the owner supplies the `{env}`
+mapping.
 
-**If delayed.** `index_manifest.qdrant_collection` (`UNIQUE NOT NULL`) cannot be written; the
-experiment indexes cannot be named; the `CII_QDRANT_COLLECTION` default stays inconsistent with C §6.
+**If delayed.** `index_manifest.qdrant_collection` cannot be written; experiment indexes cannot be
+named; the config default stays inconsistent with C §6.
 
-**Blocks M6:** Yes — **B-CREATE.** **Related:** AMB-09, AMB-10 (env vocabulary), D08.
+**Impact.** M2/M3: none. M6: names, manifest rows, config default and preflight messages. M8: none
+(the retriever resolves the collection from the manifest).
+
+**Live dependency.** L-09 (name constraints; collection count on the free tier).
+
+**Gate:** B-CREATE. **Related:** AMB-09, AMB-10, D08.
 
 Owner: ☐ A ☐ B ☐ C ☐ other: ________ Env mapping (`dev`↔?): ________
 
 ---
 
-## AMB08-D06 — Embedding input format
+## AMB08-D06 — Embedding input format and chunk size under the 512-token limit
 
-**Question.** What exact string is embedded for a chunk and for a query, and who adds model prefixes?
+**Question.** What exact string is embedded for a chunk and for a query, who adds model prefixes,
+and how is the model's 512-token limit enforced on chunk size?
 
-**Evidence.** H §2.1 (L55–61): embedded text is chunk text only for C1; contextual header + text
-for C2/C3, with header template `"{issuer_names} | {form} | period {report_date} | filed
-{filing_date} | {section_title}"`; the header is "embedded and lexically indexed but **never
-quoted**"; `text_sha256` covers text only, `embed_text_sha256` covers header + text. H §4.2 (L121):
-`lexical_text` = "contextual header + text for C2/C3; text only for C1" — i.e. **identical to
-`embed_text` by definition** (finding N-03). The **separator** between header and text, the date
-format and the `issuer_names` join are not specified beyond "joined by ' / '; for more than two
-filers the first two + '+n'" (R, finding N-04). `embed_text` is produced at chunking
-(`ChunkText{chunk_id, text, embed_text}`, F §4.6 L763–764; `ChunkingService`, F §2.3), i.e. in **M3**,
-not M6. H §3 (L80): queries "embedded raw (no header)". S §6 (L146–160): model
-`intfloat/multilingual-e5-small`, 384 dims, 512-token input limit; Cloud Inference adds `passage: `
-on upsert and `query: ` on search for supported E5 models, so "do not manually add prefixes" on the
-Document/text path (V — cited to qdrant.tech and `github.com/qdrant/qdrant/issues/9024`; not
-re-verified); a canary must confirm it (L-06). H §2.1 (L62): chunks never exceed
-`0.8 × embeddings.max_input_tokens`, with `embeddings.max_input_tokens` taken from the (IIT)
-preflight (R). Chunker targets: C1 512, C2 800, C3 400 estimated tokens, `ceil(chars/4)` (R).
-At a 512-token limit the cap is ≈ 409 estimated tokens, below the nominal C1/C2 targets (I, N-05).
+**Binding requirements (not choices).**
 
-**Options.**
+* Model `intfloat/multilingual-e5-small`, 384 dimensions, via Qdrant Cloud Inference (A4 decision 2,
+  A1; S §2 L26, A1).
+* "The 512-token input limit is a hard constraint. Chunking must leave room for tokenizer and prefix
+  behavior" (S §6 L160, A1); the tokenizer's `model_max_length` and the model's position limit are
+  both 512 (M, `EVIDENCE_LOG.md` E1.1).
+* No manual prefix on the Cloud Inference Document path (S §6 L149, A1); documented: the proxy adds
+  `"passage: "` on upsert and `"query: "` on query and does not double an existing prefix (CI-2, CI-3, D).
+* C2/C3 embed a contextual header that is "never quoted"; `text_sha256` covers the text only and
+  `embed_text_sha256` covers header + text (H §2.1 L61, A2; E L992–993, A1); queries are embedded raw
+  (H §3 L80, A2).
+* `embed_text` is produced by the M3 chunkers (`ChunkText{chunk_id, text, embed_text}`, F §4.6
+  L763–764, A2).
+
+**Evidence (M, D).** Tokenizer = XLM-R `Unigram`, vocabulary 250,002 (two independent copies,
+identical results). Input = 2 special tokens + 2 tokens for `"passage: "` + `embed_text` ⇒ **508**
+tokens for `embed_text`. Chars per actual token: prose 3.4–4.9, number-heavy MD&A 4.0, pipe-rendered
+tables **2.4–2.5** (estimate `ceil(chars/4)` under-counts tables by up to 66 %). Contextual header:
+28–65 actual tokens. `\n\n` costs 0 tokens. Longest evaluation query: 31 tokens. Overflow is
+**silently truncated** by the provider (CI-4). Full tables: `EVIDENCE_LOG.md` E1.3.
+
+| Quantity | C1 `c1_fixed_window_v1` | C2 `c2_section_recursive_v1` | C3 `c3_section_paragraph_table_v1` |
+|---|---|---|---|
+| Nominal target (estimated tokens / characters) | 512 / 2,048 | 800 / 3,200 | 400 / 1,600 |
+| Header (actual tokens) | none | 28–65 | 28–65 |
+| Worst actual tokens at the target, text only (prose · MD&A · tables) | 556 · 525 · 844 | 828 · 815 · 1,306 | 449 · 412 · 660 |
+| Current hard cap `0.8 × 512` = 409 est. (1,636 chars): worst actual (prose · MD&A · tables) | 457 · 421 · 675 | same | same |
+| Text budget at the recommended cap of 500 (b-T1) | 500 | 436 with header ≤ 64 | 436 with header ≤ 64 |
+| Practical ceiling at that budget, characters (est. tokens): prose · MD&A · tables | 1,816 (454) · 1,952 (488) · 1,188 (297) | 1,560 (390) · 1,691 (423) · 1,034 (259) | 1,560 (390) · 1,691 (423) · 1,034 (259) |
+| Table rows per chunk at that budget | ≈ 16–19 (no repeated header row) | ≈ 13–15 (header row repeated) | ≈ 13–15 (header row repeated; not 40, `CHK` L23) |
+
+"Target characters" are what the chunker packs; "estimated tokens" are `ceil(chars/4)`; "actual
+model tokens" are XLM-R tokens and are the only quantity the 512 limit applies to.
+
+### D06a — Serialization
 
 | Option | Embedded string | Consequences |
 |---|---|---|
-| **A** | H-literal: C1 `text`; C2/C3 `header + SEP + text`, with `SEP`, date format (ISO `YYYY-MM-DD`) and `issuer_names` join **fixed in the spec**; no caller prefix; query raw; `lexical_text` ≡ `embed_text` byte-for-byte; chunk size capped by the model's input limit | + Keeps H's contextual-header design. + One string serves dense and lexical, so `embed_text_sha256` verifies both. + Deterministic hashes. − Effective C1/C2 sizes shrink under the cap, narrowing the chunker experiment's size contrast (M6 report must state effective sizes). − Header consumes input budget |
-| **B** | Dense embeds `text` only; header only in `lexical_text` | + Dense vectors reflect verbatim text. − Contradicts H §2.1/§4.2; `lexical_text` ≠ `embed_text` so two hashes and two sources; loses the contextual-header effect H designed for dense retrieval |
-| **C** | Caller adds `passage: ` / `query: ` | − Double-prefix risk on the Cloud Inference path (S §6); S warns "never assume the Cloud Inference behavior applies to a local or third-party model client" |
+| **A** (H-literal, fixed) | C1: `text`. C2/C3: `header + "\n\n" + text`, with the header template of H §2.1, dates ISO `YYYY-MM-DD`, `issuer_names` joined by `" / "` with `+n` beyond two (H §2.1); the `\| period {report_date}` segment **omitted** when `report_date` is null (today the template renders `period  \|`, N-16); words dropped from the end of `section_title` until the header is ≤ 64 tokens (≤ 200 characters if D06b is T2 or T3, which have no tokenizer); no caller prefix; queries raw; `lexical_text` ≡ `embed_text` byte for byte | + Keeps H's contextual-header design. + One string serves dense and lexical, so `embed_text_sha256` verifies both. − Header uses 28–64 tokens of the budget |
+| **B** | Dense embeds `text` only; header only in `lexical_text` | − Contradicts H §2.1/§4.2; two strings, two hashes; loses the header effect H designed for dense retrieval |
+| **C** | Caller adds `"passage: "` / `"query: "` | − Contradicts S §6 L149; the hashes would cover a prefixed string |
 
-**Recommendation: A**, specifying `SEP`, header date format, `issuer_names` join and the
-cap-derivation source (the approved model's documented limit, S §6, replacing the IIT preflight
-value) before any chunker is finalised. Suggested serialization for the owner to confirm:
-`SEP = "\n\n"` (H §1.1 already uses `\n\n` for paragraph boundaries), dates ISO 8601.
+### D06b — Hard-cap rule
 
-**If delayed.** M3 chunkers cannot freeze `embed_text`/`embed_text_sha256`; chunk sets built for the
-M5 corpus would need regenerating; the first embedding cannot start; the canary text format is
-undefined.
+| Option | Rule | Consequences |
+|---|---|---|
+| **T1** | Count **actual** tokens of `embed_text` with the pinned XLM-R tokenizer (file SHA-256 recorded in `chunker_config` and therefore in `chunker_config_hash`); cap = **500** (512 − 2 special − 2 prefix − 8 margin) applied to `embed_text` (header included); targets stay in estimated tokens for packing; a chunk stops growing at the target or the cap, whichever comes first; table row groups split at the cap | + Uses the window fully for prose and safely for tables. + Deterministic, local, no service. − Adds a pinned tokenizer dependency (`tokenizers`, 17 MB file) at M3. − Assumes the provider uses the same tokenizer (L-06); the 8-token margin absorbs small differences. − Amends H §2.1 L62 and `CHK` L5–L6 (architecture amendment, D08) |
+| **T2** | Keep `ceil(chars/4)`, with a factor safe for tables: `embed_text` ≤ 297 est. tokens (1,188 chars; factor ≈ 0.58) | + No tokenizer dependency. − Prose chunks lose about 40 % of the window; all chunkers shrink |
+| **T3** | Character caps by content type: narrative ≤ 1,650 chars, mixed/table ≤ 1,180 chars of `embed_text` | + No tokenizer dependency. − Depends on correct `content_type`; C1 windows ignore content and straddle tables; dense terminology (3.36 chars/token) is the binding prose case |
+| **T4** | Keep H literally: `0.8 × 512` = 409 est. tokens (1,636 chars) | − Table chunks reach about 675 actual tokens and are silently truncated (CI-4); C2/C3 headers make it worse |
 
-**Blocks M6:** Yes — **B-M3** (chunk output) and **B-BUILD**. **Related:** AMB-05, D07, D12, S §6.
+### D06c — Size targets
 
-Owner: ☐ A ☐ B ☐ C ☐ other: ________ `SEP`: ☐ `\n\n` ☐ other: ____
+| Option | Rule | Consequences |
+|---|---|---|
+| **Z1** | Keep `CHK` targets (512/800/400) as upper targets; the cap governs; the M6 selection report states each chunker's **effective** size distribution in actual tokens | + No change to `CHK` chunker parameters. − Effective sizes converge: C1 ≈ 420–500 tokens (light prose stays under the cap), C2 ≈ 436–472 text tokens + header (no longer larger than C1), C3 ≈ 410–450 text tokens for prose (the cap binds with long headers); the experiment then contrasts boundaries and headers more than size |
+| **Z2** | Re-baseline targets below the cap so each size is intentional (illustrative: C1 448, C2 448 including header, C3 300 actual tokens) | + Deliberate size contrast. − `CHK` amendment and new `chunker_id` versions |
+| **Z3** | Choose a longer-context model | − Reverses A4 decision 2; outside AMB-08 |
+
+**Recommendation: D06a-A, D06b-T1, D06c-Z1.** Measure the actual token distribution of the real
+chunk sets at M3 with the pinned tokenizer (local, no live service) and record it before the chunk
+sets feed M6.
+
+**If delayed.** M3 chunkers cannot fix `embed_text`, `embed_text_sha256` or the cap; table chunks
+built under the current cap would be silently truncated in the dense index.
+
+**Impact.** M2: none. M3: chunker output, cap check, table row groups, header rendering (main impact).
+M6: effective sizes in the selection report; canary texts. M8: none for size; queries stay raw (31
+tokens at most).
+
+**Live dependency.** L-06: the context-window value shown for the model, whether the prefix counts
+inside it, the provider tokenizer's identity and truncation behaviour (documented as silent, CI-4).
+
+**Gate:** B-M3 (soft) and B-BUILD. **Related:** AMB-05, D07, D12, S §6.
+
+Owner: D06a ☐ A ☐ B ☐ C · D06b ☐ T1 ☐ T2 ☐ T3 ☐ T4 · D06c ☐ Z1 ☐ Z2 ☐ Z3 · ☐ other: ________
 
 ---
 
-## AMB08-D07 — BM25 phrase matching and scoring configuration
+## AMB08-D07 — BM25 text-index configuration
 
 **Question.** Which text-index parameters are required on `lexical_text`, how is BM25 scoring
 recorded, and what happens if the live server rejects a combination?
 
-**Documented requirements (R) versus behaviour needing live verification (L).**
+**Binding requirements (not choices).**
 
-| Aspect | Requirement as documented (source) | Level |
-|---|---|---|
-| Mode | `qdrant_fulltext_bm25` on `lexical_text`; preferred when Qdrant ≥ 1.20 (D-17; A10 decision 4 L14–15; S §2 L27–28; A4 decision 3) | R |
-| Tokenizer | `word` (S §2 L29; H §4.1 L95; A4 smoke item 5 L20) | R; accepted at creation per A4 L20 |
-| Lowercase | `true` (S §2 L30; H §4.1; A4 L20) | R; accepted at creation per A4 L20 |
-| BM25 scoring | enabled (S §2 L32; H §4.1; A4 L20–21: creation accepted, BM25 score 2.1216555 observed on one synthetic point) | R for "enabled"; **serialization L-01** |
-| Phrase matching | `true` in S §2 L31; **not mentioned** in H/A10; accepted at creation together with word/lowercase/BM25 per A4 L20 | R; interaction with stemmer/stopwords **L-02** |
-| English Snowball stemmer | required by H §4.1 L95 and A10 L15 ("English stemmer + stopwords configured identically for all indexes"); **absent from S** and from the A4 smoke index | R as requirement; Qdrant parameter shape and 1.20.2 support **L-02** |
-| English stopwords | same as stemmer | R / **L-02** |
-| BM25 constants | H §4.1: "`k = 1.2`, `b = 0.75` per query"; E §3.9 L1136 records `k`, `b` | R as design assumption; whether configurable, where, and the defaults **L-03** |
-| Statistics scope | H §4.1 L97: single shard so "BM25 statistics then cover the whole collection" | R as design assumption; **L-04** |
-| Recorded configuration | E `index_manifest.lexical_config` (jsonb) and frozen `lexical_config_hash` (CHK freeze fields) | R |
-| Query form | H §5 `lexical_query(req.query_text, idx)` — query construction **undefined**; no phrase query is specified anywhere | R (gap) |
+* Mode `qdrant_fulltext_bm25` on `lexical_text` (A4 decision 3, A1; D-17 preferred mode; A10 decision
+  4, A2).
+* "English stemmer + stopwords configured identically for all indexes" (A10 L15; H §4.1 L95; A2).
+* The configuration is recorded in `index_manifest.lexical_config` (E L1136, A1) and
+  `lexical_config_hash` is a frozen field of the retrieval freeze (`CHK`, A2).
+* Single shard (H §4.1 L97, A2).
 
-S §5 (L138) and §8 (L182) state "do not index until a documented query/filter use case justifies the
-memory and disk cost", yet S §2 requires phrase matching with no documented query that uses it. The
-cluster has 1 GiB RAM (A4 L12).
+**Conflict to decide.** S §2 L29–32 (A1) requires `word`, lowercase, **phrase matching** and
+`scoring: { type: bm25 }`, and has no stemmer or stopwords; H/A10 (A2) require stemmer and stopwords
+and do not mention phrase matching.
 
-**Options.**
+**Documented facts (D, E2.3).** `scoring` may be sent as `true` or `{type: "bm25"}` (QD-1);
+**phrase matching and BM25 scoring are independent, and phrase matching only serves the Phrase Match
+filter** (QD-2); stemmer `{type: "snowball", language: "english"}` and stopwords `"english"` are
+documented on BM25 indexes (QD-3); `k` and `b` are **query-time** parameters, defaults 1.2 and 0.75,
+named `k` (QD-4); BM25 statistics are per shard and drift after deletes until optimisation (QD-5);
+re-creating the index with other parameters rebuilds it from stored payload, without re-upload
+(QD-7). No CII filter or query uses Phrase Match (`RetrievalFilters`, F L770–777; I L155) (R).
+
+**Options requiring approval.**
 
 | Option | Configuration | Consequences |
 |---|---|---|
-| **A** | word, lowercase, English Snowball stemmer, English stopwords, BM25 scoring, **phrase matching** | + Satisfies H/A10 (stemmer, stopwords) and the owner-approved S (phrase matching). − Combination unproven (L-02); phrase matching adds unmeasured memory/disk; no defined phrase query uses it |
-| **B** | A **without** phrase matching | + Smallest index that meets H/A10; consistent with S §5's own principle. − Departs from owner-approved S §2; adding it later recreates the index and, if after the freeze, forces a new freeze (L §3.4) |
-| **C** | S-literal (word, lowercase, phrase, BM25; **no** stemmer/stopwords) | − Breaches A10's "configured identically for all indexes" requirement and H §4.1 |
-| **D** | word, lowercase, BM25 only | − Drops both H requirements and S's phrase matching; weakest lexical normalisation |
+| **A** | word, lowercase, Snowball English, English stopwords, BM25, **phrase matching** | + Satisfies H/A10 and every S §2 parameter. − Phrase matching adds an index structure with no consumer on a 1 GiB cluster (L-11); its interaction with stemming/stopwords is undocumented (L-02) |
+| **B** | A **without** phrase matching | + Every parameter has a consumer; smaller index; consistent with S §5 L138's own principle. − **Departs from owner-approved S §2 L31.** Adding phrase matching later re-creates the index from stored payload (QD-7) and changes `lexical_config_hash`; after the freeze that is a new freeze (L §3.4) |
+| **C** | S-literal: word, lowercase, phrase, BM25; no stemmer/stopwords | − Breaches A10 L15 and H §4.1 |
+| **D** | word, lowercase, BM25 only | − Drops both H requirements and S's phrase matching |
 
-**Fallbacks if live verification fails.** (i) Phrase matching incompatible with stemmer/stopwords or
-too costly → drop phrase matching (B). (ii) Stemmer or stopwords unsupported on a BM25 full-text
-index → owner decision: re-open A10 decision 4 / D-17 and use `qdrant_sparse_idf` (H §4.1,
-client-side tokenizer with Snowball English), or accept no stemming. Both are owner decisions, not
-silent substitutions.
+**Recording.** Send the explicit form `scoring: {type: "bm25"}`; record the **verbatim read-back**
+in `lexical_config`, plus the query-time `k = 1.2`, `b = 0.75` that the retriever uses (QD-4); the
+read-back shape is L-01. Lexical query = `TextQuery` over `lexical_text` (QD-6).
 
-**Scoring serialization.** Do not hard-code. S says `scoring: { type: bm25 }`; H says `scoring:
-true`; the PR #5 validator accepts `true`, `"bm25"` and `{"type": "bm25"}` (AMB-17). The
-authoritative form is the live read-back, recorded verbatim in `index_manifest.lexical_config`.
-Creation and read-back shapes may differ (L-01).
+**Fallbacks if live verification fails.** Stemmer or stopwords rejected on the BM25 index → owner
+decision: re-open A10 decision 4 / D-17 (`qdrant_sparse_idf`, H §4.1) or accept no stemming. Never a
+silent substitution.
 
-**Recommendation: A, conditional** on (1) the live compatibility check L-02 passing and (2) the H §4.6
-pilot sizing (5 % build) showing the index fits with phrase matching; otherwise fall back to B. The
-owner should state whether a phrase-query use case exists; if not, B is the more defensible default.
+**Recommendation: B** (changed from revision 1's A on the documented evidence above). Choose **A**
+if the owner foresees Phrase Match filters (for example exact-phrase evidence searches); decide
+before the retrieval freeze either way.
 
 **If delayed.** The text-index request cannot be written or validated; `lexical_config_hash` cannot
-be frozen; settling stemmer/stopwords after the first dev run risks invalidating a freeze (L §3.4).
+be frozen.
 
-**Blocks M6:** Yes — **B-CREATE** (index request) and **B-FREEZE** (`lexical_config_hash`).
-**Related:** AMB-17, D-17, A-06, R-05.
+**Impact.** M2/M3: none (M3 only produces `lexical_text`). M6: index request, validator
+(stemmer/stopwords/scoring), lexical query, freeze. M8: the planner's `query_text` (≤ 300 chars,
+I L155) is the BM25 query; under B no phrase filter exists for the agent to use.
 
-Owner: ☐ A ☐ B ☐ C ☐ D ☐ other: ________ Phrase-query use case exists? ☐ yes ☐ no
+**Live dependency.** L-01 (read-back shape), L-02 (stemming and stopwords on SEC-style tokens; under
+A also with phrase matching), L-04 (score drift after deletes, relevant to `LIN-03`), L-11 (memory).
+
+**Gate:** B-CREATE and B-FREEZE. **Related:** AMB-17, D-17, A-06, R-05.
+
+Owner: ☐ A ☐ B ☐ C ☐ D ☐ other: ________ Phrase Match filters needed? ☐ yes ☐ no
 
 ---
 
@@ -376,36 +481,42 @@ Owner: ☐ A ☐ B ☐ C ☐ D ☐ other: ________ Phrase-query use case exists?
 **Question.** Which document set is canonical where S and the architecture disagree, and by what
 instrument is the change recorded without editing sealed artifacts?
 
-**Evidence.** C header (L5): on identifiers, enums, units and time conventions "this document wins";
-C does **not** rule on payload field lists. Package 0.9.3 is the "controlling proposed baseline"
-(D-01; C L3; register L4); E accepted under D-29 (register L65); H, F and A10 are *proposed*, and
-their Q items are unticked (Q L34, L47). S is "Owner-approved design; implementation and live
-validation pending" and states it does not authorize modification of the sealed package (S L3, L14).
-A4 is "Accepted for implementation on the feature branch; merge remains subject to PR review" and
-supersedes IIT-embedding text only in three baseline `docs/` files (A4 L3, L50). S §1 L14 forbids
-altering `architecture-design/v0.9.3/`.
+**Binding requirements (not choices).**
 
-**Options.**
+* `architecture-design/v0.9.3/` is not edited (S §1 L14, A1; A4 L51, A1; standing restriction).
+* D-01 (A1): the package is the controlling proposed baseline, with changes "recorded as ADR
+  amendments" (register L9, L60).
+* C wins on identifiers, enums, units and time (C L5, A2); it does not rule on payload field lists.
+* Spec v1.0.1 is not changed (standing restriction); it stays for audit, as v1.0.0 did.
+
+**Conflict to decide.** S (A1, owner-approved) against C, E, H and A10 on point ID, issuer scope,
+names, hashes, dates, status, naming, indexes and lexical configuration (`CANONICAL_PAYLOAD_PROPOSAL.md`
+§4).
+
+**Options requiring approval.**
 
 | Option | Direction | Consequences |
 |---|---|---|
-| **A** | Align S to the architecture: new `docs/infrastructure/qdrant-dev-collection-spec.v2.0.0.md` (major bump, non-additive); a short A4 amendment note; sealed package untouched and folded in at its next revision; v1.0.1 kept unchanged for audit as v1.0.0 was | + Smallest change; no collection exists under S so no rebuild. + Keeps contracts, tests and citation rules unchanged. − Departs from S, which the owner approved |
-| **B** | Align the architecture to S (revise H/E/F/C in a new package revision) | − Rewrites co-registrant handling, V5, point-ID and naming across sealed documents; S cannot represent co-registrants or V5 |
-| **C** | Keep both: S for dev, architecture for M6 | − Two schemas for one contract; PR #4/#5 validator would validate a schema M6 will not use |
+| **A** | Align S to the architecture: new `docs/infrastructure/qdrant-dev-collection-spec.v2.0.0.md` plus a short A4 amendment note; sealed package untouched and folded in at its next revision together with the IIT-text register (`TRACEABILITY_MATRIX.md` §6) | + Smallest change; no collection exists under S (O-1 confirms). + Contracts, tests and citation rules unchanged. − Departs from S, which the owner approved |
+| **B** | Align the architecture to S (new package revision of H/E/F/C) | − Rewrites co-registrant handling, V5, point IDs and naming; S cannot represent co-registrants or V5 |
+| **C** | Keep both: S for dev, architecture for M6 | − Two schemas for one contract; the PR #4/#5 validator would check a schema M6 will not use |
 
-**What the owner ratifies by choosing A.** S fields retired or renamed (mapping in
-`CANONICAL_PAYLOAD_PROPOSAL.md` §5): `issuer_id`→`issuer_ids`, `cik`→`ciks`, `section`→`section_code`,
-`document_status`→`doc_status`, `text_hash`→`embed_text_sha256`, `artifact_id`→`normalized_artifact_id`,
-`source_url`→`sec_document_url`/`sec_filing_index_url`, `chunker_version`→`chunker_id`; `text` and
-`text_sha256` added; collection `cii_dev_v1` replaced by D05.
+**What the owner ratifies by choosing A.** S fields retired or renamed (`CANONICAL_PAYLOAD_PROPOSAL.md`
+§4): `issuer_id`→`issuer_ids`, `cik`→`ciks`, `section`→`section_code`, `document_status`→`doc_status`,
+`text_hash`→`embed_text_sha256`, `artifact_id`→`normalized_artifact_id`,
+`source_url`→`sec_document_url` + `sec_filing_index_url`, `chunker_version`→`chunker_id`; `text` and
+`text_sha256` added; collection `cii_dev_v1` replaced (D05).
 
 **Recommendation: A.**
 
-**If delayed.** Every other decision has no home document; PR #5's AMB-08 row cannot close; any
-indexing code would be written against S by default.
+**If delayed.** Every other decision lacks a home document; PR #5's AMB-08 row cannot close.
 
-**Blocks M6:** Yes (root) — **B-CREATE.** **Related:** AMB-08, AMB-05, AMB-09, AMB-12 (the sealed
-`D-39` means the NT single-box decision; A4's title "(D-39)" is an identifier collision to renumber).
+**Impact.** M2/M3: none. M6: root of every B-CREATE item. M8: none directly.
+
+**Live dependency.** None (O-1 confirms that no collection exists under S).
+
+**Gate:** B-CREATE (root). **Related:** AMB-05, AMB-08, AMB-09, AMB-12 (A4's "(D-39)" title collides
+with the sealed D-39).
 
 Owner: ☐ A ☐ B ☐ C ☐ other: ________
 
@@ -413,37 +524,38 @@ Owner: ☐ A ☐ B ☐ C ☐ other: ________
 
 ## AMB08-D09 — Citation-text placement
 
-**Question.** Is the verbatim evidence `text` stored in the Qdrant payload (alongside `lexical_text`),
-or hydrated from the chunk-set artifact at retrieval time?
+**Question.** Is the verbatim evidence `text` stored in the payload (alongside `lexical_text`), or
+hydrated from the chunk-set artifact at retrieval time?
 
-**Evidence.** H §4.2 (L120–122): `text` "verbatim chunk text (no header) — the only text ever quoted;
-hash-checked"; `lexical_text` is separate. A10 decision 4 (L15): "The verbatim `text` field used for
-quotes is stored separately and not indexed." V5 (H L217): `sha256(evidence text) ==
-document_chunk.text_sha256`. K T-16 (L68): "Corrupted or swapped Qdrant payload text — citation validator
-compares SHA-256 with PostgreSQL". `Citation.quote_excerpt` is "verbatim from chunk text" (F §4.7).
-`ChunkTextReader.read(chunk_ids)` (F §2.3 L149) reads chunk-set artifacts (JSONL in object storage,
-gzip codec). S stores only `lexical_text`. For C2/C3, `lexical_text` carries the header, so it cannot
-be quoted verbatim (H §2.1 L61). Object-store provider is undecided (D-34, AMB-16). A4 decision 6:
-retrieval-dependent answers abstain if Qdrant is unavailable.
+**Binding requirements (not choices).**
 
-**Options.**
+* V5: `sha256(evidence text) == document_chunk.text_sha256` (H §8.2 L217, A2); the quote is verbatim
+  chunk text (F `Citation.quote_excerpt`, A2); K T-16 compares payload text with PostgreSQL (A2).
+* `lexical_text` is never an evidence source; for C2/C3 it contains the header (H §2.1 L61, A2).
+* `lexical_text` must be written to the payload explicitly: Cloud Inference does not store the
+  inference input (CI-6, D) and BM25 indexes payload text (QD-1, D).
+
+**Conflict to decide.** H §4.2 L120–122 and A10 decision 4 L15 (A2) store `text`; S (A1) stores only
+`lexical_text` (S does not forbid an added field; adding one is a D08 matter).
+
+**Options requiring approval.**
 
 | Option | Design | Consequences |
 |---|---|---|
-| **A** (H) | Store `text` **and** `lexical_text` | + One round trip; quote source and integrity check are in the result. + Retrieval does not depend on the object store at query time. + T-16 / SEC-T-04 meaningful. − About 2× text bytes per point in the payload (≈ equal for C1, header-sized extra for C2/C3); the H §4.6 sizing check must include both; payload copy can drift (guarded by `text_sha256` vs PostgreSQL) |
-| **B** | Payload without `text`; hydrate via `ChunkTextReader` | + Smaller payload. + Quote text never comes from Qdrant. − Adds an object-store read (random access into gzip JSONL) to every retrieval, plus its provider risk (D-34/AMB-16); contradicts H §4.2/A10; T-16's premise changes |
-| **C** | Store only `lexical_text` plus an integer `header_len`; derive `text = lexical_text[header_len:]` | + No duplication. − Derivation fragility; a tampered `lexical_text` changes both the index source and the quote source; non-H |
+| **A** (H) | Store `text` **and** `lexical_text` | + One round trip; quote source and integrity check in the result. + No object-store read at query time. − About 2× text bytes per point; the H §4.6 sizing check must include both |
+| **B** | No `text` in the payload; hydrate via `ChunkTextReader` | + Smaller payload. − An object-store read (random access into gzip JSONL) on every retrieval, with provider risk (D-34, AMB-16); contradicts H §4.2/A10 |
+| **C** | Only `lexical_text` plus an integer `header_len`; `text = lexical_text[header_len:]` | + No duplication. − A tampered `lexical_text` changes both index and quote source |
 
-**Rule in every option:** `lexical_text` is never an evidence source; V5 always hashes the quoted
-`text`.
+**Recommendation: A.** Revisit B or C only if the H §4.6 sizing check (D-15) fails.
 
-**Recommendation: A.** Revisit B/C only if the H §4.6 sizing check (D-15) shows the payload does not
-fit.
+**If delayed.** The payload cannot be fixed; sizing cannot run; V5's input stays undefined.
 
-**If delayed.** The payload schema cannot be fixed; sizing cannot be run; V5's input is undefined (as
-it is under S).
+**Impact.** M2/M3: none. M6: payload writer and reader, sizing, citation builder and validator (M6
+work per O §2). M8: the critic and citation validation of agent answers read `text`.
 
-**Blocks M6:** Yes — **B-CREATE.** **Related:** D10, D-15, R-05.
+**Live dependency.** L-11 (payload size on the free tier).
+
+**Gate:** B-CREATE. **Related:** D10, D-15, R-05.
 
 Owner: ☐ A ☐ B ☐ C ☐ other: ________
 
@@ -451,161 +563,242 @@ Owner: ☐ A ☐ B ☐ C ☐ other: ________
 
 ## AMB08-D10 — Required payload-index set and provenance echoes
 
-**Question.** Which fields are indexed, and which S-only provenance fields (if any) are carried in
-the payload?
+**Question.** Which fields are indexed, and which S-only provenance fields are carried?
 
-**Evidence.** S §5 (L122–138): create indexes before bulk ingestion; index "only fields used by the
-initial retrieval filters"; do not index others without a use case. A10 decision 3 (L13): "payload
-indexes for every filter field". H §4.2 (L102–124) indexes 15 fields plus `lexical_text`. The only
-filter consumer is `RetrievalFilters` (F §4.7 L770–777): `issuer_ids`, `form_families`,
-`include_amendments`, `filing_date_*`, `report_period_*`, `fiscal_years`, `section_codes`,
-`content_types`, `accessions` — plus the always-on status filter (H §4.3 L128). Fields H indexes with
-**no** `RetrievalFilters` consumer: `chunk_id` (redundant under D04-A), `filing_id` (1:1 with
-`accession_number`, deterministic `uuid5`, C §2.2 L54), `ciks`, `form`, `chunker_id` (A10 forbids
-mixed-chunker collections) (I, N-07). Free-tier cluster: 1 GiB RAM, 4 GB disk (A4 L12; D-15). S-only
-provenance fields: `artifact_id`, `source_sha256`, `parser_version`, `embedding_model`. The offset
-basis of `locator.char_start/char_end` is the **normalized** artifact (S §3.2 L95; F `Chunk`
-L756–761), while S's `artifact_id` is ambiguous between original and normalized (S L55). `Recall@k`
-matches on "same normalized artifact" (L §5 L117).
+**Binding requirements (not choices).**
 
-**Options.**
+* Indexes exist before bulk ingestion (S §5 L122, A1).
+* Every `RetrievalFilters` field has an index: "payload indexes for every filter field" (A10 decision
+  3 L13, A2); the filter fields are `issuer_ids`, `form_families`, `include_amendments`,
+  `filing_date_*`, `report_period_*`, `fiscal_years`, `section_codes`, `content_types`, `accessions`
+  plus the always-on status filter (F L770–777; H §4.3 L128; A2).
+* `normalized_artifact_id` is the basis of `locator` offsets (F `Chunk` L756–761, A2) and of the
+  `Recall@k` match "same normalized artifact" (L §5 L117, A2).
+
+**Conflict to decide.** H §4.2 (A2) indexes 15 fields plus `lexical_text`; S §5 (A1) indexes six
+keyword fields, one datetime field and the text field, and says "do not index until a documented
+query/filter use case justifies the memory and disk cost" (S L138).
+
+**Documented facts (D).** Index types `keyword`, `integer`, `bool`, `datetime`, `text`, `uuid`
+(QD-8); Match Any is documented on `keyword` and `integer` (QD-10); a `uuid` index is functionally a
+keyword index with less memory (QD-10); payload indexes can be added later and are built from the
+stored payload (QD-7, QD-8).
+
+**Options requiring approval.**
 
 | Option | Index set | Consequences |
 |---|---|---|
-| **A** (H-literal) | All 15 H indexes + `lexical_text` | + Matches H. − Five indexes with no consumer; unmeasured RAM on a 1 GiB cluster |
-| **B** | **Filter-driven minimal (11):** `issuer_ids`, `form_family`, `is_amendment`, filing-date field, report-period field, `fiscal_year`, `section_code`, `content_type`, `accession_number`, status field, plus the `lexical_text` text index | + Every index has a named consumer; matches S §5's principle and A10 L13's wording ("every filter field"). − Departs from H's list; adding one later is a payload-index creation (cost unmeasured, L-08) |
-| **C** (S-literal) | S's 6 keyword + 1 datetime + text | − Wrong field set for `RetrievalFilters` (no `form_family`, `is_amendment`, issuer list, `fiscal_year`, `content_type`) |
+| **A** (H-literal) | 15 H indexes + `lexical_text` | + Matches H. − Five indexes (`chunk_id`, `filing_id`, `ciks`, `form`, `chunker_id`) have no consumer (N-07) |
+| **B** | **Filter-driven (11):** `issuer_ids`, `form_family`, `is_amendment`, filing-date field, report-period field, `fiscal_year`, `section_code`, `content_type`, `accession_number`, status field, `lexical_text` (text, BM25) | + Every index has a consumer; matches S §5's principle and A10's wording. − Departs from H's list; adding an index later costs a build on populated data (L-08) |
+| **C** (S-literal) | S's set | − Wrong fields for `RetrievalFilters` |
 
-**Provenance echoes (independent sub-choice).** Required in every option:
-`normalized_artifact_id` (offset basis; Recall@k). Optional echoes `source_artifact_id`,
-`source_sha256`, `parser_version`, `embedding_model`: PostgreSQL is canonical for all four
-(`source_artifact`, `document_section`, `index_manifest`), and `embedding_model` is constant per
-collection; recommend **omit** unless a named forensic/export consumer exists (E1) or the owner wants
-the payload self-describing (E2: include all four, cost ≈ 64 + ~100 bytes per point).
+**Sub-choices.** Index type of `issuer_ids`: **keyword** (Match Any documented; recommended) or
+`uuid` (less memory; Match Any on a `uuid` index needs L-05). Echoes of `source_artifact_id`,
+`source_sha256`, `parser_version`, `embedding_model` (canonical in PostgreSQL; `embedding_model` is
+constant per collection): **E1 omit** (recommended) or **E2 include** (≈ 64 + 100 bytes per point).
+Display fields `section_title`, `heading_path`: **D1 only inside `locator`** (recommended; F
+`Locator` carries both) or **D2 also top level** with invariant I-09.
 
-**Display duplicates (third sub-choice).** H §4.2 (L116) stores `section_title` and `heading_path`
-at top level *and* inside `locator` (F `Locator`, L743–745, already carries both). Two copies of the
-same fact can diverge (S §3.2 had to add a rule that `locator.section` agree with the top-level
-`section`). Options: **D1** single-source them in `locator` only (recommended); **D2** keep H's
-top-level copies and add invariant `locator.* == top-level` (I-09 in
-`CANONICAL_PAYLOAD_PROPOSAL.md` §11).
+**Recommendation: B** with `issuer_ids` as keyword, `normalized_artifact_id` required, E1 and D1.
 
-**Recommendation: B, with `normalized_artifact_id` required, the four echoes omitted (E1), and display
-fields single-sourced in `locator` (D1).**
+**If delayed.** Indexes cannot be created before ingestion; validator lists and sizing cannot be
+fixed.
 
-**If delayed.** Indexes cannot be created before bulk ingestion (S §5); the validator's required list
-cannot be rewritten; sizing cannot be computed.
+**Impact.** M2/M3: none. M6: index creation, validator lists, fixtures, sizing. M8: the planner's
+filter fields (`fiscal_years`, `section_codes`, `form_families`, I L155) rely on these indexes.
 
-**Blocks M6:** Yes — **B-CREATE.** **Related:** D04, D09, D-15.
+**Live dependency.** L-05 (read-back shapes; Match Any on `uuid`), L-08 (adding an index to a
+populated collection), L-11 (memory).
 
-Owner: ☐ A ☐ B ☐ C ☐ other: ________ Echoes: ☐ E1 omit ☐ E2 include all four ☐ other: ________ Display fields: ☐ D1 locator only ☐ D2 duplicate
+**Gate:** B-CREATE. **Related:** D04, D09, D-15.
+
+Owner: ☐ A ☐ B ☐ C ☐ other: ________ `issuer_ids`: ☐ keyword ☐ uuid · Echoes: ☐ E1 ☐ E2 · Display: ☐ D1 ☐ D2
 
 ---
 
 ## AMB08-D11 — `fiscal_year` derivation rule
 
-**Question.** Where does the payload's `fiscal_year` come from, given `RetrievalFilters.fiscal_years`?
+**Question.** Where does the payload's `fiscal_year` come from, given `RetrievalFilters.fiscal_years`,
+when no stored column holds a filing-level fiscal-year label (N-02)?
 
-**Evidence.** H §4.2 (L114): `fiscal_year` integer, indexed, "CII fiscal-year label (conventions §4)".
-C §4 (L252): label `FY{YYYY}` where YYYY is the calendar year of the fiscal period **end date**; H
-L288: "the FY whose end date falls in calendar year N". `RetrievalFilters.fiscal_years` (F L775) and the
-planner tool `hybrid_retrieve` accept `fiscal_years` (I L155). **No column or contract stores a
-filing-level fiscal-year label:** `filing` has `report_date` but no `fiscal_year` (E L685–750);
-`financial_fact.reported_fiscal_year` is the XBRL `fy` of the reporting filing (E L1024; available
-only after facts load, M4); `fiscal_year_end_mmdd` is per filer (`filing_header_filer` E L838; `issuer`
-E L559) (R, N-02). A quarter's fiscal year is not the calendar year of its own period end (a Sep-30
-fiscal year-end makes the quarter ending 2025-12-31 part of FY2026). 52/53-week years end near the
-calendar boundary (`AV-U-02`, N L36). Filing-level XBRL (cover-page `DocumentFiscalYearFocus`) is
-deferred (O §1).
+**Binding requirements (not choices).**
 
-**Options.**
+* Label rule: `FY{YYYY}` where `YYYY` is the calendar year of the fiscal period **end date** (C §4
+  L252, A2; C wins on time conventions, C L5); calculation side identical (H §10.5 L288, A2).
+* `RetrievedChunk.fiscal_year: int | None` (F L797, A2): null is a valid value.
+* **No new canonical source without approval.** E is owner-accepted (D-29, A1); a stored fiscal-year
+  column or a new ingested field is an E amendment. PostgreSQL stays canonical for every input; the
+  payload value is a derived copy (S §1 L16, A1; A4 decision 5, A1).
+* 52/53-week tolerance: `period_matching_tolerance_days: 10` (`specs/availability_rules.v1.1.yaml`
+  L167, A2), already used with `fiscal_quarter_of`/`next_fiscal_year_end` in G §5.3 L274–281 (A2).
+
+**Stored inputs available (R, `EVIDENCE_LOG.md` E3).** `filing.report_date` (SEC `reportDate`,
+NULL when empty) and `form`/`form_family`; `filing_header_filer.fiscal_year_end_mmdd` from the
+**verified header**, per FILER section (point-in-time, E L838, G §2.1 L71); `issuer.fiscal_year_end_mmdd`
+from SEC submissions `fiscalYearEnd` (the **current** value, E L559, E-16); after M4,
+`financial_fact.reported_fiscal_year` = companyfacts `fy` of the reporting filing (E L1024).
+**Not stored:** filing-level `dei:DocumentFiscalYearFocus` (filing-level XBRL is deferred, O §1 L12).
+
+**Recommended rule A1 (pure function; every input already stored).**
+
+1. Only `form_family` ∈ {`10-K`, `10-Q`}; transition reports `10-KT`, `10-QT` (and their `/A`) → null.
+   Every other form and its exhibits (8-K, EX-99, NT, …) → null, because an 8-K `reportDate` is an
+   event date: a Q4 earnings release dated 29 January would otherwise carry the next year's label.
+2. `report_date` null → null.
+3. FYE = `filing_header_filer.fiscal_year_end_mmdd` of every catalogued filer of the filing (the
+   `issuer_ids`); any value missing or invalid → null; values that differ → null.
+4. 10-K family: `a` = the FYE anniversary nearest `report_date`; `|report_date − a|` > 10 days → null
+   (likely a fiscal-year change); otherwise label = `report_date.year`.
+5. 10-Q family: `E` = first FYE anniversary strictly after `report_date + 10 days`; if FYE is **not**
+   a month-end and `E` falls between 22 December and 10 January → null (a 52/53-week year may end in
+   either calendar year); otherwise label = `E.year`.
+6. FYE `0229` is read as 28 February in non-leap years. The helper is defined once and shared with
+   G §5.3's `next_fiscal_year_end`.
+
+The payload key is absent when the value is null. `IndexService.verify` recomputes it (invariant
+I-15). After M4, where `financial_fact` rows of the accession carry `reported_fiscal_year`, a
+difference is logged as a verification warning without changing the value.
+
+**Synthetic test table (expected labels).**
+
+| Form | `report_date` | Header FYE | Label | Reason |
+|---|---|---|---|---|
+| 10-K | 2025-12-31 | 1231 | 2025 | step 4 |
+| 10-Q | 2025-09-30 | 1231 | 2025 | `E` = 2025-12-31 |
+| 10-Q | 2025-12-31 | 0930 | 2026 | `E` = 2026-09-30 |
+| 10-K | 2025-09-30 | 0930 | 2025 | step 4 |
+| 10-Q | 2026-03-31 | 0630 | 2026 | `E` = 2026-06-30 |
+| 10-K | 2026-09-26 | 0927 | 2026 | 52/53-week, 1 day from anniversary |
+| 10-K | 2026-01-03 | 1230 | 2026 | C §4 literal: the issuer calls this fiscal 2025 (documented consequence) |
+| 10-Q | 2025-09-27 | 1230 | null | step 5: non-month-end FYE near 1 January |
+| 10-K | 2025-09-30 | 1231 | null | step 4: 92 days from anniversary |
+| 10-KT | 2025-12-31 | 1231 | null | step 1 |
+| 8-K | 2026-01-29 | 1231 | null | step 1 |
+| 10-K joint filing | 2025-12-31 | 1231 and 0930 | null | step 3 |
+
+**Residual risk (I).** An issuer whose header shows a month-end FYE (`1231`) but whose 52/53-week
+year actually ends on 2 January gets 10-Q labels one year lower than its 10-K label. Mitigations: the
+M4 cross-check warning, and refinement **A1-R** (treat the FYE as floating when any of the issuer's
+registered 10-K `report_date`s differs from the anniversary), which reads more registry rows.
+
+**Options requiring approval.**
 
 | Option | Source | Consequences |
 |---|---|---|
-| **A** | Derive at index time: pure function of `filing.report_date` and the fiscal-year-end (`fiscal_year_end_mmdd`) of the header filers, applying C §4's label rule; **null** when not derivable (8-K without period, exhibits without a period, filers disagree on year-end, unknown year-end) | + Follows C §4; no new storage; deterministic and testable. − 52/53-week edge cases approximate; co-registrants with different year-ends yield null; needs a documented function |
-| **B** | XBRL `fy` from `financial_fact.reported_fiscal_year` | + Authoritative for XBRL filers. − Not available for non-XBRL filings; only after M4; SEC `fy` conventions may not equal C §4's end-date rule (I) |
-| **C** | Drop `fiscal_year` from the payload; translate `fiscal_years` into `report_period_end` ranges per issuer | + No derived field. − Breaks H §4.3's one-to-one filter mapping; per-issuer `should` clauses because year-ends differ |
+| **A1** (recommended) | Rule above; header FYE only | + Deterministic; inputs immutable per filing (verified header); no new storage; testable at M3. − Nulls for 8-K, transition reports, co-registrants with different FYEs and the 52/53-week edge; residual risk above |
+| **A2** | A1, falling back to `issuer.fiscal_year_end_mmdd` when the header lacks the value | + Fewer nulls. − The fallback is the *current* FYE, wrong for filings before a fiscal-year change; the value can change on a submissions refresh (payload refresh needed) |
+| **B** | XBRL `fy` (`financial_fact.reported_fiscal_year`) of the accession | + Issuer-reported. − Only after M4 and only for XBRL filings with facts; for 52/53-week years ending in early January `fy` contradicts C §4 (C amendment or accepted mismatch) |
+| **C** | Filing-level `dei:DocumentFiscalYearFocus` | − Requires the deferred filing-level XBRL ingestion and a new stored field: a **new canonical source** (E amendment, owner approval) |
+| **D** | Store the A1 result in a PostgreSQL column | + Reusable in SQL and UI. − A **new canonical (derived) source**: E amendment; not needed for retrieval |
+| **E** | Drop the payload field; translate `fiscal_years` into per-issuer `report_period_end` ranges at query time | + No derived field. − Breaks H §4.3's one-to-one filter mapping; per-issuer ranges; co-registrant handling |
+| **F** | Defer: no `fiscal_year` until M4; planner uses filing-date ranges | − H §4.2 field unfilled; weaker period targeting in `RET-WRONG-PERIOD` cases |
 
-**Recommendation: A**, with null-when-ambiguous and an explicit unit-test table (including 52/53-week
-and Sep/Jun/Dec year-ends).
+**Recommendation: A1**, with the test table above added to the spec and A1-R as an owner option.
 
-**If delayed.** The value cannot be computed at upsert; fiscal-year dev cases
-(`RET-WRONG-PERIOD`) cannot be exercised; the `fiscal_years` filter is unimplementable.
+**If delayed.** The value cannot be computed at upsert; the `fiscal_years` filter is
+unimplementable.
 
-**Blocks M6:** Yes — **B-BUILD.** **Related:** C §4, AV-U-02.
+**Impact.** M2: none (the issuer FYE refreshed at M2 is used only by A2). M3: the header parser
+already stores `filing_header_filer.fiscal_year_end_mmdd` (G §2.1 L71); the function and its tests
+can be written at M3. M4: optional `fy` cross-check. M6: computed at upsert; integer index (D10);
+period dev cases. M8: the planner's `fiscal_years` matches only periodic reports; for 8-K/EX-99 and
+transition periods the planner uses `filing_date_range` (I §3), and abstains rather than mislabel.
 
-Owner: ☐ A ☐ B ☐ C ☐ other: ________
+**Live dependency.** None for the rule; L-10 for absent-key filtering.
+
+**Gate:** B-BUILD. The `fiscal_year` index belongs to D10's set and is therefore created at
+B-CREATE. **Related:** C §4, AV-U-02, N-02, N-23 … N-25.
+
+Owner: ☐ A1 ☐ A1-R ☐ A2 ☐ B ☐ C ☐ D ☐ E ☐ F ☐ other: ________
 
 ---
 
-## AMB08-D12 — Dense-embedding port, canary procedure, and amendment of IIT-embedding text
+## AMB08-D12 — Dense-embedding port, canary procedure and amendment of IIT-embedding text
 
-**Question.** With dense embeddings provided by Qdrant Cloud Inference, what replaces the
-`EmbeddingModel` port, how is the embedding canary produced, and which sealed IIT-embedding text is
-amended and when?
+**Question.** With dense vectors produced by Qdrant Cloud Inference, what replaces the
+`EmbeddingModel` port, how is the embedding canary produced, and which IIT-embedding text is amended
+and when?
 
-**Approved direction (R).** A4 decision 2 (L28): Qdrant Cloud Inference, `intfloat/multilingual-e5-small`,
-pinned model identity and 384-dimension schema; the IIT host's `/v1/embeddings` returned HTTP 404
-(A4 L10). A4 L50 supersedes the IIT-embedding assumptions in `docs/PROJECT_SPECIFICATION.md` §6.1/§9,
-`docs/architecture/TARGET_ARCHITECTURE.md` and `docs/REQUIREMENTS_TRACEABILITY.md` only; A4 is
-"Accepted for implementation on the feature branch; merge remains subject to PR review" (A4 L3).
+**Binding requirements (not choices).**
 
-**Outdated text (R; full register in `TRACEABILITY_MATRIX.md` §6).** The sealed package and baseline
-still assume an IIT embeddings endpoint in: H §3 (L78–85) and §5 (`embed_query`, L156); A10 context
-(L7); A13 (L7, L11, L14, L16); F §3 `EmbeddingModel` (L346) and `VectorStore.query_dense(vector:
-list[float])` (L373); `PF` `iit_embeddings` P-EMB-01…07 and `embeddings` capability flags; `CHK`
-`embedding_input_cap_factor` (L6); E `embedding_canary_hash` semantics (L1133); A-02; K §4 secret
-inventory; N §1/§4 fakes; M structure; C §3.5 `ModelEndpoint`/`ModelCallPurpose`; and the **M1 exit
-criterion** "IIT chat + embeddings reachable … embedding dimension measured" (N §7 M1 row, L87).
+* A4 decision 2 (A1): Cloud Inference, `intfloat/multilingual-e5-small`, pinned model identity,
+  384-dimensional schema. A4 L44 (A1): embeddings are a separate dependency from IIT chat; health
+  checks, retries, metrics and capability flags must distinguish them.
+* `index_manifest.embedding_canary_hash char(64) NOT NULL` (E L1133, A1); a changed canary blocks
+  building into an existing index (H §3 L84, A2; R-20).
+* No live SEC or model calls in CI (N §1 L8, A2).
+* S §6 L153–158 (A1): a synthetic canary confirms model, prefix behaviour and 384-dimensional vectors
+  before corpus ingestion.
 
-**Consequences of Cloud Inference (I).** Vectors are produced server-side from text Documents at
-upsert and query (S §6): the client never holds the vector, so H §3's query-embedding LRU cache
-(L85) and the "client sends `list[float]`" port signature no longer apply; batching and quota
-accounting move to Qdrant's inference usage (observed token counts in A4 L18–19, V). P-EMB-07's
-"SHA-256 of rounded vectors" needs the vectors: obtainable only by reading back points from a canary
-collection (L-06).
+**Documented facts (D).** No embed-only path exists in the v1.20.x API (CI-11); the open-source
+server does not implement `Document` inference (CI-12); stored vectors can be read back (QD-13);
+usage is reported as inference tokens per model (CI-10); the inference input is not stored (CI-6);
+free models run in the US region (CI-9).
 
-**Options.**
+**Options requiring approval.**
 
 | Option | Design | Consequences |
 |---|---|---|
-| **A** | Replace `EmbeddingModel` with a Document-aware `VectorStore` contract (`upsert`/`query_dense` take text); canary = five fixed texts upserted to a **canary collection**, vectors read back, SHA-256 of rounded vectors | + Matches the approved direction; keeps the canary hash semantics (E L1133, R-20); needs no standalone embedding endpoint. − Contract change to F §3 and the fakes (`FakeEmbeddingModel` → fake store); canary needs a (separately authorised) collection |
-| **B** | Keep `EmbeddingModel` with a Cloud Inference adapter (embed-only call returning vectors), if such an endpoint exists | + Smallest change to F/H/N; vectors visible; query cache stays. − Existence of an embed-only path is unverified (V/L-06); possibly an extra network hop/cost |
-| **C** | Local FastEmbed fallback (A4 "Alternatives considered") | − Not selected by the owner (A4 L38); only if cloud cost/terms fail |
+| **A** | **Dual-mode Document-aware `VectorStore`**: Cloud mode sends `Document{text, model}` at upsert and query; raw-vector mode (deterministic fake vectors in CI; optionally FastEmbed locally, A4 L38) keeps the same contract for the `qdrant/qdrant` container. Canary: five fixed texts upserted to a reserved-prefix canary collection, vectors read back, SHA-256 of rounded vectors (P-EMB-07 semantics). Usage ledger fed from `usage.inference` tokens | + Matches the approved direction and the documented API. + CI stays offline. − Amends F §3, the fakes and PF; the canary needs a separately authorised collection |
+| **B** | Keep `EmbeddingModel` with a Cloud embed-only call | − **Not documented** for 1.20.x (CI-11); would otherwise need upserts into a scratch collection to obtain vectors |
+| **C** | Local FastEmbed as the primary provider | − Not selected by the owner (A4 L38); retained as a fallback if cloud cost, availability or terms fail |
 
-**Recommendation: A**, falling back to B if live verification shows an embed-only path is offered and
-preferable. The amendment of the outdated text is recorded in the same spec/ADR amendment as D08;
-the sealed package is not edited.
+**IIT text.** `TRACEABILITY_MATRIX.md` §6 lists every location (52) that assumes IIT embeddings, with
+the vehicle for each. None is edited here; the sealed ones go into the next architecture revision
+(D08). Two need the owner specifically:
 
-**If delayed.** `index_manifest.embedding_canary_hash` (`char(64) NOT NULL`, E L1133) cannot be
-produced; the embedding-input cap source (`embeddings.max_input_tokens`) stays attached to a
-non-existent IIT endpoint (D06); the M1 exit criterion text contradicts the approved direction.
+* **M1 exit criterion** (N §7 L87): "IIT chat + embeddings reachable … embedding dimension
+  measured". Proposed wording for approval: "IIT chat reachable; Qdrant Cloud Inference canary passes
+  on the canary collection; dimension 384 read back".
+* **Capstone rubric** (O §1 L10; master prompt L85, L419): "IIT chat + embeddings". Whether Cloud
+  Inference satisfies the rubric's embedding item is outside AMB-08 and belongs to the owner and the
+  rubric authority.
 
-**Blocks M6:** Yes — **B-BUILD**; also touches **B-M1** (exit-criterion wording).
-**Related:** AMB-05, AMB-06, A4, R-20, D06.
+**Recommendation: A.**
 
-Owner: ☐ A ☐ B ☐ C ☐ other: ________
+**If delayed.** `embedding_canary_hash` cannot be produced; the cap source stays tied to an IIT
+endpoint that does not exist (D06); the M1 exit criterion contradicts the approved direction.
+
+**Impact.** M1: exit-criterion wording (B-M1); preflight checks P-EMB-01…07 replaced by Qdrant
+inference checks. M2/M3: none (M3 uses fakes). M6: port, canary, usage ledger, preflight. M8: the
+executor's "query embedding only" model call (I L131) disappears, since the query text travels as a
+`Document`; the `embeddings.*` capability flags (I L120) change source.
+
+**Live dependency.** L-06: determinism of inference vectors (the canary hash compares rounded
+vectors), vector read-back, usage reporting, retention terms (undocumented); the canary collection
+write needs separate authorisation.
+
+**Gate:** B-BUILD; B-M1 (wording). **Related:** AMB-05, AMB-06, A4, R-20, D06.
+
+Owner: ☐ A ☐ B ☐ C ☐ other: ________ M1 wording: ☐ approve ☐ amend: ________
 
 ---
 
 ## Findings that need ratification, not a choice
 
-These are logical consequences of existing requirements; they are recorded so the owner can see
-them and ratify them together with D08. They are not options.
+Logical consequences of binding requirements; listed so the owner can ratify them with D08. They
+are not options.
 
 | # | Finding | Why no alternative exists | Source |
 |---|---|---|---|
-| R1 | A single `issuer_id`/`cik` cannot satisfy co-registrant filings; payload carries `issuer_ids` and `ciks` lists matched with `MatchAny`, ≥ 1 element | `RetrievalFilters.issuer_ids` is mandatory and matches a joint filing from either issuer (H §4.3 L128; F L771; N `RET-I-06` L42, `IDX-U-07` L41; `filing_issuer` PK `(filing_id, issuer_id)` E L756–768). Alternatives (duplicate point per issuer; primary + co-issuer fields; filtering by a `filing_id` list) are analysed and rejected in `COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §3 | R/I |
-| R2 | The verbatim `text` and its hash `text_sha256` are required in the payload (or hydrated, D09); `lexical_text` is never quoted | V5 hashes the evidence text against `document_chunk.text_sha256`; C2/C3 `lexical_text` carries a header (H §2.1 L61, §8.2 L217) | R |
-| R3 | S's `text_hash` (hash of `lexical_text`) is value-equal to `embed_text_sha256`, not to `text_sha256`; the canonical payload names it `embed_text_sha256` | H §2.1 and §4.2 define `lexical_text` ≡ `embed_text`; E L992–993 | R/I |
-| R4 | The payload field is named `accession_number` | F/E/S/Citation use it; only H's table uses `accession` (C §2.1's `accession` is a *form* label, not a field name) | R |
-| R5 | `section_code` (vocabulary `10K.ITEM_1A`, H §1.2 L31–34) replaces S's `section` ("Item 1A") | `RetrievalFilters.section_codes`, `Locator.section_code` | R |
-| R6 | `locator` is F's `Locator` (not S's `{locator_version, section, page, anchor, …}`); no separate `locator_version` — `payload_schema_version` governs | F L743–746; H §4.2 L123 | R |
+| R1 | A single `issuer_id`/`cik` cannot satisfy co-registrant filings; the payload carries `issuer_ids` and `ciks` lists matched with Match Any, ≥ 1 element | `RetrievalFilters.issuer_ids` is mandatory and must find a joint filing from either issuer (H §4.3 L128; F L771; N `RET-I-06`, `IDX-U-07`; `filing_issuer` PK E L756–768). Alternatives rejected in `COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §3 | R/I |
+| R2 | The verbatim `text` and `text_sha256` are required (stored or hydrated, D09); `lexical_text` is never quoted | V5 hashes the evidence text against `document_chunk.text_sha256`; C2/C3 `lexical_text` carries a header (H §2.1 L61, §8.2 L217) | R |
+| R3 | S's `text_hash` (hash of `lexical_text`) is value-equal to `embed_text_sha256`, not `text_sha256` | H §2.1 and §4.2 define `lexical_text` ≡ `embed_text`; E L992–993 | R/I |
+| R4 | The field is `accession_number` | F/E/S/`Citation` use it; only H's table says `accession` | R |
+| R5 | `section_code` (`10K.ITEM_1A`) replaces S's `section` (`Item 1A`) | `RetrievalFilters.section_codes`, `Locator.section_code` | R |
+| R6 | `locator` is F's `Locator`; no separate `locator_version` | F L743–746; H §4.2 L123 | R |
+| R7 | `lexical_text` is written to the payload explicitly | Cloud Inference does not store its input (CI-6); BM25 indexes payload text (QD-1) | D |
+| R8 | Dense vector `dense`, 384, Cosine, `intfloat/multilingual-e5-small` via Cloud Inference; `index_manifest.embedding_dim` records 384 as read back | A4 decision 2; S §2 L23–26; E L1132 ("measured") is satisfied by the read-back | R |
+| R9 | No caller-side prefix; hashes cover the caller-supplied text | S §6 L149; CI-2, CI-3 | R/D |
+| R10 | Chunks leave room for 2 special tokens and the 2-token `"passage: "` prefix inside 512 | S §6 L160; `EVIDENCE_LOG.md` E1.3 | R/M |
+| R11 | `fiscal_year` gets no new canonical stored source without an approved E amendment; only D11 options C and D would create one | E accepted (D-29); standing instruction | R |
+| R12 | Qdrant is a rebuildable index; PostgreSQL and object storage are canonical | A4 decision 5; S §1 L16; G §9.4 | R |
 
 ## What this register does not decide
 
-* Whether to create any collection, run any live check, or ratify the amendment instruments — those
-  are owner steps after the decisions above.
-* The Qdrant behaviours in `COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §10 (L-01 … L-11); they are
-  evidence to collect, not decisions.
+* Whether to create any collection, run any live check or ratify the amendment instruments; those
+  are owner steps after the decisions.
+* The Qdrant behaviours L-01 … L-11 (`COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §10): evidence to
+  collect, not decisions.
 * Contents of M6 experiments beyond the constraints stated here.
+* Whether Cloud Inference satisfies the capstone rubric's "embeddings" item (D12).

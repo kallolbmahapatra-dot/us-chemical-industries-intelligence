@@ -1,4 +1,4 @@
-# AMB-08 — Canonical Payload and Collection Proposal
+# AMB-08 — Canonical Payload and Collection Proposal (revision 2)
 
 **Status:** PROPOSAL for owner decision. **AMB-08 is not resolved.** This document specifies the
 *recommended* canonical design; every row marked **OPEN** depends on an owner decision in
@@ -6,12 +6,18 @@
 `architecture-design/v0.9.3/`, `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md`, ADR-0004
 or ADR-0013, and no collection was created, no point written, no embedding generated, and no Qdrant
 service contacted.
-**Date:** 2026-11-23 · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18`.
+**Date:** 2026-11-23 (revision 2) · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18`.
 
 **Abbreviations.** `S` spec v1.0.1 · `H` retrieval architecture · `E` data model · `F` contracts ·
 `C` conventions · `A10` sealed ADR-0010 · `A4` `docs/decisions/ADR-0004…` (full list:
-`TRACEABILITY_MATRIX.md` §1). **Evidence levels:** **R** repo-recorded · **V** vendor claim cited by
-a repo document, unverified here · **L** needs live Qdrant 1.20.2 verification · **I** inference.
+`TRACEABILITY_MATRIX.md` §1); vendor statements `CI-n`, `QD-n` are in `EVIDENCE_LOG.md` E2.
+**Evidence levels:** **R** repo-recorded · **D** vendor-documented, read this session at a pinned
+commit, not observed on the owner's cluster · **M** measured locally · **V** vendor claim cited by a
+repo document, not re-read · **L** needs live Qdrant 1.20.2 verification · **I** inference.
+
+**Revision 2 changes.** Lexical parameters follow D07's revised recommendation (no phrase matching);
+`k`/`b` are query-time and named `k` (QD-4); the dense cap is a tokenizer-aware 500-token limit
+(D06b); `fiscal_year` follows rule D11-A1; invariants I-15 and I-16 added.
 
 **Decision-status column.** *Settled* = fixed by an existing requirement (the owner ratifies with
 D08, but there is no alternative); *Rec* = recommended, owner confirms; **OPEN-Dnn** = owner chooses.
@@ -22,9 +28,9 @@ D08, but there is no alternative); *Rec* = recommended, owner confirms; **OPEN-D
 |---|---|---|---|
 | Collection name | `cii_{env}_{index_id}`; `index_id = {chunker_short}_{index_version}_{embedding_alias}` (three segments); one collection per index | C §2.2 L66, §6 L274; H §4.1 L93; A10 decision 3 | **OPEN-D05** (Rec A) |
 | Point ID | `chunk_id` (UUIDv5, C §2.2 L60) | C §2.2 L61; H §4.1 L98; A10 decision 3; E L1156 | **OPEN-D04** (Rec A) |
-| Dense vector | named `dense`, size **384**, distance **Cosine** | A4 decision 2; S §2 L23–26; E `embedding_dim` is *measured*, so preflight must record 384 | Settled (approved direction) |
-| Dense provider / model | Qdrant Cloud Inference, `intfloat/multilingual-e5-small` | A4 decision 2 L28; S §2 L26 | Settled (approved direction); input format **OPEN-D06** |
-| Lexical | `qdrant_fulltext_bm25` full-text payload index on `lexical_text` | A4 decision 3; D-17; A10 L14–15; S §2 | Settled; parameters **OPEN-D07** |
+| Dense vector | named `dense`, size **384**, distance **Cosine** | A4 decision 2; S §2 L23–26; E `embedding_dim` is *measured*: recorded as 384 read back from the collection (R8) | Settled (approved direction) |
+| Dense provider / model | Qdrant Cloud Inference, `intfloat/multilingual-e5-small`; `Document{text, model}` at upsert and query (CI-1) | A4 decision 2 L28; S §2 L26 | Settled (approved direction); input format and cap **OPEN-D06** |
+| Lexical | `qdrant_fulltext_bm25` full-text payload index on `lexical_text` | A4 decision 3; D-17; A10 L14–15; S §2 | Settled; parameters **OPEN-D07** (Rec B) |
 | Sparse vector | none in `qdrant_fulltext_bm25` mode (`qdrant_sparse_idf` fallback only, H §4.1 L95) | H §4.1 | Settled |
 | Shards / replicas | 1 / 1 | H §4.1 L97 | Settled (single-node tier) |
 | Storage / quantization | `on_disk` and int8 only if the H §4.6 sizing check requires; no HNSW tuning without measurement | H §4.1 L96, §4.6; S §8 L173 | Settled |
@@ -71,7 +77,7 @@ concerns against S, H, F/E) · **Status**.
 | P12 | `is_amendment` | bool | Required | `filing.is_amendment` (suffix `/A`, C L38) | **bool, required** | `include_amendments` filter | S lacks it | Settled |
 | P13 | `filing_date_int` *(Option A)* / `filing_date` *(Option B)* | integer `YYYYMMDD` / RFC 3339 UTC datetime at 00:00:00Z | Required | `filing.filing_date` (`date`, C L245) | **integer range / datetime range, required** | `filing_date_from/to` | H: `filing_date_int`; S: `filing_date` datetime. PR #4/#5 validator and fixtures encode Option B | **OPEN-D02** (Rec A) |
 | P14 | `report_period_end_int` *(A)* / `report_period_end` *(B)* | integer / datetime; **key absent** when null | Optional | `filing.report_date` (NULL when SEC value is empty, C L246) | **same type as P13, required** | `report_period_from/to` | S marks the index optional; F's contract field exists, so the index is required | **OPEN-D02** (Rec A) |
-| P15 | `fiscal_year` | integer; absent when not derivable | Optional | **derived** (no stored source — N-02); rule in D11 | **integer, required** | `fiscal_years` filter | H: indexed, "conventions §4 label" but no canonical source; S lacks it | **OPEN-D11** (Rec A) |
+| P15 | `fiscal_year` | integer; **key absent** when not derivable | Optional | **derived** at index time by rule D11-A1 from `filing.form_family`, `filing.report_date` and the verified header's `filing_header_filer.fiscal_year_end_mmdd`; never written back to PostgreSQL (no new canonical source, R11) | **integer, required** | `fiscal_years` filter (periodic reports only; null for 8-K, exhibits of 8-Ks, transition reports, ambiguous cases) | H: indexed, "conventions §4 label" but no stored source (N-02); S lacks it | **OPEN-D11** (Rec A1) |
 
 ### 3.4 Section and chunk descriptors
 
@@ -89,7 +95,7 @@ concerns against S, H, F/E) · **Status**.
 |---|---|---|---|---|---|---|---|---|
 | P21 | `text` | string, verbatim chunk text, **no header** | Required | `ChunkText.text` (F L763–764) | none | The only text ever quoted (`quote_excerpt`, H §8.1); V5 input | **Missing in S.** For C2/C3 `lexical_text` carries a header and cannot be quoted | **OPEN-D09** (Rec A: store) |
 | P22 | `text_sha256` | 64 lowercase hex | Required | `document_chunk.text_sha256` (E L992) | none | V5 `CITATION_TEXT_HASH_MISMATCH`; K T-16; `SEC-T-04` | S's `text_hash` hashes `lexical_text` (different value for C2/C3) | Settled |
-| P23 | `lexical_text` | string = `embed_text` byte-for-byte | Required | `ChunkText.embed_text` (F L763–764) | **full-text, BM25 (`qdrant_fulltext_bm25`), required** | Lexical retrieval; never quoted | S: same name, different meaning (S: "normalized chunk text"); H §4.2 L121 = header + text for C2/C3, text for C1 | Settled field; params **OPEN-D07**; composition **OPEN-D06** |
+| P23 | `lexical_text` | string = `embed_text` byte-for-byte | Required | `ChunkText.embed_text` (F L763–764) | **full-text, BM25 (`qdrant_fulltext_bm25`), required** | Lexical retrieval; never quoted. Written explicitly: Cloud Inference does not store its input (CI-6, R7) | S: same name, different meaning (S: "normalized chunk text"); H §4.2 L121 = header + text for C2/C3, text for C1 | Settled field; params **OPEN-D07**; composition **OPEN-D06** |
 | P24 | `embed_text_sha256` | 64 lowercase hex | Required | `document_chunk.embed_text_sha256` (E L993) | none | Integrity of `lexical_text`/embedded text in `verify`; carries S's `text_hash` under a correct name | S `text_hash` ≙ this field (value-equal, R3). Not in H's payload table | Rec (ratify D08) |
 
 ### 3.6 SEC URLs
@@ -172,14 +178,17 @@ for lists, `Range` for dates and years):
 
 **Required payload indexes (D10-B): 11** — the ten filter rows above plus `lexical_text`. Created
 **before** bulk upsert (S §5 L122). Not indexed: `chunk_id`, `filing_id`, `ciks`, `form`,
-`chunker_id` (H lists them). Whether an index on the integer/datetime/bool/keyword types is created
-with specific parameters, and how the collection-info endpoint reports them, is **L-05**; the
-read-only validator must be updated from the live read-back (PR #5 AMB-17).
+`chunker_id` (H lists them). Documented index types (QD-8): `keyword`, `integer` (lookup and range
+both on by default), `bool`, `datetime`, `text`, `uuid`; Match Any is documented on `keyword` and
+`integer` payloads (QD-10), hence `issuer_ids` as keyword (a `uuid` index would save memory, but Match
+Any on it is **L-05**). How the collection-info endpoint reports each index is **L-05**; the read-only
+validator must be updated from the live read-back (PR #5 AMB-17).
 
 Missing-key semantics: a point without `report_period_end_*`/`fiscal_year` is not matched by a
 range/equality filter on that field (consistent with SQL `NULL`); a point without `doc_status` is
-excluded by `== "active"` (fail-closed). Both are **L-10**; they must be asserted by a live test
-before M6 relies on them.
+excluded by `== "active"` (fail-closed). The documentation implies both (a condition needs at least
+one stored value to match; `IsEmpty` matches a missing key; QD-10, QD-11), but they remain **L-10**
+and must be asserted by a live test before M6 relies on them.
 
 ## 7. Text and hash semantics
 
@@ -190,7 +199,7 @@ Definitions (all hex lowercase SHA-256 of UTF-8 bytes):
 | `text` | — | the verbatim, NFKC-normalized chunk text (H §1.1 L22), no header | quote source |
 | `text_sha256` | `text` | `document_chunk.text_sha256` = `Chunk.text_sha256` | **V5**, K T-16, `SEC-T-04` |
 | `embed_text` | — | C1: `text`; C2/C3: `header + SEP + text` (D06) | embedding input **and** `lexical_text` |
-| `embed_text_sha256` | `embed_text` as supplied by the caller, **without** any provider-added `passage: ` prefix | `document_chunk.embed_text_sha256` (E L993) | `IndexService.verify`; replaces S's `text_hash` |
+| `embed_text_sha256` | `embed_text` as supplied by the caller, **without** any provider-added `"passage: "` prefix | `document_chunk.embed_text_sha256` (E L993) | `IndexService.verify`; replaces S's `text_hash` |
 | `source_sha256` | original SEC bytes | `source_artifact.sha256` of the original artifact | LIN-01 (recomputed from storage), not a payload requirement |
 
 Rules:
@@ -222,19 +231,20 @@ Mode `qdrant_fulltext_bm25` on `lexical_text`. Parameters and their status:
 
 | Parameter | Canonical | Evidence | Status |
 |---|---|---|---|
-| tokenizer | `word` | R (S, H, A4 L20) | Settled |
-| lowercase | `true` | R (S, H, A4 L20) | Settled |
-| stemmer | English Snowball | R requirement (H L95, A10 L15); support/shape **L-02** | OPEN-D07 |
-| stopwords | English | R requirement; **L-02** | OPEN-D07 |
-| phrase matching | `true` (conditional) | R (S L31, A4 L20); interaction **L-02**; cost unmeasured | **OPEN-D07** |
-| BM25 scoring | enabled; serialization **from live read-back** | R "enabled"; **L-01** | OPEN-D07 |
-| `k`, `b` | H assumes `k = 1.2`, `b = 0.75` "per query" | R assumption; configurability **L-03** | OPEN-D07 |
+| tokenizer | `word` | R (S, H, A4 L20); D default (`full-text-search.md` L66) | Settled |
+| lowercase | `true` | R (S, H, A4 L20); D default | Settled |
+| stemmer | `{type: "snowball", language: "english"}` | R requirement (H L95, A10 L15); D shape (QD-3); acceptance on 1.20.2 **L-02** | OPEN-D07 |
+| stopwords | `"english"` | R requirement; D shape (QD-3); **L-02** | OPEN-D07 |
+| phrase matching | **omitted** (Rec D07-B); `true` under D07-A | R (S L31, A4 L20); D: independent of BM25, serves only the Phrase Match filter (QD-2) | **OPEN-D07** |
+| BM25 scoring | request `{type: "bm25"}` (`true` is equivalent, QD-1); record the **verbatim read-back** | R "enabled"; D request forms; read-back **L-01** | OPEN-D07 |
+| `k`, `b` | query-time, `k = 1.2`, `b = 0.75` (H §4.1; documented defaults); the parameter is named `k`, not `k1` | D (QD-4) | Settled (values frozen with the lexical config) |
 
 Record in `index_manifest.lexical_config` (E L1136) a canonical-JSON object (C §2.2 `canonical_json`)
-holding the settings **and the verbatim `payload_schema.lexical_text` read-back** and the server
-version; `lexical_config_hash = sha256(canonical_json(that object))` is the frozen field of the
-retrieval freeze (`CHK` `experiment.freeze.frozen_fields`). Illustrative shape (values are
-placeholders, **not** captured from any server):
+holding the settings, **the verbatim `payload_schema.lexical_text` read-back**, the query-time `k`
+and `b` used by the retriever, and the server version; `lexical_config_hash =
+sha256(canonical_json(that object))` is the frozen field of the retrieval freeze (`CHK`
+`experiment.freeze.frozen_fields`). Illustrative shape (values are placeholders, **not** captured
+from any server):
 
 ```json
 {
@@ -246,8 +256,7 @@ placeholders, **not** captured from any server):
   "stopwords": "<as read back>",
   "phrase_matching": "<as decided in D07>",
   "scoring": "<verbatim read-back>",
-  "k1": "<null if not configurable>",
-  "b": "<null if not configurable>",
+  "query_time": {"k": 1.2, "b": 0.75},
   "qdrant_server_version": "<as read at setup>"
 }
 ```
@@ -255,12 +264,19 @@ placeholders, **not** captured from any server):
 ## 10. Dense configuration
 
 Named vector `dense`; size 384; Cosine; model `intfloat/multilingual-e5-small` through Qdrant Cloud
-Inference; the caller supplies `embed_text` (documents) and the raw query text as Documents and adds
-**no** `passage: `/`query: ` prefix (S §6 L148–151, V, canary **L-06**). Chunks are capped below the
-model's documented 512-token input limit (S §6 L146, L160; H §2.1 L62 cap factor 0.8) — the cap source
-changes from the IIT preflight value to the approved model's documented limit (D06). Vector dimension
-is recorded in `index_manifest.embedding_dim` as measured; a mismatch raises `EMBED_DIM_MISMATCH`
-(H §3 L83).
+Inference. The caller supplies `embed_text` (documents) and the raw query text as `Document.text`
+and adds **no** `"passage: "`/`"query: "` prefix: the proxy adds it for E5 models and leaves an existing
+one unchanged (S §6 L148–151; CI-2, CI-3, D; canary **L-06**).
+
+**Cap (D06b-T1, recommended).** Actual XLM-R tokens of `embed_text`, counted with the pinned
+tokenizer (`EVIDENCE_LOG.md` E1.1), ≤ **500** = 512 − 2 special − 2 prefix − 8 margin; for C2/C3 the
+header is capped at 64 tokens, leaving 436 for text. The provider truncates over-length input
+silently (CI-4), so the cap is enforced by the chunker, not by the service. This replaces H §2.1
+L62's `0.8 × embeddings.max_input_tokens` from the IIT preflight, which admits table chunks of about
+675 actual tokens (N-14).
+
+Vector dimension is recorded in `index_manifest.embedding_dim` as read back (384); a mismatch fails
+the upsert (CI-5) and raises `EMBED_DIM_MISMATCH` (H §3 L83).
 
 ## 11. Verification invariants for `PayloadV1` and `IndexService.verify`
 
@@ -282,6 +298,8 @@ Pure checks a validator/`verify` sample can run against PostgreSQL (H §4.4 L132
 | I-12 | `normalized_artifact_id` equals `document_chunk.normalized_artifact_id` |
 | I-13 | `chunker_id` equals the manifest's; `form_family` matches `form`; `is_amendment == form.endswith("/A")` |
 | I-14 | `content_type` ∈ `ChunkContentType` |
+| I-15 | `fiscal_year` equals rule D11-A1 recomputed from PostgreSQL (absent when the rule yields null) |
+| I-16 | Actual tokens of `lexical_text` (= `embed_text`) under the pinned tokenizer ≤ 500 (D06b-T1); checked for every chunk at M3, sampled in `verify` |
 
 ## 12. Illustrative example (synthetic — not computed, not SEC data)
 
