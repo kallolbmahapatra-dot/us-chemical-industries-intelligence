@@ -17,6 +17,10 @@ from typing import Any
 from urllib.parse import quote
 
 from cii.config import Settings
+from cii.platform.vectorstore.qdrant_schema import (
+    ExpectedCollectionSchema,
+    validate_collection_schema,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -27,18 +31,6 @@ class CheckResult:
 
 
 Opener = Callable[..., Any]
-
-# Keep this list aligned with the minimum supported query/filter contract in
-# qdrant-dev-collection-spec.v1.0.1.md. Avoid indexing fields not used in filters.
-_REQUIRED_KEYWORD_INDEXES = (
-    "chunk_id",
-    "cik",
-    "accession_number",
-    "form",
-    "section",
-    "document_status",
-)
-_REQUIRED_DATETIME_INDEXES = ("filing_date",)
 
 
 def _http_json(
@@ -77,96 +69,21 @@ def _result(name: str, status: str, detail: str) -> CheckResult:
     return CheckResult(name=name, status=status, detail=detail)
 
 
-def _index_params(index: Any) -> dict[str, Any]:
-    """Normalize Qdrant's payload-schema params across REST serialization forms."""
-    if not isinstance(index, dict):
-        return {}
-    params = index.get("params", {})
-    if not isinstance(params, dict):
-        return {}
-    # Qdrant serializes the typed TextIndexParams as a tagged 'text' object in
-    # some API/client versions; tolerate the direct form as well.
-    text_params = params.get("text")
-    if isinstance(text_params, dict):
-        return text_params
-    return params
-
-
-def _bm25_enabled(value: Any) -> bool:
-    if value is True or value == "bm25":
-        return True
-    return isinstance(value, dict) and value.get("type", "").lower() == "bm25"
-
-
 def _qdrant_schema_issues(
     result: dict[str, Any],
     settings: Settings,
 ) -> tuple[list[str], list[str]]:
-    """Return (failures, warnings) for the configured collection's read-back schema."""
-    failures: list[str] = []
-    warnings: list[str] = []
-    config = result.get("config", {})
-    params = config.get("params", {}) if isinstance(config, dict) else {}
-    vectors = params.get("vectors", {}) if isinstance(params, dict) else {}
-    vector = (
-        vectors.get(settings.qdrant_dense_vector_name)
-        if isinstance(vectors, dict)
-        else None
+    """Return (failures, warnings) for the configured collection's read-back schema.
+
+    Delegates to the single implementation of the collection contract
+    (qdrant-dev-collection-spec.v1.0.1.md), parameterized by the configured dense vector.
+    """
+    expected = ExpectedCollectionSchema(
+        dense_vector_name=settings.qdrant_dense_vector_name,
+        dense_dimensions=settings.qdrant_dense_dimensions,
     )
-
-    if not isinstance(vector, dict):
-        failures.append("configured named dense vector is missing or has an unexpected schema")
-    else:
-        if vector.get("size") != settings.qdrant_dense_dimensions:
-            failures.append("dense-vector dimension does not match configured model dimension")
-        if str(vector.get("distance", "")).lower() != "cosine":
-            failures.append("dense-vector distance must be Cosine")
-
-    payload_schema = result.get("payload_schema", {})
-    if not isinstance(payload_schema, dict):
-        failures.append("collection payload schema is missing or invalid")
-        return failures, warnings
-
-    lexical_index = payload_schema.get("lexical_text")
-    if not isinstance(lexical_index, dict):
-        failures.append("required lexical_text full-text index is missing")
-    elif lexical_index.get("data_type") != "text":
-        failures.append("lexical_text index must have data_type text")
-    else:
-        text_params = _index_params(lexical_index)
-        if text_params.get("tokenizer") != "word":
-            failures.append("lexical_text tokenizer must be word")
-        if text_params.get("lowercase") is not True:
-            failures.append("lexical_text lowercase normalization must be enabled")
-        if text_params.get("phrase_matching") is not True:
-            failures.append("lexical_text phrase matching must be enabled")
-        if not _bm25_enabled(text_params.get("scoring")):
-            failures.append("lexical_text BM25 scoring is not enabled")
-
-    for field in _REQUIRED_KEYWORD_INDEXES:
-        entry = payload_schema.get(field)
-        if not isinstance(entry, dict):
-            failures.append(f"required keyword index is missing: {field}")
-        elif entry.get("data_type") != "keyword":
-            failures.append(f"payload index {field} must have data_type keyword")
-
-    for field in _REQUIRED_DATETIME_INDEXES:
-        entry = payload_schema.get(field)
-        if not isinstance(entry, dict):
-            failures.append(f"required datetime index is missing: {field}")
-        elif entry.get("data_type") != "datetime":
-            failures.append(f"payload index {field} must have data_type datetime")
-
-    report_period_index = payload_schema.get("report_period_end")
-    if report_period_index is not None and (
-        not isinstance(report_period_index, dict)
-        or report_period_index.get("data_type") != "datetime"
-    ):
-        warnings.append("optional report_period_end index exists with an unexpected type")
-    elif report_period_index is None:
-        warnings.append("optional report_period_end datetime index is not present")
-
-    return failures, warnings
+    report = validate_collection_schema(result, expected)
+    return list(report.failures), list(report.warnings)
 
 
 def check_iit_chat(settings: Settings, *, opener: Opener = urllib.request.urlopen) -> list[CheckResult]:

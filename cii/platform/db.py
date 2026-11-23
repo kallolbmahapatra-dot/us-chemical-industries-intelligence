@@ -1,0 +1,345 @@
+"""Supabase PostgreSQL connection foundation (ADR-0005; E §3.1, §3.13; K §4; preflight P-PG-01/02).
+
+Scope (PR #5): validated connection configuration, a lazily connecting SQLAlchemy 2.x Core engine
+over psycopg 3, a read-only health check and sanitized error translation. There are no tables,
+repositories, migrations or persistence semantics here: the schema of E is applied by reviewed
+Alembic migrations in a later step, and session persistence (D-28) is still open.
+
+Security rules enforced in code:
+
+* TLS is always ``sslmode=verify-full`` (certificate chain and host name). No setting weakens it;
+  a URL that tries to set any TLS, timeout or ``options`` parameter is rejected.
+* Bounded ``connect_timeout`` and server-side ``statement_timeout``.
+* Supabase's transaction-mode pooler (port 6543) is rejected: CII needs session-mode or direct
+  connections for prepared statements and advisory locks (ADR-0005 decision 2).
+* The connection URL (which contains the password) is never rendered in ``repr``, errors or logs.
+* The health check runs in a ``READ ONLY`` transaction that is always rolled back.
+"""
+
+from __future__ import annotations
+
+import os
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any, Literal, Protocol, runtime_checkable
+
+import psycopg
+from sqlalchemy import URL, create_engine, text
+from sqlalchemy.engine import Engine, make_url
+from sqlalchemy.exc import (
+    ArgumentError,
+    DBAPIError,
+    InterfaceError,
+    OperationalError,
+    SQLAlchemyError,
+)
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
+
+from cii.config import ConfigurationError, Settings
+from cii.contracts.enums import ErrorCode
+from cii.contracts.errors import StorageError
+
+APPLICATION_NAME = "cii"
+MINIMUM_SERVER_VERSION_NUM = 150000  # A-04 / ADR-0005 decision 1: PostgreSQL >= 15
+SSL_MODE = "verify-full"
+_SUPABASE_TRANSACTION_POOLER_PORT = 6543
+_ALLOWED_DRIVERS = frozenset({"postgresql", "postgres", "postgresql+psycopg"})
+_FORBIDDEN_URL_PARAMETERS = frozenset(
+    {
+        "sslmode",
+        "requiressl",
+        "sslrootcert",
+        "sslcert",
+        "sslkey",
+        "sslpassword",
+        "sslcrl",
+        "sslcrldir",
+        "sslnegotiation",
+        "sslsni",
+        "gssencmode",
+        "connect_timeout",
+        "options",
+        "application_name",
+    }
+)
+_DATABASE_ERRORS: tuple[type[BaseException], ...] = (SQLAlchemyError, psycopg.Error, OSError)
+
+_SET_READ_ONLY = text("SET TRANSACTION READ ONLY")
+_HEALTH_SQL = text(
+    "SELECT current_setting('server_version_num')::int, current_setting('server_version'), "
+    "current_setting('statement_timeout'), current_setting('transaction_read_only')"
+)
+_TLS_SQL = text("SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()")
+
+
+@dataclass(frozen=True, slots=True)
+class DatabaseConfig:
+    url: str = field(repr=False)
+    ssl_root_cert: str = "system"
+    connect_timeout_s: int = 10
+    statement_timeout_ms: int = 30000
+    _parsed: URL = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "_parsed", _parse_database_url(self.url))
+        if not 1 <= self.connect_timeout_s <= 60:
+            raise ConfigurationError("Database connect timeout must be between 1 and 60 seconds")
+        if not 1 <= self.statement_timeout_ms <= 600000:
+            raise ConfigurationError(
+                "Database statement timeout must be between 1 and 600000 milliseconds"
+            )
+        root = self.ssl_root_cert.strip()
+        if not root:
+            raise ConfigurationError("CII_DATABASE_SSL_ROOT_CERT must be 'system' or a file path")
+        if root != "system" and not os.path.isfile(root):
+            raise ConfigurationError(
+                "CII_DATABASE_SSL_ROOT_CERT must be 'system' or point to a readable CA file"
+            )
+
+    def __repr__(self) -> str:
+        return (
+            f"DatabaseConfig(host={self.host!r}, port={self.port!r}, database={self.database!r}, "
+            f"sslmode={SSL_MODE!r}, connect_timeout_s={self.connect_timeout_s!r}, "
+            f"statement_timeout_ms={self.statement_timeout_ms!r})"
+        )
+
+    @classmethod
+    def from_settings(cls, settings: Settings) -> DatabaseConfig:
+        missing = settings.missing_database_requirements()
+        if missing:
+            raise ConfigurationError(
+                "Database is not configured; missing: " + ", ".join(missing)
+            )
+        assert settings.database_url is not None
+        return cls(
+            url=settings.database_url,
+            ssl_root_cert=settings.database_ssl_root_cert,
+            connect_timeout_s=settings.database_connect_timeout_seconds,
+            statement_timeout_ms=settings.database_statement_timeout_ms,
+        )
+
+    @property
+    def host(self) -> str | None:
+        return self._parsed.host
+
+    @property
+    def port(self) -> int | None:
+        return self._parsed.port
+
+    @property
+    def database(self) -> str | None:
+        return self._parsed.database
+
+    def sqlalchemy_url(self) -> URL:
+        return self._parsed.set(drivername="postgresql+psycopg")
+
+    def connect_args(self) -> dict[str, Any]:
+        """libpq parameters passed by psycopg; they override anything else (none are allowed)."""
+        return {
+            "sslmode": SSL_MODE,
+            "sslrootcert": self.ssl_root_cert.strip(),
+            "connect_timeout": self.connect_timeout_s,
+            "application_name": APPLICATION_NAME,
+            "options": f"-c statement_timeout={self.statement_timeout_ms}",
+        }
+
+
+def _parse_database_url(raw: str) -> URL:
+    parsed: URL | None = None
+    try:
+        parsed = make_url(raw.strip())
+    except (ArgumentError, ValueError, TypeError, AttributeError):
+        parsed = None
+    if parsed is None:
+        # Never echo the value: it contains the database password.
+        raise ConfigurationError("CII_DATABASE_URL is not a valid PostgreSQL connection URL")
+    if parsed.drivername not in _ALLOWED_DRIVERS:
+        raise ConfigurationError("CII_DATABASE_URL must use the postgresql:// scheme")
+    if not parsed.host or not parsed.username or not parsed.database:
+        raise ConfigurationError("CII_DATABASE_URL must include a user, host and database name")
+    forbidden = sorted(key for key in parsed.query if key.lower() in _FORBIDDEN_URL_PARAMETERS)
+    if forbidden:
+        raise ConfigurationError(
+            "CII_DATABASE_URL must not set these parameters (CII controls TLS and timeouts): "
+            + ", ".join(forbidden)
+        )
+    if (
+        parsed.host.lower().endswith(".pooler.supabase.com")
+        and parsed.port == _SUPABASE_TRANSACTION_POOLER_PORT
+    ):
+        raise ConfigurationError(
+            "The Supabase transaction pooler (port 6543) is not supported; use the session "
+            "pooler on port 5432 or a direct connection (ADR-0005)"
+        )
+    return parsed
+
+
+@dataclass(frozen=True, slots=True)
+class DatabaseHealth:
+    server_version_num: int
+    server_version: str
+    statement_timeout: str
+    read_only_transaction: bool
+    tls_in_use: bool | None
+    latency_ms: int
+
+    @property
+    def version_supported(self) -> bool:
+        return self.server_version_num >= MINIMUM_SERVER_VERSION_NUM
+
+    @property
+    def ok(self) -> bool:
+        return self.version_supported and self.tls_in_use is True and self.read_only_transaction
+
+
+@runtime_checkable
+class Database(Protocol):
+    """Database port. Domain modules never see engines, sessions or SQL drivers through it."""
+
+    def health_check(self) -> DatabaseHealth: ...
+
+    def dispose(self) -> None: ...
+
+
+_FAILURE_MESSAGES = {
+    "authentication": "The database rejected the configured credentials.",
+    "tls": "TLS verification of the database connection failed.",
+    "connect_timeout": "The database did not accept a connection within the timeout.",
+    "pool_timeout": "No database connection became available within the timeout.",
+    "statement_timeout": "A database statement exceeded the configured statement timeout.",
+    "database_missing": "The configured database does not exist.",
+    "unavailable": "The database is unavailable.",
+    "unexpected_result": "The database returned an unexpected result.",
+    "database_error": "The database reported an error.",
+}
+_RETRYABLE = frozenset({"connect_timeout", "pool_timeout", "statement_timeout", "unavailable"})
+
+
+def _classify(exc: BaseException) -> tuple[str, str | None]:
+    if isinstance(exc, PoolTimeoutError):
+        return "pool_timeout", None
+    original: BaseException = exc.orig if isinstance(exc, DBAPIError) and exc.orig else exc
+    sqlstate = getattr(original, "sqlstate", None) if isinstance(original, psycopg.Error) else None
+    sniff = str(original).lower()  # inspected only; never stored, logged or re-raised
+    if sqlstate in ("28P01", "28000") or "authentication failed" in sniff:
+        return "authentication", sqlstate
+    if sqlstate == "57014" or "statement timeout" in sniff:
+        return "statement_timeout", sqlstate
+    if "timeout expired" in sniff:
+        return "connect_timeout", sqlstate
+    if any(marker in sniff for marker in ("ssl", "certificate", "tls")):
+        return "tls", sqlstate
+    if sqlstate == "3D000":
+        return "database_missing", sqlstate
+    if sqlstate == "53300" or (sqlstate or "").startswith("08"):
+        return "unavailable", sqlstate
+    if isinstance(original, (psycopg.OperationalError, psycopg.InterfaceError, OSError)):
+        return "unavailable", sqlstate
+    # Only fall back to the SQLAlchemy wrapper type when no driver error is attached; otherwise
+    # the driver error decides (a wrapped ProgrammingError is not an availability problem).
+    if original is exc and isinstance(exc, (OperationalError, InterfaceError)):
+        return "unavailable", sqlstate
+    return "database_error", sqlstate
+
+
+def translate_database_error(
+    exc: BaseException, *, operation: Literal["read", "write"]
+) -> StorageError:
+    """Map a driver/SQLAlchemy exception to a sanitized ``StorageError`` (AMB-03).
+
+    The original message is inspected for classification only. The returned error carries a
+    fixed user message and the five-character SQLSTATE at most, never the server message,
+    connection string, host or SQL parameters.
+    """
+    failure, sqlstate = _classify(exc)
+    return StorageError(
+        ErrorCode.STORE_READ_FAILED if operation == "read" else ErrorCode.STORE_WRITE_FAILED,
+        retryable=failure in _RETRYABLE,
+        user_message=_FAILURE_MESSAGES[failure],
+        details={"component": "postgres", "failure": failure, "sqlstate": sqlstate},
+    )
+
+
+def _unexpected_result() -> StorageError:
+    return StorageError(
+        ErrorCode.STORE_READ_FAILED,
+        retryable=False,
+        user_message=_FAILURE_MESSAGES["unexpected_result"],
+        details={"component": "postgres", "failure": "unexpected_result", "sqlstate": None},
+    )
+
+
+class SqlAlchemyDatabase:
+    """``Database`` adapter: SQLAlchemy 2.x Core engine over psycopg 3 (ADR-0005 decision 3).
+
+    Constructing the adapter does not connect; the first connection is made by a call.
+    """
+
+    def __init__(
+        self,
+        config: DatabaseConfig,
+        *,
+        engine_factory: Callable[..., Engine] = create_engine,
+        clock: Callable[[], float] = time.perf_counter,
+    ) -> None:
+        self._config = config
+        self._clock = clock
+        self._engine = engine_factory(
+            config.sqlalchemy_url(),
+            connect_args=config.connect_args(),
+            pool_pre_ping=True,
+            pool_timeout=config.connect_timeout_s,
+            hide_parameters=True,
+        )
+
+    def __repr__(self) -> str:
+        return f"SqlAlchemyDatabase({self._config!r})"
+
+    def health_check(self) -> DatabaseHealth:
+        started = self._clock()
+        error: StorageError | None = None
+        row: Any = None
+        tls: Any = None
+        try:
+            with self._engine.connect() as connection:
+                connection.execute(_SET_READ_ONLY)
+                row = connection.execute(_HEALTH_SQL).one()
+                tls = connection.execute(_TLS_SQL).scalar()
+                connection.rollback()
+        except _DATABASE_ERRORS as exc:
+            error = translate_database_error(exc, operation="read")
+        if error is not None:
+            raise error
+        latency_ms = max(0, round((self._clock() - started) * 1000))
+        values: tuple[Any, Any, Any, Any] | None = None
+        try:
+            values = (row[0], row[1], row[2], row[3])
+        except (TypeError, IndexError, KeyError):
+            values = None
+        if values is None or isinstance(values[0], bool) or not isinstance(values[0], int):
+            raise _unexpected_result()
+        version_num, version, statement_timeout, read_only = values
+        return DatabaseHealth(
+            server_version_num=version_num,
+            server_version=str(version),
+            statement_timeout=str(statement_timeout),
+            read_only_transaction=str(read_only).lower() == "on",
+            tls_in_use=tls if isinstance(tls, bool) else None,
+            latency_ms=latency_ms,
+        )
+
+    def dispose(self) -> None:
+        self._engine.dispose()
+
+
+__all__ = [
+    "APPLICATION_NAME",
+    "MINIMUM_SERVER_VERSION_NUM",
+    "SSL_MODE",
+    "Database",
+    "DatabaseConfig",
+    "DatabaseHealth",
+    "SqlAlchemyDatabase",
+    "translate_database_error",
+]

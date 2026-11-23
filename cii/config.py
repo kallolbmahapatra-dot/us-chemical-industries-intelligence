@@ -48,6 +48,15 @@ def _positive_int(env: Mapping[str, str], key: str, *, default: int) -> int:
     return value
 
 
+def _bounded_int(
+    env: Mapping[str, str], key: str, *, default: int, minimum: int, maximum: int
+) -> int:
+    value = _positive_int(env, key, default=default)
+    if not minimum <= value <= maximum:
+        raise ConfigurationError(f"{key} must be between {minimum} and {maximum}")
+    return value
+
+
 @dataclass(frozen=True, slots=True)
 class Settings:
     """Validated, immutable runtime configuration; secret values are never rendered."""
@@ -68,6 +77,15 @@ class Settings:
     qdrant_dense_dimensions: int
     qdrant_lexical_mode: str
     preflight_timeout_seconds: int
+    # PR #5 integration foundation. TLS verification is not configurable anywhere: the IIT
+    # client always verifies against system roots plus the IIT CA bundle, Qdrant against system
+    # roots, and PostgreSQL always uses sslmode=verify-full.
+    iit_connect_timeout_seconds: int
+    qdrant_timeout_seconds: int
+    database_url: str | None = field(repr=False)
+    database_ssl_root_cert: str
+    database_connect_timeout_seconds: int
+    database_statement_timeout_ms: int
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:
@@ -129,6 +147,30 @@ class Settings:
             preflight_timeout_seconds=_positive_int(
                 source, "CII_PREFLIGHT_TIMEOUT_SECONDS", default=10
             ),
+            iit_connect_timeout_seconds=_bounded_int(
+                source, "CII_IIT_CONNECT_TIMEOUT_SECONDS", default=10, minimum=1, maximum=60
+            ),
+            qdrant_timeout_seconds=_bounded_int(
+                source, "CII_QDRANT_TIMEOUT_SECONDS", default=10, minimum=1, maximum=60
+            ),
+            database_url=_optional(source, "CII_DATABASE_URL"),
+            database_ssl_root_cert=_required(
+                source, "CII_DATABASE_SSL_ROOT_CERT", default="system"
+            ),
+            database_connect_timeout_seconds=_bounded_int(
+                source,
+                "CII_DATABASE_CONNECT_TIMEOUT_SECONDS",
+                default=10,
+                minimum=1,
+                maximum=60,
+            ),
+            database_statement_timeout_ms=_bounded_int(
+                source,
+                "CII_DATABASE_STATEMENT_TIMEOUT_MS",
+                default=30000,
+                minimum=1,
+                maximum=600000,
+            ),
         )
 
     @property
@@ -150,3 +192,6 @@ class Settings:
         if not self.qdrant_api_key:
             missing.append("CII_QDRANT_API_KEY")
         return tuple(missing)
+
+    def missing_database_requirements(self) -> tuple[str, ...]:
+        return () if self.database_url else ("CII_DATABASE_URL",)
