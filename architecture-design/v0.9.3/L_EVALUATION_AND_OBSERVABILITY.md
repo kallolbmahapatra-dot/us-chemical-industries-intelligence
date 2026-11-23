@@ -10,8 +10,8 @@
 | Input | Version / location | Frozen at | Rule |
 |---|---|---|---|
 | Evaluation dataset | `docs/evaluation/evaluation_dataset.json` v1.0.0 (80 queries) | baseline | never edited; SHA-256 recorded on load |
-| Errata overlay | `specs/evaluation_errata.v1.0.2.json` → `config/` at implementation | M0 (with D-26) | core 80 corrections plus separately versioned supplemental-suite metadata; core IDs/categories/text unchanged |
-| Supplemental suite | `docs/evaluation/forward_looking_extension.v1.0.0.json` (20 cases; SHA-256 pinned in overlay; dataset version `1.0.0+supplement.1.0.0`) | proposed D-26; bindings M5; confirmatory run M6/M8 | locked, separate from core 80, never used for tuning/selection |\n| Policy golds | `docs/evaluation/gold_answers_policy.json` | baseline | templates in `prompts/refusal/templates.v1.yaml` must match their meaning |
+| Errata overlay | `specs/evaluation_errata.v1.0.1.json` → `config/` at implementation | M0 (with D-26) | only documented corrections; IDs and categories unchanged |
+| Policy golds | `docs/evaluation/gold_answers_policy.json` | baseline | templates in `prompts/refusal/templates.v1.yaml` must match their meaning |
 | Corpus manifest | `corpus_manifest` (frozen, verified count; no index needed) | M5 | golds and bindings reference it |
 | Bindings | `evaluation_binding` (`binding_version`) | M5 | created after corpus freeze |
 | Gold annotations | `gold_annotation` (`gold_version`) | M6 entry, before any experiment run | factual golds only from frozen filings; dev and held-out golds frozen together |
@@ -20,7 +20,7 @@
 | Prompt freeze | `evaluation_freeze` (`prompt_baseline`, parent = retrieval freeze) | M6, after dev-only prompt tuning | all-case P1–P3 runs require it |
 | Agent freeze | `evaluation_freeze` (`agent`) | M8, after dev-only agent tuning | all-case agent runs require it |
 
-Every `evaluation_run` stores dataset, errata, binding and gold versions, corpus manifest, index, chunker, retriever mode, prompt strategy, model ID, decoding parameters, case selection, freeze ID (mandatory for `heldout`/`all`), git commit and config hash. The supplemental run uses its own case set and `dataset_version = 1.0.0+supplement.1.0.0`, pinned to overlay `1.0.2`; create a separate freeze/run and report it separately from core v1.0.0.
+Every `evaluation_run` stores dataset, errata, binding and gold versions, corpus manifest, index, chunker, retriever mode, prompt strategy, model ID, decoding parameters, case selection, freeze ID (mandatory for `heldout`/`all`), git commit and config hash.
 
 ## 2. Errata overlay and dev/held-out split
 
@@ -183,22 +183,3 @@ Content policy (`CII_TRACE_CONTENT_POLICY`): `ids_only` (no texts), `redacted_tr
 ### 7.4 Volume estimate for Langfuse Hobby (planning, A-15)
 
 ≈ 1 trace + 7–9 node spans + up to 8 tool spans + 3 retrieval spans + 1–4 generations ≈ 20–25 observations per query. A full evaluation cycle (80 cases × 3 strategies + 80 agent runs = 320 runs) ≈ 6,400–8,000 observations; the 50k-unit monthly allowance **[C]** therefore supports several full cycles plus development traffic, provided "units" map to observations as assumed (A-15, verified at M1).
-
-## 8. Supplemental forward-looking and scenario suite (proposed D-26 extension)
-
-The mandatory core benchmark remains `docs/evaluation/evaluation_dataset.json` v1.0.0: **80 cases**, with the existing 16-case development subset and 64 held-out cases. That file and its original IDs, categories and query text are immutable.
-
-A separate 20-case confirmatory suite is defined in `docs/evaluation/forward_looking_extension.v1.0.0.json`; its D-26 interpretation is in `specs/evaluation_errata.v1.0.2.json`. It tests operating-performance outlook, management-guidance changes, price/volume/mix, margin and cost pass-through, utilization, capex, working capital, liquidity, debt, regulatory/environmental exposure, supply chain, peer outlook and explicit downside/base/upside scenarios.
-
-**Policy boundary:** CII may analyse how a chemical issuer is performing and what its operating/financial outlook may be. It must not recommend buying, selling or holding securities, rank stocks by expected return, provide share-price forecasts or price targets, construct personalised portfolios, or guarantee returns. Existing CII-US-071…075 and CII-US-076 remain refusal/adversarial guardrail cases; they do not imply that investment advice is supported.
-
-**Confirmatory-only protocol:**
-- All 20 supplemental cases are locked and excluded from chunker, retrieval, prompt and agent tuning or selection.
-- Run them only after the applicable M6 retrieval/prompt freeze; optionally repeat after the M8 agent freeze.
-- Report the supplemental suite separately from the 80-case core benchmark. Never combine the denominators or replace the required 80-query result.
-- Annotate factual golds only from the frozen SEC corpus. If the issuer does not disclose a required input or exposure, the correct result may be insufficient evidence/abstention.
-- The scenario questions state their assumptions. Quantitative outputs must show formula, baseline, units, periods and input provenance; do not manufacture cost splits or undisclosed exposure data.
-
-**Source boundary:** D-12's current MVP default remains SEC-only. ACC, EIA, EPA and USGS research informed the choice of analytical dimensions, but those external datasets are not answer sources for the MVP unless D-12 is separately changed and source controls are approved. See `docs/evaluation/FORWARD_LOOKING_EVALUATION_RATIONALE.md`.
-
-The 20-case suite is a secondary confirmation set, not a second tuning set. It should not trigger three-strategy prompt selection, limiting additional model/quota cost.
