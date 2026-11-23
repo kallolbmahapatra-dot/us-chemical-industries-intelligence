@@ -1,5 +1,6 @@
-from cii.config import ConfigurationError, Settings
 import unittest
+
+from cii.config import ConfigurationError, Settings
 
 
 BASE_ENV = {
