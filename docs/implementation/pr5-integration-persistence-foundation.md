@@ -44,7 +44,7 @@ This document separates three kinds of basis for every element:
 | `cii/contracts/model_gateway.py` | `ChatMessage`, `ChatRequest`, `ChatResponse`, `TokenUsage` |
 | `cii/contracts/storage.py` | `ObjectKey`, `PutResult`, `ObjectMeta` |
 | `cii/platform/tls.py` | Verified TLS contexts (system roots; system roots + private CA); TLS-cause detection |
-| `cii/platform/httpx_guards.py` | Total request deadline hooks; header-safe credential check |
+| `cii/platform/httpx_guards.py` | Deadline check after the headers and between body chunks (not a strict total deadline, AMB-19); uncompressed-only and size-limited responses; header-safe credential check |
 | `cii/platform/models/gateway.py` | `ChatModel` protocol |
 | `cii/platform/models/sanitize.py` | `<think>` removal, `raw_reasoning_present` detection |
 | `cii/platform/models/iit_chat.py` | `IITChatConfig`, `ChatCapabilities`, `IITChatModel` |
@@ -54,11 +54,15 @@ This document separates three kinds of basis for every element:
 | `cii/platform/db.py` | `DatabaseConfig`, `Database` protocol, `SqlAlchemyDatabase`, `DatabaseHealth`, `translate_database_error` |
 | `cii/platform/objectstore/base.py` | `ObjectStore` protocol with the G §8 immutability contract |
 | `cii/platform/objectstore/keys.py` | `content_address_key`, `validate_object_key`, `digest_of_key` |
-| `cii/config.py` | Existing PR #4 settings, extended with bounded timeouts and database settings |
+| `cii/config.py` | Existing PR #4 settings, extended with bounded timeouts and database settings; provider base-URL and collection-name validators shared by `Settings` and the adapters |
+| `cii/contracts/export.py`, `schemas/contracts.json` | JSON Schema export of every contract model and enum, and its committed snapshot (CT-01) |
+| `.gitleaks.toml` | Secret-scan configuration: default rules plus one narrow allowlist for the sealed manifests |
 | `cii/preflight.py` | Existing PR #4 preflight; Qdrant schema rules now delegate to the shared validator |
 | `cii/live_checks.py` | Owner-run, read-only live checks of the PR #5 adapters (`python -m cii.live_checks`); never run by CI |
 | `tests/fakes/` | `FakeChatModel`, `InMemoryObjectStore`, `FakeDatabase`, `FakeVectorStoreInspector`, SQLAlchemy stub, Qdrant HTTP double |
 | `tests/fixtures/qdrant/` | Synthetic Qdrant 1.20.x REST payloads (labelled synthetic, see its README) |
+| `tests/fixtures/postgres/` | Connect-time driver errors **recorded** from the real libpq/psycopg/SQLAlchemy stack (see its README) |
+| `tests/tools/` | Hand-run, loopback-only tools: the recorder for the fixture above and the HTTP deadline measurement. Never run by pytest or CI |
 | `tests/conftest.py` | Blocks sockets, DNS and psycopg connections in every test |
 
 Layering follows M §3: `cii.contracts` imports only pydantic and the standard library (asserted by
@@ -79,22 +83,28 @@ only and contains no domain logic.
 | IIT chat via OpenAI-compatible endpoint | ADR-0004 decision 1 (accepted); ADR-0013 decision 1 (specified); A-01 (assumption) | `platform/models/iit_chat.py` | `test_iit_chat.py` (mocked transport) |
 | SDK over explicit httpx client, no SDK retries | ADR-0013 decision 1 (specified); see AMB-01 | `build_http_client`, `IITChatModel.__init__` | `test_http_client_verifies_tls…`, `test_failures_are_translated…` (one request per call) |
 | Capability-gated optional parameters | F §3 comments; ADR-0013 decision 3 (specified) | `ChatCapabilities`, `_request_body` | `test_optional_parameters_are_sent_only_when_capabilities_allow` |
-| Reasoning removal | ADR-0013 decision 4, ADR-0011 decision 8, K §6, RES-07 (specified) | `platform/models/sanitize.py` | `test_sanitize.py`, `test_reasoning_content_field_is_flagged_but_never_returned` |
+| Reasoning removal | ADR-0013 decision 4, ADR-0011 decision 8, K §6, RES-07 (specified) | `platform/models/sanitize.py` (every cut position comes from a match on the string being cut) | `test_sanitize.py` (U+0130 cases, an offset-free oracle, an ASCII differential against the previous implementation), `test_reasoning_content_field_is_flagged_but_never_returned` |
 | Token usage reported or estimated | ADR-0013 decision 6; E `model_usage_ledger` (specified); AMB-04 | `IITChatModel._usage` | `test_missing_or_invalid_usage_is_estimated_and_flagged` |
 | TLS verification always on; private CA only for IIT | K §4, T-15, SEC-T-14 (specified) | `platform/tls.py` | `test_tls.py`, `test_no_setting_can_disable_tls_verification` |
-| Bounded timeouts | ADR-0013; K §4; assignment (specified) | `iit_chat._timeout`, `QdrantConfig.timeout_s`, `DatabaseConfig` | per-request timeout assertions; settings bound tests |
+| Bounded timeouts | ADR-0013; K §4; assignment (specified) | `iit_chat._timeout`, `QdrantConfig.timeout_s`, `DatabaseConfig`, `httpx_guards` | per-request timeout assertions; settings bound tests; fake-clock tests of the body-phase check. **The observed bounds are in §4.5; this is not a strict total deadline (AMB-19)** |
+| Bounded, uncompressed provider responses | Review round 3 (implementation choice) | `httpx_guards.response_guard`, `request_identity_encoding` | `test_httpx_guards.py` (size at/over the limit, declared and undeclared length, compression bomb refused with no decoder call, identity accepted) |
+| Provider URL and collection-name allowlists | Conventions §6 for names (specified); review round 3 | `config.validate_https_base_url`, `validate_collection_name` | `test_config_validation.py` (userinfo, query, fragment, port, whitespace, dot segments; messages never echo the value) |
+| No ambient proxy for provider traffic | Review round 3 (implementation choice); AMB-20 | `trust_env=False` on both httpx clients | `test_httpx_guards.py` (premise: a default client would use the proxy; neither adapter does) |
+| Contract JSON Schema snapshot (CT-01) | F §7; N §3 (specified) | `contracts/export.py`, `schemas/contracts.json` | `test_schema_snapshot.py`; `python -m cii.contracts.export --check` |
 | Qdrant collection contract | Qdrant spec v1.0.1 §2, §5 (owner-approved design); ADR-0004 decisions 2–3 | `vectorstore/qdrant_schema.py` | `test_qdrant_schema.py` (synthetic 1.20.x payloads); unchanged `tests/test_preflight.py` |
 | Qdrant ≥ 1.20.0 | spec v1.0.1 §2 (owner-approved design) | `server_version_supported` | `test_server_version_parsing`, `test_old_server_version_fails_the_inspection` |
 | Read-only Qdrant access, no collection changes | spec v1.0.1 §1, §9; assignment prohibition | `vectorstore/qdrant.py` | `test_non_get_requests_are_refused…`, GET-only assertions |
 | Supabase PostgreSQL ≥ 15, session/direct mode | ADR-0005 decisions 1–2 (specified); A-04; D-14 (approved) | `platform/db.py` | `test_db.py` (pooler port 6543 rejected, version check) |
 | SQLAlchemy 2 Core + psycopg 3 | ADR-0005 decision 3 (specified) | `SqlAlchemyDatabase` | `test_real_engine_passes_verify_full_and_timeouts_to_libpq` (driver patched) |
+| Database error classification | AMB-03 (implementation choice) | `db._classify` | `test_db.py` (post-connect errors, which carry an SQLSTATE) and `test_db_driver_errors.py` (**connect-time errors recorded from the real driver**, which carry none) |
 | TLS `verify-full`, bounded connect/statement timeouts | K §4 (specified); assignment | `DatabaseConfig.connect_args` | `test_connect_args_always_verify_full…`, URL rejection table |
 | Read-only health check | P-PG-01/02 subset (specified, preflight not run) | `SqlAlchemyDatabase.health_check` | `test_health_check_runs_read_only_and_rolls_back` |
 | Object store port, content addressing, no overwrite | F §3; ADR-0005 decisions 4–5; G §8; E §3.4 CHECK (specified) | `platform/objectstore/` | `tests/contract/test_object_store_conformance.py`, `test_objectstore_keys.py` |
 | No live calls in unit tests | N §1 (specified) | `tests/conftest.py` | `tests/security/test_no_network.py` |
 | Secrets never in repr, errors, logs | K §4, §7; T-12, T-17; SEC-T-03/11/13 (specified) | all adapters | `tests/security/test_secret_handling.py`, log capture in `test_iit_chat.py` |
 | Python 3.12 and locked dependencies | D-30 (approved) | `pyproject.toml`, `uv.lock`, CI | `uv lock --check`, hash-locked wheel install (verification report) |
-| Dependency vulnerability check | K §9, T-13 (specified) | — | `pip-audit` (verification report) |
+| Dependency vulnerability check | K §9, T-13 (specified) | CI job `security-scans` | `pip-audit==2.10.1 --require-hashes` over the exported lock; also run locally (verification report) |
+| Secret scanning | N §2 (specified) | CI job `security-scans`, `.gitleaks.toml` | `gitleaks` 8.30.1 over history and working tree; the verification report records the negative control |
 | Fakes for parallel work | F §8; M §1 `tests/fakes/`; N §1 (specified) | `tests/fakes/` | conformance suites run fakes and real adapters through the same assertions |
 
 ---
@@ -111,8 +121,17 @@ only and contains no domain logic.
   supported; until preflight measures them both flags default to `False`.
 * Timeouts: `connect = min(CII_IIT_CONNECT_TIMEOUT_SECONDS, timeout_s)`, read/write/pool =
   `ChatRequest.timeout_s` (≤ 120 s by contract). httpx timeouts bound each operation, not the
-  request, so a total deadline of `timeout_s` is also enforced after the headers and between
-  body chunks; worst case ≈ `timeout_s` plus one blocked read.
+  request. On top of them a deadline of `timeout_s` is **checked** once the response headers have
+  arrived and after every body chunk. That is not a strict total deadline: see §4.5 for what was
+  measured and what remains open (AMB-19).
+* Responses: requested and accepted uncompressed only (`Accept-Encoding: identity`; any other
+  `Content-Encoding` is refused before decoding), at most 2 MiB (a declared `Content-Length` over
+  the limit is refused before reading; an undeclared body is counted as it streams). A refused
+  response is `LLM_SCHEMA_INVALID`, not retryable, `details.failure` = `response_too_large` or
+  `content_encoding_refused`.
+* Route: the explicit httpx client has `trust_env=False`, so `HTTP(S)_PROXY`, `ALL_PROXY` and
+  `NO_PROXY` are ignored (AMB-20). The base URL must be a plain absolute HTTPS URL: no user
+  information, query or fragment.
 * The API key must be printable ASCII without whitespace (rejected at configuration, never
   echoed), so it can never trigger an encoding error that would carry the header value.
 * Outgoing headers: `Authorization: Bearer …`, standard HTTP headers, `User-Agent: cii/0.1.0`.
@@ -132,7 +151,8 @@ only and contains no domain logic.
 | HTTP 400/413/422 naming the context length | `LLM_CONTEXT_OVERFLOW` | no | `context_overflow` |
 | Other HTTP < 500 (including an unfollowed redirect) | `LLM_HTTP_4XX` | no | `http_client_error` |
 | HTTP ≥ 500 | `LLM_HTTP_5XX` | yes | `unavailable` |
-| Connect or read timeout | `LLM_TIMEOUT` | yes | `timeout` |
+| Connect or read timeout, or the post-header deadline | `LLM_TIMEOUT` | yes | `timeout` |
+| Body over 2 MiB, or compressed | `LLM_SCHEMA_INVALID` | no | `response_too_large` / `content_encoding_refused` |
 | Certificate or handshake failure | `LLM_TLS_ERROR` | no | `tls` |
 | Connection refused / DNS / reset | `LLM_HTTP_5XX` (AMB-02) | yes | `connection` |
 | Any other client-side exception (catch-all, F §6 rule 1) | `LLM_HTTP_5XX` | no | `client_error` |
@@ -147,11 +167,21 @@ only and contains no domain logic.
 * `inspect()` returns server version support, schema failures and warnings; `require_ready()`
   raises `INDEX_NOT_READY` with the failure list. Missing required indexes or wrong required
   parameters are failures; a missing optional `report_period_end` index is a warning (spec §5).
+  **`require_ready()` checks conformance to Qdrant dev collection spec v1.0.1 only.** That spec
+  conflicts with the architecture's index and payload contracts (AMB-08, unresolved), so passing
+  it is a temporary check and must not be used as the M6 gate; the error message says so.
+* The collection name must follow conventions §6: lower-case slug starting `cii_` (letters,
+  digits, single underscores, ≤ 64 characters). It is validated in `QdrantConfig`, in `Settings`
+  and again in `collection_info()` before any request, because the name becomes a path segment
+  and `..` survives percent-encoding. The URL rules and the response limits are the same as for
+  IIT (§4.1); `trust_env=False` applies here too.
 * Errors: 401/403 → `QDRANT_UNAVAILABLE` (not retryable, `authentication`); 404 on the collection
   → `INDEX_NOT_READY` (`collection_missing`); 429 and ≥ 500, timeouts (including the total
   deadline) and connection failures → `QDRANT_UNAVAILABLE` (retryable); TLS, malformed or
   undecodable responses (including excessively nested JSON) → `QDRANT_UNAVAILABLE` (not
-  retryable); any other client-side exception → `client_error` (not retryable).
+  retryable); a body over 2 MiB or a compressed one → `QDRANT_UNAVAILABLE` (not retryable,
+  `response_too_large` / `content_encoding_refused`); any other client-side exception →
+  `client_error` (not retryable).
 
 ### 4.3 PostgreSQL (`SqlAlchemyDatabase`)
 
@@ -173,14 +203,44 @@ only and contains no domain logic.
   pooler-to-server link rather than CII's connection. `DatabaseHealth.ok` requires PostgreSQL
   ≥ 15, TLS on CII's connection, a read-only transaction and the configured statement timeout
   actually applied by the server (a pooler that drops the `options` parameter fails the check).
-* `translate_database_error` maps driver errors to `StorageError` (AMB-03): authentication
-  (28P01/28000), statement timeout (57014), connect timeout, TLS trust failures (specific
-  certificate/handshake phrases only), configuration (a pooler or server refusing a startup
-  parameter such as `options`, not retryable), missing database (3D000), unavailable (08xxx, 53300,
-  57P01–57P03, transient `SSL SYSCALL`/closed-connection drops, operational/interface errors),
-  pool timeout, other database errors. Classification follows the underlying driver error, not
-  the SQLAlchemy wrapper type. Only the SQLSTATE is kept; the server message is inspected and
-  discarded.
+* `translate_database_error` maps driver errors to `StorageError` (AMB-03). **How the real driver
+  reports failures decides how they must be classified:**
+  * A failure *while connecting* (wrong database, wrong password, refused, dropped, timed out) is
+    raised by psycopg as a plain `OperationalError` whose `sqlstate` is `None`, or as
+    `psycopg.errors.ConnectionTimeout` for a timeout. The server's SQLSTATE appears only inside
+    the message (`FATAL:  database "x" does not exist`). This was recorded from the real
+    libpq 18 / psycopg 3.3.9 / SQLAlchemy 2.0.58 stack (`tests/fixtures/postgres/`).
+  * A failure *after* the connection exists is raised as the psycopg class for its SQLSTATE and
+    `sqlstate` is set.
+  The classifier therefore blanks every double-quoted identifier (host, database, role,
+  relation) before matching text, so a database *named* `timeout expired` or `certificate`
+  cannot steer it; recognises the few connect-time server rejections it acts on by their fixed
+  PostgreSQL text behind the `FATAL:` label (`password authentication failed`, `role … does not
+  exist`, `no pg_hba.conf entry`, `database … does not exist`) and treats them as the SQLSTATE
+  they carry; and lets a definite server rejection outrank a transport failure in a combined
+  message. Order: authentication (28P01 / 28000) → missing database (3D000, **not retryable**)
+  → configuration (a pooler or server refusing a startup parameter such as `options`, not
+  retryable) → statement timeout (57014) → connect timeout → transient `SSL SYSCALL` /
+  closed-connection drops → TLS trust failures (specific certificate/handshake phrases only) →
+  unavailable (08xxx, 53300, 57P01–57P03, any other operational/interface error, connection
+  refused) → pool timeout → other database errors. Classification follows the underlying driver
+  error, not the SQLAlchemy wrapper type.
+  * Retryable: connect timeout, pool timeout, statement timeout, unavailable (including
+    *connection refused*, because a restarting server refuses connections). Not retryable:
+    authentication, missing database, configuration, TLS, other database errors.
+  * Known limits: messages are matched in English only; a connect-time message the classifier
+    does not recognise stays a retryable availability failure and is never promoted to a
+    permanent one, so the caller's retry budget ends the retrying of a permanent fault it could
+    not recognise. A wrong host or port is indistinguishable from an outage and is retryable.
+  * Only the SQLSTATE *the driver reported* is kept in `details.sqlstate`, so it is `None` for
+    every connect-time failure even when the classification is certain; the server message is
+    inspected and discarded.
+* Timeouts: `connect_timeout` is libpq's and is **at least 2 s** (a configured 1 is interpreted
+  as 2; observed 2.00 s). PostgreSQL documents it as applying to each host name or IP address
+  separately, so a name that resolves to several addresses can wait up to that many times the
+  value (documented behaviour; not exercised here because multi-host URLs are rejected and the
+  container resolves `localhost` to one address). `statement_timeout` is applied by the server
+  and verified by `health_check()`.
 
 ### 4.4 Object storage (`ObjectStore` port)
 
@@ -188,6 +248,38 @@ The port contract (in `objectstore/base.py`) and the conformance suite fix the s
 future adapter must meet: content-addressed keys only, suffix matching the codec, idempotent put,
 `STORE_HASH_MISMATCH` instead of overwrite, `STORE_NOT_FOUND` on a missing get. Only the
 in-memory fake implements it in this PR.
+
+### 4.5 What the HTTP timeout and deadline guards guarantee (measured)
+
+The unit tests prove CII's logic with a fake clock and an in-memory transport. They cannot show
+what real sockets do, so `tests/tools/measure_http_deadlines.py` puts the adapters' hooks on an
+httpx client and points it at loopback peers that stall in each phase. Read timeout = deadline
+budget = 1.0 s; two samples on the verification machine:
+
+| Peer behaviour | Observed (sample 1 / 2) | Ended by |
+|---|---|---|
+| Accepts the connection, never answers | 1.09× / 1.08× | read timeout |
+| TCP accepted, TLS handshake never answered | 1.04× / 1.04× | connect timeout |
+| Body trickling, 1 byte every 0.5 s | 1.05× / 1.05× | the deadline check |
+| Body trickling, 1 byte every 0.9 s | 1.84× / 1.86× | the deadline check, one blocked read late |
+| **Headers trickling, 1 byte every 0.5 s** | **≥ 12.05× / ≥ 12.05×** | **the experiment's 12 s cap, not the client** |
+| **Headers trickling, 1 byte every 0.9 s** | **≥ 12.65× / ≥ 12.66×** | **the experiment's 12 s cap, not the client** |
+
+Consequences, stated without softening:
+
+* The guarantee is: a silent peer or a stalled handshake is bounded by about one timeout, and a
+  body that keeps arriving is cut off at the deadline plus at most one blocked read (≈ 2× the
+  budget, 1.86× observed).
+* **It is not a strict total deadline.** Nothing is checked while response *headers* are still
+  arriving (httpx offers no hook there), and every header read restarts the per-read timeout, so
+  a peer that sends header bytes slightly faster than the read timeout is not stopped by the
+  guard. The earlier wording ("a slowly trickling response cannot run unbounded", "total
+  deadline") overstated this and has been corrected.
+* TCP connect and the TLS handshake each have the connect timeout in httpcore, so the connect
+  phase can in principle take twice the connect timeout (documented behaviour; not measured).
+* A strict bound needs a read timeout that shrinks to the remaining budget: a custom httpcore
+  network layer, an async client with `asyncio.timeout`, or a watchdog that closes the
+  connection. That is a transport architecture decision, deliberately not made here (AMB-19).
 
 ---
 
@@ -207,7 +299,13 @@ in-memory fake implements it in this PR.
   dedicated context only; there is no configuration switch that disables verification.
 * **Network in tests:** sockets, DNS and psycopg connections are blocked for every test.
 * **Repository hygiene:** a test fails if any `.env`, key or certificate file is present in the
-  working tree; the CI lock check and `pip-audit` cover the dependency supply chain.
+  working tree. CI runs `uv lock --check`, and a separate `security-scans` job runs
+  `pip-audit --require-hashes` over the exported lock and `gitleaks` over the full history and
+  the working tree (`.gitleaks.toml`: default rules; one allowlist entry for the sealed
+  `MANIFEST.sha256.json` files, whose file names containing "access" next to a SHA-256 digest
+  look like an API key). Both tools are pinned; gitleaks is checksum-verified.
+* **Provider routes:** both httpx clients ignore proxy environment variables (`trust_env=False`);
+  base URLs reject user information, queries and fragments, so credentials cannot ride in a URL.
 
 ---
 
@@ -226,7 +324,7 @@ and a proposed resolution for the owner. Nothing here is presented as approved.
 | AMB-06 | F §3 `VectorStore` includes create/upsert/delete/drop; this PR is prohibited from them. | `vectorstore/base.py` | Read-only `VectorStoreInspector` (F's `server_version` + raw collection read-back). | Implement the full port at M6 behind separately reviewed setup steps. |
 | AMB-07 | F §3 names `qdrant-client` for the Qdrant adapter. | `vectorstore/qdrant.py` | Plain REST over `httpx` for the read-only adapter (validator needs the raw REST read-back; PR #4 preflight already uses REST; avoids grpc/numpy dependencies and client/server model skew). | Confirm for read-only inspection; decide the M6 write-path client separately. |
 | AMB-08 (analysed in `qdrant-schema-reconciliation-proposal.md`; **unresolved**) | Qdrant spec v1.0.1 payload/point rules differ from H §4.2 `payload.v1` and conventions §2.2: `accession_number` vs `accession`; `section` vs `section_code`; `document_status` (`staged/indexable/superseded/quarantined`) vs `doc_status` (`active/withdrawn/superseded`); `filing_date` datetime vs `filing_date_int`; `issuer_id` vs `issuer_ids`; point ID = UUIDv5(namespace, chunk_id) vs point ID = `chunk_id`. H §4.1 also lists `scoring: true`, English stemmer and stopwords, which spec v1.0.1 does not. | spec v1.0.1, H §4.1–4.2, conventions §2.2 | Validator follows spec v1.0.1 as instructed (ADR-0004); `PayloadV1` and point-ID mapping are **not** implemented; stemmer/stopwords not validated. | Reconcile in spec v1.0.2 or an H amendment before any indexing (M6). |
-| AMB-09 | Collection name `cii_dev_v1` (spec v1.0.1) vs conventions §6 `cii_{env}_{index_id}` with a three-segment `index_id`. | spec v1.0.1, conventions §6 | Collection name stays configurable, default `cii_dev_v1`. | Align naming when the index manifest is implemented. |
+| AMB-09 | Collection name `cii_dev_v1` (spec v1.0.1) vs conventions §6 `cii_{env}_{index_id}` with a three-segment `index_id`. | spec v1.0.1, conventions §6 | Collection name stays configurable, default `cii_dev_v1`; it must satisfy the conventions §6 slug rule (`cii_` + lower-case slug, ≤ 64), which `cii_dev_v1` and `cii_prod_c2_v1_e1` both do. | Align naming when the index manifest is implemented. |
 | AMB-10 | Implemented settings (PR #4) use `CII_`-prefixed credential names (`CII_IIT_API_KEY`), `CII_ENVIRONMENT` with `local/test/staging/production`, and `CII_SEC_USER_AGENT_*`; conventions §6 / K §4 / preflight spec name `IIT_LLM_API_KEY`, `DATABASE_URL`, `QDRANT_API_KEY`, `CII_ENV` with `dev/ci/prod`, and `CII_SEC_UA_*`. | `cii/config.py`, `.env.example` | Follows the existing implemented convention (`CII_DATABASE_URL`, etc.); renames nothing. | Owner chooses one convention; apply it in one dedicated rename PR. |
 | AMB-11 | M §1 places settings in `cii/platform/config.py` on pydantic-settings with `SecretStr` (K §4); PR #4 implemented `cii/config.py` as a frozen dataclass with `repr=False`. | `cii/config.py` | Extends the existing dataclass; does not move it. | Migrate with AMB-10 if the owner wants the specified mechanism. |
 | AMB-12 | Identifier collisions: "D-39" in the sealed register is the NT single Part II box decision, while `docs/decisions/ADR-0004…` is titled "ADR-0004 (D-39)" (Qdrant); `ADR-0004` also exists as the sealed "modular monolith" ADR. | `docs/decisions/ADR-0004-…`, sealed register | Not modified (PR #4 content). | Renumber the Qdrant decision in a docs-only change. |
@@ -236,6 +334,8 @@ and a proposed resolution for the owner. Nothing here is presented as approved.
 | AMB-16 | D-34 (object storage provider) is open. | `cii/platform/objectstore/` | Port, rules and fake only; no S3 or local adapter; no storage settings. | Resolve D-34, then add adapters behind the conformance suite. |
 | AMB-17 | The exact Qdrant 1.20.2 REST serialization of text-index `scoring` was not captured from the live cluster (spec v1.0.1 §5 requires it). | `tests/fixtures/qdrant/` | Fixtures are synthetic and labelled; validator accepts `true`, `"bm25"`, `{"type": "bm25"}`. | Owner captures one read-only `GET /collections/cii_dev_v1` locally and adds it as a fixture. |
 | AMB-18 | Preflight spec P-QD-02 creates and deletes a temporary collection; this PR must not change any collection. | `specs/integration_preflight.v1.1.yaml` | Not implemented. | Run P-QD-02 only in the separately authorized setup step. |
+| AMB-19 | No strict total request deadline: nothing bounds the response-header phase (measured, §4.5). Earlier PR #5 text (the PR description, the round-1 report row, code docstrings) described a "total deadline". | `httpx_guards.py`, both adapters | Per-operation timeouts plus a deadline checked after the headers and between body chunks; the observed bounds are documented and no stronger claim is made. | Choose: accept the documented bound; a custom httpcore network layer with remaining-budget reads (about 60 lines, couples to httpcore internals); or an async client with `asyncio.timeout`. Needs an ADR-0013 note either way. |
+| AMB-20 | Provider calls carry an API key; the default `httpx` behaviour (`trust_env=True`) silently routes them through `HTTP(S)_PROXY`/`ALL_PROXY` and honours `NO_PROXY`. | both httpx clients | `trust_env=False`: no ambient proxy. **Behind a mandatory proxy the live checks now fail as `connection` until an explicit proxy setting exists.** The change is one line per client to revert. | Confirm no ambient proxy; if the owner's network needs one, add an explicit, validated `CII_*_PROXY` setting (and a test) rather than relying on the environment. |
 
 ---
 
@@ -249,7 +349,7 @@ regression test; a mutation check confirmed those tests fail against the pre-fix
 |---|---|---|
 | Database URL query parameters could override host, port and TLS (`?port=6543`, `?host=/socket`, `?sslkeylogfile=`, `ssl_min_protocol_version`, `channel_binding`); trailing-dot host bypassed the pooler rule | High | Fixed: no query parameters; strict host syntax; effective libpq target verified |
 | Some exceptions escaped untranslated and carried the key (`httpx.DecodingError`; `UnicodeEncodeError` from a non-ASCII key; `RecursionError` on nested JSON) | Medium | Fixed: header-safe key validation, adapter catch-alls, `RecursionError` handled |
-| httpx timeouts are per operation, not total | Medium | Fixed: total deadline hooks on both HTTP adapters |
+| httpx timeouts are per operation, not total | Medium | Mitigated, **not** fixed as first stated: deadline hooks check after the headers and between body chunks; header-phase trickling is unbounded (§4.5, round 3, AMB-19) |
 | Health check read TLS of the pooler link and did not verify the statement timeout | Medium-low | Fixed: client-side `ssl_in_use`; timeout read in ms and compared |
 | Transient `SSL SYSCALL` drops and 57P0x classified non-retryable; host names containing "ssl" misclassified | Low | Fixed: specific marker lists; 57P class retryable |
 | Unescaped `@` in the password exposed part of it in `repr` | Low | Fixed by host-syntax validation |
@@ -257,6 +357,26 @@ regression test; a mutation check confirmed those tests fail against the pre-fix
 | Test gaps (relative imports, `gethostbyname`, async psycopg, own-client TLS, host/port override) | — | Fixed: tests extended |
 | Stub-engine health test cannot prove ordering inside a real PostgreSQL transaction | — | Accepted limitation; covered by owner-run P-PG-02 (§8) |
 | Blank new settings made the unrelated preflight exit 2 | — | Fixed: blank means default for the PR #5 settings; invalid values still fail fast |
+
+### 7.1 Independent review, round 3: dispositions
+
+Each blocking finding was reproduced on the unmodified code first, and each fix has tests that fail
+against the pre-fix code (mutation checks are in the verification report). The report's own
+numbering for F-04…F-14 was not available in the repository, so those items are listed by topic.
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| **F-01** `strip_reasoning` took positions from `text.lower()` and sliced the original. U+0130 (İ) lowercases to two code points, shifting every later index: the answer was truncated (`İİİSECRET</think>ok` → empty) or tag fragments and reasoning were kept (`İ×7 + <think>…` kept the whole tag) | Blocking | **Fixed.** All positions come from regex matches on the string being cut; one flag set for all three patterns. 45 of the new tests fail on the old code. ASCII behaviour is identical (5,000-case differential against the previous implementation) |
+| **F-02** Connect-time libpq failures arrive as `psycopg.OperationalError` with `sqlstate=None`; a missing database was classified retryable `unavailable`. Also: a database named `certificate` was classified `tls`, and a relation named `timeout expired` as a connect timeout | Blocking | **Fixed** (§4.3). Cases are **recorded from the real driver**, not constructed. The earlier statement "SQLSTATE-first classification" was true only for errors after the connection exists |
+| **F-03 / F-05** "total deadline" claims | Blocking (claim) | **Corrected, not engineered away.** Measured (§4.5): header trickling is not bounded by the guard. Claims in code, docs and tests now state the observed bounds; the decision on a strict deadline is AMB-19 |
+| Response size and decompression limits | High | **Fixed**: identity encoding only, 2 MiB cap, refused before decoding; compression bomb refused with no decoder call |
+| URL user information, query and fragment | High | **Fixed**: rejected in `Settings`, `IITChatConfig` and `QdrantConfig`; messages never echo the value |
+| Collection-name validation | Medium | **Fixed**: conventions §6 allowlist; `..` previously survived percent-encoding and would have read `/` |
+| `trust_env` / proxy behaviour | Medium | **Decided and documented**: `trust_env=False` (AMB-20). Behaviour change, flagged for the owner |
+| `require_ready` wording | Low | **Fixed**: states it is a temporary spec v1.0.1 conformance check, not the M6 gate (AMB-08) |
+| Missing `pip-audit` / `gitleaks` CI gates | Medium | **Fixed**: `security-scans` job; the CI test step now also runs with warnings as errors, matching the command the verification report used locally |
+| CT-01 JSON Schema snapshot deferred | Low | **Done** rather than deferred: `schemas/contracts.json`, `python -m cii.contracts.export`, `test_schema_snapshot.py`. The `cii contracts export` sub-command of F §7 is not added (no `cii` CLI exists yet) |
+| libpq `connect_timeout` floor | Info | Documented: a configured 1 s waits 2 s (observed) |
 
 ## 8. Verifying against the live services (owner, local, read-only)
 
@@ -275,7 +395,8 @@ the owner's local environment, and prints a JSON report without secrets.
 ## 9. Deferred work
 
 * Live preflight execution and capability-flag generation (M1 gate, ADR-0013).
-* JSON Schema export and snapshot test of contracts (F §7, CT-01).
+* A `cii contracts export` sub-command (F §7); the exporter and snapshot test exist (`python -m cii.contracts.export`).
+* A strict total request deadline (AMB-19) and an explicit proxy setting if the owner's network needs one (AMB-20).
 * Deterministic UUIDv5 helpers (conventions §2.2, CT-03) and point-ID mapping (blocked by AMB-08).
 * Model usage ledger and quota guard (needs migrations; ADR-0013 decision 5).
 * Alembic migrations 0001–0004 against a scratch database (P-PG-05), never against a live project

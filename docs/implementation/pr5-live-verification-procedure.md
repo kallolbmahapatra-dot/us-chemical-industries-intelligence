@@ -10,6 +10,8 @@ Evidence levels used below:
 | Level | Meaning |
 |---|---|
 | **U** — unit test | Proven against `httpx.MockTransport`, a patched driver or a stub engine, in CI. Shows CII's own logic; says nothing about the real endpoint |
+| **R** — recorded from the real driver | The exception class, `sqlstate` and message were captured from the pinned libpq/psycopg/SQLAlchemy stack against a loopback stand-in (`tests/fixtures/postgres/`, `tests/tools/`) and are replayed in CI. Shows what the *driver* raises; says nothing about what the provider's server or pooler sends |
+| **M** — measured on loopback | Observed with real sockets on the machine that ran the hand-run tool (`tests/tools/`), against a stand-in peer on `127.0.0.1`. One observation per run, not a guarantee; the values quoted are from the verification report |
 | **S** — source inspection | Verified by reading the pinned library source (openai 2.54.0, httpx 0.28.1, SQLAlchemy 2.0.58, psycopg 3.3.9 / libpq 18.0.6). Shows library behaviour, not server behaviour |
 | **L** — live, owner-run | Only the owner's read-only run against the real service can establish it. **Not yet done** |
 
@@ -24,10 +26,12 @@ Evidence levels used below:
 | Model identifier | Request uses the configured ID; the response's `model` is returned as `model_id`; `configured_model_listed()` checks `/models` | U. **L:** the configured ID is listed and echoed (P-CHAT-03) |
 | Token usage | `usage.prompt_tokens` / `completion_tokens` if valid integers, else `ceil(chars / 4)` with `estimated=True`; reasoning text counts as completion | U. **L:** whether the endpoint reports usage |
 | `finish_reason` | Passed through unchanged (`stop`, `length`, …); not interpreted | U |
-| Reasoning sanitation | `<think>` blocks (complete, dangling close, unterminated open) removed; `reasoning_content` / `reasoning` fields never returned; `raw_reasoning_present` flag | U. **L:** whether Qwen3 emits reasoning here (P-CHAT-10) |
+| Reasoning sanitation | `<think>` blocks (complete, dangling close, unterminated open) removed; `reasoning_content` / `reasoning` fields never returned; `raw_reasoning_present` flag. Cut positions are taken from matches on the string being cut, so a length-changing character such as U+0130 cannot shift them | U (including U+0130 before each of the three shapes, an offset-free oracle over 5,000 random mixtures, and an ASCII differential against the previous implementation). **L:** whether Qwen3 emits reasoning here (P-CHAT-10) |
 | JSON handling | Non-JSON, undecodable or excessively nested bodies → `LLM_MALFORMED_JSON`; wrong shapes → `LLM_SCHEMA_INVALID` | U |
+| Response limits | `Accept-Encoding: identity`; any other `Content-Encoding` refused before decoding; body ≤ 2 MiB (declared length checked first, undeclared bodies counted); refusal → `LLM_SCHEMA_INVALID`, not retryable | U (compression bomb refused with no decoder call). **L:** that the IIT server answers uncompressed; a server that compresses regardless would fail as `content_encoding_refused` |
+| Route | `trust_env=False`: `HTTP(S)_PROXY`, `ALL_PROXY` and `NO_PROXY` are ignored (AMB-20). Base URL: plain absolute HTTPS, no user information, query or fragment | U. **L:** the IIT endpoint is reachable directly from the owner's network; behind a mandatory proxy it fails as `connection` |
 | TLS | System roots + IIT CA bundle, `CERT_REQUIRED`, hostname check, TLS ≥ 1.2; the SDK uses that client | U + S. **L:** the real certificate chains to the bundle and its SAN matches the configured host (an IP address needs an IP SAN) |
-| Timeouts | connect ≤ `CII_IIT_CONNECT_TIMEOUT_SECONDS`; per-operation ≤ `timeout_s` (≤ 120 s); total deadline `timeout_s` (+ at most one blocked read) | U (including a trickling body and late headers) |
+| Timeouts | connect ≤ `CII_IIT_CONNECT_TIMEOUT_SECONDS`; per-operation ≤ `timeout_s` (≤ 120 s); a deadline of `timeout_s` is **checked** after the headers and between body chunks. **Not a strict total deadline:** header trickling is not bounded (AMB-19). Observed on loopback, budget 1.0 s: silent peer 1.08×, stalled TLS handshake 1.04×, body trickle up to 1.86×, header trickle ≥ 12× (ended by the experiment) | U for the body-phase check with a fake clock; **M** (`tests/tools/measure_http_deadlines.py`, real sockets, loopback) for the observed bounds. **L:** none; real-network latency is not measured here |
 | Authentication / errors | 401/403 → `LLM_HTTP_4XX` `authentication`; 429 → `LLM_RATE_LIMITED`; context overflow → `LLM_CONTEXT_OVERFLOW`; 5xx / connection → retryable; TLS → `LLM_TLS_ERROR`; no chained library exception; key never in errors or logs | U. **L:** the real status codes the IIT server returns (P-CHAT-02) |
 
 ## 2. PostgreSQL adapter (`cii/platform/db.py`)
@@ -42,7 +46,8 @@ Evidence levels used below:
 | `statement_timeout` applied | Read from `pg_settings` in milliseconds and compared with the configured value | U. **L:** `statement_timeout_applied = true`; `false` means a pooler dropped `options` |
 | Rollback | Explicit `rollback()`, then the connection is returned | U (stub). The check issues no writes |
 | Pooler compatibility | Session pooler (5432) and direct connections accepted; transaction pooler rejected; a pooler that refuses the `options` startup parameter is reported as `configuration` (not retryable) | U. **L:** run against the exact URL the application will use |
-| Error classification and redaction | SQLSTATE-first classification; only the SQLSTATE is kept; URL, password, host and SQL parameters never appear | U |
+| Error classification and redaction | Failures while *connecting* reach CII as `OperationalError` with `sqlstate=None` (or `ConnectionTimeout`); the server's words are in the message, so recognised rejections are matched by their fixed PostgreSQL text with quoted identifiers blanked. Missing database, bad credentials, configuration and TLS failures are not retryable; refused, dropped, timed-out, starting-up and too-many-connections are. Only an SQLSTATE the driver reported is kept (`None` while connecting); URL, password, host and SQL parameters never appear | **R** for nonexistent database, bad credentials, connection refused, connect timeout, transient drop (two shapes), server starting up, too many connections, pooler refusing `options`, unusable root certificate, server without TLS; U for failures after the connection exists. **L:** what Supabase's server and pooler actually send (messages are English; an unrecognised one is a retryable `unavailable`) |
+| Connect timeout | libpq `connect_timeout`, minimum 2 s | **M** (`record_libpq_connect_errors.py --measure-timeouts`): configured 1 s waits 2.00 s, 2 s waits 2.00 s, 3 s waits 3.00 s |
 
 ## 3. Owner-run procedure
 
@@ -64,9 +69,9 @@ booleans and error codes only; it contains no secrets and can be shared with the
 
 | Check | Expected result | If it fails |
 |---|---|---|
-| `iit-models` | `status: pass`, `configured_model_listed: true` | `LLM_TLS_ERROR` → CA bundle or certificate SAN; `authentication` → key; `connection` → network path or VPN (A-03); `configured_model_listed: false` → model ID |
+| `iit-models` | `status: pass`, `configured_model_listed: true` | `LLM_TLS_ERROR` → CA bundle or certificate SAN; `authentication` → key; `connection` → network path or VPN (A-03), or a proxy that CII deliberately ignores (AMB-20); `response_too_large` / `content_encoding_refused` → the endpoint compressed or returned an oversized body; `configured_model_listed: false` → model ID |
 | `qdrant` | `status: pass`, `server_version_supported: true`, `failures: []` | `INDEX_NOT_READY` / `collection_missing` → the collection has not been created (expected until the separately approved setup step; **do not create it to make this pass**, see AMB-08); schema failures listed by name |
-| `postgres` | `status: pass` with `tls_in_use: true`, `read_only_transaction: true`, `statement_timeout_applied: true`, `server_version_supported: true` | `tls` → set `CII_DATABASE_SSL_ROOT_CERT` to the provider CA file; `configuration` or `statement_timeout_applied: false` → the pooler does not pass `options`; `authentication` → role or password |
+| `postgres` | `status: pass` with `tls_in_use: true`, `read_only_transaction: true`, `statement_timeout_applied: true`, `server_version_supported: true` | `tls` → set `CII_DATABASE_SSL_ROOT_CERT` to the provider CA file; `configuration` or `statement_timeout_applied: false` → the pooler does not pass `options`; `authentication` → role or password; `database_missing` → the database name in `CII_DATABASE_URL` does not exist (not retryable); `unavailable` → host, port or network (retryable, so check the host and port too, because a wrong one looks like an outage) |
 
 Optional, uses IIT quota (one completion of at most 16 tokens):
 
