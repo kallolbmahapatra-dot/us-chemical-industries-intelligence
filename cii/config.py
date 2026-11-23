@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Mapping
 from urllib.parse import urlparse
 
@@ -58,10 +58,10 @@ class Settings:
     sec_user_agent_email: str
     iit_base_url: str
     iit_model: str
-    iit_api_key: str | None
+    iit_api_key: str | None = field(repr=False)
     iit_ca_bundle_path: str | None
     qdrant_url: str | None
-    qdrant_api_key: str | None
+    qdrant_api_key: str | None = field(repr=False)
     qdrant_collection: str
     qdrant_dense_vector_name: str
     qdrant_dense_model: str
