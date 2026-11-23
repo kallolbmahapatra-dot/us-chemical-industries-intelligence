@@ -10,8 +10,8 @@
 | Input | Version / location | Frozen at | Rule |
 |---|---|---|---|
 | Evaluation dataset | `docs/evaluation/evaluation_dataset.json` v1.0.0 (80 queries) | baseline | never edited; SHA-256 recorded on load |
-| Errata overlay | `specs/evaluation_errata.v1.0.1.json` → `config/` at implementation | M0 (with D-26) | only documented corrections; IDs and categories unchanged |
-| Policy golds | `docs/evaluation/gold_answers_policy.json` | baseline | templates in `prompts/refusal/templates.v1.yaml` must match their meaning |
+| Errata overlay | `specs/evaluation_errata.v1.0.2.json` → `config/` at implementation | M0 (with D-26) | core 80 corrections plus separately versioned supplemental-suite metadata; core IDs/categories/text unchanged |
+| Supplemental suite | `docs/evaluation/forward_looking_extension.v1.0.0.json` (20 cases; SHA-256 pinned in overlay; dataset version `1.0.0+supplement.1.0.0`) | D-26 approved; bindings M5; confirmatory run M6/M8 | locked, separate from core 80, never used for tuning/selection |\n| Policy golds | `docs/evaluation/gold_answers_policy.json` | baseline | templates in `prompts/refusal/templates.v1.yaml` must match their meaning |
 | Corpus manifest | `corpus_manifest` (frozen, verified count; no index needed) | M5 | golds and bindings reference it |
 | Bindings | `evaluation_binding` (`binding_version`) | M5 | created after corpus freeze |
 | Gold annotations | `gold_annotation` (`gold_version`) | M6 entry, before any experiment run | factual golds only from frozen filings; dev and held-out golds frozen together |
@@ -20,7 +20,7 @@
 | Prompt freeze | `evaluation_freeze` (`prompt_baseline`, parent = retrieval freeze) | M6, after dev-only prompt tuning | all-case P1–P3 runs require it |
 | Agent freeze | `evaluation_freeze` (`agent`) | M8, after dev-only agent tuning | all-case agent runs require it |
 
-Every `evaluation_run` stores dataset, errata, binding and gold versions, corpus manifest, index, chunker, retriever mode, prompt strategy, model ID, decoding parameters, case selection, freeze ID (mandatory for `heldout`/`all`), git commit and config hash.
+Every `evaluation_run` stores dataset, errata, binding and gold versions, corpus manifest, index, chunker, retriever mode, prompt strategy, model ID, decoding parameters, case selection, freeze ID (mandatory for `heldout`/`all`), git commit and config hash. The supplemental run uses its own case set and `dataset_version = 1.0.0+supplement.1.0.0`, pinned to overlay `1.0.2`; create a separate freeze/run and report it separately from core v1.0.0.
 
 ## 2. Errata overlay and dev/held-out split
 
