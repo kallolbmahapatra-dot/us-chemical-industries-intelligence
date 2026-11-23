@@ -1,13 +1,15 @@
-# AMB-08 — Open Decisions Register (revision 3)
+# AMB-08 — Open Decisions Register (revision 4)
 
-**Status:** PROPOSAL for owner decision. **AMB-08 is not resolved and all 12 decisions are open.**
-"Recommended" is the architect's recommendation, not a decision. **Nothing in this package is
-approved:** `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` remains the only
+**Status:** PROPOSAL for owner decision. **AMB-08 is not resolved.** D01–D11 and D12's port,
+canary and M1-wording choices are open. **One owner decision is recorded:** D12-R, the CII
+data-handling scope (residency, retention and visitor data), decided by the owner on 2026-11-23
+(§AMB08-D12, "D12-R — Owner decision recorded"). "Recommended" is the architect's recommendation,
+not a decision. **No other part of this package is approved:** `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` remains the only
 owner-approved Qdrant collection contract, and the PR #4/#5 validators correctly enforce it. A
 "spec v2.0.0" does not exist; it would be drafted only if the owner chooses D08-A and would bind
 only after a separate owner approval. Nothing here amends `architecture-design/v0.9.3/`, spec
 v1.0.1, ADR-0004 (Qdrant) or ADR-0013.
-**Date:** 2026-11-23 (revision 3 of the same day) · **Base:** PR #4 head
+**Date:** 2026-11-23 (revision 4 of the same day) · **Base:** PR #4 head
 `47e765825ac221908fbcca6b86c3d37f1fa25f18` · **Implementation reviewed:** PR #5 head
 `660f08f91a007cb23ac5d695b2fe1fdca17030e3` (read only) · **Part of:** `OWNER_DECISION_BRIEF.md`
 (start there) · companions: `CANONICAL_PAYLOAD_PROPOSAL.md`, `COMPATIBILITY_AND_REBUILD_ANALYSIS.md`,
@@ -53,7 +55,7 @@ Gate tags (from milestone plan `O` §2, `CHK` freeze fields and K §1):
 | **B-BUILD** | Before the first embedding/upsert |
 | **B-FREEZE** | Before the retrieval freeze (`CHK` `experiment.freeze.frozen_fields`) |
 | **B-M1** | Wording of the M1 exit criterion (N §7 L87) |
-| **B-USERS** | Before any real end-user query text is sent to Cloud Inference (first user-facing use, at the latest M9 deployment). M6 and M8 use only SEC public text and the project-authored evaluation queries |
+| **B-USERS** | Before any real end-user query text is sent to Cloud Inference (first user-facing use, at the latest M9 deployment). **Residency precondition met by the D12-R owner decision (2026-11-23):** Seoul storage and US Cloud Inference are accepted for visitor queries; the only remaining expectation is the brief visitor advisory in the interface (D12-R). M6 and M8 use only SEC public text and the project-authored evaluation queries |
 
 No decision blocks M2 (catalogue), M4 (availability/XBRL) or M5 (corpus frozen with no index;
 `O` §2 M5 row "no embedding or indexing"). Milestones: M2 catalogue, M3 registry, ingestion and
@@ -74,9 +76,13 @@ this matrix.
 | AMB08-D09 | Citation-text placement | **A** store verbatim `text` and `lexical_text` | B hydrate from object storage · C `header_len` | One round trip; about 2× payload text; adds a field S lacks (S amendment) | none | none | payload writer/reader, sizing, citation validator | critic reads `text` | L-11 | B-CREATE |
 | AMB08-D10 | Index set and echoes | **B** 11 filter-driven indexes; `issuer_ids` keyword; `normalized_artifact_id` required; E1; D1 | A H-literal · C S-literal · sub-choices `uuid`, E2, D2 | Every index has a consumer; replaces S §5's list (S amendment) | none | none | index creation, validator, sizing | planner filters rely on them | L-05, L-08, L-11 | B-CREATE |
 | AMB08-D11 | `fiscal_year` rule | **A1** derive from the verified header's FYE, `report_date` and form; periodic reports only; null when ambiguous | A1-R · A2 · B XBRL `fy` · C, D (new stored source) · E · F | No new canonical source; no issuer-level assumption beyond the header value (see D11); recomputed if the header changes | none (A2 only) | header FYE input; function and tests | computed at upsert | planner uses `filing_date_range` for 8-K/EX-99 | M3 check of header FYE semantics; L-10 | B-BUILD |
-| AMB08-D12 | Embedding port, canary, residency mode, IIT text | **A** dual-mode Document-aware `VectorStore`; canary-collection read-back · residency **R-a** Cloud Inference for public SEC text and project-authored queries now; decide user-query mode before B-USERS | B embed-only (not documented) · C local FastEmbed · residency R-b, R-c, R-d (§D12) | CI offline; M1 wording changes; real user queries wait for the owner's region and terms decision | none | none (fakes) | port, canary, usage ledger | executor's query-embedding call disappears | L-06; X items (terms, retention, region) | B-BUILD, B-M1, B-USERS |
+| AMB08-D12 | Embedding port, canary, residency mode, IIT text | **A** dual-mode Document-aware `VectorStore`; canary-collection read-back · residency **decided by the owner (D12-R, 2026-11-23)**: Seoul storage and US Cloud Inference accepted | B embed-only (not documented) · C local FastEmbed · residency R-b, R-c, R-d not required (§D12) | CI offline; M1 wording changes; no residency gate on visitor queries; the interface advises visitors not to submit sensitive information | none | none (fakes) | port, canary, usage ledger | executor's query-embedding call disappears | L-06 | B-BUILD, B-M1 |
 
-**Changes in revision 3:** reviewed against PR #5 at `660f08f` (`COMPATIBILITY_AND_REBUILD_ANALYSIS.md`
+**Changes in revision 4 (documentation only):** the owner's data-handling scope decision is
+recorded as D12-R (§AMB08-D12); B-USERS's residency precondition is met; the X items of
+`COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §13 are no longer owner actions or gates; R13 is satisfied.
+D01–D11, D12's port, canary and M1-wording choices, the proposed payload, indexes, naming,
+embedding, chunking and retrieval are unchanged. **Changes in revision 3:** reviewed against PR #5 at `660f08f` (`COMPATIBILITY_AND_REBUILD_ANALYSIS.md`
 §12); every departure from S is marked as needing an S amendment; D07 and D08 state that nothing
 proposed is approved; D11's header-value assumption corrected (inference, not documented) and a
 recompute-on-change rule added; D12 gains a residency mode and the B-USERS gate
@@ -85,9 +91,10 @@ requirements separated from choices; D06 split; D07 changed from A to B; D11 rul
 path.
 
 **Suggested order:** D08 first (it fixes which document governs), then D01–D05 and D09–D11, then
-D06, D07 and D12, which also carry live or external evidence.
+D06, D07 and D12 (port, canary and M1 wording; D12-R is decided), which also carry live evidence.
 
-Each block ends with an owner line. A decision is recorded only when the owner ticks it.
+Each block ends with an owner line. A decision is recorded only when the owner ticks it, or when
+the owner's own decision is written into the block as an owner decision record (D12-R only).
 
 ---
 
@@ -782,7 +789,8 @@ US-hosted inference service and when, and which IIT-embedding text is amended?
   User queries "may contain personal data" (K L18, A2) and are masked only in `query_text_redacted`,
   logs and traces (K L109), so **until the X items of
   `COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §13 are confirmed, only public SEC text and project-authored
-  or synthetic queries may be sent to Cloud Inference** (R13).
+  or synthetic queries may be sent to Cloud Inference** (R13). **The D12-R owner decision (below)
+  gives this confirmation for CII's data classes**; R13 is satisfied. S and A4 are not edited.
 
 **Documented facts (D).** No embed-only path exists in the v1.20.x API (CI-11); the open-source
 server does not implement `Document` inference (CI-12); stored vectors can be read back (QD-13);
@@ -808,14 +816,74 @@ the vehicle for each. None is edited here; the sealed ones go into the next arch
   Inference satisfies the rubric's embedding item is outside AMB-08 and belongs to the owner and the
   rubric authority.
 
-### D12-R — Residency mode for real user queries (decide before B-USERS)
+### D12-R — Owner decision recorded: CII data-handling scope (decided 2026-11-23)
 
-Facts (`COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §13): stored points stay in the Seoul cluster
-(LG-3, D); free-model inference runs in the US (CI-9, D); telemetry and logs go to Qdrant's US
-management plane (LG-4, D); whether short queries are embedded in the cluster's network for a free
-model is unclear (CI-8 versus CI-9); retention and logging of inference inputs, the transfer
-mechanism and the binding Cloud terms and DPA were not read (X). **The repository defines no
-required data region**; the owner must state it.
+**Status: DECIDED by the owner on 2026-11-23.** This is the owner's product-scope decision,
+recorded here; it is not an architect recommendation. It decides D12-R (residency and data
+handling) only. D12's port option, canary procedure and M1 wording remain open, as do D01–D11.
+
+**Product scope.** CII is a publicly accessible, anonymous chatbot. It does not require or provide
+login or authentication, registration, user accounts or profiles, or account-based workflows. It
+primarily processes public SEC filings, public financial information and project-authored evaluation
+or technical material.
+
+**Accepted architectural conditions** (accepted by the owner; not unresolved blockers):
+
+1. Qdrant Cloud storage in the selected Seoul region (A4 L12; LG-3).
+2. US-based Qdrant Cloud Inference (CI-9).
+3. Geographic separation between storage (Seoul) and inference (US).
+4. Normal provider-side retention and telemetry associated with processing public and project
+   information (CI-6, LG-4, LG-7).
+
+**Visitor-data boundary.** The only relevant privacy consideration is avoiding unnecessary exposure
+of visitor-provided personal or confidential information. Lightweight expectations:
+
+* CII does not intentionally request or collect personal information.
+* The interface briefly advises visitors not to submit sensitive, personal or confidential
+  information.
+* No user identity, account, profile or consent-management infrastructure is introduced for this
+  MVP.
+* Arbitrary visitor-submitted information is not represented as guaranteed confidential.
+
+These expectations are not a new security architecture or a compliance workstream.
+
+**Not independent approval gates or architecture blockers for this capstone:**
+
+* data residency or geographic processing restrictions for public or project data;
+* provider retention of public SEC or project-authored information;
+* enterprise-grade privacy architecture;
+* authentication, user identity or account-management infrastructure;
+* a broad security review of the Qdrant deployment.
+
+**Limit.** This does not override applicable legal, institutional or provider requirements if a
+concrete requirement is subsequently identified. Speculative concerns do not reopen this settled
+decision; only a concrete, identified requirement does.
+
+**Effect on this register.**
+
+* Residency is settled as A4 decision 2 already states (Cloud Inference, US; storage in Seoul); A4
+  is not amended. Visitor queries use the same Cloud Inference path. R-b, R-c and R-d are not
+  required; the table below is kept as the record of what was assessed.
+* S §8 L182 and A4 L46/L60 ask that region, retention and terms be confirmed for a data class
+  before it goes to provider-managed inference. This decision is that confirmation for CII's data
+  classes: public SEC and financial information, project-authored material, and anonymous visitor
+  queries under the boundary above. R13 is satisfied.
+* B-USERS: the residency precondition is met. The visitor advisory is the only remaining
+  expectation before first user-facing use.
+* The X items of `COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §13.2 (Cloud terms, DPA, sub-processors,
+  inference-input retention and logging, transfer mechanism, IIT policy, required region) are no
+  longer owner actions or gates. They are revisited only if a concrete requirement is identified.
+* R-a's condition that user queries be sent only as redacted text is not a gate. The existing
+  masking in `query_text_redacted`, logs and traces (K L109) is unchanged.
+
+**Facts the decision was made on** (`COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §13): stored points stay
+in the Seoul cluster (LG-3, D); free-model inference runs in the US (CI-9, D); telemetry and logs go
+to Qdrant's US management plane (LG-4, D); whether short queries are embedded in the cluster's
+network for a free model is unclear (CI-8 versus CI-9); retention and logging of inference inputs,
+the transfer mechanism and the binding Cloud terms and DPA were not read (X; accepted above, not a
+gate).
+
+**Residency options as assessed before the owner decision** (kept for the record; none is required):
 
 | Option | What goes where | Consequences |
 |---|---|---|
@@ -829,8 +897,8 @@ cluster (LG-4). Hybrid Cloud keeps the data plane and database logs in your infr
 shares telemetry and configuration with Qdrant; only Private Cloud shares none (LG-5). Both are paid,
 and Cloud Inference availability there is not documented.
 
-**Recommendation: A, with residency R-a**, and the owner's statement of the required region before
-B-USERS. If that region excludes the US for user text, choose R-b (smallest change) or R-c.
+**Recommendation: A** (open). Residency is decided by the owner (D12-R above); the earlier
+residency recommendation (R-a with a later region statement) is superseded by that decision.
 
 **If delayed.** `embedding_canary_hash` cannot be produced; the cap source stays tied to an IIT
 endpoint that does not exist (D06); the M1 exit criterion contradicts the approved direction.
@@ -838,19 +906,20 @@ endpoint that does not exist (D06); the M1 exit criterion contradicts the approv
 **Impact.** M1: exit-criterion wording (B-M1); preflight checks P-EMB-01…07 replaced by Qdrant
 inference checks. M2/M3: none (M3 uses fakes). M6: port, canary, usage ledger, preflight. M8: the
 executor's "query embedding only" model call (I L131) disappears, since the query text travels as a
-`Document`; the `embeddings.*` capability flags (I L120) change source. M9: real user queries are
-gated by D12-R (B-USERS).
+`Document`; the `embeddings.*` capability flags (I L120) change source. M9: residency is decided
+(D12-R); the interface carries the brief visitor advisory.
 
 **Live dependency.** L-06: determinism of inference vectors (the canary hash compares rounded
 vectors), vector read-back, usage reporting; under R-b also cloud/local vector equivalence; the
-canary collection write needs separate authorisation. **External (X):** Cloud terms, DPA,
-sub-processors, retention and logging of inference inputs, transfer mechanism, IIT policy, required
-region.
+canary collection write needs separate authorisation. **External (X):** not gates under the D12-R
+owner decision; revisited only if a concrete legal, institutional or provider requirement is
+identified.
 
-**Gate:** B-BUILD; B-M1 (wording); B-USERS (residency mode). **Related:** AMB-05, AMB-06, A4, R-20,
+**Gate:** B-BUILD; B-M1 (wording). B-USERS residency precondition: met by the D12-R owner decision.
+**Related:** AMB-05, AMB-06, A4, R-20,
 D06, D-16.
 
-Owner: ☐ A ☐ B ☐ C ☐ other: ________ M1 wording: ☐ approve ☐ amend: ________ Residency: ☐ R-a ☐ R-b ☐ R-c ☐ R-d · Required region: ________
+Owner: ☐ A ☐ B ☐ C ☐ other: ________ M1 wording: ☐ approve ☐ amend: ________ Residency and data handling: **decided by the owner 2026-11-23** (D12-R owner decision record above)
 
 ---
 
@@ -873,7 +942,7 @@ are not options.
 | R10 | Chunks leave room for 2 special tokens and the 2-token `"passage: "` prefix inside 512 | S §6 L160; `EVIDENCE_LOG.md` E1.3 | R/M |
 | R11 | `fiscal_year` gets no new canonical stored source without an approved E amendment; only D11 options C and D would create one | E accepted (D-29); standing instruction | R |
 | R12 | Qdrant is a rebuildable index; PostgreSQL and object storage are canonical | A4 decision 5; S §1 L16; G §9.4 | R |
-| R13 | Until region, retention and terms are confirmed for user-query data, only public SEC text and project-authored or synthetic queries go to Cloud Inference | S §8 L182; A4 L46, L60; K L18 | R |
+| R13 | Until region, retention and terms are confirmed for user-query data, only public SEC text and project-authored or synthetic queries go to Cloud Inference. **Satisfied by the D12-R owner decision (2026-11-23)** | S §8 L182; A4 L46, L60; K L18; D12-R | R |
 | R14 | Every departure from S (point ID, names, types, status, dates, indexes, phrase matching, collection name) takes effect only through an owner-approved amendment of S; until then the PR #4/#5 v1.0.1 validators are correct | S L3 (owner-approved); D-01 | R |
 
 ## What this register does not decide
@@ -885,4 +954,5 @@ are not options.
 * Contents of M6 experiments beyond the constraints stated here.
 * Whether Cloud Inference satisfies the capstone rubric's "embeddings" item (D12).
 * Legal questions (applicable data-protection law, transfer mechanism, contract coverage of the free
-  tier): the package lists them as X items for the owner; it gives no legal advice.
+  tier): under the D12-R owner decision they are not capstone gates and are revisited only if a
+  concrete requirement is identified; the package gives no legal advice.

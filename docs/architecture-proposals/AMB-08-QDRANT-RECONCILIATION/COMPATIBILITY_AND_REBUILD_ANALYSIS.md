@@ -1,10 +1,10 @@
-# AMB-08 — Compatibility and Rebuild Analysis (revision 3)
+# AMB-08 — Compatibility and Rebuild Analysis (revision 4)
 
 **Status:** PROPOSAL / analysis for owner decision. **AMB-08 is not resolved.** Nothing here amends
 `architecture-design/v0.9.3/`, `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md`, ADR-0004
 (Qdrant) or ADR-0013. No collection was created, no point written, no embedding generated, no live
 Qdrant request made, and no credential requested.
-**Date:** 2026-11-23 (revision 3) · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18` ·
+**Date:** 2026-11-23 (revision 4) · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18` ·
 **Implementation reviewed:** PR #5 head `660f08f91a007cb23ac5d695b2fe1fdca17030e3` (read only).
 **Companions:** `OWNER_DECISION_BRIEF.md`, `OPEN_DECISIONS.md` (decisions `AMB08-Dnn`),
 `CANONICAL_PAYLOAD_PROPOSAL.md` (fields `Pnn`, invariants `I-nn`), `TRACEABILITY_MATRIX.md`
@@ -16,6 +16,11 @@ commit (`EVIDENCE_LOG.md` E2), not observed on the owner's cluster · **M** meas
 verification · **X** contractual or legal (owner's agreement, DPA, IIT policy, applicable law) ·
 **I** inference. Nothing proposed here is approved: spec v1.0.1 is the only owner-approved collection
 contract.
+
+**Revision 4 changes (documentation only).** §13 records the owner's data-handling scope decision
+(`OPEN_DECISIONS.md` D12-R, 2026-11-23): Seoul storage, US Cloud Inference and normal provider
+retention and telemetry are accepted conditions, and the X items are no longer owner actions or
+gates; §7.2, §7.4 and §10.1 L-06 cross-reference it. No other section changes.
 
 **Revision 3 changes.** §12 reviews the proposal against PR #5 at `660f08f` field by field and states
 the outcome of the v1.0.1 validator; §13 assesses data residency; §7.3.1 separates what the
@@ -222,7 +227,7 @@ branch; PR #4 is a draft, so the direction is owner-directed but not merged.
 | Over-length input | truncated to the model's context window; window shown in the console (CI-4) | the window value for this model; whether the prefix counts inside it; whether usage tokens report the truncated count |
 | Persistence | inference input is not stored; put it in the payload (CI-6) | — |
 | Dimension mismatch | upsert fails with an error (CI-5) | — |
-| Where inference runs | free models in the US region only; upserts and long inputs use a dedicated remote service (CI-8, CI-9) | retention and processing terms (not documented; A4 L46, S §8 L182) |
+| Where inference runs | free models in the US region only; upserts and long inputs use a dedicated remote service (CI-8, CI-9) | retention and processing terms not documented; accepted by the owner, not a gate (D12-R; §13) |
 | Usage | `usage.inference.models.<model>.tokens` (CI-10) | values for real chunks |
 | Embed-only call | none in the v1.20.x API (CI-11) | whether Qdrant Cloud offers one outside this API |
 | Open-source server | `Document` inference unimplemented (CI-12) | — |
@@ -284,7 +289,7 @@ service, SEC re-fetch or credentials.
 | Prefixes | none (OpenAI-compatible) | added by the proxy (CI-2) | no caller prefix (R9) |
 | Canary | five texts → vectors → SHA-256 of rounded vectors (P-EMB-07) | vectors only via read-back from a canary collection (QD-13) | D12-A |
 | Usage accounting | `model_usage_ledger` per IIT request | `usage.inference` tokens (CI-10) | D12 (ledger semantics in the next revision) |
-| Data handling | IIT terms | inference in the US region (CI-9); retention undocumented; SEC filings are public | owner step before any non-public data, not an AMB-08 blocker |
+| Data handling | IIT terms | inference in the US region (CI-9); retention undocumented; SEC filings are public | accepted by the owner (D12-R, §13); not a blocker |
 
 ### 7.5 Outdated architecture text
 
@@ -423,7 +428,7 @@ still needs the owner's cluster.
 | L-03 | BM25 `k`/`b` | query-time, defaults 1.2/0.75, named `k` (QD-4) | none beyond confirming in T1 | D07 |
 | L-04 | BM25 statistics | per shard; stale after deletes until optimisation (QD-5) | size of score drift; stability of top-10 across rebuilds (`LIN-03`) | D07; LIN-03 |
 | L-05 | Payload index types | integer lookup/range defaults; datetime formats incl. date-only; keyword, bool, uuid (QD-8 … QD-10) | read-back shapes; Match Any on a `uuid` index | D02; D10; validator |
-| L-06 | Cloud Inference | §7.2 left column | context-window value; prefix counted in it; truncation and usage on over-length input; determinism; vector read-back; server tokenizer identity; latency; retention terms | D06; D12 |
+| L-06 | Cloud Inference | §7.2 left column | context-window value; prefix counted in it; truncation and usage on over-length input; determinism; vector read-back; server tokenizer identity; latency (retention terms: accepted by the owner, D12-R; not a live check) | D06; D12 |
 | L-07 | UUID point IDs | accepted in every request (QD-12) | returned form | D04 |
 | L-08 | Payload operations on populated data | `set_payload`/`overwrite_payload`; index re-creation from stored payload (QD-7) | time and resource cost on the free tier | §9.3 |
 | L-09 | Collection names and limits | aliases (QD-14) | name constraints; collection-count limits | D05 |
@@ -575,6 +580,22 @@ behaviour.
 
 ## 13. Data residency assessment
 
+**Owner decision recorded (D12-R, 2026-11-23; full text in `OPEN_DECISIONS.md` §AMB08-D12).** CII is
+a publicly accessible, anonymous chatbot with no login, registration, accounts or account-based
+workflows; it primarily processes public SEC filings, public financial information and
+project-authored material. The owner accepts Qdrant Cloud storage in Seoul, US-based Cloud
+Inference, the geographic separation between them, and normal provider-side retention and telemetry
+for public and project information. These are accepted architectural conditions, not blockers. The
+visitor-data boundary is lightweight: CII does not intentionally collect personal information, the
+interface advises visitors not to submit sensitive, personal or confidential information, no
+identity, account or consent infrastructure is added, and visitor input is not represented as
+guaranteed confidential. Data residency, provider retention of public or project data,
+enterprise-grade privacy architecture, authentication or account infrastructure and a broad
+security review of the Qdrant deployment are not approval gates for the capstone. Applicable legal,
+institutional or provider requirements still apply if a concrete one is identified.
+
+§13.1–§13.4 are the factual assessment the decision was made on. §13.5 states the outcome.
+
 ### 13.1 Data flows
 
 | Flow | Content | Where it is stored or processed | Class |
@@ -592,7 +613,7 @@ behaviour.
 |---|---|
 | **Vendor-documented (D)** | Stored cluster data stays in the deployment region (LG-3); inference runs in the EU for EU clusters and in the US otherwise, free models in the US only (CI-9); inference input not stored in the collection (CI-6); upserts and long inputs use a remote inference service (CI-8); telemetry and logs go to the US management plane (LG-4); audit logs only on paid clusters (LG-6); transfers of account data to US providers rest on an adequacy decision or SCCs (LG-7) |
 | **Live cluster (L)** | Cluster region `ap-northeast-2` (owner-reported, A4 L12; confirm in the console, O-3); whether `intfloat/multilingual-e5-small` is offered as Free on this cluster and with which context window (O-3, L-06); where a short query is actually embedded (not observable from the client; vendor confirmation needed) |
-| **Contractual or legal (X)** | Content of the Cloud terms, Cloud privacy policy and DPA (LG-1) and whether they cover the free tier and inference; retention and logging of inference inputs by Qdrant and its hosting sub-processors; the sub-processor list; the transfer mechanism for inference payloads; IIT policy on sending queries to a third party (D-16 recorded that IIT permission for Langfuse traces had not been obtained — the same question applies here); the owner's and users' jurisdictions and the law that applies; the **required region**, which the repository does not define |
+| **Contractual or legal (X)** — accepted or not gating under D12-R; revisited only on a concrete requirement | Content of the Cloud terms, Cloud privacy policy and DPA (LG-1) and whether they cover the free tier and inference; retention and logging of inference inputs by Qdrant and its hosting sub-processors; the sub-processor list; the transfer mechanism for inference payloads; IIT policy on sending queries to a third party (D-16 recorded that IIT permission for Langfuse traces had not been obtained — the same question applies here); the owner's and users' jurisdictions and the law that applies; the required region, which the repository did not define (settled by D12-R: Seoul storage, US inference) |
 
 ### 13.3 Cross-region transfer
 
@@ -601,14 +622,18 @@ behaviour.
   or sensitive data. Low sensitivity (I).
 * **User query text** may contain personal data (K L18). If Cloud Inference embeds it, it may be
   processed in the US (CI-8/CI-9 unclear). S §8 L182 and A4 L46/L60 require region, retention and
-  terms to be confirmed **before** such data is sent: binding interim rule R13.
+  terms to be confirmed **before** such data is sent (R13). **The D12-R owner decision gives that
+  confirmation** for anonymous visitor queries under the visitor-data boundary; R13 is satisfied.
 * **Telemetry and logs** go to the US under every Managed Cloud option (LG-4).
 * The rest of the system has its own locations, outside AMB-08: the IIT chat endpoint (receives the
-  full question), the CII host (D-23), Supabase. A residency decision should cover them together.
+  full question), the CII host (D-23), Supabase. The owner's scope decision is stated for the
+  capstone; this package records it for Qdrant only and does not reassess those components.
 
 ### 13.4 Alternatives that keep inference in a required region
 
-The repository defines no required region; the options below hold for any region R the owner names.
+Assessed before the owner decision. With Seoul storage and US inference accepted (D12-R), none is
+required; the table is kept for the record and for use only if a concrete requirement is later
+identified. The options hold for any region R.
 
 | Option | Inference location | Changes | Consequences |
 |---|---|---|---|
@@ -619,11 +644,19 @@ The repository defines no required region; the options below hold for any region
 | Hybrid or Private Cloud + local inference (LG-5) | customer infrastructure | paid tier; A4/D-15 | Hybrid still shares telemetry and configuration with Qdrant; only Private Cloud shares none; Cloud Inference availability undocumented there |
 | External provider via the Qdrant proxy (OpenAI, Cohere, Jina, OpenRouter) | provider's regions (not documented here) | new model, API keys | Not an in-region guarantee |
 
-### 13.5 Recommended default
+### 13.5 Outcome: owner decision D12-R
 
-Keep D12-A with residency **R-a**: only SEC public text and project-authored or synthetic queries
-go to Cloud Inference during M3–M8, which is what S §8 L182, A4 L46 and K L18 already require. Before
-any real user query is embedded (B-USERS), the owner (1) states the required region and data classes,
-(2) obtains and reviews the Cloud terms, privacy policy, DPA and sub-processor list (LG-1), including
-inference-input retention and logging, (3) confirms IIT policy, and (4) chooses R-a (US acceptable,
-redacted text), R-b or R-c (US not acceptable for user text). This package gives no legal advice.
+The earlier recommended default (R-a, with user queries held until the owner stated a region and
+reviewed the Cloud terms) is superseded by the owner's decision of 2026-11-23:
+
+* Public SEC text, project-authored queries and anonymous visitor queries all use Cloud Inference
+  (US), with storage in the Seoul cluster, as A4 decision 2 already states. A4 is not amended. D12's
+  port option (A recommended) remains open.
+* B-USERS's residency precondition is met; the brief visitor advisory in the interface is the only
+  remaining expectation before first user-facing use.
+* The X items in §13.2 are not owner actions or gates. Redacting query text before embedding is not
+  required; the existing masking in `query_text_redacted`, logs and traces (K L109) is unchanged.
+* Residency, retention and terms are reopened only if a concrete legal, institutional or provider
+  requirement is identified, not on speculative grounds.
+
+This package gives no legal advice.

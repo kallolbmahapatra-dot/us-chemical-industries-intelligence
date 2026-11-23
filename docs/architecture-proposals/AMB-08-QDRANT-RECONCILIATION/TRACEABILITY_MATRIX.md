@@ -1,9 +1,9 @@
-# AMB-08 — Traceability Matrix (revision 3)
+# AMB-08 — Traceability Matrix (revision 4)
 
 **Status:** PROPOSAL / evidence record for owner decision. **AMB-08 is not resolved.** This matrix
 traces every claim of the existing AMB-08 proposal and every requirement the recommended design
 rests on to the exact source sections, so the owner can check the package without trusting it.
-**Date:** 2026-11-23 (revision 3) · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18` ·
+**Date:** 2026-11-23 (revision 4) · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18` ·
 **Implementation reviewed:** PR #5 head `660f08f91a007cb23ac5d695b2fe1fdca17030e3` (read only).
 Line numbers (`Lnnn`) refer to the files as they stand at that commit unless a PR #5 file is named.
 
@@ -134,9 +134,9 @@ as a sole verdict (live-only items are flagged inside PC-22, PC-23, PC-24, PC-28
 | N-31 | PR #5's collection-name allowlist `cii_[a-z0-9]+(?:_[a-z0-9]+)*` (≤ 64) accepts every proposed name and `cii_dev_v1`, without enforcing three `index_id` segments; F's `IndexId` regex admits names the allowlist rejects | PR5I; F §4.1 (R) | D05 |
 | N-32 | PR #5's `CII_ENVIRONMENT` vocabulary (`local`, `test`, `staging`, `production`; default `local`) still differs from C's `dev`, `ci`, `prod` | PR5I; C L216 (R) | D05 (AMB-10) |
 | N-33 | The validator requires `lowercase is True` and `phrase_matching is True` in the read-back; if the live read-back omits default-valued parameters, it fails even a v1.0.1-conforming collection | PR5I (R); QAPI "Default: true" (D); L-01 | validator |
-| N-34 | Stored cluster data stays in the deployment region (Seoul), but free-model inference runs in the US and telemetry and logs go to Qdrant's US management plane | LG-3, LG-4, CI-9 (D) | D12-R |
-| N-35 | The binding Cloud terms, Cloud privacy policy and DPA are at `cloud.qdrant.io` and were not read; the published website terms cover the website only; the published privacy policy covers account and access data, not inference payloads | LG-1, LG-2, LG-7 (D/X) | D12-R |
-| N-36 | The repository defines no required data region; user queries "may contain personal data" and are masked only in `query_text_redacted`, logs and traces, not necessarily in text sent for embedding | K L18, L109; I L140 (R/I) | D12-R; R13 |
+| N-34 | Stored cluster data stays in the deployment region (Seoul), but free-model inference runs in the US and telemetry and logs go to Qdrant's US management plane | LG-3, LG-4, CI-9 (D) | D12-R (accepted by the owner, 2026-11-23) |
+| N-35 | The binding Cloud terms, Cloud privacy policy and DPA are at `cloud.qdrant.io` and were not read; the published website terms cover the website only; the published privacy policy covers account and access data, not inference payloads | LG-1, LG-2, LG-7 (D/X) | D12-R (not a gate under the owner decision) |
+| N-36 | The repository defines no required data region; user queries "may contain personal data" and are masked only in `query_text_redacted`, logs and traces, not necessarily in text sent for embedding | K L18, L109; I L140 (R/I) | D12-R (owner decision: Seoul storage and US inference accepted; visitor advisory); R13 satisfied |
 | N-37 | Every departure from S needs an owner-approved amendment of S; no spec v2.0.0 exists or is approved | S L3; D-01 (R) | D08; R14 |
 
 ## 5. Requirement → design traceability
@@ -169,7 +169,7 @@ as a sole verdict (live-only items are flagged inside PC-22, PC-23, PC-24, PC-28
 | No new canonical source for `fiscal_year` | E (D-29); standing instruction | derived payload value only | rule A1 | D11 |
 | Contract versioning | F L958–962 | additive → minor; else major + ADR amendment | schema axes | D03 |
 | Sealed package untouched | S L14; A4 L51 | no edit of `architecture-design/v0.9.3/` | D08-A instruments | D08 |
-| No non-public or sensitive data to provider-managed inference before region, retention and terms are confirmed | S §8 L182; A4 L46, L60; K L18 | only SEC public text and project-authored queries until then | residency R-a; B-USERS | D12, R13 |
+| No non-public or sensitive data to provider-managed inference before region, retention and terms are confirmed | S §8 L182; A4 L46, L60; K L18 | confirmation for each data class | owner decision D12-R (2026-11-23) confirms it for public SEC and financial information, project-authored material and anonymous visitor queries; B-USERS residency precondition met | D12-R, R13 |
 | Departures from the approved spec need its amendment | S L3; D-01 | proposed changes inert until approved | R14 | D08 |
 
 ## 6. Register of IIT-embedding text (for D12 and the next architecture revision)
@@ -309,14 +309,14 @@ artifacts changes before the owner approves a drafted amendment.
 | D09 text placement | spec v2.0.0 | payload writer/reader; sizing |
 | D10 index set / echoes | spec v2.0.0 | required index lists |
 | D11 fiscal year | spec v2.0.0 (rule and test table) | `fiscal_year_label()` shared with G §5.3 helpers; I-15 in `verify` |
-| D12 embedding port/canary/residency | A13/F/PF/N/C4 amendment in the next revision (§6 register); A4 amendment only under residency R-c or R-d | dual-mode `VectorStore`; fakes; canary procedure; usage ledger; preflight spec; redacted query text before embedding (R-a) or local query embedding (R-b) |
+| D12 embedding port/canary/residency | A13/F/PF/N/C4 amendment in the next revision (§6 register); no A4 amendment (residency decided by the owner, D12-R) | dual-mode `VectorStore`; fakes; canary procedure; usage ledger; preflight spec. Residency decided by the owner (D12-R): no redaction-before-embedding or local query path required; brief visitor advisory in the interface |
 
 ## 10. Attestation: sealed artifacts and branches
 
 At the start of this workstream (`47e765825ac221908fbcca6b86c3d37f1fa25f18`) the following git object
 IDs were recorded. They are unchanged on this branch after revision 2 (checked with the command
-below; this package adds and edits files only under `docs/architecture-proposals/`). Revision 3
-was checked the same way.
+below; this package adds and edits files only under `docs/architecture-proposals/`). Revisions 3
+and 4 were checked the same way.
 
 | Path | Git object ID at base |
 |---|---|
