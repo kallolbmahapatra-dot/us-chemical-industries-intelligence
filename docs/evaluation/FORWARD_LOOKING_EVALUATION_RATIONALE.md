@@ -1,9 +1,9 @@
 # Supplemental Forward-Looking Evaluation Suite — Research Rationale
 
-**Status:** Proposed for D-26 owner review  
+**Status:** Owner-approved on 2026-11-23  
 **Suite:** `CII-US-FORWARD-LOOKING-1.0.0`  
 **Companion questions:** `docs/evaluation/forward_looking_extension.v1.0.0.json` (20 cases)
-**Proposed overlay:** `docs/evaluation/evaluation_errata.v1.0.2.json`  
+**Approved overlay:** `docs/evaluation/evaluation_errata.v1.0.2.json`  
 **Core benchmark:** `evaluation_dataset.json` v1.0.0 (80 cases), preserved unchanged
 
 ## 1. Product boundary
@@ -98,9 +98,9 @@ Every generated outlook or scenario must:
 
 A business outlook is not a security recommendation. Better expected operating performance does not by itself imply that a security is attractively priced; CII should not bridge that gap.
 
-## 6. Decision requested
+## 6. D-26 approval record
 
-Approve D-26 against `docs/evaluation/evaluation_errata.v1.0.2.json`: retain the v1.0.1 corrections for the core 80 and add this separately versioned 20-case supplemental suite and its confirmatory-only protocol. Preserve the original 80-question dataset byte-for-byte. Actual issuer/filing bindings remain deferred until the corpus freeze at M5.
+The owner approved D-26 on 2026-11-23. The approved scope retains the v1.0.1 corrections for the core 80 and adds this separately versioned 20-case supplemental suite and its confirmatory-only protocol. The original 80-question dataset remains byte-for-byte unchanged. Actual issuer/filing bindings remain deferred until the corpus freeze at M5.
 
 
 ## 7. Package integrity
