@@ -106,10 +106,18 @@ def test_inspection_of_a_compliant_collection_uses_only_authenticated_gets() -> 
     assert require_ready(inspection) is inspection
 
 
-def test_collection_name_is_path_encoded() -> None:
+def test_a_conforming_collection_name_is_one_path_segment() -> None:
     handler, seen = fixture_server()
-    make_client(handler).collection_info("odd/name ../x")
-    assert seen[0].url.raw_path == b"/collections/odd%2Fname%20..%2Fx"
+    make_client(handler).collection_info("cii_prod_c2_v1_e1")
+    assert seen[0].url.raw_path == b"/collections/cii_prod_c2_v1_e1"
+
+
+@pytest.mark.parametrize("name", ["odd/name ../x", "..", ".", "%2e%2e", "cii_dev/../x", ""])
+def test_a_non_conforming_collection_name_is_refused_before_any_request(name: str) -> None:
+    handler, seen = fixture_server()
+    with pytest.raises(ConfigurationError):
+        make_client(handler).collection_info(name)
+    assert seen == []
 
 
 def test_old_server_version_fails_the_inspection() -> None:
@@ -128,6 +136,10 @@ def test_schema_mismatch_raises_index_not_ready_with_the_failures() -> None:
         require_ready(inspection)
     assert caught.value.code is ErrorCode.INDEX_NOT_READY
     assert "required keyword index is missing: chunk_id" in caught.value.details["failures"]
+    # The message must not present spec v1.0.1 as the approved collection contract (AMB-08).
+    message = caught.value.user_message
+    assert "spec v1.0.1" in message and "temporary" in message and "AMB-08" in message
+    assert "approved" not in message
 
 
 def test_non_get_requests_are_refused_before_reaching_the_transport() -> None:

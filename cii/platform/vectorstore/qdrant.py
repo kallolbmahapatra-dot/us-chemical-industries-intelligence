@@ -17,15 +17,26 @@ import json
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Self
-from urllib.parse import quote, urlparse
+from urllib.parse import quote
 
 import httpx
 
 from cii import __version__
-from cii.config import ConfigurationError, Settings
+from cii.config import (
+    ConfigurationError,
+    Settings,
+    validate_collection_name,
+    validate_https_base_url,
+)
 from cii.contracts.enums import ErrorCode, LexicalMode
 from cii.contracts.errors import IndexingError
-from cii.platform.httpx_guards import enforce_deadline, header_value_is_safe, stamp_deadline
+from cii.platform.httpx_guards import (
+    UnsafeResponse,
+    header_value_is_safe,
+    request_identity_encoding,
+    response_guard,
+    stamp_deadline,
+)
 from cii.platform.tls import default_verified_context, has_tls_cause
 from cii.platform.vectorstore.base import VectorStoreInspector
 from cii.platform.vectorstore.qdrant_schema import (
@@ -39,6 +50,7 @@ from cii.platform.vectorstore.qdrant_schema import (
 )
 
 _PROVIDER = "qdrant"
+_MAX_RESPONSE_BYTES = 2 * 1024 * 1024  # a collection description is a few kilobytes
 APPROVED_DENSE_MODEL = "intfloat/multilingual-e5-small"  # ADR-0004 decision 2; spec §2
 
 
@@ -60,17 +72,14 @@ class QdrantConfig:
     expected: ExpectedCollectionSchema = QDRANT_DEV_COLLECTION_SPEC_V1_0_1
 
     def __post_init__(self) -> None:
-        parsed = urlparse(self.url)
-        if parsed.scheme != "https" or not parsed.netloc:
-            raise ConfigurationError("Qdrant URL must be an absolute HTTPS URL")
+        validate_https_base_url(self.url, "Qdrant URL")
         if not self.api_key.strip():
             raise ConfigurationError("Qdrant API key must not be empty")
         if not header_value_is_safe(self.api_key):
             raise ConfigurationError(
                 "Qdrant API key must contain only printable ASCII characters and no whitespace"
             )
-        if not self.collection.strip():
-            raise ConfigurationError("Qdrant collection name must not be empty")
+        validate_collection_name(self.collection)
         if not 0 < self.timeout_s <= 60:
             raise ConfigurationError("Qdrant timeout must be greater than 0 and at most 60")
 
@@ -162,13 +171,21 @@ def inspect_collection(
 
 
 def require_ready(inspection: CollectionInspection) -> CollectionInspection:
-    """Raise ``INDEX_NOT_READY`` unless the inspection satisfies the collection contract."""
+    """Raise ``INDEX_NOT_READY`` unless the inspection conforms to Qdrant dev collection spec v1.0.1.
+
+    This is a temporary conformance check against spec v1.0.1 only. That spec conflicts with the
+    architecture's index and payload contracts (AMB-08, unresolved), so passing it does not mean
+    the collection satisfies the M6 retrieval contract, and it must not be used as the M6 gate.
+    """
     if inspection.ok:
         return inspection
     raise _error(
         ErrorCode.INDEX_NOT_READY,
         retryable=False,
-        message="The Qdrant collection does not satisfy the approved collection contract.",
+        message=(
+            "The Qdrant collection does not conform to Qdrant dev collection spec v1.0.1 "
+            "(temporary check; AMB-08)."
+        ),
         failure="schema_mismatch",
         collection=inspection.collection,
         failures="; ".join(inspection.failures),
@@ -192,10 +209,14 @@ class QdrantReadOnlyClient:
             verify=default_verified_context(),
             timeout=httpx.Timeout(config.timeout_s),
             follow_redirects=False,
+            # No proxy from the process environment (HTTP(S)_PROXY, ALL_PROXY, NO_PROXY or, on
+            # macOS and Windows, the system proxy settings): the route of a request that carries
+            # an API key is decided by CII's own configuration only (AMB-20).
+            trust_env=False,
             transport=transport,
             event_hooks={
-                "request": [_enforce_read_only, stamp_deadline],
-                "response": [enforce_deadline],
+                "request": [_enforce_read_only, request_identity_encoding, stamp_deadline],
+                "response": [response_guard(_MAX_RESPONSE_BYTES)],
             },
         )
 
@@ -238,8 +259,15 @@ class QdrantReadOnlyClient:
                     message="Qdrant is unreachable.",
                     failure="connection",
                 )
+        except UnsafeResponse as exc:
+            error = _error(
+                ErrorCode.QDRANT_UNAVAILABLE,
+                retryable=False,
+                message="Qdrant returned a response that CII refuses to read.",
+                failure="response_too_large" if exc.reason == "too_large"
+                else "content_encoding_refused",
+            )
         except httpx.HTTPError:
-            # e.g. httpx.DecodingError for a body that does not match its Content-Encoding.
             error = self._malformed()
         except Exception:  # noqa: BLE001 - F §6 rule 1: no raw library exception escapes
             error = _error(
@@ -320,6 +348,7 @@ class QdrantReadOnlyClient:
         return version.strip()
 
     def collection_info(self, collection: str) -> Mapping[str, Any]:
+        validate_collection_name(collection)  # before any request: it becomes a path segment
         payload = self._get(f"/collections/{quote(collection, safe='')}", collection=collection)
         result = payload.get("result")
         if payload.get("status") != "ok" or not isinstance(result, dict):

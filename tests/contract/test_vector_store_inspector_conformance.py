@@ -17,7 +17,7 @@ from tests.helpers import valid_collection_result
 
 
 def qdrant() -> VectorStoreInspector:
-    handler, _ = fixture_server(status={"/collections/absent": 404})
+    handler, _ = fixture_server(status={"/collections/cii_absent": 404})
     return QdrantReadOnlyClient(qdrant_config(), transport=httpx.MockTransport(handler))
 
 
@@ -42,7 +42,7 @@ def test_reports_version_and_a_compliant_collection(inspector: VectorStoreInspec
 
 def test_missing_collection_is_index_not_ready(inspector: VectorStoreInspector) -> None:
     with pytest.raises(IndexingError) as caught:
-        inspector.collection_info("absent")
+        inspector.collection_info("cii_absent")
     assert caught.value.code is ErrorCode.INDEX_NOT_READY
     assert caught.value.retryable is False
     assert caught.value.details["failure"] == "collection_missing"

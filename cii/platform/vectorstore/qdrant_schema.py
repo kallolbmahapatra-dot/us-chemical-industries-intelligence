@@ -1,7 +1,12 @@
-"""Pure validation of a Qdrant collection read-back against the approved collection contract.
+"""Pure validation of a Qdrant collection read-back against Qdrant dev collection spec v1.0.1.
 
 Source of truth: ``docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md`` §2 and §5 and
 ADR-0004. This is the single implementation of the schema rules; ``cii.preflight`` uses it too.
+
+This is a temporary conformance check against spec v1.0.1 only. That spec conflicts with the
+architecture's index and payload contracts (AMB-08, unresolved; see
+``docs/implementation/qdrant-schema-reconciliation-proposal.md``), so passing it does not mean the
+collection satisfies the M6 retrieval contract, and it must not be used as the M6 gate.
 
 The functions accept the raw ``result`` object of ``GET /collections/{name}`` so that response
 compatibility can be asserted against recorded or synthetic Qdrant 1.20.x payloads. Missing

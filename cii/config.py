@@ -29,12 +29,59 @@ def _optional(env: Mapping[str, str], key: str) -> str | None:
     return value or None
 
 
-def _https_url(env: Mapping[str, str], key: str, *, default: str) -> str:
-    value = _required(env, key, default=default).rstrip("/")
+def validate_https_base_url(value: str, label: str) -> str:
+    """Return ``value`` if it is a plain absolute HTTPS base URL, else raise ``ConfigurationError``.
+
+    A provider base URL is scheme, host, optional port and optional path, nothing else. User
+    information would be sent to the host as HTTP Basic credentials by httpx and echoed by any
+    ``repr`` or log of the URL; a query or fragment has no meaning in a base URL that paths are
+    appended to. Whitespace and control characters are refused because parsers disagree about
+    them. The message names ``label`` only and never echoes the value (it may hold a secret).
+    """
     parsed = urlparse(value)
-    if parsed.scheme != "https" or not parsed.netloc:
-        raise ConfigurationError(f"{key} must be an absolute HTTPS URL")
+    try:
+        port = parsed.port  # raises ValueError for a non-numeric or out-of-range port
+    except ValueError:
+        port = -1
+    if (
+        parsed.scheme != "https"
+        or not parsed.hostname
+        or port == -1
+        or not value.isprintable()
+        or any(character.isspace() or character == "\\" for character in value)
+    ):
+        raise ConfigurationError(f"{label} must be an absolute HTTPS URL")
+    if parsed.username is not None or parsed.password is not None or "@" in parsed.netloc:
+        raise ConfigurationError(f"{label} must not contain user information")
+    if parsed.query or "?" in value:
+        raise ConfigurationError(f"{label} must not contain a query string")
+    if parsed.fragment or "#" in value:
+        raise ConfigurationError(f"{label} must not contain a fragment")
     return value
+
+
+_COLLECTION_NAME = re.compile(r"cii_[a-z0-9]+(?:_[a-z0-9]+)*")
+_COLLECTION_NAME_MAX = 64
+
+
+def validate_collection_name(name: str, label: str = "Qdrant collection name") -> str:
+    """Return ``name`` if it follows conventions §6 (``cii_{env}_{index_id}``), else raise.
+
+    The name becomes a URL path segment. An allowlist (lower-case slug with the ``cii_`` prefix)
+    keeps dot segments, separators, whitespace and look-alike characters out of it, rather than
+    relying on percent-encoding alone: ``..`` survives percent-encoding and would be resolved to
+    ``/`` by the HTTP client, silently reading a different endpoint.
+    """
+    if len(name) > _COLLECTION_NAME_MAX or not _COLLECTION_NAME.fullmatch(name):
+        raise ConfigurationError(
+            f"{label} must be a lower-case slug that starts with 'cii_' "
+            f"(letters, digits and single underscores, at most {_COLLECTION_NAME_MAX} characters)"
+        )
+    return name
+
+
+def _https_url(env: Mapping[str, str], key: str, *, default: str) -> str:
+    return validate_https_base_url(_required(env, key, default=default).rstrip("/"), key)
 
 
 def _positive_int(env: Mapping[str, str], key: str, *, default: int) -> int:
@@ -127,8 +174,9 @@ class Settings:
                 else None
             ),
             qdrant_api_key=_optional(source, "CII_QDRANT_API_KEY"),
-            qdrant_collection=_required(
-                source, "CII_QDRANT_COLLECTION", default="cii_dev_v1"
+            qdrant_collection=validate_collection_name(
+                _required(source, "CII_QDRANT_COLLECTION", default="cii_dev_v1"),
+                "CII_QDRANT_COLLECTION",
             ),
             qdrant_dense_vector_name=_required(
                 source, "CII_QDRANT_DENSE_VECTOR_NAME", default="dense"

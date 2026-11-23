@@ -7,8 +7,12 @@ explicit ``httpx`` client:
   verification cannot be disabled (K §4, T-15).
 * No SDK retries (``max_retries=0``); CII owns retries and back-off (ADR-0013).
 * Bounded timeouts: a connect bound from configuration, per-operation bounds from
-  ``ChatRequest.timeout_s`` (at most 120 s, F §3) and a total request deadline of the same
-  length (``cii.platform.httpx_guards``), so a slowly trickling response cannot run unbounded.
+  ``ChatRequest.timeout_s`` (at most 120 s, F §3) and a deadline check of the same length once the
+  response headers have arrived (``cii.platform.httpx_guards``). This is not a strict total
+  deadline: a peer that trickles *headers* is not stopped by it (AMB-19); the measured bounds are
+  in the guards module and the verification report.
+* Bounded responses: uncompressed only, at most 2 MiB; anything else is refused. No proxy
+  setting is taken from the process environment (``trust_env=False``, AMB-20).
 * Vendor telemetry and organisation headers are stripped before sending (minimum disclosure).
 * Responses are validated by CII, not trusted: malformed JSON and missing fields fail closed.
 * Errors are ``ModelError`` with conventions §3.7 codes. They are raised outside the ``except``
@@ -29,17 +33,22 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any, Self
-from urllib.parse import urlparse
 
 import httpx
 import openai
 
 from cii import __version__
-from cii.config import ConfigurationError, Settings
+from cii.config import ConfigurationError, Settings, validate_https_base_url
 from cii.contracts.enums import ErrorCode
 from cii.contracts.errors import ModelError
 from cii.contracts.model_gateway import ChatRequest, ChatResponse, TokenUsage
-from cii.platform.httpx_guards import enforce_deadline, header_value_is_safe, stamp_deadline
+from cii.platform.httpx_guards import (
+    header_value_is_safe,
+    request_identity_encoding,
+    response_guard,
+    stamp_deadline,
+    unsafe_response_in,
+)
 from cii.platform.models.sanitize import strip_reasoning
 from cii.platform.tls import TlsConfigurationError, context_with_private_ca, has_tls_cause
 
@@ -49,6 +58,7 @@ _PROVIDER = "iit_chat"
 _MAX_REQUEST_TIMEOUT_S = 120.0  # F §3 ChatRequest.timeout_s upper bound
 _MODELS_LIST_TIMEOUT_S = 30.0
 _BODY_SNIFF_LIMIT = 4096
+_MAX_RESPONSE_BYTES = 2 * 1024 * 1024  # max_tokens <= 4096, so a completion is tens of kilobytes
 _CONTEXT_OVERFLOW_MARKERS = (
     "context length",
     "context window",
@@ -79,9 +89,7 @@ class IITChatConfig:
     capabilities: ChatCapabilities = field(default_factory=ChatCapabilities)
 
     def __post_init__(self) -> None:
-        parsed = urlparse(self.base_url)
-        if parsed.scheme != "https" or not parsed.netloc:
-            raise ConfigurationError("IIT base URL must be an absolute HTTPS URL")
+        validate_https_base_url(self.base_url, "IIT base URL")
         if not self.model.strip():
             raise ConfigurationError("IIT model ID must not be empty")
         if not self.api_key.strip():
@@ -135,10 +143,14 @@ def build_http_client(
         verify=ssl_context,
         timeout=httpx.Timeout(_MAX_REQUEST_TIMEOUT_S, connect=config.connect_timeout_s),
         follow_redirects=False,
+        # No proxy from the process environment (HTTP(S)_PROXY, ALL_PROXY, NO_PROXY or, on macOS
+        # and Windows, the system proxy settings): the route of a request that carries the API
+        # key is decided by CII's own configuration only (AMB-20).
+        trust_env=False,
         transport=transport,
         event_hooks={
-            "request": [_strip_vendor_headers, stamp_deadline],
-            "response": [enforce_deadline],
+            "request": [_strip_vendor_headers, request_identity_encoding, stamp_deadline],
+            "response": [response_guard(_MAX_RESPONSE_BYTES)],
         },
     )
 
@@ -272,7 +284,16 @@ class IITChatModel:
                 failure="timeout",
             )
         except openai.APIConnectionError as exc:
-            if has_tls_cause(exc):
+            refused = unsafe_response_in(exc)
+            if refused is not None:
+                error = _error(
+                    ErrorCode.LLM_SCHEMA_INVALID,
+                    retryable=False,
+                    message="The IIT chat endpoint returned a response that CII refuses to read.",
+                    failure="response_too_large" if refused.reason == "too_large"
+                    else "content_encoding_refused",
+                )
+            elif has_tls_cause(exc):
                 error = _error(
                     ErrorCode.LLM_TLS_ERROR,
                     retryable=False,
