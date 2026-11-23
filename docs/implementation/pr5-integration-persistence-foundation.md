@@ -44,6 +44,7 @@ This document separates three kinds of basis for every element:
 | `cii/contracts/model_gateway.py` | `ChatMessage`, `ChatRequest`, `ChatResponse`, `TokenUsage` |
 | `cii/contracts/storage.py` | `ObjectKey`, `PutResult`, `ObjectMeta` |
 | `cii/platform/tls.py` | Verified TLS contexts (system roots; system roots + private CA); TLS-cause detection |
+| `cii/platform/httpx_guards.py` | Total request deadline hooks; header-safe credential check |
 | `cii/platform/models/gateway.py` | `ChatModel` protocol |
 | `cii/platform/models/sanitize.py` | `<think>` removal, `raw_reasoning_present` detection |
 | `cii/platform/models/iit_chat.py` | `IITChatConfig`, `ChatCapabilities`, `IITChatModel` |
@@ -108,7 +109,11 @@ only and contains no domain logic.
   `temperature` and `response_format` are added only when the capability flags say they are
   supported; until preflight measures them both flags default to `False`.
 * Timeouts: `connect = min(CII_IIT_CONNECT_TIMEOUT_SECONDS, timeout_s)`, read/write/pool =
-  `ChatRequest.timeout_s` (≤ 120 s by contract).
+  `ChatRequest.timeout_s` (≤ 120 s by contract). httpx timeouts bound each operation, not the
+  request, so a total deadline of `timeout_s` is also enforced after the headers and between
+  body chunks; worst case ≈ `timeout_s` plus one blocked read.
+* The API key must be printable ASCII without whitespace (rejected at configuration, never
+  echoed), so it can never trigger an encoding error that would carry the header value.
 * Outgoing headers: `Authorization: Bearer …`, standard HTTP headers, `User-Agent: cii/0.1.0`.
   SDK telemetry (`x-stainless-*`) and `OpenAI-Organization`/`OpenAI-Project` headers are removed,
   except `x-stainless-raw-response: true`, which the SDK reads back to return the raw response.
@@ -127,6 +132,7 @@ only and contains no domain logic.
 | Connect or read timeout | `LLM_TIMEOUT` | yes | `timeout` |
 | Certificate or handshake failure | `LLM_TLS_ERROR` | no | `tls` |
 | Connection refused / DNS / reset | `LLM_HTTP_5XX` (AMB-02) | yes | `connection` |
+| Any other client-side exception (catch-all, F §6 rule 1) | `LLM_HTTP_5XX` | no | `client_error` |
 | CA bundle cannot be loaded (construction) | `LLM_TLS_ERROR` | no | `ca_bundle_unreadable` |
 
 ### 4.2 Qdrant (`QdrantReadOnlyClient`)
@@ -139,27 +145,38 @@ only and contains no domain logic.
   raises `INDEX_NOT_READY` with the failure list. Missing required indexes or wrong required
   parameters are failures; a missing optional `report_period_end` index is a warning (spec §5).
 * Errors: 401/403 → `QDRANT_UNAVAILABLE` (not retryable, `authentication`); 404 on the collection
-  → `INDEX_NOT_READY` (`collection_missing`); 429 and ≥ 500, timeouts and connection failures →
-  `QDRANT_UNAVAILABLE` (retryable); TLS and malformed responses → `QDRANT_UNAVAILABLE` (not
-  retryable).
+  → `INDEX_NOT_READY` (`collection_missing`); 429 and ≥ 500, timeouts (including the total
+  deadline) and connection failures → `QDRANT_UNAVAILABLE` (retryable); TLS, malformed or
+  undecodable responses (including excessively nested JSON) → `QDRANT_UNAVAILABLE` (not
+  retryable); any other client-side exception → `client_error` (not retryable).
 
 ### 4.3 PostgreSQL (`SqlAlchemyDatabase`)
 
-* `DatabaseConfig` rejects: non-PostgreSQL schemes; URLs without user, host or database; any URL
-  parameter that would override TLS, timeouts, `options` or `application_name`; the Supabase
-  transaction pooler (`*.pooler.supabase.com:6543`). Error messages never contain the URL.
+* `DatabaseConfig` validates by allowlist and rejects: non-PostgreSQL schemes; URLs without
+  user, host or database; **any** query parameter (each could override host, port, TLS or
+  options — e.g. `host=`, `port=`, `sslkeylogfile=`, `ssl_min_protocol_version=`); hosts that
+  are not plain DNS names or IP literals (trailing dot, Unix-socket path, multiple hosts, an
+  unescaped `@` from the password); the Supabase transaction pooler (`*.pooler.supabase.com:6543`).
+  As defence in depth, the parameters SQLAlchemy will pass to libpq must equal the validated
+  host and port. Error messages never contain the URL.
 * libpq parameters always passed: `sslmode=verify-full`, `sslrootcert` (`system` or a CA file),
   `connect_timeout`, `application_name=cii`, `options=-c statement_timeout=<ms>`.
 * Engine: `pool_pre_ping=True`, `pool_timeout = connect timeout`, `hide_parameters=True`.
   Constructing the adapter never connects.
 * `health_check()` runs `SET TRANSACTION READ ONLY`, reads `server_version_num`,
-  `server_version`, `statement_timeout`, `transaction_read_only` and `pg_stat_ssl.ssl` for its own
-  backend, then rolls back. `DatabaseHealth.ok` requires PostgreSQL ≥ 15, TLS in use and a
-  read-only transaction.
+  `server_version`, `statement_timeout` (from `pg_settings`, in milliseconds) and
+  `transaction_read_only`, then rolls back. TLS is read from psycopg's client-side
+  `pgconn.ssl_in_use`, because through a pooler `pg_stat_ssl` would describe the
+  pooler-to-server link rather than CII's connection. `DatabaseHealth.ok` requires PostgreSQL
+  ≥ 15, TLS on CII's connection, a read-only transaction and the configured statement timeout
+  actually applied by the server (a pooler that drops the `options` parameter fails the check).
 * `translate_database_error` maps driver errors to `StorageError` (AMB-03): authentication
-  (28P01/28000), statement timeout (57014), connect timeout, TLS, missing database (3D000),
-  unavailable (08xxx, 53300, operational/interface errors), pool timeout, other database errors.
-  Only the SQLSTATE is kept; the server message is inspected and discarded.
+  (28P01/28000), statement timeout (57014), connect timeout, TLS trust failures (specific
+  certificate/handshake phrases only), missing database (3D000), unavailable (08xxx, 53300,
+  57P01–57P03, transient `SSL SYSCALL`/closed-connection drops, operational/interface errors),
+  pool timeout, other database errors. Classification follows the underlying driver error, not
+  the SQLAlchemy wrapper type. Only the SQLSTATE is kept; the server message is inspected and
+  discarded.
 
 ### 4.4 Object storage (`ObjectStore` port)
 
@@ -218,7 +235,26 @@ and a proposed resolution for the owner. Nothing here is presented as approved.
 
 ---
 
-## 7. Verifying against the live services (owner, local, read-only)
+## 7. Independent review and resulting fixes
+
+After the first implementation commit, a separate reviewer (fresh context, read-only, no network)
+examined the diff. Every finding was reproduced locally before it was fixed, and each fix has a
+regression test; a mutation check confirmed those tests fail against the pre-fix code.
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| Database URL query parameters could override host, port and TLS (`?port=6543`, `?host=/socket`, `?sslkeylogfile=`, `ssl_min_protocol_version`, `channel_binding`); trailing-dot host bypassed the pooler rule | High | Fixed: no query parameters; strict host syntax; effective libpq target verified |
+| Some exceptions escaped untranslated and carried the key (`httpx.DecodingError`; `UnicodeEncodeError` from a non-ASCII key; `RecursionError` on nested JSON) | Medium | Fixed: header-safe key validation, adapter catch-alls, `RecursionError` handled |
+| httpx timeouts are per operation, not total | Medium | Fixed: total deadline hooks on both HTTP adapters |
+| Health check read TLS of the pooler link and did not verify the statement timeout | Medium-low | Fixed: client-side `ssl_in_use`; timeout read in ms and compared |
+| Transient `SSL SYSCALL` drops and 57P0x classified non-retryable; host names containing "ssl" misclassified | Low | Fixed: specific marker lists; 57P class retryable |
+| Unescaped `@` in the password exposed part of it in `repr` | Low | Fixed by host-syntax validation |
+| `CIIError` not picklable | Low | Fixed: `__reduce__` |
+| Test gaps (relative imports, `gethostbyname`, async psycopg, own-client TLS, host/port override) | — | Fixed: tests extended |
+| Stub-engine health test cannot prove ordering inside a real PostgreSQL transaction | — | Accepted limitation; covered by owner-run P-PG-02 (§8) |
+| Blank new settings made the unrelated preflight exit 2 | — | Fixed: blank means default for the PR #5 settings; invalid values still fail fast |
+
+## 8. Verifying against the live services (owner, local, read-only)
 
 These steps were **not** run in this PR. They need the owner's credentials and the IIT CA bundle,
 which must stay on the owner's machine (never in Git, PR comments or chat). Each step is read-only
@@ -240,7 +276,7 @@ except 7.1(b), which sends one short chat completion and therefore uses IIT quot
 
 ---
 
-## 8. Deferred work
+## 9. Deferred work
 
 * Live preflight execution and capability-flag generation (M1 gate, ADR-0013).
 * JSON Schema export and snapshot test of contracts (F §7, CT-01).
