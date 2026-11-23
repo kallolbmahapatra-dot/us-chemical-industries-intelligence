@@ -21,9 +21,13 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install package and development dependencies
-        run: python -m pip install --upgrade pip && python -m pip install -e ".[dev]"
+      - name: Install pinned uv
+        run: python -m pip install --upgrade pip && python -m pip install "uv==0.11.32"
+      - name: Verify dependency lock is current
+        run: uv lock --check
+      - name: Install locked package and development dependencies
+        run: uv sync --locked --extra dev --python 3.12
       - name: Run unit tests
-        run: python -m pytest
+        run: uv run --locked python -m pytest
       - name: Lint
-        run: python -m ruff check cii tests
+        run: uv run --locked ruff check cii tests
