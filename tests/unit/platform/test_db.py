@@ -50,12 +50,30 @@ def test_accepts_session_pooler_and_direct_connections(url: str) -> None:
         (f"postgresql://u:{DB_TEST_PASSWORD}@/db", "user, host and database"),
         (f"postgresql://u:{DB_TEST_PASSWORD}@host", "user, host and database"),
         (f"not a url {DB_TEST_PASSWORD}", "not a valid PostgreSQL connection URL"),
-        (f"postgresql://u:{DB_TEST_PASSWORD}@host/db?sslmode=disable", "sslmode"),
-        (f"postgresql://u:{DB_TEST_PASSWORD}@host/db?sslmode=require", "sslmode"),
-        (f"postgresql://u:{DB_TEST_PASSWORD}@host/db?sslrootcert=/x", "sslrootcert"),
-        (f"postgresql://u:{DB_TEST_PASSWORD}@host/db?connect_timeout=0", "connect_timeout"),
+        # Any query parameter is rejected: each could override TLS, host, port or options.
+        (f"postgresql://u:{DB_TEST_PASSWORD}@host/db?sslmode=disable", "query parameters"),
+        (f"postgresql://u:{DB_TEST_PASSWORD}@host/db?sslmode=require", "query parameters"),
+        (f"postgresql://u:{DB_TEST_PASSWORD}@host/db?sslrootcert=/x", "query parameters"),
+        (f"postgresql://u:{DB_TEST_PASSWORD}@host/db?connect_timeout=0", "query parameters"),
         (f"postgresql://u:{DB_TEST_PASSWORD}@host/db?options=-c%20statement_timeout%3D0",
-         "options"),
+         "query parameters"),
+        (f"postgresql://u:{DB_TEST_PASSWORD}@host/db?sslkeylogfile=/tmp/k.log",
+         "query parameters"),
+        (f"postgresql://u:{DB_TEST_PASSWORD}@host/db?ssl_min_protocol_version=TLSv1",
+         "query parameters"),
+        (f"postgresql://u:{DB_TEST_PASSWORD}@host/db?channel_binding=disable",
+         "query parameters"),
+        (f"postgresql://u:{DB_TEST_PASSWORD}@aws-0-x.pooler.supabase.com:5432/postgres?port=6543",
+         "query parameters"),
+        ((f"postgresql://u:{DB_TEST_PASSWORD}@db.x.supabase.co:5432/postgres"
+          "?host=aws-0-x.pooler.supabase.com:6543"), "query parameters"),
+        (f"postgresql://u:{DB_TEST_PASSWORD}@db.x.supabase.co/postgres?host=/var/run/postgresql",
+         "query parameters"),
+        # Host syntax: trailing dot (pooler-rule bypass) and an unescaped '@' in the password.
+        (f"postgresql://u:{DB_TEST_PASSWORD}@aws-0-x.pooler.supabase.com.:6543/postgres",
+         "not a valid host name"),
+        (f"postgresql://u:sec@{DB_TEST_PASSWORD}@db.x.supabase.co:5432/postgres",
+         "not a valid host name"),
     ],
 )
 def test_rejects_unsafe_or_invalid_urls_without_echoing_the_password(url: str, message: str) -> None:
@@ -171,9 +189,11 @@ def test_health_check_runs_read_only_and_rolls_back() -> None:
     assert engine.rollbacks == 1 and engine.closed == 1
     assert all(statement.lstrip().upper().startswith(("SET TRANSACTION", "SELECT"))
                for statement in engine.statements)
+    assert "pg_settings" in engine.statements[1]
     assert health == DatabaseHealth(
-        server_version_num=160004, server_version="16.4", statement_timeout="30s",
-        read_only_transaction=True, tls_in_use=True, latency_ms=42,
+        server_version_num=160004, server_version="16.4", statement_timeout_ms=30000,
+        statement_timeout_applied=True, read_only_transaction=True, tls_in_use=True,
+        latency_ms=42,
     )
     assert health.version_supported and health.ok
 
@@ -181,18 +201,25 @@ def test_health_check_runs_read_only_and_rolls_back() -> None:
 @pytest.mark.parametrize(
     ("row", "tls", "attribute"),
     [
-        ((140011, "14.11", "30s", "on"), True, "version_supported"),
-        ((160004, "16.4", "30s", "on"), False, "ok"),
-        ((160004, "16.4", "30s", "on"), None, "ok"),
-        ((160004, "16.4", "30s", "off"), True, "ok"),
+        ((140011, "14.11", "30000", "on"), True, "version_supported"),
+        ((160004, "16.4", "30000", "on"), False, "ok"),  # client connection not encrypted
+        ((160004, "16.4", "30000", "on"), None, "ok"),  # TLS state unknown
+        ((160004, "16.4", "30000", "off"), True, "ok"),  # not a read-only transaction
+        ((160004, "16.4", "0", "on"), True, "statement_timeout_applied"),  # options dropped
+        ((160004, "16.4", "0", "on"), True, "ok"),
+        ((160004, "16.4", "30s", "on"), True, "statement_timeout_applied"),  # not in ms
     ],
 )
-def test_health_is_not_ok_for_old_versions_plaintext_or_writable(row, tls, attribute) -> None:
+def test_health_is_not_ok_for_old_versions_plaintext_writable_or_unbounded(
+    row, tls, attribute
+) -> None:
     health = stub_database(StubEngine(row=row, tls=tls)).health_check()
     assert getattr(health, attribute) is False
 
 
-@pytest.mark.parametrize("row", [None, ("16", "16.4", "30s", "on"), (True, "x", "y", "on"), (1,)])
+@pytest.mark.parametrize(
+    "row", [None, ("16", "16.4", "30000", "on"), (True, "x", "30000", "on"), (1,)]
+)
 def test_unexpected_health_rows_fail_closed(row: Any) -> None:
     with pytest.raises(StorageError) as caught:
         stub_database(StubEngine(row=row)).health_check()
@@ -234,6 +261,16 @@ TRANSLATIONS = [
      SAProgrammingError("SELECT 1", {}, psycopg.ProgrammingError("syntax error")),
      "database_error", False),
     ("interface_error", psycopg.InterfaceError("the connection is closed"), "unavailable", True),
+    ("ssl_syscall_drop", psycopg.OperationalError("SSL SYSCALL error: EOF detected"),
+     "unavailable", True),
+    ("ssl_closed_unexpectedly",
+     psycopg.OperationalError("SSL connection has been closed unexpectedly"), "unavailable", True),
+    ("hostname_contains_ssl",
+     psycopg.OperationalError('connection to server at "ssl-db.example.com" failed: '
+                              "server closed the connection unexpectedly"), "unavailable", True),
+    ("tls_handshake", psycopg.OperationalError("SSL error: tlsv1 alert unknown ca"), "tls", False),
+    ("admin_shutdown", _wrapped(psycopg.errors.AdminShutdown("x")), "unavailable", True),
+    ("cannot_connect_now", _wrapped(psycopg.errors.CannotConnectNow("x")), "unavailable", True),
     ("sqlalchemy_operational_without_driver_error", SAOperationalError("SELECT 1", {}, None),
      "unavailable", True),
 ]

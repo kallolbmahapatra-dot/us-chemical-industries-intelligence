@@ -6,8 +6,9 @@ explicit ``httpx`` client:
 * TLS: system trust store plus the configured IIT CA bundle, ``CERT_REQUIRED``, hostname check on;
   verification cannot be disabled (K §4, T-15).
 * No SDK retries (``max_retries=0``); CII owns retries and back-off (ADR-0013).
-* Bounded timeouts: a connect bound from configuration and a per-request bound from
-  ``ChatRequest.timeout_s`` (at most 120 s, F §3).
+* Bounded timeouts: a connect bound from configuration, per-operation bounds from
+  ``ChatRequest.timeout_s`` (at most 120 s, F §3) and a total request deadline of the same
+  length (``cii.platform.httpx_guards``), so a slowly trickling response cannot run unbounded.
 * Vendor telemetry and organisation headers are stripped before sending (minimum disclosure).
 * Responses are validated by CII, not trusted: malformed JSON and missing fields fail closed.
 * Errors are ``ModelError`` with conventions §3.7 codes. They are raised outside the ``except``
@@ -38,6 +39,7 @@ from cii.config import ConfigurationError, Settings
 from cii.contracts.enums import ErrorCode
 from cii.contracts.errors import ModelError
 from cii.contracts.model_gateway import ChatRequest, ChatResponse, TokenUsage
+from cii.platform.httpx_guards import enforce_deadline, header_value_is_safe, stamp_deadline
 from cii.platform.models.sanitize import strip_reasoning
 from cii.platform.tls import TlsConfigurationError, context_with_private_ca, has_tls_cause
 
@@ -84,6 +86,10 @@ class IITChatConfig:
             raise ConfigurationError("IIT model ID must not be empty")
         if not self.api_key.strip():
             raise ConfigurationError("IIT API key must not be empty")
+        if not header_value_is_safe(self.api_key):
+            raise ConfigurationError(
+                "IIT API key must contain only printable ASCII characters and no whitespace"
+            )
         if not self.ca_bundle_path.strip():
             raise ConfigurationError("IIT CA bundle path must not be empty")
         if not 0 < self.connect_timeout_s <= 60:
@@ -130,7 +136,10 @@ def build_http_client(
         timeout=httpx.Timeout(_MAX_REQUEST_TIMEOUT_S, connect=config.connect_timeout_s),
         follow_redirects=False,
         transport=transport,
-        event_hooks={"request": [_strip_vendor_headers]},
+        event_hooks={
+            "request": [_strip_vendor_headers, stamp_deadline],
+            "response": [enforce_deadline],
+        },
     )
 
 
@@ -285,6 +294,13 @@ class IITChatModel:
                 message="The IIT chat client failed unexpectedly.",
                 failure="client_error",
             )
+        except Exception:  # noqa: BLE001 - F §6 rule 1: no raw library exception escapes
+            error = _error(
+                ErrorCode.LLM_HTTP_5XX,
+                retryable=False,
+                message="The IIT chat client failed unexpectedly.",
+                failure="client_error",
+            )
         if error is not None:
             _log.warning(
                 "iit_chat call failed code=%s retryable=%s failure=%s",
@@ -297,7 +313,7 @@ class IITChatModel:
         malformed = False
         try:
             decoded = json.loads(content)
-        except (ValueError, UnicodeDecodeError):
+        except (ValueError, UnicodeDecodeError, RecursionError):
             malformed = True
         if malformed:
             raise _error(

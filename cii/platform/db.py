@@ -7,9 +7,12 @@ Alembic migrations in a later step, and session persistence (D-28) is still open
 
 Security rules enforced in code:
 
-* TLS is always ``sslmode=verify-full`` (certificate chain and host name). No setting weakens it;
-  a URL that tries to set any TLS, timeout or ``options`` parameter is rejected.
-* Bounded ``connect_timeout`` and server-side ``statement_timeout``.
+* TLS is always ``sslmode=verify-full`` (certificate chain and host name). No setting weakens it.
+* The connection URL is validated by allowlist: no query parameters at all (any of them could
+  override the host, port or TLS behaviour), a syntactically valid host, and the parameters that
+  SQLAlchemy will hand to libpq must equal the validated host and port.
+* Bounded ``connect_timeout`` and server-side ``statement_timeout``; the health check verifies
+  that the server actually applied the statement timeout.
 * Supabase's transaction-mode pooler (port 6543) is rejected: CII needs session-mode or direct
   connections for prepared statements and advisory locks (ADR-0005 decision 2).
 * The connection URL (which contains the password) is never rendered in ``repr``, errors or logs.
@@ -19,6 +22,7 @@ Security rules enforced in code:
 from __future__ import annotations
 
 import os
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -26,6 +30,7 @@ from typing import Any, Literal, Protocol, runtime_checkable
 
 import psycopg
 from sqlalchemy import URL, create_engine, text
+from sqlalchemy.dialects.postgresql.psycopg import PGDialect_psycopg
 from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.exc import (
     ArgumentError,
@@ -45,32 +50,24 @@ MINIMUM_SERVER_VERSION_NUM = 150000  # A-04 / ADR-0005 decision 1: PostgreSQL >=
 SSL_MODE = "verify-full"
 _SUPABASE_TRANSACTION_POOLER_PORT = 6543
 _ALLOWED_DRIVERS = frozenset({"postgresql", "postgres", "postgresql+psycopg"})
-_FORBIDDEN_URL_PARAMETERS = frozenset(
-    {
-        "sslmode",
-        "requiressl",
-        "sslrootcert",
-        "sslcert",
-        "sslkey",
-        "sslpassword",
-        "sslcrl",
-        "sslcrldir",
-        "sslnegotiation",
-        "sslsni",
-        "gssencmode",
-        "connect_timeout",
-        "options",
-        "application_name",
-    }
+# A DNS host name (no trailing dot), an IPv4 address or a bracket-free IPv6 literal. This rejects
+# '@' (an unescaped password character), '/' (Unix sockets), ',' (multi-host) and other syntax.
+_HOST = re.compile(
+    r"^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)*"
+    r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$|^[0-9A-Fa-f:]+$"
 )
+# The only libpq parameters that may come from the URL; everything else is set by CII.
+_URL_DERIVED_PARAMETERS = frozenset({"host", "port", "user", "password", "dbname"})
 _DATABASE_ERRORS: tuple[type[BaseException], ...] = (SQLAlchemyError, psycopg.Error, OSError)
 
 _SET_READ_ONLY = text("SET TRANSACTION READ ONLY")
+# statement_timeout is read from pg_settings in its base unit (milliseconds) so it can be compared
+# with the configured value; current_setting() would return a formatted string such as '30s'.
 _HEALTH_SQL = text(
     "SELECT current_setting('server_version_num')::int, current_setting('server_version'), "
-    "current_setting('statement_timeout'), current_setting('transaction_read_only')"
+    "(SELECT setting FROM pg_settings WHERE name = 'statement_timeout'), "
+    "current_setting('transaction_read_only')"
 )
-_TLS_SQL = text("SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()")
 
 
 @dataclass(frozen=True, slots=True)
@@ -135,7 +132,7 @@ class DatabaseConfig:
         return self._parsed.set(drivername="postgresql+psycopg")
 
     def connect_args(self) -> dict[str, Any]:
-        """libpq parameters passed by psycopg; they override anything else (none are allowed)."""
+        """libpq parameters passed by psycopg in addition to host, port, user, password, dbname."""
         return {
             "sslmode": SSL_MODE,
             "sslrootcert": self.ssl_root_cert.strip(),
@@ -146,23 +143,29 @@ class DatabaseConfig:
 
 
 def _parse_database_url(raw: str) -> URL:
+    """Validate the URL by allowlist. Messages never echo it (it contains the password)."""
     parsed: URL | None = None
     try:
         parsed = make_url(raw.strip())
     except (ArgumentError, ValueError, TypeError, AttributeError):
         parsed = None
     if parsed is None:
-        # Never echo the value: it contains the database password.
         raise ConfigurationError("CII_DATABASE_URL is not a valid PostgreSQL connection URL")
     if parsed.drivername not in _ALLOWED_DRIVERS:
         raise ConfigurationError("CII_DATABASE_URL must use the postgresql:// scheme")
     if not parsed.host or not parsed.username or not parsed.database:
         raise ConfigurationError("CII_DATABASE_URL must include a user, host and database name")
-    forbidden = sorted(key for key in parsed.query if key.lower() in _FORBIDDEN_URL_PARAMETERS)
-    if forbidden:
+    if parsed.query:
+        # Any query parameter could override the host, port or TLS behaviour (e.g. host=,
+        # port=, sslkeylogfile=, ssl_min_protocol_version=). CII sets all of them itself.
         raise ConfigurationError(
-            "CII_DATABASE_URL must not set these parameters (CII controls TLS and timeouts): "
-            + ", ".join(forbidden)
+            "CII_DATABASE_URL must not contain query parameters; CII sets TLS, timeouts and "
+            "connection options itself (rejected: " + ", ".join(sorted(parsed.query)) + ")"
+        )
+    if not _HOST.fullmatch(parsed.host):
+        raise ConfigurationError(
+            "CII_DATABASE_URL host is not a valid host name; percent-encode special characters "
+            "in the password"
         )
     if (
         parsed.host.lower().endswith(".pooler.supabase.com")
@@ -172,16 +175,36 @@ def _parse_database_url(raw: str) -> URL:
             "The Supabase transaction pooler (port 6543) is not supported; use the session "
             "pooler on port 5432 or a direct connection (ADR-0005)"
         )
+    _verify_effective_target(parsed)
     return parsed
+
+
+def _verify_effective_target(parsed: URL) -> None:
+    """Defence in depth: what SQLAlchemy will hand to libpq must equal what was validated."""
+    _, params = PGDialect_psycopg().create_connect_args(
+        parsed.set(drivername="postgresql+psycopg")
+    )
+    unexpected = set(params) - _URL_DERIVED_PARAMETERS
+    port = params.get("port")
+    if (
+        unexpected
+        or params.get("host") != parsed.host
+        or (port is not None and int(port) != parsed.port)
+    ):
+        raise ConfigurationError(
+            "CII_DATABASE_URL resolves to connection parameters that differ from the validated "
+            "host and port"
+        )
 
 
 @dataclass(frozen=True, slots=True)
 class DatabaseHealth:
     server_version_num: int
     server_version: str
-    statement_timeout: str
+    statement_timeout_ms: int | None
+    statement_timeout_applied: bool  # the server reports the configured statement timeout
     read_only_transaction: bool
-    tls_in_use: bool | None
+    tls_in_use: bool | None  # TLS on CII's own client connection (psycopg pgconn.ssl_in_use)
     latency_ms: int
 
     @property
@@ -190,7 +213,12 @@ class DatabaseHealth:
 
     @property
     def ok(self) -> bool:
-        return self.version_supported and self.tls_in_use is True and self.read_only_transaction
+        return (
+            self.version_supported
+            and self.tls_in_use is True
+            and self.read_only_transaction
+            and self.statement_timeout_applied
+        )
 
 
 @runtime_checkable
@@ -214,6 +242,22 @@ _FAILURE_MESSAGES = {
     "database_error": "The database reported an error.",
 }
 _RETRYABLE = frozenset({"connect_timeout", "pool_timeout", "statement_timeout", "unavailable"})
+# Connection drops that libpq reports with an "SSL" prefix are transport failures, not trust
+# failures, and are retryable. Trust failures are matched by specific phrases only, so a host
+# name that merely contains "ssl" or "tls" is not misclassified.
+_TRANSIENT_SSL_MARKERS = (
+    "ssl syscall error",
+    "ssl connection has been closed unexpectedly",
+    "eof detected",
+)
+_TLS_MARKERS = (
+    "certificate",
+    "server does not support ssl",
+    "ssl error",
+    "sslmode",
+    "tlsv1 alert",
+    "handshake",
+)
 
 
 def _classify(exc: BaseException) -> tuple[str, str | None]:
@@ -228,11 +272,14 @@ def _classify(exc: BaseException) -> tuple[str, str | None]:
         return "statement_timeout", sqlstate
     if "timeout expired" in sniff:
         return "connect_timeout", sqlstate
-    if any(marker in sniff for marker in ("ssl", "certificate", "tls")):
+    if any(marker in sniff for marker in _TRANSIENT_SSL_MARKERS):
+        return "unavailable", sqlstate
+    if any(marker in sniff for marker in _TLS_MARKERS):
         return "tls", sqlstate
     if sqlstate == "3D000":
         return "database_missing", sqlstate
-    if sqlstate == "53300" or (sqlstate or "").startswith("08"):
+    # 08xxx connection exceptions, 53300 too many connections, 57P01-57P03 shutdown/startup.
+    if sqlstate == "53300" or (sqlstate or "").startswith(("08", "57P")):
         return "unavailable", sqlstate
     if isinstance(original, (psycopg.OperationalError, psycopg.InterfaceError, OSError)):
         return "unavailable", sqlstate
@@ -270,6 +317,26 @@ def _unexpected_result() -> StorageError:
     )
 
 
+def _client_tls_in_use(connection: Any) -> bool | None:
+    """TLS state of CII's own connection. Through a pooler, ``pg_stat_ssl`` would describe the
+    pooler-to-server link instead, so the client-side libpq state is used."""
+    try:
+        value = connection.connection.dbapi_connection.pgconn.ssl_in_use
+    except AttributeError:
+        return None
+    return value if isinstance(value, bool) else None
+
+
+def _as_int(value: Any) -> int | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str) and value.strip().isdigit():
+        return int(value.strip())
+    return None
+
+
 class SqlAlchemyDatabase:
     """``Database`` adapter: SQLAlchemy 2.x Core engine over psycopg 3 (ADR-0005 decision 3).
 
@@ -300,12 +367,12 @@ class SqlAlchemyDatabase:
         started = self._clock()
         error: StorageError | None = None
         row: Any = None
-        tls: Any = None
+        tls: bool | None = None
         try:
             with self._engine.connect() as connection:
                 connection.execute(_SET_READ_ONLY)
                 row = connection.execute(_HEALTH_SQL).one()
-                tls = connection.execute(_TLS_SQL).scalar()
+                tls = _client_tls_in_use(connection)
                 connection.rollback()
         except _DATABASE_ERRORS as exc:
             error = translate_database_error(exc, operation="read")
@@ -320,12 +387,14 @@ class SqlAlchemyDatabase:
         if values is None or isinstance(values[0], bool) or not isinstance(values[0], int):
             raise _unexpected_result()
         version_num, version, statement_timeout, read_only = values
+        timeout_ms = _as_int(statement_timeout)
         return DatabaseHealth(
             server_version_num=version_num,
             server_version=str(version),
-            statement_timeout=str(statement_timeout),
+            statement_timeout_ms=timeout_ms,
+            statement_timeout_applied=timeout_ms == self._config.statement_timeout_ms,
             read_only_transaction=str(read_only).lower() == "on",
-            tls_in_use=tls if isinstance(tls, bool) else None,
+            tls_in_use=tls,
             latency_ms=latency_ms,
         )
 

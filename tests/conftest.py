@@ -28,5 +28,8 @@ def _block_network(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(socket.socket, "connect_ex", _blocked)
     monkeypatch.setattr(socket, "create_connection", _blocked)
     monkeypatch.setattr(socket, "getaddrinfo", _blocked)
+    monkeypatch.setattr(socket, "gethostbyname", _blocked)
+    monkeypatch.setattr(socket, "gethostbyname_ex", _blocked)
     monkeypatch.setattr(psycopg, "connect", _blocked)
     monkeypatch.setattr(psycopg.Connection, "connect", classmethod(_blocked))
+    monkeypatch.setattr(psycopg.AsyncConnection, "connect", classmethod(_blocked))

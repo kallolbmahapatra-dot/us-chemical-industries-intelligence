@@ -51,7 +51,9 @@ def _positive_int(env: Mapping[str, str], key: str, *, default: int) -> int:
 def _bounded_int(
     env: Mapping[str, str], key: str, *, default: int, minimum: int, maximum: int
 ) -> int:
-    value = _positive_int(env, key, default=default)
+    """Blank or absent means the default; anything else must be an integer within bounds."""
+    raw = _optional(env, key)
+    value = default if raw is None else _positive_int({key: raw}, key, default=default)
     if not minimum <= value <= maximum:
         raise ConfigurationError(f"{key} must be between {minimum} and {maximum}")
     return value
@@ -154,9 +156,7 @@ class Settings:
                 source, "CII_QDRANT_TIMEOUT_SECONDS", default=10, minimum=1, maximum=60
             ),
             database_url=_optional(source, "CII_DATABASE_URL"),
-            database_ssl_root_cert=_required(
-                source, "CII_DATABASE_SSL_ROOT_CERT", default="system"
-            ),
+            database_ssl_root_cert=_optional(source, "CII_DATABASE_SSL_ROOT_CERT") or "system",
             database_connect_timeout_seconds=_bounded_int(
                 source,
                 "CII_DATABASE_CONNECT_TIMEOUT_SECONDS",

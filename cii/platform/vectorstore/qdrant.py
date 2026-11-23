@@ -25,6 +25,7 @@ from cii import __version__
 from cii.config import ConfigurationError, Settings
 from cii.contracts.enums import ErrorCode, LexicalMode
 from cii.contracts.errors import IndexingError
+from cii.platform.httpx_guards import enforce_deadline, header_value_is_safe, stamp_deadline
 from cii.platform.tls import default_verified_context, has_tls_cause
 from cii.platform.vectorstore.base import VectorStoreInspector
 from cii.platform.vectorstore.qdrant_schema import (
@@ -64,6 +65,10 @@ class QdrantConfig:
             raise ConfigurationError("Qdrant URL must be an absolute HTTPS URL")
         if not self.api_key.strip():
             raise ConfigurationError("Qdrant API key must not be empty")
+        if not header_value_is_safe(self.api_key):
+            raise ConfigurationError(
+                "Qdrant API key must contain only printable ASCII characters and no whitespace"
+            )
         if not self.collection.strip():
             raise ConfigurationError("Qdrant collection name must not be empty")
         if not 0 < self.timeout_s <= 60:
@@ -188,7 +193,10 @@ class QdrantReadOnlyClient:
             timeout=httpx.Timeout(config.timeout_s),
             follow_redirects=False,
             transport=transport,
-            event_hooks={"request": [_enforce_read_only]},
+            event_hooks={
+                "request": [_enforce_read_only, stamp_deadline],
+                "response": [enforce_deadline],
+            },
         )
 
     def __repr__(self) -> str:
@@ -230,6 +238,16 @@ class QdrantReadOnlyClient:
                     message="Qdrant is unreachable.",
                     failure="connection",
                 )
+        except httpx.HTTPError:
+            # e.g. httpx.DecodingError for a body that does not match its Content-Encoding.
+            error = self._malformed()
+        except Exception:  # noqa: BLE001 - F §6 rule 1: no raw library exception escapes
+            error = _error(
+                ErrorCode.QDRANT_UNAVAILABLE,
+                retryable=False,
+                message="The Qdrant client failed unexpectedly.",
+                failure="client_error",
+            )
         if error is not None:
             raise error
         assert response is not None
@@ -279,7 +297,7 @@ class QdrantReadOnlyClient:
         malformed = False
         try:
             decoded = json.loads(response.content)
-        except (ValueError, UnicodeDecodeError):
+        except (ValueError, UnicodeDecodeError, RecursionError):
             malformed = True
         if malformed or not isinstance(decoded, dict):
             raise self._malformed()

@@ -17,6 +17,8 @@ def test_socket_connections_and_dns_are_blocked() -> None:
         socket.create_connection(("example.com", 443), timeout=1)
     with pytest.raises(NetworkAccessBlocked):
         socket.getaddrinfo("example.com", 443)
+    with pytest.raises(NetworkAccessBlocked):
+        socket.gethostbyname("example.com")
     with socket.socket() as sock, pytest.raises(NetworkAccessBlocked):
         sock.connect(("127.0.0.1", 9))
 

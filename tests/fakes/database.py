@@ -8,7 +8,8 @@ from cii.platform.db import DatabaseHealth
 HEALTHY = DatabaseHealth(
     server_version_num=160004,
     server_version="16.4",
-    statement_timeout="30s",
+    statement_timeout_ms=30000,
+    statement_timeout_applied=True,
     read_only_transaction=True,
     tls_in_use=True,
     latency_ms=1,

@@ -17,8 +17,14 @@ def _imported_modules(path: Path) -> set[str]:
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             modules |= {alias.name for alias in node.names}
-        elif isinstance(node, ast.ImportFrom) and node.module and node.level == 0:
-            modules.add(node.module)
+        elif isinstance(node, ast.ImportFrom):
+            if node.level == 0 and node.module:
+                modules.add(node.module)
+            elif node.level >= 2:
+                # A relative import that climbs out of cii/contracts reaches another package.
+                modules.add("cii." + "." * (node.level - 2) + (node.module or ""))
+            elif node.level == 1:
+                modules.add("cii.contracts." + (node.module or ""))
     return modules
 
 

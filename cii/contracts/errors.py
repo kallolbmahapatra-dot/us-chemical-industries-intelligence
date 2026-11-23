@@ -52,6 +52,13 @@ class CIIError(Exception):
         self.user_message = payload.user_message
         self.details = dict(payload.details)
 
+    def __reduce__(self) -> tuple[object, ...]:
+        # Keyword-only constructor: rebuild explicitly so errors survive pickling (process pools).
+        return (
+            _rebuild_error,
+            (type(self), self.code, self.retryable, self.user_message, self.details),
+        )
+
     def to_payload(self) -> ErrorPayload:
         return ErrorPayload(
             code=self.code,
@@ -65,6 +72,16 @@ class CIIError(Exception):
             f"{type(self).__name__}(code={self.code.value!r}, retryable={self.retryable!r}, "
             f"user_message={self.user_message!r}, details={self.details!r})"
         )
+
+
+def _rebuild_error(
+    cls: type[CIIError],
+    code: ErrorCode,
+    retryable: bool,
+    user_message: str,
+    details: dict[str, JsonScalar],
+) -> CIIError:
+    return cls(code, retryable=retryable, user_message=user_message, details=details)
 
 
 class SecError(CIIError): ...
