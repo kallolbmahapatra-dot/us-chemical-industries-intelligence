@@ -1,7 +1,7 @@
 {
   "name": "CII US Chemical Issuer Evaluation Set — errata overlay",
   "overlay_version": "1.0.2",
-  "status": "proposed (D-26; expanded after research, awaiting owner approval)",
+  "status": "approved by owner on 2026-11-23",
   "base_dataset": {
     "path": "docs/evaluation/evaluation_dataset.json",
     "version": "1.0.0",
@@ -22,7 +22,7 @@
     "Query IDs, categories and query texts are unchanged.",
     "The base dataset file is never edited; this overlay is applied at load time.",
     "Factual gold answers are annotated only from the frozen corpus (gold_answers_policy.json).",
-    "The 20-case forward-looking extension is a separate supplemental suite; the original 80-case core dataset and its query IDs, categories and texts remain unchanged.",
+    "The owner-approved 20-case forward-looking extension is a separate supplemental suite; the original 80-case core dataset and its query IDs, categories and texts remain unchanged.",
     "Supplemental cases are locked confirmatory cases: do not use them for chunker, retrieval, prompt or agent tuning/selection; report results separately from the core 80.",
     "Business-performance outlook and operating scenarios are in scope; buy/sell/hold recommendations, stock selection, share-price forecasts, price targets and personalized portfolio advice remain prohibited."
   ],
@@ -54,7 +54,7 @@
     },
     {
       "id": "ERR-06",
-      "basis": "Owner's revised D-26 direction and research rationale",
+      "basis": "Owner approval of D-26 on 2026-11-23",
       "change": "Add a separately versioned 20-case forward-looking operating-performance and scenario-analysis suite; preserve the mandatory 80-case core benchmark and keep the supplement confirmatory-only."
     }
   ],
