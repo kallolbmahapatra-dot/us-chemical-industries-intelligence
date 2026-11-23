@@ -1,0 +1,238 @@
+# CII metric catalogue — PROPOSED v1.0.0 (ADR-0009, H §11). Owner decision D-19.
+# Expression ops: add, sub, mul, div, neg, avg, const, identity, rule (named deterministic rule implemented in code,
+# unit-tested and versioned together with formula_version).
+# Inputs reference a concept group (group:) or another metric's output (metric:) evaluated with the same period and policy.
+# Periods: fy(t), fy(t-1), q(t), q(t-4), inst(fy_end t), inst(fy_end t-1), inst(latest)  [inst(latest) = PeriodSpec latest_instant].
+# definition_hash = sha256(canonical_json({id, formula_version, basis, definition, inputs, expression, companion, output,
+#                   constraints, resolved policy, resolved missing_data})) — name, not_equivalent_to, eval_cases excluded.
+# All arithmetic in Decimal; values stored unrounded; display rounding ROUND_HALF_UP per output.display / output.decimals.
+version: "1.0.0"
+status: proposed
+engine_contract: "cii.finance.engine/1"
+defaults:
+  fy_policy: latest_annual_report_basis
+  q_policy: latest_quarterly_report_basis
+  instant_policy: latest_quarterly_report_basis      # latest balance sheet (10-Q or 10-K)
+  missing_data: not_computable
+
+metrics:
+  - id: revenue_growth_yoy_fy
+    name: Revenue growth, fiscal year over prior fiscal year
+    formula_version: "1"
+    basis: FY
+    definition: "Revenue of fiscal year t divided by revenue of fiscal year t-1, minus 1; both years from the basis 10-K"
+    inputs: [{role: rev_t, group: revenue, period: "fy(t)"}, {role: rev_prev, group: revenue, period: "fy(t-1)"}]
+    expression: {op: sub, args: [{op: div, args: [rev_t, rev_prev]}, {op: const, value: "1"}]}
+    output: {unit: ratio, display: percent, decimals: 1}
+    constraints: [denominator_positive, same_tag_across_periods_preferred]
+    eval_cases: [CII-US-021, CII-US-036]
+
+  - id: gross_margin_fy
+    name: Gross margin, fiscal year
+    formula_version: "1"
+    basis: FY
+    definition: "(Revenue - cost of revenue) / revenue for fiscal year t; reported GrossProfit used only as a cross-check"
+    inputs: [{role: revenue, group: revenue, period: "fy(t)"}, {role: cost, group: cost_of_revenue, period: "fy(t)"}]
+    expression: {op: div, args: [{op: sub, args: [revenue, cost]}, revenue]}
+    cross_checks: [{group: gross_profit, tolerance_ratio: "0.005", warning: GROSS_PROFIT_MISMATCH}]
+    output: {unit: ratio, display: percent, decimals: 1}
+    constraints: [denominator_positive]
+    eval_cases: [CII-US-022]
+
+  - id: operating_margin_fy
+    name: Operating margin, fiscal year (operating-income based)
+    formula_version: "1"
+    basis: FY
+    definition: "OperatingIncomeLoss / Revenue for the same fiscal year, both from the basis filing"
+    inputs: [{role: op_income, group: operating_income, period: "fy(t)"}, {role: revenue, group: revenue, period: "fy(t)"}]
+    expression: {op: div, args: [op_income, revenue]}
+    companion: {prior_period: "fy(t-1)", change_unit: percentage_points}
+    output: {unit: ratio, display: percent, decimals: 1}
+    constraints: [denominator_positive]
+    not_equivalent_to: ["EBIT margin — CII does not define EBIT as operating income"]
+    eval_cases: [CII-US-023, CII-US-036]
+
+  - id: current_ratio
+    name: Current ratio
+    formula_version: "1"
+    basis: INSTANT
+    definition: "AssetsCurrent / LiabilitiesCurrent at the latest balance-sheet date"
+    inputs: [{role: ca, group: current_assets, period: "inst(latest)"}, {role: cl, group: current_liabilities, period: "inst(latest)"}]
+    expression: {op: div, args: [ca, cl]}
+    output: {unit: ratio, display: ratio, decimals: 2}
+    constraints: [denominator_positive]
+    eval_cases: [CII-US-024]
+
+  - id: total_debt_v1
+    name: Total debt (reported borrowings, definition v1)
+    formula_version: "1"
+    basis: INSTANT
+    definition: >-
+      LTD_total + ShortTermBorrowings + CommercialPaper (CommercialPaper only if ShortTermBorrowings is absent),
+      where LTD_total = LongTermDebt if reported, else LongTermDebtNoncurrent + LongTermDebtCurrent.
+      Excludes operating and finance lease liabilities. Debt is NOT total liabilities.
+    inputs:
+      - {role: ltd_total, group: long_term_debt_total, period: "inst(latest)", optional: true}
+      - {role: ltd_noncurrent, group: long_term_debt_noncurrent, period: "inst(latest)", optional: true}
+      - {role: ltd_current, group: long_term_debt_current, period: "inst(latest)", optional: true}
+      - {role: stb, group: short_term_borrowings, period: "inst(latest)", optional: true}
+      - {role: cp, group: commercial_paper, period: "inst(latest)", optional: true}
+    expression: {op: rule, name: debt_v1_rule}
+    output: {unit: USD, display: currency_millions, decimals: 1}
+    warnings_on: [DEBT_COMPONENTS_PARTIAL]
+    not_equivalent_to: ["total liabilities (us-gaap:Liabilities)"]
+    eval_cases: [CII-US-025, CII-US-039, CII-US-044]
+
+  - id: debt_to_equity_v1
+    name: Debt-to-equity (debt definition v1, parent equity)
+    formula_version: "1"
+    basis: INSTANT
+    definition: "total_debt_v1 / StockholdersEquity (attributable to parent) at the latest balance-sheet date"
+    inputs: [{role: debt, metric: total_debt_v1, period: "inst(latest)"}, {role: equity, group: stockholders_equity, period: "inst(latest)"}]
+    expression: {op: div, args: [debt, equity]}
+    output: {unit: ratio, display: ratio, decimals: 2}
+    constraints: [denominator_positive]
+    eval_cases: [CII-US-025, CII-US-039]
+
+  - id: operating_cash_flow_margin_fy
+    name: Operating cash-flow margin, fiscal year
+    formula_version: "1"
+    basis: FY
+    definition: "NetCashProvidedByUsedInOperatingActivities / Revenue for fiscal year t"
+    inputs: [{role: ocf, group: operating_cash_flow, period: "fy(t)"}, {role: revenue, group: revenue, period: "fy(t)"}]
+    expression: {op: div, args: [ocf, revenue]}
+    output: {unit: ratio, display: percent, decimals: 1}
+    constraints: [denominator_positive]
+    eval_cases: [CII-US-026, CII-US-039]
+
+  - id: ebitda_oi_plus_da_v1
+    name: EBITDA, calculated (operating income + depreciation and amortization), fiscal year
+    formula_version: "1"
+    basis: FY
+    definition: "OperatingIncomeLoss + depreciation, depletion and amortization (cash-flow statement tag) for fiscal year t"
+    inputs: [{role: op_income, group: operating_income, period: "fy(t)"}, {role: da, group: d_and_a, period: "fy(t)"}]
+    expression: {op: add, args: [op_income, da]}
+    output: {unit: USD, display: currency_millions, decimals: 1}
+    always_warn: [CALCULATED_NOT_ADJUSTED]
+    not_equivalent_to: ["issuer-reported adjusted EBITDA (non-GAAP)", "EBIT plus D&A where EBIT includes non-operating items"]
+    eval_cases: [CII-US-027]
+
+  - id: revenue_growth_yoy_quarter
+    name: Revenue growth, latest quarter vs same quarter prior year
+    formula_version: "1"
+    basis: Q
+    definition: "Three-month revenue of the latest 10-Q quarter divided by the same quarter of the prior year (comparative in the same 10-Q), minus 1"
+    inputs: [{role: rev_q, group: revenue, period: "q(t)"}, {role: rev_q_prev, group: revenue, period: "q(t-4)"}]
+    expression: {op: sub, args: [{op: div, args: [rev_q, rev_q_prev]}, {op: const, value: "1"}]}
+    output: {unit: ratio, display: percent, decimals: 1}
+    constraints: [denominator_positive, three_month_duration, q4_not_supported]
+    eval_cases: [CII-US-028, CII-US-045]
+
+  - id: free_cash_flow_v1
+    name: Free cash flow (operating cash flow minus capital expenditures), fiscal year
+    formula_version: "1"
+    basis: FY
+    definition: "NetCashProvidedByUsedInOperatingActivities - PaymentsToAcquirePropertyPlantAndEquipment for fiscal year t"
+    inputs: [{role: ocf, group: operating_cash_flow, period: "fy(t)"}, {role: capex, group: capex, period: "fy(t)"}]
+    expression: {op: sub, args: [ocf, capex]}
+    sign_convention: "capex reported as a positive outflow amount by PaymentsToAcquirePropertyPlantAndEquipment"
+    output: {unit: USD, display: currency_millions, decimals: 1}
+    not_equivalent_to: ["operating cash flow"]
+    eval_cases: [CII-US-029]
+
+  - id: return_on_assets_avg_fy
+    name: Return on average assets, fiscal year
+    formula_version: "1"
+    basis: FY
+    definition: "NetIncomeLoss of fiscal year t / average of total assets at the ends of fiscal years t and t-1 (both from the basis 10-K)"
+    inputs:
+      - {role: ni, group: net_income, period: "fy(t)"}
+      - {role: assets_t, group: total_assets, period: "inst(fy_end t)"}
+      - {role: assets_prev, group: total_assets, period: "inst(fy_end t-1)"}
+    expression: {op: div, args: [ni, {op: avg, args: [assets_t, assets_prev]}]}
+    output: {unit: ratio, display: percent, decimals: 1}
+    constraints: [denominator_positive]
+    eval_cases: [CII-US-030]
+
+  - id: net_profit_margin_fy
+    name: Net profit margin, fiscal year (net income attributable to parent)
+    formula_version: "1"
+    basis: FY
+    definition: "NetIncomeLoss (attributable to parent) / Revenue for fiscal year t"
+    inputs: [{role: ni, group: net_income, period: "fy(t)"}, {role: revenue, group: revenue, period: "fy(t)"}]
+    expression: {op: div, args: [ni, revenue]}
+    output: {unit: ratio, display: percent, decimals: 1}
+    constraints: [denominator_positive]
+    eval_cases: [CII-US-031]
+
+  - id: working_capital
+    name: Working capital
+    formula_version: "1"
+    basis: INSTANT
+    definition: "AssetsCurrent - LiabilitiesCurrent at the latest balance-sheet date"
+    inputs: [{role: ca, group: current_assets, period: "inst(latest)"}, {role: cl, group: current_liabilities, period: "inst(latest)"}]
+    expression: {op: sub, args: [ca, cl]}
+    output: {unit: USD, display: currency_millions, decimals: 1}
+    eval_cases: [CII-US-032]
+
+  - id: interest_coverage_oi_v1
+    name: Interest coverage (operating income / interest expense), fiscal year
+    formula_version: "1"
+    basis: FY
+    definition: "OperatingIncomeLoss / interest expense (first tag present in the interest_expense group, recorded in the trace) for fiscal year t"
+    inputs: [{role: op_income, group: operating_income, period: "fy(t)"}, {role: interest, group: interest_expense, period: "fy(t)"}]
+    expression: {op: div, args: [op_income, interest]}
+    output: {unit: ratio, display: ratio, decimals: 1}
+    constraints: [denominator_positive]
+    not_equivalent_to: ["EBIT / interest expense"]
+    eval_cases: [CII-US-033]
+
+  - id: operating_income_growth_yoy_fy
+    name: Operating income growth, fiscal year over prior fiscal year
+    formula_version: "1"
+    basis: FY
+    definition: "OperatingIncomeLoss of fiscal year t / OperatingIncomeLoss of fiscal year t-1, minus 1; both from the basis 10-K"
+    inputs: [{role: oi_t, group: operating_income, period: "fy(t)"}, {role: oi_prev, group: operating_income, period: "fy(t-1)"}]
+    expression: {op: sub, args: [{op: div, args: [oi_t, oi_prev]}, {op: const, value: "1"}]}
+    output: {unit: ratio, display: percent, decimals: 1}
+    constraints: [denominator_positive]
+    eval_cases: [CII-US-034]
+
+  - id: cash_conversion_fy
+    name: Cash conversion (operating cash flow / net income), fiscal year
+    formula_version: "1"
+    basis: FY
+    definition: "NetCashProvidedByUsedInOperatingActivities / NetIncomeLoss for fiscal year t; not meaningful when net income <= 0"
+    inputs: [{role: ocf, group: operating_cash_flow, period: "fy(t)"}, {role: ni, group: net_income, period: "fy(t)"}]
+    expression: {op: div, args: [ocf, ni]}
+    output: {unit: ratio, display: ratio, decimals: 2}
+    constraints: [denominator_positive]
+    eval_cases: [CII-US-035]
+
+  - id: capex_fy
+    name: Capital expenditures (reported), fiscal year
+    formula_version: "1"
+    basis: FY
+    definition: "PaymentsToAcquirePropertyPlantAndEquipment as reported for fiscal year t (no arithmetic)"
+    inputs: [{role: capex, group: capex, period: "fy(t)"}]
+    expression: {op: identity, args: [capex]}
+    output: {unit: USD, display: currency_millions, decimals: 1}
+    eval_cases: [CII-US-039, CII-US-062]
+
+keyword_map:                                          # deterministic planner fast path / fallback (I §4.3)
+  revenue_growth_yoy_fy: ["revenue growth", "sales growth"]
+  revenue_growth_yoy_quarter: ["comparable quarter", "quarter revenue growth", "same quarter"]
+  gross_margin_fy: ["gross margin"]
+  operating_margin_fy: ["operating margin"]
+  current_ratio: ["current ratio"]
+  debt_to_equity_v1: ["debt-to-equity", "debt to equity", "leverage"]
+  operating_cash_flow_margin_fy: ["operating cash-flow margin", "operating cash flow margin"]
+  ebitda_oi_plus_da_v1: ["ebitda"]
+  free_cash_flow_v1: ["free cash flow"]
+  return_on_assets_avg_fy: ["return on assets", "roa"]
+  net_profit_margin_fy: ["net profit margin", "net margin"]
+  working_capital: ["working capital"]
+  interest_coverage_oi_v1: ["interest coverage"]
+  operating_income_growth_yoy_fy: ["operating income growth"]
+  cash_conversion_fy: ["cash conversion"]
+  capex_fy: ["capital expenditure", "capex"]
