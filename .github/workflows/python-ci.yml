@@ -2,8 +2,12 @@ name: Python CI
 
 on:
   pull_request:
+    # Base branches whose PRs are validated: the M1 integration branch, and feature branches that
+    # stacked PRs target (e.g. PR #5 into feat/d39-qdrant-cloud-retrieval-decision). Pushes to
+    # feature branches are not a trigger, so each PR commit runs once.
     branches:
       - implementation/m1-foundation
+      - "feat/**"
   push:
     branches:
       - implementation/m1-foundation
@@ -11,9 +15,17 @@ on:
 permissions:
   contents: read
 
+# A newer commit on the same PR (or branch) cancels the run it supersedes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+# Unit tests and lint only. No secrets are referenced, no provider is called (tests block all
+# network and database connections), and the live checks / preflight are never run here.
 jobs:
   unit-tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
