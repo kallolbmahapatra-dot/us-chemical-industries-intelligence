@@ -56,6 +56,7 @@ This document separates three kinds of basis for every element:
 | `cii/platform/objectstore/keys.py` | `content_address_key`, `validate_object_key`, `digest_of_key` |
 | `cii/config.py` | Existing PR #4 settings, extended with bounded timeouts and database settings |
 | `cii/preflight.py` | Existing PR #4 preflight; Qdrant schema rules now delegate to the shared validator |
+| `cii/live_checks.py` | Owner-run, read-only live checks of the PR #5 adapters (`python -m cii.live_checks`); never run by CI |
 | `tests/fakes/` | `FakeChatModel`, `InMemoryObjectStore`, `FakeDatabase`, `FakeVectorStoreInspector`, SQLAlchemy stub, Qdrant HTTP double |
 | `tests/fixtures/qdrant/` | Synthetic Qdrant 1.20.x REST payloads (labelled synthetic, see its README) |
 | `tests/conftest.py` | Blocks sockets, DNS and psycopg connections in every test |
@@ -118,8 +119,10 @@ only and contains no domain logic.
   SDK telemetry (`x-stainless-*`) and `OpenAI-Organization`/`OpenAI-Project` headers are removed,
   except `x-stainless-raw-response: true`, which the SDK reads back to return the raw response.
 * The response body is parsed and validated by CII: non-JSON → `LLM_MALFORMED_JSON`; missing
-  `model`, empty `choices`, non-string `content` or a non-string `finish_reason` →
-  `LLM_SCHEMA_INVALID`. The first choice is used.
+  `model`, empty `choices`, a non-object `message`, `content` that is neither a string nor null,
+  or a non-string `finish_reason` → `LLM_SCHEMA_INVALID`. `content: null` (allowed by the
+  chat-completions schema, e.g. when a reasoning model exhausts `max_tokens`) is an empty answer
+  with its `finish_reason`. The first choice is used.
 * `available_models()` / `configured_model_listed()` read `GET {base_url}/models` (P-CHAT-03).
 
 | Condition | `ErrorCode` | retryable | `details.failure` |
@@ -172,7 +175,8 @@ only and contains no domain logic.
   actually applied by the server (a pooler that drops the `options` parameter fails the check).
 * `translate_database_error` maps driver errors to `StorageError` (AMB-03): authentication
   (28P01/28000), statement timeout (57014), connect timeout, TLS trust failures (specific
-  certificate/handshake phrases only), missing database (3D000), unavailable (08xxx, 53300,
+  certificate/handshake phrases only), configuration (a pooler or server refusing a startup
+  parameter such as `options`, not retryable), missing database (3D000), unavailable (08xxx, 53300,
   57P01–57P03, transient `SSL SYSCALL`/closed-connection drops, operational/interface errors),
   pool timeout, other database errors. Classification follows the underlying driver error, not
   the SQLAlchemy wrapper type. Only the SQLSTATE is kept; the server message is inspected and
@@ -221,7 +225,7 @@ and a proposed resolution for the owner. Nothing here is presented as approved.
 | AMB-05 | ADR-0013 and F §3 assume an IIT embeddings endpoint (`EmbeddingModel`); ADR-0004 found none and moved dense embeddings to Qdrant Cloud Inference (server-side embedding at upsert/query). | `contracts/model_gateway.py` | `EmbeddingModel`/`EmbeddingRequest`/`EmbeddingResponse` not implemented. | Decide at M6 whether the port remains (e.g. for preflight canaries) or is replaced by Qdrant `Document` inference; amend F §3 and ADR-0013. |
 | AMB-06 | F §3 `VectorStore` includes create/upsert/delete/drop; this PR is prohibited from them. | `vectorstore/base.py` | Read-only `VectorStoreInspector` (F's `server_version` + raw collection read-back). | Implement the full port at M6 behind separately reviewed setup steps. |
 | AMB-07 | F §3 names `qdrant-client` for the Qdrant adapter. | `vectorstore/qdrant.py` | Plain REST over `httpx` for the read-only adapter (validator needs the raw REST read-back; PR #4 preflight already uses REST; avoids grpc/numpy dependencies and client/server model skew). | Confirm for read-only inspection; decide the M6 write-path client separately. |
-| AMB-08 | Qdrant spec v1.0.1 payload/point rules differ from H §4.2 `payload.v1` and conventions §2.2: `accession_number` vs `accession`; `section` vs `section_code`; `document_status` (`staged/indexable/superseded/quarantined`) vs `doc_status` (`active/withdrawn/superseded`); `filing_date` datetime vs `filing_date_int`; `issuer_id` vs `issuer_ids`; point ID = UUIDv5(namespace, chunk_id) vs point ID = `chunk_id`. H §4.1 also lists `scoring: true`, English stemmer and stopwords, which spec v1.0.1 does not. | spec v1.0.1, H §4.1–4.2, conventions §2.2 | Validator follows spec v1.0.1 as instructed (ADR-0004); `PayloadV1` and point-ID mapping are **not** implemented; stemmer/stopwords not validated. | Reconcile in spec v1.0.2 or an H amendment before any indexing (M6). |
+| AMB-08 (analysed in `qdrant-schema-reconciliation-proposal.md`; **unresolved**) | Qdrant spec v1.0.1 payload/point rules differ from H §4.2 `payload.v1` and conventions §2.2: `accession_number` vs `accession`; `section` vs `section_code`; `document_status` (`staged/indexable/superseded/quarantined`) vs `doc_status` (`active/withdrawn/superseded`); `filing_date` datetime vs `filing_date_int`; `issuer_id` vs `issuer_ids`; point ID = UUIDv5(namespace, chunk_id) vs point ID = `chunk_id`. H §4.1 also lists `scoring: true`, English stemmer and stopwords, which spec v1.0.1 does not. | spec v1.0.1, H §4.1–4.2, conventions §2.2 | Validator follows spec v1.0.1 as instructed (ADR-0004); `PayloadV1` and point-ID mapping are **not** implemented; stemmer/stopwords not validated. | Reconcile in spec v1.0.2 or an H amendment before any indexing (M6). |
 | AMB-09 | Collection name `cii_dev_v1` (spec v1.0.1) vs conventions §6 `cii_{env}_{index_id}` with a three-segment `index_id`. | spec v1.0.1, conventions §6 | Collection name stays configurable, default `cii_dev_v1`. | Align naming when the index manifest is implemented. |
 | AMB-10 | Implemented settings (PR #4) use `CII_`-prefixed credential names (`CII_IIT_API_KEY`), `CII_ENVIRONMENT` with `local/test/staging/production`, and `CII_SEC_USER_AGENT_*`; conventions §6 / K §4 / preflight spec name `IIT_LLM_API_KEY`, `DATABASE_URL`, `QDRANT_API_KEY`, `CII_ENV` with `dev/ci/prod`, and `CII_SEC_UA_*`. | `cii/config.py`, `.env.example` | Follows the existing implemented convention (`CII_DATABASE_URL`, etc.); renames nothing. | Owner chooses one convention; apply it in one dedicated rename PR. |
 | AMB-11 | M §1 places settings in `cii/platform/config.py` on pydantic-settings with `SecretStr` (K §4); PR #4 implemented `cii/config.py` as a frozen dataclass with `repr=False`. | `cii/config.py` | Extends the existing dataclass; does not move it. | Migrate with AMB-10 if the owner wants the specified mechanism. |
@@ -256,25 +260,17 @@ regression test; a mutation check confirmed those tests fail against the pre-fix
 
 ## 8. Verifying against the live services (owner, local, read-only)
 
-These steps were **not** run in this PR. They need the owner's credentials and the IIT CA bundle,
-which must stay on the owner's machine (never in Git, PR comments or chat). Each step is read-only
-except 7.1(b), which sends one short chat completion and therefore uses IIT quota.
+Not run in this PR. The evidence level of every IIT and PostgreSQL behaviour (unit test, library
+source inspection, or live-only) and the exact owner-run commands with expected outcomes are in
+`docs/implementation/pr5-live-verification-procedure.md`. In short:
 
-1. Install locked dependencies: `uv sync --locked --extra dev` (or `python -m pip install -e ".[dev]"`).
-2. Export the variables documented in `.env.example` in the local shell.
-3. IIT (A-01, P-CHAT-03/04):
-   (a) `IITChatModel(IITChatConfig.from_settings(Settings.from_env())).configured_model_listed()`
-   must return `True`;
-   (b) one `complete(...)` with a two-line synthetic prompt should return a `ChatResponse`;
-   record `finish_reason`, whether `usage` was reported and whether reasoning was present.
-4. Qdrant (spec §9 read-only preflight):
-   `QdrantReadOnlyClient(QdrantConfig.from_settings(Settings.from_env())).inspect()`; a missing
-   `cii_dev_v1` returns `INDEX_NOT_READY` (it is never created by this code).
-5. PostgreSQL (P-PG-01/02 subset):
-   `SqlAlchemyDatabase(DatabaseConfig.from_settings(Settings.from_env())).health_check()`;
-   expect `ok=True` (PostgreSQL ≥ 15, TLS in use, read-only transaction).
+```bash
+uv run python -m cii.live_checks all
+```
 
----
+runs the read-only `iit-models`, `qdrant` and `postgres` checks against the real services using
+the owner's local environment, and prints a JSON report without secrets.
+`uv run python -m cii.live_checks iit-chat --allow-iit-quota` sends one short completion.
 
 ## 9. Deferred work
 
