@@ -173,6 +173,12 @@ CI command is now `uv run --locked python -W error -m pytest -W error`.
 `ruff check cii tests`: all checks passed. `uv lock --check`: resolved 29 packages, unchanged
 (`pyproject.toml` and `uv.lock` untouched in round 3).
 
+Per-commit check: each round-3 commit was checked out in a clean worktree (import path confirmed to
+resolve inside it) and ran `ruff check` and the full suite with `-W error`; all pass:
+`0d51615` (F-01) 409, `9d36616` (F-02) 448, `ae92cbf` (CI) 448, `cf14fd9` (HTTP hardening) 529,
+`455cf16` (CT-01) 534, `74e50d9` (documents) 534. The commit that adds this paragraph changes only
+this report.
+
 ### 10.4 Mutation checks (each new test class fails against the pre-fix or neutralised code)
 
 | Change under test | Mutation | Result |
@@ -255,8 +261,8 @@ connect timeout in httpcore (read from source); twice that in the worst case was
 | Check | Command | Result |
 |---|---|---|
 | Vulnerabilities | `uv export --locked --extra dev --no-emit-project` then `pip-audit==2.10.1 --require-hashes --disable-pip -r …` | 28 locked packages, hashes enforced: **no known vulnerabilities found** |
-| Secrets, history | `gitleaks` 8.30.1 (release checksum verified) `detect --source . --config .gitleaks.toml --redact` | 56 commits scanned: no leaks |
-| Secrets, working tree | same with `--no-git` | no leaks |
+| Secrets, history | `gitleaks` 8.30.1 (release checksum verified) `detect --source . --config .gitleaks.toml --redact`, run on the committed state `74e50d9` | 62 commits scanned: no leaks (the interim run at `84b9cc7` scanned 56 commits with the same result) |
+| Secrets, working tree | same with `--no-git`, at `74e50d9` | no leaks |
 | Without the allowlist | same, default rules only | 6 findings, all `generic-api-key` in the sealed `architecture-design/v0.9.{1,2,3}/MANIFEST.sha256.json` files (a file name containing "access" next to a SHA-256 digest); no other finding |
 | Negative control | scratch directory with a random fake GitHub token, a random `access_key = …` line in an `architecture-design` file, and a manifest-named file | The token and the `access_key` line are **still reported**; only the manifest file is allowlisted: the allowlist is one rule on those paths |
 
@@ -279,7 +285,18 @@ change; any change to PR #4 or `main`. Network access was used only for PyPI (de
 installation and vulnerability data) and for downloading the pinned gitleaks release, whose
 checksum was verified.
 
-### 10.11 Owner decisions this round adds
+### 10.11 Final-state checks at `74e50d9`
+
+`pip-audit` (CI invocation): no known vulnerabilities. `uv lock --check`: unchanged. The recorder's
+`--check` reproduces the fixture; `python -m cii.contracts.export --check` matches the snapshot;
+`pyproject.toml` and `uv.lock` are byte-identical to `84b9cc7`.
+
+### 10.12 Push
+
+Before pushing, `git fetch` showed the remote branch still at `84b9cc7` (nothing to merge). The push
+is a fast-forward of `feat/pr5-integration-persistence-foundation` only; PR #5 stays a draft.
+
+### 10.13 Owner decisions this round adds
 
 * **AMB-19** — strict total deadline: accept the documented bound, or choose a mechanism.
 * **AMB-20** — `trust_env=False` is a behaviour change: behind a mandatory proxy the live checks fail
