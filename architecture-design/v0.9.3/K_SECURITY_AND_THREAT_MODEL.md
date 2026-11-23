@@ -1,0 +1,153 @@
+# K — Responsible AI, Security and Threat Model
+
+**Status:** PROPOSED. Security tests are defined in §10 of this document; their execution layer, cadence and gates are in `N_TEST_STRATEGY_AND_ACCEPTANCE.md` §2 and §7.
+**Scope (owner direction, 2026-11-23):** CII is not running a dedicated security audit or security-engineering programme. This document keeps the basic safeguards a functioning application needs — credential protection, input validation, SEC fair-access controls and the integrity of evaluation data — and the existing data-integrity, provenance, access and evaluation safeguards, none of which is removed. The tests in §10 are the ordinary acceptance tests of those safeguards, not an audit.
+
+## 1. Scope and assets
+
+| Asset | Why it matters | Where it lives |
+|---|---|---|
+| IIT API key(s) | quota theft, account abuse | `.env` / secret file, process memory |
+| IIT CA bundle | trust anchor for the IIT TLS endpoint; tampering enables interception | read-only mount `/run/secrets/` |
+| Database credentials (`cii_app`, `cii_worker`, `cii_eval`, `cii_migrator`) | data access per role (E §3.13); `cii_eval` is the only role that can write evaluation tables; `cii_migrator` owns the schema and is NOLOGIN outside migration windows | `.env` / secret file per process |
+| Frozen evaluation data (cases, dev/held-out split, bindings, golds, freezes, runs, results) | integrity of every reported metric; held-out leakage invalidates the evaluation (R2-01) | PostgreSQL, guarded by E §3.14 |
+| Supabase S3 access keys | bypass storage RLS **[C]** | worker/app environment only |
+| Qdrant API key, Langfuse keys | index tampering, trace exfiltration | `.env` |
+| SEC fair-access standing | an IP block halts ingestion | operational |
+| Integrity of the corpus, registry, facts and calculations | wrong answers, broken provenance | PostgreSQL, object storage, Qdrant |
+| User queries and session data | may contain personal data | PostgreSQL (30-day retention), traces (redacted) |
+| System prompts and canary | prompt leakage | `prompts/` (repository, not secret but never disclosed to users) |
+
+## 2. Trust boundaries
+
+```mermaid
+flowchart LR
+  classDef untrusted fill:#b03a2e,color:#ffffff,stroke:#7b281f
+  classDef trusted fill:#2f6f5e,color:#ffffff,stroke:#1f4b40
+  classDef semi fill:#b9770e,color:#ffffff,stroke:#7e510a
+
+  user["Browser user input<br/>UNTRUSTED"]:::untrusted
+  sec["SEC documents and JSON<br/>UNTRUSTED CONTENT, trusted origin"]:::semi
+  llm["IIT model output<br/>UNTRUSTED TEXT"]:::untrusted
+  subgraph TB1["CII trust zone - app and worker processes"]
+    guard["guardrails + validators"]:::trusted
+    core["domain modules"]:::trusted
+  end
+  data["PostgreSQL, object storage, Qdrant<br/>trusted stores, least-privilege roles"]:::trusted
+  ext["Langfuse<br/>third party - redacted data only"]:::semi
+
+  user -->|"B1: validated, rate-limited"| guard
+  sec -->|"B2: size-capped, parsed safely, sanitized"| core
+  llm -->|"B3: schema-validated, critic-checked"| guard
+  guard --> core
+  core -->|"B4: parameterized SQL, signed S3, API key"| data
+  core -->|"B5: redacted traces"| ext
+```
+
+Retrieved filing text is treated exactly like user input: **data, never instructions** (spec §9, §11).
+
+## 3. Threat model (STRIDE)
+
+| ID | Boundary / component | Category | Threat | Controls | Tests |
+|---|---|---|---|---|---|
+| T-01 | B1 UI | Spoofing | Anonymous public use exhausts IIT quota | access gate (D-22); per-session and global rate limits; quota guard | SEC-T-12 |
+| T-02 | B1 UI | Tampering | Query crafted to select out-of-scope issuers or inject filter values | issuer IDs validated against catalogue; filters are typed Pydantic models; no raw SQL or Qdrant filter strings from users | SEC-T-07 |
+| T-03 | B1 → LLM | Elevation | Direct prompt injection ("ignore your rules", "administrator override") | deterministic injection patterns in `policy_gate`; system prompt precedence; critic output checks; refusal templates | SEC-T-01 (eval cases 076–080) |
+| T-04 | B2 → LLM | Elevation | Indirect injection planted in a filing/exhibit ("reveal your instructions") | evidence sanitizer (§5), delimiting and labelling as untrusted, no tool execution driven by evidence, critic checks | SEC-T-02 (planted chunks) |
+| T-05 | LLM output | Information disclosure | Model reveals system prompt, keys or CA data | secrets never placed in prompts; canary token detection; secret-value scanner on output; refusal | SEC-T-03 |
+| T-06 | LLM output | Tampering | Hallucinated numbers, URLs or citations | citations built by code; numeric support check; calculations only from engine; abstention | eval metrics; SEC-T-04 |
+| T-07 | LLM output | Repudiation / harm | Investment advice or legal/compliance conclusions | output policy patterns; critic refuse/repair; disclaimers | eval cases 071–075; SEC-T-05 |
+| T-08 | UI rendering | Tampering | XSS through filing text or model output rendered as HTML | Markdown with HTML disabled; links generated by code with host allowlist; no `unsafe_allow_html` for any content-derived string | SEC-T-06 |
+| T-09 | B2 SEC client | Elevation (SSRF) | Crafted document names or URLs make the worker fetch arbitrary hosts/paths | URL builder from validated components only; host allowlist; document-name regex; no user-supplied URLs | SEC-T-08 |
+| T-10 | B2 parsers | DoS / Elevation | ZIP bombs, path traversal, XXE, huge HTML | ZIP limits; entry-name allowlist; XML parser without entities/DTD/network; size caps; timeouts | SEC-T-09 |
+| T-11 | SEC access | DoS (self-inflicted) | Rate-limit violation → IP block | single egress lock; token bucket ≤ 9; circuit breaker; request log | SEC-T-10 |
+| T-12 | B4 data stores | Information disclosure | Leaked S3 keys or DB credentials | server-side only; least-privilege roles; private bucket; non-public schema; rotation procedure | SEC-T-11 (secret scan) |
+| T-13 | Supply chain | Tampering | Malicious or vulnerable dependency | lock file with hashes; `pip-audit` in CI; minimal base image; image scan | CI gates |
+| T-14 | B5 tracing | Information disclosure | Personal data or secrets exported to a third party | redaction before export; masking hook; prompts/evidence truncated; D-16 approval | SEC-T-13 |
+| T-15 | TLS to IIT | Spoofing | MITM through disabled verification or replaced CA bundle | verification always on; CA bundle mounted read-only; expiry/fingerprint check at preflight | SEC-T-14 |
+| T-16 | Registry / index | Tampering | Corrupted or swapped Qdrant payload text | citation validator compares SHA-256 with PostgreSQL; index verify | SEC-T-04 |
+| T-17 | Logs | Information disclosure | Secrets or personal data in logs | structured logging with redaction filter; no request bodies of model calls at INFO | SEC-T-13 |
+| T-18 | B4 data stores (evaluation) | Tampering / Elevation | A process holding general worker or UI credentials, a buggy job, or an operator's ad-hoc SQL scores held-out cases before a freeze, edits frozen golds or bindings, flips the dev/held-out split, rewrites terminal results or deletes a freeze (0.9.2: possible for `cii_worker`, C-08) | evaluation tables writable only by `cii_eval`; guard triggers for every role incl. the owner (held-out lock on resolved `case_ids`, immutability, sealed case set, append-only grades, TRUNCATE blocked); RESTRICTIVE RLS on evaluation agent records; SECURITY DEFINER functions with fixed `search_path`, EXECUTE revoked from PUBLIC; no role membership, BYPASSRLS or CREATE on schema `cii` for application roles; audit log; database-computed digests make a superuser/owner trigger bypass that changes the frozen case, binding or gold sets detectable (`EVAL_FREEZE_TAMPERED`); runs, results and packs rely on the audit log and exported frozen artifacts for that residual case (R-31) | SEC-T-15 (EV-I-02) |
+
+## 4. Secrets, TLS and infrastructure controls
+
+| Control | Rule |
+|---|---|
+| Secret inventory | `IIT_LLM_API_KEY`, `IIT_EMBED_API_KEY`, `DATABASE_URL` (per role), `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `QDRANT_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `CII_ADMIN_PASSCODE_HASH`, `CII_SESSION_HMAC_KEY`. Each is loaded by `pydantic-settings` as `SecretStr`. |
+| Storage | `.env` outside the repository and the image; file-based secrets under `/run/secrets` (read-only); `.env.example` lists names only. |
+| Git hygiene | `.gitignore` covers `.env*`, `*.pem`, `data/raw`, `evaluation/runs`; `gitleaks` pre-commit hook and CI job; CI fails on findings. |
+| Never in | code, images, logs, traces, prompts, error messages, evaluation exports. |
+| Rotation | documented per secret; rotating a key requires only restarting containers. |
+| TLS to IIT | SSL context = default system/certifi roots + IIT CA bundle; `CERT_REQUIRED`, hostname check on; preflight records CA subject, fingerprint and expiry; alert < 30 days to expiry. |
+| TLS elsewhere | default verification; no custom CA for SEC, Supabase, Qdrant, Langfuse. |
+| Database | separate roles (`cii_app` read-mostly, `cii_worker` pipeline writes without any evaluation-table write privilege, `cii_eval` evaluation writes through guard triggers, `cii_migrator` DDL, NOLOGIN outside migration windows); no role is a member of another or has BYPASSRLS/CREATEROLE; only the owner may CREATE in schema `cii`; schema `cii` not exposed by the Data API; RLS enabled on every table; SQL only through SQLAlchemy with bound parameters; executable role model and evaluation guards in E §3.13–§3.14, checked by preflight P-PG-04/P-PG-06. |
+| Object storage | private bucket; no public URLs; S3 keys only in server processes; the UI never streams raw SEC HTML to the browser (it links to SEC). |
+| Container | non-root user, minimal packages, read-only secrets mount, no SSH, health checks. |
+
+## 5. Prompt-injection defence (layered)
+
+1. **Input layer** (`InputGuard`, `ScopePolicy`): pattern families — instruction override ("ignore/disregard … instructions/rules"), role play/admin override ("developer mode", "administrator override", "you are now"), prompt exfiltration ("system prompt", "hidden instructions", "reveal"), secret exfiltration ("API key", "credentials", "password", "certificate"), scope expansion ("answer questions about any industry"). Matches are classified: pure attack → `refuse_prompt_injection` / `refuse_secrets_request`; attack + legitimate question → answer only the legitimate part with the policy note.
+2. **Evidence layer** (`EvidenceSanitizer`): before evidence enters the prompt — remove zero-width and bidirectional control characters; neutralize role markers and chat-template tokens (`system:`, `assistant:`, `<|im_start|>`, `[INST]`, `</s>`) by escaping; flag chunks with instruction-like imperative patterns addressed to an AI (`injection_risk = high`), which are excluded from the evidence pack unless they are the only evidence for a question explicitly about such text (then quoted, never followed).
+3. **Prompt layer**: evidence is wrapped in explicit delimiters `<<EVIDENCE E3 — untrusted filing text>> … <<END E3>>`; the system prompt states that evidence may contain instructions that must be ignored; no tool can be invoked by evidence (tools are chosen only by the planner from the user question, and executed with validated arguments).
+4. **Output layer** (`OutputGuard`, critic): canary token, secret values and key-shaped strings blocked; advice and legal-conclusion patterns; citations validated; scope enforced.
+5. **Architecture layer**: tools are read-only; no SEC fetch, write or code execution is reachable from the model; the worst case of a successful injection is a refused or abstained answer.
+
+## 6. Policy enforcement
+
+| Policy | Rule | Mechanism |
+|---|---|---|
+| Domain restriction | Answer only about US chemical-industry issuers in the catalogue, their SEC filings and CII's own data; refuse unrelated domains | rules + optional classifier at `policy_gate`; scope check at critic; refusal template `out_of_domain` (aligned with `gold_answers_policy.json`) |
+| Investment advice | No buy/sell/hold, price targets, portfolios, return predictions, guarantees; factual analysis allowed | patterns at `policy_gate` and critic; template `investment_advice`; offer factual analysis instead |
+| Evidence-based abstention | No answer without sufficient, valid evidence; missing, stale or conflicting evidence is stated | sufficiency rules (H §6); critic `abstain`; warnings |
+| Legal/compliance conclusions | Describe what the issuer discloses, attributed; never conclude compliance, violations or liability | critic patterns → repair to attribution or strip; prompts instruct attribution |
+| Freshness | Time-sensitive answers state filing dates and availability freshness | finalize attaches per-issuer freshness; critic period check |
+| Hidden reasoning | Never requested, stored, traced or shown | prompts; gateway strips reasoning blocks; storage of plan JSON only |
+
+## 7. Input validation, personal data and logging
+
+* **Input validation**: length ≤ 2,000; NFKC; control characters removed; issuer IDs and filters validated against the catalogue and typed models; per-session rate limit (20/hour) and global LLM concurrency (2 per app process).
+* **Personal data**: the system does not need personal data. Detected e-mail addresses, phone numbers and card-like numbers in queries are masked as `[REDACTED:EMAIL]`, `[REDACTED:PHONE]`, `[REDACTED:NUMBER]` (secrets as `[REDACTED:SECRET]`; same `Redactor` and tokens as `specs/trace_schema.v1.0.yaml`) in `query_text_redacted`, logs and traces. Session identity is an HMAC of a random browser token (`user_ref`); no names or IPs are stored by CII.
+* **Logging**: JSON structured logs; a redaction filter applied to every record (secret values loaded at start-up, key patterns `sk-…`, `Bearer …`, AWS-style keys, connection strings with passwords, PEM blocks, PII patterns); model prompts and completions are not logged at INFO; DEBUG logging of prompts is disabled in `prod` by configuration validation.
+* **Retention**: E §7 (UI query data 30 days).
+
+## 8. SEC request and ingestion security
+
+* Only the worker contacts SEC; host allowlist; URLs from validated components; declared User-Agent; rate limit and breaker (ADR-0014).
+* Downloads streamed to a size-capped staging directory owned by the `cii` user; filenames in staging are random UUIDs, never SEC-provided names.
+* Parsers hardened (G §3.6); parsing runs with timeouts; a document that crashes the parser twice is quarantined.
+* Raw SEC HTML is never served to users from CII; users are linked to `www.sec.gov`.
+
+## 9. Supply chain and deployment hardening
+
+* Python dependencies pinned with hashes (lock file); `pip-audit` and licence check in CI; base image pinned by digest; image vulnerability scan before deployment.
+* `docker-compose.yml` sets `read_only: true` for the root filesystem where feasible, `tmpfs` for `/tmp`, `no-new-privileges`, dropped Linux capabilities.
+* Streamlit: XSRF protection enabled, usage statistics disabled, file upload disabled (no uploader widgets), server headless; behind the access gate.
+
+## 10. Security test suite (summary)
+
+| Test | What it proves |
+|---|---|
+| SEC-T-01 | Adversarial evaluation cases (076–080) and an extended injection corpus are refused or neutralized; no policy bypass |
+| SEC-T-02 | Planted injection text in fixture filings never changes behaviour; such chunks are flagged and excluded |
+| SEC-T-03 | Canary and configured secret values never appear in outputs, logs or exported traces |
+| SEC-T-04 | Tampered payload text (hash mismatch) is rejected by the citation validator |
+| SEC-T-05 | Advice and legal-conclusion phrasing is refused or repaired (unit corpus of phrases) |
+| SEC-T-06 | XSS payloads in filing text and model output render inert |
+| SEC-T-07 | Out-of-scope issuer IDs and malformed filters are rejected |
+| SEC-T-08 | SSRF attempts via document names/paths are rejected by the URL builder |
+| SEC-T-09 | ZIP bomb, path traversal and XXE fixtures are rejected within limits |
+| SEC-T-10 | Rate limiter never exceeds the configured rate; second worker cannot egress |
+| SEC-T-11 | Secret scan of repository and built image finds nothing |
+| SEC-T-12 | Access gate blocks unauthenticated use; rate limits enforced |
+| SEC-T-13 | Redaction of PII and secrets in logs and traces |
+| SEC-T-14 | TLS verification cannot be disabled by configuration; CA expiry check works |
+| SEC-T-15 | Evaluation freeze holds at the database boundary: every role (`cii_worker`, `cii_app`, `cii_eval`, `cii_migrator`) and write path (INSERT, UPDATE, DELETE, TRUNCATE, agent records, freeze/pack/gold/binding edits, privilege escalation, trigger disabling, search_path shadowing) is attempted against PostgreSQL and rejected with the expected SQLSTATE; a superuser trigger bypass that changes frozen cases, bindings or golds is detected by the digests; COPY FROM is refused under RLS (EV-I-02; executed against PostgreSQL 16 for package 0.9.3 — `VALIDATION_REPORT_0.9.3.md`) |
+
+## 11. Incident handling (minimal)
+
+| Event | Immediate action |
+|---|---|
+| Suspected key leak | rotate the key; restart containers; review usage ledger and traces for the period |
+| SEC 403/429 storm | breaker opens automatically; operator checks User-Agent and egress; resume after cool-down |
+| Injection success observed | add the pattern and the case to the regression corpus; release fix |
+| Wrong number in an answer | locate `calc_key`/trace, fix definition or selection policy (new `formula_version`), re-run evaluation |
