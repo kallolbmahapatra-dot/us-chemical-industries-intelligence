@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import unittest
+from typing import Self
 from unittest.mock import patch
 
 from cii.config import Settings
@@ -13,7 +14,7 @@ class FakeResponse:
         self.payload = payload
         self.status = status
 
-    def __enter__(self) -> "FakeResponse":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *_args: object) -> None:
