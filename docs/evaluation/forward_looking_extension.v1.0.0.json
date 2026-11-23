@@ -234,8 +234,8 @@
     {
       "id": "CII-US-092",
       "category": "risk_regulatory",
-      "query": "Which disclosed or officially identified chemical-regulatory developments could materially affect this issuer's operations, compliance costs, products or markets over the next 12–24 months? Classify each as proposed, final, effective or otherwise pending.",
-      "expected_behavior": "Tie each development to issuer-specific products, facilities or disclosures. Distinguish proposed rules from final/effective requirements and issuer statements from regulator actions; do not provide legal conclusions or assume exposure from industry membership alone.",
+      "query": "Which chemical-regulatory developments does the issuer disclose or discuss as potentially affecting its operations, compliance costs, products or markets over the next 12–24 months? Classify each as proposed, final, effective or pending only where the filing supports that status.",
+      "expected_behavior": "Tie each development to issuer-specific products, facilities or disclosures. Use the filing's date and distinguish proposed rules from final/effective requirements; if the filing does not establish current status, say so. Distinguish issuer statements from regulator actions; do not provide legal conclusions or assume exposure from industry membership alone.",
       "gold_status": "pending_source_annotation",
       "required_evidence": [
         "issuer CIK",
