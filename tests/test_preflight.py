@@ -60,6 +60,7 @@ def valid_collection_info() -> dict:
                 **{
                     field: {"data_type": "keyword"}
                     for field in (
+                        "chunk_id",
                         "cik",
                         "accession_number",
                         "form",
@@ -68,6 +69,7 @@ def valid_collection_info() -> dict:
                     )
                 },
                 "filing_date": {"data_type": "datetime"},
+                "report_period_end": {"data_type": "datetime"},
             },
         },
     }
@@ -151,7 +153,9 @@ class PreflightTests(unittest.TestCase):
         self.assertIn("must have data_type datetime", results[1].detail)
 
     def test_qdrant_warns_when_optional_report_period_index_is_absent(self) -> None:
-        results = self.qdrant_results(valid_collection_info())
+        collection = valid_collection_info()
+        collection["result"]["payload_schema"].pop("report_period_end")
+        results = self.qdrant_results(collection)
         self.assertEqual(results[1].status, "warn")
         self.assertIn("optional report_period_end", results[1].detail)
 
