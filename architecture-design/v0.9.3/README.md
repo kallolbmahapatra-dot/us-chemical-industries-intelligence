@@ -3,7 +3,7 @@
 **Project:** Chemical Industries Intelligence (CII) — US chemical-industry issuer research and financial-analysis platform.
 **Package version:** 0.9.3 — targeted corrective revision of 0.9.2 (not a redesign); see `REVISION_NOTES_0.9.3.md`.
 **Date:** 2026-11-23
-**Status:** **Controlling proposed architecture baseline (owner decision D-01, 2026-11-23)**, subject to implementation preflight and later acceptance criteria. ADRs remain *Proposed*; the owner's signature in `Q_ARCHITECTURE_APPROVAL_CHECKLIST.md` §4 is still to be given. No independent review of the 0.9.3 corrections has taken place, and none is claimed; the author's self-review and the executed tests are not an approval.
+**Status:** **Controlling proposed architecture baseline — approved by the owner on 2026-11-23** (D-01; signed in `Q_ARCHITECTURE_APPROVAL_CHECKLIST.md` §4), subject to M1 preflight and acceptance gates. D-29's Blocking data-model item (Q §2.3) was accepted and ticked. This does not complete every approval gate: ADRs remain *Proposed*, the other Q §2 review items remain unticked, 30 decisions remain open (D-11 pending mentor/rubric confirmation), and neither M1 preflight nor the milestone acceptance criteria have been run. No independent review of the 0.9.3 corrections has taken place, and none is claimed; the author's self-review and the executed tests are not an approval.
 **Closure update 2026-11-23 (PR #1):** C-09 … C-13 mapped from the owner-supplied descriptions (D-40); owner decisions recorded (§2); documentation only — no SQL, reference model, test, spec or metric change.
 **Source baseline:** `../v0.9.2/` (read-only). `../v0.9.1/` is also read-only; it is a byte copy of `../v0.9.2/` (`evidence/BASELINE_IDENTITY.json`, decision D-41).
 **Controlling instruction:** `../../prompts/MASTER_ARCHITECTURE_GENERATION_PROMPT.md`
@@ -53,7 +53,7 @@ Further corrections found by the 0.9.3 validation (all in `VALIDATION_REPORT_0.9
 
 **Implementation acceptance tests still required:** the reference tests in `tests/` and `tests/db/` ported unchanged as acceptance tests for `cii/` (R-33); the milestone gates of N §7; Qdrant Free capacity before corpus indexing (D-15, M6); recorded NT filings for the Part II parser (A-27, A-28, M4).
 
-**Owner steps required by the checklist's own rule:** tick the Blocking item of Q §2.3 (data model, decided under D-29) and sign Q §4.
+**Owner steps required by the checklist's own rule:** completed on 2026-11-23 — the owner accepted and ticked the Blocking data-model item of Q §2.3 (D-29) and signed Q §4 (approved as the controlling proposed baseline, subject to M1 preflight and acceptance gates).
 
 **Not blocking initial implementation (M0/M1):** the 30 open decisions, needed at M2 … M9 (D-38 is an M0 exit item; **D-11 remains subject to mentor/rubric confirmation** and blocks M5 only); independent architecture review (not performed and not claimed; not a condition stated in D-01).
 
@@ -96,7 +96,7 @@ Files follow the master prompt's output order (§15, A–Q). Reviewers of 0.9.2 
 | N | `N_TEST_STRATEGY_AND_ACCEPTANCE.md` | Test pyramid, AV-U-06 … 09, SEC-U-08 (e)–(k), EV-I-02, PKG-V-01 … 06, gates, traceability. |
 | O | `O_MILESTONE_PLAN.md` | Gates M0–M10, dependencies, stop-the-line rules. |
 | P | `P_RISKS_ASSUMPTIONS_DECISIONS.md` and `registers/` | Decisions D-01 … D-41, risks R-01 … R-33, assumptions A-01 … A-29, defect ledger incl. §6 round 4. |
-| Q | `Q_ARCHITECTURE_APPROVAL_CHECKLIST.md` | Sign-off checklist for package 0.9.3 (unsigned). |
+| Q | `Q_ARCHITECTURE_APPROVAL_CHECKLIST.md` | Sign-off checklist for package 0.9.3 — owner sign-off recorded 2026-11-23; D-29 Blocking item ticked; other review items unticked. |
 | — | `REVISION_NOTES_0.9.3.md` | Every file changed in 0.9.3 and why; per-finding root cause, correction, tests, status. |
 | — | `VALIDATION_REPORT_0.9.3.md` | Commands, outputs and evidence; security enforcement analysis; observations; what was not tested. |
 | — | `REVISION_NOTES_0.9.2.md`, `REVISION_NOTES_0.9.1.md` | Historical revision notes (unchanged). |
@@ -123,7 +123,7 @@ python tools/zip_portability.py release/architecture-design-0.9.3.zip --manifest
 
 ## 6. How to use this package for implementation
 
-1. The blocking M1 decisions are decided (2026-11-23); the owner supplies the SEC User-Agent e-mail value, ticks the Blocking item of Q §2.3 and signs Q §4; M1 preflight then tests the conditions listed in §2.
+1. The blocking M1 decisions are decided and the owner approved the package (Q §2.3 Blocking item ticked, Q §4 signed, 2026-11-23); the owner supplies the SEC User-Agent e-mail value; M1 preflight then tests the conditions listed in §2.
 2. Implementers create `cii/contracts/` first, exactly as specified in `F_MODULES_AND_CONTRACTS.md` §4, and port the reference tests in `tests/` (and `tests/db/`) unchanged as acceptance tests (R-33).
 3. Work proceeds by milestone gate (`O_MILESTONE_PLAN.md`); migration 0014 is applied before the first evaluation run.
 4. Any change to a contract, enum, table or config schema requires an ADR amendment or a new ADR and a version bump.

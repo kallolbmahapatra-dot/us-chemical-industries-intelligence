@@ -1,6 +1,6 @@
 # Validation Report — Package 0.9.3
 
-**Date:** 2026-11-23 · **Package:** 0.9.3 (corrects 0.9.2) · **Status:** PROPOSED — NOT APPROVED.
+**Date:** 2026-11-23 · **Package:** 0.9.3 (corrects 0.9.2) · **Status:** approved by the owner on 2026-11-23 as the controlling proposed architecture baseline, subject to M1 preflight and acceptance gates (Q §4; D-29 Blocking item ticked). Not every approval gate is complete (see §10).
 **Nature of this report:** self-validation by the author of the corrections. It is **not** an independent review and does not approve anything. Every result below says how it was obtained: **executed** (a command ran and its output is in `evidence/`), **static** (a script or reading checked text, without running the designed behaviour), or **design reasoning** (argued, not tested). Items that could not be run are listed in §8.
 
 ## 1. Environment
@@ -137,7 +137,7 @@ The 0.9.3 instruction names five areas "where these correspond to the actual fin
 | Target Supabase project | not available to this session | A-29; P-PG-06 at M1 |
 | Concurrency tests of the guards | out of scope of this revision | design reasoning only (§5.4) |
 | Independent review | cannot be performed by the author | Q §2.1 item unticked |
-| Owner approval | not granted | every decision and ADR remains proposed |
+| Owner approval | granted 2026-11-23 as the controlling proposed architecture baseline, subject to M1 preflight and acceptance gates (Q §4); D-29 Blocking item ticked | ADRs keep status *Proposed*; the other Q §2 review items stay unticked; 30 decisions stay open; M1 preflight and acceptance gates not yet met |
 
 ## 9. Reproduction
 
@@ -178,5 +178,5 @@ The database part needs a disposable PostgreSQL ≥ 15 cluster that accepts pass
 | M1 preflight (host, PostgreSQL/Supabase, IIT, SEC fixtures) | Yes for the gates that depend on each check; none has been run |
 | A-29 (Supabase supports the role model) | Blocks M6 evaluation runs on Supabase if false; fallback defined |
 | A-27 / A-28 (real NT layouts) | No — misses go to review, never to an extension |
-| Owner sign-off (Q §2.3 Blocking item, Q §4) | Yes — the checklist's own rule; an owner step |
+| Owner sign-off (Q §2.3 Blocking item, Q §4) | Completed 2026-11-23 — D-29 Blocking item accepted and ticked; §4 signed (approved as the controlling proposed baseline, subject to M1 preflight and acceptance gates) |
 | Independent review | Not performed and not claimed; not a condition stated in D-01 |

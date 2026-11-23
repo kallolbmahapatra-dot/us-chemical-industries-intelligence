@@ -117,7 +117,7 @@ Details in `README.md` §2 and the register's *Decision log*.
 | Approved by the owner | D-01, D-14, D-15, D-16, D-23, D-29, D-30, D-32, D-39, D-40, D-41 (2026-11-23) |
 | Preflight conditions not yet tested (M1) | SEC User-Agent e-mail value (D-32); host checks P-HOST-01 … 10 and Docker Desktop licence/policy (D-23); PostgreSQL/Supabase checks P-PG-01 … 06 incl. the evaluation-freeze role model (A-29); Supabase Free capacity and pause behaviour (D-14); IIT chat/embedding checks (A-01 … A-03); SEC archive fixtures P-SEC-07; Langfuse permission (D-16, only if Langfuse is wanted) |
 | Implementation acceptance tests still required | port the reference tests (`tests/`, `tests/db/`) unchanged as acceptance tests for `cii/` (R-33); milestone gates N §7; Qdrant Free capacity before corpus indexing (D-15, M6); recorded NT fixtures for the parser (A-27, A-28, M4) |
-| Owner steps required by this checklist's own rule before implementation starts | tick the **Blocking** item of §2.3 (data model — decided under D-29) and sign §4; the author cannot do either |
+| Owner steps required by this checklist's own rule before implementation starts | **completed 2026-11-23** — the owner accepted and ticked the **Blocking** item of §2.3 (data model, D-29) and signed §4 (approved as the controlling proposed baseline, subject to M1 preflight and acceptance gates); the other §2 review items and the independent review are not complete |
 | Not blocking initial implementation (M0/M1) | the 30 open decisions (needed at M2 … M9; D-38 is an M0 exit item, D-11 blocks M5 only); independent architecture review (not performed and not claimed; not a condition stated in D-01) |
 
 ## 4. Sign-off
