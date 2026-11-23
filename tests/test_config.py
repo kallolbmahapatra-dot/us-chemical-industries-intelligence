@@ -1,6 +1,5 @@
-import unittest
-
 from cii.config import ConfigurationError, Settings
+import unittest
 
 
 BASE_ENV = {
