@@ -270,6 +270,11 @@ TRANSLATIONS = [
                               "server closed the connection unexpectedly"), "unavailable", True),
     ("tls_handshake", psycopg.OperationalError("SSL error: tlsv1 alert unknown ca"), "tls", False),
     ("admin_shutdown", _wrapped(psycopg.errors.AdminShutdown("x")), "unavailable", True),
+    ("pooler_rejects_options",
+     psycopg.OperationalError("FATAL: unsupported startup parameter: options"),
+     "configuration", False),
+    ("unknown_guc", _wrapped(psycopg.errors.UndefinedObject(
+        'unrecognized configuration parameter "statement_timout"')), "configuration", False),
     ("cannot_connect_now", _wrapped(psycopg.errors.CannotConnectNow("x")), "unavailable", True),
     ("sqlalchemy_operational_without_driver_error", SAOperationalError("SELECT 1", {}, None),
      "unavailable", True),

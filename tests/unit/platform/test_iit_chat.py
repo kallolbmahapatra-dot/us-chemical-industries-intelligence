@@ -244,6 +244,30 @@ def test_missing_or_invalid_usage_is_estimated_and_flagged(usage: Any) -> None:
     assert (response.usage.prompt_tokens, response.usage.completion_tokens) == (3, 3)
 
 
+def test_null_content_is_a_valid_empty_answer_with_its_finish_reason() -> None:
+    # OpenAI chat-completions allows content: null, e.g. when a reasoning model spends the
+    # whole max_tokens budget on reasoning.
+    payload = completion_payload(
+        None, finish_reason="length",
+        extra_message={"reasoning_content": "r" * 40},
+    )
+    model, _ = make_model(json_response(payload))
+    response = model.complete(chat_request(messages=[{"role": "user", "content": "q" * 8}]))
+    assert response.text == ""
+    assert response.finish_reason == "length"
+    assert response.raw_reasoning_present is True
+    # No usage reported: the estimate counts the reasoning text as completion tokens.
+    assert response.usage.estimated is True
+    assert (response.usage.prompt_tokens, response.usage.completion_tokens) == (2, 10)
+
+
+def test_estimate_includes_reasoning_text_alongside_content() -> None:
+    payload = completion_payload("a" * 8, extra_message={"reasoning": "b" * 8})
+    model, _ = make_model(json_response(payload))
+    usage = model.complete(chat_request(messages=[{"role": "user", "content": "q"}])).usage
+    assert (usage.completion_tokens, usage.estimated) == (4, True)
+
+
 def test_available_models_and_configured_model_check() -> None:
     model, recorder = make_model(
         json_response({"object": "list", "data": [{"id": "Qwen/Qwen3-8B"}, {"id": 7}, "bad"]})
@@ -336,8 +360,9 @@ def test_failures_are_translated_and_sanitized(
         completion_payload(model=""),
         {**completion_payload(), "choices": []},
         {**completion_payload(), "choices": ["not an object"]},
-        completion_payload(content=None),
         completion_payload(content=["list"]),
+        completion_payload(content={"text": "object"}),
+        {**completion_payload(), "choices": [{"message": "not an object"}]},
         completion_payload(finish_reason=7),
         {**completion_payload(), "choices": [{"finish_reason": "stop"}]},
     ],

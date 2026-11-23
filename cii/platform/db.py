@@ -237,6 +237,7 @@ _FAILURE_MESSAGES = {
     "pool_timeout": "No database connection became available within the timeout.",
     "statement_timeout": "A database statement exceeded the configured statement timeout.",
     "database_missing": "The configured database does not exist.",
+    "configuration": "The database or connection pooler rejected a connection parameter.",
     "unavailable": "The database is unavailable.",
     "unexpected_result": "The database returned an unexpected result.",
     "database_error": "The database reported an error.",
@@ -249,6 +250,12 @@ _TRANSIENT_SSL_MARKERS = (
     "ssl syscall error",
     "ssl connection has been closed unexpectedly",
     "eof detected",
+)
+# A pooler or server that refuses a startup parameter (e.g. PgBouncer-style poolers and the
+# ``options`` parameter that carries statement_timeout) is a permanent incompatibility.
+_CONFIGURATION_MARKERS = (
+    "unsupported startup parameter",
+    "unrecognized configuration parameter",
 )
 _TLS_MARKERS = (
     "certificate",
@@ -272,6 +279,8 @@ def _classify(exc: BaseException) -> tuple[str, str | None]:
         return "statement_timeout", sqlstate
     if "timeout expired" in sniff:
         return "connect_timeout", sqlstate
+    if any(marker in sniff for marker in _CONFIGURATION_MARKERS):
+        return "configuration", sqlstate
     if any(marker in sniff for marker in _TRANSIENT_SSL_MARKERS):
         return "unavailable", sqlstate
     if any(marker in sniff for marker in _TLS_MARKERS):

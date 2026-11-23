@@ -387,29 +387,42 @@ class IITChatModel:
             raise invalid
         choice = choices[0]
         message = choice.get("message")
-        if not isinstance(message, dict) or not isinstance(message.get("content"), str):
+        if not isinstance(message, dict):
+            raise invalid
+        # The chat-completions schema allows ``content: null``: a reasoning model can spend the
+        # whole token budget on reasoning and return no answer (``finish_reason == "length"``).
+        # That is a valid empty answer, not a schema error; the finish reason explains it.
+        content = message.get("content")
+        if content is not None and not isinstance(content, str):
             raise invalid
         finish_reason = choice.get("finish_reason")
         if finish_reason is not None and not isinstance(finish_reason, str):
             raise invalid
 
-        raw_content: str = message["content"]
+        raw_content: str = content or ""
         text, tagged_reasoning = strip_reasoning(raw_content)
-        field_reasoning = any(
-            isinstance(message.get(key), str) and message[key].strip()
+        reasoning_fields = [
+            message[key]
             for key in ("reasoning_content", "reasoning")
-        )
+            if isinstance(message.get(key), str) and message[key].strip()
+        ]
         return ChatResponse(
             text=text,
             finish_reason=finish_reason,
             model_id=model_id,
             latency_ms=latency_ms,
-            usage=self._usage(payload.get("usage"), req, raw_content),
-            raw_reasoning_present=tagged_reasoning or field_reasoning,
+            usage=self._usage(
+                payload.get("usage"), req, raw_content + "".join(reasoning_fields)
+            ),
+            raw_reasoning_present=tagged_reasoning or bool(reasoning_fields),
         )
 
     @staticmethod
-    def _usage(raw: Any, req: ChatRequest, raw_content: str) -> TokenUsage:
+    def _usage(raw: Any, req: ChatRequest, generated_text: str) -> TokenUsage:
+        """Endpoint-reported usage, else ``ceil(chars / 4)`` estimates (ADR-0013 decision 6).
+
+        ``generated_text`` includes reasoning text: reasoning tokens are completion tokens.
+        """
         if isinstance(raw, dict):
             prompt, completion = raw.get("prompt_tokens"), raw.get("completion_tokens")
             if (
@@ -424,7 +437,7 @@ class IITChatModel:
         prompt_chars = sum(len(m.content) for m in req.messages)
         return TokenUsage(
             prompt_tokens=_estimate_tokens(prompt_chars),
-            completion_tokens=_estimate_tokens(len(raw_content)),
+            completion_tokens=_estimate_tokens(len(generated_text)),
             estimated=True,
         )
 
