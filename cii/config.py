@@ -67,6 +67,7 @@ class Settings:
     qdrant_dense_model: str
     qdrant_dense_dimensions: int
     qdrant_lexical_mode: str
+    preflight_timeout_seconds: int
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:
@@ -124,6 +125,9 @@ class Settings:
                 source,
                 "CII_QDRANT_LEXICAL_MODE",
                 default="qdrant_fulltext_bm25",
+            ),
+            preflight_timeout_seconds=_positive_int(
+                source, "CII_PREFLIGHT_TIMEOUT_SECONDS", default=10
             ),
         )
 
