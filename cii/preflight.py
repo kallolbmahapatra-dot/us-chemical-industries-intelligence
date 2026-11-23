@@ -31,6 +31,7 @@ Opener = Callable[..., Any]
 # Keep this list aligned with the minimum supported query/filter contract in
 # qdrant-dev-collection-spec.v1.0.1.md. Avoid indexing fields not used in filters.
 _REQUIRED_KEYWORD_INDEXES = (
+    "chunk_id",
     "cik",
     "accession_number",
     "form",
