@@ -1,0 +1,13 @@
+# gitleaks configuration for CII (N §2 security tests: gitleaks on every merge).
+# Everything in the default rule set stays on. The one allowlist entry below is deliberately
+# narrow: one rule, on the sealed manifests only.
+
+title = "CII gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Sealed architecture manifests list file names next to SHA-256 digests. A name that contains 'access' (ADR-0014-sec-access-compliance.md, sec_access_policy.*.yaml) followed by a 64-hex digest looks like an API key to generic-api-key. The manifests are sealed and must not be edited."
+targetRules = ["generic-api-key"]
+paths = ['''^architecture-design/v[0-9][0-9.]*/MANIFEST\.sha256\.json$''']
