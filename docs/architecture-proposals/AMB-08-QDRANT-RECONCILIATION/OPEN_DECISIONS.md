@@ -873,8 +873,11 @@ decision; only a concrete, identified requirement does.
 * The X items of `COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §13.2 (Cloud terms, DPA, sub-processors,
   inference-input retention and logging, transfer mechanism, IIT policy, required region) are no
   longer owner actions or gates. They are revisited only if a concrete requirement is identified.
-* R-a's condition that user queries be sent only as redacted text is not a gate. The existing
-  masking in `query_text_redacted`, logs and traces (K L109) is unchanged.
+* No additional query-redaction or local-embedding architecture is required for the intended
+  public/project-data use case. CII does not promise confidentiality for arbitrary visitor input and
+  advises visitors not to submit sensitive, personal or confidential information. No additional
+  privacy infrastructure is introduced for this MVP. The existing masking in `query_text_redacted`,
+  logs and traces (K L109) is unchanged.
 
 **Facts the decision was made on** (`COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §13): stored points stay
 in the Seoul cluster (LG-3, D); free-model inference runs in the US (CI-9, D); telemetry and logs go

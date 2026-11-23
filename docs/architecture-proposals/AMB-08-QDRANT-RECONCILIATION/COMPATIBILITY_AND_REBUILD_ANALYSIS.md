@@ -654,8 +654,12 @@ reviewed the Cloud terms) is superseded by the owner's decision of 2026-11-23:
   port option (A recommended) remains open.
 * B-USERS's residency precondition is met; the brief visitor advisory in the interface is the only
   remaining expectation before first user-facing use.
-* The X items in §13.2 are not owner actions or gates. Redacting query text before embedding is not
-  required; the existing masking in `query_text_redacted`, logs and traces (K L109) is unchanged.
+* The X items in §13.2 are not owner actions or gates. No additional query-redaction or
+  local-embedding architecture is required for the intended public/project-data use case. CII does
+  not promise confidentiality for arbitrary visitor input and advises visitors not to submit
+  sensitive, personal or confidential information. No additional privacy infrastructure is
+  introduced for this MVP. The existing masking in `query_text_redacted`, logs and traces (K L109)
+  is unchanged.
 * Residency, retention and terms are reopened only if a concrete legal, institutional or provider
   requirement is identified, not on speculative grounds.
 

@@ -309,7 +309,7 @@ artifacts changes before the owner approves a drafted amendment.
 | D09 text placement | spec v2.0.0 | payload writer/reader; sizing |
 | D10 index set / echoes | spec v2.0.0 | required index lists |
 | D11 fiscal year | spec v2.0.0 (rule and test table) | `fiscal_year_label()` shared with G §5.3 helpers; I-15 in `verify` |
-| D12 embedding port/canary/residency | A13/F/PF/N/C4 amendment in the next revision (§6 register); no A4 amendment (residency decided by the owner, D12-R) | dual-mode `VectorStore`; fakes; canary procedure; usage ledger; preflight spec. Residency decided by the owner (D12-R): no redaction-before-embedding or local query path required; brief visitor advisory in the interface |
+| D12 embedding port/canary/residency | A13/F/PF/N/C4 amendment in the next revision (§6 register); no A4 amendment (residency decided by the owner, D12-R) | dual-mode `VectorStore`; fakes; canary procedure; usage ledger; preflight spec. Residency decided by the owner (D12-R): No additional query-redaction or local-embedding architecture is required for the intended public/project-data use case. CII does not promise confidentiality for arbitrary visitor input and advises visitors not to submit sensitive, personal or confidential information. No additional privacy infrastructure is introduced for this MVP. |
 
 ## 10. Attestation: sealed artifacts and branches
 
