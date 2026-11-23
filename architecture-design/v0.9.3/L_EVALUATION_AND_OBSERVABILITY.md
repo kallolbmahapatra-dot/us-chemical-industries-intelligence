@@ -11,7 +11,7 @@
 |---|---|---|---|
 | Evaluation dataset | `docs/evaluation/evaluation_dataset.json` v1.0.0 (80 queries) | baseline | never edited; SHA-256 recorded on load |
 | Errata overlay | `specs/evaluation_errata.v1.0.2.json` → `config/` at implementation | M0 (with D-26) | core 80 corrections plus separately versioned supplemental-suite metadata; core IDs/categories/text unchanged |
-| Supplemental suite | `docs/evaluation/forward_looking_extension.v1.0.0.json` (20 cases; SHA-256 pinned in overlay; dataset version `1.0.0+supplement.1.0.0`) | D-26 approved; bindings M5; confirmatory run M6/M8 | locked, separate from core 80, never used for tuning/selection |\n| Policy golds | `docs/evaluation/gold_answers_policy.json` | baseline | templates in `prompts/refusal/templates.v1.yaml` must match their meaning |
+| Supplemental suite | `docs/evaluation/forward_looking_extension.v1.0.0.json` (20 cases; SHA-256 pinned in overlay; dataset version `1.0.0+supplement.1.0.0`) | proposed D-26; bindings M5; confirmatory run M6/M8 | locked, separate from core 80, never used for tuning/selection |\n| Policy golds | `docs/evaluation/gold_answers_policy.json` | baseline | templates in `prompts/refusal/templates.v1.yaml` must match their meaning |
 | Corpus manifest | `corpus_manifest` (frozen, verified count; no index needed) | M5 | golds and bindings reference it |
 | Bindings | `evaluation_binding` (`binding_version`) | M5 | created after corpus freeze |
 | Gold annotations | `gold_annotation` (`gold_version`) | M6 entry, before any experiment run | factual golds only from frozen filings; dev and held-out golds frozen together |
