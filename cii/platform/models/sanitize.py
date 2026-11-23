@@ -2,15 +2,23 @@
 
 Reasoning blocks are removed before anything is stored, traced or shown; only the boolean
 ``raw_reasoning_present`` survives.
+
+Every cut position comes from a regular-expression match on the string that is being cut. Do not
+compute positions on a transformed copy (``text.lower()``): case conversion can change the length
+of the text (``"\\u0130".lower()`` is two code points), which moves every later position and either
+truncates the legitimate answer or leaves reasoning in it (review finding F-01).
 """
 
 from __future__ import annotations
 
 import re
 
-_THINK_BLOCK = re.compile(r"<think>.*?</think>", re.IGNORECASE | re.DOTALL)
-_OPEN = "<think>"
-_CLOSE = "</think>"
+# One flag set for all three patterns, so a tag that one of them recognises is recognised by the
+# others too. Matching is Unicode case-insensitive; it is not a case conversion of the text.
+_FLAGS = re.IGNORECASE
+_THINK_BLOCK = re.compile(r"<think>.*?</think>", _FLAGS | re.DOTALL)
+_CLOSE_TAG = re.compile(r"</think>", _FLAGS)
+_OPEN_TAG = re.compile(r"<think>", _FLAGS)
 
 
 def strip_reasoning(text: str) -> tuple[str, bool]:
@@ -22,15 +30,15 @@ def strip_reasoning(text: str) -> tuple[str, bool]:
     """
     cleaned, count = _THINK_BLOCK.subn("", text)
     found = count > 0
-    lowered = cleaned.lower()
-    close_at = lowered.rfind(_CLOSE)
-    if close_at != -1:
-        cleaned = cleaned[close_at + len(_CLOSE):]
+    last_close: re.Match[str] | None = None
+    for last_close in _CLOSE_TAG.finditer(cleaned):
+        pass
+    if last_close is not None:
+        cleaned = cleaned[last_close.end():]
         found = True
-        lowered = cleaned.lower()
-    open_at = lowered.find(_OPEN)
-    if open_at != -1:
-        cleaned = cleaned[:open_at]
+    first_open = _OPEN_TAG.search(cleaned)
+    if first_open is not None:
+        cleaned = cleaned[: first_open.start()]
         found = True
     return cleaned.strip(), found
 
