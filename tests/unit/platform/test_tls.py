@@ -25,11 +25,13 @@ def test_default_context_verifies_certificates_and_hostnames() -> None:
     _assert_verifying(default_verified_context())
 
 
-def test_private_ca_context_keeps_verification_and_adds_the_bundle() -> None:
-    baseline = default_verified_context().cert_store_stats()["x509_ca"]
+def test_private_ca_context_keeps_verification_and_loads_the_bundle(ca_bundle_loads) -> None:
     context = context_with_private_ca(TEST_CA_BUNDLE)
     _assert_verifying(context)
-    assert context.cert_store_stats()["x509_ca"] > baseline
+    # The configured bundle was loaded into this very context (independent of whether the
+    # machine's trust store already contains the same certificates).
+    assert (context, TEST_CA_BUNDLE) in ca_bundle_loads
+    assert context.cert_store_stats()["x509_ca"] >= 1
 
 
 @pytest.mark.parametrize("path_kind", ["missing", "garbage", "empty"])

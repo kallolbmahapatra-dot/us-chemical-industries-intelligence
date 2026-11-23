@@ -8,7 +8,8 @@ network call fails loudly instead of reaching a real service.
 from __future__ import annotations
 
 import socket
-from typing import NoReturn
+import ssl
+from typing import Any, NoReturn
 
 import psycopg
 import pytest
@@ -20,6 +21,24 @@ class NetworkAccessBlocked(RuntimeError):
 
 def _blocked(*_args: object, **_kwargs: object) -> NoReturn:
     raise NetworkAccessBlocked("Network access is not allowed in unit tests")
+
+
+@pytest.fixture
+def ca_bundle_loads(monkeypatch: pytest.MonkeyPatch) -> list[tuple[ssl.SSLContext, Any]]:
+    """Record ``(context, cafile)`` for every CA load while still performing the real load.
+
+    Proves *which* bundle was loaded into *which* context without depending on the machine's
+    trust store (a bundle whose certificates the system already trusts adds nothing countable).
+    """
+    calls: list[tuple[ssl.SSLContext, Any]] = []
+    original = ssl.SSLContext.load_verify_locations
+
+    def spy(self: ssl.SSLContext, cafile: Any = None, capath: Any = None, cadata: Any = None):
+        calls.append((self, cafile))
+        return original(self, cafile, capath, cadata)
+
+    monkeypatch.setattr(ssl.SSLContext, "load_verify_locations", spy)
+    return calls
 
 
 @pytest.fixture(autouse=True)

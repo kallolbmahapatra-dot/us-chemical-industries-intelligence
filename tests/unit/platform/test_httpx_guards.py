@@ -15,7 +15,6 @@ from cii.contracts.enums import ErrorCode
 from cii.contracts.errors import IndexingError, ModelError, StorageError
 from cii.platform import httpx_guards
 from cii.platform.models.iit_chat import IITChatModel
-from cii.platform.tls import default_verified_context
 from cii.platform.vectorstore.qdrant import QdrantReadOnlyClient
 from tests.fakes.qdrant_http import qdrant_config
 from tests.helpers import IIT_TEST_KEY, QDRANT_TEST_KEY, chat_request, iit_config
@@ -118,14 +117,14 @@ def test_deeply_nested_json_is_a_malformed_response() -> None:
     assert caught.value.code is ErrorCode.LLM_MALFORMED_JSON
 
 
-def test_the_model_uses_its_own_verifying_client_with_the_private_ca() -> None:
-    model = IITChatModel(iit_config())
+def test_the_model_uses_its_own_verifying_client_with_the_private_ca(ca_bundle_loads) -> None:
+    config = iit_config()
+    model = IITChatModel(config)
     try:
         assert model._client._client is model._http  # SDK sends through the explicit client
         context = model._http._transport._pool._ssl_context  # pinned httpx/httpcore internals
         assert context.verify_mode == ssl.CERT_REQUIRED and context.check_hostname
-        baseline = default_verified_context().cert_store_stats()["x509_ca"]
-        assert context.cert_store_stats()["x509_ca"] > baseline
+        assert (context, config.ca_bundle_path) in ca_bundle_loads
     finally:
         model.close()
 
