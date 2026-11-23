@@ -79,7 +79,10 @@ class PreflightTests(unittest.TestCase):
                         },
                     },
                     "payload_schema": {
-                        "text": {"data_type": "text", "params": {"tokenizer": "word"}},
+                        "lexical_text": {
+                            "data_type": "text",
+                            "params": {"tokenizer": "word"},
+                        },
                     },
                 },
             }),
@@ -88,6 +91,40 @@ class PreflightTests(unittest.TestCase):
 
         self.assertEqual([item.status for item in results], ["pass", "pass"])
         self.assertNotIn("do-not-print-this", repr(results))
+
+    def test_qdrant_does_not_accept_verbatim_text_index_as_lexical_index(self) -> None:
+        settings = Settings.from_env({
+            **BASE_ENV,
+            "CII_QDRANT_URL": "https://qdrant.example.test",
+            "CII_QDRANT_API_KEY": "do-not-print-this",
+            "CII_QDRANT_COLLECTION": "cii_dev_v1",
+        })
+        replies = iter([
+            response({"status": "ok", "result": {"collections": []}}),
+            response({
+                "status": "ok",
+                "result": {
+                    "config": {
+                        "params": {
+                            "vectors": {
+                                "dense": {"size": 384, "distance": "Cosine"},
+                            },
+                        },
+                    },
+                    "payload_schema": {
+                        "text": {
+                            "data_type": "text",
+                            "params": {"tokenizer": "word"},
+                        },
+                    },
+                },
+            }),
+        ])
+
+        results = check_qdrant(settings, opener=lambda *_a, **_k: next(replies))
+
+        self.assertEqual([item.status for item in results], ["pass", "warn"])
+        self.assertIn("lexical_text", results[1].detail)
 
     def test_missing_qdrant_credentials_are_skipped(self) -> None:
         settings = Settings.from_env(BASE_ENV)
