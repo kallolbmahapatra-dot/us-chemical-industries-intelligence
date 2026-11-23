@@ -239,6 +239,9 @@ def _wrapped(orig: BaseException) -> SAOperationalError:
     return SAOperationalError("SELECT 1", {"secret_param": DB_TEST_PASSWORD}, orig)
 
 
+# These raise the psycopg class for an SQLSTATE, which is what the driver does for a failure that
+# happens *after* the connection exists. Connect-time failures are different (SQLSTATE None);
+# their real shapes are in test_db_driver_errors.py.
 TRANSLATIONS = [
     ("invalid_password", _wrapped(psycopg.errors.InvalidPassword("x")), "authentication", False),
     ("auth_message", psycopg.OperationalError("password authentication failed for user"),

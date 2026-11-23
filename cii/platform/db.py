@@ -29,6 +29,7 @@ from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol, runtime_checkable
 
 import psycopg
+import psycopg.errors
 from sqlalchemy import URL, create_engine, text
 from sqlalchemy.dialects.postgresql.psycopg import PGDialect_psycopg
 from sqlalchemy.engine import Engine, make_url
@@ -243,6 +244,34 @@ _FAILURE_MESSAGES = {
     "database_error": "The database reported an error.",
 }
 _RETRYABLE = frozenset({"connect_timeout", "pool_timeout", "statement_timeout", "unavailable"})
+
+# Classification of driver errors (review finding F-02).
+#
+# What the real driver does: a failure while *connecting* is raised by psycopg as a plain
+# ``psycopg.OperationalError`` whose ``sqlstate`` is ``None``. libpq only exposes the server's
+# SQLSTATE through its result object, which psycopg does not use for a failed connection; the
+# server's words are inside the message ("connection failed: connection to server at ... failed:
+# FATAL:  database "x" does not exist"). Failures after the connection exists (a statement
+# cancelled, a table missing) are raised as the psycopg class for their SQLSTATE and do carry it.
+# The recorded shapes are in tests/fixtures/postgres/libpq_connect_errors.json.
+#
+# Consequences, all deliberate and bounded:
+#
+# * Text is matched only after every double-quoted identifier (host, database, role, relation) has
+#   been blanked, so a database that is *named* "timeout expired" or "certificate" cannot steer
+#   the result.
+# * The few connect-time server rejections whose SQLSTATE CII acts on are recognised by their
+#   fixed PostgreSQL message, but only behind the ``FATAL:`` label libpq puts on them.
+# * Messages are matched in English only. A message that is not recognised is an availability
+#   failure (retryable); it is never promoted to a permanent one. The caller's retry budget, not
+#   this module, ends the retrying of a permanent fault that it could not recognise.
+_QUOTED_IDENTIFIER = re.compile(r'"(?:[^"]|"")*"')
+_CONNECT_FATAL_SQLSTATES: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r'\bfatal:\s+password authentication failed for user ""'), "28P01"),
+    (re.compile(r'\bfatal:\s+role "" does not exist'), "28000"),
+    (re.compile(r"\bfatal:\s+no pg_hba\.conf entry for "), "28000"),
+    (re.compile(r'\bfatal:\s+database "" does not exist'), "3D000"),
+)
 # Connection drops that libpq reports with an "SSL" prefix are transport failures, not trust
 # failures, and are retryable. Trust failures are matched by specific phrases only, so a host
 # name that merely contains "ssl" or "tls" is not misclassified.
@@ -267,36 +296,53 @@ _TLS_MARKERS = (
 )
 
 
+def _message_shape(original: BaseException) -> str:
+    """Lower-cased message with quoted identifiers blanked; inspected only, never stored."""
+    return _QUOTED_IDENTIFIER.sub('""', str(original)).lower()
+
+
+def _connect_failure_sqlstate(shape: str) -> str | None:
+    """The SQLSTATE of a connect-time server rejection that the driver did not report."""
+    for pattern, sqlstate in _CONNECT_FATAL_SQLSTATES:
+        if pattern.search(shape):
+            return sqlstate
+    return None
+
+
 def _classify(exc: BaseException) -> tuple[str, str | None]:
+    """Return ``(failure, sqlstate)``; ``sqlstate`` is only what the driver itself reported."""
     if isinstance(exc, PoolTimeoutError):
         return "pool_timeout", None
     original: BaseException = exc.orig if isinstance(exc, DBAPIError) and exc.orig else exc
-    sqlstate = getattr(original, "sqlstate", None) if isinstance(original, psycopg.Error) else None
-    sniff = str(original).lower()  # inspected only; never stored, logged or re-raised
-    if sqlstate in ("28P01", "28000") or "authentication failed" in sniff:
-        return "authentication", sqlstate
-    if sqlstate == "57014" or "statement timeout" in sniff:
-        return "statement_timeout", sqlstate
-    if "timeout expired" in sniff:
-        return "connect_timeout", sqlstate
-    if any(marker in sniff for marker in _CONFIGURATION_MARKERS):
-        return "configuration", sqlstate
-    if any(marker in sniff for marker in _TRANSIENT_SSL_MARKERS):
-        return "unavailable", sqlstate
-    if any(marker in sniff for marker in _TLS_MARKERS):
-        return "tls", sqlstate
+    reported = getattr(original, "sqlstate", None) if isinstance(original, psycopg.Error) else None
+    shape = _message_shape(original)
+    sqlstate = reported or _connect_failure_sqlstate(shape)
+    # Definite, permanent answers from the server come first: retrying cannot change them, and
+    # they must win over a transport failure on another address in a combined libpq message.
+    if sqlstate in ("28P01", "28000") or "authentication failed" in shape:
+        return "authentication", reported
     if sqlstate == "3D000":
-        return "database_missing", sqlstate
+        return "database_missing", reported
+    if any(marker in shape for marker in _CONFIGURATION_MARKERS):
+        return "configuration", reported
+    if sqlstate == "57014" or "statement timeout" in shape:
+        return "statement_timeout", reported
+    if isinstance(original, psycopg.errors.ConnectionTimeout) or "timeout expired" in shape:
+        return "connect_timeout", reported
+    if any(marker in shape for marker in _TRANSIENT_SSL_MARKERS):
+        return "unavailable", reported
+    if any(marker in shape for marker in _TLS_MARKERS):
+        return "tls", reported
     # 08xxx connection exceptions, 53300 too many connections, 57P01-57P03 shutdown/startup.
     if sqlstate == "53300" or (sqlstate or "").startswith(("08", "57P")):
-        return "unavailable", sqlstate
+        return "unavailable", reported
     if isinstance(original, (psycopg.OperationalError, psycopg.InterfaceError, OSError)):
-        return "unavailable", sqlstate
+        return "unavailable", reported
     # Only fall back to the SQLAlchemy wrapper type when no driver error is attached; otherwise
     # the driver error decides (a wrapped ProgrammingError is not an availability problem).
     if original is exc and isinstance(exc, (OperationalError, InterfaceError)):
-        return "unavailable", sqlstate
-    return "database_error", sqlstate
+        return "unavailable", reported
+    return "database_error", reported
 
 
 def translate_database_error(
@@ -305,8 +351,10 @@ def translate_database_error(
     """Map a driver/SQLAlchemy exception to a sanitized ``StorageError`` (AMB-03).
 
     The original message is inspected for classification only. The returned error carries a
-    fixed user message and the five-character SQLSTATE at most, never the server message,
-    connection string, host or SQL parameters.
+    fixed user message and, when the driver reported one, the five-character SQLSTATE, never the
+    server message, connection string, host or SQL parameters. A connect-time failure has no
+    driver SQLSTATE (see the notes above ``_classify``), so ``details["sqlstate"]`` is ``None``
+    there even when the classification is certain.
     """
     failure, sqlstate = _classify(exc)
     return StorageError(
