@@ -1,0 +1,566 @@
+{
+  "contract_version": "2.0.0",
+  "enums": {
+    "enums.ErrorCode": [
+      "SEC_HTTP_403",
+      "SEC_HTTP_404",
+      "SEC_HTTP_429",
+      "SEC_HTTP_5XX",
+      "SEC_TIMEOUT",
+      "SEC_CONNECTION",
+      "SEC_TOO_LARGE",
+      "SEC_BAD_CONTENT_TYPE",
+      "SEC_SCHEMA_MISMATCH",
+      "SEC_CIRCUIT_OPEN",
+      "SEC_EGRESS_LOCK_HELD",
+      "SEC_USER_AGENT_MISSING",
+      "SEC_ARCHIVE_PATH_UNRESOLVED",
+      "SEC_ARCHIVE_HEADER_MISMATCH",
+      "SEC_FILER_SET_MISMATCH",
+      "STORE_WRITE_FAILED",
+      "STORE_READ_FAILED",
+      "STORE_HASH_MISMATCH",
+      "STORE_NOT_FOUND",
+      "PARSE_DECODE_FAILED",
+      "PARSE_EMPTY_DOCUMENT",
+      "PARSE_SECTION_LOW_CONFIDENCE",
+      "PARSE_UNSUPPORTED_FORMAT",
+      "PARSE_INCORPORATED_BY_REFERENCE",
+      "FACTS_NOT_AVAILABLE",
+      "FACTS_CONFLICT",
+      "CALC_MISSING_INPUT",
+      "CALC_PERIOD_MISMATCH",
+      "CALC_UNIT_MISMATCH",
+      "CALC_DIVISION_BY_ZERO",
+      "CALC_NOT_MEANINGFUL",
+      "CALC_UNKNOWN_METRIC",
+      "EMBED_FAILED",
+      "EMBED_DIM_MISMATCH",
+      "INDEX_NOT_READY",
+      "QDRANT_UNAVAILABLE",
+      "RETRIEVAL_EMPTY",
+      "RETRIEVAL_INSUFFICIENT",
+      "LLM_TIMEOUT",
+      "LLM_HTTP_4XX",
+      "LLM_HTTP_5XX",
+      "LLM_RATE_LIMITED",
+      "LLM_QUOTA_EXCEEDED",
+      "LLM_MALFORMED_JSON",
+      "LLM_SCHEMA_INVALID",
+      "LLM_CONTEXT_OVERFLOW",
+      "LLM_TLS_ERROR",
+      "TOOL_INPUT_INVALID",
+      "TOOL_TIMEOUT",
+      "TOOL_FAILED",
+      "PLAN_INVALID",
+      "GRAPH_STEP_LIMIT",
+      "GRAPH_LOOP_DETECTED",
+      "GRAPH_DEADLINE_EXCEEDED",
+      "TOKEN_BUDGET_EXCEEDED",
+      "POLICY_REFUSED",
+      "CITATION_LABEL_UNKNOWN",
+      "CITATION_OUT_OF_SCOPE",
+      "CITATION_REGISTRY_MISMATCH",
+      "CITATION_URL_INVALID",
+      "CITATION_URL_UNVERIFIED",
+      "CITATION_TEXT_HASH_MISMATCH",
+      "CITATION_UNSUPPORTED_NUMBER",
+      "CITATION_MISSING",
+      "INPUT_TOO_LONG",
+      "INPUT_EMPTY",
+      "INPUT_INVALID_ISSUER",
+      "INPUT_TOO_MANY_ISSUERS",
+      "SESSION_RATE_LIMITED",
+      "EVAL_HELDOUT_LOCKED",
+      "EVAL_FREEZE_MISMATCH",
+      "EVAL_IMMUTABLE",
+      "EVAL_CASES_SEALED",
+      "EVAL_FREEZE_TAMPERED",
+      "EVAL_SELECTION_INVALID"
+    ],
+    "enums.LexicalMode": [
+      "qdrant_fulltext_bm25",
+      "qdrant_sparse_idf"
+    ],
+    "enums.ModelCallPurpose": [
+      "policy_classifier",
+      "planner",
+      "planner_repair",
+      "synthesis",
+      "synthesis_repair",
+      "critic_semantic",
+      "embedding_index",
+      "embedding_query",
+      "eval_judge",
+      "preflight"
+    ],
+    "enums.StorageCodec": [
+      "identity",
+      "gzip"
+    ],
+    "enums.VectorDistance": [
+      "cosine",
+      "dot",
+      "euclid"
+    ]
+  },
+  "models": {
+    "base.ContractModel": {
+      "additionalProperties": false,
+      "description": "Immutable, strict base for every cross-module data shape (F §4.1).",
+      "properties": {},
+      "title": "ContractModel",
+      "type": "object"
+    },
+    "errors.ErrorPayload": {
+      "$defs": {
+        "ErrorCode": {
+          "description": "Conventions §3.7, complete value set (format ``DOMAIN_REASON``).",
+          "enum": [
+            "SEC_HTTP_403",
+            "SEC_HTTP_404",
+            "SEC_HTTP_429",
+            "SEC_HTTP_5XX",
+            "SEC_TIMEOUT",
+            "SEC_CONNECTION",
+            "SEC_TOO_LARGE",
+            "SEC_BAD_CONTENT_TYPE",
+            "SEC_SCHEMA_MISMATCH",
+            "SEC_CIRCUIT_OPEN",
+            "SEC_EGRESS_LOCK_HELD",
+            "SEC_USER_AGENT_MISSING",
+            "SEC_ARCHIVE_PATH_UNRESOLVED",
+            "SEC_ARCHIVE_HEADER_MISMATCH",
+            "SEC_FILER_SET_MISMATCH",
+            "STORE_WRITE_FAILED",
+            "STORE_READ_FAILED",
+            "STORE_HASH_MISMATCH",
+            "STORE_NOT_FOUND",
+            "PARSE_DECODE_FAILED",
+            "PARSE_EMPTY_DOCUMENT",
+            "PARSE_SECTION_LOW_CONFIDENCE",
+            "PARSE_UNSUPPORTED_FORMAT",
+            "PARSE_INCORPORATED_BY_REFERENCE",
+            "FACTS_NOT_AVAILABLE",
+            "FACTS_CONFLICT",
+            "CALC_MISSING_INPUT",
+            "CALC_PERIOD_MISMATCH",
+            "CALC_UNIT_MISMATCH",
+            "CALC_DIVISION_BY_ZERO",
+            "CALC_NOT_MEANINGFUL",
+            "CALC_UNKNOWN_METRIC",
+            "EMBED_FAILED",
+            "EMBED_DIM_MISMATCH",
+            "INDEX_NOT_READY",
+            "QDRANT_UNAVAILABLE",
+            "RETRIEVAL_EMPTY",
+            "RETRIEVAL_INSUFFICIENT",
+            "LLM_TIMEOUT",
+            "LLM_HTTP_4XX",
+            "LLM_HTTP_5XX",
+            "LLM_RATE_LIMITED",
+            "LLM_QUOTA_EXCEEDED",
+            "LLM_MALFORMED_JSON",
+            "LLM_SCHEMA_INVALID",
+            "LLM_CONTEXT_OVERFLOW",
+            "LLM_TLS_ERROR",
+            "TOOL_INPUT_INVALID",
+            "TOOL_TIMEOUT",
+            "TOOL_FAILED",
+            "PLAN_INVALID",
+            "GRAPH_STEP_LIMIT",
+            "GRAPH_LOOP_DETECTED",
+            "GRAPH_DEADLINE_EXCEEDED",
+            "TOKEN_BUDGET_EXCEEDED",
+            "POLICY_REFUSED",
+            "CITATION_LABEL_UNKNOWN",
+            "CITATION_OUT_OF_SCOPE",
+            "CITATION_REGISTRY_MISMATCH",
+            "CITATION_URL_INVALID",
+            "CITATION_URL_UNVERIFIED",
+            "CITATION_TEXT_HASH_MISMATCH",
+            "CITATION_UNSUPPORTED_NUMBER",
+            "CITATION_MISSING",
+            "INPUT_TOO_LONG",
+            "INPUT_EMPTY",
+            "INPUT_INVALID_ISSUER",
+            "INPUT_TOO_MANY_ISSUERS",
+            "SESSION_RATE_LIMITED",
+            "EVAL_HELDOUT_LOCKED",
+            "EVAL_FREEZE_MISMATCH",
+            "EVAL_IMMUTABLE",
+            "EVAL_CASES_SEALED",
+            "EVAL_FREEZE_TAMPERED",
+            "EVAL_SELECTION_INVALID"
+          ],
+          "title": "ErrorCode",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Serialized form stored in JSONB columns and traces (F §6).",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/ErrorCode"
+        },
+        "details": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Details",
+          "type": "object"
+        },
+        "retryable": {
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "user_message": {
+          "maxLength": 300,
+          "title": "User Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "retryable",
+        "user_message"
+      ],
+      "title": "ErrorPayload",
+      "type": "object"
+    },
+    "model_gateway.ChatMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "content": {
+          "title": "Content",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "system",
+            "user",
+            "assistant"
+          ],
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "content"
+      ],
+      "title": "ChatMessage",
+      "type": "object"
+    },
+    "model_gateway.ChatRequest": {
+      "$defs": {
+        "ChatMessage": {
+          "additionalProperties": false,
+          "properties": {
+            "content": {
+              "title": "Content",
+              "type": "string"
+            },
+            "role": {
+              "enum": [
+                "system",
+                "user",
+                "assistant"
+              ],
+              "title": "Role",
+              "type": "string"
+            }
+          },
+          "required": [
+            "role",
+            "content"
+          ],
+          "title": "ChatMessage",
+          "type": "object"
+        },
+        "ModelCallPurpose": {
+          "description": "Conventions §3.5; ``model_usage_ledger.purpose`` (E §3.2).",
+          "enum": [
+            "policy_classifier",
+            "planner",
+            "planner_repair",
+            "synthesis",
+            "synthesis_repair",
+            "critic_semantic",
+            "embedding_index",
+            "embedding_query",
+            "eval_judge",
+            "preflight"
+          ],
+          "title": "ModelCallPurpose",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "eval_run_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Eval Run Id"
+        },
+        "json_mode": {
+          "default": false,
+          "title": "Json Mode",
+          "type": "boolean"
+        },
+        "max_tokens": {
+          "maximum": 4096,
+          "minimum": 1,
+          "title": "Max Tokens",
+          "type": "integer"
+        },
+        "messages": {
+          "items": {
+            "$ref": "#/$defs/ChatMessage"
+          },
+          "title": "Messages",
+          "type": "array"
+        },
+        "purpose": {
+          "$ref": "#/$defs/ModelCallPurpose"
+        },
+        "query_run_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Query Run Id"
+        },
+        "temperature": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Temperature"
+        },
+        "timeout_s": {
+          "exclusiveMinimum": 0,
+          "maximum": 120,
+          "title": "Timeout S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "purpose",
+        "messages",
+        "max_tokens",
+        "timeout_s"
+      ],
+      "title": "ChatRequest",
+      "type": "object"
+    },
+    "model_gateway.ChatResponse": {
+      "$defs": {
+        "TokenUsage": {
+          "additionalProperties": false,
+          "properties": {
+            "completion_tokens": {
+              "minimum": 0,
+              "title": "Completion Tokens",
+              "type": "integer"
+            },
+            "estimated": {
+              "title": "Estimated",
+              "type": "boolean"
+            },
+            "prompt_tokens": {
+              "minimum": 0,
+              "title": "Prompt Tokens",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "prompt_tokens",
+            "completion_tokens",
+            "estimated"
+          ],
+          "title": "TokenUsage",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "finish_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Finish Reason"
+        },
+        "latency_ms": {
+          "title": "Latency Ms",
+          "type": "integer"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "raw_reasoning_present": {
+          "title": "Raw Reasoning Present",
+          "type": "boolean"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "usage": {
+          "$ref": "#/$defs/TokenUsage"
+        }
+      },
+      "required": [
+        "text",
+        "finish_reason",
+        "model_id",
+        "latency_ms",
+        "usage",
+        "raw_reasoning_present"
+      ],
+      "title": "ChatResponse",
+      "type": "object"
+    },
+    "model_gateway.TokenUsage": {
+      "additionalProperties": false,
+      "properties": {
+        "completion_tokens": {
+          "minimum": 0,
+          "title": "Completion Tokens",
+          "type": "integer"
+        },
+        "estimated": {
+          "title": "Estimated",
+          "type": "boolean"
+        },
+        "prompt_tokens": {
+          "minimum": 0,
+          "title": "Prompt Tokens",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "prompt_tokens",
+        "completion_tokens",
+        "estimated"
+      ],
+      "title": "TokenUsage",
+      "type": "object"
+    },
+    "storage.ObjectMeta": {
+      "additionalProperties": false,
+      "properties": {
+        "content_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Content Type"
+        },
+        "key": {
+          "pattern": "^blobs/sha256/[0-9a-f]{2}/[0-9a-f]{64}(\\.gz)?$",
+          "title": "Key",
+          "type": "string"
+        },
+        "stored_byte_size": {
+          "minimum": 0,
+          "title": "Stored Byte Size",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "key",
+        "stored_byte_size",
+        "content_type"
+      ],
+      "title": "ObjectMeta",
+      "type": "object"
+    },
+    "storage.PutResult": {
+      "$defs": {
+        "StorageCodec": {
+          "description": "Conventions §3.3; ``storage_location.codec`` (E §3.4).",
+          "enum": [
+            "identity",
+            "gzip"
+          ],
+          "title": "StorageCodec",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "properties": {
+        "codec": {
+          "$ref": "#/$defs/StorageCodec"
+        },
+        "existed": {
+          "title": "Existed",
+          "type": "boolean"
+        },
+        "key": {
+          "pattern": "^blobs/sha256/[0-9a-f]{2}/[0-9a-f]{64}(\\.gz)?$",
+          "title": "Key",
+          "type": "string"
+        },
+        "stored_byte_size": {
+          "minimum": 0,
+          "title": "Stored Byte Size",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "key",
+        "existed",
+        "stored_byte_size",
+        "codec"
+      ],
+      "title": "PutResult",
+      "type": "object"
+    }
+  }
+}
