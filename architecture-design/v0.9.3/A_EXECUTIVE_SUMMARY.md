@@ -1,6 +1,6 @@
 # A — Architecture Executive Summary and Key Decisions
 
-**Status:** PROPOSED — not approved. Package 0.9.3 (targeted corrections C-05 … C-08 to package 0.9.2; changes listed in `REVISION_NOTES_0.9.3.md`; earlier revisions in `REVISION_NOTES_0.9.2.md` and `REVISION_NOTES_0.9.1.md`). The 0.9.2 copy of this line still said 0.9.1 (see the 0.9.3 validation report §7).
+**Status:** Package v0.9.3 was approved by the Project Owner on 2026-11-23 as the controlling proposed architecture baseline, subject to M1 preflight and subsequent acceptance gates (`Q_ARCHITECTURE_APPROVAL_CHECKLIST.md` §4). Individual decisions and ADRs marked **[P]** remain proposed unless separately approved through the checklist, and this package-level approval does not mean every architecture gate is complete. Package 0.9.3 (targeted corrections C-05 … C-08 to package 0.9.2; changes listed in `REVISION_NOTES_0.9.3.md`; earlier revisions in `REVISION_NOTES_0.9.2.md` and `REVISION_NOTES_0.9.1.md`). The 0.9.2 copy of this line still said 0.9.1 (see the 0.9.3 validation report §7).
 
 ## 1. What CII is
 

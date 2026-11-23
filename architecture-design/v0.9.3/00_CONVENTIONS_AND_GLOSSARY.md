@@ -1,6 +1,6 @@
 # 00 — Conventions, Canonical Identifiers and Glossary
 
-**Status:** PROPOSED — not approved. Approval is tracked in `Q_ARCHITECTURE_APPROVAL_CHECKLIST.md`.
+**Status:** Package v0.9.3 is the owner-approved controlling proposed baseline (2026-11-23), subject to M1 preflight and acceptance gates; approval is tracked in `Q_ARCHITECTURE_APPROVAL_CHECKLIST.md`. These conventions remain normative for implementation. Individual **[P]** decisions retain their proposed status until approved through the checklist (§1).
 **Applies to:** every module, table, payload, contract, prompt and test in CII.
 **Rule:** if any other document disagrees with this one about an identifier, enum value, unit or time convention, this document wins and the other document has a defect to fix.
 **Package 0.9.3:** Rule 12b-25 enumerations replaced (C-05, C-06): `NtRepresentationStatus` v3, new `RepresentationEvidenceStatus`, `Part2Layout`, `NoticePresence`, `ReportFilingOutcome`, `EvidenceCompleteness`, and `LateNoticeOutcome` replacing `LateNoticeReason`; archive-CIK `ArchiveCandidateSource` and `ArchiveProbeOutcome` (C-07); evaluation error codes with their PostgreSQL SQLSTATEs (C-08). `tools/validate_package.py` checks these value sets against the DDL, the YAML specs, the contracts and the reference models.
