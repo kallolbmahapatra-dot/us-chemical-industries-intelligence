@@ -1,0 +1,99 @@
+# CII issuer eligibility rules — PROPOSED v1.1.0 (ADR-0007).
+# Supersedes nothing: config/INDUSTRY_ELIGIBILITY_RULES.json v1.0.0 remains the unchanged baseline.
+# Open owner decisions: D-02, D-03, D-04, D-05, D-06, D-07, D-08.
+version: "1.1.0-proposed"
+baseline_reference: "config/INDUSTRY_ELIGIBILITY_RULES.json@1.0.0"
+
+discovery:
+  sic_range: {from: 2800, to: 2899}
+  hard_exclusions: ["2833", "2834", "2835", "2836"]       # [B] pharmaceutical / biotech / diagnostics
+  supplemental_sics: []                                   # D-06 candidates: ["3080","3081","3086","3089","5160"]
+  nominations_file: "data/manifests/catalogue/nominations.csv"   # cik, rationale, reviewer, date
+  include_known_issuers: true                             # always re-evaluate catalogued CIKs
+
+classification_values: [core, adjacent, excluded, review_required]
+
+# Provisional category and default classification from SEC SIC (SEC SIC list verified 2026-11-23).
+sic_defaults:
+  "2800": {business_category: unknown,                     default: review_required, reason: GENERIC_CHEMICALS_SIC}          # D-04
+  "2810": {business_category: industrial_inorganic,        default: core}
+  "2820": {business_category: plastics_resins_elastomers,  default: core}
+  "2821": {business_category: plastics_resins_elastomers,  default: core}
+  "2840": {business_category: soaps_detergents_cleaning,   default: review_required, candidate: adjacent, reason: CONSUMER_PRODUCTS_POSSIBLE}  # D-05
+  "2842": {business_category: soaps_detergents_cleaning,   default: review_required, candidate: adjacent, reason: CONSUMER_PRODUCTS_POSSIBLE}  # D-05
+  "2844": {business_category: personal_care_consumer,      default: review_required, reason: CONSUMER_PRODUCTS_LIKELY}                        # D-05
+  "2851": {business_category: paints_coatings,             default: adjacent}                                                                 # D-02
+  "2860": {business_category: industrial_organic,          default: core}
+  "2870": {business_category: agricultural_chemicals,      default: core}
+  "2890": {business_category: specialty_chemicals,         default: core}
+  "2891": {business_category: adhesives_sealants,          default: core}                                                                     # D-04
+  other_in_range: {business_category: unknown,             default: review_required, reason: SIC_NOT_IN_SEC_LIST}
+
+# Final classification is derived from the (adjudicated) business category — D-03.
+category_to_classification:
+  core: [industrial_inorganic, plastics_resins_elastomers, industrial_organic, agricultural_chemicals, specialty_chemicals, adhesives_sealants]
+  adjacent: [paints_coatings, soaps_detergents_cleaning, surface_active_agents, industrial_gases, specialty_ingredients]
+  review_required: [diversified_limited_chemical, personal_care_consumer, chemical_distribution, plastics_conversion, unknown]
+  excluded: [pharma_biotech_diagnostics, pure_distribution, retail, services, non_operating_entity]
+
+hard_rules:
+  - id: HR_SIC_PHARMA
+    when: "sic in hard_exclusions"                        # only reachable for already-catalogued issuers whose SIC changed
+    then: {classification: excluded, business_category: pharma_biotech_diagnostics}
+  - id: HR_NON_OPERATING
+    when: "entity_type != 'operating'"                   # submissions 'entityType'; value 'operating' observed [C] (E-16)
+    then: {classification: excluded, business_category: non_operating_entity}
+
+# Keyword signals: can only raise a review flag or suggest a category. They never auto-exclude.
+keyword_signals:
+  scope: [conformed_name, item1_excerpt]                 # item1_excerpt = first 4,000 chars of 10K.ITEM_1 when ingested
+  match: case_insensitive_word_boundary
+  signals:
+    - {id: KW_PHARMA,          patterns: ["pharmaceutical", "biotechnolog", "drug candidate", "clinical trial", "diagnostic"], effect: review_flag}
+    - {id: KW_DISTRIBUTOR,     patterns: ["distributor", "distribution of chemicals", "chemical distribution"],                 effect: review_flag, suggest: chemical_distribution}
+    - {id: KW_CONSUMER,        patterns: ["cosmetic", "fragrance", "beauty", "personal care"],                                  effect: review_flag, suggest: personal_care_consumer}
+    - {id: KW_INDUSTRIAL_GAS,  patterns: ["industrial gases", "atmospheric gases", "air separation"],                           effect: suggest, suggest: industrial_gases}
+    - {id: KW_COATINGS,        patterns: ["coatings", "paints"],                                                                effect: suggest, suggest: paints_coatings}
+    - {id: KW_CONVERTER,       patterns: ["plastic products", "packaging films", "molded products"],                            effect: review_flag, suggest: plastics_conversion}
+    - {id: KW_SHELL,           patterns: ["shell company", "blank check"],                                                      effect: review_flag}
+
+auto_approval:                                            # D-07
+  requires:
+    - "sic_default in (core, adjacent)"
+    - "no review_flag fired"
+    - "entity_type == 'operating'"
+  spot_check_fraction: 0.10                               # random sample exported for review each run (seeded by run_id)
+
+manual_decisions:
+  rationale_min_chars: 20
+  evidence_min_items: 1
+  sticky: true
+  material_change_triggers: [sic_changed, entity_type_changed, relationship_merged_into, relationship_duplicate_of, nomination_added]
+
+domicile:                                                 # D-08
+  rule_version: "domicile.v1"
+  us_domiciled: "incorporation code maps to a US state or DC"
+  us_territories_flag: true                               # PR, GU, VI, AS, MP reported separately
+  reference_table: cii.ref_edgar_location_code            # snapshot of SEC EDGAR state and country codes
+
+reason_codes:
+  - SIC_DEFAULT_CORE
+  - SIC_DEFAULT_ADJACENT
+  - GENERIC_CHEMICALS_SIC
+  - CONSUMER_PRODUCTS_POSSIBLE
+  - CONSUMER_PRODUCTS_LIKELY
+  - SIC_NOT_IN_SEC_LIST
+  - SUPPLEMENTAL_SIC
+  - NOMINATED
+  - KW_PHARMA
+  - KW_DISTRIBUTOR
+  - KW_CONSUMER
+  - KW_INDUSTRIAL_GAS
+  - KW_COATINGS
+  - KW_CONVERTER
+  - KW_SHELL
+  - HR_SIC_PHARMA
+  - HR_NON_OPERATING
+  - MATERIAL_CHANGE
+  - SPOT_CHECK
+  - RELATIONSHIP_PROPOSED

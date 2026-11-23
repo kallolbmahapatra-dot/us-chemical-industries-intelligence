@@ -1,0 +1,103 @@
+# CII SEC access policy — PROPOSED (ADR-0014). Values marked [C] are SEC-published rules verified 2026-11-23.
+# Package 0.9.1 (R2-02): explicit archive-CIK resolution from filing-header evidence (section archive_resolution).
+version: "1.0.0"
+status: proposed
+
+egress:
+  allowed_hosts: ["www.sec.gov", "data.sec.gov"]          # host allowlist; nothing else is ever fetched
+  single_egress_process: true                             # only the worker; guarded by an advisory lock
+  advisory_lock_key: "cii.sec_egress"                     # pg_try_advisory_lock(hashtext(key))
+
+identification:
+  user_agent_template: "{org} {email}"                    # [C] SEC sample: "Sample Company Name AdminContact@<domain>"
+  org_env: CII_SEC_UA_ORG                                 # required (D-32)
+  email_env: CII_SEC_UA_EMAIL                             # required, must be a monitored mailbox (D-32)
+  accept_encoding: "gzip, deflate"                        # [C] SEC sample headers
+
+rate_limit:
+  sec_published_max_requests_per_second: 10               # [C] regardless of the number of machines
+  configured_requests_per_second: 5
+  burst: 5
+  hard_ceiling_requests_per_second: 9                     # start-up fails above this
+  max_in_flight: 2
+
+timeouts_seconds:
+  connect: 10
+  read: 60
+  total_per_request: 120
+
+size_limits_bytes:
+  document: 52428800            # 50 MB
+  api_json: 104857600           # 100 MB
+  bulk_zip: 5368709120          # 5 GB, streamed to disk
+  bulk_zip_entry_uncompressed: 52428800
+  bulk_zip_total_uncompressed: 21474836480
+  bulk_zip_max_compression_ratio: 200
+
+retry:
+  retry_on: [429, 500, 502, 503, 504, "timeout", "connection_error"]
+  no_retry_on: [400, 401, 403, 404, 410]
+  max_attempts: 5
+  backoff: {base_seconds: 1, factor: 2, cap_seconds: 60, jitter: full}
+  honour_retry_after: true
+
+circuit_breaker:
+  open_on: ["403", "2x429_within_60s"]
+  open_minutes: 10                                        # [C] SEC: access resumes after 10 minutes below threshold
+  scope: global
+
+cache:
+  submissions_ttl_hours: 12
+  companyfacts_ttl_hours: 24
+  submissions_page_ttl_hours: 12                          # pages older than 1 year treated as immutable
+  conditional_requests: opportunistic                     # If-None-Match / If-Modified-Since when validators exist
+  archive_documents: immutable                            # re-fetch only by integrity_check
+
+endpoints:                                                # [C] patterns from SEC documentation / observed responses
+  bulk_submissions: "https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip"
+  bulk_companyfacts: "https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip"   # not used in MVP
+  submissions: "https://data.sec.gov/submissions/CIK{cik10}.json"
+  submissions_page: "https://data.sec.gov/submissions/{file_name}"
+  companyfacts: "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik10}.json"
+  companyconcept: "https://data.sec.gov/api/xbrl/companyconcept/CIK{cik10}/{taxonomy}/{tag}.json"
+  filing_directory: "https://www.sec.gov/Archives/edgar/data/{cik_int}/{accession_nodash}/"
+  filing_index_headers: "https://www.sec.gov/Archives/edgar/data/{cik_int}/{accession_nodash}/{accession}-index-headers.html"
+  filing_index_json: "https://www.sec.gov/Archives/edgar/data/{cik_int}/{accession_nodash}/index.json"
+  filing_index_page: "https://www.sec.gov/Archives/edgar/data/{cik_int}/{accession_nodash}/{accession}-index.html"   # listed in the accession directory (E-29); cited, not fetched
+  document: "https://www.sec.gov/Archives/edgar/data/{cik_int}/{accession_nodash}/{document_name}"
+  tickers_exchange: "https://www.sec.gov/files/company_tickers_exchange.json"                 # optional cross-check
+  # {cik_int} in every Archives pattern above is filing.archive_cik after verification (archive_resolution below),
+  # never the accession prefix by assumption and never "the first catalogued CIK".
+
+archive_resolution:                                       # Package 0.9.1 (R2-02); G §2.1; evidence E-09, E-29, E-30, E-31
+  probe: filing_index_headers                             # one GET of {accession}-index-headers.html per candidate
+  candidate_order:
+    - submitter_cik_if_catalogued_filer                   # accession prefix [C]; only if that CIK is linked in filing_issuer
+    - other_linked_issuer_ciks_ascending                  # catalogued CIKs whose submissions list the accession
+    - submitter_cik_if_not_yet_tried                      # may be an uncatalogued co-registrant; a filing agent path is expected to fail
+  accept_when_all:
+    - "http_status == 200"
+    - "header ACCESSION NUMBER == requested accession"
+    - "candidate CIK appears in a FILER section (CENTRAL INDEX KEY) of the header"
+  on_candidate_404: try_next                              # SEC_HTTP_404 logged; not retried
+  on_header_mismatch: try_next                            # SEC_ARCHIVE_HEADER_MISMATCH logged
+  on_all_failed:
+    error: SEC_ARCHIVE_PATH_UNRESOLVED
+    retryable_if_filed_within_business_days: 2            # dissemination after 17:30 ET may be next business day (E-12)
+    otherwise: "archive_cik_status = failed; filing fetch_status = failed; listed on the admin page"
+  persisted: [archive_cik, archive_cik_status, archive_cik_verified_at, archive_header_artifact_id, submitter_is_filer,
+              filing_header_filer rows (all FILER sections), filing_issuer.evidence]
+  aliases: "documents of a multi-filer submission are also served under the other FILER CIKs (E-31); CII emits only archive_cik URLs"
+
+validation:
+  cik10: "^[0-9]{10}$"
+  accession: "^[0-9]{10}-[0-9]{2}-[0-9]{6}$"
+  document_name: "^(xsl[A-Za-z0-9]+/)?[A-Za-z0-9][A-Za-z0-9._-]{0,199}$"
+  bulk_zip_entry: "^CIK[0-9]{10}(-submissions-[0-9]{3})?\\.json$"   # observed naming, assumption A-24 (verified on the first discovery run)
+
+logging:
+  table: cii.sec_request_log
+  retention_days: 30
+
+ci:
+  live_sec_calls_allowed: false                           # CI uses recorded fixtures only

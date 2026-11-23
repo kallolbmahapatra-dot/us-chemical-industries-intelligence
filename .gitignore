@@ -1,0 +1,57 @@
+# Environment variables and local secrets
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+*.p12
+*.pfx
+*.p7b
+*.p7c
+id_rsa
+id_ed25519
+*credentials*.json
+*service-account*.json
+
+# Python environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Node.js dependencies and generated builds
+node_modules/
+dist/
+build/
+.next/
+.nuxt/
+.turbo/
+
+# Logs and local runtime data
+*.log
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.bak
+qdrant_storage/
+postgres_data/
+supabase/.temp/
+
+# Local editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local Claude Code settings
+.claude/settings.local.json

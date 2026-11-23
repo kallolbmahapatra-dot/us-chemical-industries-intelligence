@@ -1,0 +1,44 @@
+[
+  {
+    "source": "SEC submissions API",
+    "purpose": "Issuer identity and filing history",
+    "endpoint_pattern": "https://data.sec.gov/submissions/CIK##########.json",
+    "authority": "Primary",
+    "refresh": "Daily / on demand"
+  },
+  {
+    "source": "SEC Company Facts API",
+    "purpose": "Standardized entity-wide XBRL facts",
+    "endpoint_pattern": "https://data.sec.gov/api/xbrl/companyfacts/CIK##########.json",
+    "authority": "Primary",
+    "refresh": "Daily / on demand"
+  },
+  {
+    "source": "SEC Company Concept API",
+    "purpose": "Individual taxonomy concepts by issuer",
+    "endpoint_pattern": "https://data.sec.gov/api/xbrl/companyconcept/CIK##########/{taxonomy}/{tag}.json",
+    "authority": "Primary",
+    "refresh": "On demand"
+  },
+  {
+    "source": "SEC EDGAR filing archive",
+    "purpose": "Original filing documents, filing index and exhibits",
+    "endpoint_pattern": "https://www.sec.gov/Archives/edgar/data/{cik}/{accession_without_dashes}/...",
+    "authority": "Primary",
+    "refresh": "On discovery / correction"
+  },
+  {
+    "source": "SEC bulk submissions ZIP",
+    "purpose": "Efficient full filer discovery",
+    "endpoint_pattern": "https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip",
+    "authority": "Primary",
+    "refresh": "Nightly snapshot"
+  },
+  {
+    "source": "SEC companyfacts ZIP",
+    "purpose": "Bulk standardized XBRL facts",
+    "endpoint_pattern": "https://www.sec.gov/Archives/edgar/daily-index/xbrl/companyfacts.zip",
+    "authority": "Primary",
+    "refresh": "Nightly snapshot"
+  }
+]

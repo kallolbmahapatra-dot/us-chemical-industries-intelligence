@@ -1,0 +1,46 @@
+{
+  "version": "1.0.0",
+  "discovery_sic_family": "2800-2899",
+  "explicit_exclusions": [
+    "2833",
+    "2834",
+    "2835",
+    "2836"
+  ],
+  "classification_tiers": {
+    "core": [
+      "industrial inorganic chemicals",
+      "plastics materials and synthetic resins",
+      "industrial organic chemicals",
+      "agricultural chemicals",
+      "miscellaneous chemical products"
+    ],
+    "adjacent": [
+      "paints and coatings",
+      "soaps and detergents",
+      "surface active agents",
+      "industrial gases",
+      "specialty chemical ingredients"
+    ],
+    "review_required": [
+      "diversified issuers with limited chemical exposure",
+      "consumer products where chemical manufacturing is unclear",
+      "chemical distributors",
+      "plastics product converters"
+    ],
+    "excluded": [
+      "pharmaceutical preparations",
+      "biotechnology",
+      "diagnostics",
+      "pure distributors without material manufacturing",
+      "retailers"
+    ]
+  },
+  "rules": [
+    "SIC is a discovery feature, not sufficient proof of eligibility.",
+    "Record SEC SIC observations over time.",
+    "Store issuer domicile separately from exchange listing.",
+    "Require documented rationale for manual override.",
+    "Do not include 3080 plastics converters in core by default; review individually."
+  ]
+}

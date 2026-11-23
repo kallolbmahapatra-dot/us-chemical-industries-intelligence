@@ -1,0 +1,18 @@
+{
+  "README.md": "02b9bc51e73492d79e41647ce77a10eea36978e8640b8cf910f1d7ef9cf0f4bc",
+  "REPOSITORY_STRUCTURE.md": "9cb147132f08a96620842a07cc7e098ded8ea70a653d755e91d5f887406b16f1",
+  "config/INDUSTRY_ELIGIBILITY_RULES.json": "e7f864a5d0f854fc924d01ca4d948d76198bb4bd5bd5fefdcc60530c45f567dd",
+  "config/SOURCE_REGISTER.json": "2cab0502f40b4f40294d73cfcd86016141bae531f38c539cc2e44fc80a87f80c",
+  "docs/PROJECT_SPECIFICATION.md": "c3be05d890d2a62a55a0f1c3ed6d163740f27ca83ff7b6d772302ec8efc0ecbb",
+  "docs/REQUIREMENTS_TRACEABILITY.md": "185b366b875059bcb9a6f130491d0762f1c3f5d8ff76997ea988b79347696b41",
+  "docs/RESEARCH_REFERENCES.json": "aad08215a97361b7257ec40fefaa640154cdcadd3011322c49f9b882d87a12e2",
+  "docs/architecture/TARGET_ARCHITECTURE.md": "c346c455047901dca8131f1dc45d834c368d873a3be9a163cc936b06d47fd8e6",
+  "docs/data/DATA_MODEL.json": "9af941a59ef2044db053a9f00d1cf26edf689e224a72907ebdf232529fadcb02",
+  "docs/decisions/ADR-0001-US-chemical-issuer-scope.md": "1e2c1dbb92877cabf3046e8c7c0a0d650850f7d1d424234d48782a142e59133d",
+  "docs/decisions/ADR-0002-source-and-storage-registry.md": "5c30aa26442e8d903dfb5cf5393d17f74e87e6317fcb255af85adfd949a555d2",
+  "docs/decisions/ADR-0003-dynamic-company-catalogue.md": "dfef134b7f8163454b5db39b617ff5ca2f14f001f7cddf9be7b1a0a6a7977d12",
+  "docs/evaluation/evaluation_dataset.json": "5f7adea645b052b8424a889cbae85afed0f9085891cf347c8997b20458cf65f0",
+  "docs/evaluation/gold_answers_policy.json": "e91b8c26eed12eb1334916c68cf72f95e4114f0918f9a3b4d7bcc30993eff5ab",
+  "prompts/MASTER_ARCHITECTURE_GENERATION_PROMPT.md": "ce7c67088c5957882b94274fc1211fb9e84c0a27e5104df678e253a17d22e1bb",
+  "reports/BASELINE_PROTOCOL.md": "85f2ab1fe43ca29daacf1abaef358a90bb905664ab8348f2fb0dcb72955720de"
+}

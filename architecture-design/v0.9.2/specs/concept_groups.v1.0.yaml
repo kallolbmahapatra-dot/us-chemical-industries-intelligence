@@ -1,0 +1,118 @@
+# CII concept groups — PROPOSED v1.0.0 (ADR-0009, H §10.4). Owner decision D-19.
+# Precedence lists are proposals: validate per issuer with the M4 concept-coverage report before approval.
+# Variants are used only with warning CONCEPT_VARIANT_USED and never substituted silently for a different definition.
+version: "1.0.0"
+status: proposed
+default_taxonomy: us-gaap
+dimensionless_only: true            # Company Facts carries only entity-wide facts [C]
+
+groups:
+  revenue:
+    period_type: duration
+    unit: USD
+    precedence: [Revenues, RevenueFromContractWithCustomerExcludingAssessedTax, RevenueFromContractWithCustomerIncludingAssessedTax, SalesRevenueNet, SalesRevenueGoodsNet]
+    variants: []
+  cost_of_revenue:
+    period_type: duration
+    unit: USD
+    precedence: [CostOfRevenue, CostOfGoodsAndServicesSold, CostOfGoodsSold]
+    variants: [CostOfGoodsAndServicesSoldExcludingDepreciationDepletionAndAmortization]
+  gross_profit:
+    period_type: duration
+    unit: USD
+    precedence: [GrossProfit]
+    variants: []
+  operating_income:
+    period_type: duration
+    unit: USD
+    precedence: [OperatingIncomeLoss]
+    variants: []
+  net_income:
+    period_type: duration
+    unit: USD
+    precedence: [NetIncomeLoss]
+    variants: [ProfitLoss]                       # includes non-controlling interests
+  pretax_income:
+    period_type: duration
+    unit: USD
+    precedence: [IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest]
+    variants: [IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments]
+  income_tax:
+    period_type: duration
+    unit: USD
+    precedence: [IncomeTaxExpenseBenefit]
+    variants: []
+  interest_expense:
+    period_type: duration
+    unit: USD
+    precedence: [InterestExpense, InterestExpenseNonoperating, InterestExpenseDebt]
+    variants: [InterestAndDebtExpense]
+  d_and_a:
+    period_type: duration
+    unit: USD
+    precedence: [DepreciationDepletionAndAmortization, DepreciationAndAmortization, DepreciationAmortizationAndAccretionNet]
+    variants: [Depreciation]
+  operating_cash_flow:
+    period_type: duration
+    unit: USD
+    precedence: [NetCashProvidedByUsedInOperatingActivities]
+    variants: [NetCashProvidedByUsedInOperatingActivitiesContinuingOperations]
+  capex:
+    period_type: duration
+    unit: USD
+    precedence: [PaymentsToAcquirePropertyPlantAndEquipment]
+    variants: [PaymentsToAcquireProductiveAssets]
+  total_assets:
+    period_type: instant
+    unit: USD
+    precedence: [Assets]
+    variants: []
+  current_assets:
+    period_type: instant
+    unit: USD
+    precedence: [AssetsCurrent]
+    variants: []
+  current_liabilities:
+    period_type: instant
+    unit: USD
+    precedence: [LiabilitiesCurrent]
+    variants: []
+  total_liabilities:
+    period_type: instant
+    unit: USD
+    precedence: [Liabilities]
+    variants: []
+  stockholders_equity:
+    period_type: instant
+    unit: USD
+    precedence: [StockholdersEquity]
+    variants: [StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest]
+  long_term_debt_total:
+    period_type: instant
+    unit: USD
+    precedence: [LongTermDebt]
+    variants: []
+  long_term_debt_noncurrent:
+    period_type: instant
+    unit: USD
+    precedence: [LongTermDebtNoncurrent]
+    variants: []
+  long_term_debt_current:
+    period_type: instant
+    unit: USD
+    precedence: [LongTermDebtCurrent]
+    variants: []
+  short_term_borrowings:
+    period_type: instant
+    unit: USD
+    precedence: [ShortTermBorrowings]
+    variants: []
+  commercial_paper:
+    period_type: instant
+    unit: USD
+    precedence: [CommercialPaper]
+    variants: []
+
+cover_facts:                                      # dei facts projected for coverage and corpus priority (A-16)
+  - {taxonomy: dei, tag: EntityCommonStockSharesOutstanding, unit: shares, period_type: instant}
+  - {taxonomy: dei, tag: EntityPublicFloat, unit: USD, period_type: instant}

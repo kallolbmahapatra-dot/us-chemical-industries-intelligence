@@ -1,0 +1,83 @@
+# CII integration preflight — PROPOSED v1.0.0 (ADR-0013). Run: `cii preflight run --target all` at M1.
+# Every check ends as passed | failed | not_supported (never unknown). Results go to cii.integration_preflight_run
+# and reports/preflight/PREFLIGHT_<date>.json; derived capability flags to config/runtime_capabilities.json.
+# Package 0.9.1: host checks P-HOST-01..10 (R2-09, D-23; `cii preflight run --target host`, P-HOST-01..04 and -10 partly
+# operator-recorded) and archive-resolution check P-SEC-07 on real SEC examples (R2-02).
+version: "1.0.0"
+status: proposed
+budgets: {chat_calls_max: 60, embedding_requests_max: 30, sec_requests_max: 20}
+
+checks:
+  host:                                                    # Package 0.9.1 (R2-09, D-23): run on the candidate host BEFORE the other targets.
+                                                           # P-HOST-05/06 run from inside a container started from the CII image.
+    - {id: P-HOST-01, check: "OS: Windows 11 Enterprise/Pro/Education 23H2 (build 22631) or later for Docker Desktop WSL 2 backend [C]; or a Linux host with Docker Engine; build recorded"}
+    - {id: P-HOST-02, check: "WSL: `wsl --version` >= 2.1.5 [C] and default version 2; distro and kernel recorded (Windows profiles only)"}
+    - {id: P-HOST-03, check: "hardware virtualization enabled, 64-bit CPU with SLAT, >= 8 GB RAM [C]; free memory with app + worker + build running recorded"}
+    - {id: P-HOST-04, check: "container runtime: `docker version` / `docker info` report a Linux engine (Docker Desktop with WSL 2 backend, or Docker Engine inside the WSL 2 distro); licence/device-policy confirmation recorded by the owner (D-23)"}
+    - {id: P-HOST-05, check: "from inside a container: DNS, TLS (system roots + IIT CA bundle, hostname verified) and an authenticated request to the IIT chat and embeddings endpoints, with the institute VPN connected if required; repeated after a VPN reconnect"}
+    - {id: P-HOST-06, check: "from inside a container: www.sec.gov and data.sec.gov (configured User-Agent), Supabase PostgreSQL (session mode or direct) and Storage S3 endpoint, Qdrant Cloud, Langfuse Cloud if D-16 selects it"}
+    - {id: P-HOST-07, check: "TLS interception: issuer of the certificate presented for www.sec.gov and the IIT host inside the container equals the public CA chain; if a corporate proxy re-signs traffic, its root CA is mounted as a secret (never verify=False)"}
+    - {id: P-HOST-08, check: "proxy: Docker Desktop proxy mode (system/manual) or HTTP(S)_PROXY for the engine recorded; WSL networkingMode (nat/mirrored), dnsTunneling and autoProxy recorded for WSL-engine profiles"}
+    - {id: P-HOST-09, check: "published ports bind to 127.0.0.1 only (Docker Desktop publishes on 0.0.0.0 by default [C]) unless TLS termination and the access gate are in place (D-22)"}
+    - {id: P-HOST-10, check: "availability: host can stay powered and online for scheduled jobs (nightly 05:00 ET) and the demo; sleep/hibernate policy recorded"}
+  sec:
+    - {id: P-SEC-01, check: "worker refuses to start without CII_SEC_UA_ORG and CII_SEC_UA_EMAIL"}
+    - {id: P-SEC-02, check: "GET submissions for one known CIK with configured User-Agent -> 200, JSON schema snapshot ok"}
+    - {id: P-SEC-03, check: "HEAD (or ranged metadata) of bulk submissions ZIP: Content-Length and Last-Modified recorded"}
+    - {id: P-SEC-04, check: "GET {accession}-index-headers.html for a sample accession; parser extracts TYPE/SEQUENCE/FILENAME (A-21)"}
+    - {id: P-SEC-05, check: "measured request rate over 20 requests <= configured rate"}
+    - {id: P-SEC-06, check: "tickers[] and exchanges[] array alignment on 5 sample issuers (A-07)"}
+    - {id: P-SEC-07, check: "archive-CIK resolution on the recorded examples: agent-filed 0001193125-15-118890 resolves to 0001122304 (agent path 4xx); multi-filer 0001751788-26-000147 lists 0001751788 and 0000029915 and resolves to 0001751788; re-record both as CI fixtures with the CII User-Agent (E-30, E-31, A-09)"}
+    - {id: P-SEC-08, check: "first discovery run (M2) inspects bulk ZIP entry names before processing (A-24)", gate: M2}
+  iit_chat:
+    - {id: P-CHAT-01, check: "TLS handshake with system roots + IIT CA bundle; hostname verified; CA subject, fingerprint, expiry recorded"}
+    - {id: P-CHAT-02, check: "auth: valid key -> 200; invalid key -> error code recorded"}
+    - {id: P-CHAT-03, check: "GET /models (if exposed): available model IDs; configured IIT_LLM_MODEL present"}
+    - {id: P-CHAT-04, check: "basic completion: latency, finish_reason, usage fields presence, returned model field"}
+    - {id: P-CHAT-05, check: "parameter support: temperature, top_p, seed, stop, max_tokens (accepted / ignored / rejected)"}
+    - {id: P-CHAT-06, check: "response_format json_object support"}
+    - {id: P-CHAT-07, check: "tool/function calling support (recorded; not required by the design)"}
+    - {id: P-CHAT-08, check: "streaming support"}
+    - {id: P-CHAT-09, check: "maximum accepted context: from IIT documentation, else bounded probe (<= 6 calls) recording the overflow error"}
+    - {id: P-CHAT-10, check: "reasoning emission: <think> blocks or reasoning_content fields present?"}
+    - {id: P-CHAT-11, check: "JSON adherence: 10 plan-schema prompts -> share of valid JSON without repair"}
+    - {id: P-CHAT-12, check: "rate-limit headers and 429 body format (if observed); IIT-communicated quota recorded manually"}
+    - {id: P-CHAT-13, check: "latency distribution over 10 calls (p50/p95)"}
+  iit_embeddings:
+    - {id: P-EMB-01, check: "TLS and auth as P-CHAT-01/02"}
+    - {id: P-EMB-02, check: "vector dimension; dtype; L2 norm (normalized or not)"}
+    - {id: P-EMB-03, check: "determinism: same input twice -> cosine similarity recorded"}
+    - {id: P-EMB-04, check: "maximum batch size (bounded probe 1, 8, 32, 64)"}
+    - {id: P-EMB-05, check: "maximum input length and truncation behaviour (error vs silent truncation)"}
+    - {id: P-EMB-06, check: "latency and throughput (items/s)"}
+    - {id: P-EMB-07, check: "canary embeddings for 5 fixed texts; SHA-256 of rounded vectors stored as canary hash"}
+  qdrant:
+    - {id: P-QD-01, check: "server version"}
+    - {id: P-QD-02, check: "create/delete temporary collection with named dense vector"}
+    - {id: P-QD-03, check: "full-text index with BM25 scoring + text query (>= 1.20) -> lexical_mode qdrant_fulltext_bm25"}
+    - {id: P-QD-04, check: "sparse vector with modifier idf + Query API (fallback mode qdrant_sparse_idf)"}
+    - {id: P-QD-05, check: "payload indexes (keyword, integer range, bool) and filtered query"}
+    - {id: P-QD-06, check: "cluster RAM/disk limits recorded for sizing check"}
+  postgres:
+    - {id: P-PG-01, check: "server version >= 15"}
+    - {id: P-PG-02, check: "connection mode is session or direct; prepared statement round trip"}
+    - {id: P-PG-03, check: "pg_try_advisory_lock / unlock on the SEC egress key"}
+    - {id: P-PG-04, check: "roles cii_app / cii_worker / cii_migrator can connect with expected privileges"}
+    - {id: P-PG-05, check: "migrations 0001-0004 apply and roll back on a scratch schema"}
+  object_store:
+    - {id: P-OS-01, check: "put/head/get/delete of a test object under blobs/sha256/..."}
+    - {id: P-OS-02, check: "largest expected object size accepted (document cap)"}
+    - {id: P-OS-03, check: "bucket is private (anonymous GET fails)"}
+  tracing:
+    - {id: P-TR-01, check: "Langfuse auth and test trace (if D-16 = Langfuse) or local sink write"}
+    - {id: P-TR-02, check: "planted canary secret and e-mail are absent from the stored trace"}
+  streamlit:
+    - {id: P-UI-01, check: "pinned version supports the widgets in J (A-22); health endpoint path recorded"}
+
+capability_flags_output:
+  host: [profile, os_build, wsl_version, engine, networking_mode, proxy_mode, iit_reachable_from_container]
+  chat: [json_mode, temperature_supported, seed_supported, tool_calling, streaming, max_context_tokens, emits_reasoning, json_adherence_rate, p95_latency_ms]
+  embeddings: [dimension, normalized, max_batch, max_input_tokens, silent_truncation, canary_hash]
+  qdrant: [server_version, lexical_mode, ram_limit_bytes, disk_limit_bytes]
+  postgres: [server_version, connection_mode]
+  sec: [measured_rate, ua_configured]

@@ -1,0 +1,27 @@
+[
+  {
+    "title": "SEC EDGAR APIs",
+    "url": "https://www.sec.gov/search-filings/edgar-application-programming-interfaces",
+    "supports": "Submissions API, Company Facts, real-time updates and nightly bulk ZIP files"
+  },
+  {
+    "title": "SEC SIC Code List",
+    "url": "https://www.sec.gov/search-filings/standard-industrial-classification-sic-code-list",
+    "supports": "Chemical and allied products SIC categories; pharmaceutical SIC exclusions"
+  },
+  {
+    "title": "SEC Developer Resources",
+    "url": "https://www.sec.gov/about/developer-resources",
+    "supports": "SEC APIs and EDGAR access"
+  },
+  {
+    "title": "SEC Accessing EDGAR Data",
+    "url": "https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data",
+    "supports": "Filing indexes, CIK and EDGAR archive"
+  },
+  {
+    "title": "OSHA SIC System Search",
+    "url": "https://www.osha.gov/data/sic-search?title_and_body=chemicals",
+    "supports": "Detailed SIC definitions"
+  }
+]
