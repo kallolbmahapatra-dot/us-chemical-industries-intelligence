@@ -91,7 +91,7 @@ Mark **D** (approve default) or write the alternative.
 | D-23 | Deployment host, container runtime and IIT network path | evaluate the current Windows 11 + WSL 2 workstation first (H1 Docker Desktop if licensed/permitted, else H2 Docker Engine in WSL 2) with P-HOST checks; separate Linux host (H3) only if they fail | **M1** | ☑ 2026-11-23: Windows 11 + WSL 2 + Docker Desktop as first candidate, subject to host preflight and licence/policy checks |
 | D-24 | Retention periods | 30 d UI data; 30/90/180 d operational logs | M8 | ☐ |
 | D-25 | Grading method, dev/held-out split, selection rules | human rubric + 20 % second grader; 16/64 split; all selection on dev; held-out only under a freeze | M6 | ☐ |
-| D-26 | Evaluation errata overlay and bindings | overlay v1.0.1; bindings after corpus freeze | M0/M5 | ☐ |
+| D-26 | Evaluation errata overlay and bindings | overlay v1.0.2; preserve the immutable 80-case core and add 20 locked confirmatory forward-looking/scenario cases; bindings after corpus freeze | M0/M5 | ☐ |
 | D-27 | Agent tools read-only | yes | M8 | ☐ |
 | D-28 | Session persistence | CII tables, no LangGraph checkpointer | M8 | ☐ |
 | D-29 | Data-model refinements | accept E | **M1** | ☑ 2026-11-23: accept |
@@ -103,7 +103,7 @@ Mark **D** (approve default) or write the alternative.
 | D-35 | Issuer limits | ≤ 5 selected; comparisons 2–5 | M8 | ☐ |
 | D-36 | Currency | USD only, no FX | M7 | ☐ |
 | D-37 | Industry research without selection | all research-ready issuers, cap 12 | M8 | ☐ |
-| D-38 | Re-seal `SHA256SUMS.json` for the replaced master prompt | re-seal at M0 with the prepared single-value change | M0 | ☐ |
+| D-38 | Re-seal `SHA256SUMS.json` for the replaced master prompt | replace only the master-prompt checksum with the independently verified current SHA-256 | M0 | ☑ 2026-11-23: approved and updated; 16/16 entries independently verified |
 | D-39 | Automatic acceptance of the official single Part II box | no — review until M4 measurement; revisit with A-28 evidence | M4 | ☑ 2026-11-23: manual review until real filing fixtures support a different decision |
 | D-40 | Source text of findings C-05 and C-09 … C-13 | owner supplies the original review text; C-09 … C-13 stay BLOCKED until then | before sign-off | ☑ 2026-11-23: C-09 … C-13 mapped from the owner-supplied descriptions (ledger §6) |
 | D-41 | Canonical 0.9.1 evidence (`v0.9.1/` is a copy of `v0.9.2/`) | add the original 0.9.1 package under a new path by a separate owner-approved commit, if it exists | before sign-off | ☑ 2026-11-23: not reconstructable from the repository; historical directories preserved; limitation recorded |
