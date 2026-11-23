@@ -1,17 +1,17 @@
 # CII architecture package 0.9.3 — release verification
 ## manifest
-MANIFEST.sha256.json sha256: 47d17dac8b238ff4788bd73d5d4b461510eca4173af3f01dd3a060e4075bcc82
+MANIFEST.sha256.json sha256: cd70a2994e3d772e0c83e6bddb2f09ab6cb89cdfbc650dd7fb4d3371d82b9bd3
 manifest: PASS
 ## release ZIP (portability, manifest equality, extraction to nested paths)
 archive: release/architecture-design-0.9.3.zip
-sha256:  e34b0de8de73180c00872006763c68af383dd7e89e4a0682292e50e26a693d5b
+sha256:  7f532fcc1fdd80a3d182f2fb939f2bdc3a1b1f8b77ce808c2aa4c86ec311e809
 entries: 100 files
 RESULT   PASS
 ## checksum file
-e34b0de8de73180c00872006763c68af383dd7e89e4a0682292e50e26a693d5b  architecture-design-0.9.3.zip
+7f532fcc1fdd80a3d182f2fb939f2bdc3a1b1f8b77ce808c2aa4c86ec311e809  architecture-design-0.9.3.zip
 architecture-design-0.9.3.zip: OK
 ## determinism: rebuilding the ZIP from the same tree gives the same bytes
-identical: e34b0de8de73180c00872006763c68af383dd7e89e4a0682292e50e26a693d5b
+identical: 7f532fcc1fdd80a3d182f2fb939f2bdc3a1b1f8b77ce808c2aa4c86ec311e809
 ## reproduction: the same checks on the historical 0.9.2 ZIP (expected FAIL; file not modified)
 archive: ../../architecture-design-0.9.2.zip
 sha256:  50440b0c9a62d19316339f1ff73bf9ad552aa3093d1bfae9b55c76c0775bca2e

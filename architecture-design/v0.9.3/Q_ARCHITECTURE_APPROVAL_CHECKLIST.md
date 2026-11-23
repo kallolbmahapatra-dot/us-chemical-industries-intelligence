@@ -1,7 +1,7 @@
 # Q — Architecture Approval Checklist
 
-**Status:** NOT APPROVED. This architecture is not approved merely because it was generated (master prompt §16). Implementation starts only after the items marked **Blocking** are ticked and signed.
-**Checklist version:** for package **0.9.3** (2026-11-23). The 0.9.2 copy of this checklist still asked the signer to quote package version 0.9.1 and listed only the 0.9.1 ledger and revision notes; corrected here (C-10; `VALIDATION_REPORT_0.9.3.md` §7). **Closure update 2026-11-23:** the owner's decisions of 2026-11-23 are recorded in §3 (column "D / alternative") from the owner's written instruction; no checklist item in §2 has been ticked and §4 is unsigned — ticking and signing are the owner's manual steps. The author's self-review is not an approval and not an independent review.
+**Status:** APPROVED AS THE CONTROLLING PROPOSED ARCHITECTURE BASELINE (2026-11-23). This approval does not certify unperformed preflight checks, implementation acceptance tests or independent review. Implementation proceeds subject to the recorded M1 preflight requirements and milestone gates.
+**Checklist version:** for package **0.9.3** (2026-11-23). The 0.9.2 copy of this checklist still asked the signer to quote package version 0.9.1 and listed only the 0.9.1 ledger and revision notes; corrected here (C-10; `VALIDATION_REPORT_0.9.3.md` §7). **Owner approval update 2026-11-23:** the owner explicitly approved v0.9.3 as the controlling proposed architecture baseline, subject to implementation preflight and later acceptance criteria. The Blocking data-model item in §2.3 is ticked under D-29. Other review items remain unticked where they require separate verification; independent review has not been performed and is not claimed.
 
 ## 1. How to approve
 
@@ -41,7 +41,7 @@
 
 ### 2.3 Specifications
 
-- [ ] **Blocking:** Data model, DDL and retention (E) — D-29
+- [x] **Blocking:** Data model, DDL and retention (E) — D-29 (owner accepted E on 2026-11-23)
 - [ ] Module responsibilities, ports and contracts (F) — the `cii/contracts` package will be built exactly from F §4
 - [ ] Ingestion and source lifecycle, SEC request process, archive-CIK resolution, Rule 12b-25 handling, verified-document counting (M5) and retrieval readiness (M6) (G)
 - [ ] Retrieval design, citation validation rules, metric catalogue v1 (H) — D-19, D-20
@@ -124,7 +124,7 @@ Details in `README.md` §2 and the register's *Decision log*.
 
 | Role | Name | Decision | Date | Signature |
 |---|---|---|---|---|
-| Project owner | | ☐ approved ☐ approved with changes ☐ rejected | | |
+| Project owner | Kallol Mahapatra | ☑ approved as controlling proposed baseline, subject to M1 preflight and acceptance gates | 2026-11-23 | Explicit written approval in ChatGPT conversation; recorded by project assistant |
 | Implementer — data plane | | acknowledged | | |
 | Implementer — intelligence plane | | acknowledged | | |
 | Mentor (optional, for D-11 and evaluation design) | | consulted | | |
