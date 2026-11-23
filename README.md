@@ -33,6 +33,7 @@ Python 3.12 or later is required.
 python -m pip install -e ".[dev]"
 python -m pytest
 python -m ruff check cii tests
+python -m cii.preflight
 ```
 
-Configuration is read from process environment variables. The repository's `.env.example` documents variable names and safe placeholders; the current settings module does not automatically load a local `.env` file. Never commit real credentials, API keys, CA certificates, raw filings or production data.
+The read-only provider preflight checks IIT model-list authentication/TLS, Qdrant API authentication and configured collection schema, and SEC website/submissions reachability. It uses bounded HTTPS requests, reports missing optional provider credentials as skipped, and never prints response bodies or secret values. A missing Qdrant collection is a warning rather than an automatic create operation. Run it only after supplying local environment variables and the IIT CA bundle.\n\nConfiguration is read from process environment variables. The repository's `.env.example` documents variable names and safe placeholders; the current settings module does not automatically load a local `.env` file. Never commit real credentials, API keys, CA certificates, raw filings or production data.
