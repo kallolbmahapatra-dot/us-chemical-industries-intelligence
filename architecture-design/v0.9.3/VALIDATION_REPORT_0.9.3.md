@@ -25,6 +25,8 @@
 
 Conclusion: C-06 … C-08 are taken from the ledger and re-opened with the inadequacies stated in the 0.9.3 instruction; C-05 is taken from the 0.9.3 instruction; C-09 … C-13 are **BLOCKED** (D-40). Each re-opened inadequacy was confirmed in the 0.9.2 files before any edit (ledger §6, column 2).
 
+**Closure update 2026-11-23:** the owner supplied the C-09 … C-13 descriptions (D-40). They map to observations already recorded in §7 and to corrections already present; the mapping is in the ledger §6. The search results above stand; no test result in this report changed.
+
 ## 3. Commands executed and results
 
 All commands run from `architecture-design/v0.9.3/`; `tools/run_validation.sh` runs them in sequence and writes `evidence/`.
@@ -109,9 +111,9 @@ Covered paths: direct DML and TRUNCATE on each protected table; bulk `COPY … F
 * **Mermaid:** 25/25 render with mermaid-cli (executed).
 * **Contradictory definitions:** E §4 listed 0.9.1 values for `late_filing_notice.representation_status` that contradicted the 0.9.2 DDL CHECK — corrected (§7).
 
-## 7. Observations (unnumbered — not C-09 … C-13)
+## 7. Observations (recorded unnumbered at delivery; five now mapped to C-09 … C-13)
 
-The 0.9.3 instruction names five areas "where these correspond to the actual findings". Because the findings could not be located, the following observations are recorded without defect IDs; the owner can map them (D-40).
+The 0.9.3 instruction names five areas "where these correspond to the actual findings". Because the findings could not be located, the following observations were recorded without defect IDs. **After D-40 (2026-11-23)** the first five rows correspond to C-09 (enumerations), C-10 (approval checklist versioning), C-11 (archive-CIK test quality), C-12 (Windows ZIP path portability) and C-13 (canonical revision evidence); the remaining rows stay unnumbered.
 
 | Area | Observation in 0.9.2 (evidence) | Disposition in 0.9.3 |
 |---|---|---|
@@ -169,9 +171,12 @@ The database part needs a disposable PostgreSQL ≥ 15 cluster that accepts pass
 
 | Issue | Blocks implementation? |
 |---|---|
-| C-09 … C-13 source text (D-40) | No — blocks closing review round 4 and sign-off |
-| Single Part II box acceptance (D-39) | No — safe default (review) in place; revisit at M4 |
-| Canonical 0.9.1 evidence (D-41) | No |
+| C-09 … C-13 source text (D-40) | Resolved 2026-11-23 — owner-supplied descriptions mapped (ledger §6) |
+| Single Part II box acceptance (D-39) | Decided 2026-11-23 — manual review until real filing fixtures support a different decision |
+| Canonical 0.9.1 evidence (D-41) | Decided 2026-11-23 — not reconstructable; directories preserved; limitation recorded (C-13 PARTIALLY_FIXED) |
+| SEC User-Agent e-mail value (D-32) | Yes for M1 — the worker cannot start without it; not supplied |
+| M1 preflight (host, PostgreSQL/Supabase, IIT, SEC fixtures) | Yes for the gates that depend on each check; none has been run |
 | A-29 (Supabase supports the role model) | Blocks M6 evaluation runs on Supabase if false; fallback defined |
 | A-27 / A-28 (real NT layouts) | No — misses go to review, never to an extension |
-| Independent review and owner sign-off | Yes — implementation starts only after Q is signed (unchanged rule) |
+| Owner sign-off (Q §2.3 Blocking item, Q §4) | Yes — the checklist's own rule; an owner step |
+| Independent review | Not performed and not claimed; not a condition stated in D-01 |

@@ -1,7 +1,7 @@
 # Q — Architecture Approval Checklist
 
 **Status:** NOT APPROVED. This architecture is not approved merely because it was generated (master prompt §16). Implementation starts only after the items marked **Blocking** are ticked and signed.
-**Checklist version:** for package **0.9.3** (2026-11-23). The 0.9.2 copy of this checklist still asked the signer to quote package version 0.9.1 and listed only the 0.9.1 ledger and revision notes; corrected here (`VALIDATION_REPORT_0.9.3.md` §7). No item of this checklist has been ticked by anyone; the author's self-review is not an approval and not an independent review.
+**Checklist version:** for package **0.9.3** (2026-11-23). The 0.9.2 copy of this checklist still asked the signer to quote package version 0.9.1 and listed only the 0.9.1 ledger and revision notes; corrected here (C-10; `VALIDATION_REPORT_0.9.3.md` §7). **Closure update 2026-11-23:** the owner's decisions of 2026-11-23 are recorded in §3 (column "D / alternative") from the owner's written instruction; no checklist item in §2 has been ticked and §4 is unsigned — ticking and signing are the owner's manual steps. The author's self-review is not an approval and not an independent review.
 
 ## 1. How to approve
 
@@ -16,7 +16,7 @@
 
 - [ ] Validation findings V-01 … V-41 reviewed; proposed resolutions accepted or amended
 - [ ] Review defect ledger (`registers/REVIEW_DEFECT_LEDGER.md`: R1-01 … R1-68, R2-01 … R2-10, X-01, C-06 … C-08 (reopened), C-05 … C-13) and revision notes (`REVISION_NOTES_0.9.1.md`, `REVISION_NOTES_0.9.2.md`, `REVISION_NOTES_0.9.3.md`) reviewed; statuses accepted
-- [ ] **Round 4 (0.9.3):** C-05 … C-08 corrections reviewed against `VALIDATION_REPORT_0.9.3.md` and its evidence (`evidence/`); C-09 … C-13 are BLOCKED until their source text is supplied or withdrawn (D-40)
+- [ ] **Round 4 (0.9.3):** C-05 … C-13 corrections and their mapped evidence reviewed against `REVISION_NOTES_0.9.3.md`, `VALIDATION_REPORT_0.9.3.md` and `evidence/` (C-09 … C-13 mapped from the owner-supplied descriptions, D-40; C-13 is PARTIALLY_FIXED with the limitation accepted in D-41)
 - [ ] An **independent** review of the 0.9.3 corrections has been performed by someone other than their author (not yet done)
 - [ ] Executable reference models (`reference/`) and tests (`tests/`) accepted as normative acceptance tests for `cii/` (R-33)
 - [ ] Baseline items listed as unchanged (validation report §5) confirmed
@@ -66,7 +66,7 @@ Mark **D** (approve default) or write the alternative.
 
 | ID | Decision | Recommended default | Blocks | D / alternative |
 |---|---|---|---|---|
-| D-01 | Adopt this package as the controlling design | approve | **M1** | ☐ |
+| D-01 | Adopt this package as the controlling design | approve | **M1** | ☑ 2026-11-23: adopt 0.9.3 as the controlling **proposed** architecture baseline, subject to implementation preflight and later acceptance criteria |
 | D-02 | Paints/coatings, soaps/detergents tier | Adjacent | M2 | ☐ |
 | D-03 | Business category overrides SIC default | yes (industrial gases → Adjacent) | M2 | ☐ |
 | D-04 | SIC 2891 / SIC 2800 defaults | 2891 Core candidate; 2800 review | M2 | ☐ |
@@ -76,37 +76,49 @@ Mark **D** (approve default) or write the alternative.
 | D-08 | `us_domiciled` definition | incorporated in US state/DC | M2 | ☐ |
 | D-09 | 20-F/40-F filers | catalogued, Tier C unsupported | M4 | ☐ |
 | D-10 | Selected 8-K items and exhibits | 1.01, 1.05, 2.01, 2.02, 2.05, 2.06, 4.02, 8.01; EX-99.* for items 2.02/8.01; EX-13 when incorporated; 7.01 not selected (option) | M3 | ☐ |
-| D-11 | Corpus target range, window, amendments | confirm with mentor; until then ≥ 500 and ≤ 2,000 verified documents, plan 600; 1,825-date window; amendments counted separately | **M5** | ☐ |
+| D-11 | Corpus target range, window, amendments | confirm with mentor; until then ≥ 500 and ≤ 2,000 verified documents, plan 600; 1,825-date window; amendments counted separately | **M5** | ☐ open — subject to mentor/rubric confirmation |
 | D-12 | Non-SEC sources | none in MVP | M5 | ☐ |
 | D-13 | Availability rules parameters and late-notice policy | spec v1.1 values; extension only for a timely NT with both Part II representations established and the report filed within (or still within) the extension; EDGAR calendar v1.0 | M4 | ☐ |
-| D-14 | Supabase plan | Pro for demo if budget allows, else Free + keep-alive | **M1** | ☐ |
-| D-15 | Qdrant Cloud tier | Free until M6 sizing check, keep-alive | **M1** | ☐ |
-| D-16 | Observability backend / data sharing | Langfuse Cloud Hobby with redaction if permitted, else local sink | **M1** | ☐ |
+| D-14 | Supabase plan | Pro for demo if budget allows, else Free + keep-alive | **M1** | ☑ 2026-11-23: Free initially; monitor capacity and pause risk |
+| D-15 | Qdrant Cloud tier | Free until M6 sizing check, keep-alive | **M1** | ☑ 2026-11-23: Free initially; validate capacity before corpus indexing |
+| D-16 | Observability backend / data sharing | Langfuse Cloud Hobby with redaction if permitted, else local sink | **M1** | ☑ 2026-11-23: local tracing initially; Langfuse only if IIT policy permits |
 | D-17 | BM25 implementation | full-text BM25 if Qdrant ≥ 1.20, else sparse IDF | M1/M6 | ☐ |
 | D-18 | Reranker | none in MVP | M6 | ☐ |
 | D-19 | Metric catalogue v1 and concept precedence | approve spec; confirm after M4 coverage report | M7 | ☐ |
 | D-20 | Default fact-selection policy | latest annual/quarterly report basis | M7 | ☐ |
 | D-21 | Filing-level XBRL | deferred | M7 | ☐ |
 | D-22 | UI access control | shared passcode + rate limits | M9 | ☐ |
-| D-23 | Deployment host, container runtime and IIT network path | evaluate the current Windows 11 + WSL 2 workstation first (H1 Docker Desktop if licensed/permitted, else H2 Docker Engine in WSL 2) with P-HOST checks; separate Linux host (H3) only if they fail | **M1** | ☐ |
+| D-23 | Deployment host, container runtime and IIT network path | evaluate the current Windows 11 + WSL 2 workstation first (H1 Docker Desktop if licensed/permitted, else H2 Docker Engine in WSL 2) with P-HOST checks; separate Linux host (H3) only if they fail | **M1** | ☑ 2026-11-23: Windows 11 + WSL 2 + Docker Desktop as first candidate, subject to host preflight and licence/policy checks |
 | D-24 | Retention periods | 30 d UI data; 30/90/180 d operational logs | M8 | ☐ |
 | D-25 | Grading method, dev/held-out split, selection rules | human rubric + 20 % second grader; 16/64 split; all selection on dev; held-out only under a freeze | M6 | ☐ |
 | D-26 | Evaluation errata overlay and bindings | overlay v1.0.1; bindings after corpus freeze | M0/M5 | ☐ |
 | D-27 | Agent tools read-only | yes | M8 | ☐ |
 | D-28 | Session persistence | CII tables, no LangGraph checkpointer | M8 | ☐ |
-| D-29 | Data-model refinements | accept E | **M1** | ☐ |
-| D-30 | Python 3.12, locked deps, SDK gateway + LangChain retriever abstraction | approve | **M1** | ☐ |
+| D-29 | Data-model refinements | accept E | **M1** | ☑ 2026-11-23: accept |
+| D-30 | Python 3.12, locked deps, SDK gateway + LangChain retriever abstraction | approve | **M1** | ☑ 2026-11-23: Python 3.12 with locked dependencies (gateway/LangChain scope not restated — see register Decision log) |
 | D-31 | Review workflow | CSV via CLI, reviewer IDs, committed CSVs | M2 | ☐ |
-| D-32 | SEC User-Agent identity | owner supplies organisation name + monitored mailbox | **M1** | ☐ |
+| D-32 | SEC User-Agent identity | owner supplies organisation name + monitored mailbox | **M1** | ☑ 2026-11-23: CII project identity + monitored contact e-mail — **e-mail value still to be supplied before M1** |
 | D-33 | Thin catalogue UI from M4 | yes | M4 | ☐ |
 | D-34 | Object storage provider | Supabase Storage via S3 API; local FS in dev | M1 | ☐ |
 | D-35 | Issuer limits | ≤ 5 selected; comparisons 2–5 | M8 | ☐ |
 | D-36 | Currency | USD only, no FX | M7 | ☐ |
 | D-37 | Industry research without selection | all research-ready issuers, cap 12 | M8 | ☐ |
 | D-38 | Re-seal `SHA256SUMS.json` for the replaced master prompt | re-seal at M0 with the prepared single-value change | M0 | ☐ |
-| D-39 | Automatic acceptance of the official single Part II box | no — review until M4 measurement; revisit with A-28 evidence | M4 | ☐ |
-| D-40 | Source text of findings C-05 and C-09 … C-13 | owner supplies the original review text; C-09 … C-13 stay BLOCKED until then | before sign-off | ☐ |
-| D-41 | Canonical 0.9.1 evidence (`v0.9.1/` is a copy of `v0.9.2/`) | add the original 0.9.1 package under a new path by a separate owner-approved commit, if it exists | before sign-off | ☐ |
+| D-39 | Automatic acceptance of the official single Part II box | no — review until M4 measurement; revisit with A-28 evidence | M4 | ☑ 2026-11-23: manual review until real filing fixtures support a different decision |
+| D-40 | Source text of findings C-05 and C-09 … C-13 | owner supplies the original review text; C-09 … C-13 stay BLOCKED until then | before sign-off | ☑ 2026-11-23: C-09 … C-13 mapped from the owner-supplied descriptions (ledger §6) |
+| D-41 | Canonical 0.9.1 evidence (`v0.9.1/` is a copy of `v0.9.2/`) | add the original 0.9.1 package under a new path by a separate owner-approved commit, if it exists | before sign-off | ☑ 2026-11-23: not reconstructable from the repository; historical directories preserved; limitation recorded |
+
+### 3a. Implementation readiness (recorded 2026-11-23)
+
+Details in `README.md` §2 and the register's *Decision log*.
+
+| Category | Items |
+|---|---|
+| Approved by the owner | D-01, D-14, D-15, D-16, D-23, D-29, D-30, D-32, D-39, D-40, D-41 (2026-11-23) |
+| Preflight conditions not yet tested (M1) | SEC User-Agent e-mail value (D-32); host checks P-HOST-01 … 10 and Docker Desktop licence/policy (D-23); PostgreSQL/Supabase checks P-PG-01 … 06 incl. the evaluation-freeze role model (A-29); Supabase Free capacity and pause behaviour (D-14); IIT chat/embedding checks (A-01 … A-03); SEC archive fixtures P-SEC-07; Langfuse permission (D-16, only if Langfuse is wanted) |
+| Implementation acceptance tests still required | port the reference tests (`tests/`, `tests/db/`) unchanged as acceptance tests for `cii/` (R-33); milestone gates N §7; Qdrant Free capacity before corpus indexing (D-15, M6); recorded NT fixtures for the parser (A-27, A-28, M4) |
+| Owner steps required by this checklist's own rule before implementation starts | tick the **Blocking** item of §2.3 (data model — decided under D-29) and sign §4; the author cannot do either |
+| Not blocking initial implementation (M0/M1) | the 30 open decisions (needed at M2 … M9; D-38 is an M0 exit item, D-11 blocks M5 only); independent architecture review (not performed and not claimed; not a condition stated in D-01) |
 
 ## 4. Sign-off
 

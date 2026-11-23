@@ -1,6 +1,7 @@
 # K — Responsible AI, Security and Threat Model
 
 **Status:** PROPOSED. Security tests are defined in §10 of this document; their execution layer, cadence and gates are in `N_TEST_STRATEGY_AND_ACCEPTANCE.md` §2 and §7.
+**Scope (owner direction, 2026-11-23):** CII is not running a dedicated security audit or security-engineering programme. This document keeps the basic safeguards a functioning application needs — credential protection, input validation, SEC fair-access controls and the integrity of evaluation data — and the existing data-integrity, provenance, access and evaluation safeguards, none of which is removed. The tests in §10 are the ordinary acceptance tests of those safeguards, not an audit.
 
 ## 1. Scope and assets
 

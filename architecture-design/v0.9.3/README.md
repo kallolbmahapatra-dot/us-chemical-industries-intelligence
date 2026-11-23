@@ -3,7 +3,8 @@
 **Project:** Chemical Industries Intelligence (CII) — US chemical-industry issuer research and financial-analysis platform.
 **Package version:** 0.9.3 — targeted corrective revision of 0.9.2 (not a redesign); see `REVISION_NOTES_0.9.3.md`.
 **Date:** 2026-11-23
-**Status:** **PROPOSED — NOT APPROVED.** Nothing here is approved until the owner signs `Q_ARCHITECTURE_APPROVAL_CHECKLIST.md`. No independent review of the 0.9.3 corrections has taken place; the author's self-review and the executed tests are not an approval.
+**Status:** **Controlling proposed architecture baseline (owner decision D-01, 2026-11-23)**, subject to implementation preflight and later acceptance criteria. ADRs remain *Proposed*; the owner's signature in `Q_ARCHITECTURE_APPROVAL_CHECKLIST.md` §4 is still to be given. No independent review of the 0.9.3 corrections has taken place, and none is claimed; the author's self-review and the executed tests are not an approval.
+**Closure update 2026-11-23 (PR #1):** C-09 … C-13 mapped from the owner-supplied descriptions (D-40); owner decisions recorded (§2); documentation only — no SQL, reference model, test, spec or metric change.
 **Source baseline:** `../v0.9.2/` (read-only). `../v0.9.1/` is also read-only; it is a byte copy of `../v0.9.2/` (`evidence/BASELINE_IDENTITY.json`, decision D-41).
 **Controlling instruction:** `../../prompts/MASTER_ARCHITECTURE_GENERATION_PROMPT.md`
 **Baseline (unchanged, read-only):** `../../docs/`, `../../config/`, `../../reports/`, `../../README.md`, `../../REPOSITORY_STRUCTURE.md`, `../../SHA256SUMS.json` (re-seal prepared, not applied — D-38)
@@ -20,13 +21,43 @@ No application code has been written. SQL DDL, Pydantic models and YAML in this 
 | **C-06** Part II parser | Unrestricted nearest-marker rule: the official single box became "both checked"; preamble anchor ambiguity; stale enum values; E-32 mis-cited | Parser `nt_part2@3.0.0`: bounded scope, labelled statements, ≤ 8-character association, explicit `single_box` / `per_statement` layouts, `undetermined` and `contradictory` results; single box → review (D-39) | FIXED_AND_TESTED (reference model, synthetic fixtures); D-39 open |
 | **C-07** Archive-CIK selection | Relied on database `ORDER BY`; transient failures unspecified; test had effectively one ordered candidate | Integer ordering in the application from the set of links, validation and exclusions, transient abort, provenance; tests with 2–3 valid candidates in every permutation | FIXED_AND_TESTED (reference model) |
 | **C-08** Evaluation freeze | Enforced only by the runner; `cii_worker` could write every evaluation table (reproduced) | Database-enforced: role `cii_eval`, guard triggers for every role incl. owner, held-out lock on stored `case_ids`, immutability, audit log, tamper-evident digests (E §3.13–§3.14, migration 0014) | FIXED_AND_TESTED (PostgreSQL 16.15) |
-| **C-09 … C-13** | Not located: the 0.9.2 ledger records only C-06 … C-08, and no repository or GitHub source names C-05 or C-09 … C-13 | None assigned (no defect ID invented); observations in the areas the instruction names are recorded unnumbered in `VALIDATION_REPORT_0.9.3.md` §7 | BLOCKED (D-40) |
+| **C-09** Stale status enumeration | Retired Rule 12b-25 status values remained in G, E §4, D.3, ADR-0015 and A-27 | Replaced everywhere (with C-06); validator enumeration-consistency and retired-value checks | FIXED_STATICALLY_VALIDATED |
+| **C-10** Stale approval checklist version | Q asked for package version 0.9.1; A also said 0.9.1 | Q and A name 0.9.3; validator version-label check | FIXED_STATICALLY_VALIDATED |
+| **C-11** Archive-CIK test with too few candidates | SEC-U-08 (e) effectively had one ordered candidate | Multi-candidate permutation tests (with C-07), mutation-checked | FIXED_AND_TESTED (reference model) |
+| **C-12** Windows ZIP portability | Historical 0.9.2 ZIP uses backslash separators (29 of 51 entries) | New 0.9.3 release ZIP corrected and verified; **the historical 0.9.2 ZIP is preserved unmodified** | FIXED_AND_TESTED (0.9.3 release ZIP) |
+| **C-13** Missing canonical correction report / revision evidence | 0.9.2 evidence was a summary table without commands or files; `v0.9.1/` is a copy of `v0.9.2/` | Canonical artefacts: `REVISION_NOTES_0.9.3.md`, `VALIDATION_REPORT_0.9.3.md`, ledger §6, `evidence/`, manifest, `release/` | PARTIALLY_FIXED — complete for 0.9.3; 0.9.1 not reconstructable (D-41) |
 
-Narrow additional corrections found by the 0.9.3 validation (all in `VALIDATION_REPORT_0.9.3.md` §7): approval checklist and executive summary still named package 0.9.1; contract version not bumped for breaking changes (now `CONTRACT_VERSION = "2.0.0"`); stale enum table in E §4; spec files changed without version bump (now `availability_rules.v1.1.yaml`, `sec_access_policy.v1.1.yaml`, `integration_preflight.v1.1.yaml`); a Mermaid participant alias (`PAR`) that breaks the D.2 diagram; non-portable backslash paths in `../../architecture-design-0.9.2.zip` (not modified; the 0.9.3 release ZIP is portable).
+C-09 … C-13 were BLOCKED at delivery (no source located); their descriptions were supplied by the owner on 2026-11-23 (D-40) and mapped to corrections already present — see the ledger §6.
 
-## 2. Unresolved decisions (none approved)
+Further corrections found by the 0.9.3 validation (all in `VALIDATION_REPORT_0.9.3.md` §7; those now numbered C-09 … C-13 are in the table above): contract version not bumped for breaking changes (now `CONTRACT_VERSION = "2.0.0"`); spec files changed without version bump (now `availability_rules.v1.1.yaml`, `sec_access_policy.v1.1.yaml`, `integration_preflight.v1.1.yaml`); a Mermaid participant alias (`PAR`) that breaks the D.2 diagram; the 0.9.2 role model existing only as comments; E-32 mis-cited.
 
-All 41 decisions in `registers/UNRESOLVED_DECISIONS_REGISTER.md` remain **open**; 0.9.3 adds **D-39** (single Part II box acceptance), **D-40** (source text of C-05 and C-09 … C-13) and **D-41** (canonical 0.9.1 evidence). The eight decisions that block M1 are unchanged (D-01, D-14, D-15, D-16, D-23, D-29, D-30, D-32). Every ADR stays **Proposed**.
+## 2. Owner decisions and implementation readiness (2026-11-23)
+
+**Approved by the owner (2026-11-23)** — outcomes as worded by the owner; full record in the register's *Decision log*:
+
+| ID | Decision |
+|---|---|
+| D-01 | Adopt 0.9.3 as the controlling **proposed** architecture baseline, subject to implementation preflight and later acceptance criteria |
+| D-14 | Supabase Free initially; monitor capacity and pause risk |
+| D-15 | Qdrant Free initially; validate capacity before corpus indexing |
+| D-16 | Local tracing initially; Langfuse only if IIT policy permits |
+| D-23 | Windows 11 + WSL 2 + Docker Desktop as first deployment candidate, subject to host preflight and licence/policy checks |
+| D-29 | Accept the proposed data-model refinements |
+| D-30 | Python 3.12 with locked dependencies |
+| D-32 | SEC User-Agent = CII project identity + a monitored contact e-mail; **the e-mail value is still to be supplied before M1** |
+| D-39 | Official single Part II check box → manual review until real filing fixtures support a different decision |
+| D-40 | C-09 … C-13 mapped from the owner-supplied descriptions |
+| D-41 | Original 0.9.1 package cannot be reconstructed from the repository; historical directories preserved; limitation recorded |
+
+**Preflight conditions not yet tested** (M1; none has been run): SEC User-Agent e-mail value (D-32); host checks P-HOST-01 … 10 incl. Docker Desktop licence/device policy (D-23); PostgreSQL/Supabase checks P-PG-01 … 06 incl. support for the evaluation-freeze role model (A-29); Supabase Free capacity and pause behaviour (D-14); IIT chat and embedding checks (A-01 … A-03); recorded SEC archive fixtures P-SEC-07; Langfuse permission only if Langfuse is wanted (D-16).
+
+**Implementation acceptance tests still required:** the reference tests in `tests/` and `tests/db/` ported unchanged as acceptance tests for `cii/` (R-33); the milestone gates of N §7; Qdrant Free capacity before corpus indexing (D-15, M6); recorded NT filings for the Part II parser (A-27, A-28, M4).
+
+**Owner steps required by the checklist's own rule:** tick the Blocking item of Q §2.3 (data model, decided under D-29) and sign Q §4.
+
+**Not blocking initial implementation (M0/M1):** the 30 open decisions, needed at M2 … M9 (D-38 is an M0 exit item; **D-11 remains subject to mentor/rubric confirmation** and blocks M5 only); independent architecture review (not performed and not claimed; not a condition stated in D-01).
+
+**Security scope (owner direction 2026-11-23):** no dedicated security audit or security-engineering programme. The project keeps the basic safeguards a functioning application needs — credential protection, input validation, SEC fair-access controls, and the integrity of evaluation data — and keeps the existing data-integrity, provenance, access and evaluation safeguards of this package unchanged (K, E §3.13–§3.14).
 
 ## 3. Validation status (details: `VALIDATION_REPORT_0.9.3.md`)
 
@@ -39,7 +70,7 @@ All 41 decisions in `registers/UNRESOLVED_DECISIONS_REGISTER.md` remain **open**
 | Package structure, links, section references, JSON/YAML, enumerations, `sql/` sync, version labels | all pass | `python tools/validate_package.py` |
 | Mermaid (25 blocks) rendered by mermaid-cli 11.4.2 | 25/25 | `python tools/check_mermaid.py` |
 | Manifest and portable ZIP | see `release/VERIFICATION.txt` | `bash tools/verify_release.sh` (manifest, ZIP build, portability, manifest equality, nested extraction, determinism, 0.9.2 ZIP reproduction) |
-| Not performed | live SEC requests (sec.gov refused by the environment's proxy), recorded NT fixtures (M4), the target Supabase project (A-29), an independent review | — |
+| Not performed | live SEC requests (sec.gov refused by the environment's proxy), recorded NT fixtures (M4), the target Supabase project (A-29), M1 preflight, an independent review | — |
 
 ## 4. Reading order
 
@@ -92,7 +123,7 @@ python tools/zip_portability.py release/architecture-design-0.9.3.zip --manifest
 
 ## 6. How to use this package for implementation
 
-1. Owner resolves the decisions marked **blocking** in `registers/UNRESOLVED_DECISIONS_REGISTER.md`, decides D-39 … D-41 when convenient, and signs the checklist after an independent review.
+1. The blocking M1 decisions are decided (2026-11-23); the owner supplies the SEC User-Agent e-mail value, ticks the Blocking item of Q §2.3 and signs Q §4; M1 preflight then tests the conditions listed in §2.
 2. Implementers create `cii/contracts/` first, exactly as specified in `F_MODULES_AND_CONTRACTS.md` §4, and port the reference tests in `tests/` (and `tests/db/`) unchanged as acceptance tests (R-33).
 3. Work proceeds by milestone gate (`O_MILESTONE_PLAN.md`); migration 0014 is applied before the first evaluation run.
 4. Any change to a contract, enum, table or config schema requires an ADR amendment or a new ADR and a version bump.

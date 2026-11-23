@@ -2,7 +2,7 @@
 
 Full registers:
 
-* `registers/UNRESOLVED_DECISIONS_REGISTER.md` — 41 decisions (D-01 … D-41; D-39 … D-41 added in package 0.9.3), each with options, recommended default, consequence if left open, needed-by gate.
+* `registers/UNRESOLVED_DECISIONS_REGISTER.md` — 41 decisions (D-01 … D-41; D-39 … D-41 added in package 0.9.3; 11 decided by the owner on 2026-11-23, 30 open — see its *Decision log*), each with options, recommended default, consequence if left open, needed-by gate.
 * `registers/RISK_REGISTER.md` — 33 risks (R-01 … R-33; R-31 … R-33 added in package 0.9.3) with likelihood, impact, indicator, mitigation, owner, gate.
 * `registers/ASSUMPTIONS_REGISTER.md` — 29 assumptions (A-01 … A-29; A-23 closed as verified in package 0.9.1; A-28, A-29 added in package 0.9.3) with verification and fallback.
 * `registers/REVIEW_DEFECT_LEDGER.md` — defects found in this package: R1-01 … R1-68 (internal review of the 0.9.0 draft), R2-01 … R2-10 (owner review of 0.9.0), X-01 (found during the 0.9.1 revision), C-06 … C-08 (owner review of 0.9.1, fixed in 0.9.2) and C-05 … C-13 (round 4, package 0.9.3: C-05 … C-08 corrected, C-09 … C-13 blocked — source text not located, D-40), each with location, fix and status.
@@ -12,8 +12,8 @@ Full registers:
 | Gate | Decisions |
 |---|---|
 | M0 exit (not blocking M1 work, but required before sign-off is complete) | D-38 re-seal of the baseline checksum file |
-| M1 (cannot start integration preflight) | D-01 approve package · D-14 Supabase plan · D-15 Qdrant tier · D-16 observability backend and data sharing · D-23 deployment host profile, container runtime and IIT network path (evaluate the Windows 11 + WSL 2 workstation first) · D-29 data-model refinements · D-30 Python/dependency policy · D-32 SEC User-Agent identity |
-| M5 (cannot freeze the corpus) | D-11 corpus target range (500–2,000), corpus window and issuer set |
+| M1 (cannot start integration preflight) | **all decided 2026-11-23** — D-01, D-14, D-15, D-16, D-23, D-29, D-30, D-32 (register *Decision log*); outstanding before M1: the SEC User-Agent e-mail **value** (D-32) |
+| M5 (cannot freeze the corpus) | D-11 corpus target range (500–2,000), corpus window and issuer set — subject to mentor/rubric confirmation |
 
 ## 2. Highest risks (likelihood × impact)
 
