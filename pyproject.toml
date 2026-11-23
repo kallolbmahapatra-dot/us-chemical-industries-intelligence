@@ -30,3 +30,6 @@ target-version = "py312"
 
 [tool.ruff.lint.isort]
 known-first-party = ["cii"]
+
+[project.scripts]
+cii-preflight = "cii.preflight:main"
