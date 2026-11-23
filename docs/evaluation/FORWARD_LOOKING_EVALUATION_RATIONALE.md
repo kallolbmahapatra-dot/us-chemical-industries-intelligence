@@ -2,7 +2,8 @@
 
 **Status:** Proposed for D-26 owner review  
 **Suite:** `CII-US-FORWARD-LOOKING-1.0.0`  
-**Companion questions:** `docs/evaluation/forward_looking_extension.v1.0.0.json` (20 cases)\n**Proposed overlay:** `docs/evaluation/evaluation_errata.v1.0.2.json`  
+**Companion questions:** `docs/evaluation/forward_looking_extension.v1.0.0.json` (20 cases)
+**Proposed overlay:** `docs/evaluation/evaluation_errata.v1.0.2.json`  
 **Core benchmark:** `evaluation_dataset.json` v1.0.0 (80 cases), preserved unchanged
 
 ## 1. Product boundary
@@ -100,4 +101,8 @@ A business outlook is not a security recommendation. Better expected operating p
 ## 6. Decision requested
 
 Approve D-26 against `docs/evaluation/evaluation_errata.v1.0.2.json`: retain the v1.0.1 corrections for the core 80 and add this separately versioned 20-case supplemental suite and its confirmatory-only protocol. Preserve the original 80-question dataset byte-for-byte. Actual issuer/filing bindings remain deferred until the corpus freeze at M5.
-\n\n## 7. Package integrity\n\nThe approved architecture package `architecture-design/v0.9.3/` remains unchanged and sealed. This D-26 proposal is stored under `docs/evaluation/`; any later changes to normative architecture-package documents require a separately versioned package revision and a regenerated package manifest.\n
+
+
+## 7. Package integrity
+
+The approved architecture package `architecture-design/v0.9.3/` remains unchanged and sealed. This D-26 proposal is stored under `docs/evaluation/`; any later changes to normative architecture-package documents require a separately versioned package revision and a regenerated package manifest.
