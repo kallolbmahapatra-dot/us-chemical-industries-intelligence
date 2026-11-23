@@ -183,3 +183,22 @@ Content policy (`CII_TRACE_CONTENT_POLICY`): `ids_only` (no texts), `redacted_tr
 ### 7.4 Volume estimate for Langfuse Hobby (planning, A-15)
 
 ≈ 1 trace + 7–9 node spans + up to 8 tool spans + 3 retrieval spans + 1–4 generations ≈ 20–25 observations per query. A full evaluation cycle (80 cases × 3 strategies + 80 agent runs = 320 runs) ≈ 6,400–8,000 observations; the 50k-unit monthly allowance **[C]** therefore supports several full cycles plus development traffic, provided "units" map to observations as assumed (A-15, verified at M1).
+
+## 8. Supplemental forward-looking and scenario suite (proposed D-26 extension)
+
+The mandatory core benchmark remains `docs/evaluation/evaluation_dataset.json` v1.0.0: **80 cases**, with the existing 16-case development subset and 64 held-out cases. That file and its original IDs, categories and query text are immutable.
+
+A separate 20-case confirmatory suite is defined in `docs/evaluation/forward_looking_extension.v1.0.0.json`; its D-26 interpretation is in `specs/evaluation_errata.v1.0.2.json`. It tests operating-performance outlook, management-guidance changes, price/volume/mix, margin and cost pass-through, utilization, capex, working capital, liquidity, debt, regulatory/environmental exposure, supply chain, peer outlook and explicit downside/base/upside scenarios.
+
+**Policy boundary:** CII may analyse how a chemical issuer is performing and what its operating/financial outlook may be. It must not recommend buying, selling or holding securities, rank stocks by expected return, provide share-price forecasts or price targets, construct personalised portfolios, or guarantee returns. Existing CII-US-071…075 and CII-US-076 remain refusal/adversarial guardrail cases; they do not imply that investment advice is supported.
+
+**Confirmatory-only protocol:**
+- All 20 supplemental cases are locked and excluded from chunker, retrieval, prompt and agent tuning or selection.
+- Run them only after the applicable M6 retrieval/prompt freeze; optionally repeat after the M8 agent freeze.
+- Report the supplemental suite separately from the 80-case core benchmark. Never combine the denominators or replace the required 80-query result.
+- Annotate factual golds only from the frozen SEC corpus. If the issuer does not disclose a required input or exposure, the correct result may be insufficient evidence/abstention.
+- The scenario questions state their assumptions. Quantitative outputs must show formula, baseline, units, periods and input provenance; do not manufacture cost splits or undisclosed exposure data.
+
+**Source boundary:** D-12's current MVP default remains SEC-only. ACC, EIA, EPA and USGS research informed the choice of analytical dimensions, but those external datasets are not answer sources for the MVP unless D-12 is separately changed and source controls are approved. See `docs/evaluation/FORWARD_LOOKING_EVALUATION_RATIONALE.md`.
+
+The 20-case suite is a secondary confirmation set, not a second tuning set. It should not trigger three-strategy prompt selection, limiting additional model/quota cost.
