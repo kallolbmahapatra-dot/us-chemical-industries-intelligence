@@ -123,6 +123,7 @@ Create indexes before bulk point ingestion. The minimum filter index set is deli
 
 | Field | Required type | Requirement |
 |---|---|---|
+| `chunk_id` | keyword | required | Canonical chunk lookup and idempotent point reconciliation |
 | `cik` | keyword | required |
 | `accession_number` | keyword | required |
 | `form` | keyword | required |
