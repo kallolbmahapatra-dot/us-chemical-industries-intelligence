@@ -176,12 +176,19 @@ def _qdrant_collection_check(
         )
 
     payload_schema = result.get("payload_schema", {}) if isinstance(result, dict) else {}
-    text_index = payload_schema.get("text") if isinstance(payload_schema, dict) else None
-    if settings.qdrant_lexical_mode == "qdrant_fulltext_bm25" and not isinstance(text_index, dict):
+    lexical_text_index = (
+        payload_schema.get("lexical_text")
+        if isinstance(payload_schema, dict)
+        else None
+    )
+    if (
+        settings.qdrant_lexical_mode == "qdrant_fulltext_bm25"
+        and not isinstance(lexical_text_index, dict)
+    ):
         return _result(
             "qdrant_collection",
             "warn",
-            "Dense vector schema matches; payload text index is not confirmed",
+            "Dense vector schema matches; lexical_text full-text index is not confirmed",
         )
     return _result(
         "qdrant_collection",
