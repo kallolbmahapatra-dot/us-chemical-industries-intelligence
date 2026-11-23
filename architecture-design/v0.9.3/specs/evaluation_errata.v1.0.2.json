@@ -1749,7 +1749,7 @@
     "bindings": "created only after M5 corpus freeze",
     "source_policy": "SEC-only for MVP under D-12; external research informs design only",
     "reporting": "separate from core 80; no combined denominator; no tuning/selection",
-    "sha256": "9e52f8d8dab96c8fed10823877d917ef3c0a92c18477db7fe37d346596b9159f",
+    "sha256": "bc47a19ce04600419a6dd90f7dcd4b4752c25eb3c65bb58cdf6975e0528d2b47",
     "dataset_version": "1.0.0+supplement.1.0.0"
   },
   "supplemental_cases": [
