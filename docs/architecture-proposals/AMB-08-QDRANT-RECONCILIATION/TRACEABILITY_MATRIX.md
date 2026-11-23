@@ -1,9 +1,10 @@
-# AMB-08 — Traceability Matrix (revision 2)
+# AMB-08 — Traceability Matrix (revision 3)
 
 **Status:** PROPOSAL / evidence record for owner decision. **AMB-08 is not resolved.** This matrix
 traces every claim of the existing AMB-08 proposal and every requirement the recommended design
 rests on to the exact source sections, so the owner can check the package without trusting it.
-**Date:** 2026-11-23 (revision 2) · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18`.
+**Date:** 2026-11-23 (revision 3) · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18` ·
+**Implementation reviewed:** PR #5 head `660f08f91a007cb23ac5d695b2fe1fdca17030e3` (read only).
 Line numbers (`Lnnn`) refer to the files as they stand at that commit unless a PR #5 file is named.
 
 ## 1. Sources reviewed
@@ -34,13 +35,15 @@ Line numbers (`Lnnn`) refer to the files as they stand at that commit unless a P
 | **VDOC** | `github.com/qdrant/landing_page` at `a774bf5fe6ad1d16f618a1c90eaa8f51b3792427` (Qdrant documentation source) | read 2026-11-23; files and SHA-256 in `EVIDENCE_LOG.md` E2.1 |
 | **QAPI** | `github.com/qdrant/qdrant` tag `v1.20.2` (commit `23065a0bf6857c3e5da45f6c8939cc746cc0580e`), `docs/redoc/v1.20.x/openapi.json` | read 2026-11-23 |
 | **TOK** | `tokenizer.json` of `intfloat/multilingual-e5-small` from two npm redistributions | `EVIDENCE_LOG.md` E1.1 |
+| **VLEG** | Qdrant legal, privacy and security pages in `github.com/qdrant/landing_page` at `a774bf5…` | `EVIDENCE_LOG.md` E2.4 (LG-1 … LG-8); the binding Cloud terms and DPA at `cloud.qdrant.io` not read |
+| **PR5I** | PR #5 implementation at `660f08f` (`qdrant_schema.py`, `qdrant.py`, `config.py`, contracts) | `EVIDENCE_LOG.md` E6; `COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §12 |
 
 Branches `main`, `implementation/m1-foundation`, PR #4 and PR #5 heads were fetched read-only; none
 is modified.
 
 **Evidence levels:** **R** repo-recorded · **D** vendor-documented (VDOC/QAPI), not observed on the
 owner's cluster · **M** measured locally · **V** vendor claim cited by a repo document, not re-read ·
-**L** live Qdrant 1.20.2 verification needed · **I** inference.
+**L** live Qdrant 1.20.2 verification needed · **X** contractual or legal · **I** inference.
 
 ## 2. Verdict vocabulary
 
@@ -122,10 +125,19 @@ as a sole verdict (live-only items are flagged inside PC-22, PC-23, PC-24, PC-28
 | N-22 | BM25 `k`/`b` are query-time (named `k`, defaults 1.2/0.75); BM25 statistics are per shard and stale after deletes until optimisation | QD-4, QD-5 (D) | D07; LIN-03 |
 | N-23 | G §5.3 already uses `fiscal_quarter_of`/`next_fiscal_year_end` with the 10-day 52/53-week tolerance of AVR L167 | G L274–281; AVR L167 (R) | D11 |
 | N-24 | C §4 applied literally labels a 52/53-week year ending 2026-01-03 as FY2026 (the issuer's "fiscal 2025"); an 8-K `reportDate` is an event date, so an 8-K-derived label is wrong for earnings releases | C L252 (R); I | D11 |
-| N-25 | `issuer.fiscal_year_end_mmdd` is the current submissions value; `filing_header_filer.fiscal_year_end_mmdd` is point-in-time from the verified header | E L559, L838; G L71; VAL E-16 (R) | D11 |
+| N-25 | `issuer.fiscal_year_end_mmdd` is the current submissions value; `filing_header_filer.fiscal_year_end_mmdd` is the value in the verified header as captured by CII. **Rev 3 correction:** that this is the value at filing is an inference (VAL L181 "SIC at filing"), not documented; the header can change (G L587) | E L559, L838; G L45, L71, L587; VAL E-16, L181 (R/I) | D11 |
 | N-26 | The IIT-embedding text spans 52 locations in 29 files (§6), not 28 in 20; new ones include ADR-0010 L12, the C4 diagrams, G L547/L599, `CHK` L5, O L78, README L52, Q L118 and the master prompt | §6 (R) | D12, D08 |
 | N-27 | Qdrant documents no collection rename; aliases switch atomically, so a naming change needs no data movement | QD-14 (D) | D05; rebuild §9.3 |
 | N-28 | Point IDs cannot be changed in place, but vectors can be read back and re-upserted as raw vectors: a point-ID change forces new points, not re-embedding | QD-12, QD-13, CI-1 (D/I) | D04; rebuild §9.3 |
+| N-29 | PR #5 at `660f08f` implements no payload model, status or environment enum, UUIDv5 helper or retrieval contract; its Qdrant surface is the read-only client, the v1.0.1 validator and a settings guard; PR #4 holds an identical copy of the validator rules | PR5I (R) | D08; §12 |
+| N-30 | The v1.0.1 validator fails a collection built to the recommended design with 7 failures and 1 warning, and with at least 2 failures (`cik`, `section`) under every option combination; it checks no stemmer or stopwords and ignores extra indexes; 17 of 26 recommended fields are invisible to it | PR5I (R) | D07, D08, D10; §12.3 |
+| N-31 | PR #5's collection-name allowlist `cii_[a-z0-9]+(?:_[a-z0-9]+)*` (≤ 64) accepts every proposed name and `cii_dev_v1`, without enforcing three `index_id` segments; F's `IndexId` regex admits names the allowlist rejects | PR5I; F §4.1 (R) | D05 |
+| N-32 | PR #5's `CII_ENVIRONMENT` vocabulary (`local`, `test`, `staging`, `production`; default `local`) still differs from C's `dev`, `ci`, `prod` | PR5I; C L216 (R) | D05 (AMB-10) |
+| N-33 | The validator requires `lowercase is True` and `phrase_matching is True` in the read-back; if the live read-back omits default-valued parameters, it fails even a v1.0.1-conforming collection | PR5I (R); QAPI "Default: true" (D); L-01 | validator |
+| N-34 | Stored cluster data stays in the deployment region (Seoul), but free-model inference runs in the US and telemetry and logs go to Qdrant's US management plane | LG-3, LG-4, CI-9 (D) | D12-R |
+| N-35 | The binding Cloud terms, Cloud privacy policy and DPA are at `cloud.qdrant.io` and were not read; the published website terms cover the website only; the published privacy policy covers account and access data, not inference payloads | LG-1, LG-2, LG-7 (D/X) | D12-R |
+| N-36 | The repository defines no required data region; user queries "may contain personal data" and are masked only in `query_text_redacted`, logs and traces, not necessarily in text sent for embedding | K L18, L109; I L140 (R/I) | D12-R; R13 |
+| N-37 | Every departure from S needs an owner-approved amendment of S; no spec v2.0.0 exists or is approved | S L3; D-01 (R) | D08; R14 |
 
 ## 5. Requirement → design traceability
 
@@ -157,6 +169,8 @@ as a sole verdict (live-only items are flagged inside PC-22, PC-23, PC-24, PC-28
 | No new canonical source for `fiscal_year` | E (D-29); standing instruction | derived payload value only | rule A1 | D11 |
 | Contract versioning | F L958–962 | additive → minor; else major + ADR amendment | schema axes | D03 |
 | Sealed package untouched | S L14; A4 L51 | no edit of `architecture-design/v0.9.3/` | D08-A instruments | D08 |
+| No non-public or sensitive data to provider-managed inference before region, retention and terms are confirmed | S §8 L182; A4 L46, L60; K L18 | only SEC public text and project-authored queries until then | residency R-a; B-USERS | D12, R13 |
+| Departures from the approved spec need its amendment | S L3; D-01 | proposed changes inert until approved | R14 | D08 |
 
 ## 6. Register of IIT-embedding text (for D12 and the next architecture revision)
 
@@ -222,8 +236,10 @@ after the register and needs no amendment. Vehicle: **NR** = next revision of th
 | IIT-52 | `prompts/MASTER_ARCHITECTURE_GENERATION_PROMPT.md` L85, L419 | requirement "IIT-provided OpenAI-compatible embeddings endpoint" | OWN |
 
 **Counts:** 52 locations in 29 files (the ZIP counted once). By vehicle: NR 45 (IIT-03 is also OWN),
-OWN only 3 (IIT-37, IIT-38, IIT-52), ARC 1, SUP 3. No code location: PR #4 and PR #5 contain no
-embedding port (P5R AMB-05).
+OWN only 3 (IIT-37, IIT-38, IIT-52), ARC 1, SUP 3. No embedding port exists in code (P5R AMB-05);
+PR #5's `cii/contracts/enums.py` `ModelCallPurpose` mirrors IIT-17's values `embedding_index` and
+`embedding_query` (at both `84b9cc7` and `660f08f`) and follows IIT-17's amendment (implementation
+PR, not counted as architecture text).
 
 **Reviewed and needing no amendment** (embedding concepts valid under Cloud Inference, or IIT chat
 only): E L183, L993 (`embed_text_sha256`); C L66, L164, L231 (`index_id`, `EventStage.embed`,
@@ -277,6 +293,9 @@ L7–L25 (IIT network path for chat); VAL L67, `VALIDATION_REPORT_0.9.3.md` L178
 
 ## 9. Decision → artifacts affected (future work; none is performed here)
 
+"Spec v2.0.0" below names the **proposed** instrument of D08-A; it does not exist, and none of these
+artifacts changes before the owner approves a drafted amendment.
+
 | Decision | Document instrument (D08-A) | Code / tests / fixtures (future implementation PR) |
 |---|---|---|
 | D01 status | conventions enum registration; spec v2.0.0 | `cii/contracts/enums.py`; status index/filter; validator |
@@ -290,13 +309,14 @@ L7–L25 (IIT network path for chat); VAL L67, `VALIDATION_REPORT_0.9.3.md` L178
 | D09 text placement | spec v2.0.0 | payload writer/reader; sizing |
 | D10 index set / echoes | spec v2.0.0 | required index lists |
 | D11 fiscal year | spec v2.0.0 (rule and test table) | `fiscal_year_label()` shared with G §5.3 helpers; I-15 in `verify` |
-| D12 embedding port/canary | A13/F/PF/N/C4 amendment in the next revision (§6 register) | dual-mode `VectorStore`; fakes; canary procedure; usage ledger; preflight spec |
+| D12 embedding port/canary/residency | A13/F/PF/N/C4 amendment in the next revision (§6 register); A4 amendment only under residency R-c or R-d | dual-mode `VectorStore`; fakes; canary procedure; usage ledger; preflight spec; redacted query text before embedding (R-a) or local query embedding (R-b) |
 
 ## 10. Attestation: sealed artifacts and branches
 
 At the start of this workstream (`47e765825ac221908fbcca6b86c3d37f1fa25f18`) the following git object
 IDs were recorded. They are unchanged on this branch after revision 2 (checked with the command
-below; this package adds and edits files only under `docs/architecture-proposals/`).
+below; this package adds and edits files only under `docs/architecture-proposals/`). Revision 3
+was checked the same way.
 
 | Path | Git object ID at base |
 |---|---|

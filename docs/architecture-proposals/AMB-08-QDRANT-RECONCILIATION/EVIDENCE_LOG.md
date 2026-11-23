@@ -1,8 +1,8 @@
-# AMB-08 — Evidence Log (revision 2)
+# AMB-08 — Evidence Log (revision 3)
 
 **Status:** PROPOSAL / evidence record for owner decision. **AMB-08 is not resolved.** This file
-records the evidence gathered for revision 2 of the decision package so that every new number and
-vendor statement can be checked without trusting the package.
+records the evidence gathered for revisions 2 and 3 of the decision package so that every number,
+vendor statement and implementation fact can be checked without trusting the package.
 **Date:** 2026-11-23 · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18`.
 **Companions:** `OWNER_DECISION_BRIEF.md` (start there), `OPEN_DECISIONS.md`,
 `CANONICAL_PAYLOAD_PROPOSAL.md`, `COMPATIBILITY_AND_REBUILD_ANALYSIS.md`, `TRACEABILITY_MATRIX.md`.
@@ -16,6 +16,7 @@ vendor statement can be checked without trusting the package.
 | **M** | Measured locally in this session (tokenizer counts, computed identifiers); no service contacted |
 | **V** | Vendor claim cited by a repository document and **not** re-read in this session |
 | **L** | Needs live verification on the owner's Qdrant Cloud cluster (1.20.2) |
+| **X** | Contractual or legal: depends on the owner's Qdrant Cloud agreement, DPA, sub-processor terms, IIT policy or applicable law; neither documentation nor the cluster settles it. No legal advice is given |
 | **I** | Inference by the author of this package |
 
 **Boundaries.** No Qdrant cluster, IIT endpoint, SEC endpoint, Supabase project or other live
@@ -200,6 +201,32 @@ is therefore also read from the server's own repository at the `v1.20.2` tag.
 | QD-13 | Points can be retrieved `with_vectors`; inference is usable "wherever you can use regular vectors" (`points.md` L246–256, L326–343) | Vectors can be copied without re-embedding (rebuild analysis §9) |
 | QD-14 | Collection aliases switch atomically; there is no documented rename; copying a collection uses the external Migration Tool (`collections.md` L121–136, L390–423) | D05; rebuild analysis §9 (naming change) |
 
+### E2.4 Vendor legal, privacy and security pages (D, with X limits)
+
+Read at the same commit `a774bf5…` of `github.com/qdrant/landing_page` (blob-less git fetch). These
+are the vendor's **published** statements; the binding Qdrant Cloud agreement, Cloud privacy policy
+and DPA are hosted at `cloud.qdrant.io` and were **not** read (LG-1).
+
+| File under `qdrant-landing/content/` | SHA-256 |
+|---|---|
+| `legal/terms_and_conditions.md` | `b30c8bcd2a0d11e311d414011cc413a4e0c93a3d2d0f615c9439a093357af435` |
+| `legal/privacy-policy.md` | `e3ed68251121df75f5764942b7f9c547f0155a5ca25b7979169be05a20726118` |
+| `documentation/cloud-security.md` | `fc3faa02e700701816282aecfb528f5d8ff0668b9dc216d7e9ca19f956cfa3e7` |
+| `security/isolation-and-encryption.md` | `f13818cd471dcc11467ec98adddb4350e51f2dd8857ea60efb0d48342a28067a` |
+| `security/faq.md` | `62bdb8b6abbb5031333b52e75dfc9be902848259f5d5f165cb6aa4223deb58e1` |
+| `security/enterprise-ready.md` | `c38ee8176976aca44952805652bc3d01ef92eedf722ef7fa5e1f3fb106e6ab9a` |
+
+| ID | Statement (file : line) | What it settles, and what it does not |
+|---|---|---|
+| LG-1 | "By using Qdrant Cloud, you agree to our Terms of Service … and Privacy Policy"; a DPA is offered "for customers subject to GDPR" — all three at `cloud.qdrant.io` (`cloud-security.md` L86–88) | Locates the binding documents. Their content, coverage of free-tier clusters and inference, retention and sub-processors are **X** |
+| LG-2 | Website Terms and Conditions, "Last updated: December 10, 2021", define "Service" as "the Website" (`terms_and_conditions.md` L6, L25) | These are **not** the Cloud service terms |
+| LG-3 | "In-region Data Residency: Data in Qdrant clusters stored only in the cluster's deployment region" (`isolation-and-encryption.md` L33–34) | Stored points (payload, vectors) stay in the cluster region. Says nothing about where inference runs |
+| LG-4 | "Telemetry and Logs: Originate from Qdrant cluster, but then are pushed to Qdrant's US management plane" (`isolation-and-encryption.md` L24–25) | Some cluster-derived data reaches the US regardless of inference. Whether logs carry request content is **X/L** |
+| LG-5 | Hybrid Cloud keeps the data plane in the customer's infrastructure, telemetry and configuration still shared; Private Cloud is air-gapped with no telemetry (`cloud-security.md` L50–68; `faq.md` L12) | Alternatives to Managed Cloud; Cloud Inference availability there is not documented in the pages read |
+| LG-6 | Audit logging of API calls is "available on paid clusters" (`cloud-security.md` L27; `enterprise-ready.md` L16–17) | The free tier gives the owner no audit log of requests |
+| LG-7 | The privacy policy covers the website and the Cloud Panel/Service: access log files with IP addresses kept "for a maximum of 90 days", then anonymised (L315–336); website logs deleted "at the latest after 14 days" (L149); transfers to US service providers rest on an adequacy decision or standard contractual clauses (L36–38) | Account and access data only; it does **not** address inference request content or its retention |
+| LG-8 | "Qdrant does not access any data stored in Qdrant clusters" (`faq.md` L5); SOC 2 Type 2 and HIPAA claimed, reports in the Trust Center (`cloud-security.md` L15) | Vendor assertion; the reports were not read (**X**) |
+
 ---
 
 ## E3. Repository evidence for the `fiscal_year` rule (R)
@@ -210,7 +237,9 @@ is therefore also read from the server's own repository at the `v1.20.2` tag.
 | Quarter label uses the issuer's reported `fp` | C §4 L253 | not a payload input |
 | `fiscal_year (N)` = the FY whose end date falls in calendar year N | H §10.5 L288 | same rule on the calculation side |
 | `filing.report_date` (SEC `reportDate`; NULL when empty); `form`, `form_family` (10-K incl. 10-KT) | E L685–692; G §5.2 table L259–260 | inputs |
-| `filing_header_filer.fiscal_year_end_mmdd` per FILER section of the **verified header** (point-in-time) | E L838; G §2.1 L71 | primary FYE input |
+| `filing_header_filer.fiscal_year_end_mmdd` per FILER section of the **verified header**, as captured by CII | E L838; G §2.1 L71 | primary FYE input |
+| Header page cached as immutable, re-fetched only by integrity checks; SEC can change it (`date_as_of_change`), and a change updates `filing_header_filer` and payload `issuer_ids` | G L45, L587 | recompute rule; the value-at-filing reading is an inference (next row) |
+| The validation report describes header values as "SIC at filing" | VAL L181 | basis of the inference that the FYE is the value at filing; to verify at M3 |
 | `issuer.fiscal_year_end_mmdd` (SEC submissions `fiscalYearEnd`, refreshed, i.e. the **current** value) | E L559; validation report E-16 L147 | fallback input only (option A2) |
 | `financial_fact.reported_fiscal_year` = companyfacts `fy` of the **reporting** filing (M4) | E L1024 | cross-check (option B) |
 | 52/53-week tolerance `period_matching_tolerance_days: 10` | `specs/availability_rules.v1.1.yaml` L167 | tolerance |
@@ -228,6 +257,18 @@ embedding terms, then read line by line; the register is `TRACEABILITY_MATRIX.md
 (`84b9cc79d575370920902d2d01653b15a4332e4c`) was searched read-only: it contains no
 `EmbeddingModel` code (AMB-05 defers it).
 
+## E6. PR #5 implementation reviewed at `660f08f` (R, read only)
+
+`git show` of PR #5's head `660f08f91a007cb23ac5d695b2fe1fdca17030e3` (fetched read-only; nothing
+pushed). Files read: `cii/platform/vectorstore/qdrant_schema.py` (the v1.0.1 validator, "single
+implementation of the schema rules"), `cii/platform/vectorstore/qdrant.py` (read-only client,
+settings guard, `require_ready`), `cii/platform/vectorstore/base.py` (`VectorStoreInspector`),
+`cii/config.py` (`validate_collection_name`, `CII_ENVIRONMENT`, Qdrant defaults),
+`cii/contracts/ids.py`, `cii/contracts/enums.py`, `schemas/contracts.json` (contract 2.0.0: models
+`ContractModel`, `ErrorPayload`, chat and storage models only), `tests/fixtures/qdrant/*`. PR #4's
+`cii/preflight.py` (`47e7658`) holds an identical copy of the index and text-parameter rules. The
+field-by-field comparison is `COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §12.
+
 ## E5. Network and access log
 
 | Host | Purpose | Result |
@@ -235,7 +276,8 @@ embedding terms, then read line by line; the register is `TRACEABILITY_MATRIX.md
 | `qdrant.tech` | vendor documentation | did not resolve (no response) |
 | `huggingface.co`, `hf-mirror.com` | model card and tokenizer files | did not resolve |
 | `raw.githubusercontent.com` | documentation source (`qdrant/landing_page`), Qdrant OpenAPI | HTTP 200 |
-| `github.com` (git protocol) | `ls-remote` and blob-less fetch of `qdrant/qdrant` tag `v1.20.2` | succeeded |
+| `github.com` (git protocol) | `ls-remote`; blob-less fetches of `qdrant/qdrant` tag `v1.20.2` and `qdrant/landing_page` commit `a774bf5…` (legal and security pages, E2.4) | succeeded |
+| `cloud.qdrant.io` | binding Cloud terms, privacy policy, DPA (LG-1) | not attempted: account-facing pages, outside a documentation read; owner action |
 | `registry.npmjs.org` | the two tokenizer packages (E1.1) | HTTP 200 |
 | `pypi.org` | `tokenizers==0.20.3` | HTTP 200 |
 | `storage.googleapis.com` | FastEmbed model bucket | refused by the session proxy (HTTP 403); not retried |

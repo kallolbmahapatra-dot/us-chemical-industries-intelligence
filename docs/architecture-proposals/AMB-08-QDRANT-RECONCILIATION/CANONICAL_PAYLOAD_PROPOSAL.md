@@ -1,4 +1,4 @@
-# AMB-08 — Canonical Payload and Collection Proposal (revision 2)
+# AMB-08 — Canonical Payload and Collection Proposal (revision 3)
 
 **Status:** PROPOSAL for owner decision. **AMB-08 is not resolved.** This document specifies the
 *recommended* canonical design; every row marked **OPEN** depends on an owner decision in
@@ -6,7 +6,7 @@
 `architecture-design/v0.9.3/`, `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md`, ADR-0004
 or ADR-0013, and no collection was created, no point written, no embedding generated, and no Qdrant
 service contacted.
-**Date:** 2026-11-23 (revision 2) · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18`.
+**Date:** 2026-11-23 (revision 3) · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18`.
 
 **Abbreviations.** `S` spec v1.0.1 · `H` retrieval architecture · `E` data model · `F` contracts ·
 `C` conventions · `A10` sealed ADR-0010 · `A4` `docs/decisions/ADR-0004…` (full list:
@@ -15,12 +15,21 @@ service contacted.
 commit, not observed on the owner's cluster · **M** measured locally · **V** vendor claim cited by a
 repo document, not re-read · **L** needs live Qdrant 1.20.2 verification · **I** inference.
 
+**Revision 3 changes.** Status vocabulary no longer says "Settled" (nothing is approved);
+conformance with PR #5 at `660f08f` and the v1.0.1 validator outcome are in
+`COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §12.
+
 **Revision 2 changes.** Lexical parameters follow D07's revised recommendation (no phrase matching);
 `k`/`b` are query-time and named `k` (QD-4); the dense cap is a tokenizer-aware 500-token limit
 (D06b); `fiscal_year` follows rule D11-A1; invariants I-15 and I-16 added.
 
-**Decision-status column.** *Settled* = fixed by an existing requirement (the owner ratifies with
-D08, but there is no alternative); *Rec* = recommended, owner confirms; **OPEN-Dnn** = owner chooses.
+**Decision-status column.** *Baseline-required* = required by the controlling baseline or an
+owner-accepted document, with no alternative inside the architecture; where it differs from or adds
+to spec v1.0.1 it still takes effect **only through an owner-approved amendment of S** (D08, R14);
+*A4 direction* = follows ADR-0004 (accepted for implementation) and agrees with S; *Rec* =
+recommended, owner confirms; **OPEN-Dnn** = owner chooses. "Canonical" in this document means the
+**proposed** canonical design; nothing here is approved, and spec v1.0.1 remains the only approved
+collection contract.
 
 ## 1. Collection-level configuration
 
@@ -28,14 +37,14 @@ D08, but there is no alternative); *Rec* = recommended, owner confirms; **OPEN-D
 |---|---|---|---|
 | Collection name | `cii_{env}_{index_id}`; `index_id = {chunker_short}_{index_version}_{embedding_alias}` (three segments); one collection per index | C §2.2 L66, §6 L274; H §4.1 L93; A10 decision 3 | **OPEN-D05** (Rec A) |
 | Point ID | `chunk_id` (UUIDv5, C §2.2 L60) | C §2.2 L61; H §4.1 L98; A10 decision 3; E L1156 | **OPEN-D04** (Rec A) |
-| Dense vector | named `dense`, size **384**, distance **Cosine** | A4 decision 2; S §2 L23–26; E `embedding_dim` is *measured*: recorded as 384 read back from the collection (R8) | Settled (approved direction) |
-| Dense provider / model | Qdrant Cloud Inference, `intfloat/multilingual-e5-small`; `Document{text, model}` at upsert and query (CI-1) | A4 decision 2 L28; S §2 L26 | Settled (approved direction); input format and cap **OPEN-D06** |
-| Lexical | `qdrant_fulltext_bm25` full-text payload index on `lexical_text` | A4 decision 3; D-17; A10 L14–15; S §2 | Settled; parameters **OPEN-D07** (Rec B) |
-| Sparse vector | none in `qdrant_fulltext_bm25` mode (`qdrant_sparse_idf` fallback only, H §4.1 L95) | H §4.1 | Settled |
-| Shards / replicas | 1 / 1 | H §4.1 L97 | Settled (single-node tier) |
-| Storage / quantization | `on_disk` and int8 only if the H §4.6 sizing check requires; no HNSW tuning without measurement | H §4.1 L96, §4.6; S §8 L173 | Settled |
-| Server version | ≥ 1.20.0 required for BM25 on a full-text index; re-read at setup (observed 1.20.2) | S §2 L34; A4 L12 | Settled (R); version captured at setup (L) |
-| Distance enum | `cosine` | C §3.6b L218 | Settled |
+| Dense vector | named `dense`, size **384**, distance **Cosine** | A4 decision 2; S §2 L23–26; E `embedding_dim` is *measured*: recorded as 384 read back from the collection (R8) | A4 direction |
+| Dense provider / model | Qdrant Cloud Inference, `intfloat/multilingual-e5-small`; `Document{text, model}` at upsert and query (CI-1) | A4 decision 2 L28; S §2 L26 | A4 direction; input format and cap **OPEN-D06** |
+| Lexical | `qdrant_fulltext_bm25` full-text payload index on `lexical_text` | A4 decision 3; D-17; A10 L14–15; S §2 | A4 direction; parameters **OPEN-D07** (Rec B) |
+| Sparse vector | none in `qdrant_fulltext_bm25` mode (`qdrant_sparse_idf` fallback only, H §4.1 L95) | H §4.1 | Baseline-required |
+| Shards / replicas | 1 / 1 | H §4.1 L97 | Baseline-required (single-node tier) |
+| Storage / quantization | `on_disk` and int8 only if the H §4.6 sizing check requires; no HNSW tuning without measurement | H §4.1 L96, §4.6; S §8 L173 | Baseline-required |
+| Server version | ≥ 1.20.0 required for BM25 on a full-text index; re-read at setup (observed 1.20.2) | S §2 L34; A4 L12 | Baseline-required (R); version captured at setup (L) |
+| Distance enum | `cosine` | C §3.6b L218 | Baseline-required |
 
 ## 2. Point structure
 
@@ -62,10 +71,10 @@ concerns against S, H, F/E) · **Status**.
 
 | # | Field | Type | Req | Source | Index | Purpose | Compat | Status |
 |---|---|---|---|---|---|---|---|---|
-| P05 | `issuer_ids` | list of UUID strings, ≥ 1, unique | Required | all `filing_issuer.issuer_id` rows of the filing (E L756–768) | **keyword (MatchAny), required** | Mandatory issuer scope; a joint filing is found from either issuer (H §4.3 L128; F L771; `RET-I-06`, `IDX-U-07`) | S's single `issuer_id` **cannot** represent a joint filing. Refreshed by `IndexService.refresh_payload_issuers` when `filing_issuer` changes (F L239; G §9.2) | Settled (ratify with D08) |
-| P06 | `ciks` | list of `cik10`, same length and order as `issuer_ids` | Required | `filing_issuer.cik` | none (no `RetrievalFilters` CIK filter) | Diagnostics, display, ops | S: single `cik` keyword-indexed (S §5). H indexes `ciks`; no consumer found (N-07) | Settled field / Rec no index (D10) |
+| P05 | `issuer_ids` | list of UUID strings, ≥ 1, unique | Required | all `filing_issuer.issuer_id` rows of the filing (E L756–768) | **keyword (MatchAny), required** | Mandatory issuer scope; a joint filing is found from either issuer (H §4.3 L128; F L771; `RET-I-06`, `IDX-U-07`) | S's single `issuer_id` **cannot** represent a joint filing. Refreshed by `IndexService.refresh_payload_issuers` when `filing_issuer` changes (F L239; G §9.2) | Baseline-required (needs D08) |
+| P06 | `ciks` | list of `cik10`, same length and order as `issuer_ids` | Required | `filing_issuer.cik` | none (no `RetrievalFilters` CIK filter) | Diagnostics, display, ops | S: single `cik` keyword-indexed (S §5). H indexes `ciks`; no consumer found (N-07) | Baseline-required field / Rec no index (D10) |
 | P07 | `issuer_names` | list of strings | Optional | `filing_header_filer.conformed_name` ordered by `ordinal` (E L831–845) | none | Display; header text source | **Not positionally aligned with `issuer_ids`**: header filers include non-catalogued CIKs, `issuer_ids` only catalogued ones (N-06). S lacks it | Rec |
-| P08 | `archive_cik` | `cik10` | Required | `filing.archive_cik` (verified only; E L685+) | none | Builds/validates SEC URLs (V4; G §2.1) | S lacks it (S has one `source_url`) | Settled |
+| P08 | `archive_cik` | `cik10` | Required | `filing.archive_cik` (verified only; E L685+) | none | Builds/validates SEC URLs (V4; G §2.1) | S lacks it (S has one `source_url`) | Baseline-required |
 
 ### 3.3 Filing identity and dates
 
@@ -73,8 +82,8 @@ concerns against S, H, F/E) · **Status**.
 |---|---|---|---|---|---|---|---|---|
 | P09 | `accession_number` | string, `NNNNNNNNNN-YY-NNNNNN` | Required | `filing.accession_number` | **keyword, required** | `accessions` filter; select a filing's points | H's table calls it `accession`; F, E, S and `Citation` use `accession_number` (C §2.1's `accession` is a *form* label) | Rec (rename vs H) |
 | P10 | `form` | string, as reported | Required | `filing.form` | none (no consumer filters on `form`) | Display; `Citation.form` | S and H both index it | Rec (D10) |
-| P11 | `form_family` | keyword | Required | `filing.form_family` (C L116) | **keyword, required** | `form_families` filter | S lacks it | Settled |
-| P12 | `is_amendment` | bool | Required | `filing.is_amendment` (suffix `/A`, C L38) | **bool, required** | `include_amendments` filter | S lacks it | Settled |
+| P11 | `form_family` | keyword | Required | `filing.form_family` (C L116) | **keyword, required** | `form_families` filter | S lacks it | Baseline-required |
+| P12 | `is_amendment` | bool | Required | `filing.is_amendment` (suffix `/A`, C L38) | **bool, required** | `include_amendments` filter | S lacks it | Baseline-required |
 | P13 | `filing_date_int` *(Option A)* / `filing_date` *(Option B)* | integer `YYYYMMDD` / RFC 3339 UTC datetime at 00:00:00Z | Required | `filing.filing_date` (`date`, C L245) | **integer range / datetime range, required** | `filing_date_from/to` | H: `filing_date_int`; S: `filing_date` datetime. PR #4/#5 validator and fixtures encode Option B | **OPEN-D02** (Rec A) |
 | P14 | `report_period_end_int` *(A)* / `report_period_end` *(B)* | integer / datetime; **key absent** when null | Optional | `filing.report_date` (NULL when SEC value is empty, C L246) | **same type as P13, required** | `report_period_from/to` | S marks the index optional; F's contract field exists, so the index is required | **OPEN-D02** (Rec A) |
 | P15 | `fiscal_year` | integer; **key absent** when not derivable | Optional | **derived** at index time by rule D11-A1 from `filing.form_family`, `filing.report_date` and the verified header's `filing_header_filer.fiscal_year_end_mmdd`; never written back to PostgreSQL (no new canonical source, R11) | **integer, required** | `fiscal_years` filter (periodic reports only; null for 8-K, exhibits of 8-Ks, transition reports, ambiguous cases) | H: indexed, "conventions §4 label" but no stored source (N-02); S lacks it | **OPEN-D11** (Rec A1) |
@@ -83,27 +92,27 @@ concerns against S, H, F/E) · **Status**.
 
 | # | Field | Type | Req | Source | Index | Purpose | Compat | Status |
 |---|---|---|---|---|---|---|---|---|
-| P16 | `section_code` | keyword, e.g. `10K.ITEM_1A` | Required | `document_section.section_code` = `Locator.section_code` (H §1.2 L31–34) | **keyword, required** | `section_codes` filter | S: `section` = label like `"Item 1A"` — incompatible vocabulary | Settled |
-| P17 | `content_type` | keyword ∈ `narrative`/`table`/`mixed` | Required | `document_chunk.content_type` (C L133) | **keyword, required** | `content_types` filter | S lacks it | Settled |
+| P16 | `section_code` | keyword, e.g. `10K.ITEM_1A` | Required | `document_section.section_code` = `Locator.section_code` (H §1.2 L31–34) | **keyword, required** | `section_codes` filter | S: `section` = label like `"Item 1A"` — incompatible vocabulary | Baseline-required |
+| P17 | `content_type` | keyword ∈ `narrative`/`table`/`mixed` | Required | `document_chunk.content_type` (C L133) | **keyword, required** | `content_types` filter | S lacks it | Baseline-required |
 | P18 | `chunker_id` | keyword | Required | `document_chunk.chunker_id` | none (one chunker per collection, A10 L33) | Verify guard; provenance | S: `chunker_version` (different semantics: version of chunker vs identity incl. version) | Rec (D10) |
 | P19 | `normalized_artifact_id` | UUID string | Required | `document_chunk.normalized_artifact_id` (F L756–761) | none | Basis of `locator` offsets (S §3.2 L95); `Recall@k` "same normalized artifact" (L §5 L117) | S's single `artifact_id` is ambiguous between original and normalized (S L55). **New vs H** | Rec (D10) |
-| P20 | `locator` | object = F `Locator` | Required | `Locator` (F L743–746): `section_code`, `section_title`, `heading_path`, `anchor_id`, `page_hint` (string), `table_index`, `char_start`, `char_end`, `crosses_section` | none | Citation anchors, display, offsets | S shape `{locator_version, section, page(int), anchor, char_start, char_end}` is incompatible; no separate `locator_version` (P01 governs). `section_title`/`heading_path` live **only** here | Settled (ratify D08); duplicates dropped (D10) |
+| P20 | `locator` | object = F `Locator` | Required | `Locator` (F L743–746): `section_code`, `section_title`, `heading_path`, `anchor_id`, `page_hint` (string), `table_index`, `char_start`, `char_end`, `crosses_section` | none | Citation anchors, display, offsets | S shape `{locator_version, section, page(int), anchor, char_start, char_end}` is incompatible; no separate `locator_version` (P01 governs). `section_title`/`heading_path` live **only** here | Baseline-required (needs D08); duplicates dropped (D10) |
 
 ### 3.5 Text and integrity
 
 | # | Field | Type | Req | Source | Index | Purpose | Compat | Status |
 |---|---|---|---|---|---|---|---|---|
 | P21 | `text` | string, verbatim chunk text, **no header** | Required | `ChunkText.text` (F L763–764) | none | The only text ever quoted (`quote_excerpt`, H §8.1); V5 input | **Missing in S.** For C2/C3 `lexical_text` carries a header and cannot be quoted | **OPEN-D09** (Rec A: store) |
-| P22 | `text_sha256` | 64 lowercase hex | Required | `document_chunk.text_sha256` (E L992) | none | V5 `CITATION_TEXT_HASH_MISMATCH`; K T-16; `SEC-T-04` | S's `text_hash` hashes `lexical_text` (different value for C2/C3) | Settled |
-| P23 | `lexical_text` | string = `embed_text` byte-for-byte | Required | `ChunkText.embed_text` (F L763–764) | **full-text, BM25 (`qdrant_fulltext_bm25`), required** | Lexical retrieval; never quoted. Written explicitly: Cloud Inference does not store its input (CI-6, R7) | S: same name, different meaning (S: "normalized chunk text"); H §4.2 L121 = header + text for C2/C3, text for C1 | Settled field; params **OPEN-D07**; composition **OPEN-D06** |
+| P22 | `text_sha256` | 64 lowercase hex | Required | `document_chunk.text_sha256` (E L992) | none | V5 `CITATION_TEXT_HASH_MISMATCH`; K T-16; `SEC-T-04` | S's `text_hash` hashes `lexical_text` (different value for C2/C3) | Baseline-required |
+| P23 | `lexical_text` | string = `embed_text` byte-for-byte | Required | `ChunkText.embed_text` (F L763–764) | **full-text, BM25 (`qdrant_fulltext_bm25`), required** | Lexical retrieval; never quoted. Written explicitly: Cloud Inference does not store its input (CI-6, R7) | S: same name, different meaning (S: "normalized chunk text"); H §4.2 L121 = header + text for C2/C3, text for C1 | Baseline-required field; params **OPEN-D07**; composition **OPEN-D06** |
 | P24 | `embed_text_sha256` | 64 lowercase hex | Required | `document_chunk.embed_text_sha256` (E L993) | none | Integrity of `lexical_text`/embedded text in `verify`; carries S's `text_hash` under a correct name | S `text_hash` ≙ this field (value-equal, R3). Not in H's payload table | Rec (ratify D08) |
 
 ### 3.6 SEC URLs
 
 | # | Field | Type | Req | Source | Index | Purpose | Compat | Status |
 |---|---|---|---|---|---|---|---|---|
-| P25 | `sec_document_url` | `ArchiveUrl` | Required | the chunk's document (primary, EX-99, EX-13): `source_artifact.sec_source_url`; must equal `SecUrls` output for `archive_cik` (V4) | none | Citation link (H §8.1 step 4) | S: one `source_url`. V4 compares against registry-derived URLs, so payload URLs are a convenience, not a V4 prerequisite | Settled (H) |
-| P26 | `sec_filing_index_url` | `ArchiveUrl` | Required | `filing.sec_filing_index_url` (E L685+) | none | Citation link (always attached, H §8.1 step 4) | S lacks it | Settled (H) |
+| P25 | `sec_document_url` | `ArchiveUrl` | Required | the chunk's document (primary, EX-99, EX-13): `source_artifact.sec_source_url`; must equal `SecUrls` output for `archive_cik` (V4) | none | Citation link (H §8.1 step 4) | S: one `source_url`. V4 compares against registry-derived URLs, so payload URLs are a convenience, not a V4 prerequisite | Baseline-required (H) |
+| P26 | `sec_filing_index_url` | `ArchiveUrl` | Required | `filing.sec_filing_index_url` (E L685+) | none | Citation link (always attached, H §8.1 step 4) | S lacks it | Baseline-required (H) |
 
 ### 3.7 Provenance echoes (S-only; recommended **omitted**, D10 E1)
 
@@ -231,13 +240,13 @@ Mode `qdrant_fulltext_bm25` on `lexical_text`. Parameters and their status:
 
 | Parameter | Canonical | Evidence | Status |
 |---|---|---|---|
-| tokenizer | `word` | R (S, H, A4 L20); D default (`full-text-search.md` L66) | Settled |
-| lowercase | `true` | R (S, H, A4 L20); D default | Settled |
+| tokenizer | `word` | R (S, H, A4 L20); D default (`full-text-search.md` L66) | Baseline-required |
+| lowercase | `true` | R (S, H, A4 L20); D default | Baseline-required |
 | stemmer | `{type: "snowball", language: "english"}` | R requirement (H L95, A10 L15); D shape (QD-3); acceptance on 1.20.2 **L-02** | OPEN-D07 |
 | stopwords | `"english"` | R requirement; D shape (QD-3); **L-02** | OPEN-D07 |
 | phrase matching | **omitted** (Rec D07-B); `true` under D07-A | R (S L31, A4 L20); D: independent of BM25, serves only the Phrase Match filter (QD-2) | **OPEN-D07** |
 | BM25 scoring | request `{type: "bm25"}` (`true` is equivalent, QD-1); record the **verbatim read-back** | R "enabled"; D request forms; read-back **L-01** | OPEN-D07 |
-| `k`, `b` | query-time, `k = 1.2`, `b = 0.75` (H §4.1; documented defaults); the parameter is named `k`, not `k1` | D (QD-4) | Settled (values frozen with the lexical config) |
+| `k`, `b` | query-time, `k = 1.2`, `b = 0.75` (H §4.1; documented defaults); the parameter is named `k`, not `k1` | D (QD-4) | Documented (D); values frozen with the lexical config |
 
 Record in `index_manifest.lexical_config` (E L1136) a canonical-JSON object (C §2.2 `canonical_json`)
 holding the settings, **the verbatim `payload_schema.lexical_text` read-back**, the query-time `k`

@@ -1,13 +1,17 @@
-# AMB-08 — Open Decisions Register (revision 2)
+# AMB-08 — Open Decisions Register (revision 3)
 
-**Status:** PROPOSAL for owner decision. **AMB-08 is not resolved.** Every decision below is
-*open*; "Recommended" is the architect's recommendation, not a decision. Nothing here amends
-`architecture-design/v0.9.3/`, `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md`,
-ADR-0004 (Qdrant) or ADR-0013.
-**Date:** 2026-11-23 (revision 2 of the same day) · **Base:** PR #4 head
-`47e765825ac221908fbcca6b86c3d37f1fa25f18` · **Part of:** `OWNER_DECISION_BRIEF.md` (start there; its
-§4 is the one-page decision matrix) · companions: `CANONICAL_PAYLOAD_PROPOSAL.md`,
-`COMPATIBILITY_AND_REBUILD_ANALYSIS.md`, `TRACEABILITY_MATRIX.md`, `EVIDENCE_LOG.md`.
+**Status:** PROPOSAL for owner decision. **AMB-08 is not resolved and all 12 decisions are open.**
+"Recommended" is the architect's recommendation, not a decision. **Nothing in this package is
+approved:** `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` remains the only
+owner-approved Qdrant collection contract, and the PR #4/#5 validators correctly enforce it. A
+"spec v2.0.0" does not exist; it would be drafted only if the owner chooses D08-A and would bind
+only after a separate owner approval. Nothing here amends `architecture-design/v0.9.3/`, spec
+v1.0.1, ADR-0004 (Qdrant) or ADR-0013.
+**Date:** 2026-11-23 (revision 3 of the same day) · **Base:** PR #4 head
+`47e765825ac221908fbcca6b86c3d37f1fa25f18` · **Implementation reviewed:** PR #5 head
+`660f08f91a007cb23ac5d695b2fe1fdca17030e3` (read only) · **Part of:** `OWNER_DECISION_BRIEF.md`
+(start there) · companions: `CANONICAL_PAYLOAD_PROPOSAL.md`, `COMPATIBILITY_AND_REBUILD_ANALYSIS.md`,
+`TRACEABILITY_MATRIX.md`, `EVIDENCE_LOG.md`.
 
 **Identifiers.** Decisions are `AMB08-D01 … AMB08-D12` (short form `D01 … D12` inside this
 package). They are deliberately *not* numbered `D-nn`: the sealed register already uses
@@ -17,27 +21,30 @@ into that register is the owner's step.
 **Source abbreviations** are defined in `TRACEABILITY_MATRIX.md` §1 (`S` = spec v1.0.1, `H`, `E`,
 `F`, `G`, `C` = conventions, `A10` = sealed ADR-0010, `A4` = `docs/decisions/ADR-0004…`, `CHK` =
 `specs/chunking_experiments.v1.0.yaml`, `PF` = `specs/integration_preflight.v1.1.yaml`). Vendor
-statements `CI-n` and `QD-n` and tokenizer measurements are in `EVIDENCE_LOG.md`.
+statements `CI-n`, `QD-n`, `LG-n` and tokenizer measurements are in `EVIDENCE_LOG.md`.
 **Evidence levels:** **R** repo-recorded · **D** vendor-documented (read this session at a pinned
 commit; not observed on the owner's cluster) · **M** measured locally · **V** vendor claim cited by a
-repo document, not re-read · **L** needs live Qdrant 1.20.2 verification · **I** inference.
+repo document, not re-read · **L** needs live Qdrant 1.20.2 verification · **X** contractual or
+legal: depends on the owner's Qdrant Cloud agreement, DPA, sub-processor terms, IIT policy or
+applicable law; settled neither by documentation nor by the cluster · **I** inference.
 
 ## Authority of the sources — what "binding" means in this register
 
 | Class | Documents | Effect here |
 |---|---|---|
 | **A1 owner-accepted** | E (D-29; Q §2.3 ticked 2026-11-23); S v1.0.1 ("Owner-approved design", S L3); A4 ("Accepted for implementation on the feature branch; merge remains subject to PR review", A4 L3); D-15 (Qdrant Free); D-01 (package adopted as the controlling proposed baseline) | Binding |
-| **A2 controlling baseline, individually unticked** | C, F, G, H, I, L, N, O, A10, A13 and `specs/` (Q §2.2–§2.3 unticked; ADRs "Proposed") | Binding unless amended; D-01 requires changes "recorded as ADR amendments" |
-| **A3 proposal** | this package; PR #5's existing AMB-08 proposal | No authority |
+| **A2 controlling baseline, individually unticked** | C, F, G, H, I, K, L, N, O, A10, A13 and `specs/` (Q §2.2–§2.3 unticked; ADRs "Proposed") | Binding unless amended; D-01 requires changes "recorded as ADR amendments" |
+| **A3 proposal** | this package (including any future spec v2.0.0 draft); PR #5's existing AMB-08 proposal | No authority |
 
 A **binding requirement** below is an A1 or A2 statement that no option contradicts. Where an A1 or
 A2 statement conflicts with another (chiefly S against C, E and H), the conflict *is* the decision:
-no precedence is assumed and each side is cited. Standing restrictions for this work: the sealed
-package and spec v1.0.1 are never edited; no collection is created and nothing is upserted.
+no precedence is assumed and each side is cited. Any option that departs from S takes effect only
+through an owner-approved amendment of S. Standing restrictions for this work: the sealed package
+and spec v1.0.1 are never edited; no collection is created and nothing is upserted.
 
-## 0. Index of decisions
+## 0. Decision matrix
 
-Gate tags (from milestone plan `O` §2 and `CHK` freeze fields):
+Gate tags (from milestone plan `O` §2, `CHK` freeze fields and K §1):
 
 | Tag | Meaning |
 |---|---|
@@ -46,37 +53,39 @@ Gate tags (from milestone plan `O` §2 and `CHK` freeze fields):
 | **B-BUILD** | Before the first embedding/upsert |
 | **B-FREEZE** | Before the retrieval freeze (`CHK` `experiment.freeze.frozen_fields`) |
 | **B-M1** | Wording of the M1 exit criterion (N §7 L87) |
+| **B-USERS** | Before any real end-user query text is sent to Cloud Inference (first user-facing use, at the latest M9 deployment). M6 and M8 use only SEC public text and the project-authored evaluation queries |
 
 No decision blocks M2 (catalogue), M4 (availability/XBRL) or M5 (corpus frozen with no index;
-`O` §2 M5 row "no embedding or indexing"). The full matrix with alternatives, consequences,
-milestone impact and live dependency is `OWNER_DECISION_BRIEF.md` §4; this index must agree with it.
+`O` §2 M5 row "no embedding or indexing"). Milestones: M2 catalogue, M3 registry, ingestion and
+chunkers, M6 indexing and retrieval experiments, M8 LangGraph orchestration. The concise owner view
+(defaults, unresolved evidence, consequences) is `OWNER_DECISION_BRIEF.md` §8 and must agree with
+this matrix.
 
-| ID | Decision | Recommended | Gate | Live dependency |
-|---|---|---|---|---|
-| AMB08-D01 | Payload status enumeration | **A** `{active, withdrawn, superseded}`, field `doc_status`, allow-list `== active` | B-CREATE | L-10 |
-| AMB08-D02 | Date representation | **A** integer `YYYYMMDD` | B-CREATE | L-05, L-10 |
-| AMB08-D03 | Payload schema version | **A** `payload.v1` + explicit supersession of the H §4.2 table | B-CREATE | none |
-| AMB08-D04 | Point-ID rule | **A** `point_id = chunk_id` | B-CREATE, B-BUILD | L-07 (minor) |
-| AMB08-D05 | Collection naming | **A** `cii_{env}_{index_id}` + reserved canary prefix + segment definitions | B-CREATE | L-09 |
-| AMB08-D06 | Embedding input and size | **a-A** fixed serialization, no caller prefix · **b-T1** tokenizer-aware cap of 500 tokens · **c-Z1** keep targets, report effective sizes | B-M3, B-BUILD | L-06 |
-| AMB08-D07 | BM25 text-index configuration | **B** word + lowercase + English Snowball + English stopwords + BM25, **no phrase matching** | B-CREATE, B-FREEZE | L-01, L-02, L-04, L-11 |
-| AMB08-D08 | Authority and amendment vehicle | **A** spec v2.0.0 + ADR-0004 amendment note; sealed package untouched | B-CREATE (root) | none |
-| AMB08-D09 | Citation-text placement | **A** store verbatim `text` and `lexical_text` | B-CREATE | L-11 |
-| AMB08-D10 | Payload-index set and provenance echoes | **B** 11 filter-driven indexes; `normalized_artifact_id` required; echoes omitted (E1); display fields in `locator` (D1) | B-CREATE | L-05, L-08, L-11 |
-| AMB08-D11 | `fiscal_year` rule | **A1** derive at index time from the verified header's fiscal-year end, `report_date` and form; null when not derivable; no new canonical source | B-BUILD | none (L-10 for absent keys) |
-| AMB08-D12 | Embedding port, canary, IIT-text amendment | **A** dual-mode Document-aware `VectorStore`; canary from a canary collection | B-BUILD, B-M1 | L-06 |
+| ID | Decision | Recommended default (open) | Alternatives | Consequences of the default | M2 | M3 | M6 | M8 | Live / external dependency | Gate |
+|---|---|---|---|---|---|---|---|---|---|---|
+| AMB08-D01 | Payload status enum | **A** `{active, withdrawn, superseded}`, field `doc_status`, allow-list `== active` | B `DerivedRowStatus` + delete on withdrawal · C S's `staged/indexable/superseded/quarantined` · D A + `quarantined` | One C §3 enum registration; cheap status flips; filter fails closed; renames S's `document_status` (needs the S amendment) | none | none | status field, keyword index, filter, G §9.2 withdrawal path | relies on the filter | L-10 | B-CREATE |
+| AMB08-D02 | Date encoding | **A** integer `YYYYMMDD` (`filing_date_int`, `report_period_end_int`) | B datetime (date-only strings documented) · C both · D keyword (not viable) | Dates stay calendar dates; replaces S's `filing_date` datetime index (S amendment; PR #4/#5 validator lists change) | none | none | filter translator, index type, validator lists | `filing_date_range` translated | L-05, L-10 | B-CREATE |
+| AMB08-D03 | Payload schema version | **A** `payload.v1` + statement that the proposed table supersedes H §4.2 | B `payload.v2` · C semver | Keeps E/F/`PayloadV1` names; replaces S's `1.0.1` value (S amendment) | none | none | manifest row, `PayloadV1`, JSON Schema snapshot | none | none | B-CREATE |
+| AMB08-D04 | Point ID | **A** `point_id = chunk_id` | B S's `UUIDv5(NS_POINT, chunk_id)` + E column · C mixed | No new constant; no `chunk_id` index; departs from S §4 (S amendment) | none | none (`chunk_id` identical) | upsert mapper, index list, `CT-03` vectors | none | L-07 (minor) | B-CREATE, B-BUILD |
+| AMB08-D05 | Collection naming | **A** `cii_{env}_{index_id}`, reserved canary prefix, segment definitions | B single `cii_dev_v1` · C `cii_dev_v1` for canary + A | One collection per chunker and index; passes PR #5's name allowlist; replaces S's `cii_dev_v1` (S amendment); owner maps `{env}` | none | none | names, manifest rows, config default | none | L-09 | B-CREATE |
+| AMB08-D06 | Embedding input and chunk size | **a-A** fixed serialization · **b-T1** tokenizer-aware cap of 500 actual tokens · **c-Z1** keep targets, report effective sizes | a: B, C · b: T2, T3, T4 · c: Z2, Z3 | No silent truncation; pinned tokenizer at M3; effective C1/C2 sizes converge; corpus distribution measured at M3 | none | chunker output, cap check, table row groups, header | effective sizes reported; canary texts | none | L-06; M3 corpus measurement | B-M3, B-BUILD |
+| AMB08-D07 | BM25 text index | **B** word, lowercase, Snowball English, English stopwords, BM25, **no phrase matching** | A = B + phrase matching (S-conformant) · C S-literal · D minimal | **Departs from owner-approved S §2 L31; needs an explicit owner-approved amendment of S before any collection omits phrase matching**; PR #4/#5 validators enforce it until then | none | none | index request, validator, `TextQuery`, freeze | no phrase filters for the agent | L-01, L-02, L-04, L-11 | B-CREATE, B-FREEZE |
+| AMB08-D08 | Authority and amendment vehicle | **A** draft spec v2.0.0 + ADR-0004 note for owner approval; sealed package untouched | B align the architecture to S · C keep both | v2.0.0 binds only after separate approval; until then S v1.0.1 governs every collection | none | none | root of every B-CREATE item | none | O-1 confirmation | B-CREATE |
+| AMB08-D09 | Citation-text placement | **A** store verbatim `text` and `lexical_text` | B hydrate from object storage · C `header_len` | One round trip; about 2× payload text; adds a field S lacks (S amendment) | none | none | payload writer/reader, sizing, citation validator | critic reads `text` | L-11 | B-CREATE |
+| AMB08-D10 | Index set and echoes | **B** 11 filter-driven indexes; `issuer_ids` keyword; `normalized_artifact_id` required; E1; D1 | A H-literal · C S-literal · sub-choices `uuid`, E2, D2 | Every index has a consumer; replaces S §5's list (S amendment) | none | none | index creation, validator, sizing | planner filters rely on them | L-05, L-08, L-11 | B-CREATE |
+| AMB08-D11 | `fiscal_year` rule | **A1** derive from the verified header's FYE, `report_date` and form; periodic reports only; null when ambiguous | A1-R · A2 · B XBRL `fy` · C, D (new stored source) · E · F | No new canonical source; no issuer-level assumption beyond the header value (see D11); recomputed if the header changes | none (A2 only) | header FYE input; function and tests | computed at upsert | planner uses `filing_date_range` for 8-K/EX-99 | M3 check of header FYE semantics; L-10 | B-BUILD |
+| AMB08-D12 | Embedding port, canary, residency mode, IIT text | **A** dual-mode Document-aware `VectorStore`; canary-collection read-back · residency **R-a** Cloud Inference for public SEC text and project-authored queries now; decide user-query mode before B-USERS | B embed-only (not documented) · C local FastEmbed · residency R-b, R-c, R-d (§D12) | CI offline; M1 wording changes; real user queries wait for the owner's region and terms decision | none | none (fakes) | port, canary, usage ledger | executor's query-embedding call disappears | L-06; X items (terms, retention, region) | B-BUILD, B-M1, B-USERS |
 
-**Changes from revision 1** (same day): every decision now separates binding requirements from
-choices; D04's gate adds B-BUILD (the summary table had omitted it); D06 is split into
-serialization (a), cap rule (b) and size targets (c) with measured tokenizer evidence; **D07's
-recommendation changes from A to B** because the vendor documents phrase matching as a filter-only
-feature independent of BM25 (QD-2) and no CII filter uses it; D11 is rewritten as a deterministic
-rule with seven alternatives; D12's option B is marked "not documented" (CI-11) and a raw-vector
-path for CI is added (CI-12).
+**Changes in revision 3:** reviewed against PR #5 at `660f08f` (`COMPATIBILITY_AND_REBUILD_ANALYSIS.md`
+§12); every departure from S is marked as needing an S amendment; D07 and D08 state that nothing
+proposed is approved; D11's header-value assumption corrected (inference, not documented) and a
+recompute-on-change rule added; D12 gains a residency mode and the B-USERS gate
+(`COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §13); evidence level X added. **Revision 2:** binding
+requirements separated from choices; D06 split; D07 changed from A to B; D11 rule; D12 raw-vector
+path.
 
-**Suggested order:** D08 first (it fixes which sources are canonical), then D01–D05 and D09–D11
-(fixed by D08's direction and mostly independent), then D06, D07 and D12, which also carry live
-checks.
+**Suggested order:** D08 first (it fixes which document governs), then D01–D05 and D09–D11, then
+D06, D07 and D12, which also carry live or external evidence.
 
 Each block ends with an owner line. A decision is recorded only when the owner ticks it.
 
@@ -460,6 +469,15 @@ silent substitution.
 if the owner foresees Phrase Match filters (for example exact-phrase evidence searches); decide
 before the retrieval freeze either way.
 
+**Amendment required (B only).** Option B **departs from the owner-approved spec v1.0.1** (S §2
+L31 "Phrase matching | `true`"; S §9 L194 makes it a preflight check). It can take effect only
+through an **explicit, owner-approved amendment of S** (the spec v2.0.0 of D08-A, or a narrower
+amendment if D08 is decided otherwise). Until such an amendment is approved, phrase matching remains
+a requirement of the only approved contract, and the PR #4/#5 validators correctly fail any
+collection without it (`COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §12.3). Choosing A needs no S
+amendment for this parameter; stemmer and stopwords (binding through A10/H) are additions to S under
+either option.
+
 **If delayed.** The text-index request cannot be written or validated; `lexical_config_hash` cannot
 be frozen.
 
@@ -508,6 +526,14 @@ names, hashes, dates, status, naming, indexes and lexical configuration (`CANONI
 `text_sha256` added; collection `cii_dev_v1` replaced (D05).
 
 **Recommendation: A.**
+
+**Status of the proposed spec v2.0.0 (not approved).** No v2.0.0 exists. Choosing A authorises
+*drafting* it; the draft is an A3 proposal and becomes binding only when the owner approves it by
+the same route that approved v1.0.1 (S §9's first gate, "Owner approves the collection design
+direction"). Until then: spec v1.0.1 governs any Qdrant collection; the PR #4/#5 validators remain
+correct; nothing in this package may be implemented as if v2.0.0 were in force. Choosing A is
+therefore an authority change *in two steps*: the decision now, the approval of the drafted text
+later. The owner can also approve the direction and reject the drafted wording.
 
 **If delayed.** Every other decision lacks a home document; PR #5's AMB-08 row cannot close.
 
@@ -634,8 +660,11 @@ when no stored column holds a filing-level fiscal-year label (N-02)?
 
 **Stored inputs available (R, `EVIDENCE_LOG.md` E3).** `filing.report_date` (SEC `reportDate`,
 NULL when empty) and `form`/`form_family`; `filing_header_filer.fiscal_year_end_mmdd` from the
-**verified header**, per FILER section (point-in-time, E L838, G §2.1 L71); `issuer.fiscal_year_end_mmdd`
-from SEC submissions `fiscalYearEnd` (the **current** value, E L559, E-16); after M4,
+**verified header**, per FILER section (E L838, G §2.1 L71), as captured by CII (the header page is
+cached as immutable, G L45, but SEC can change it, which the integrity check detects, G L587; that
+its FYE is the value *at filing* is an inference from VAL L181 "SIC at filing", not documented);
+`issuer.fiscal_year_end_mmdd` from SEC submissions `fiscalYearEnd` (the **current** value, E L559,
+E-16); after M4,
 `financial_fact.reported_fiscal_year` = companyfacts `fy` of the reporting filing (E L1024).
 **Not stored:** filing-level `dei:DocumentFiscalYearFocus` (filing-level XBRL is deferred, O §1 L12).
 
@@ -646,7 +675,8 @@ from SEC submissions `fiscalYearEnd` (the **current** value, E L559, E-16); afte
    event date: a Q4 earnings release dated 29 January would otherwise carry the next year's label.
 2. `report_date` null → null.
 3. FYE = `filing_header_filer.fiscal_year_end_mmdd` of every catalogued filer of the filing (the
-   `issuer_ids`); any value missing or invalid → null; values that differ → null.
+   `issuer_ids`, matched to header rows by CIK); an issuer without a header FILER row, or any value
+   missing or invalid → null; values that differ → null.
 4. 10-K family: `a` = the FYE anniversary nearest `report_date`; `|report_date − a|` > 10 days → null
    (likely a fiscal-year change); otherwise label = `report_date.year`.
 5. 10-Q family: `E` = first FYE anniversary strictly after `report_date + 10 days`; if FYE is **not**
@@ -656,8 +686,26 @@ from SEC submissions `fiscalYearEnd` (the **current** value, E L559, E-16); afte
    G §5.3's `next_fiscal_year_end`.
 
 The payload key is absent when the value is null. `IndexService.verify` recomputes it (invariant
-I-15). After M4, where `financial_fact` rows of the accession carry `reported_fiscal_year`, a
-difference is logged as a verification warning without changing the value.
+I-15). When the integrity check updates `filing_header_filer` rows (G L587), the value is
+recomputed and refreshed with `set_payload`, on the same path that already refreshes `issuer_ids`.
+After M4, where `financial_fact` rows of the accession carry `reported_fiscal_year`, a difference is
+logged as a verification warning without changing the value.
+
+**Issuer-assumption check.** A1 assumes nothing about an issuer beyond what its own filing states:
+
+| Possible assumption | A1 | Basis |
+|---|---|---|
+| All issuers have a December year-end | **no**: uses each filing's header FYE | step 3 |
+| An issuer's FYE never changes | **no**: per-filing value; a 10-K more than 10 days from the anniversary yields null | steps 3–4 |
+| The header FYE is the value at filing | **inference, to verify at M3** on recorded headers (an issuer before and after a fiscal-year change); if false, 10-K labels stay protected by step 4, 10-Q labels of years before a change could be wrong | VAL L181; G L45, L587 |
+| A 10-K's `reportDate` is its fiscal year end; a 10-Q's is its quarter end | baseline, not new: G L419 and H §10.5 use the same semantics | G L419; H L287–289 |
+| Co-registrants share a year-end | **no**: differing values give null | step 3 |
+| 8-K dates map to fiscal years | **no**: null | step 1 |
+| The label equals the issuer's own name for its fiscal year | **no**: it is CII's C §4 label; displays show actual dates (C L252). For 52/53-week years ending in early January the two differ, which the M8 planner must expect | C L252 |
+
+Options A2 (current submissions FYE assumed valid for past filings), A1-R (issuer history used to
+infer a floating year-end) and B (XBRL availability) do add issuer-level assumptions; that is why
+they are not the default.
 
 **Synthetic test table (expected labels).**
 
@@ -685,7 +733,7 @@ registered 10-K `report_date`s differs from the anniversary), which reads more r
 
 | Option | Source | Consequences |
 |---|---|---|
-| **A1** (recommended) | Rule above; header FYE only | + Deterministic; inputs immutable per filing (verified header); no new storage; testable at M3. − Nulls for 8-K, transition reports, co-registrants with different FYEs and the 52/53-week edge; residual risk above |
+| **A1** (recommended) | Rule above; header FYE only | + Deterministic; inputs as captured from the verified header and recomputed if it changes; no new storage; testable at M3. − Nulls for 8-K, transition reports, co-registrants with different FYEs and the 52/53-week edge; residual risk above |
 | **A2** | A1, falling back to `issuer.fiscal_year_end_mmdd` when the header lacks the value | + Fewer nulls. − The fallback is the *current* FYE, wrong for filings before a fiscal-year change; the value can change on a submissions refresh (payload refresh needed) |
 | **B** | XBRL `fy` (`financial_fact.reported_fiscal_year`) of the accession | + Issuer-reported. − Only after M4 and only for XBRL filings with facts; for 52/53-week years ending in early January `fy` contradicts C §4 (C amendment or accepted mismatch) |
 | **C** | Filing-level `dei:DocumentFiscalYearFocus` | − Requires the deferred filing-level XBRL ingestion and a new stored field: a **new canonical source** (E amendment, owner approval) |
@@ -713,11 +761,11 @@ Owner: ☐ A1 ☐ A1-R ☐ A2 ☐ B ☐ C ☐ D ☐ E ☐ F ☐ other: ________
 
 ---
 
-## AMB08-D12 — Dense-embedding port, canary procedure and amendment of IIT-embedding text
+## AMB08-D12 — Dense-embedding port, canary procedure, residency mode and amendment of IIT-embedding text
 
 **Question.** With dense vectors produced by Qdrant Cloud Inference, what replaces the
-`EmbeddingModel` port, how is the embedding canary produced, and which IIT-embedding text is amended
-and when?
+`EmbeddingModel` port, how is the embedding canary produced, which text may be sent to the
+US-hosted inference service and when, and which IIT-embedding text is amended?
 
 **Binding requirements (not choices).**
 
@@ -729,6 +777,12 @@ and when?
 * No live SEC or model calls in CI (N §1 L8, A2).
 * S §6 L153–158 (A1): a synthetic canary confirms model, prefix behaviour and 384-dimensional vectors
   before corpus ingestion.
+* "Do not send non-public or sensitive data to provider-managed inference until data-processing
+  region, retention and terms are confirmed for that data class" (S §8 L182, A1; A4 L46, L60, A1).
+  User queries "may contain personal data" (K L18, A2) and are masked only in `query_text_redacted`,
+  logs and traces (K L109), so **until the X items of
+  `COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §13 are confirmed, only public SEC text and project-authored
+  or synthetic queries may be sent to Cloud Inference** (R13).
 
 **Documented facts (D).** No embed-only path exists in the v1.20.x API (CI-11); the open-source
 server does not implement `Document` inference (CI-12); stored vectors can be read back (QD-13);
@@ -754,7 +808,29 @@ the vehicle for each. None is edited here; the sealed ones go into the next arch
   Inference satisfies the rubric's embedding item is outside AMB-08 and belongs to the owner and the
   rubric authority.
 
-**Recommendation: A.**
+### D12-R — Residency mode for real user queries (decide before B-USERS)
+
+Facts (`COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §13): stored points stay in the Seoul cluster
+(LG-3, D); free-model inference runs in the US (CI-9, D); telemetry and logs go to Qdrant's US
+management plane (LG-4, D); whether short queries are embedded in the cluster's network for a free
+model is unclear (CI-8 versus CI-9); retention and logging of inference inputs, the transfer
+mechanism and the binding Cloud terms and DPA were not read (X). **The repository defines no
+required data region**; the owner must state it.
+
+| Option | What goes where | Consequences |
+|---|---|---|
+| **R-a** | Cloud Inference (US) for SEC public text and project-authored evaluation queries now; real user queries only after the owner states the required region and confirms terms, retention and IIT policy (X items), and only as the **redacted** query text | + No change to A4 or D12-A. + M6 and M8 proceed. − Real user traffic waits for the owner and legal review; US processing must be acceptable for the data class |
+| **R-b** | As R-a for SEC text, but user queries embedded **locally** (FastEmbed, same model) and sent as raw vectors | + User text never reaches the inference service. − Cloud and local vectors must be shown to share one space (cosine on canary texts, L-06); prefix added by the caller (S §6 L151); local CPU at query time |
+| **R-c** | All embedding local (FastEmbed in the CII process, A4 L38 fallback); raw vectors upserted to the cluster | + No third-party inference for any text; region = CII host + cluster region. − Amends A4 decision 2 (owner); D12 becomes client-side vectors; prefixes by the caller; indexing CPU on the CII host |
+| **R-d** | Move the cluster and inference to a region with documented in-region inference (EU clusters infer in the EU, CI-9) with a paid model | − Free models are US-only (CI-9), so a paid model of different dimensions: amends A4 decision 2 and D-15; helps only if the required region is the EU |
+
+Telemetry and logs reach the US management plane under every option that keeps a Managed Cloud
+cluster (LG-4). Hybrid Cloud keeps the data plane and database logs in your infrastructure but still
+shares telemetry and configuration with Qdrant; only Private Cloud shares none (LG-5). Both are paid,
+and Cloud Inference availability there is not documented.
+
+**Recommendation: A, with residency R-a**, and the owner's statement of the required region before
+B-USERS. If that region excludes the US for user text, choose R-b (smallest change) or R-c.
 
 **If delayed.** `embedding_canary_hash` cannot be produced; the cap source stays tied to an IIT
 endpoint that does not exist (D06); the M1 exit criterion contradicts the approved direction.
@@ -762,15 +838,19 @@ endpoint that does not exist (D06); the M1 exit criterion contradicts the approv
 **Impact.** M1: exit-criterion wording (B-M1); preflight checks P-EMB-01…07 replaced by Qdrant
 inference checks. M2/M3: none (M3 uses fakes). M6: port, canary, usage ledger, preflight. M8: the
 executor's "query embedding only" model call (I L131) disappears, since the query text travels as a
-`Document`; the `embeddings.*` capability flags (I L120) change source.
+`Document`; the `embeddings.*` capability flags (I L120) change source. M9: real user queries are
+gated by D12-R (B-USERS).
 
 **Live dependency.** L-06: determinism of inference vectors (the canary hash compares rounded
-vectors), vector read-back, usage reporting, retention terms (undocumented); the canary collection
-write needs separate authorisation.
+vectors), vector read-back, usage reporting; under R-b also cloud/local vector equivalence; the
+canary collection write needs separate authorisation. **External (X):** Cloud terms, DPA,
+sub-processors, retention and logging of inference inputs, transfer mechanism, IIT policy, required
+region.
 
-**Gate:** B-BUILD; B-M1 (wording). **Related:** AMB-05, AMB-06, A4, R-20, D06.
+**Gate:** B-BUILD; B-M1 (wording); B-USERS (residency mode). **Related:** AMB-05, AMB-06, A4, R-20,
+D06, D-16.
 
-Owner: ☐ A ☐ B ☐ C ☐ other: ________ M1 wording: ☐ approve ☐ amend: ________
+Owner: ☐ A ☐ B ☐ C ☐ other: ________ M1 wording: ☐ approve ☐ amend: ________ Residency: ☐ R-a ☐ R-b ☐ R-c ☐ R-d · Required region: ________
 
 ---
 
@@ -793,6 +873,8 @@ are not options.
 | R10 | Chunks leave room for 2 special tokens and the 2-token `"passage: "` prefix inside 512 | S §6 L160; `EVIDENCE_LOG.md` E1.3 | R/M |
 | R11 | `fiscal_year` gets no new canonical stored source without an approved E amendment; only D11 options C and D would create one | E accepted (D-29); standing instruction | R |
 | R12 | Qdrant is a rebuildable index; PostgreSQL and object storage are canonical | A4 decision 5; S §1 L16; G §9.4 | R |
+| R13 | Until region, retention and terms are confirmed for user-query data, only public SEC text and project-authored or synthetic queries go to Cloud Inference | S §8 L182; A4 L46, L60; K L18 | R |
+| R14 | Every departure from S (point ID, names, types, status, dates, indexes, phrase matching, collection name) takes effect only through an owner-approved amendment of S; until then the PR #4/#5 v1.0.1 validators are correct | S L3 (owner-approved); D-01 | R |
 
 ## What this register does not decide
 
@@ -802,3 +884,5 @@ are not options.
   collect, not decisions.
 * Contents of M6 experiments beyond the constraints stated here.
 * Whether Cloud Inference satisfies the capstone rubric's "embeddings" item (D12).
+* Legal questions (applicable data-protection law, transfer mechanism, contract coverage of the free
+  tier): the package lists them as X items for the owner; it gives no legal advice.

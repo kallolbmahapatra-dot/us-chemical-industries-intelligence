@@ -1,10 +1,11 @@
-# AMB-08 — Compatibility and Rebuild Analysis (revision 2)
+# AMB-08 — Compatibility and Rebuild Analysis (revision 3)
 
 **Status:** PROPOSAL / analysis for owner decision. **AMB-08 is not resolved.** Nothing here amends
 `architecture-design/v0.9.3/`, `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md`, ADR-0004
 (Qdrant) or ADR-0013. No collection was created, no point written, no embedding generated, no live
 Qdrant request made, and no credential requested.
-**Date:** 2026-11-23 (revision 2) · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18`.
+**Date:** 2026-11-23 (revision 3) · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18` ·
+**Implementation reviewed:** PR #5 head `660f08f91a007cb23ac5d695b2fe1fdca17030e3` (read only).
 **Companions:** `OWNER_DECISION_BRIEF.md`, `OPEN_DECISIONS.md` (decisions `AMB08-Dnn`),
 `CANONICAL_PAYLOAD_PROPOSAL.md` (fields `Pnn`, invariants `I-nn`), `TRACEABILITY_MATRIX.md`
 (abbreviations in its §1), `EVIDENCE_LOG.md` (vendor statements `CI-n`, `QD-n`; tokenizer data).
@@ -12,7 +13,14 @@ Qdrant request made, and no credential requested.
 **Evidence levels.** **R** repo-recorded · **D** vendor-documented, read this session at a pinned
 commit (`EVIDENCE_LOG.md` E2), not observed on the owner's cluster · **M** measured locally ·
 **V** vendor claim cited by a repo document, not re-read · **L** needs live Qdrant 1.20.2
-verification · **I** inference.
+verification · **X** contractual or legal (owner's agreement, DPA, IIT policy, applicable law) ·
+**I** inference. Nothing proposed here is approved: spec v1.0.1 is the only owner-approved collection
+contract.
+
+**Revision 3 changes.** §12 reviews the proposal against PR #5 at `660f08f` field by field and states
+the outcome of the v1.0.1 validator; §13 assesses data residency; §7.3.1 separates what the
+tokenizer evidence settles now from what needs M3 corpus measurement; §9.2 and §9.5 no longer
+present recommendations or an unapproved v2.0.0 as binding.
 
 **Revision 2 changes.** §6, §7, §9 and §10 rewritten from vendor documentation and tokenizer
 measurement; §9 now separates point-ID, payload, naming and embedded-text changes and states for
@@ -245,6 +253,25 @@ for all; the current cap protects prose but not tables; the effective sizes of C
 (D06c). The samples are single texts (one official form text, the rest synthetic): the corpus
 distribution is measured at M3 with the pinned tokenizer.
 
+#### 7.3.1 What is settled now and what needs M3 corpus measurement
+
+| Finding | Status | Why |
+|---|---|---|
+| Tokenizer = XLM-R `Unigram`, 250,002 entries; 2 special tokens; `"passage: "` 2 tokens, `"query: "` 3 tokens; `\n\n` costs 0 | **Settled now** (M) for the published model files; the copies are redistributions, byte identity with the upstream repository is unverified (E1.1) | Properties of the tokenizer, not of the corpus |
+| Budget 508 (no margin) / 500 (8-token margin) | **Settled now** given a 512-token window; the provider's window value and prefix counting are **L-06** (T7) | Arithmetic on fixed overheads |
+| `ceil(chars/4)` under-counts dense content; pipe tables at about 2.4 characters per token exceed the current `0.8 × 512` cap | **Direction settled** (M on samples): table rendering is defined by H §1.1 and numerals split into many tokens | Mechanism, independent of which filings are in the corpus |
+| Decision D06b-T1 (count actual tokens with the pinned tokenizer, cap 500) | **Decidable now**: the rule adapts to whatever the corpus contains | Mechanism, not a statistic |
+| Evaluation queries ≤ 31 tokens; planner `query_text` ≤ 300 characters (I L155), so queries stay far below the budget | **Settled now** (M on the 80 project queries) | Real project data |
+| Distribution of actual tokens per chunk and chunker (p50, p95, p99, max) and the share of chunks stopped by the cap | **M3** | Depends on real filings, layouts and sectioning |
+| Characters per token by `content_type` and section (risk factors, MD&A, financial statements, notes, EX-99 releases) | **M3** | Samples here are one official form text plus synthetic text |
+| Header token distribution (real conformed names, co-registrant counts, section titles) | **M3** | Synthetic headers measured 28–65 tokens |
+| Table row groups: rows per chunk, share of tables split, the largest single row (a row above the C2/C3 budget of 436 conflicts with H §2.1's "never split mid-row" and needs a rule) | **M3** | Real table widths unknown |
+| Whether effective C1/C2/C3 sizes justify D06c-Z1 or call for Z2 | **M3**, reported before chunk sets feed M6 | Follows from the distributions above |
+| Whether the 8-token margin absorbs provider differences | **L-06** (T7), not M3 | Needs the provider |
+
+All M3 measurements use the pinned tokenizer locally on stored chunk sets; none needs a live
+service, SEC re-fetch or credentials.
+
 ### 7.4 What changes in practice (I)
 
 | Topic | IIT-endpoint design | Cloud Inference design | Action |
@@ -301,7 +328,7 @@ consequence below is a code, configuration and document change.
 
 | # | Situation | Action |
 |---|---|---|
-| S0 | No collection beyond the smoke collection (expected) | None. Do **not** create `cii_dev_v1` before the decisions are approved |
+| S0 | No collection beyond the smoke collection (expected) | None. **Recommended** (not binding): create no `cii_dev_v1` until the decisions are taken. Spec v1.0.1 itself permits creating it once its §9 gates pass, which would move the situation to S1–S3 |
 | S1 | Empty `cii_dev_v1` was created under S | Leave unused, or drop **only** with separate explicit authorisation (S §9 L196; A4 L49); no data migration |
 | S2 | `cii_dev_v1` holds synthetic canary points only | As S1 |
 | S3 | `cii_dev_v1` holds SEC chunks written under S (forbidden before S §9 gates, L197) | Per-difference table in §9.4 |
@@ -344,7 +371,8 @@ both of those apply together and a fresh collection keeps the audit trail and `L
 
 ### 9.5 Conceptual runbook (not to be executed before approval)
 
-1. **Preconditions:** owner approvals D01–D12; spec v2.0.0 and the validator update merged; live
+1. **Preconditions:** owner decisions D01–D12; the drafted spec amendment (v2.0.0 under D08-A)
+   **approved by the owner** and the v1.0.1 validator replaced accordingly (§12.4); live
    checks L-01 … L-11 done on a reserved-prefix canary collection with synthetic data (separately
    authorised); H §4.6 sizing check passed.
 2. **`create_index`:** create the collection (named vector `dense`, 384, Cosine), create the payload
@@ -456,3 +484,146 @@ Surface from `git grep` of S-specific names (`cii_dev_v1`, `document_status`, `a
 validates S v1.0.1 §2/§5 only, does not check stemmer or stopwords, and a pass means "conforms to S
 v1.0.1", not "ready for M6". Its required lists change under every outcome of D02/D04/D07/D10, so it
 must not be used as an M6 readiness gate. No defect against v1.0.1 was found.
+
+---
+
+## 12. Conformance with PR #5 at `660f08f` (read-only review)
+
+### 12.1 What PR #5 implements (R, `EVIDENCE_LOG.md` E6)
+
+* **Qdrant:** a read-only client (`GET /` and `GET /collections/{name}` only), a settings guard, and
+  the v1.0.1 validator `qdrant_schema.py`, described in its own docstring as "a temporary
+  conformance check against spec v1.0.1 only" that "must not be used as the M6 gate". PR #4's
+  `cii/preflight.py` holds an identical copy of the same rules.
+* **Not implemented:** any payload model or writer, `PayloadV1`, a status enum, an `Environment`
+  enum, UUIDv5 helpers or `NS_CII`, `RetrievalFilters`, `Locator`, `RetrievedChunk`, any write path.
+  The contract snapshot (2.0.0) holds chat, storage and error models only.
+* **Relevant enums and identifier types:** `LexicalMode.qdrant_fulltext_bm25`, `VectorDistance.cosine`,
+  `ErrorCode.EMBED_FAILED`/`EMBED_DIM_MISMATCH`/`INDEX_NOT_READY`, `ModelCallPurpose.embedding_index`
+  and `embedding_query` (a code mirror of IIT-17, kept or renamed with D12); `CIK`, `Accession`,
+  `Sha256`, `ArchiveUrl` and `IndexId` (`^[a-z0-9_]+$`).
+* **Collection names:** `validate_collection_name` accepts `cii_[a-z0-9]+(?:_[a-z0-9]+)*` with at
+  most 64 characters, before any request; the default is `cii_dev_v1`.
+* **Environment:** `CII_ENVIRONMENT` ∈ {`local`, `test`, `staging`, `production`}, default `local`.
+
+### 12.2 Field by field
+
+"Not checked" means the v1.0.1 validator neither requires nor rejects the field: it reads only the
+vector configuration and the payload-index read-back, never point payloads.
+
+| Proposed element | Recommended design | v1.0.1 validator (PR #4 = PR #5) | Other PR #5 code | Result |
+|---|---|---|---|---|
+| Collection name | `cii_{env}_{index_id}`, canary prefix | not checked | allowlist accepts every proposed name (`cii_dev_c2_expv1_e1`, `cii_dev_canary_t1`) and also `cii_dev_v1`; three segments not enforced; `IndexId` admits names the allowlist rejects (leading, trailing or double underscores) | Compatible; D05 changes the default; the `{env}` mapping is open (AMB-10) |
+| Dense vector | `dense`, 384, Cosine | checked | settings guard pins name, 384, `intfloat/multilingual-e5-small`, `qdrant_fulltext_bm25` | **Match** |
+| Server version | ≥ 1.20.0 | checked | — | **Match** |
+| P01 `payload_schema_version` | `payload.v1` | not checked | no payload model | Not implemented (M6) |
+| P02 `chunk_id` | not indexed (D04-A) | **required keyword index** | no UUIDv5 helper | Mismatch under D10-B; match under D10-A |
+| P03 `filing_id` | not indexed | not checked | — | — |
+| P04 `doc_status` | keyword, allow-list | **requires `document_status`** | no status enum | Mismatch under D01-A/B/D; match only if S's name is kept (D01-C) |
+| P05 `issuer_ids` | keyword, Match Any | not checked | — | Not implemented |
+| P06 `ciks` | not indexed | **requires `cik`** | `CIK` type matches the format | **Mismatch under every option** (R1) |
+| P07 `issuer_names`, P08 `archive_cik` | not indexed | not checked | `CIK` type for P08 | — |
+| P09 `accession_number` | keyword | required keyword | `Accession` type | **Match** |
+| P10 `form` | not indexed | **required keyword** | — | Mismatch under D10-B; match under D10-A |
+| P11 `form_family`, P12 `is_amendment` | keyword, bool | not checked | — | Invisible to the validator |
+| P13 `filing_date_int` | integer range | **requires `filing_date` datetime** | — | Mismatch under D02-A; match under D02-B |
+| P14 `report_period_end_int` | integer range | optional `report_period_end` datetime | — | Warning under D02-A |
+| P15 `fiscal_year` | integer | not checked | — | Invisible |
+| P16 `section_code` | keyword | **requires `section`** | — | **Mismatch under every option** (R5) |
+| P17 `content_type`, P18 `chunker_id`, P19 `normalized_artifact_id`, P20 `locator` | as proposed | not checked | no `Locator` contract | Invisible |
+| P21 `text`, P22 `text_sha256`, P24 `embed_text_sha256` | stored | not checked | `Sha256` type matches | Invisible |
+| P23 `lexical_text` | text index: word, lowercase, Snowball English, English stopwords, BM25, no phrase matching (D07-B) | data type `text`, `tokenizer == word`, `lowercase is True`, **`phrase_matching is True`**, BM25 as `true`, `"bm25"` or `{type: bm25}`; stemmer and stopwords **not checked** | `LexicalMode` matches | Phrase matching fails under D07-B (passes under D07-A); stemmer and stopwords unverified under every option |
+| P25 `sec_document_url`, P26 `sec_filing_index_url` | stored | not checked | `ArchiveUrl` type matches | Invisible |
+| P27–P30 echoes | omitted (E1) | not checked | — | — |
+
+Seventeen of the 26 recommended fields (P01, P03, P05, P07, P08, P11, P12, P15, P17–P22, P24–P26)
+are invisible to the validator; a collection missing `text`, for example, would still pass it.
+
+### 12.3 Outcome of the v1.0.1 validator on a collection built to the recommended design
+
+| Validator check | Recommended options | Options that change the outcome |
+|---|---|---|
+| Named dense vector, 384, Cosine | pass | — |
+| `lexical_text` text index, `word`, `lowercase`, BM25 | pass, if the read-back carries `lowercase: true` explicitly (L-01, N-33) | — |
+| `phrase_matching` is `true` | **fail** | passes under D07-A |
+| keyword `chunk_id` | **fail** | passes under D10-A |
+| keyword `cik` | **fail** | fails under every option (R1) |
+| keyword `accession_number` | pass | — |
+| keyword `form` | **fail** | passes under D10-A |
+| keyword `section` | **fail** | fails under every option (R5) |
+| keyword `document_status` | **fail** | passes only under D01-C naming |
+| datetime `filing_date` | **fail** | passes under D02-B |
+| optional datetime `report_period_end` | warning | none under D02-B |
+
+**Seven failures and one warning** with the recommended options; **at least two failures** (`cik`,
+`section`) under any combination, because R1 and R5 follow from binding requirements. PR #5's
+`require_ready` would raise `INDEX_NOT_READY` on such a collection, which is the correct v1.0.1
+behaviour.
+
+### 12.4 Consequence
+
+* The v1.0.1 validator cannot certify any collection built to the recommended design; it must be
+  replaced by a validator for the amended contract, and only after the owner approves that amendment
+  (D08). Until then it is correct and should stay as it is.
+* The replacement must also check stemmer and stopwords (binding through A10/H), the integer, bool
+  and keyword indexes of D10, and read-back defaults (N-33).
+* Nothing in PR #5 contradicts a field of the proposal outside the validator: the payload model,
+  enums and contracts that would carry the proposal do not exist yet, and the identifier types that
+  do exist match the proposed formats.
+
+---
+
+## 13. Data residency assessment
+
+### 13.1 Data flows
+
+| Flow | Content | Where it is stored or processed | Class |
+|---|---|---|---|
+| Upsert payload | SEC public filing text (`text`, `lexical_text`), metadata | stored in the cluster region, Seoul (LG-3; A4 L12) | D; region owner-reported (R) |
+| Upsert inference | `Document.text` = `embed_text` (public SEC text + header with issuer names) | "dedicated remote inference service" (CI-8); free models in the US only (CI-9); vector returned and stored in Seoul | D |
+| Query inference | planner `query_text`, derived from the user's question (≤ 300 characters, I L155); may contain personal data (K L18); masked only in logs and traces (K L109) | "short payloads … in the same network as the cluster" (CI-8) **or** the US (free models, CI-9): the documentation does not settle which applies to a free model | D (conflict) → L/X |
+| Telemetry and logs | cluster telemetry and logs; whether they include request content is not stated | Qdrant's US management plane (LG-4) | D; content X/L |
+| Usage metering | token counts per model per request (CI-10) | returned in responses; vendor-side metering location not documented | D/X |
+| Account and access logs | owner account, console access logs, IP addresses ≤ 90 days | per the privacy policy (LG-7) | D |
+
+### 13.2 Facts by class
+
+| Class | Facts |
+|---|---|
+| **Vendor-documented (D)** | Stored cluster data stays in the deployment region (LG-3); inference runs in the EU for EU clusters and in the US otherwise, free models in the US only (CI-9); inference input not stored in the collection (CI-6); upserts and long inputs use a remote inference service (CI-8); telemetry and logs go to the US management plane (LG-4); audit logs only on paid clusters (LG-6); transfers of account data to US providers rest on an adequacy decision or SCCs (LG-7) |
+| **Live cluster (L)** | Cluster region `ap-northeast-2` (owner-reported, A4 L12; confirm in the console, O-3); whether `intfloat/multilingual-e5-small` is offered as Free on this cluster and with which context window (O-3, L-06); where a short query is actually embedded (not observable from the client; vendor confirmation needed) |
+| **Contractual or legal (X)** | Content of the Cloud terms, Cloud privacy policy and DPA (LG-1) and whether they cover the free tier and inference; retention and logging of inference inputs by Qdrant and its hosting sub-processors; the sub-processor list; the transfer mechanism for inference payloads; IIT policy on sending queries to a third party (D-16 recorded that IIT permission for Langfuse traces had not been obtained — the same question applies here); the owner's and users' jurisdictions and the law that applies; the **required region**, which the repository does not define |
+
+### 13.3 Cross-region transfer
+
+* **SEC filing text** (public records published by the SEC) is processed in the US for embedding.
+  A4 decision 7 allows "approved SEC public-source material"; S §8 L182 restricts only non-public
+  or sensitive data. Low sensitivity (I).
+* **User query text** may contain personal data (K L18). If Cloud Inference embeds it, it may be
+  processed in the US (CI-8/CI-9 unclear). S §8 L182 and A4 L46/L60 require region, retention and
+  terms to be confirmed **before** such data is sent: binding interim rule R13.
+* **Telemetry and logs** go to the US under every Managed Cloud option (LG-4).
+* The rest of the system has its own locations, outside AMB-08: the IIT chat endpoint (receives the
+  full question), the CII host (D-23), Supabase. A residency decision should cover them together.
+
+### 13.4 Alternatives that keep inference in a required region
+
+The repository defines no required region; the options below hold for any region R the owner names.
+
+| Option | Inference location | Changes | Consequences |
+|---|---|---|---|
+| **R-a** Cloud Inference for public SEC text and project-authored queries; real user queries only after the X items are cleared and only as redacted text | US | none now | M6/M8 unaffected; user traffic waits for the owner and legal review |
+| **R-b** Cloud Inference for SEC text; user queries embedded locally (FastEmbed, same model) and sent as raw vectors (CI-1) | SEC text US; user text on the CII host | query path only | Needs a cloud/local vector-equivalence test (L-06) and caller-side `"query: "` prefix (S §6 L151) |
+| **R-c** All embedding local (FastEmbed in-process, A4 L38); raw vectors upserted | CII host (region of the owner's choosing) + cluster region | A4 decision 2 amendment; D12 becomes client-side vectors | No third-party inference; modular-monolith compatible (no extra service, ADR-0016); indexing CPU on the host |
+| **R-d** EU cluster with a paid Qdrant-hosted model | EU | A4 decision 2 and D-15 | Only if R is the EU; free models are US-only (CI-9); new model, dimensions and re-index |
+| Hybrid or Private Cloud + local inference (LG-5) | customer infrastructure | paid tier; A4/D-15 | Hybrid still shares telemetry and configuration with Qdrant; only Private Cloud shares none; Cloud Inference availability undocumented there |
+| External provider via the Qdrant proxy (OpenAI, Cohere, Jina, OpenRouter) | provider's regions (not documented here) | new model, API keys | Not an in-region guarantee |
+
+### 13.5 Recommended default
+
+Keep D12-A with residency **R-a**: only SEC public text and project-authored or synthetic queries
+go to Cloud Inference during M3–M8, which is what S §8 L182, A4 L46 and K L18 already require. Before
+any real user query is embedded (B-USERS), the owner (1) states the required region and data classes,
+(2) obtains and reviews the Cloud terms, privacy policy, DPA and sub-processor list (LG-1), including
+inference-input retention and logging, (3) confirms IIT policy, and (4) chooses R-a (US acceptable,
+redacted text), R-b or R-c (US not acceptable for user text). This package gives no legal advice.
