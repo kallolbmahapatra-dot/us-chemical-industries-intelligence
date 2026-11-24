@@ -282,7 +282,7 @@ def test_config_requires_tls_key_and_exact_bge_dimension() -> None:
     with pytest.raises(ConfigurationError):
         config(api_key="contains whitespace")
     with pytest.raises(ConfigurationError):
-        config(model="intfloat/multilingual-e5-small")
+        config(model="some-other-model")
 
 
 def test_endpoint_path_is_appended_once() -> None:
