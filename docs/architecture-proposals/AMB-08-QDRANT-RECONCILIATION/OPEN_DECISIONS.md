@@ -1,4 +1,4 @@
-# AMB-08 — Open Decisions Register (revision 9)
+# AMB-08 — Open Decisions Register (revision 10)
 
 **Status:** Proposal package; AMB-08 is not fully resolved or approved as a whole. Owner-selected
 outcomes: D01-A through D05-A, the high-level D06 dense-unit direction plus the D06 investigation
