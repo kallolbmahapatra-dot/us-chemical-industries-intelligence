@@ -1,4 +1,4 @@
-# AMB-08 — Open Decisions Register (revision 7)
+# AMB-08 — Open Decisions Register (revision 8)
 
 **Status:** Proposal package; AMB-08 is not fully resolved or approved as a whole. Owner-selected
 outcomes: D01-A through D05-A, the high-level D06 dense-unit direction, the D07 no-phrase direction,
@@ -13,7 +13,7 @@ approve the proposed v2.0.0 text or authorize implementation or live Qdrant oper
 collection contract, and the PR #4/#5 validators continue to enforce it until a complete replacement
 is separately approved. Nothing here edits `architecture-design/v0.9.3/`, spec v1.0.1,
 ADR-0004 (Qdrant) or ADR-0013.
-**Date:** 2026-11-24 (revision 7) · **Base:** PR #4 head
+**Date:** 2026-11-24 (revision 8) · **Base:** PR #4 head
 `47e765825ac221908fbcca6b86c3d37f1fa25f18` · **Implementation reviewed:** PR #5 head
 `660f08f91a007cb23ac5d695b2fe1fdca17030e3` (read only) · **Part of:** `OWNER_DECISION_BRIEF.md`
 (start there) · companions: `CANONICAL_PAYLOAD_PROPOSAL.md`, `COMPATIBILITY_AND_REBUILD_ANALYSIS.md`,
