@@ -67,7 +67,7 @@ this matrix.
 | ID | Decision | Recommended default (open) | Alternatives | Consequences of the default | M2 | M3 | M6 | M8 | Live / external dependency | Gate |
 |---|---|---|---|---|---|---|---|---|---|---|
 | AMB08-D01 | **OWNER-SELECTED A (2026-11-24)**: `doc_status` ∈ `{active, withdrawn, superseded}`, retrieval allow-list `== active` | A selected; B `DerivedRowStatus` + delete on withdrawal · C S's `staged/indexable/superseded/quarantined` · D A + `quarantined` | Cheap status flips; unknown/missing values fail closed; quarantine reason remains in PostgreSQL; needs C §3 enum registration and S v2.0.0 amendment | none | none | status field, keyword index, filter, G §9.2 withdrawal path | relies on the filter | L-10 | B-CREATE |
-| AMB08-D02 | Date encoding | **A** integer `YYYYMMDD` (`filing_date_int`, `report_period_end_int`) | B datetime (date-only strings documented) · C both · D keyword (not viable) | Dates stay calendar dates; replaces S's `filing_date` datetime index (S amendment; PR #4/#5 validator lists change) | none | none | filter translator, index type, validator lists | `filing_date_range` translated | L-05, L-10 | B-CREATE |
+| AMB08-D02 | **OWNER-SELECTED A (2026-11-24):** integer `YYYYMMDD` (`filing_date_int`, `report_period_end_int`) with integer range indexes | A selected; B datetime · C both · D keyword (not viable) | Dates stay calendar dates; avoids timezone pseudo-instants; replaces S's datetime index through the separately approved v2.0.0 amendment; validator/fixtures must change only after approval | none | none | filter translator, index type, validator lists | `filing_date_range` translated | L-05, L-10 | B-CREATE |
 | AMB08-D03 | Payload schema version | **A** `payload.v1` + statement that the proposed table supersedes H §4.2 | B `payload.v2` · C semver | Keeps E/F/`PayloadV1` names; replaces S's `1.0.1` value (S amendment) | none | none | manifest row, `PayloadV1`, JSON Schema snapshot | none | none | B-CREATE |
 | AMB08-D04 | Point ID | **A** `point_id = chunk_id` | B S's `UUIDv5(NS_POINT, chunk_id)` + E column · C mixed | No new constant; no `chunk_id` index; departs from S §4 (S amendment) | none | none (`chunk_id` identical) | upsert mapper, index list, `CT-03` vectors | none | L-07 (minor) | B-CREATE, B-BUILD |
 | AMB08-D05 | Collection naming | **A** `cii_{env}_{index_id}`, reserved canary prefix, segment definitions | B single `cii_dev_v1` · C `cii_dev_v1` for canary + A | One collection per chunker and index; passes PR #5's name allowlist; replaces S's `cii_dev_v1` (S amendment); owner maps `{env}` | none | none | names, manifest rows, config default | none | L-09 | B-CREATE |
@@ -78,6 +78,8 @@ this matrix.
 | AMB08-D10 | Index set and echoes | **B** 11 filter-driven indexes; `issuer_ids` keyword; `normalized_artifact_id` required; E1; D1 | A H-literal · C S-literal · sub-choices `uuid`, E2, D2 | Every index has a consumer; replaces S §5's list (S amendment) | none | none | index creation, validator, sizing | planner filters rely on them | L-05, L-08, L-11 | B-CREATE |
 | AMB08-D11 | `fiscal_year` rule | **A1** derive from the verified header's FYE, `report_date` and form; periodic reports only; null when ambiguous | A1-R · A2 · B XBRL `fy` · C, D (new stored source) · E · F | No new canonical source; no issuer-level assumption beyond the header value (see D11); recomputed if the header changes | none (A2 only) | header FYE input; function and tests | computed at upsert | planner uses `filing_date_range` for 8-K/EX-99 | M3 check of header FYE semantics; L-10 | B-BUILD |
 | AMB08-D12 | Embedding port, canary, residency mode, IIT text | **A** dual-mode Document-aware `VectorStore`; canary-collection read-back · residency **decided by the owner (D12-R, 2026-11-23)**: Seoul storage and US Cloud Inference accepted | B embed-only (not documented) · C local FastEmbed · residency R-b, R-c, R-d not required (§D12) | CI offline; M1 wording changes; no residency gate on visitor queries; the interface advises visitors not to submit sensitive information | none | none (fakes) | port, canary, usage ledger | executor's query-embedding call disappears | L-06 | B-BUILD, B-M1 |
+
+**Changes in revision 6 (documentation only):** AMB08-D02 Option A was owner-selected on 2026-11-24 and recorded in the matrix and decision block. L-05/L-10 remain live evidence gates; no validator or implementation change was made.
 
 **Changes in revision 5 (documentation only):** D01 Option A and the additional visitor-data retention direction were recorded as owner decisions on 2026-11-24. L-10 remains an evidence gate; no retention duration or M8 persistence decision is set here.
 
@@ -521,7 +523,25 @@ A also with phrase matching), L-04 (score drift after deletes, relevant to `LIN-
 
 **Gate:** B-CREATE and B-FREEZE. **Related:** AMB-17, D-17, A-06, R-05.
 
-Owner: ☐ A ☐ B ☐ C ☐ D ☐ other: ________ Phrase Match filters needed? ☐ yes ☐ no
+**Owner decision recorded — Option A (2026-11-24).** The owner selected integer calendar-date
+encoding for both SEC filing date and report-period end:
+- `filing_date_int`: required integer in `YYYYMMDD` form.
+- `report_period_end_int`: optional integer in `YYYYMMDD` form; omit the payload key when the
+  source report date is null.
+- Both fields use integer range indexes. API date bounds remain inclusive and are translated
+  deterministically from `date` values to `YYYYMMDD` integers.
+
+This preserves calendar-date semantics without converting dates into UTC-midnight instants.
+Option B's datetime representation, Option C's duplicate fields/indexes and Option D's keyword
+encoding are not selected.
+
+**Implementation boundary.** This decision is documentation only. The validator and fixtures in
+PR #4/#5 are not to be changed now; the required contract and validator changes must follow the
+separately reviewed v2.0.0 amendment. Spec v1.0.1 remains governing until that complete amendment
+is separately approved. L-05 (index read-back shape) and L-10 (absent-key range behaviour) remain
+live evidence checks; this decision does not claim either has been verified on the owner's cluster.
+
+ Phrase Match filters needed? ☐ yes ☐ no
 
 ---
 
