@@ -116,6 +116,10 @@ class Settings:
     sec_user_agent_email: str
     iit_base_url: str
     iit_model: str
+    iit_embedding_base_url: str
+    iit_embedding_model: str
+    iit_embedding_dimensions: int
+    iit_embedding_timeout_seconds: int
     iit_api_key: str | None = field(repr=False)
     iit_ca_bundle_path: str | None
     qdrant_url: str | None
@@ -166,6 +170,20 @@ class Settings:
                 default="https://103.42.50.41:1034/v1",
             ),
             iit_model=_required(source, "CII_IIT_MODEL", default="Qwen/Qwen3-8B"),
+            iit_embedding_base_url=_https_url(
+                source,
+                "CII_IIT_EMBEDDING_BASE_URL",
+                default="https://103.42.50.41:1035/v1",
+            ),
+            iit_embedding_model=_required(
+                source, "CII_IIT_EMBEDDING_MODEL", default="BAAI/bge-small-en-v1.5"
+            ),
+            iit_embedding_dimensions=_positive_int(
+                source, "CII_IIT_EMBEDDING_DIMENSIONS", default=384
+            ),
+            iit_embedding_timeout_seconds=_bounded_int(
+                source, "CII_IIT_EMBEDDING_TIMEOUT_SECONDS", default=30, minimum=1, maximum=120
+            ),
             iit_api_key=_optional(source, "CII_IIT_API_KEY"),
             iit_ca_bundle_path=_optional(source, "CII_IIT_CA_BUNDLE_PATH"),
             qdrant_url=(
