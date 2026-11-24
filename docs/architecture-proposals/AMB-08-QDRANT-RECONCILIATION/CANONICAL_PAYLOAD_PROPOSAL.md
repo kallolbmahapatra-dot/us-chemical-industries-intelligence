@@ -35,7 +35,7 @@ collection contract.
 
 | Setting | Canonical value | Source | Status |
 |---|---|---|---|
-| Collection name | `cii_{env}_{index_id}`; `index_id = {chunker_short}_{index_version}_{embedding_alias}` (three segments); one collection per index | C §2.2 L66, §6 L274; H §4.1 L93; A10 decision 3 | **OPEN-D05** (Rec A) |
+| Collection name | **OWNER-SELECTED D05-A:** `cii_prod_{index_id}`; `index_id = {chunker_short}_{index_version}_{embedding_alias}` (three segments); one collection per index | C §2.2 L66, §6 L274; H §4.1 L93; A10 decision 3 | Owner decision 2026-11-24; implementation waits for approved spec amendment |
 | Point ID | `chunk_id` (UUIDv5, C §2.2 L60) | C §2.2 L61; H §4.1 L98; A10 decision 3; E L1156 | **OPEN-D04** (Rec A) |
 | Dense vector | named `dense`, size **384**, distance **Cosine** | A4 decision 2; S §2 L23–26; E `embedding_dim` is *measured*: recorded as 384 read back from the collection (R8) | A4 direction |
 | Dense provider / model | Qdrant Cloud Inference, `intfloat/multilingual-e5-small`; `Document{text, model}` at upsert and query (CI-1) | A4 decision 2 L28; S §2 L26 | A4 direction; input format and cap **OPEN-D06** |
