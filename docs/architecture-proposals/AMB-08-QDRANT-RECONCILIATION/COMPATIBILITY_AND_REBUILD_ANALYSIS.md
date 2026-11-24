@@ -168,7 +168,7 @@ reconciliation is a rename. `source_sha256` stays a statement about the original
 | Segment | Identifies | Defined by | Changes when | Recorded in |
 |---|---|---|---|---|
 | `cii` | project prefix | C §6 | never | — |
-| `{env}` | deployment environment sharing a cluster | `Environment` ∈ {`dev`, `ci`, `prod`} (C §3.6b L216) | a new environment | `CII_ENV` (C §6 L280), `integration_preflight_run.environment` |
+| `{env}` | deployment environment sharing a cluster | **Owner-selected D05-A: fixed `prod`**; `CII_ENVIRONMENT=production` maps to this collection-name segment | no additional environment in this deployment | application setting `CII_ENVIRONMENT`; collection name |
 | `{chunker_short}` | chunk-boundary and text-composition family | first segment of `chunker_id` — **definition proposed** in D05 | a new chunker family | `index_manifest.chunker_id` |
 | `{index_version}` | rebuild generation: `v1`, `expv1` | **definition proposed** in D05 | a change needing a new collection other than chunker or embedding (§9) | name; `index_manifest.index_id` |
 | `{embedding_alias}` | vector space: model, dimension, distance, input contract, canary | configuration (H §4.5 L136) | model, dimension, distance or `embed_text` contract changes (A4 L47) | `index_manifest.embedding_model_id`, `embedding_dim`, `embedding_canary_hash` |
@@ -177,11 +177,11 @@ Rules (R/I): `env` is not part of `index_id` (C L66); the name is a routing key 
 is in `index_manifest`; a model change is a new `embedding_alias` and a new collection (A4 L47); a
 chunker change is a new collection (G §9.1).
 
-Illustrative names (**not created**): `cii_dev_c1_expv1_e1`, `cii_dev_c2_expv1_e1`,
-`cii_dev_c3_expv1_e1`; serving `cii_dev_c2_v1_e1` if C2 won. S's `cii_dev_v1` cannot host three
-chunkers (A10 L33). Environment vocabulary: `dev|ci|prod` vs implemented `local|test|staging|production`
-(PR #5 AMB-10); the owner maps `{env}` under D05. Canary and smoke collections use a reserved prefix
-(`cii_{env}_canary_…`) and stay outside `index_manifest`. Aliases (QD-14, D) are available but not
+Illustrative names (**not created**): `cii_prod_c1_expv1_e1`, `cii_prod_c2_expv1_e1`,
+`cii_prod_c3_expv1_e1`; serving `cii_prod_c2_v1_e1` if C2 won. S's `cii_dev_v1` cannot host three
+chunkers (A10 L33). PR #5's environment vocabulary remains broader than this deployment requires;
+D05-A fixes the only runtime value at `production`, mapped to `prod` in collection names. Canary and
+smoke collections use the reserved prefix (`cii_prod_canary_…`) and stay outside `index_manifest`. Aliases (QD-14, D) are available but not
 needed: H §4.4 switches the serving index in PostgreSQL (`is_serving_active`).
 
 ---
@@ -365,7 +365,7 @@ consequence below is a code, configuration and document change.
 | Point ID `UUIDv5(NS, chunk_id)` → `chunk_id` (D04) | point-ID rule | new points for every chunk | re-embedding; a new collection |
 | Field renames and retypes (`issuer_id` → `issuer_ids`, `filing_date` → `filing_date_int`, `section` → `section_code`, `document_status` → `doc_status`, …) | payload rename/retype | payload rewrite and index re-creation; `payload.vN` | re-embedding; new points |
 | Added `text`, `text_sha256`, `normalized_artifact_id` | payload additive (required ⇒ rename class) | payload write of every point | re-embedding |
-| Collection `cii_dev_v1` → `cii_{env}_{index_id}` (D05) | name only | none (alias) | data movement |
+| Collection `cii_dev_v1` → `cii_prod_{index_id}` (D05-A) | name only | none (alias) | data movement |
 | Text-index parameters (add stemmer/stopwords; drop phrase matching under D07-B) | text-index parameters | index re-creation from stored payload | re-upload; re-embedding |
 | Embedded string (S never specified what was embedded) | embedded text | **re-embedding**, because the vectors' input cannot be shown to equal the canonical `embed_text` | — |
 
@@ -448,8 +448,7 @@ expected, and not a reason to create it.
 
 ### 10.3 Proposed canary test matrix (**writes; separately authorised; synthetic data only; not executed**)
 
-Throwaway collection with the reserved canary prefix (D05-A), deleted afterwards under explicit
-authorisation (S §9 L196).
+Throwaway production-environment collection with the reserved prefix `cii_prod_canary_{purpose}_{generation}` (D05-A), deleted afterwards only under explicit authorisation (S §9 L196).
 
 | T | Test | Items |
 |---|---|---|
@@ -518,7 +517,7 @@ vector configuration and the payload-index read-back, never point payloads.
 
 | Proposed element | Recommended design | v1.0.1 validator (PR #4 = PR #5) | Other PR #5 code | Result |
 |---|---|---|---|---|
-| Collection name | `cii_{env}_{index_id}`, canary prefix | not checked | allowlist accepts every proposed name (`cii_dev_c2_expv1_e1`, `cii_dev_canary_t1`) and also `cii_dev_v1`; three segments not enforced; `IndexId` admits names the allowlist rejects (leading, trailing or double underscores) | Compatible; D05 changes the default; the `{env}` mapping is open (AMB-10) |
+| Collection name | **OWNER-SELECTED D05-A:** `cii_prod_{index_id}`, canary/smoke `cii_prod_canary_{purpose}_{generation}` | not checked | allowlist accepts the selected names and also `cii_dev_v1`; three index segments are not enforced; `IndexId` admits names the allowlist rejects (leading, trailing or double underscores) | Pattern-compatible; `CII_ENVIRONMENT=production` maps to `prod`; config/default change waits for approved amendment |
 | Dense vector | `dense`, 384, Cosine | checked | settings guard pins name, 384, `intfloat/multilingual-e5-small`, `qdrant_fulltext_bm25` | **Match** |
 | Server version | ≥ 1.20.0 | checked | — | **Match** |
 | P01 `payload_schema_version` | `payload.v1` | not checked | no payload model | Not implemented (M6) |
