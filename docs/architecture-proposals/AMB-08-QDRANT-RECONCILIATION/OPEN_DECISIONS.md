@@ -1,8 +1,8 @@
-# AMB-08 — Open Decisions Register (revision 6)
+# AMB-08 — Open Decisions Register (revision 7)
 
-**Status:** PROPOSAL for owner decision. **AMB-08 is not resolved.** D05–D07, D09–D11 and D12's
+**Status:** PROPOSAL for owner decision. **AMB-08 is not resolved.** D06–D07, D09–D11 and D12's
 port, canary and M1-wording choices remain open. Owner-selected outcomes recorded: D01-A,
-D02-A, D03-A, **D04-A** and D08-A (2026-11-24), plus D12-R (CII data-handling scope, 2026-11-23).
+D02-A, D03-A, **D04-A, D05-A** and D08-A (2026-11-24), plus D12-R (CII data-handling scope, 2026-11-23).
 D08-A authorizes drafting of the proposed v2.0.0 specification and ADR-0004 amendment note only;
 the resulting text still requires separate owner approval. "Recommended" is the architect's
 recommendation, not a decision. **No other part of this package is approved:** `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` remains the only
@@ -10,7 +10,7 @@ owner-approved Qdrant collection contract, and the PR #4/#5 validators correctly
 "spec v2.0.0" does not exist; it would be drafted only if the owner chooses D08-A and would bind
 only after a separate owner approval. Nothing here amends `architecture-design/v0.9.3/`, spec
 v1.0.1, ADR-0004 (Qdrant) or ADR-0013.
-**Date:** 2026-11-23 (revision 4 of the same day) · **Base:** PR #4 head
+**Date:** 2026-11-24 (revision 7) · **Base:** PR #4 head
 `47e765825ac221908fbcca6b86c3d37f1fa25f18` · **Implementation reviewed:** PR #5 head
 `660f08f91a007cb23ac5d695b2fe1fdca17030e3` (read only) · **Part of:** `OWNER_DECISION_BRIEF.md`
 (start there) · companions: `CANONICAL_PAYLOAD_PROPOSAL.md`, `COMPATIBILITY_AND_REBUILD_ANALYSIS.md`,
@@ -70,7 +70,7 @@ this matrix.
 | AMB08-D02 | **OWNER-SELECTED A (2026-11-24):** integer `YYYYMMDD` (`filing_date_int`, `report_period_end_int`) with integer range indexes | A selected; B datetime · C both · D keyword (not viable) | Preserve calendar-date semantics; format as human-readable date only at display boundary; replaces S's datetime index through separately approved v2.0.0 amendment; validator/fixtures change only after approval | none | none | filter translator, index type, validator lists | `filing_date_range` translated | L-05, L-10 | B-CREATE |
 | AMB08-D03 | **OWNER-SELECTED A (2026-11-24):** `payload.v1`; canonical payload table supersedes H §4.2 | A selected; B `payload.v2` · C semver | Keep the first materialized schema aligned with E/F/H; v1.0.1's `1.0.1` is the collection-spec version, not the payload version; incorporate useful canonical deltas into `payload.v1` through the approved amendment | none | none | manifest row, `PayloadV1`, JSON Schema snapshot | none | none | B-CREATE |
 | AMB08-D04 | **OWNER-SELECTED A (2026-11-24):** `point_id = chunk_id` | A selected; B S's `UUIDv5(NS_POINT, chunk_id)` + E column · C mixed | One canonical ID across PostgreSQL, Qdrant, `chunk_index_entry` and `RetrievedChunk`; no extra namespace or `chunk_id` payload index; S §4 mapping replaced only through separately approved amendment | none | none (`chunk_id` identical) | upsert mapper, required-index list, `CT-03` vectors | none | L-07 (minor) | B-CREATE, B-BUILD |
-| AMB08-D05 | Collection naming | **A** `cii_{env}_{index_id}`, reserved canary prefix, segment definitions | B single `cii_dev_v1` · C `cii_dev_v1` for canary + A | One collection per chunker and index; passes PR #5's name allowlist; replaces S's `cii_dev_v1` (S amendment); owner maps `{env}` | none | none | names, manifest rows, config default | none | L-09 | B-CREATE |
+| AMB08-D05 | **OWNER-SELECTED A (2026-11-24):** production-only `cii_prod_{index_id}`; reserved canary/smoke prefix `cii_prod_canary_{purpose}_{generation}` | A selected; B single collection · C special dev canary | One production environment; tests/experiments use isolated per-index collections, never the serving collection; `CII_ENVIRONMENT=production` maps to `prod` in collection names; replaces `cii_dev_v1` by amendment | none | none | names, manifest rows, config default and preflight | none | L-09 | B-CREATE |
 | AMB08-D06 | Embedding input and chunk size | **a-A** fixed serialization · **b-T1** tokenizer-aware cap of 500 actual tokens · **c-Z1** keep targets, report effective sizes | a: B, C · b: T2, T3, T4 · c: Z2, Z3 | No silent truncation; pinned tokenizer at M3; effective C1/C2 sizes converge; corpus distribution measured at M3 | none | chunker output, cap check, table row groups, header | effective sizes reported; canary texts | none | L-06; M3 corpus measurement | B-M3, B-BUILD |
 | AMB08-D07 | BM25 text index | **B** word, lowercase, Snowball English, English stopwords, BM25, **no phrase matching** | A = B + phrase matching (S-conformant) · C S-literal · D minimal | **Departs from owner-approved S §2 L31; needs an explicit owner-approved amendment of S before any collection omits phrase matching**; PR #4/#5 validators enforce it until then | none | none | index request, validator, `TextQuery`, freeze | no phrase filters for the agent | L-01, L-02, L-04, L-11 | B-CREATE, B-FREEZE |
 | AMB08-D08 | Authority and amendment vehicle | **OWNER-SELECTED A (2026-11-24):** draft spec v2.0.0 + ADR-0004 amendment note; sealed package untouched | B align the architecture to S · C keep both | Drafting is authorised; v2.0.0 binds only after separate approval of its complete text. Until then S v1.0.1 governs every collection | none | none | root of every B-CREATE item | none | O-1 confirmation | B-CREATE |
@@ -78,6 +78,8 @@ this matrix.
 | AMB08-D10 | Index set and echoes | **B** 11 filter-driven indexes; `issuer_ids` keyword; `normalized_artifact_id` required; E1; D1 | A H-literal · C S-literal · sub-choices `uuid`, E2, D2 | Every index has a consumer; replaces S §5's list (S amendment) | none | none | index creation, validator, sizing | planner filters rely on them | L-05, L-08, L-11 | B-CREATE |
 | AMB08-D11 | `fiscal_year` rule | **A1** derive from the verified header's FYE, `report_date` and form; periodic reports only; null when ambiguous | A1-R · A2 · B XBRL `fy` · C, D (new stored source) · E · F | No new canonical source; no issuer-level assumption beyond the header value (see D11); recomputed if the header changes | none (A2 only) | header FYE input; function and tests | computed at upsert | planner uses `filing_date_range` for 8-K/EX-99 | M3 check of header FYE semantics; L-10 | B-BUILD |
 | AMB08-D12 | Embedding port, canary, residency mode, IIT text | **A** dual-mode Document-aware `VectorStore`; canary-collection read-back · residency **decided by the owner (D12-R, 2026-11-23)**: Seoul storage and US Cloud Inference accepted | B embed-only (not documented) · C local FastEmbed · residency R-b, R-c, R-d not required (§D12) | CI offline; M1 wording changes; no residency gate on visitor queries; the interface advises visitors not to submit sensitive information | none | none (fakes) | port, canary, usage ledger | executor's query-embedding call disappears | L-06 | B-BUILD, B-M1 |
+
+**Changes in revision 7 (documentation only):** AMB08-D05 Option A was owner-selected on 2026-11-24. The only environment is `prod`; `CII_ENVIRONMENT=production` maps to the collection-name segment `prod`. All tests and experiments run in that production environment but use isolated collections/indexes, not the serving collection. The existing L-09 evidence gate remains; no live collection was created and no validator or implementation changed.
 
 **Changes in revision 6 (documentation only):** AMB08-D02 Option A was owner-selected on 2026-11-24 and recorded in the matrix and decision block. L-05/L-10 remain live evidence gates; no validator or implementation change was made.
 
@@ -97,7 +99,7 @@ recompute-on-change rule added; D12 gains a residency mode and the B-USERS gate
 requirements separated from choices; D06 split; D07 changed from A to B; D11 rule; D12 raw-vector
 path.
 
-**Suggested order:** D08 first (it fixes which document governs), then D01–D05 and D09–D11, then
+**Suggested order:** D08 first (it fixes which document governs), then D01–D04 and D09–D11, then
 D06, D07 and D12 (port, canary and M1 wording; D12-R is decided), which also carry live evidence.
 
 Each block ends with an owner line. A decision is recorded only when the owner ticks it, or when
@@ -361,51 +363,61 @@ Owner: ☐ A ☐ B ☐ C ☐ other: ________
 * The environment is **not** part of `index_id` (C §2.2 L66, A2).
 * M6 builds at least three experiment indexes plus a serving index (H §2.2, A2).
 
-**Conflict to decide.** `cii_{env}_{index_id}` with a three-segment `index_id`: C §6 L274, C §2.2
-L66, H §4.1 L93 and §4.5 L134–136, `CHK` index patterns (A2) and E's comment L1127 (A1). `cii_dev_v1`:
-S §2 L22 (A1) and the PR #4 default `CII_QDRANT_COLLECTION` (R). `Environment` = {`dev`, `ci`,
-`prod`} (C §3.6b L216) versus the implemented `CII_ENVIRONMENT` ∈ {`local`, `test`, `staging`,
-`production`} (PR #5 AMB-10). `chunker_short` and `index_version` are used but never defined (N-08).
+**Repository conflict and owner mapping.** The architecture's `cii_{env}_{index_id}` rule (C §6
+L274, C §2.2 L66, H §4.1 L93 and §4.5 L134–136, `CHK`, E L1127) is selected. The owner has
+confirmed that CII has **one environment only: production**; all development, validation, tests and
+experiments are run in that production environment. The collection-name environment segment is
+therefore fixed to `prod`. The existing application setting `CII_ENVIRONMENT=production` maps to
+the shorter collection segment `prod`; no `dev`, `ci`, `local`, `test` or `staging` Qdrant
+environment is part of this deployment model. Environment remains excluded from `index_id`.
+The old `cii_dev_v1` spec/config default conflicts with this selected rule and requires the
+separately approved S amendment and subsequent implementation change.
 
 **Documented facts (D).** Collection aliases switch atomically; no rename operation is documented
 (QD-14). Name constraints and collection-count limits of the free tier are not documented in the
 pages read (L-09).
 
-**Client-side rule (R).** PR #5 at `660f08f` (it advanced during this revision) refuses, before any
-request, a collection name that does not match `cii_[a-z0-9]+(?:_[a-z0-9]+)*` with at most 64
-characters (`cii/config.py` `validate_collection_name`). The canonical names (`cii_dev_c2_expv1_e1`),
-the canary prefix `cii_{env}_canary_…` with a lower-case suffix and the smoke collection
-`cii_inference_smoke_20261123` all satisfy it.
+**Client-side rule (R).** PR #5 at `660f08f` refuses, before any request, a collection name that does
+not match `cii_[a-z0-9]+(?:_[a-z0-9]+)*` with at most 64 characters
+(`cii/config.py` `validate_collection_name`). The selected canonical form
+(`cii_prod_c2_expv1_e1`) and reserved form
+(`cii_prod_canary_{purpose}_{generation}`) satisfy that pattern when their suffixes are lower-case
+and the complete name remains within 64 characters. The smoke collection must also use the reserved
+production prefix; the old `cii_inference_smoke_20261123` name is not the selected naming convention.
 
-**Options requiring approval.**
+**Owner-selected Option A (2026-11-24).** Use `cii_prod_{index_id}` for every
+manifest-tracked index, including the serving index and each experiment index. Reserve
+`cii_prod_canary_{purpose}_{generation}` for canary/smoke collections outside
+`index_manifest`. Retain the definitions: `chunker_short` is the first segment of
+`chunker_id` (`c1`, `c2`, `c3`); `index_version` is the rebuild generation, incremented for
+a change requiring a new collection other than a chunker or embedding change
+(`COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §9); `embedding_alias` is a configuration entry naming
+the model ID, dimension, distance, input contract (D06) and canary hash (`e1` = 
+`intfloat/multilingual-e5-small` via Cloud Inference, 384 dimensions, Cosine). The collection name
+is a routing key; exact provenance remains in `index_manifest`.
 
-| Option | Rule | Consequences |
-|---|---|---|
-| **A** | `cii_{env}_{index_id}` for every manifest-tracked index; a reserved prefix for canary/smoke collections (`cii_{env}_canary_…`), outside `index_manifest` | + Matches C, E, H, A10, `CHK`. + Per-index build, swap, rollback and retirement. + Environment isolation on the shared dev cluster. − `cii_dev_v1` and the config default change (code only while no collection exists). − `{env}` vocabulary must be mapped (AMB-10) |
-| **B** (S) | Single collection `cii_dev_v1` | − Mixes chunkers and vector spaces (A10 L33); no per-index rollback; cannot host M6 |
-| **C** | `cii_dev_v1` for the dev canary only; A for everything else | − Two regimes; subsumed by A's canary prefix |
-
-**Definitions to add with A.** `chunker_short` := first segment of `chunker_id` (`c1`, `c2`, `c3`);
-`index_version` := rebuild generation, incremented for a change that needs a new collection other
-than chunker or embedding (`COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §9); `embedding_alias` := a
-configuration entry naming model ID, dimension, distance, input contract (D06) and canary hash
-(`e1` = `intfloat/multilingual-e5-small` via Cloud Inference, 384, Cosine). The name is a routing
-key; exact provenance is in `index_manifest`.
-
-**Recommendation: A**, with the definitions and the canary prefix; the owner supplies the `{env}`
-mapping.
+**Production testing and isolation.** Tests and M6 experiments run against the production
+environment/cluster, but each manifest-tracked experiment index has its own collection and
+manifest identity. Tests must not write into, mix with, or change the serving collection. Canary
+and smoke collections use the reserved prefix and remain outside `index_manifest`. This naming
+decision does not itself authorize live collection creation, embedding, upsert, destructive testing,
+or production data mutation. Before any such operation, the separate authorization gate remains in
+force. Use synthetic or otherwise explicitly approved test inputs, and confirm L-09 collection
+limits, capacity, cost and cleanup/retirement controls before creating test collections.
 
 **If delayed.** `index_manifest.qdrant_collection` cannot be written; experiment indexes cannot be
-named; the config default stays inconsistent with C §6.
+named; the config default stays inconsistent with the selected production-only rule.
 
-**Impact.** M2/M3: none. M6: names, manifest rows, config default and preflight messages. M8: none
-(the retriever resolves the collection from the manifest).
+**Impact.** M2/M3: none. M6: production-prefixed names, manifest rows, config default and preflight
+messages. M8: none (the retriever resolves the collection from the manifest).
 
-**Live dependency.** L-09 (name constraints; collection count on the free tier).
+**Live dependency.** L-09 (name constraints; collection count and capacity/cost limits).
 
 **Gate:** B-CREATE. **Related:** AMB-09, AMB-10, D08.
 
-Owner: ☐ A ☐ B ☐ C ☐ other: ________ Env mapping (`dev`↔?): ________
+**Implementation boundary.** Documentation only. Spec v1.0.1 remains the governing contract until
+the complete v2.0.0 amendment is separately approved. No config, validator, manifest writer,
+collection or test implementation was changed.
 
 ---
 
