@@ -12,11 +12,13 @@ from dataclasses import replace
 from datetime import UTC, date, datetime
 from uuid import uuid4
 
+import pytest
 from streamlit.testing.v1 import AppTest
 
 from cii.app_services.bundle import build_services
 from cii.contracts.agent import DISCLAIMER
 from cii.contracts.answers import AnswerEnvelope, IssuerFreshness
+from cii.contracts.app_views import ServiceMode
 from cii.contracts.citations import Citation, CitationValidation
 from cii.contracts.enums import CitationValidationStatus, EvidenceKind, RunStatus, WarningCode
 from cii.contracts.ids import issuer_id_for
@@ -98,9 +100,11 @@ class FixedAnswer:
         return self._env.model_copy(update={"query_run_id": uuid4()})
 
 
-def ask(env: AnswerEnvelope, **bundle_changes) -> AppTest:
+def ask(env: AnswerEnvelope, *, mode: ServiceMode | None = None, **bundle_changes) -> AppTest:
     base = build_services()
     bundle = replace(base, research=FixedAnswer(base.research, env), research_stream=None, **bundle_changes)
+    if mode is not None:  # e.g. LIVE: renders real link buttons instead of the demo's disabled ones
+        bundle = replace(bundle, mode=mode)
     at = AppTest.from_file(MAIN, default_timeout=60)
     at.session_state["cii.services"] = bundle
     at.run()
@@ -134,3 +138,72 @@ def test_model_text_cannot_draw_trust_badges(no_network):
         assert ":violet[\\[1\\]]" in value  # the code-owned citation marker style is kept
     # the genuine, code-owned badge still renders for the citation itself
     assert any(m.value.startswith(":green-badge[:material/verified: Verified]") for m in at.markdown)
+
+
+# ------------------------------------------------------------------------------- UI-DEF-01 co-registrant links
+def _link_urls(at: AppTest) -> list[str]:
+    return [el.proto.url for el in at.get("link_button")]
+
+
+def test_co_registrant_citation_keeps_sec_links_in_demo_mode(no_network):
+    at = ask(envelope())
+    text = texts(at)
+    assert "SEC link failed validation" not in text
+    assert [b.label for b in at.button if b.label in ("Open on SEC.gov", "Filing index")] == [
+        "Open on SEC.gov",
+        "Filing index",
+    ]
+
+
+def test_co_registrant_citation_opens_archive_cik_urls_in_live_mode(no_network):
+    at = ask(envelope(), mode=ServiceMode.LIVE)
+    assert "SEC link failed validation" not in texts(at)
+    assert _link_urls(at) == [DOC_URL, INDEX_URL]
+
+
+@pytest.mark.parametrize(
+    ("doc_url", "index_url"),
+    [
+        # (another host or scheme is already rejected by the Citation contract's ArchiveUrl type)
+        (DOC_URL.replace("dow-20260930.htm", "../../x.htm"), INDEX_URL),  # path traversal
+        (DOC_URL.replace("000175178826000147", "000175178826000148"), INDEX_URL),  # other accession
+        (DOC_URL + "?download=1", INDEX_URL),  # query string
+        (DOC_URL, INDEX_URL.replace("/1751788/", "/29915/")),  # links from two different archive folders
+    ],
+    ids=["traversal", "accession", "query", "mixed-folders"],
+)
+def test_structurally_invalid_sec_links_are_still_suppressed(no_network, doc_url, index_url):
+    at = ask(envelope(citations=[citation(doc_url=doc_url, index_url=index_url)]), mode=ServiceMode.LIVE)
+    assert "SEC link failed validation and is not shown." in texts(at)
+    assert _link_urls(at) == []
+
+
+def _filing_line_app() -> None:
+    from datetime import date
+
+    from app.components.evidence import _filing_line
+    from cii.contracts.filing import FilingRef
+    from cii.contracts.ids import filing_id_for
+
+    acc = "0001751788-26-000147"
+    base = "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000147/"
+    ref = FilingRef(
+        filing_id=filing_id_for(acc),
+        accession_number=acc,
+        form="10-Q",
+        filing_date=date(2026, 10, 24),
+        report_date=date(2026, 9, 30),
+        archive_cik="0001751788",  # the archive filer; the calculation's facts belong to the co-registrant
+        sec_primary_document_url=base + "dow-20260930.htm",
+        sec_filing_index_url=base + acc + "-index.htm",
+    )
+    _filing_line(ref, demo=False, key="basis")
+    _filing_line(ref.model_copy(update={"archive_cik": "0000029915"}), demo=False, key="wrong")
+
+
+def test_calculation_basis_filing_validates_against_its_archive_cik(no_network):
+    at = AppTest.from_function(_filing_line_app)
+    at.run()
+    assert not at.exception, at.exception
+    assert len(_link_urls(at)) == 2  # the correct archive CIK: both links
+    assert sum("SEC link failed validation" in c.value for c in at.caption) == 1  # a contradicting archive CIK

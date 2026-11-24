@@ -2,11 +2,18 @@
 
 All data-derived values are escaped; SEC links are rendered only after structural validation, and are
 disabled (with an explanation) for synthetic demo filings because no such document exists on SEC.gov.
+
+SEC link validation in the UI (H §8.2 rule V4, UI-PRO-07): an Archive URL is built from the filing's verified
+``archive_cik`` — for a co-registrant (joint) filing that is one filer's CIK and the URL is valid for every
+filer. The UI therefore never compares a URL with the *cited issuer's* CIK. It checks structure (host, scheme,
+path shape, accession, document name) and, when the filing's ``archive_cik`` is known (``FilingRef``), that CIK.
+`Citation` carries no ``archive_cik`` (UI-GAP-06), so the CIK part of V4 is left to `CitationValidator`.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable
+from urllib.parse import urlsplit
 from uuid import UUID
 
 import streamlit as st
@@ -54,16 +61,33 @@ def render_warnings(
 
 
 # ------------------------------------------------------------------------------------------ SEC links
+def _archive_dir(url: str) -> str:
+    """'{cik}/{accession_nodash}' of a structurally valid Archive URL."""
+    segs = urlsplit(url).path.split("/")
+    return f"{segs[4]}/{segs[5]}"
+
+
 def sec_links(
-    doc_url: str | None, index_url: str | None, *, accession: str | None, cik: str | None, demo: bool, key: str
+    doc_url: str | None,
+    index_url: str | None,
+    *,
+    accession: str | None,
+    archive_cik: str | None,
+    demo: bool,
+    key: str,
 ) -> None:
-    """Render 'Open on SEC.gov' and 'Filing index' actions for a filing, or explain why they are absent."""
-    doc = validated_sec_url(doc_url, accession=accession, cik=cik)
-    idx = validated_sec_url(index_url, accession=accession, cik=cik)
+    """Render 'Open on SEC.gov' and 'Filing index' actions for a filing, or explain why they are absent.
+
+    ``archive_cik`` is the filing's verified archive CIK when the service provides it (``FilingRef``), else
+    ``None`` — never the cited issuer's CIK, which differs for co-registrant filings (see module docstring).
+    """
+    doc = validated_sec_url(doc_url, accession=accession, cik=archive_cik)
+    idx = validated_sec_url(index_url, accession=accession, cik=archive_cik)
     if doc_url is None and index_url is None:
         st.caption(f":material/link_off: SEC link pending verification · accession {code(accession or '—')}")
         return
-    if (doc_url and doc is None) or (index_url and idx is None):
+    same_dir = not (doc and idx) or _archive_dir(doc) == _archive_dir(idx)  # both links from one archive folder
+    if (doc_url and doc is None) or (index_url and idx is None) or not same_dir:
         st.caption(":material/gpp_bad: SEC link failed validation and is not shown.")
         return
     with st.container(horizontal=True, key=f"cii-links-{key}"):
@@ -120,7 +144,7 @@ def render_citation(c: Citation, *, demo: bool, key: str) -> None:
             c.sec_document_url,
             c.sec_filing_index_url,
             accession=c.accession_number,
-            cik=c.issuer.cik,
+            archive_cik=None,  # not carried by Citation (UI-GAP-06); never c.issuer.cik (co-registrants)
             demo=demo,
             key=f"{key}-{c.citation_no}",
         )
@@ -226,7 +250,7 @@ def _trace(c: CalculationResult, *, demo: bool, key: str) -> None:
         f"computed {fmt_et(t.computed_at)}"
     )
     for n, ref in enumerate(c.citations):
-        _filing_line(ref, demo=demo, key=f"{key}-src-{n}", cik=_cik_from(c))
+        _filing_line(ref, demo=demo, key=f"{key}-src-{n}")
     st.download_button(
         "Download trace (JSON)",
         data=c.model_dump_json(indent=2),
@@ -238,12 +262,7 @@ def _trace(c: CalculationResult, *, demo: bool, key: str) -> None:
     )
 
 
-def _cik_from(c: CalculationResult) -> str | None:
-    f = next((i.fact for i in c.trace.inputs if i.fact is not None), None)
-    return f.cik if f else None
-
-
-def _filing_line(ref: FilingRef, *, demo: bool, key: str, cik: str | None) -> None:
+def _filing_line(ref: FilingRef, *, demo: bool, key: str) -> None:
     st.markdown(
         f"{badges.form_badge(ref.form)} filed {fmt_date(ref.filing_date)} · period "
         f"{fmt_date(ref.report_date)} · {code(ref.accession_number)}"
@@ -252,7 +271,7 @@ def _filing_line(ref: FilingRef, *, demo: bool, key: str, cik: str | None) -> No
         ref.sec_primary_document_url,
         ref.sec_filing_index_url,
         accession=ref.accession_number,
-        cik=ref.archive_cik or cik,
+        archive_cik=ref.archive_cik,  # no fallback to the fact issuer's CIK (co-registrant filings)
         demo=demo,
         key=key,
     )

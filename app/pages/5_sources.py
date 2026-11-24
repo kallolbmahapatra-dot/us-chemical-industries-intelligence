@@ -119,7 +119,7 @@ else:
             r.filing.sec_primary_document_url,
             r.filing.sec_filing_index_url,
             accession=r.filing.accession_number,
-            cik=r.filing.archive_cik,
+            archive_cik=r.filing.archive_cik,
             demo=state.is_demo(),
             key="src-sel",
         )
