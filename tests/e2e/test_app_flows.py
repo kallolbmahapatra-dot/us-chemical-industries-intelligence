@@ -73,14 +73,13 @@ def test_select_company_and_ask_cited_question(at):
     assert sec_buttons and all(b.disabled for b in sec_buttons)
 
 
-def test_refusal_and_retry(at):
+def test_refusal_offers_no_retry(at):
+    # UI-DEF-17: a policy refusal is deterministic, so Retry (a new run that spends quota) is not offered.
     _select(at, "MRDP")
     at.chat_input(key="cii-composer").set_value("Should I buy this chemical company's shares today?").run()
-    assert "cannot recommend buying" in _texts(at)
-    retry = next(b for b in at.button if b.label == "Retry")
-    retry.click().run()
     assert not at.exception
-    assert _texts(at).count("cannot recommend buying") >= 2
+    assert "cannot recommend buying" in _texts(at)
+    assert not any(b.label == "Retry" for b in at.button)
 
 
 def test_industry_scope_enables_composer_without_selection(at):

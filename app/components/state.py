@@ -25,11 +25,9 @@ from cii.contracts.app_views import (
     SessionState,
     SystemStatus,
 )
-from cii.contracts.errors import CIIError
 from cii.contracts.issuer import CatalogueEntry
 
-from .guard import service_call
-from .safe import md_escape
+from .guard import describe, service_call
 
 ScopeMode = Literal["companies", "industry", "catalogue"]
 
@@ -45,7 +43,8 @@ class Turn:
     envelope: AnswerEnvelope | None = None
     restored: bool = False  # reopened from session history (progress events not available)
     progress_reported: bool = True
-    error: str | None = None  # user-safe message when the service raised instead of answering
+    error: str | None = None  # user-safe Markdown when the service raised instead of answering
+    retryable: bool = True  # from the raised error (CIIError.retryable); unexpected errors count as retryable
 
 
 def _get(key: str, default):  # type: ignore[no-untyped-def]
@@ -116,16 +115,25 @@ def research_session() -> SessionState:
         if history is not None:
             try:
                 return _remember(history.get_session(sid))
-            except CIIError:
-                pass  # expired or unknown: open a new session below
+            except Exception as exc:  # expired, unknown or failing: open a new session below and say so
+                failure = describe(exc, what="research session")
+                previous: SessionState | None = st.session_state.get(_K + "session_state")
+                lost = bool(previous and (previous.selected_issuer_ids or previous.filters != QueryFilters()))
+                flash(
+                    "Your previous research session is no longer available, so a new one was started"
+                    + (" — your company selection and filing filters were cleared." if lost else ".")
+                    + f" {failure.markdown()}",
+                    kind="warning",
+                )
         else:
             cached: SessionState | None = st.session_state.get(_K + "session_state")
             if cached is not None and cached.session_id == sid:
                 return cached
     try:
         return _remember(research.open_session("anon:streamlit"))
-    except CIIError as exc:
-        st.error(f"**The research service is unavailable.** {md_escape(exc.user_message)}", icon=":material/cloud_off:")
+    except Exception as exc:
+        failure = describe(exc, what="open research session")
+        st.error(f"**The research service is unavailable.** {failure.markdown()}", icon=":material/cloud_off:")
         st.stop()
         raise  # pragma: no cover - st.stop() raises
 
@@ -144,7 +152,7 @@ def filters() -> QueryFilters:
 
 
 def update_scope(ids: list[UUID] | None = None, flt: QueryFilters | None = None) -> str | None:
-    """Persist selection and/or filters through ResearchAppService. Returns a user message on failure."""
+    """Persist selection and/or filters through ResearchAppService. Returns user-safe Markdown on failure."""
     current = research_session()
     try:
         updated = services().research.update_selection(
@@ -152,8 +160,8 @@ def update_scope(ids: list[UUID] | None = None, flt: QueryFilters | None = None)
             ids if ids is not None else list(current.selected_issuer_ids),
             flt if flt is not None else current.filters,
         )
-    except CIIError as exc:
-        return exc.user_message
+    except Exception as exc:
+        return describe(exc, what="update research scope").markdown()
     _remember(updated)
     return None
 

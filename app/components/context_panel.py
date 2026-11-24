@@ -33,14 +33,14 @@ def _on_picker_change() -> None:
     ids = list(st.session_state.get("cii-ctx-picker") or [])
     msg = state.update_scope(ids=ids)
     if msg:
-        state.flash(md_escape(msg), kind="warning")
+        state.flash(msg, kind="warning")  # update_scope returns escaped Markdown
 
 
 def remove_issuer(issuer_id: UUID) -> None:
     ids = [i for i in state.selection_ids() if i != issuer_id]
     msg = state.update_scope(ids=ids)
     if msg:
-        state.flash(md_escape(msg), kind="warning")
+        state.flash(msg, kind="warning")  # update_scope returns escaped Markdown
 
 
 def open_issuer(issuer_id: UUID) -> None:
@@ -69,7 +69,7 @@ def _on_filters_change() -> None:
     )
     msg = state.update_scope(flt=flt)
     if msg:
-        state.flash(md_escape(msg), kind="warning")
+        state.flash(msg, kind="warning")  # update_scope returns escaped Markdown
 
 
 def render_selected_cards(entries: list[CatalogueEntry], key: str) -> None:

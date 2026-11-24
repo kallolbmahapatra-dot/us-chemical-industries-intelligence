@@ -178,9 +178,7 @@ with st.container(horizontal=True, vertical_alignment="center", key="cii-cat-act
         else:
             msg = state.update_scope(ids=ids)
             state.flash(
-                md_escape(msg)
-                if msg
-                else f"Added {len(addable)} compan{'y' if len(addable) == 1 else 'ies'} to the research selection.",
+                msg or f"Added {len(addable)} compan{'y' if len(addable) == 1 else 'ies'} to the research selection.",
                 kind="warning" if msg else "success",
             )
             st.rerun()

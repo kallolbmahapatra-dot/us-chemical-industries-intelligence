@@ -47,7 +47,7 @@ def actions() -> None:
         ):
             msg = state.update_scope(ids=[*selected, issuer_id])
             state.flash(
-                md_escape(msg) if msg else f"Added {plain(e.issuer.name)} to the research selection.",
+                msg or f"Added {plain(e.issuer.name)} to the research selection.",
                 kind="warning" if msg else "success",
             )
             st.rerun()

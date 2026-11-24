@@ -10,12 +10,11 @@ import streamlit as st
 from cii.contracts.answers import AnswerEnvelope
 from cii.contracts.app_views import PROGRESS_LABELS, MetricSummary, ProgressEvent, ProgressStage
 from cii.contracts.enums import RunStatus
-from cii.contracts.errors import CIIError
 
 from . import badges, state
 from .evidence import render_calculation, render_citations, render_freshness, render_warnings
 from .format import fmt_time
-from .guard import error_message, log
+from .guard import describe
 from .safe import code, md_escape, sanitize_answer_markdown, to_plain_text
 
 PARTIAL_NOTE = (
@@ -96,10 +95,10 @@ def run_live(turn: state.Turn, ask_stream: Callable[[], object] | None, ask: Cal
                     elif isinstance(item, AnswerEnvelope):
                         turn.envelope = item
         except Exception as exc:  # a failing service must not take the whole page down (F §6 rule 5)
-            if not isinstance(exc, CIIError):
-                log.exception("research run failed unexpectedly")
-            turn.error = error_message(exc)
-            st.markdown(f":material/error: {md_escape(turn.error)}")
+            failure = describe(exc, what="research run")
+            turn.error = failure.markdown()
+            turn.retryable = failure.retryable
+            st.markdown(f":material/error: {turn.error}")
         env = turn.envelope
         failed = env is None or env.status in (RunStatus.FAILED, RunStatus.TIMED_OUT)
         status.update(
@@ -136,9 +135,12 @@ def render_assistant(
             with st.container(key=f"cii-glass-secondary-error-{turn.turn_id}"):
                 st.markdown(
                     f":material/error: **The research run did not complete.** "
-                    f"{md_escape(turn.error or 'The research service returned no answer.')}"
+                    f"{turn.error or 'The research service returned no answer.'}"
                 )
-                st.caption("Nothing was answered for this question. Use Retry to ask it again.")
+                st.caption(
+                    "Nothing was answered for this question."
+                    + (" Use Retry to start a new run." if can_retry(turn) else "")
+                )
         elif env.refusal is not None:
             _refusal(env)
         elif env.status != RunStatus.COMPLETED:
@@ -195,6 +197,18 @@ def _refusal(env: AnswerEnvelope) -> None:
             st.caption(md_escape(info.suggestion))
 
 
+# Statuses for which running the same question again can give a different outcome. `failed` is included because
+# the envelope carries no `retryable` flag (UI-GAP-05). Refusals, clarifications, abstentions, completed answers
+# and the rate limit (`budget_exhausted`) are deterministic for the same question and scope (UI-DEF-17).
+RETRYABLE_STATUSES = frozenset({RunStatus.FAILED, RunStatus.TIMED_OUT})
+
+
+def can_retry(turn: state.Turn) -> bool:
+    if turn.envelope is None:
+        return turn.retryable  # from the raised error; unexpected errors count as retryable
+    return turn.envelope.status in RETRYABLE_STATUSES
+
+
 def _actions(turn: state.Turn, on_retry: Callable[[str], None]) -> None:
     env = turn.envelope
     with st.container(horizontal=True, vertical_alignment="center", key=f"cii-actions-{turn.turn_id}"):
@@ -203,13 +217,14 @@ def _actions(turn: state.Turn, on_retry: Callable[[str], None]) -> None:
                 st.caption("Plain-text answer — use the copy icon in the top-right corner of the box.")
                 body = to_plain_text(env.answer_markdown) if env.answer_markdown else env.refusal.message  # type: ignore[union-attr]
                 st.code(body + "\n\n" + (env.disclaimer if env else ""), language=None, wrap_lines=True)
-        st.button(
-            "Retry",
-            icon=":material/refresh:",
-            key=f"cii-retry-{turn.turn_id}",
-            on_click=on_retry,
-            args=(turn.question,),
-            help="Ask the same question again with the current scope.",
-        )
+        if can_retry(turn):
+            st.button(
+                "Retry",
+                icon=":material/refresh:",
+                key=f"cii-retry-{turn.turn_id}",
+                on_click=on_retry,
+                args=(turn.question,),
+                help="Starts a new research run for this question with the current scope.",
+            )
         if env is not None and env.trace_id:
             st.caption(f"Trace {code(env.trace_id)}")
