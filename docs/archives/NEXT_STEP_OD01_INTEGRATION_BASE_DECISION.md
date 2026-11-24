@@ -69,3 +69,19 @@ The GitHub PR metadata was re-fetched after this decision note was first drafted
 This confirms the dependency chain is still open: #5 is stacked on #4, and #9 is stacked on #5. It also exposes a sequencing detail: PR #9's recorded base SHA is `e07c529`, while PR #5's current head is `1a33a2c`. PR #5's own description says the later commits after `e07c529` are documentation-only, but this must still be checked by commit ancestry/tree comparison before treating the PR #9 base as current.
 
 **Updated recommendation:** Option A is the safer default: do not transfer UI or continue M2/M3 implementation until the owner-approved PR #4 → #5 → #9 sequence has settled and the resulting base SHA is pinned. If schedule constraints make that impossible, the owner must explicitly choose Option B or C and accept the rebase/reconciliation risk. No PR was merged or changed by this recheck.
+
+
+## Owner decision — Option A selected (2026-11-25)
+
+The owner selected **Option A: wait for PR #4, PR #5 and PR #9 to settle in their intended dependency sequence before UI integration or M2/M3 continuation**.
+
+Consequences:
+- Keep the UI branch standalone and unchanged.
+- Keep `feat/m2-m3-issuer-registry-vertical-slice-20261125` paused; do not add commits.
+- Do not transfer UI code or cherry-pick the UI branch.
+- Recheck PR #4/#5/#9 state, merge commits, ancestry and final tree after the sequence settles.
+- Pin the actual resulting base SHA before creating any fresh implementation/transfer branch.
+- Re-run the integration and contract comparison against that pinned base. PR #5's current head and PR #9's recorded base are not assumed equivalent merely because the PR description calls intervening commits documentation-only.
+- This selection does not approve the UI QA result (which remains FAIL), close OD-02/OD-25 or OD-03–08, or authorize any D06 change.
+
+Option B was not selected. Its specific risks are described in the decision rationale in the project handoff; it remains available only if the owner later reopens OD-01 with an explicit reason and pinned base.
