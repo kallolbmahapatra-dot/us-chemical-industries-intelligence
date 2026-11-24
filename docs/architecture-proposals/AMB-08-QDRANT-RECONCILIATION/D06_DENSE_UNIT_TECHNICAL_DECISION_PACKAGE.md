@@ -1,6 +1,6 @@
 # AMB-08 D06 — Dense-Unit Technical Decision Package
 
-**Status:** Technical analysis for owner review. No detailed D06 option is selected or approved by this document. BGE provider addendum dated 2026-11-24 supersedes the E5-specific assumptions identified below.
+**Status:** Technical analysis for owner review. The owner has directed that Option B be investigated first, with minimum dense-unit splitting and explicit over-limit handling. These are investigation/planning directions only; no detailed D06 contract, physical layout, production schema or implementation is approved. BGE provider addendum dated 2026-11-24 supersedes the E5-specific assumptions identified below.
 **Date:** 2026-11-24
 **Decision scope:** D06 detailed dense-unit contract only.
 **Governing constraints:** D04-A remains owner-selected (`point_id = chunk_id`); collection spec v1.0.1 remains governing until a complete replacement is separately approved. No implementation or live-operation authority is granted here.
@@ -15,7 +15,9 @@ The owner selected IIT BGE-small-en-v1.5 as the dense embedding model and confir
 
 The provider change supersedes the former E5/Qdrant Cloud Inference direction for future CII dense-index generations. The E5/XLM-R measurements and the historical 500-token working-budget proposal in §3 are retained only as historical evidence; they must not be used as BGE measurements or treated as an approved D06 cap. Equal 384-dimensional output does not make E5 and BGE vectors interchangeable.
 
-**Still open:** exact CII dense-unit serialization and planner, accepted unit budget, table/header and overflow policy, physical layout A/B/C, K bound, deterministic identity details, completeness/readiness and score aggregation. The owner's provider/operational confirmation does not decide these D06 items.
+**Owner directions recorded 2026-11-24 — investigation scope only:** (1) prioritize **Option B, Qdrant multivector/MaxSim**, for physical-layout investigation; (2) use **minimum splitting** as the planning direction—retain one dense unit when the complete serialized input fits the eventual accepted budget, and split only when necessary; (3) use **explicit over-limit handling**—record dense exclusion and a machine-readable reason rather than silently truncating, dropping content or pretending the chunk is dense-complete. These directions do not approve Option B as the final physical layout, do not set the accepted input budget or unit size, and do not decide whether lexical availability is sufficient for generation readiness.
+
+**Still open:** exact CII dense-unit serialization and planner, accepted unit budget, table/header and overflow policy details, final physical layout, deterministic identity details, completeness/readiness, score aggregation and capacity. The owner's provider/operational confirmation and the three investigation directions do not decide these D06 items.
 
 **Implementation boundary:** this addendum changes documentation only. It does not authorize embedding calls, collection creation, upserts, canaries, validators, application changes or spec v1.0.1 modification. The complete proposed v2.0.0 specification remains subject to separate owner approval.
 
@@ -33,7 +35,7 @@ The unresolved problem is how to represent multiple dense units without changing
 - **B — one multivector on one canonical point:** naturally represents a variable number of unit vectors and can express best-unit matching through MaxSim; BGE vectors can be supplied by the application, but retrieval quality and MaxSim semantics require evaluation.
 - **C — one point per dense unit:** naturally supports variable unit counts and simple unit-level retrieval, but directly conflicts with D04-A unless the owner separately changes the identity contract.
 
-**No option is ready for owner selection.** The next decisive evidence is an offline schema/API conformance harness plus M3 corpus measurements. A narrow, separately authorized five-text canary may later be needed to establish the actual Cloud Inference behaviour; this package does not authorize it.
+**Owner-directed investigation priority: Option B first.** The next decisive evidence is an offline multivector shape/MaxSim conformance harness using deterministic synthetic vectors, followed by M3 corpus measurements using the pinned BGE tokenizer and complete serialized input. Option A remains a fallback comparator if B fails conformance, capacity or retrieval-quality criteria. Option C remains blocked by D04-A unless separately reopened. No live provider or database canary is authorized by this package.
 
 ## 2. Decision boundaries and authority
 
@@ -113,14 +115,15 @@ These measurements are not corpus-wide M3 results. They are not sufficient to ch
 - A single point hit already represents the canonical chunk, so no separate point-to-chunk roll-up is required.
 
 **Material costs and risks**
-- Qdrant's multivector is designed for matrices and late-interaction models such as ColBERT. It is not equivalent to storing several ordinary E5 vectors without checking model and API compatibility.
-- The current Qdrant Cloud Inference catalogue lists answerai-colbert-small-v1 as a multivector model, while multilingual-e5-small is listed as a dense model. The repository does not establish that Cloud Inference can populate a multivector field with multiple independent E5 Document embeddings.
-- Switching to ColBERT changes the model, vector dimension, scoring behaviour, tokenization, capacity and retrieval characteristics. It requires separate owner approval and a new evaluation baseline.
-- MaxSim is not automatically equivalent to max-over-independent-E5-unit scores for all query/document matrix shapes. The query representation and score normalization must be explicit.
+- Qdrant multivector is commonly associated with late-interaction models such as ColBERT, but this investigation does **not** switch from BGE to ColBERT. The application obtains independent 384-dimensional BGE vectors from the owner-selected IIT service and supplies those numeric vectors to Qdrant.
+- The key conformance question is whether the target Qdrant API accepts the intended multivector write shape and a one-row query matrix, and whether the returned point score follows the documented MaxSim semantics.
+- For one query row `q` and document-unit rows `d_j`, MaxSim reduces to `max_j Sim(q, d_j)`. This is a best-unit score over independent BGE pooled vectors; it does not make BGE a ColBERT/late-interaction model.
+- A one-row query is the investigation hypothesis, not yet verified against the target server/client. Multi-row query behaviour must also be tested to prevent accidental use of a different score aggregation.
+- MaxSim returns a point-level score; do not assume it identifies the winning subvector/unit. Preserve a deterministic unit-row mapping and plan a separate diagnostic scoring path if unit-level explainability is required.
 - Qdrant documents a hard subvector-count × vector-size limit below 1,048,576. The applicable model dimension and actual per-chunk unit count must be measured.
 - Multivector storage and query cost can be substantial; no CII corpus capacity evidence currently exists.
 
-**Assessment:** structurally elegant for variable unit counts, but not a drop-in continuation of the E5-small direction. Keep as a model-change alternative only. Do not recommend switching to ColBERT without a separate model decision and evaluation.
+**Assessment:** the owner has directed that Option B be investigated first using client-generated IIT BGE vectors. This is not a final layout selection. The central risks to test are query-matrix shape and MaxSim score semantics, lack of winning-row identity in point results, score bias as unit count grows, variable-row storage/query cost, and missing/duplicate row detection.
 
 ### 4.3 Option C — one point per dense unit
 
@@ -147,22 +150,26 @@ These measurements are not corpus-wide M3 results. They are not sufficient to ch
 |---|---|---|---|
 | Preserves D04-A | Yes | Yes | No, not in one collection with multiple units |
 | Variable units per chunk | Bounded by K | Yes | Yes |
-| E5-small Cloud Inference fit | Plausible, unverified per named slot | Not established; catalogue lists E5 as dense | Plausible per unit, but identity conflict |
+| Client-generated BGE vector fit | Application supplies 384D BGE vectors; validate named-slot write/query paths | Application supplies 384D BGE rows; validate multivector write and one-row query semantics | Application supplies 384D BGE vectors; identity conflict under D04-A |
 | Unit identity | Deterministic ordinal/slot mapping required | Deterministic row order/sidecar mapping required | Natural unit point ID |
 | Roll-up | Required in application | Point already canonical; score semantics still need validation | Required in application |
 | Query complexity | One search per slot unless multi-query path proven | One multivector query | One unit search |
 | Storage growth | Approximately K × vectors per canonical chunk | Approximately units-per-chunk × vectors | Approximately one point per unit |
 | Completeness risk | K overflow and missing slots | Missing matrix rows / partial vector | Missing unit points |
-| Main blocker | K bound and Cloud inference/API proof | Model/API mismatch and MaxSim evaluation | D04 conflict |
-| Current disposition | Candidate for offline conformance | Alternative requiring model decision | Blocked by D04-A |
+| Main blocker | K bound, slot fan-out/update complexity and capacity | Exact API shape, MaxSim semantics, unit-count bias, row traceability and capacity | D04 conflict |
+| Current disposition | Fallback comparator if B fails | **Owner-directed first investigation; not final selection** | Blocked by D04-A |
 
-## 6. Provisional direction — investigation order, not owner selection
+## 6. Owner-directed provisional direction — investigation order, not final approval
 
-1. **Test Option A first** as a candidate under D04-A and the owner-selected BGE client-generated-vector direction.
-2. **Keep Option B as a conditional alternative** only if the owner is willing to evaluate a multivector model such as ColBERT and accept a new retrieval baseline.
-3. **Defer Option C** unless the evidence demonstrates that a one-point-per-canonical-chunk representation cannot meet requirements. If so, present the exact D04 conflict and consequences to the owner; do not implement around it.
+1. **Investigate Option B first** using client-generated IIT BGE vectors stored as one variable-row multivector on each canonical point. Test the exact target API write/query shapes, especially a one-row query matrix and the resulting point-level MaxSim score.
+2. **Retain Option A as the fallback comparator.** If B fails API conformance, capacity, completeness or retrieval-quality gates, evaluate fixed named-vector slots under the same BGE vectors and D04-A identity rule.
+3. **Do not pursue Option C** under the current D04-A decision. Reopen D04 only if A and B are shown unable to meet requirements and the owner separately approves the identity change.
 
-This is an investigation priority only. It does not select Option A, K, a tokenizer revision, accepted token budget, unit size or production schema.
+The owner also directed **minimum splitting**: keep a canonical chunk as one dense unit when its complete final serialized input fits the accepted budget; split only when it does not. The actual budget, tokenizer revision, serializer and split boundaries remain open.
+
+The owner directed **explicit over-limit handling**: preserve the canonical chunk and record a reason-coded dense exclusion/overflow state; never silently truncate, drop cells or mark a partial unit set complete. Whether a lexical-only chunk may remain eligible and what generation-level completeness threshold applies remain open owner decisions.
+
+These are investigation/planning directions only. They do not select a final physical layout, K, tokenizer revision, accepted token budget, unit size, table fragmentation policy, score aggregation, completeness policy or production schema.
 
 ## 7. Dense-unit planning contract — proposed requirements
 
@@ -193,7 +200,7 @@ Required invariants:
 2. Re-running planning is idempotent.
 3. Rebuilding a collection with the same planner version produces identical unit identities and mappings.
 4. A planner-version change creates a new identity domain and an explicit rebuild/migration plan.
-5. The unit hash covers exactly the bytes sent to inference, including contextual header and repeated table headers if included. No caller-added E5 passage prefix is included unless provider authority and prefix handling explicitly require it.
+5. The unit hash covers exactly the bytes sent to inference, including contextual header and repeated table headers if included. Use the owner-confirmed BGE service preprocessing contract; do not carry forward E5 passage-prefix or tokenizer arithmetic.
 6. A unit never crosses canonical chunk boundaries.
 7. Unit mapping and readiness state are durable and auditable; do not rely only on transient in-memory ordering.
 
@@ -218,9 +225,9 @@ Tables are the highest-risk content type in the current evidence.
 3. Preserve table identity, row order, units/currency, period labels, footnotes and relevant section context.
 4. Do not split a row silently across units.
 5. Measure the token cost of the repeated header plus each row group using the pinned local tokenizer.
-6. If a single row plus required context exceeds the eventual accepted input budget, mark the unit/chunk as an explicit overflow case. Do not silently truncate, drop cells or split the row without a separately approved policy.
+6. If a single row plus required context exceeds the eventual accepted input budget, mark the affected dense unit/chunk as an explicit, reason-coded overflow/dense-exclusion case. Do not silently truncate or drop cells. Deterministic cell-group fragmentation remains a candidate only if later separately approved; the owner direction does not approve row splitting.
 7. M3 must measure the frequency and maximum size of such rows. If material, return a specific policy choice to the owner: deterministic cell-group fragmentation with repeated column labels, alternate dense representation, or an explicitly documented non-dense fallback. None is selected here.
-8. For prose, candidate boundaries are paragraph and sentence boundaries; overlap is not selected. Any overlap policy must specify duplicate-span handling and must not inflate chunk-level ranking.
+8. For prose, minimum splitting means retaining the full canonical chunk as one unit whenever it fits; only over-budget chunks are split, using deterministic paragraph boundaries first and sentence boundaries as a fallback. Overlap is not selected. Any later overlap policy must specify duplicate-span handling and must not inflate chunk-level ranking.
 
 ## 9. Roll-up and ranking semantics
 
@@ -388,15 +395,14 @@ Option C:
 | Readiness | Failure injection for missing/invalid units and rebuilds | Fail-closed publication policy |
 | Capacity | Measured Qdrant storage, index and query costs in an authorized isolated environment | Operational sizing and budget |
 
-## 14. Decision requested from owner
+## 14. Next evidence phase — within current owner directions
 
-No immediate D06 detailed option should be selected from this document.
-
-The next approval should authorize only a **local/offline evidence phase**:
+The next work is a **local/offline evidence phase** aligned to the owner directions; it is not a final D06 approval or live-operation authorization:
 1. Build the deterministic synthetic planner/layout harness.
 2. Measure existing stored chunk sets locally at M3 using the pinned tokenizer.
-3. Produce Option A/B/C conformance and capacity estimates.
-4. Return a concise evidence report with unresolved choices and no live provider or database activity.
+3. Prioritize Option B multivector conformance and capacity estimates; retain Option A as a fallback comparator and document Option C's D04-A conflict.
+4. Measure minimum-split unit-count distributions and explicit over-limit/oversized-table cases across the available M3 corpus.
+5. Return a concise evidence report with unresolved choices, no live provider or database activity, and no changes to sealed artifacts, spec v1.0.1, ADRs, schemas, validators or application code.
 
 After that report, the owner can select the physical layout, serialization, unit planner, tokenizer/provider fit, overflow and table policy, roll-up semantics and readiness contract as one coherent D06 detailed decision.
 
