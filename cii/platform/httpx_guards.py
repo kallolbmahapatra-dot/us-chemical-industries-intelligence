@@ -40,7 +40,8 @@ from collections.abc import Callable, Iterator
 import httpx
 
 DEFAULT_MAX_RESPONSE_BYTES = 2 * 1024 * 1024
-_DEADLINE_KEY = "cii.total_deadline"
+# Request-extension key of the checked deadline (a check point, not a strict total deadline).
+_DEADLINE_KEY = "cii.deadline_check"
 _clock = time.monotonic  # module attribute so tests can substitute a fake clock
 _MAX_CAUSE_DEPTH = 16
 

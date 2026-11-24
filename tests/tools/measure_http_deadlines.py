@@ -33,7 +33,7 @@ import httpx
 
 from cii.platform.httpx_guards import response_guard, stamp_deadline
 
-TIMEOUT_S = 1.0  # read/write/connect timeout and, therefore, the total-deadline budget
+TIMEOUT_S = 1.0  # read/write/connect timeout and, therefore, the checked-deadline budget
 EXPERIMENT_CAP_S = 12.0  # how long a peer keeps misbehaving before the experiment ends it
 
 
