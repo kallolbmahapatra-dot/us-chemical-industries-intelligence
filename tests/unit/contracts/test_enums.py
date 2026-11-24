@@ -12,9 +12,13 @@ import pytest
 
 from cii.contracts.enums import (
     ErrorCode,
+    GraphNode,
+    Intent,
     LexicalMode,
     ModelCallPurpose,
+    RunStatus,
     StorageCodec,
+    ToolName,
     VectorDistance,
 )
 from tests.helpers import ARCHITECTURE
@@ -26,7 +30,11 @@ def _conventions_values(enum_name: str) -> set[str]:
     for line in CONVENTIONS.splitlines():
         if line.startswith(f"| `{enum_name}` |"):
             cell = line.split("|")[2]
-            return set(re.findall(r"`([^`]+)`", cell))
+            # The value set is the leading comma-separated list; later prose in the same cell
+            # (e.g. RunStatus: "... `PolicyDecision.clarify` ... allows `running`") is not part of it.
+            leading = re.match(r"\s*(`[^`]+`(?:\s*,\s*`[^`]+`)*)", cell)
+            assert leading, f"{enum_name}: no value list in conventions §3"
+            return set(re.findall(r"`([^`]+)`", leading.group(1)))
     raise AssertionError(f"{enum_name} not found in conventions §3")
 
 
@@ -39,7 +47,9 @@ def _sql_check_values(sql_file: str, table: str, column: str) -> set[str]:
 
 
 @pytest.mark.parametrize(
-    "enum_cls", [ModelCallPurpose, StorageCodec, LexicalMode, VectorDistance]
+    "enum_cls",
+    [ModelCallPurpose, StorageCodec, LexicalMode, VectorDistance, Intent, RunStatus, ToolName,
+     GraphNode],
 )
 def test_enum_values_equal_conventions(enum_cls: type[StrEnum]) -> None:
     assert {member.value for member in enum_cls} == _conventions_values(enum_cls.__name__)
@@ -70,3 +80,31 @@ def test_error_codes_equal_conventions_section_3_7() -> None:
         }
     assert {code.value for code in ErrorCode} == documented
     assert all(code.name == code.value for code in ErrorCode)
+
+
+def _sql_in_values(sql_file: str, table: str, column: str) -> set[str]:
+    """Values of ``column text [NOT NULL] CHECK (column IN (...))``, also across line breaks."""
+    sql = (ARCHITECTURE / "sql" / sql_file).read_text(encoding="utf-8")
+    # The table ends at "\n);" (column comments may contain ';').
+    block = sql.split(f"CREATE TABLE cii.{table} (", 1)[1].split("\n);", 1)[0]
+    match = re.search(
+        rf"\b{column}\s+text(?: NOT NULL)? CHECK \({column} IN \(([^)]*)\)\)", block, re.DOTALL
+    )
+    assert match, f"CHECK for {table}.{column} not found in {sql_file}"
+    return set(re.findall(r"'([^']+)'", match.group(1)))
+
+
+def test_agent_enums_equal_the_query_run_and_query_step_checks() -> None:
+    assert {m.value for m in Intent} == _sql_in_values("0010_sessions_and_agent.sql", "query_run",
+                                                       "intent")
+    # query_run.status additionally allows 'running' while a run is in progress (conventions §3.6).
+    assert {m.value for m in RunStatus} | {"running"} == _sql_in_values(
+        "0010_sessions_and_agent.sql", "query_run", "status"
+    )
+    assert {m.value for m in GraphNode} == _sql_in_values("0010_sessions_and_agent.sql",
+                                                          "query_step", "node")
+
+
+def test_member_names_equal_values_for_the_agent_enums() -> None:
+    for enum_cls in (Intent, RunStatus, ToolName, GraphNode):
+        assert all(member.name == member.value for member in enum_cls)

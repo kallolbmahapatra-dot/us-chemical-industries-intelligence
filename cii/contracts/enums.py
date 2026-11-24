@@ -47,6 +47,54 @@ class VectorDistance(StrEnum):
     euclid = "euclid"
 
 
+class Intent(StrEnum):
+    """Conventions §3.6; ``query_run.intent`` (E, sql/0010); ``Plan.intent`` (I §3)."""
+
+    company_fact = "company_fact"
+    financial_metric = "financial_metric"
+    comparison = "comparison"
+    risk_regulatory = "risk_regulatory"
+    industry_research = "industry_research"
+    catalogue_question = "catalogue_question"
+    help = "help"
+
+
+class RunStatus(StrEnum):
+    """Conventions §3.6 final outcomes; ``query_run.status`` also allows ``running`` (sql/0010)."""
+
+    completed = "completed"
+    abstained = "abstained"
+    refused = "refused"
+    needs_clarification = "needs_clarification"
+    failed = "failed"
+    timed_out = "timed_out"
+    budget_exhausted = "budget_exhausted"
+
+
+class ToolName(StrEnum):
+    """Conventions §3.6; F §5 (the first six are planner-visible, ``validate_citations`` is critic-only)."""
+
+    catalogue_lookup = "catalogue_lookup"
+    filing_registry_lookup = "filing_registry_lookup"
+    hybrid_retrieve = "hybrid_retrieve"
+    financial_fact_lookup = "financial_fact_lookup"
+    calculate_metric = "calculate_metric"
+    compare_metrics = "compare_metrics"
+    validate_citations = "validate_citations"
+
+
+class GraphNode(StrEnum):
+    """Conventions §3.6b; ``query_step.node`` (sql/0010); the nodes of I §2."""
+
+    ingress = "ingress"
+    policy_gate = "policy_gate"
+    planner = "planner"
+    executor = "executor"
+    synthesizer = "synthesizer"
+    critic = "critic"
+    finalize = "finalize"
+
+
 class ErrorCode(StrEnum):
     """Conventions §3.7, complete value set (format ``DOMAIN_REASON``)."""
 
@@ -137,4 +185,14 @@ class ErrorCode(StrEnum):
     EVAL_SELECTION_INVALID = "EVAL_SELECTION_INVALID"
 
 
-__all__ = ["ErrorCode", "LexicalMode", "ModelCallPurpose", "StorageCodec", "VectorDistance"]
+__all__ = [
+    "ErrorCode",
+    "GraphNode",
+    "Intent",
+    "LexicalMode",
+    "ModelCallPurpose",
+    "RunStatus",
+    "StorageCodec",
+    "ToolName",
+    "VectorDistance",
+]

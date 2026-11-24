@@ -78,6 +78,24 @@
       "EVAL_FREEZE_TAMPERED",
       "EVAL_SELECTION_INVALID"
     ],
+    "enums.GraphNode": [
+      "ingress",
+      "policy_gate",
+      "planner",
+      "executor",
+      "synthesizer",
+      "critic",
+      "finalize"
+    ],
+    "enums.Intent": [
+      "company_fact",
+      "financial_metric",
+      "comparison",
+      "risk_regulatory",
+      "industry_research",
+      "catalogue_question",
+      "help"
+    ],
     "enums.LexicalMode": [
       "qdrant_fulltext_bm25",
       "qdrant_sparse_idf"
@@ -94,9 +112,27 @@
       "eval_judge",
       "preflight"
     ],
+    "enums.RunStatus": [
+      "completed",
+      "abstained",
+      "refused",
+      "needs_clarification",
+      "failed",
+      "timed_out",
+      "budget_exhausted"
+    ],
     "enums.StorageCodec": [
       "identity",
       "gzip"
+    ],
+    "enums.ToolName": [
+      "catalogue_lookup",
+      "filing_registry_lookup",
+      "hybrid_retrieve",
+      "financial_fact_lookup",
+      "calculate_metric",
+      "compare_metrics",
+      "validate_citations"
     ],
     "enums.VectorDistance": [
       "cosine",
