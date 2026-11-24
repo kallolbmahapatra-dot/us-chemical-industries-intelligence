@@ -6,9 +6,7 @@
 ``tokens_estimated``) and ADR-0013 decision 6 (endpoint-reported usage, else an estimate flagged
 as estimated). See docs/implementation/pr5-integration-persistence-foundation.md, AMB-04.
 
-The embedding contracts of F §3 are intentionally not implemented in PR #5: ADR-0004 moved dense
-embeddings to Qdrant Cloud Inference, so the shape of the embedding port is an open question
-(AMB-05).
+The IIT embedding contracts are defined here for application-side inference. The application obtains vectors from IIT; Qdrant stores and retrieves the supplied numeric vectors.
 """
 
 from __future__ import annotations
@@ -16,7 +14,7 @@ from __future__ import annotations
 from typing import Literal
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from cii.contracts.base import ContractModel
 from cii.contracts.enums import ModelCallPurpose
@@ -38,6 +36,33 @@ class ChatRequest(ContractModel):
     eval_run_id: UUID | None = None
 
 
+
+class EmbeddingRequest(ContractModel):
+    """Preprocessed document or query texts for the IIT BGE embedding service."""
+
+    purpose: ModelCallPurpose
+    texts: list[str] = Field(min_length=1, max_length=16)
+    timeout_s: float = Field(default=30.0, gt=0, le=120)
+    query_run_id: UUID | None = None
+    eval_run_id: UUID | None = None
+
+    @field_validator("texts")
+    @classmethod
+    def validate_texts(cls, values: list[str]) -> list[str]:
+        if any(not value.strip() or "\\x00" in value for value in values):
+            raise ValueError("embedding texts must be non-empty and contain no NUL")
+        return values
+
+
+class EmbeddingResponse(ContractModel):
+    """Validated vectors in exactly the same order as the request texts."""
+
+    embeddings: list[list[float]]
+    model_id: str
+    dimensions: int = Field(ge=1)
+    latency_ms: int = Field(ge=0)
+
+
 class TokenUsage(ContractModel):
     prompt_tokens: int = Field(ge=0)
     completion_tokens: int = Field(ge=0)
@@ -53,4 +78,4 @@ class ChatResponse(ContractModel):
     raw_reasoning_present: bool
 
 
-__all__ = ["ChatMessage", "ChatRequest", "ChatResponse", "TokenUsage"]
+__all__ = ["ChatMessage", "ChatRequest", "ChatResponse", "EmbeddingRequest", "EmbeddingResponse", "TokenUsage"]
