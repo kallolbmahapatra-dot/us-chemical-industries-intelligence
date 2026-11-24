@@ -363,7 +363,7 @@ Option B:
 - Test MaxSim with one-query-vector and multi-query-vector cases.
 - Test deterministic row ordering and missing/duplicate unit detection.
 - Test the subvector-count × dimension limit.
-- Keep the model identity distinct from E5-small unless provider documentation and a separate model approval establish otherwise.
+- Keep the model identity pinned to the owner-selected IIT BGE-small-en-v1.5 generation; do not mix with historical E5 vectors. The multivector layout does not imply a ColBERT model switch.
 
 Option C:
 - Demonstrate the D04 identity collision when two unit points attempt to use the same canonical chunk point ID.
@@ -389,7 +389,7 @@ Option C:
 | Unit planning | Corpus distributions by content type and section | Planner boundaries, overlap and maximum unit policy |
 | Tables | Row/header size distribution and oversized-row frequency | Row fragmentation or explicit fallback |
 | Option A K | p99/max unit count, slot occupancy, query latency and capacity | Whether fixed K is safe and what K is |
-| Option B | Supported inference model, dimension, MaxSim query semantics and evaluation | Whether a model change is acceptable |
+| Option B | Exact Qdrant multivector write shape; one-row and multi-row query shapes; MaxSim score parity; missing/duplicate row detection; unit-count bias; storage/query cost; held-out retrieval evaluation | Whether B satisfies conformance, quality and capacity gates; Option A fallback if it does not |
 | Option C | Evidence that A/B cannot meet requirements | Whether to reopen D04-A |
 | Roll-up | Held-out evaluation across prose, MD&A, tables and numeric queries | Score aggregation and fusion order |
 | Readiness | Failure injection for missing/invalid units and rebuilds | Fail-closed publication policy |
