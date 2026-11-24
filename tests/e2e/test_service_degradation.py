@@ -151,3 +151,27 @@ def test_history_reopen_failure_is_explained_and_stays_on_history(no_network):
     text = texts(at)
     assert "Stored answer unavailable." in text and "could not be reopened" in text
     assert any(b.key == "hist-open-0" for b in at.button)  # still on the history page
+
+
+# ------------------------------------------------------------------------------- UI-DEF-04 accession input
+@pytest.mark.parametrize("value", ["abcdefghij-kl-mnopqr", "0099000101-26", "0099000101 26 000003"])
+def test_malformed_accession_is_not_applied_and_explained(no_network, caplog, value):
+    at = _app()
+    at.switch_page("pages/5_sources.py").run()
+    with caplog.at_level(logging.DEBUG):
+        at.text_input(key="src-acc").set_value(value).run()
+    assert not at.exception, at.exception  # a 20-character value used to raise a Pydantic ValidationError
+    text = texts(at)
+    assert "accession filter is not applied" in text
+    assert "Filings · " in text  # the registry still lists filings
+    assert value not in "\n".join(r.getMessage() for r in caplog.records)
+
+
+def test_valid_accession_filters_the_registry(no_network):
+    at = _app()
+    at.switch_page("pages/5_sources.py").run()
+    at.text_input(key="src-acc").set_value("0099000101-26-000003").run()
+    assert not at.exception, at.exception
+    text = texts(at)
+    assert "accession filter is not applied" not in text
+    assert "Filings · 1" in text

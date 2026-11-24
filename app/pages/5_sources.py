@@ -12,6 +12,7 @@ from app.components.safe import code, plain
 from app.components.shell import footer, page_header
 from cii.contracts.app_views import FilingSearch
 from cii.contracts.enums import FormFamily
+from cii.contracts.ids import ACCESSION_RE
 
 page_header(
     "Data",
@@ -58,7 +59,16 @@ with st.container(key="cii-filter-sources"):
     with c4:
         acc = st.text_input("Accession", placeholder="0000000000-00-000000", key="src-acc", max_chars=20)
 
-acc_value = acc.strip() if acc and len(acc.strip()) == 20 else None
+# Validate before building the request: an invalid value used to raise a Pydantic error that replaced the page
+# (and logged the typed text). A partial or malformed value is not applied and says why (UI-DEF-04).
+acc_text = (acc or "").strip()
+acc_value = acc_text if ACCESSION_RE.match(acc_text) else None
+if acc_text and acc_value is None:
+    st.warning(
+        "The accession filter is not applied: enter the full accession number in the form "
+        "`0000000000-00-000000` (10 digits, 2 digits, 6 digits).",
+        icon=":material/edit_note:",
+    )
 search = FilingSearch(issuer_ids=issuers, form_families=forms, fiscal_years=years, accession=acc_value, page_size=200)
 with st.spinner("Loading filings…"):
     page = service_call(lambda: lineage.list_filings(search), fallback=None, what="The filing registry")
