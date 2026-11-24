@@ -115,7 +115,7 @@ as a sole verdict (live-only items are flagged inside PC-22, PC-23, PC-24, PC-28
 | N-02 | `fiscal_year` has no canonical stored source | H L114, L288; C L252; E L559, L685–750, L838, L1024 | D11 |
 | N-03 | H defines `lexical_text` ≡ `embed_text`; S's `text_hash` is value-equal to `embed_text_sha256` | H L61, L121; E L992–993; S L57 | R3, D08 |
 | N-04 | The exact `embed_text` serialization is unspecified, and `embed_text` is produced at M3 | H L61; F L763–764 | D06 |
-| N-05 | E5-small's 512-token limit puts the H §2.1 cap near 409 estimated tokens; the cap's source was the IIT preflight. **Refined by N-13 … N-15** (the limit applies to actual tokens) | S L146, L160; H L55–62; `CHK` L6 | D06 |
+| N-05 | Historical E5-small 512-token limit and pre-BGE cap analysis; superseded for the owner-selected IIT BGE provider. Do not reuse for BGE | S L146, L160; H L55–62; `CHK` L6 | D06 |
 | N-06 | `issuer_names` (header filers) is not positionally aligned with `issuer_ids` | E L842; H L106–108 | P07 |
 | N-07 | `ciks`, `form`, `chunker_id`, `chunk_id`, `filing_id` are indexed by H without a `RetrievalFilters` consumer | F L770–777; H L102–124 | D10 |
 | N-08 | `chunker_short` and `index_version` are never defined; `Environment` values differ from the implemented env var | C L66, L216; H L136; P5R AMB-10 | D05 |
@@ -123,13 +123,13 @@ as a sole verdict (live-only items are flagged inside PC-22, PC-23, PC-24, PC-28
 | N-10 | The ADR-0004 smoke collection may already hold the BM25 read-back AMB-17 asks for | A4 L20, L49 | O-2, D07 |
 | N-11 | Sealed text assuming IIT embeddings is wider than H §3/A10. **Superseded by N-26** | §6 | D12 |
 | N-12 | H §5 `embed_query` and F §3 `query_dense(vector)` assume client-side vectors | F L373; H L85, L156; CI-1 | D12 |
-| N-13 | Tokenizer = XLM-R `Unigram`, 250,002 entries; 2 special tokens; `"passage: "` costs 2 tokens and `"query: "` 3 in context | `EVIDENCE_LOG.md` E1 (M) | D06 |
+| N-13 | Historical E5/XLM-R tokenizer evidence only; not applicable to BGE tokenizer or preprocessing | `EVIDENCE_LOG.md` E1 (M) | D06 |
 | N-14 | Pipe-rendered tables tokenise at 2.41–2.53 characters per token; `ceil(chars/4)` under-counts them by up to 66 %; H's `0.8 × 512` cap admits table chunks of about 675 actual tokens | E1.3 (M) | D06b |
 | N-15 | Every nominal target exceeds the 508-token budget for at least one profile (C1 2,048 chars → 525–844; C2 3,200 → 815–1,306; C3 1,600 → 412–660 plus header); C2 exceeds it for all | E1.3 (M) | D06b, D06c |
 | N-16 | The contextual header costs 28–65 actual tokens; the H §2.1 template renders `period  \|` when `report_date` is null | E1.3 (M); H L61 (R) | D06a |
 | N-17 | The tokenizer's normaliser turns newlines into whitespace: the `\n\n` separator costs 0 tokens and the model does not see paragraph breaks | E1.3 (M) | D06a |
 | N-18 | C3's 40-row table groups (`CHK` L23) exceed the budget; about 13–15 rows fit with a capped header | E1.3 (M) | D06b |
-| N-19 | Cloud Inference adds `"passage: "`/`"query: "` for E5 models, never doubles an existing prefix, silently truncates over-length input, does not store its input, and runs free models in the US region | CI-2 … CI-4, CI-6, CI-9 (D) | D06, D09, D12 |
+| N-19 | Historical Qdrant Cloud Inference/E5 behaviour only; owner-selected IIT BGE service has separately owner-confirmed Qdrant-equivalent operational/API behaviour; do not infer E5 prefixes/model vector compatibility | CI-2 … CI-4, CI-6, CI-9 (D) | D06, D09, D12 |
 | N-20 | The v1.20.x API has no embed-only path, and the open-source server does not implement `Document` inference, so the CI/local `qdrant/qdrant` container (C4 L257–258) cannot use Cloud Inference | CI-11, CI-12 (D) | D12 |
 | N-21 | Phrase matching is independent of BM25 scoring and serves only the Phrase Match filter; no CII filter or query uses it | QD-2 (D); F L770–777, I L155 (R) | D07 |
 | N-22 | BM25 `k`/`b` are query-time (named `k`, defaults 1.2/0.75); BM25 statistics are per shard and stale after deletes until optimisation | QD-4, QD-5 (D) | D07; LIN-03 |
@@ -171,7 +171,7 @@ as a sole verdict (live-only items are flagged inside PC-22, PC-23, PC-24, PC-28
 | Free-tier capacity | D-15; H §4.6; R-05 | sizing before every build | D09, D10, L-11 | D09, D10 |
 | Lexical mode by capability | D-17; A-06 | full-text BM25 if ≥ 1.20 | `qdrant_fulltext_bm25` | D07 |
 | Dense via Cloud Inference, rebuildable index, failure behaviour | A4 L28–33 | model, 384, no cross-model mixing | payload proposal §10 | D06, D12 |
-| 512-token hard limit, room for tokenizer and prefix | S §6 L160 | cap on actual tokens of `embed_text` | 500-token cap with pinned tokenizer | D06b |
+| 512-token hard limit, room for tokenizer and prefix | S §6 L160 | cap on actual tokens of `embed_text` | Historical E5 500-token working-budget proposal only; not approved for BGE | D06b |
 | No caller prefix | S §6 L149; CI-2, CI-3 | `Document.text` = `embed_text` / raw query | R9 | D06a |
 | CI without live calls | N L8 | store contract usable without Cloud Inference | raw-vector mode | D12 |
 | Enums registered | C L77, L5 | status enum in C §3 | D01 amendment | D01 |
@@ -314,7 +314,7 @@ design directions, but their selections do not approve the amendment text or aut
 | D03 schema version | spec v2.0.0 with supersession of H §4.2 | `PayloadV1` + JSON Schema snapshot; manifest writer |
 | D04 point ID | amendment note | UUIDv5 helpers, `CT-03` vectors; drop the `chunk_id` index from the required list |
 | D05 naming | spec v2.0.0; conventions definitions | `cii/config.py` default and derivation; preflight messages |
-| D06 embedding input and size | spec v2.0.0; H §2.1 and `CHK` L5–L6 amendment in the next revision | M3 chunkers: serialization, pinned tokenizer, cap check, table row groups; token-distribution report |
+| D06 embedding input and size | spec v2.0.0; H §2.1 and `CHK` L5–L6 amendment in the next revision | Owner-selected IIT BGE-small-en-v1.5 provider; M3 must measure BGE-compatible serialization, dense-unit planner, accepted budget and table/overflow distributions; no E5 cap transfers |
 | D07 BM25 | spec v2.0.0; `lexical_config` record | text-index request; validator (stemmer/stopwords/scoring; phrase matching per decision); fixtures |
 | D08 authority | spec v2.0.0 + A4 amendment note | — |
 | D09 text placement | spec v2.0.0 (owner-selected A; approval still pending) | payload writer/reader; sizing |
