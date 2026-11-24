@@ -237,6 +237,40 @@ def test_maps_transport_timeout_to_retryable_embedding_failure(
     assert caught.value.details["failure"] == "timeout"
 
 
+def test_rejects_zero_vector(monkeypatch: pytest.MonkeyPatch) -> None:
+    model, _ = make_model(
+        lambda _request: httpx.Response(
+            200, json=payload(vectors=[[0.0] * DIMENSIONS, vector()])
+        ),
+        monkeypatch,
+    )
+    try:
+        with pytest.raises(IndexingError) as caught:
+            model.embed(request())
+    finally:
+        model.close()
+    assert caught.value.code == ErrorCode.EMBED_FAILED
+    assert caught.value.details["failure"] == "invalid_vector_norm"
+
+
+def test_rejects_vector_norm_overflow(monkeypatch: pytest.MonkeyPatch) -> None:
+    huge = vector()
+    huge[0] = 1e308
+    model, _ = make_model(
+        lambda _request: httpx.Response(
+            200, json=payload(vectors=[huge, vector()])
+        ),
+        monkeypatch,
+    )
+    try:
+        with pytest.raises(IndexingError) as caught:
+            model.embed(request())
+    finally:
+        model.close()
+    assert caught.value.code == ErrorCode.EMBED_FAILED
+    assert caught.value.details["failure"] == "invalid_vector_norm"
+
+
 def test_refuses_batch_over_sixteen_before_network() -> None:
     with pytest.raises(ValidationError):
         request([f"text {index}" for index in range(17)])
