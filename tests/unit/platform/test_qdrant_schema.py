@@ -1,4 +1,4 @@
-"""Collection-contract validation against synthetic Qdrant 1.20.x payloads (spec v1.0.1 §2, §5)."""
+"""Legacy validator regression tests against synthetic Qdrant 1.20.x payloads; not v2.0.0 acceptance tests."""
 
 from __future__ import annotations
 
