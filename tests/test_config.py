@@ -16,7 +16,7 @@ class SettingsTests(unittest.TestCase):
 
         self.assertEqual(settings.environment, "local")
         self.assertEqual(settings.iit_model, "Qwen/Qwen3-8B")
-        self.assertEqual(settings.qdrant_dense_model, "intfloat/multilingual-e5-small")
+        self.assertEqual(settings.qdrant_dense_model, "BAAI/bge-small-en-v1.5")
         self.assertEqual(settings.qdrant_dense_dimensions, 384)
         self.assertEqual(settings.qdrant_lexical_mode, "qdrant_fulltext_bm25")
         self.assertEqual(settings.sec_user_agent, "Chemical Industries Intelligence (CII) cii-test@example.com")
