@@ -1,13 +1,14 @@
 # AMB-08 — Open Decisions Register (revision 7)
 
-**Status:** PROPOSAL for owner decision. **AMB-08 is not resolved.** D06–D07, D09–D11 and D12's
-port, canary and M1-wording choices remain open. Owner-selected outcomes recorded: D01-A,
-D02-A, D03-A, **D04-A, D05-A** and D08-A (2026-11-24), plus D12-R (CII data-handling scope, 2026-11-23).
+**Status:** Proposal package; AMB-08 is not fully resolved or approved as a whole. Owner-selected
+outcomes: D01-A through D05-A, the high-level D06 dense-unit direction, the D07 no-phrase direction,
+D08-A (drafting authority only), and D12-R. D06's detailed unit contract, D07's formal specification
+amendment, D09–D11, and D12's port, canary and M1-wording choices remain open.
 D08-A authorizes drafting of the proposed v2.0.0 specification and ADR-0004 amendment note only;
 the resulting text still requires separate owner approval. "Recommended" is the architect's
 recommendation, not a decision. **No other part of this package is approved:** `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` remains the only
 owner-approved Qdrant collection contract, and the PR #4/#5 validators correctly enforce it. A
-"spec v2.0.0" does not exist; it would be drafted only if the owner chooses D08-A and would bind
+"spec v2.0.0" does not exist; D08-A has already authorized drafting, and it would bind
 only after a separate owner approval. Nothing here amends `architecture-design/v0.9.3/`, spec
 v1.0.1, ADR-0004 (Qdrant) or ADR-0013.
 **Date:** 2026-11-24 (revision 7) · **Base:** PR #4 head
@@ -71,8 +72,8 @@ this matrix.
 | AMB08-D03 | **OWNER-SELECTED A (2026-11-24):** `payload.v1`; canonical payload table supersedes H §4.2 | A selected; B `payload.v2` · C semver | Keep the first materialized schema aligned with E/F/H; v1.0.1's `1.0.1` is the collection-spec version, not the payload version; incorporate useful canonical deltas into `payload.v1` through the approved amendment | none | none | manifest row, `PayloadV1`, JSON Schema snapshot | none | none | B-CREATE |
 | AMB08-D04 | **OWNER-SELECTED A (2026-11-24):** `point_id = chunk_id` | A selected; B S's `UUIDv5(NS_POINT, chunk_id)` + E column · C mixed | One canonical ID across PostgreSQL, Qdrant, `chunk_index_entry` and `RetrievedChunk`; no extra namespace or `chunk_id` payload index; S §4 mapping replaced only through separately approved amendment | none | none (`chunk_id` identical) | upsert mapper, required-index list, `CT-03` vectors | none | L-07 (minor) | B-CREATE, B-BUILD |
 | AMB08-D05 | **OWNER-SELECTED A (2026-11-24):** production-only `cii_prod_{index_id}`; reserved canary/smoke prefix `cii_prod_canary_{purpose}_{generation}` | A selected; B single collection · C special dev canary | One production environment; tests/experiments use isolated per-index collections, never the serving collection; `CII_ENVIRONMENT=production` maps to `prod` in collection names; replaces `cii_dev_v1` by amendment | none | none | names, manifest rows, config default and preflight | none | L-09 | B-CREATE |
-| AMB08-D06 | Embedding input and chunk size | **a-A** fixed serialization · **b-T1** tokenizer-aware cap of 500 actual tokens · **c-Z1** keep targets, report effective sizes | a: B, C · b: T2, T3, T4 · c: Z2, Z3 | No silent truncation; pinned tokenizer at M3; effective C1/C2 sizes converge; corpus distribution measured at M3 | none | chunker output, cap check, table row groups, header | effective sizes reported; canary texts | none | L-06; M3 corpus measurement | B-M3, B-BUILD |
-| AMB08-D07 | BM25 text index | **B** word, lowercase, Snowball English, English stopwords, BM25, **no phrase matching** | A = B + phrase matching (S-conformant) · C S-literal · D minimal | **Departs from owner-approved S §2 L31; needs an explicit owner-approved amendment of S before any collection omits phrase matching**; PR #4/#5 validators enforce it until then | none | none | index request, validator, `TextQuery`, freeze | no phrase filters for the agent | L-01, L-02, L-04, L-11 | B-CREATE, B-FREEZE |
+| AMB08-D06 | Dense-unit architecture and detailed unit contract | **OWNER-SELECTED HIGH-LEVEL DIRECTION (2026-11-24):** derive dense embedding units from canonical chunks; canonical chunks remain citation/evaluation unit; unit hits roll up before chunk-level fusion/dedup | Detailed serialization, unit planning/identity, tokenizer/provider fit and overflow, table/header policy, roll-up completeness and capacity remain open; earlier a-A/b-T1/c-Z1 options are not selected | Preserves canonical chunk identity and citations while allowing bounded dense inputs; no provider, tokenizer, cap, serialization or unit size is approved | none | deterministic unit planner and chunker interface; table/header treatment | unit-to-chunk roll-up, completeness and capacity evidence | none | provider authority; tokenizer/provider fit; M3 corpus measurement | B-M3, B-BUILD |
+| AMB08-D07 | BM25 text-index configuration | **OWNER-SELECTED DIRECTION (2026-11-24):** word, lowercase, Snowball English, English stopwords, BM25, **no phrase matching** | Formal replacement-spec text, exact serialized read-back and live compatibility evidence remain pending | No phrase-match filter is intended for the agent. This departs from v1.0.1; until a separately approved replacement is effective, v1.0.1 and PR #4/#5 validators continue to require phrase matching | none | none | replacement index request, validator and `TextQuery` contract after approval | no phrase filters for the agent | L-01, L-02, L-04, L-11 | B-CREATE, B-FREEZE |
 | AMB08-D08 | Authority and amendment vehicle | **OWNER-SELECTED A (2026-11-24):** draft spec v2.0.0 + ADR-0004 amendment note; sealed package untouched | B align the architecture to S · C keep both | Drafting is authorised; v2.0.0 binds only after separate approval of its complete text. Until then S v1.0.1 governs every collection | none | none | root of every B-CREATE item | none | O-1 confirmation | B-CREATE |
 | AMB08-D09 | Citation-text placement | **A** store verbatim `text` and `lexical_text` | B hydrate from object storage · C `header_len` | One round trip; about 2× payload text; adds a field S lacks (S amendment) | none | none | payload writer/reader, sizing, citation validator | critic reads `text` | L-11 | B-CREATE |
 | AMB08-D10 | Index set and echoes | **B** 11 filter-driven indexes; `issuer_ids` keyword; `normalized_artifact_id` required; E1; D1 | A H-literal · C S-literal · sub-choices `uuid`, E2, D2 | Every index has a consumer; replaces S §5's list (S amendment) | none | none | index creation, validator, sizing | planner filters rely on them | L-05, L-08, L-11 | B-CREATE |
@@ -393,7 +394,9 @@ manifest-tracked index, including the serving index and each experiment index. R
 a change requiring a new collection other than a chunker or embedding change
 (`COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §9); `embedding_alias` is a configuration entry naming
 the model ID, dimension, distance, input contract (D06) and canary hash (`e1` = 
-`intfloat/multilingual-e5-small` via Cloud Inference, 384 dimensions, Cosine). The collection name
+provider/model identity, dimension, distance, input contract and canary hash. No provider/model is
+selected by this naming decision; the historical E5/Cloud Inference example is not a selected alias).
+The collection name
 is a routing key; exact provenance remains in `index_manifest`.
 
 **Production testing and isolation.** Tests and M6 experiments run against the production
@@ -421,90 +424,41 @@ collection or test implementation was changed.
 
 ---
 
-## AMB08-D06 — Embedding input format and chunk size under the 512-token limit
+## AMB08-D06 — Dense embedding units derived from canonical chunks
 
-**Question.** What exact string is embedded for a chunk and for a query, who adds model prefixes,
-and how is the model's 512-token limit enforced on chunk size?
+**Owner-selected high-level direction (2026-11-24).** Dense embedding units are derived from canonical
+chunks. Canonical chunks remain the authoritative citation and evaluation unit. Dense-unit hits
+must be rolled up to their canonical chunk before chunk-level fusion and deduplication.
 
-**Binding requirements (not choices).**
+This replaces the earlier proposal's assumption that one dense embedding input is necessarily
+identical to one canonical chunk. It does not select an embedding provider, Qdrant physical layout,
+tokenizer, serialization, token cap, or unit-size target. Earlier D06a/D06b/D06c options and E5-small
+measurements remain historical technical evidence only, not binding selections.
 
-* Model `intfloat/multilingual-e5-small`, 384 dimensions, via Qdrant Cloud Inference (A4 decision 2,
-  A1; S §2 L26, A1).
-* "The 512-token input limit is a hard constraint. Chunking must leave room for tokenizer and prefix
-  behavior" (S §6 L160, A1); the tokenizer's `model_max_length` and the model's position limit are
-  both 512 (M, `EVIDENCE_LOG.md` E1.1).
-* No manual prefix on the Cloud Inference Document path (S §6 L149, A1); documented: the proxy adds
-  `"passage: "` on upsert and `"query: "` on query and does not double an existing prefix (CI-2, CI-3, D).
-* C2/C3 embed a contextual header that is "never quoted"; `text_sha256` covers the text only and
-  `embed_text_sha256` covers header + text (H §2.1 L61, A2; E L992–993, A1); queries are embedded raw
-  (H §3 L80, A2).
-* `embed_text` is produced by the M3 chunkers (`ChunkText{chunk_id, text, embed_text}`, F §4.6
-  L763–764, A2).
+**Detailed contract still open.** Before implementation, define and test:
+1. Deterministic dense-unit planning from each canonical chunk, including stable unit identity and
+   deterministic rebuild behaviour.
+2. Exact serialized input and hash semantics, including contextual/header treatment.
+3. Tokenizer provenance, provider fit, input-window limits, overflow detection and handling. No
+   silent truncation may be assumed acceptable.
+4. Table/header treatment, including repeated table headers and row-group boundaries.
+5. Unit-to-chunk mapping and roll-up semantics before chunk-level fusion/deduplication.
+6. Completeness/readiness: every expected unit must be present and valid; partial sets fail closed.
+7. Capacity, point/vector/payload cost, and deterministic rebuild tests under candidate layouts.
 
-**Evidence (M, D).** Tokenizer = XLM-R `Unigram`, vocabulary 250,002 (two independent copies,
-identical results). Input = 2 special tokens + 2 tokens for `"passage: "` + `embed_text` ⇒ **508**
-tokens for `embed_text`. Chars per actual token: prose 3.4–4.9, number-heavy MD&A 4.0, pipe-rendered
-tables **2.4–2.5** (estimate `ceil(chars/4)` under-counts tables by up to 66 %). Contextual header:
-28–65 actual tokens. `\n\n` costs 0 tokens. Longest evaluation query: 31 tokens. Overflow is
-**silently truncated** by the provider (CI-4). Full tables: `EVIDENCE_LOG.md` E1.3.
+**Physical-layout dependency.** D04-A remains selected (`point_id = chunk_id`). D06 does not determine
+whether multiple units can be carried by one point or require another Qdrant representation. Preserve
+D04-A while evaluating layout families against capability, retrieval-equivalence, completeness,
+capacity and determinism. If evidence shows separate points per unit are required and conflict with
+D04-A, return that concrete conflict to the owner; do not silently change D04-A.
 
-| Quantity | C1 `c1_fixed_window_v1` | C2 `c2_section_recursive_v1` | C3 `c3_section_paragraph_table_v1` |
-|---|---|---|---|
-| Nominal target (estimated tokens / characters) | 512 / 2,048 | 800 / 3,200 | 400 / 1,600 |
-| Header (actual tokens) | none | 28–65 | 28–65 |
-| Worst actual tokens at the target, text only (prose · MD&A · tables) | 556 · 525 · 844 | 828 · 815 · 1,306 | 449 · 412 · 660 |
-| Current hard cap `0.8 × 512` = 409 est. (1,636 chars): worst actual (prose · MD&A · tables) | 457 · 421 · 675 | same | same |
-| Text budget at the recommended cap of 500 (b-T1) | 500 | 436 with header ≤ 64 | 436 with header ≤ 64 |
-| Practical ceiling at that budget, characters (est. tokens): prose · MD&A · tables | 1,816 (454) · 1,952 (488) · 1,188 (297) | 1,560 (390) · 1,691 (423) · 1,034 (259) | 1,560 (390) · 1,691 (423) · 1,034 (259) |
-| Table rows per chunk at that budget | ≈ 16–19 (no repeated header row) | ≈ 13–15 (header row repeated) | ≈ 13–15 (header row repeated; not 40, `CHK` L23) |
+**Provider authority dependency.** The provider remains unresolved between sealed IIT-embedding
+references and PR #4 ADR-0004's Qdrant Cloud Inference direction. No provider-specific input contract
+is normative until that authority conflict is resolved. E5/XLM-R measurements are conditional evidence
+for that model only.
 
-"Target characters" are what the chunker packs; "estimated tokens" are `ceil(chars/4)`; "actual
-model tokens" are XLM-R tokens and are the only quantity the 512 limit applies to.
-
-### D06a — Serialization
-
-| Option | Embedded string | Consequences |
-|---|---|---|
-| **A** (H-literal, fixed) | C1: `text`. C2/C3: `header + "\n\n" + text`, with the header template of H §2.1, dates ISO `YYYY-MM-DD`, `issuer_names` joined by `" / "` with `+n` beyond two (H §2.1); the `\| period {report_date}` segment **omitted** when `report_date` is null (today the template renders `period  \|`, N-16); words dropped from the end of `section_title` until the header is ≤ 64 tokens (≤ 200 characters if D06b is T2 or T3, which have no tokenizer); no caller prefix; queries raw; `lexical_text` ≡ `embed_text` byte for byte | + Keeps H's contextual-header design. + One string serves dense and lexical, so `embed_text_sha256` verifies both. − Header uses 28–64 tokens of the budget |
-| **B** | Dense embeds `text` only; header only in `lexical_text` | − Contradicts H §2.1/§4.2; two strings, two hashes; loses the header effect H designed for dense retrieval |
-| **C** | Caller adds `"passage: "` / `"query: "` | − Contradicts S §6 L149; the hashes would cover a prefixed string |
-
-### D06b — Hard-cap rule
-
-| Option | Rule | Consequences |
-|---|---|---|
-| **T1** | Count **actual** tokens of `embed_text` with the pinned XLM-R tokenizer (file SHA-256 recorded in `chunker_config` and therefore in `chunker_config_hash`); cap = **500** (512 − 2 special − 2 prefix − 8 margin) applied to `embed_text` (header included); targets stay in estimated tokens for packing; a chunk stops growing at the target or the cap, whichever comes first; table row groups split at the cap | + Uses the window fully for prose and safely for tables. + Deterministic, local, no service. − Adds a pinned tokenizer dependency (`tokenizers`, 17 MB file) at M3. − Assumes the provider uses the same tokenizer (L-06); the 8-token margin absorbs small differences. − Amends H §2.1 L62 and `CHK` L5–L6 (architecture amendment, D08) |
-| **T2** | Keep `ceil(chars/4)`, with a factor safe for tables: `embed_text` ≤ 297 est. tokens (1,188 chars; factor ≈ 0.58) | + No tokenizer dependency. − Prose chunks lose about 40 % of the window; all chunkers shrink |
-| **T3** | Character caps by content type: narrative ≤ 1,650 chars, mixed/table ≤ 1,180 chars of `embed_text` | + No tokenizer dependency. − Depends on correct `content_type`; C1 windows ignore content and straddle tables; dense terminology (3.36 chars/token) is the binding prose case |
-| **T4** | Keep H literally: `0.8 × 512` = 409 est. tokens (1,636 chars) | − Table chunks reach about 675 actual tokens and are silently truncated (CI-4); C2/C3 headers make it worse |
-
-### D06c — Size targets
-
-| Option | Rule | Consequences |
-|---|---|---|
-| **Z1** | Keep `CHK` targets (512/800/400) as upper targets; the cap governs; the M6 selection report states each chunker's **effective** size distribution in actual tokens | + No change to `CHK` chunker parameters. − Effective sizes converge: C1 ≈ 420–500 tokens (light prose stays under the cap), C2 ≈ 436–472 text tokens + header (no longer larger than C1), C3 ≈ 410–450 text tokens for prose (the cap binds with long headers); the experiment then contrasts boundaries and headers more than size |
-| **Z2** | Re-baseline targets below the cap so each size is intentional (illustrative: C1 448, C2 448 including header, C3 300 actual tokens) | + Deliberate size contrast. − `CHK` amendment and new `chunker_id` versions |
-| **Z3** | Choose a longer-context model | − Reverses A4 decision 2; outside AMB-08 |
-
-**Recommendation: D06a-A, D06b-T1, D06c-Z1.** Measure the actual token distribution of the real
-chunk sets at M3 with the pinned tokenizer (local, no live service) and record it before the chunk
-sets feed M6.
-
-**If delayed.** M3 chunkers cannot fix `embed_text`, `embed_text_sha256` or the cap; table chunks
-built under the current cap would be silently truncated in the dense index.
-
-**Impact.** M2: none. M3: chunker output, cap check, table row groups, header rendering (main impact).
-M6: effective sizes in the selection report; canary texts. M8: none for size; queries stay raw (31
-tokens at most).
-
-**Live dependency.** L-06: the context-window value shown for the model, whether the prefix counts
-inside it, the provider tokenizer's identity and truncation behaviour (documented as silent, CI-4).
-
-**Gate:** B-M3 (soft) and B-BUILD. **Related:** AMB-05, D07, D12, S §6.
-
-Owner: D06a ☐ A ☐ B ☐ C · D06b ☐ T1 ☐ T2 ☐ T3 ☐ T4 · D06c ☐ Z1 ☐ Z2 ☐ Z3 · ☐ other: ________
-
----
+**Gate.** B-M3 remains a planning gate; no dense-unit implementation, collection creation, embedding
+or upsert is authorized by this direction. Live-operation approvals remain separate.
 
 ## AMB08-D07 — BM25 text-index configuration
 
