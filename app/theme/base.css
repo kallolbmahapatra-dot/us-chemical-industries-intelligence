@@ -1,0 +1,379 @@
+/* CII base layer — application chrome, ambient canvas, typography and native-widget restyling.
+   Selectors target Streamlit's stable data-testid attributes (verified against streamlit==1.66.1). */
+
+/* ---------- Canvas & ambient light ------------------------------------------------------------ */
+html, body { background: var(--cii-canvas); }
+.stApp {
+  color: var(--cii-ink);
+  font-family: var(--cii-font-body);
+  font-feature-settings: "cv11" 1, "ss01" 1;
+  background:
+    radial-gradient(1100px 620px at 8% -12%, rgba(165, 180, 252, 0.42), transparent 62%),
+    radial-gradient(900px 520px at 100% 0%, rgba(128, 101, 232, 0.17), transparent 60%),
+    radial-gradient(1000px 700px at 55% 115%, rgba(81, 69, 205, 0.10), transparent 62%),
+    linear-gradient(180deg, #F8F6FB 0%, var(--cii-canvas) 45%, #F4F2F9 100%);
+  background-attachment: fixed;
+}
+/* Very fine grain (static SVG noise, 3.5 % opacity) to keep large gradients from banding. */
+.stApp::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.13 0 0 0 0 0.12 0 0 0 0 0.2 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-testid="stAppViewContainer"] { background: transparent; }
+/* Vertical stacks never shrink their children: in height-constrained columns (sidebar, sticky inspector)
+   Streamlit's default flex-shrink lets small elements collapse to zero height and overlap their neighbours. */
+[data-testid="stVerticalBlock"] > [data-testid="stLayoutWrapper"],
+[data-testid="stVerticalBlock"] > [data-testid="stElementContainer"] { flex-shrink: 0; }
+
+/* ---------- Header / toolbar --------------------------------------------------------------- */
+header[data-testid="stHeader"] {
+  background: transparent;
+  height: 3rem;
+}
+[data-testid="stDecoration"] { display: none; }
+[data-testid="stToolbar"] { right: 0.75rem; }
+
+/* ---------- Main column ------------------------------------------------------------------- */
+[data-testid="stMainBlockContainer"] {
+  max-width: var(--cii-content-max);
+  padding: 2.6rem clamp(1rem, 3vw, 2.75rem) 4rem;
+  container-type: inline-size;   /* layout responds to the content width, with or without the sidebar */
+  container-name: cii-main;
+}
+[data-testid="stMain"] { position: relative; z-index: 1; }
+
+/* ---------- Sidebar = left navigation rail ------------------------------------------------- */
+section[data-testid="stSidebar"] {
+  background: var(--cii-glass-secondary);
+  backdrop-filter: blur(var(--cii-blur-strong)) saturate(var(--cii-saturate));
+  -webkit-backdrop-filter: blur(var(--cii-blur-strong)) saturate(var(--cii-saturate));
+  border-right: 1px solid var(--cii-glass-border);
+  box-shadow: 1px 0 0 var(--cii-hairline), 12px 0 40px -28px rgba(52, 44, 120, 0.35);
+  transition: transform var(--cii-dur-slow) var(--cii-ease-out), width var(--cii-dur-slow) var(--cii-ease-out);
+}
+section[data-testid="stSidebar"] > div:first-child { background: transparent; }
+[data-testid="stSidebarHeader"] { padding: 0.75rem 1rem 0; min-height: 2.5rem; }
+[data-testid="stSidebarUserContent"] { padding: 0 0.9rem 1.5rem; }
+[data-testid="stSidebarUserContent"] > div > [data-testid="stVerticalBlock"] { gap: 0.15rem; }
+[data-testid="stSidebarUserContent"] [data-testid="stHtml"] { margin-bottom: 0.4rem; }
+[data-testid="stSidebarCollapseButton"] button,
+[data-testid="stExpandSidebarButton"] {
+  border-radius: var(--cii-r-sm);
+  color: var(--cii-muted);
+  transition: background var(--cii-dur-fast) var(--cii-ease), color var(--cii-dur-fast) var(--cii-ease);
+}
+[data-testid="stSidebarCollapseButton"] button:hover,
+[data-testid="stExpandSidebarButton"]:hover { background: var(--cii-accent-soft); color: var(--cii-indigo); }
+
+/* ---------- Typography --------------------------------------------------------------------- */
+h1, h2, h3, h4, h5, h6,
+[data-testid="stHeading"] {
+  font-family: var(--cii-font-display);
+  color: var(--cii-ink);
+  letter-spacing: -0.015em;
+}
+/* Streamlit offsets the default 1rem paragraph margin with a -1rem container margin; CII sets its own paragraph
+   rhythm, so the offset is removed and the last child carries no trailing margin (predictable heights). */
+[data-testid="stMarkdownContainer"] { color: var(--cii-ink-2); line-height: 1.62; margin-bottom: 0 !important; }
+[data-testid="stMarkdownContainer"] p { margin-bottom: 0.55rem; }
+[data-testid="stMarkdownContainer"] > :last-child,
+[data-testid="stMarkdownContainer"] > :last-child > li:last-child { margin-bottom: 0 !important; }
+[data-testid="stMarkdownContainer"] strong { color: var(--cii-ink); font-weight: 650; }
+[data-testid="stMarkdownContainer"] h3 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: var(--cii-tracking-label);
+  color: var(--cii-muted);
+  font-weight: 700;
+  margin: 1.1rem 0 0.45rem;
+  padding: 0;
+}
+[data-testid="stMarkdownContainer"] h3 a, [data-testid="stHeaderActionElements"] { display: none !important; }
+[data-testid="stMarkdownContainer"] ul { padding-left: 1.15rem; }
+[data-testid="stMarkdownContainer"] li { margin: 0.2rem 0 0.35rem; }
+[data-testid="stMarkdownContainer"] li::marker { color: var(--cii-violet); }
+[data-testid="stMarkdownContainer"] code {
+  font-family: var(--cii-font-mono);
+  font-size: 0.82em;
+  color: var(--cii-indigo-ink);
+  background: var(--cii-accent-soft);
+  border-radius: var(--cii-r-xs);
+  padding: 0.08em 0.4em;
+}
+[data-testid="stMarkdownContainer"] blockquote {
+  border-left: 2px solid var(--cii-blue);
+  margin: 0.35rem 0;
+  padding: 0.1rem 0 0.1rem 0.85rem;
+  color: var(--cii-ink-2);
+  font-style: normal;
+}
+[data-testid="stMarkdownContainer"] table {
+  font-variant-numeric: tabular-nums;
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: var(--cii-fs-sm);
+  background: var(--cii-glass-solid);
+  border: 1px solid var(--cii-hairline);
+  border-radius: var(--cii-r-md);
+  overflow: hidden;
+}
+[data-testid="stMarkdownContainer"] th {
+  background: rgba(81, 69, 205, 0.045);
+  color: var(--cii-muted);
+  font-weight: 650;
+  font-size: var(--cii-fs-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--cii-tracking-label);
+  border: none;
+  border-bottom: 1px solid var(--cii-hairline);
+  padding: 0.55rem 0.75rem;
+  text-align: left;
+}
+[data-testid="stMarkdownContainer"] td {
+  border: none;
+  border-bottom: 1px solid rgba(81, 69, 205, 0.06);
+  padding: 0.55rem 0.75rem;
+  color: var(--cii-ink);
+}
+[data-testid="stMarkdownContainer"] tr:last-child td { border-bottom: none; }
+[data-testid="stCaptionContainer"] { color: var(--cii-muted); }
+.stMarkdownBadge {
+  border-radius: var(--cii-r-pill) !important;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  padding: 0.05rem 0.5rem !important;
+  font-size: 0.74rem !important;
+  border: 1px solid rgba(81, 69, 205, 0.10);
+}
+.stMarkdownColoredText { font-weight: inherit; }
+hr { border-color: var(--cii-hairline) !important; }
+
+/* ---------- Inputs (glass-input) ----------------------------------------------------------- */
+[data-testid="stTextInputRootElement"],
+[data-testid="stNumberInputContainer"],
+[data-testid="stDateInputField"],
+.stMultiSelect div[role="group"]:has(> [data-testid="stMultiSelectTagsContainer"]),
+.stSelectbox [data-baseweb="select"] > div,
+.stDateInput [data-baseweb="input"] {
+  background: var(--cii-glass-input) !important;
+  border-radius: var(--cii-r-sm) !important;
+  border-color: var(--cii-hairline-strong) !important;
+  transition: box-shadow var(--cii-dur) var(--cii-ease), border-color var(--cii-dur) var(--cii-ease);
+}
+[data-testid="stTextInputRootElement"]:focus-within,
+.stMultiSelect div[role="group"]:has(> [data-testid="stMultiSelectTagsContainer"]):focus-within,
+.stSelectbox [data-baseweb="select"] > div:focus-within,
+.stDateInput [data-baseweb="input"]:focus-within {
+  border-color: var(--cii-indigo) !important;
+  box-shadow: 0 0 0 3px rgba(128, 101, 232, 0.16);
+}
+[data-testid="stWidgetLabel"] p {
+  font-size: var(--cii-fs-xs);
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: var(--cii-tracking-label);
+  color: var(--cii-muted);
+}
+[data-testid="stMultiSelectTagsContainer"] > span[role="group"] {
+  background: var(--cii-accent-soft) !important;
+  color: var(--cii-indigo-ink) !important;
+  border: 1px solid rgba(81, 69, 205, 0.16);
+  border-radius: var(--cii-r-pill) !important;
+  font-weight: 600;
+}
+input::placeholder, textarea::placeholder { color: var(--cii-faint) !important; opacity: 1; }
+
+/* ---------- Buttons ----------------------------------------------------------------------- */
+.stButton > button, .stDownloadButton > button, .stLinkButton > a, [data-testid="stPopover"] button {
+  border-radius: var(--cii-r-sm);
+  font-family: var(--cii-font-display);
+  font-weight: 650;
+  font-size: var(--cii-fs-sm);
+  letter-spacing: 0.005em;
+  transition: transform var(--cii-dur-fast) var(--cii-ease), box-shadow var(--cii-dur) var(--cii-ease),
+              background var(--cii-dur) var(--cii-ease), border-color var(--cii-dur) var(--cii-ease),
+              color var(--cii-dur) var(--cii-ease);
+}
+button[data-testid="stBaseButton-secondary"], [data-testid="stPopover"] button[data-testid="stPopoverButton"],
+.stDownloadButton > button, a[data-testid="stBaseLinkButton-secondary"] {
+  background: var(--cii-glass-primary);
+  border: 1px solid var(--cii-hairline-strong);
+  color: var(--cii-ink);
+  box-shadow: var(--cii-shadow-1), var(--cii-inner-light);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+button[data-testid="stBaseButton-secondary"]:hover:not(:disabled),
+[data-testid="stPopover"] button[data-testid="stPopoverButton"]:hover,
+.stDownloadButton > button:hover {
+  border-color: rgba(81, 69, 205, 0.32);
+  color: var(--cii-indigo-ink);
+  box-shadow: var(--cii-shadow-hover), var(--cii-inner-light);
+  transform: translateY(-1px);
+}
+button[data-testid="stBaseButton-primary"], button[data-testid="stBaseButton-primaryFormSubmit"] {
+  background: var(--cii-accent-grad);
+  border: 1px solid rgba(63, 53, 174, 0.6);
+  color: #fff;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 10px 24px -12px rgba(81, 69, 205, 0.75);
+}
+button[data-testid="stBaseButton-primary"] [data-testid="stMarkdownContainer"],
+button[data-testid="stBaseButton-primary"] [data-testid="stMarkdownContainer"] p,
+button[data-testid="stBaseButton-primary"] [data-testid="stIconMaterial"],
+[data-testid="stChatInputSubmitButton"] [data-testid="stIconMaterial"] { color: #fff !important; }
+button[data-testid="stBaseButton-primary"]:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 14px 30px -12px rgba(81, 69, 205, 0.85);
+  filter: brightness(1.04);
+}
+button[data-testid="stBaseButton-tertiary"] {
+  color: var(--cii-muted);
+  border-radius: var(--cii-r-sm);
+}
+button[data-testid="stBaseButton-tertiary"]:hover:not(:disabled) { color: var(--cii-indigo); background: var(--cii-accent-soft); }
+.stButton > button:active:not(:disabled), .stDownloadButton > button:active { transform: translateY(0) scale(0.985); }
+.stButton > button:focus-visible, .stDownloadButton > button:focus-visible, a:focus-visible,
+[data-testid="stPageLink-NavLink"]:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--cii-indigo);
+  outline-offset: 2px;
+  box-shadow: var(--cii-accent-glow);
+}
+.stButton > button:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+
+/* Segmented control & pills */
+[data-testid="stButtonGroup"] button {
+  border-radius: var(--cii-r-pill) !important;
+  font-family: var(--cii-font-display);
+  font-weight: 600;
+  font-size: var(--cii-fs-sm);
+  background: var(--cii-glass-secondary);
+  border-color: var(--cii-hairline-strong) !important;
+  transition: background var(--cii-dur) var(--cii-ease), color var(--cii-dur) var(--cii-ease);
+}
+[data-testid="stButtonGroup"] button[aria-checked="true"], [data-testid="stButtonGroup"] button[kind*="Active"] {
+  background: var(--cii-accent-soft) !important;
+  color: var(--cii-indigo-ink) !important;
+  border-color: rgba(81, 69, 205, 0.35) !important;
+}
+
+/* Toggles & checkboxes read as sentences, not field labels */
+.stCheckbox [data-testid="stWidgetLabel"] p {
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: var(--cii-fs-sm);
+  font-weight: 500;
+  color: var(--cii-ink-2);
+}
+
+/* ---------- Expanders & status ------------------------------------------------------------ */
+[data-testid="stExpander"] details {
+  background: var(--cii-glass-secondary);
+  border: 1px solid var(--cii-hairline);
+  border-radius: var(--cii-r-md);
+  box-shadow: var(--cii-inner-light);
+  transition: border-color var(--cii-dur) var(--cii-ease), box-shadow var(--cii-dur) var(--cii-ease);
+}
+[data-testid="stExpander"] details:hover { border-color: var(--cii-hairline-strong); }
+[data-testid="stExpander"] summary {
+  font-family: var(--cii-font-display);
+  font-weight: 650;
+  font-size: var(--cii-fs-sm);
+  color: var(--cii-ink);
+  border-radius: var(--cii-r-md);
+}
+[data-testid="stExpander"] summary:hover { color: var(--cii-indigo-ink); }
+[data-testid="stExpanderDetails"] { padding-top: 0.25rem; }
+
+/* ---------- Dataframes (dense data: near-opaque for legibility) --------------------------- */
+[data-testid="stDataFrame"] {
+  background: var(--cii-glass-solid);
+  border: 1px solid var(--cii-hairline);
+  border-radius: var(--cii-r-md);
+  box-shadow: var(--cii-shadow-1);
+  overflow: hidden;
+}
+
+/* ---------- Metrics ----------------------------------------------------------------------- */
+[data-testid="stMetric"] { font-variant-numeric: tabular-nums; }
+[data-testid="stMetricLabel"] p {
+  font-size: var(--cii-fs-xs) !important;
+  text-transform: uppercase;
+  letter-spacing: var(--cii-tracking-label);
+  font-weight: 650;
+  color: var(--cii-muted);
+}
+[data-testid="stMetricValue"] { font-family: var(--cii-font-display); font-weight: 750; color: var(--cii-ink); }
+
+/* ---------- Alerts (kept understated) ----------------------------------------------------- */
+[data-testid="stAlert"] [data-testid="stAlertContainer"] {
+  border-radius: var(--cii-r-md);
+  border: 1px solid var(--cii-hairline);
+  backdrop-filter: blur(10px);
+}
+
+/* ---------- Chat composer (bottom) -------------------------------------------------------- */
+[data-testid="stBottom"] {
+  background: linear-gradient(180deg, rgba(247, 245, 250, 0) 0%, rgba(247, 245, 250, 0.86) 38%, var(--cii-canvas) 100%);
+}
+[data-testid="stBottom"] > div { background: transparent; }
+[data-testid="stBottomBlockContainer"] {
+  max-width: var(--cii-content-max);
+  padding: 0.75rem clamp(1rem, 3vw, 2.75rem) 1.1rem;
+  background: transparent;
+}
+[data-testid="stChatInput"] {
+  background: var(--cii-glass-elevated);
+  backdrop-filter: blur(var(--cii-blur)) saturate(var(--cii-saturate));
+  -webkit-backdrop-filter: blur(var(--cii-blur)) saturate(var(--cii-saturate));
+  border: 1px solid var(--cii-hairline-strong);
+  border-radius: var(--cii-r-lg);
+  box-shadow: var(--cii-shadow-2), var(--cii-inner-light);
+  transition: box-shadow var(--cii-dur) var(--cii-ease), border-color var(--cii-dur) var(--cii-ease);
+}
+[data-testid="stChatInput"]:focus-within {
+  border-color: rgba(81, 69, 205, 0.55);
+  box-shadow: var(--cii-accent-glow), var(--cii-shadow-2);
+}
+[data-testid="stChatInputTextArea"] {
+  font-family: var(--cii-font-body);
+  font-size: var(--cii-fs-md);
+  color: var(--cii-ink);
+  min-height: 3rem;
+}
+[data-testid="stChatInputSubmitButton"] {
+  border-radius: var(--cii-r-sm);
+  background: var(--cii-accent-grad);
+  color: #fff;
+  transition: transform var(--cii-dur-fast) var(--cii-ease), filter var(--cii-dur) var(--cii-ease);
+}
+[data-testid="stChatInputSubmitButton"]:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+[data-testid="stChatInputSubmitButton"]:disabled { background: rgba(81, 69, 205, 0.18); color: #fff; }
+[data-testid="stChatInput"]:has(textarea:disabled) { background: rgba(255, 255, 255, 0.55); box-shadow: var(--cii-shadow-1); }
+
+/* ---------- Dialogs, popovers, toasts (glass-elevated) ------------------------------------ */
+div[role="dialog"], [data-testid="stPopoverBody"] {
+  background: var(--cii-glass-elevated) !important;
+  backdrop-filter: blur(var(--cii-blur-strong)) saturate(var(--cii-saturate));
+  -webkit-backdrop-filter: blur(var(--cii-blur-strong)) saturate(var(--cii-saturate));
+  border: 1px solid var(--cii-glass-border) !important;
+  border-radius: var(--cii-r-lg) !important;
+  box-shadow: var(--cii-shadow-3) !important;
+}
+[data-testid="stToast"] {
+  background: var(--cii-glass-elevated);
+  backdrop-filter: blur(var(--cii-blur));
+  border: 1px solid var(--cii-glass-border);
+  border-radius: var(--cii-r-md);
+  box-shadow: var(--cii-shadow-2);
+}
+
+/* ---------- Scrollbars -------------------------------------------------------------------- */
+* { scrollbar-width: thin; scrollbar-color: rgba(81, 69, 205, 0.22) transparent; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: rgba(81, 69, 205, 0.2); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }

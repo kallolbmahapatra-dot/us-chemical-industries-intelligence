@@ -1,0 +1,94 @@
+/* CII design tokens — palette, glass surfaces, depth, radius, spacing, type and motion.
+   Component styles derive from these variables; the few local alpha tints in base.css/components.css are
+   transparent variants of the same palette (indigo #5145CD, violet #8065E8, blue #A5B4FC, ink #202033). */
+:root {
+  /* Canvas & ink */
+  --cii-canvas: #F7F5FA;
+  --cii-canvas-deep: #EFECF7;
+  --cii-ink: #202033;
+  --cii-ink-2: #3E4057;
+  --cii-muted: #72758A;
+  --cii-faint: #A2A4B8;
+  --cii-hairline: rgba(81, 69, 205, 0.10);
+  --cii-hairline-strong: rgba(81, 69, 205, 0.18);
+
+  /* Accents */
+  --cii-indigo: #5145CD;
+  --cii-indigo-ink: #3F35AE;
+  --cii-violet: #8065E8;
+  --cii-blue: #A5B4FC;
+  --cii-accent-grad: linear-gradient(135deg, #5145CD 0%, #8065E8 100%);
+  --cii-accent-soft: rgba(81, 69, 205, 0.07);
+  --cii-accent-softer: rgba(81, 69, 205, 0.045);
+  --cii-accent-ring: rgba(81, 69, 205, 0.28);
+  --cii-accent-glow: 0 0 0 4px rgba(128, 101, 232, 0.14), 0 8px 28px -10px rgba(81, 69, 205, 0.45);
+
+  /* Semantic */
+  --cii-success: #2C7A5B;
+  --cii-success-bg: rgba(44, 122, 91, 0.09);
+  --cii-warning: #9A6412;
+  --cii-warning-bg: rgba(214, 150, 40, 0.11);
+  --cii-error: #B4403F;
+  --cii-error-bg: rgba(180, 64, 63, 0.09);
+  --cii-info: #4D5BB8;
+  --cii-info-bg: rgba(77, 91, 184, 0.08);
+
+  /* Glass surfaces */
+  --cii-glass-primary: rgba(255, 255, 255, 0.70);
+  --cii-glass-secondary: rgba(255, 255, 255, 0.52);
+  --cii-glass-elevated: rgba(255, 255, 255, 0.86);
+  --cii-glass-input: rgba(255, 255, 255, 0.80);
+  --cii-glass-accent: linear-gradient(135deg, rgba(128, 101, 232, 0.10) 0%, rgba(81, 69, 205, 0.05) 55%,
+                      rgba(165, 180, 252, 0.10) 100%), rgba(255, 255, 255, 0.66);
+  --cii-glass-solid: rgba(255, 255, 255, 0.94);   /* dense data: tables, traces, numbers */
+  --cii-glass-edge: rgba(255, 255, 255, 0.85);    /* top-edge light */
+  --cii-glass-border: rgba(255, 255, 255, 0.72);
+  --cii-blur: 18px;
+  --cii-blur-strong: 28px;
+  --cii-saturate: 160%;
+
+  /* Depth */
+  --cii-shadow-1: 0 1px 2px rgba(32, 32, 51, 0.04), 0 6px 20px -12px rgba(52, 44, 120, 0.20);
+  --cii-shadow-2: 0 1px 3px rgba(32, 32, 51, 0.05), 0 14px 36px -16px rgba(52, 44, 120, 0.28);
+  --cii-shadow-3: 0 2px 6px rgba(32, 32, 51, 0.06), 0 28px 64px -24px rgba(40, 32, 110, 0.38);
+  --cii-shadow-hover: 0 2px 4px rgba(32, 32, 51, 0.05), 0 18px 40px -16px rgba(52, 44, 120, 0.34);
+  --cii-inner-light: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  /* Radius */
+  --cii-r-xs: 6px;
+  --cii-r-sm: 10px;
+  --cii-r-md: 14px;
+  --cii-r-lg: 20px;
+  --cii-r-xl: 26px;
+  --cii-r-pill: 999px;
+
+  /* Spacing (4 px grid) */
+  --cii-s-1: 4px;
+  --cii-s-2: 8px;
+  --cii-s-3: 12px;
+  --cii-s-4: 16px;
+  --cii-s-5: 24px;
+  --cii-s-6: 32px;
+  --cii-s-7: 48px;
+
+  /* Type */
+  --cii-font-display: 'Manrope', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --cii-font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --cii-font-mono: 'JetBrains Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
+  --cii-fs-xs: 0.72rem;
+  --cii-fs-sm: 0.8125rem;
+  --cii-fs-md: 0.9375rem;
+  --cii-fs-lg: 1.0625rem;
+  --cii-tracking-label: 0.06em;
+
+  /* Motion */
+  --cii-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --cii-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --cii-dur-fast: 140ms;
+  --cii-dur: 220ms;
+  --cii-dur-slow: 380ms;
+
+  /* Layout */
+  --cii-rail-width: 264px;
+  --cii-content-max: 1480px;
+}

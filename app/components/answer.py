@@ -1,0 +1,182 @@
+"""Conversation rendering: user messages, assistant answers, research progress and answer actions."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from uuid import UUID
+
+import streamlit as st
+
+from cii.contracts.answers import AnswerEnvelope
+from cii.contracts.app_views import PROGRESS_LABELS, MetricSummary, ProgressEvent, ProgressStage
+from cii.contracts.enums import RunStatus
+
+from . import badges, state
+from .evidence import render_calculation, render_citations, render_freshness, render_warnings
+from .format import fmt_time
+from .safe import code, md_escape, sanitize_answer_markdown, to_plain_text
+
+STAGE_ICON = {
+    "completed": ":material/check_circle:",
+    "skipped": ":material/remove:",
+    "failed": ":material/cancel:",
+    "started": ":material/progress_activity:",
+}
+
+
+# ------------------------------------------------------------------------------------------ progress
+def final_stage_states(events: list[ProgressEvent]) -> dict[ProgressStage, ProgressEvent]:
+    last: dict[ProgressStage, ProgressEvent] = {}
+    for e in events:
+        last[e.stage] = e
+    return last
+
+
+def render_trail(turn: state.Turn) -> None:
+    """Compact, truthful record of the six research stages for a finished turn."""
+    if not turn.progress_reported or not turn.events:
+        st.caption(
+            ":material/history: Reopened from session history — stage-level progress was not recorded."
+            if turn.restored
+            else ":material/info: This service did not report stage-level progress."
+        )
+        return
+    last = final_stage_states(turn.events)
+    with st.container(horizontal=True, key=f"cii-trail-{turn.turn_id}"):
+        for stage in ProgressStage:
+            ev = last.get(stage)
+            st_state = ev.state if ev else "skipped"
+            cls = {"completed": "done", "skipped": "skip", "failed": "fail"}.get(st_state, "skip")
+            with st.container(key=f"cii-step-{cls}-{turn.turn_id}-{stage.value}"):
+                st.markdown(f"{STAGE_ICON.get(st_state, '')} {PROGRESS_LABELS[stage]}")
+    total = turn.events[-1].elapsed_ms if turn.events else 0
+    with st.expander(f"Research steps · {total:,} ms", icon=":material/timeline:"):
+        lines = []
+        for stage in ProgressStage:
+            ev = last.get(stage)
+            if ev is None:
+                continue
+            lines.append(
+                f"- {STAGE_ICON.get(ev.state, '')} **{PROGRESS_LABELS[stage]}** — {ev.state}"
+                + (f": {md_escape(ev.detail)}" if ev.detail else "")
+                + f" · {ev.elapsed_ms:,} ms"
+            )
+        st.markdown("\n".join(lines))
+        if state.is_demo():
+            st.caption("Stages ran over the synthetic demo dataset; timings are real measurements of that run.")
+
+
+def run_live(turn: state.Turn, ask_stream: Callable[[], object] | None, ask: Callable[[], AnswerEnvelope]) -> None:
+    """Execute a question, showing each stage as the service reports it (never simulated)."""
+    with st.status("Checking scope…", expanded=True) as status:
+        if ask_stream is None:
+            turn.progress_reported = False
+            st.write("Waiting for the research service (stage-level progress is not reported).")
+            turn.envelope = ask()
+        else:
+            for item in ask_stream():  # type: ignore[attr-defined]
+                if isinstance(item, ProgressEvent):
+                    turn.events.append(item)
+                    label = PROGRESS_LABELS[item.stage]
+                    if item.state == "started":
+                        status.update(label=f"{label}…")
+                    elif item.state in ("completed", "failed"):
+                        st.markdown(
+                            f"{STAGE_ICON[item.state]} **{label}**"
+                            + (f" — {md_escape(item.detail)}" if item.detail else "")
+                        )
+                elif isinstance(item, AnswerEnvelope):
+                    turn.envelope = item
+        env = turn.envelope
+        failed = env is None or env.status in (RunStatus.FAILED, RunStatus.TIMED_OUT)
+        status.update(
+            label="Research finished" if not failed else "Research ended with an error",
+            state="error" if failed else "complete",
+            expanded=False,
+        )
+
+
+# ------------------------------------------------------------------------------------------ turns
+def render_user(turn: state.Turn) -> None:
+    with st.container(key=f"cii-msg-user-{turn.turn_id}"):
+        st.markdown(md_escape(turn.question))
+    st.caption(f"You · {fmt_time(turn.asked_at)}" + (" · reopened" if turn.restored else ""), text_alignment="right")
+
+
+def render_assistant(
+    turn: state.Turn, *, names: dict[UUID, str], metrics: dict[str, MetricSummary], on_retry: Callable[[str], None]
+) -> None:
+    env = turn.envelope
+    demo = state.is_demo()
+    with st.container(key=f"cii-msg-assistant-{turn.turn_id}"):
+        with st.container(horizontal=True, vertical_alignment="center", key=f"cii-assistant-head-{turn.turn_id}"):
+            st.markdown(":material/auto_awesome: **CII Research**")
+            if env is not None:
+                st.markdown(badges.RUN[env.status])
+            if demo:
+                st.markdown(
+                    badges.DEMO,
+                    help="Generated by the deterministic demo service from fictional data. Not real research.",
+                )
+        render_trail(turn)
+        if env is None:
+            st.error("The research service returned no answer.", icon=":material/error:")
+        elif env.refusal is not None:
+            _refusal(env)
+        elif env.status != RunStatus.COMPLETED:
+            with st.container(key=f"cii-glass-secondary-status-{turn.turn_id}"):
+                st.markdown(
+                    sanitize_answer_markdown(env.answer_markdown, style_markers=False)
+                    or "The run ended without an answer."
+                )
+        else:
+            with st.container(key=f"cii-answer-body-{turn.turn_id}"):
+                st.markdown(sanitize_answer_markdown(env.answer_markdown))
+            if env.calculations:
+                st.markdown(f"### Calculations · {len(env.calculations)}")
+                for n, c in enumerate(env.calculations):
+                    render_calculation(
+                        c,
+                        issuer_name=names.get(c.issuer_id, "Unknown issuer"),
+                        metric=metrics.get(c.metric_id),
+                        demo=demo,
+                        key=f"{turn.turn_id}-{n}",
+                    )
+            render_citations(env.citations, demo=demo, key=turn.turn_id)
+            render_warnings(env.warnings, names, key=turn.turn_id)
+            render_freshness(env.freshness, key=turn.turn_id)
+        if env is not None:
+            with st.container(key=f"cii-disclaimer-{turn.turn_id}"):
+                st.markdown(md_escape(env.disclaimer))
+        _actions(turn, on_retry)
+
+
+def _refusal(env: AnswerEnvelope) -> None:
+    info = env.refusal
+    if info is None:
+        return
+    with st.container(key=f"cii-glass-secondary-refusal-{env.query_run_id.hex[:8]}"):
+        icon = ":material/help:" if env.status == RunStatus.NEEDS_CLARIFICATION else ":material/shield:"
+        st.markdown(f"{icon} {md_escape(info.message)}")
+        if info.suggestion:
+            st.caption(md_escape(info.suggestion))
+
+
+def _actions(turn: state.Turn, on_retry: Callable[[str], None]) -> None:
+    env = turn.envelope
+    with st.container(horizontal=True, vertical_alignment="center", key=f"cii-actions-{turn.turn_id}"):
+        if env is not None and (env.answer_markdown or env.refusal):
+            with st.popover("Copy", icon=":material/content_copy:", key=f"cii-copy-{turn.turn_id}"):
+                st.caption("Plain-text answer — use the copy icon in the top-right corner of the box.")
+                body = to_plain_text(env.answer_markdown) if env.answer_markdown else env.refusal.message  # type: ignore[union-attr]
+                st.code(body + "\n\n" + (env.disclaimer if env else ""), language=None, wrap_lines=True)
+        st.button(
+            "Retry",
+            icon=":material/refresh:",
+            key=f"cii-retry-{turn.turn_id}",
+            on_click=on_retry,
+            args=(turn.question,),
+            help="Ask the same question again with the current scope.",
+        )
+        if env is not None and env.trace_id:
+            st.caption(f"Trace {code(env.trace_id)}")

@@ -1,0 +1,57 @@
+[project]
+name = "cii"
+version = "0.1.0"
+description = "Chemical Industries Intelligence (CII) — research workspace for US chemical-industry SEC filings"
+readme = "README.md"
+# D-30 (owner decision 2026-11-23): Python 3.12 with locked dependencies.
+requires-python = "==3.12.*"
+dependencies = [
+    # UI framework (J, ADR-0004). Pinned exactly: widget APIs are verified against this version (A-22).
+    "streamlit==1.66.1",
+    # Contract models (F §4: Pydantic v2).
+    "pydantic>=2.12,<3",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0,<10",
+    "ruff>=0.15,<0.18",
+    # Test-only: cross-checks demo metric definitions against architecture-design/v0.9.3/specs/*.yaml.
+    "pyyaml>=6.0,<7",
+]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["cii", "app"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"app/theme" = "app/theme"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+filterwarnings = [
+    "ignore::DeprecationWarning:altair.*",
+]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["architecture-design"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = [
+    "RUF001",  # typographic characters (·, –, ×) are intentional in user-facing copy
+    "RUF002",
+    "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S311"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["cii", "app"]

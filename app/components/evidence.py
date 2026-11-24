@@ -1,0 +1,274 @@
+"""Renderers for warnings, citations, calculations and freshness (J §5, §6, §7).
+
+All data-derived values are escaped; SEC links are rendered only after structural validation, and are
+disabled (with an explanation) for synthetic demo filings because no such document exists on SEC.gov.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from uuid import UUID
+
+import streamlit as st
+
+from cii.contracts.agent import DataWarning
+from cii.contracts.answers import IssuerFreshness
+from cii.contracts.app_views import MetricSummary
+from cii.contracts.calc import CalculationResult
+from cii.contracts.citations import Citation
+from cii.contracts.enums import ErrorCode, EvidenceKind
+from cii.contracts.filing import FilingRef
+from cii.contracts.warning_texts import WARNING_CATEGORY, WARNING_SEVERITY
+
+from . import badges
+from .format import fmt_date, fmt_et, fmt_usd_m, period_range
+from .safe import code, md_escape, plain, validated_sec_url
+
+DEMO_LINK_HELP = (
+    "Synthetic demo filing: this fictional accession does not exist on SEC.gov, so the link is "
+    "disabled. In live mode the button opens the verified SEC document."
+)
+
+_SEVERITY_ORDER = {"critical": 0, "caution": 1, "info": 2}
+
+
+# ------------------------------------------------------------------------------------------ warnings
+def render_warnings(
+    warnings: Iterable[DataWarning], names: dict[UUID, str], key: str, *, title: str | None = "Warnings & data quality"
+) -> None:
+    ws = list(warnings)
+    if not ws:
+        return
+    if title:
+        st.markdown(f"### {title}")
+    ws.sort(key=lambda w: (_SEVERITY_ORDER[WARNING_SEVERITY.get(w.code, "info")], w.code.value))
+    for i, w in enumerate(ws):
+        sev = WARNING_SEVERITY.get(w.code, "info")
+        icon = {"critical": ":material/error:", "caution": ":material/warning:", "info": ":material/info:"}[sev]
+        who = f" · {plain(names[w.issuer_id], 48)}" if w.issuer_id and w.issuer_id in names else ""
+        with st.container(key=f"cii-warn-{sev}-{key}-{i}"):
+            st.markdown(
+                f"{icon} **{WARNING_CATEGORY.get(w.code, 'Note')}**{who} — {md_escape(w.message)}",
+                help=f"Warning code: {w.code.value}",
+            )
+
+
+# ------------------------------------------------------------------------------------------ SEC links
+def sec_links(
+    doc_url: str | None, index_url: str | None, *, accession: str | None, cik: str | None, demo: bool, key: str
+) -> None:
+    """Render 'Open on SEC.gov' and 'Filing index' actions for a filing, or explain why they are absent."""
+    doc = validated_sec_url(doc_url, accession=accession, cik=cik)
+    idx = validated_sec_url(index_url, accession=accession, cik=cik)
+    if doc_url is None and index_url is None:
+        st.caption(f":material/link_off: SEC link pending verification · accession {code(accession or '—')}")
+        return
+    if (doc_url and doc is None) or (index_url and idx is None):
+        st.caption(":material/gpp_bad: SEC link failed validation and is not shown.")
+        return
+    with st.container(horizontal=True, key=f"cii-links-{key}"):
+        if demo:
+            st.button(
+                "Open on SEC.gov", icon=":material/open_in_new:", disabled=True, help=DEMO_LINK_HELP, key=f"{key}-doc"
+            )
+            st.button("Filing index", icon=":material/list_alt:", disabled=True, help=DEMO_LINK_HELP, key=f"{key}-idx")
+        else:
+            if doc:
+                st.link_button("Open on SEC.gov", doc, icon=":material/open_in_new:")
+            if idx:
+                st.link_button("Filing index", idx, icon=":material/list_alt:")
+
+
+# ------------------------------------------------------------------------------------------ citations
+def render_citation(c: Citation, *, demo: bool, key: str) -> None:
+    with st.container(key=f"cii-cite-{key}-{c.citation_no}"):
+        head = f":violet-badge[{c.citation_no}] **{plain(c.issuer.name, 60)}** {badges.form_badge(c.form)}"
+        if c.kind == EvidenceKind.CATALOGUE:
+            st.markdown(head)
+            st.caption(f"Catalogue availability run · checked {fmt_et(c.catalogue_checked_at)}")
+            return
+        st.markdown(head)
+        meta = [f"Filed {fmt_date(c.filing_date)}"]
+        if c.report_period_end:
+            meta.append(f"period ending {fmt_date(c.report_period_end)}")
+        if c.section_title:
+            meta.append(plain(c.section_title, 90))
+        if c.page_hint:
+            meta.append(plain(c.page_hint))
+        st.caption(" · ".join(meta))
+        if c.joint_filers:
+            st.caption("Filed jointly with " + ", ".join(plain(j.name, 40) for j in c.joint_filers))
+        if c.quote_excerpt:
+            st.markdown("> " + md_escape(" ".join(c.quote_excerpt.split())))
+        elif c.kind == EvidenceKind.CALCULATION:
+            st.caption(
+                ":material/functions: Deterministic calculation from reported XBRL values in this basis "
+                "filing — see the calculation trace."
+            )
+        with st.container(horizontal=True, vertical_alignment="center", key=f"cii-cite-foot-{key}-{c.citation_no}"):
+            st.markdown(
+                badges.CITATION[c.validation.status],
+                help="Checks: "
+                + (
+                    ", ".join(f"{k}={'pass' if v else 'fail'}" for k, v in c.validation.checks.items())
+                    or "none recorded"
+                ),
+            )
+            if ErrorCode.CITATION_URL_UNVERIFIED in c.validation.errors:
+                st.caption("URL unverified (text reference only)")
+        sec_links(
+            c.sec_document_url,
+            c.sec_filing_index_url,
+            accession=c.accession_number,
+            cik=c.issuer.cik,
+            demo=demo,
+            key=f"{key}-{c.citation_no}",
+        )
+
+
+def render_citations(citations: list[Citation], *, demo: bool, key: str, inline_limit: int = 4) -> None:
+    if not citations:
+        return
+    st.markdown(f"### Sources · {len(citations)}")
+    first, rest = citations[:inline_limit], citations[inline_limit:]
+    cols = st.columns(2) if len(first) > 1 else [st.container()]
+    for i, c in enumerate(first):
+        with cols[i % len(cols)]:
+            render_citation(c, demo=demo, key=key)
+    if rest:
+        with st.expander(f"Show {len(rest)} more source{'s' if len(rest) != 1 else ''}", icon=":material/menu_book:"):
+            cols2 = st.columns(2)
+            for i, c in enumerate(rest):
+                with cols2[i % 2]:
+                    render_citation(c, demo=demo, key=key)
+
+
+# ------------------------------------------------------------------------------------------ calculations
+def _fmt_input_value(v) -> str:  # type: ignore[no-untyped-def]
+    return fmt_usd_m(v) if v is not None else "—"
+
+
+def render_calculation(
+    c: CalculationResult,
+    *,
+    issuer_name: str,
+    metric: MetricSummary | None,
+    demo: bool,
+    key: str,
+    show_trace: bool = True,
+) -> None:
+    with st.container(key=f"cii-calc-{key}"):
+        top_l, top_r = st.columns([4, 1.4], vertical_alignment="top")
+        with top_l:
+            st.markdown(f"**{plain(metric.name if metric else c.metric_id)}**")
+            st.caption(
+                f"{plain(issuer_name, 60)} · {plain(c.period_label)} · "
+                f"{period_range(c.trace.period_start, c.trace.period_end)}"
+            )
+        with top_r, st.container(horizontal=True, horizontal_alignment="right", key=f"cii-calcstatus-{key}"):
+            st.markdown(badges.CALC[c.status])
+        with st.container(key=f"cii-calcvalue-{key}"):
+            st.markdown(
+                md_escape(c.trace.display_value)
+                if c.trace.display_value
+                else ("Not computable" if c.status.value == "not_computable" else "Not meaningful")
+            )
+        unit = {"ratio": "Ratio", "USD": "US dollars"}.get(c.unit or "", c.unit or "—")
+        rounding = c.trace.rounding
+        st.caption(
+            f"Unit: {unit} · displayed as {rounding.display.replace('_', ' ')}, {rounding.decimals} "
+            f"decimal{'s' if rounding.decimals != 1 else ''}, {rounding.mode.replace('_', ' ').lower()}"
+        )
+        if metric:
+            st.markdown(f"Formula {code(metric.formula)} — {md_escape(metric.definition)}")
+            if metric.not_equivalent_to:
+                st.caption("Not equivalent to: " + "; ".join(md_escape(n) for n in metric.not_equivalent_to))
+        rows = ["| Input | Concept | XBRL tag | Value | Period | Source filing |", "|---|---|---|---|---|---|"]
+        for i in c.trace.inputs:
+            if i.input_metric_id:
+                rows.append(
+                    f"| {plain(i.role)} | metric {code(i.input_metric_id)} | — | — | — | "
+                    f"{plain(i.selection_reason, 50)} |"
+                )
+                continue
+            f = i.fact
+            if f is None:
+                rows.append(f"| {plain(i.role)} | {plain(i.concept_group or '—')} | — | **missing** | — | — |")
+                continue
+            rows.append(
+                f"| {plain(i.role)} | {plain(i.concept_group or '—')} | {code(f.tag)} | "
+                f"{_fmt_input_value(f.value_numeric)} | {period_range(f.period_start, f.period_end)} | "
+                f"{plain(f.form)} filed {fmt_date(f.filed_date)} · {code(f.accession_number)} |"
+            )
+        if c.trace.inputs:
+            st.markdown("\n".join(rows))
+        if c.warnings:
+            render_warnings(c.warnings, {c.issuer_id: issuer_name}, key=f"calc-{key}", title=None)
+        if show_trace:
+            with st.expander("Calculation trace", icon=":material/account_tree:"):
+                _trace(c, demo=demo, key=key)
+
+
+def _trace(c: CalculationResult, *, demo: bool, key: str) -> None:
+    t = c.trace
+    steps = ["| # | Operation | Operands | Result |", "|---|---|---|---|"]
+    for n, s in enumerate(t.steps, start=1):
+        result = (
+            "—" if s.result is None else md_escape(f"{s.result:.10g}" if abs(s.result) < 1000 else f"{s.result:,.0f}")
+        )
+        op = s.rule_name or s.op
+        steps.append(f"| {n} | {code(op)} | {md_escape(', '.join(s.operands) or '—')} | {result} |")
+    if t.steps:
+        st.markdown("\n".join(steps))
+    st.caption(
+        f"Selection policy: {t.selection_policy.value.replace('_', ' ')} · formula v{plain(t.formula_version)} · "
+        f"engine {plain(t.engine_version)} · definition {t.definition_hash[:12]} · calc key {c.calc_key[:12]} · "
+        f"computed {fmt_et(t.computed_at)}"
+    )
+    for n, ref in enumerate(c.citations):
+        _filing_line(ref, demo=demo, key=f"{key}-src-{n}", cik=_cik_from(c))
+    st.download_button(
+        "Download trace (JSON)",
+        data=c.model_dump_json(indent=2),
+        file_name=f"trace-{c.metric_id}-{c.calc_key[:8]}.json",
+        mime="application/json",
+        icon=":material/download:",
+        key=f"{key}-dl",
+        on_click="ignore",
+    )
+
+
+def _cik_from(c: CalculationResult) -> str | None:
+    f = next((i.fact for i in c.trace.inputs if i.fact is not None), None)
+    return f.cik if f else None
+
+
+def _filing_line(ref: FilingRef, *, demo: bool, key: str, cik: str | None) -> None:
+    st.markdown(
+        f"{badges.form_badge(ref.form)} filed {fmt_date(ref.filing_date)} · period "
+        f"{fmt_date(ref.report_date)} · {code(ref.accession_number)}"
+    )
+    sec_links(
+        ref.sec_primary_document_url,
+        ref.sec_filing_index_url,
+        accession=ref.accession_number,
+        cik=ref.archive_cik or cik,
+        demo=demo,
+        key=key,
+    )
+
+
+# ------------------------------------------------------------------------------------------ freshness
+def render_freshness(items: list[IssuerFreshness], key: str) -> None:
+    if not items:
+        return
+    st.markdown("### Data freshness")
+    lines = []
+    for f in items:
+        stale = " :orange-badge[Stale]" if f.is_stale else ""
+        latest = f"latest {plain(f.latest_filing_form or '—')} filed {fmt_date(f.latest_filing_date)}"
+        lines.append(
+            f"- **{plain(f.issuer.name, 50)}** — {latest} · availability last confirmed "
+            f"{fmt_et(f.last_success_at)}{stale}"
+        )
+    st.markdown("\n".join(lines))
