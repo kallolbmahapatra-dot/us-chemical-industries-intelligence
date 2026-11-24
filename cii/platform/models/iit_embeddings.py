@@ -396,7 +396,10 @@ class IITEmbeddingModel:
                         message="The IIT embedding service returned a non-finite vector value.",
                     )
                 converted.append(number)
-            squared_norm = math.fsum(value * value for value in converted)
+            try:
+                squared_norm = math.fsum(value * value for value in converted)
+            except (OverflowError, ValueError):
+                squared_norm = math.inf
             if not math.isfinite(squared_norm) or squared_norm <= 0.0:
                 raise _failure(
                     ErrorCode.EMBED_FAILED,
