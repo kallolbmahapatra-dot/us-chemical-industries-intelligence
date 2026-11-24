@@ -1,13 +1,21 @@
-# AMB-08 — Traceability Matrix (revision 4)
+# AMB-08 — Traceability Matrix (revision 5)
 
 **Status:** Historical traceability/evidence record, not an approved implementation contract.
-D01–D05, high-level D06 dense-unit direction, D07 no-phrase direction, D08-A drafting authority and
-D12-R have owner-selected outcomes. D06's detailed contract and D07's formal amendment remain open;
-D09–D11 and remaining D12 choices remain open. This matrix preserves the source audit and separates
-provider-specific evidence from selected architecture.
-**Date:** 2026-11-23 (revision 4) · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18` ·
+D01–D05, high-level D06 dense-unit direction, D07 no-phrase direction, D08-A drafting authority,
+D09-A, D10-B (keyword/E1/D1) and D11-A1, and D12-R have owner-selected outcomes. D06's detailed
+contract and D07's formal amendment remain open; D12's port, canary and M1 wording remain open.
+D09–D11's evidence gates remain open, and these selections do not approve spec v2.0.0 or authorize
+implementation. This matrix preserves the source audit and separates provider-specific evidence
+from selected architecture.
+**Date:** 2026-11-24 (revision 5) · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18` ·
 **Implementation reviewed:** PR #5 head `660f08f91a007cb23ac5d695b2fe1fdca17030e3` (read only).
 Line numbers (`Lnnn`) refer to the files as they stand at that commit unless a PR #5 file is named.
+
+**Revision 5 change record (2026-11-24):** D09-A, D10-B with keyword/E1/D1 sub-choices, and
+D11-A1 are owner-selected. This is a decision/traceability update only; no implementation, validator,
+collection or live operation is authorized. L-11 (D09), L-05/L-08/L-11 (D10), and M3 header-FYE
+semantics plus L-10 (D11) remain evidence gates. The v2.0.0 amendment still requires separate
+owner approval.
 
 ## 1. Sources reviewed
 
@@ -295,8 +303,9 @@ L7–L25 (IIT network path for chat); VAL L67, `VALIDATION_REPORT_0.9.3.md` L178
 
 ## 9. Decision → artifacts affected (future work; none is performed here)
 
-"Spec v2.0.0" below names the **proposed** instrument of D08-A; it does not exist, and none of these
-artifacts changes before the owner approves a drafted amendment.
+"Spec v2.0.0" below names the **proposed** instrument of D08-A; it does not exist, and none of
+these artifacts changes before the owner approves a drafted amendment. D09–D11 have owner-selected
+design directions, but their selections do not approve the amendment text or authorize implementation.
 
 | Decision | Document instrument (D08-A) | Code / tests / fixtures (future implementation PR) |
 |---|---|---|
@@ -308,9 +317,9 @@ artifacts changes before the owner approves a drafted amendment.
 | D06 embedding input and size | spec v2.0.0; H §2.1 and `CHK` L5–L6 amendment in the next revision | M3 chunkers: serialization, pinned tokenizer, cap check, table row groups; token-distribution report |
 | D07 BM25 | spec v2.0.0; `lexical_config` record | text-index request; validator (stemmer/stopwords/scoring; phrase matching per decision); fixtures |
 | D08 authority | spec v2.0.0 + A4 amendment note | — |
-| D09 text placement | spec v2.0.0 | payload writer/reader; sizing |
-| D10 index set / echoes | spec v2.0.0 | required index lists |
-| D11 fiscal year | spec v2.0.0 (rule and test table) | `fiscal_year_label()` shared with G §5.3 helpers; I-15 in `verify` |
+| D09 text placement | spec v2.0.0 (owner-selected A; approval still pending) | payload writer/reader; sizing |
+| D10 index set / echoes | spec v2.0.0 (owner-selected B, keyword/E1/D1; approval still pending) | required index lists |
+| D11 fiscal year | spec v2.0.0 (owner-selected A1; approval still pending; rule and test table) | `fiscal_year_label()` shared with G §5.3 helpers; I-15 in `verify` |
 | D12 embedding port/canary/residency | A13/F/PF/N/C4 amendment in the next revision (§6 register); no A4 amendment (residency decided by the owner, D12-R) | dual-mode `VectorStore`; fakes; canary procedure; usage ledger; preflight spec. Residency decided by the owner (D12-R): No additional query-redaction or local-embedding architecture is required for the intended public/project-data use case. CII does not promise confidentiality for arbitrary visitor input and advises visitors not to submit sensitive, personal or confidential information. No additional privacy infrastructure is introduced for this MVP. |
 
 ## 10. Attestation: sealed artifacts and branches
