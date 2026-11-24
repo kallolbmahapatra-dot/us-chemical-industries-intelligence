@@ -396,3 +396,24 @@ def test_credentials_never_appear_in_logs(caplog) -> None:
     assert caplog.records, "expected SDK/adapter log records to inspect"
     assert IIT_TEST_KEY not in caplog.text
     assert UPSTREAM_SECRET_BODY not in caplog.text
+
+
+def test_prompts_and_completions_are_not_logged_at_info(caplog) -> None:
+    """K §7 / T-17: model prompts and completions are not logged at INFO (or above).
+
+    Covers the adapter's own logger and the third-party loggers it drives (``openai``, ``httpx``).
+    Known limit, recorded as AMB-21: at DEBUG the OpenAI SDK logs its request options, which
+    include the message content. K §7 requires DEBUG prompt logging to be disabled in ``prod`` by
+    configuration validation; CII has no logging configuration yet, so that control belongs to
+    the observability work and is not claimed here.
+    """
+    prompt, answer = "PROMPT-CANARY-must-not-be-logged", "COMPLETION-CANARY-must-not-be-logged"
+    caplog.set_level(logging.INFO)
+    model, _ = make_model(json_response(completion_payload(answer)))
+    model.complete(chat_request(messages=[{"role": "user", "content": prompt}]))
+    model, _ = make_model(_status(500))
+    with pytest.raises(ModelError):
+        model.complete(chat_request(messages=[{"role": "user", "content": prompt}]))
+    assert caplog.records, "expected INFO-level SDK/httpx/adapter records to inspect"
+    assert prompt not in caplog.text
+    assert answer not in caplog.text
