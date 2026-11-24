@@ -370,6 +370,26 @@ The owner record also states that the **embedding provider is not decided** (IIT
 sealed baseline versus PR #4's Qdrant Cloud Inference direction); PR #5 records this as AMB-05 and
 makes no provider selection. No `D-42 …` identifiers are used.
 
+### 6.2 Current implementation versus selected target (reconciled 2026-11-24)
+
+This describes the implementation at current PR #5 head
+`e07c529c6b99460f0675a0800379c1649118be6e`; it does not imply that owner-selected target
+directions are already implemented.
+
+| Area | Current PR #5 implementation | Owner-selected target / remaining gap |
+|---|---|---|
+| Qdrant access | Read-only REST inspection; GET-only enforcement; v1.0.1 schema conformance validator | No collection creation, point writes, embeddings, dense-unit generation, retrieval, fusion or physical layout |
+| D04 point identity | No point mapper or index writer | Owner selected `point_id = chunk_id`; preserve unless a concrete D06/layout incompatibility is returned to the owner |
+| D05 collection naming | Settings still include local/test/staging/production and default to `cii_dev_v1` | Target is `cii_prod_{index_id}` for manifest-tracked indexes and `cii_prod_canary_{purpose}_{generation}` for isolated canary/smoke collections, after spec approval |
+| D06 dense units | No chunking, unit planning, embedding or indexing implementation | Dense units derive from canonical chunks; canonical chunks remain citation/evaluation units; hits roll up before chunk-level fusion/dedup. Detailed unit contract/layout remain open |
+| D07 lexical configuration | Validator continues to enforce v1.0.1, including phrase matching | No-phrase is the owner-selected amendment direction; v1.0.1 governs until replacement approval, so validator remains unchanged |
+| Embedding provider | No provider adapter or embedding call; E5 model value is v1.0.1 settings-conformance data only | Provider authority remains unresolved; do not infer runtime provider from config or ADR-0004 alone |
+
+**Disposition.** The read-only adapter and conformance validator are useful bounded foundation and
+remain. These differences are later implementation/approval gates, not reasons to discard the
+foundation. No code, schema, SQL, validator, live service or sealed artifact changed in this
+documentation reconciliation.
+
 ---
 
 ## 7. Independent review and resulting fixes
