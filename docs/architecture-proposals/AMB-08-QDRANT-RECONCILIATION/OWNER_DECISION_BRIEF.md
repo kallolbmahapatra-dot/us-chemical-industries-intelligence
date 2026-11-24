@@ -1,16 +1,17 @@
-# AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 5)
+# AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 6)
 
-**Status:** PROPOSAL. **AMB-08 is not resolved.** D02–D07, D09–D11 and D12's port, canary and
+**Status:** PROPOSAL. **AMB-08 is not resolved.** D03–D07, D09–D11 and D12's port, canary and
 M1-wording choices are open. **AMB08-D08 Option A was owner-selected on 2026-11-24:** draft a
 separately versioned spec v2.0.0 and ADR-0004 amendment note for later approval. Drafting only;
-v1.0.1 remains governing until the complete replacement text is separately approved. **Two owner decisions are recorded:** AMB08-D01 Option A and its scoped visitor-data retention
-direction (2026-11-24; below), and the CII data-handling scope (D12-R, 2026-11-23; next section).
+v1.0.1 remains governing until the complete replacement text is separately approved. **Three AMB-08 decisions/directions are recorded:** AMB08-D01 Option A and its scoped visitor-data
+retention direction, AMB08-D02 Option A (both 2026-11-24; below), and the CII data-handling scope
+(D12-R, 2026-11-23; next section).
 Nothing else here is approved. Spec
 `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` is the only owner-approved Qdrant
 collection contract, and the PR #4/#5 validators correctly enforce it. A
 "spec v2.0.0" does not exist. Nothing here edits `architecture-design/v0.9.3/`, spec v1.0.1,
 ADR-0004 or ADR-0013.
-**Date:** 2026-11-24 (revision 5) · **Branch:** `feat/amb08-qdrant-reconciliation` (draft PR #7) ·
+**Date:** 2026-11-24 (revision 6) · **Branch:** `feat/amb08-qdrant-reconciliation` (draft PR #7) ·
 **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18` · **Reviewed against:** PR #5 head
 `660f08f91a007cb23ac5d695b2fe1fdca17030e3` (read only).
 
@@ -78,6 +79,22 @@ set exact retention durations, change retention of public SEC filings or project
 or resolve the separate M8 retention/persistence decisions (including D-24/D-28). It does not alter
 the D12-R acceptance of normal provider-side retention and telemetry for public and project
 information.
+
+## Owner decision on record: AMB08-D02 Option A (2026-11-24)
+
+**Decided by the owner; not a recommendation.** Store SEC filing date and report-period end as
+integer `YYYYMMDD` values in `filing_date_int` and `report_period_end_int`, with integer range
+indexes. The application/UI formats the integer as a readable date only at the presentation
+boundary (for example, `20260331` → `31 Mar 2026`); the stored and indexed value remains an
+integer. This preserves calendar-date semantics without introducing a UTC-midnight pseudo-instant.
+A null report-period end remains an absent key and must not match a range filter. This decision is
+about SEC `filingDate` and `reportDate`, not an ingestion `updated_at` timestamp or a separate
+“last updated” metadata field.
+
+The decision is documentation-only. Corresponding validator and fixture changes belong in the
+separately reviewed v2.0.0 amendment; spec v1.0.1 governs until that amendment is separately
+approved. L-05 (index read-back shape) and L-10 (absent-key range behaviour) remain live evidence
+gates.
 
 ## 1. Bottom line
 
