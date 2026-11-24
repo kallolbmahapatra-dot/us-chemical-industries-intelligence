@@ -1,9 +1,23 @@
 # AMB-08 D06 — Dense-Unit Technical Decision Package
 
-**Status:** Technical analysis for owner review. No detailed D06 option is selected or approved by this document.
+**Status:** Technical analysis for owner review. No detailed D06 option is selected or approved by this document. BGE provider addendum dated 2026-11-24 supersedes the E5-specific assumptions identified below.
 **Date:** 2026-11-24
 **Decision scope:** D06 detailed dense-unit contract only.
 **Governing constraints:** D04-A remains owner-selected (`point_id = chunk_id`); collection spec v1.0.1 remains governing until a complete replacement is separately approved. No implementation or live-operation authority is granted here.
+
+## 0.1 Owner-confirmed BGE provider update — 2026-11-24
+
+The owner selected IIT BGE-small-en-v1.5 as the dense embedding model and confirmed:
+
+- It is the same BAAI bge-small-en-v1.5 model.
+- The IIT service uses the same operational/API behaviour as the Qdrant embedding-service contract, including the previously discussed request/response, preprocessing, normalization, input-limit, batch and capacity behaviour.
+- The owner accepts IIT's project-service retention/logging and data-handling practices.
+
+The provider change supersedes the former E5/Qdrant Cloud Inference direction for future CII dense-index generations. The E5/XLM-R measurements and the historical 500-token working-budget proposal in §3 are retained only as historical evidence; they must not be used as BGE measurements or treated as an approved D06 cap. Equal 384-dimensional output does not make E5 and BGE vectors interchangeable.
+
+**Still open:** exact CII dense-unit serialization and planner, accepted unit budget, table/header and overflow policy, physical layout A/B/C, K bound, deterministic identity details, completeness/readiness and score aggregation. The owner's provider/operational confirmation does not decide these D06 items.
+
+**Implementation boundary:** this addendum changes documentation only. It does not authorize embedding calls, collection creation, upserts, canaries, validators, application changes or spec v1.0.1 modification. The complete proposed v2.0.0 specification remains subject to separate owner approval.
 
 ## 1. Executive assessment
 
@@ -13,10 +27,10 @@ The high-level D06 direction is already owner-selected:
 2. Canonical chunks remain the authoritative citation and evaluation unit.
 3. Dense-unit retrieval results are rolled up to canonical chunks before chunk-level fusion and deduplication.
 
-The unresolved problem is how to represent multiple dense units without changing the owner-selected D04 identity rule. Three physical-layout families were assessed:
+The unresolved problem is how to represent multiple dense units without changing the owner-selected D04 identity rule. The owner has now selected IIT BGE-small-en-v1.5 as the dense model and confirmed that the IIT service uses the same operational/API behaviour as the Qdrant embedding-service contract. Three physical-layout families remain under assessment:
 
-- **A — fixed named-vector slots on one canonical point:** the most plausible E5-small-compatible candidate, but it requires a bounded maximum number of slots and an unverified inference/query path.
-- **B — one multivector on one canonical point:** naturally represents a variable number of unit vectors and can express best-unit matching through MaxSim, but the currently documented Qdrant Cloud multivector inference model is ColBERT, not E5-small. This is therefore a model and retrieval-design change, not a drop-in E5 layout.
+- **A — fixed named-vector slots on one canonical point:** a candidate for client-generated BGE vectors, but it requires a bounded maximum number of slots and query/update conformance evidence.
+- **B — one multivector on one canonical point:** naturally represents a variable number of unit vectors and can express best-unit matching through MaxSim; BGE vectors can be supplied by the application, but retrieval quality and MaxSim semantics require evaluation.
 - **C — one point per dense unit:** naturally supports variable unit counts and simple unit-level retrieval, but directly conflicts with D04-A unless the owner separately changes the identity contract.
 
 **No option is ready for owner selection.** The next decisive evidence is an offline schema/API conformance harness plus M3 corpus measurements. A narrow, separately authorized five-text canary may later be needed to establish the actual Cloud Inference behaviour; this package does not authorize it.
@@ -37,9 +51,7 @@ The unresolved problem is how to represent multiple dense units without changing
 
 ### 2.2 Provider authority conflict
 
-The AMB-08 D06 register currently states that provider authority remains unresolved between sealed IIT embedding references and the Qdrant Cloud Inference direction recorded in PR #4 / ADR-0004. The compatibility analysis separately records Qdrant Cloud Inference with multilingual-e5-small as an owner-directed implementation direction on the feature branch, while PR #4 is still a draft.
-
-This is a documentation/governance inconsistency. It must be reconciled by the owner before any provider-specific D06 input contract becomes normative. The E5-small tokenizer measurements below are conditional technical evidence only.
+The provider-authority question has since been resolved by the owner: use IIT BGE-small-en-v1.5 for dense embeddings. The owner confirms the deployed model is the same BAAI BGE-small-en-v1.5 model and the service's operational/API behaviour matches the Qdrant embedding-service contract. The earlier E5/Qdrant Cloud Inference measurements below are historical evidence for that former provider only; they are not BGE tokenizer measurements, do not establish a BGE token budget and do not select a D06 layout.
 
 ### 2.3 Explicit non-authorizations
 
@@ -88,7 +100,7 @@ These measurements are not corpus-wide M3 results. They are not sufficient to ch
 
 **Required retrieval rule if tested:** obtain candidates per named slot, map each hit to canonical chunk ID, retain the best unit score per chunk (max aggregation as the initial test hypothesis), then perform canonical-chunk fusion/dedup. Do not sum scores across slots: that would introduce a unit-count advantage unless separately calibrated.
 
-**Assessment:** strongest first candidate if retaining E5-small and D04-A are both non-negotiable, but not yet validated. Do not select until schema/API conformance, bounded-K evidence, completeness and retrieval-equivalence tests pass.
+**Assessment:** a candidate under the selected BGE client-generated-vector path while preserving D04-A, but not selected. Do not select until schema/API conformance, bounded-K evidence, completeness and retrieval-equivalence tests pass.
 
 ### 4.2 Option B — one multivector per canonical point
 
@@ -146,11 +158,11 @@ These measurements are not corpus-wide M3 results. They are not sufficient to ch
 
 ## 6. Provisional direction — investigation order, not owner selection
 
-1. **Test Option A first** as the least disruptive candidate under D04-A and the current E5-small dense-model direction.
+1. **Test Option A first** as a candidate under D04-A and the owner-selected BGE client-generated-vector direction.
 2. **Keep Option B as a conditional alternative** only if the owner is willing to evaluate a multivector model such as ColBERT and accept a new retrieval baseline.
 3. **Defer Option C** unless the evidence demonstrates that a one-point-per-canonical-chunk representation cannot meet requirements. If so, present the exact D04 conflict and consequences to the owner; do not implement around it.
 
-This is an investigation priority only. It does not select Option A, K, E5-small, a tokenizer, a cap or a production schema.
+This is an investigation priority only. It does not select Option A, K, a tokenizer revision, accepted token budget, unit size or production schema.
 
 ## 7. Dense-unit planning contract — proposed requirements
 
