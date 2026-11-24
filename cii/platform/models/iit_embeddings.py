@@ -1,0 +1,407 @@
+"""IIT BAAI bge-small-en-v1.5 embedding adapter.
+
+The application calls IIT's embedding service; Qdrant only stores and retrieves the resulting
+numeric vectors. This adapter deliberately does not tokenize, truncate, add prefixes, split chunks,
+or decide D06 dense-unit boundaries. Callers must supply the final, contract-preprocessed text.
+The service documents a 512-model-token input limit; until D06 pins the tokenizer and serializer,
+client-side token counting is not claimed. Provider rejection is surfaced without truncation.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import math
+import ssl
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any, Self
+
+import httpx
+
+from cii.config import ConfigurationError, Settings, validate_https_base_url
+from cii.contracts.enums import ErrorCode
+from cii.contracts.errors import IndexingError
+from cii.contracts.model_gateway import EmbeddingRequest, EmbeddingResponse
+from cii.platform.httpx_guards import (
+    header_value_is_safe,
+    request_identity_encoding,
+    response_guard,
+    stamp_deadline,
+    unsafe_response_in,
+)
+from cii.platform.tls import TlsConfigurationError, context_with_private_ca, has_tls_cause
+
+_log = logging.getLogger(__name__)
+
+_PROVIDER = "iit_bge_embeddings"
+_ENDPOINT_PATH = "/embeddings"
+_MAX_BATCH_SIZE = 16
+_MAX_REQUEST_TIMEOUT_S = 120.0
+_MAX_RESPONSE_BYTES = 2 * 1024 * 1024
+
+
+@dataclass(frozen=True, slots=True)
+class IITEmbeddingConfig:
+    """Configuration for the independent IIT embedding endpoint."""
+
+    base_url: str
+    model: str
+    dimensions: int
+    api_key: str = field(repr=False)
+    ca_bundle_path: str
+    connect_timeout_s: float = 10.0
+
+    def __post_init__(self) -> None:
+        validate_https_base_url(self.base_url, "IIT embedding base URL")
+        if not self.model.strip():
+            raise ConfigurationError("IIT embedding model ID must not be empty")
+        if not self.api_key.strip() or not header_value_is_safe(self.api_key):
+            raise ConfigurationError("IIT API key must contain only safe printable ASCII")
+        if not self.ca_bundle_path.strip():
+            raise ConfigurationError("IIT CA bundle path must not be empty")
+        if self.dimensions != 384:
+            raise ConfigurationError("IIT BGE embedding dimensions must be 384")
+        if not 0 < self.connect_timeout_s <= 60:
+            raise ConfigurationError("IIT embedding connect timeout must be greater than 0 and at most 60")
+
+    @classmethod
+    def from_settings(cls, settings: Settings) -> IITEmbeddingConfig:
+        missing = settings.missing_iit_requirements()
+        if missing:
+            raise ConfigurationError(
+                "IIT embedding provider is not configured; missing: " + ", ".join(missing)
+            )
+        if settings.qdrant_dense_model != settings.iit_embedding_model:
+            raise ConfigurationError(
+                "Qdrant dense model must match the configured IIT embedding model"
+            )
+        if settings.qdrant_dense_dimensions != settings.iit_embedding_dimensions:
+            raise ConfigurationError(
+                "Qdrant dense dimensions must match the configured IIT embedding dimensions"
+            )
+        assert settings.iit_api_key is not None and settings.iit_ca_bundle_path is not None
+        return cls(
+            base_url=settings.iit_embedding_base_url,
+            model=settings.iit_embedding_model,
+            dimensions=settings.iit_embedding_dimensions,
+            api_key=settings.iit_api_key,
+            ca_bundle_path=settings.iit_ca_bundle_path,
+            connect_timeout_s=float(settings.iit_connect_timeout_seconds),
+        )
+
+    @property
+    def endpoint_url(self) -> str:
+        return self.base_url.rstrip("/") + _ENDPOINT_PATH
+
+
+def build_http_client(
+    config: IITEmbeddingConfig,
+    ssl_context: ssl.SSLContext,
+    *,
+    transport: httpx.BaseTransport | None = None,
+) -> httpx.Client:
+    """Build a verified, bounded client without ambient proxy configuration."""
+    return httpx.Client(
+        verify=ssl_context,
+        timeout=httpx.Timeout(
+            _MAX_REQUEST_TIMEOUT_S, connect=config.connect_timeout_s
+        ),
+        follow_redirects=False,
+        trust_env=False,
+        transport=transport,
+        event_hooks={
+            "request": [request_identity_encoding, stamp_deadline],
+            "response": [response_guard(_MAX_RESPONSE_BYTES)],
+        },
+    )
+
+
+def _failure(
+    code: ErrorCode,
+    *,
+    retryable: bool,
+    failure: str,
+    message: str,
+    **details: Any,
+) -> IndexingError:
+    return IndexingError(
+        code,
+        retryable=retryable,
+        user_message=message,
+        details={"provider": _PROVIDER, "failure": failure, **details},
+    )
+
+
+def _status_failure(status: int) -> IndexingError:
+    if status in (401, 403):
+        return _failure(
+            ErrorCode.EMBED_FAILED,
+            retryable=False,
+            failure="authentication",
+            message="The IIT embedding service rejected the configured credentials.",
+            http_status=status,
+        )
+    if status == 429:
+        return _failure(
+            ErrorCode.EMBED_FAILED,
+            retryable=True,
+            failure="rate_limited",
+            message="The IIT embedding service is rate limiting requests.",
+            http_status=status,
+        )
+    if status >= 500:
+        return _failure(
+            ErrorCode.EMBED_FAILED,
+            retryable=True,
+            failure="unavailable",
+            message="The IIT embedding service is temporarily unavailable.",
+            http_status=status,
+        )
+    return _failure(
+        ErrorCode.EMBED_FAILED,
+        retryable=False,
+        failure="request_rejected",
+        message="The IIT embedding service rejected the embedding request.",
+        http_status=status,
+    )
+
+
+class IITEmbeddingModel:
+    """Validated synchronous adapter for IIT's OpenAI-compatible embeddings endpoint."""
+
+    def __init__(
+        self,
+        config: IITEmbeddingConfig,
+        *,
+        transport: httpx.BaseTransport | None = None,
+        clock: Callable[[], float] = time.perf_counter,
+    ) -> None:
+        ssl_context: ssl.SSLContext | None = None
+        try:
+            ssl_context = context_with_private_ca(config.ca_bundle_path)
+        except TlsConfigurationError:
+            pass
+        if ssl_context is None:
+            raise _failure(
+                ErrorCode.EMBED_FAILED,
+                retryable=False,
+                failure="ca_bundle_unreadable",
+                message="The IIT CA bundle could not be loaded; TLS cannot be verified.",
+            )
+        self._config = config
+        self._clock = clock
+        self._http = build_http_client(config, ssl_context, transport=transport)
+
+    def __repr__(self) -> str:
+        return (
+            f"IITEmbeddingModel(base_url={self._config.base_url!r}, "
+            f"model={self._config.model!r}, dimensions={self._config.dimensions})"
+        )
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.close()
+
+    def close(self) -> None:
+        self._http.close()
+
+    @property
+    def model(self) -> str:
+        return self._config.model
+
+    def embed(self, request: EmbeddingRequest) -> EmbeddingResponse:
+        """Embed 1–16 final-preprocessed texts, preserving input order exactly."""
+        if not 1 <= len(request.texts) <= _MAX_BATCH_SIZE:
+            raise _failure(
+                ErrorCode.EMBED_FAILED,
+                retryable=False,
+                failure="batch_size",
+                message="An IIT embedding request must contain between 1 and 16 texts.",
+            )
+        if any(not text.strip() or "\x00" in text for text in request.texts):
+            raise _failure(
+                ErrorCode.EMBED_FAILED,
+                retryable=False,
+                failure="invalid_input",
+                message="Embedding inputs must be non-empty text without NUL characters.",
+            )
+
+        timeout_s = min(float(request.timeout_s), _MAX_REQUEST_TIMEOUT_S)
+        started = self._clock()
+        error: IndexingError | None = None
+        response_body: bytes | None = None
+        try:
+            response = self._http.post(
+                self._config.endpoint_url,
+                headers={
+                    "Authorization": f"Bearer {self._config.api_key}",
+                    "Content-Type": "application/json",
+                },
+                json={"model": self._config.model, "input": request.texts},
+                timeout=httpx.Timeout(
+                    timeout_s,
+                    connect=min(self._config.connect_timeout_s, timeout_s),
+                ),
+            )
+            if response.status_code >= 400:
+                error = _status_failure(response.status_code)
+            else:
+                response_body = response.content
+        except httpx.TimeoutException:
+            error = _failure(
+                ErrorCode.EMBED_FAILED,
+                retryable=True,
+                failure="timeout",
+                message="The IIT embedding service did not respond within the timeout.",
+            )
+        except httpx.TransportError as exc:
+            refused = unsafe_response_in(exc)
+            if refused is not None:
+                error = _failure(
+                    ErrorCode.EMBED_FAILED,
+                    retryable=False,
+                    failure="response_too_large" if refused.reason == "too_large" else "content_encoding_refused",
+                    message="The IIT embedding service returned a response CII refuses to read.",
+                )
+            elif has_tls_cause(exc):
+                error = _failure(
+                    ErrorCode.EMBED_FAILED,
+                    retryable=False,
+                    failure="tls",
+                    message="TLS verification of the IIT embedding service failed.",
+                )
+            else:
+                error = _failure(
+                    ErrorCode.EMBED_FAILED,
+                    retryable=True,
+                    failure="connection",
+                    message="The IIT embedding service is unreachable.",
+                )
+        except Exception:  # noqa: BLE001 - never leak transport or serialization details
+            error = _failure(
+                ErrorCode.EMBED_FAILED,
+                retryable=False,
+                failure="client_error",
+                message="The IIT embedding client failed unexpectedly.",
+            )
+
+        if error is not None:
+            _log.warning(
+                "iit_embedding call failed code=%s retryable=%s failure=%s",
+                error.code.value,
+                error.retryable,
+                error.details.get("failure"),
+            )
+            raise error from None
+
+        payload: Any = None
+        try:
+            assert response_body is not None
+            payload = json.loads(response_body)
+        except (ValueError, UnicodeDecodeError, RecursionError, AssertionError):
+            raise _failure(
+                ErrorCode.EMBED_FAILED,
+                retryable=False,
+                failure="malformed_json",
+                message="The IIT embedding service returned malformed JSON.",
+            ) from None
+
+        return self._parse_response(
+            payload,
+            expected_count=len(request.texts),
+            latency_ms=max(0, round((self._clock() - started) * 1000)),
+        )
+
+    def _parse_response(
+        self, payload: Any, *, expected_count: int, latency_ms: int
+    ) -> EmbeddingResponse:
+        if not isinstance(payload, dict):
+            raise _failure(
+                ErrorCode.EMBED_FAILED,
+                retryable=False,
+                failure="schema_invalid",
+                message="The IIT embedding response has an unexpected shape.",
+            )
+        model_id = payload.get("model")
+        data = payload.get("data")
+        if model_id != self._config.model or not isinstance(data, list) or len(data) != expected_count:
+            raise _failure(
+                ErrorCode.EMBED_FAILED,
+                retryable=False,
+                failure="schema_invalid",
+                message="The IIT embedding response does not match the requested model and batch.",
+            )
+
+        vectors: list[list[float] | None] = [None] * expected_count
+        for item in data:
+            if not isinstance(item, dict):
+                raise _failure(
+                    ErrorCode.EMBED_FAILED,
+                    retryable=False,
+                    failure="schema_invalid",
+                    message="The IIT embedding response contains an invalid item.",
+                )
+            index = item.get("index")
+            vector = item.get("embedding")
+            if (
+                not isinstance(index, int)
+                or isinstance(index, bool)
+                or not 0 <= index < expected_count
+                or vectors[index] is not None
+                or not isinstance(vector, list)
+            ):
+                raise _failure(
+                    ErrorCode.EMBED_FAILED,
+                    retryable=False,
+                    failure="ordering_or_shape",
+                    message="The IIT embedding response has missing, duplicate or invalid items.",
+                )
+            if len(vector) != self._config.dimensions:
+                raise _failure(
+                    ErrorCode.EMBED_DIM_MISMATCH,
+                    retryable=False,
+                    failure="dimension_mismatch",
+                    message="The IIT embedding service returned a vector with the wrong dimensions.",
+                    expected_dimensions=self._config.dimensions,
+                    actual_dimensions=len(vector),
+                )
+            converted: list[float] = []
+            for value in vector:
+                if isinstance(value, bool) or not isinstance(value, int | float):
+                    raise _failure(
+                        ErrorCode.EMBED_FAILED,
+                        retryable=False,
+                        failure="non_numeric_vector",
+                        message="The IIT embedding service returned a non-numeric vector value.",
+                    )
+                number = float(value)
+                if not math.isfinite(number):
+                    raise _failure(
+                        ErrorCode.EMBED_FAILED,
+                        retryable=False,
+                        failure="non_finite_vector",
+                        message="The IIT embedding service returned a non-finite vector value.",
+                    )
+                converted.append(number)
+            vectors[index] = converted
+
+        if any(vector is None for vector in vectors):
+            raise _failure(
+                ErrorCode.EMBED_FAILED,
+                retryable=False,
+                failure="incomplete_batch",
+                message="The IIT embedding service returned an incomplete batch.",
+            )
+        return EmbeddingResponse(
+            embeddings=[vector for vector in vectors if vector is not None],
+            model_id=model_id,
+            dimensions=self._config.dimensions,
+            latency_ms=latency_ms,
+        )
+
+
+__all__ = ["IITEmbeddingConfig", "IITEmbeddingModel", "build_http_client"]
