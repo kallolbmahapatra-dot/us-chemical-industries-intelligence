@@ -4,8 +4,8 @@
 outcomes are D01-A through D05-A, the high-level D06 dense-unit direction plus D06 investigation
 directions (Option B first, minimum splitting, explicit over-limit handling), the D07 no-phrase
 direction, D08-A (drafting authority only), D09-A, D10-B with keyword/E1/D1 sub-choices, D11-A1,
-and D12-R. D06's detailed unit contract, D07's formal specification amendment, and D12's canary
-and M1-wording choices remain open. D08-A authorizes drafting a separately versioned spec
+and D12-R. D06's detailed unit contract, D07's formal specification amendment, and D12's integration
+verification, canary procedure and M1 wording remain open; the IIT BGE provider direction is owner-selected. D08-A authorizes drafting a separately versioned spec
 v2.0.0 and ADR-0004 amendment note; the complete resulting text requires separate approval.
 v1.0.1 remains governing until then.
 **D09–D11 are owner-selected design directions only. They do not approve the proposed v2.0.0 text
