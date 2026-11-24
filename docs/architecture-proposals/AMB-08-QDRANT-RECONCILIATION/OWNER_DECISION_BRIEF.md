@@ -231,21 +231,15 @@ owner actions. This brief gives no legal advice.
 | **Live cluster (L)** | — (no cluster contacted) | L-01 read-back shape; L-02 stemmer/stopwords on 1.20.2; L-04 BM25 drift; L-05 index read-backs; L-06 context window, prefix counting, tokenizer identity, determinism; L-07; L-08; L-09; L-10 absent keys; L-11 capacity; existence of collections (O-1) |
 | **Contractual / legal (X)** | Owner decision D12-R: Seoul storage, US inference and normal provider retention and telemetry accepted for CII's data classes | None open as capstone gates. Cloud terms, DPA, sub-processors, inference-input retention and logging, transfer mechanism, free-tier coverage, IIT policy and applicable law are revisited only if a concrete requirement is identified |
 
-## 6. Tokenizer and chunk size: what is settled now, what needs M3
+## 6. Embedding model and dense-unit sizing: current owner direction and open M3 work
 
-**Settled now (M, D):** the model's tokenizer (XLM-R, 250,002 entries; from two redistributed
-copies, byte identity with upstream unverified); 2 special + 2 prefix tokens ⇒ 508 tokens for chunk
-text (500 with margin), given a 512-token window (window value L-06); pipe tables at about 2.4
-characters per token overflow the current `0.8 × 512` cap; every nominal target (C1 512, C2 800, C3
-400 estimated tokens) exceeds the budget for some content; queries are tiny (≤ 31 tokens). **D06b-T1
-(count actual tokens, cap 500) can be decided now**, because it adapts to whatever the corpus holds.
+**Owner-selected provider direction (2026-11-24):** IIT BGE-small-en-v1.5 is the dense embedding model. The owner confirms it is the same BAAI bge-small-en-v1.5 model and that the IIT embedding service's operational/API behaviour matches the Qdrant embedding-service contract. The supplied quickstart states 384 dimensions, a 512-model-token input limit and batches up to 16 texts. These confirmations supersede the earlier E5/XLM-R tokenizer/provider assumptions for the new dense generation.
 
-**Needs M3 corpus measurement** (local tokenizer on stored chunk sets; no live service): token
-distributions per chunker, share of chunks stopped by the cap, characters per token by content type
-and section, real header lengths, table rows per chunk and the largest single row (a row above 436
-tokens conflicts with "never split mid-row"), and whether effective sizes call for re-baselining
-targets (D06c-Z2). The ceilings in analysis §7.3 are provisional until then.
+**Historical evidence only:** the earlier XLM-R/E5 tokenizer measurements, E5 passage/query prefix counts, 508-token arithmetic and 500-token working-budget proposal describe the former multilingual-e5-small/Qdrant Cloud Inference path. They are not BGE measurements and are not an approved D06 cap. Do not use those figures to serialize or size BGE inputs.
 
+**Still open under D06:** the detailed serialization, dense-unit planner/identity, accepted unit budget, table/header handling, overflow policy, physical layout, K bound, completeness/readiness, roll-up and score aggregation. M3 must measure actual CII corpus distributions using the confirmed BGE model/tokenization behaviour and the complete candidate serialization. The quickstart's 512-token maximum is a provider limit, not an owner-selected 500-token cap or an automatic unit-size decision.
+
+**Implementation boundary:** the owner-selected provider direction does not select a D06 physical layout or authorize implementation, embedding calls, collection creation or upserts. Spec v1.0.1 remains governing until the full v2.0.0 amendment is separately approved.
 ## 7. `fiscal_year`: assumption check
 
 Rule A1 uses only the filing's own data: form (10-K/10-Q only; 8-K, exhibits and transition reports
@@ -331,7 +325,7 @@ check and L-10 absent-key behaviour remain evidence gates.
 | D03 | Schema version | **OWNER-SELECTED A:** `payload.v1`; canonical payload table supersedes H §4.2 | none | First materialized schema; keep collection-spec and application-package versions separate | B-CREATE |
 | D04 | Point ID | **OWNER-SELECTED A:** `point_id = chunk_id` | L-07 (minor) | One canonical identity; no second namespace or payload index; S §4 mapping reconciled in amendment | B-CREATE, B-BUILD |
 | D05 | **OWNER-SELECTED A:** production-only `cii_prod_{index_id}`; canary/smoke `cii_prod_canary_{purpose}_{generation}` | L-09 | One production environment; tests/experiments isolated by collection, not in serving collection; `CII_ENVIRONMENT=production` maps to `prod` | B-CREATE |
-| D06 | Embedding input and size | **a-A** fixed serialization · **b-T1** 500-token cap · **c-Z1** keep targets, report effective sizes | L-06; M3 distributions | No silent truncation; tokenizer pinned at M3; C1/C2 effective sizes converge | B-M3, B-BUILD |
+| D06 | Embedding input and size | **OWNER-SELECTED PROVIDER:** IIT BGE-small-en-v1.5; owner confirms same BAAI model and Qdrant-equivalent operational/API contract | Detailed serialization, unit planner/identity, accepted token budget, table/header and overflow policy, physical layout, K, roll-up/completeness and score aggregation remain open | M3 corpus measurements using BGE behaviour; no E5/XLM-R measurements or 500-token working cap carry forward | B-M3, B-BUILD |
 | D07 | BM25 index | **B** stemmer + stopwords + BM25, no phrase matching | L-01, L-02, L-04, L-11 | **Departs from approved spec §2 L31: explicit amendment required**; adding phrase matching later rebuilds the index | B-CREATE, B-FREEZE |
 | D08 | Authority and vehicle | **A** draft v2.0.0 + ADR-0004 note for approval | O-1 | Two steps: direction now, text approval later; v1.0.1 governs meanwhile | B-CREATE |
 | D09 | Citation text | **OWNER-SELECTED A:** store verbatim `text` and `lexical_text` | L-11 | V5 evidence in every result; about 2× payload text (amendment adds the field) | B-CREATE |
@@ -364,9 +358,7 @@ separately authorised canary step for the live items.
 2. **Documents to obtain:** none for data handling (owner decision D12-R). The Cloud terms, DPA,
    sub-processor list and IIT policy are revisited only if a concrete requirement is identified.
 3. **Read-only evidence still needed:** L-09 collection-name constraints, collection-count/capacity limits and current cluster version/limits. The environment mapping is settled as `production` → `prod`.
-4. **Decisions:** D09–D11 are recorded as owner-selected on 2026-11-24. Remaining owner choices
-   are D06's detailed dense-unit contract and D12's port/canary/M1 wording; D07's no-phrase direction
-   needs formal amendment text. D08's v2.0.0 and ADR-0004 amendment drafts require separate approval.
+4. **Decisions:** D09–D11 are recorded as owner-selected on 2026-11-24. D06's provider is now owner-selected as IIT BGE-small-en-v1.5, with operational/API equivalence to Qdrant confirmed by the owner; D06's detailed dense-unit contract remains open. D12's port/canary/M1 wording remains open; D07's no-phrase direction needs formal amendment text. D08's v2.0.0 and ADR-0004 amendment drafts require separate approval.
 
 ## 11. Boundaries kept
 
