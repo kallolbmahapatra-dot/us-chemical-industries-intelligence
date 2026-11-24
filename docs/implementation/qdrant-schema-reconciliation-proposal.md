@@ -22,7 +22,18 @@ collection creation and the M6 indexing work.
 > | Qdrant physical layout | **Conditional; no layout selected**, no preference between carrier points and multivectors; select only after capability, retrieval-equivalence, completeness, capacity and determinism tests | Not addressed by this document; nothing here selects a layout |
 > | Phrase matching (§2.4, §3) | `AMB08-D07` option B: **no phrase matching** (word, lowercase, Snowball English, English stopwords, BM25) as the **amendment direction** | The recommendation "+ S phrase matching if compatible" is superseded as a direction. **Spec v1.0.1, which requires phrase matching, still governs** until a separately approved, versioned replacement exists; the PR #4/#5 validator keeps enforcing it |
 > | Embedding provider (§2.5, §3) | **No provider selected.** The owner record calls the IIT-embeddings references of the sealed baseline versus the Qdrant Cloud Inference direction of PR #4's ADR-0004 a material, unresolved cross-artifact conflict | Statements below that treat Cloud Inference as settled are corrected inline. PR #5 implements no embeddings and selects no provider |
-> | "Three owner decisions" (§4 item 3) | These correspond to `AMB08-D01` (status enum), `AMB08-D02` (date encoding) and `AMB08-D03` (payload schema version), all **still open**, as are `AMB08-D04/D05/D08–D12` (D12-R, data handling, was decided on 2026-11-23) | Use the `AMB08-` identifiers; no `D-42 …` numbers are created |
+> | Earlier "three owner decisions" (§4 item 3) | D01-A, D02-A and D03-A were subsequently selected in PR #7; D04-A, D05-A and D08-A were also selected. D06 and D07 now have high-level owner-selected directions; D09–D11 and remaining D12 choices remain open. D12-R was selected separately | Historical context only; current status is in PR #7's `OPEN_DECISIONS.md` and PR #8's owner record |
+>
+> **Current status clarification (2026-11-24).** E5/Cloud-Inference token-budget analysis below
+> is conditional technical evidence only. The owner selected dense embedding units derived from
+> canonical chunks; canonical chunks remain the citation/evaluation unit, with unit hits rolled up
+> before chunk-level fusion/deduplication. Unit planning/identity, serialization/hash, tokenizer and
+> provider fit/overflow, table/header treatment, completeness and capacity remain open. No embedding
+> provider or physical layout is selected. D04-A remains `point_id = chunk_id`; if testing proves
+> separate points per unit are required and conflicts with D04-A, return that incompatibility to the
+> owner. D07's no-phrase direction is selected, but v1.0.1 still governs and requires phrase matching
+> until a separately approved replacement is effective. This file remains superseded as decision
+> vehicle by PR #7 and is retained for historical evidence.
 >
 > The owner's M8 selections of the same date (`QU-D-02` bounded context behind a flag, default OFF;
 > `D-37` 12 research-ready issuers with per-issuer quotas; `QU-D-11` 220-case robustness suite) do
