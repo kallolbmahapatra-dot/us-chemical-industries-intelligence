@@ -1,23 +1,25 @@
-# AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 9)
+# AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 10)
 
 **Status:** Proposal package; AMB-08 is not fully resolved or approved as a whole. Owner-selected
 outcomes are D01-A through D05-A, the high-level D06 dense-unit direction, the D07 no-phrase
-direction, D08-A (drafting authority only), and D12-R. D06's detailed unit contract, D07's formal
-specification amendment, D09–D11, and D12's port, canary and M1-wording choices remain open.
-D08-A authorizes drafting a separately versioned spec v2.0.0 and ADR-0004 amendment note; the
-complete resulting text requires separate approval. v1.0.1 remains governing until then.
-Nothing else here is approved. Spec
-`docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` is the only owner-approved Qdrant
-collection contract, and the PR #4/#5 validators correctly enforce it. A
-"spec v2.0.0" does not exist. Nothing here edits `architecture-design/v0.9.3/`, spec v1.0.1,
-ADR-0004 or ADR-0013.
-**Date:** 2026-11-24 (revision 9) · **Branch:** `feat/amb08-qdrant-reconciliation` (draft PR #7) ·
+direction, D08-A (drafting authority only), D09-A, D10-B with keyword/E1/D1 sub-choices, D11-A1,
+and D12-R. D06's detailed unit contract, D07's formal specification amendment, and D12's port,
+canary and M1-wording choices remain open. D08-A authorizes drafting a separately versioned spec
+v2.0.0 and ADR-0004 amendment note; the complete resulting text requires separate approval.
+v1.0.1 remains governing until then.
+**D09–D11 are owner-selected design directions only. They do not approve the proposed v2.0.0 text
+or authorize implementation or live Qdrant operations.** Spec
+`docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` remains the only owner-approved
+Qdrant collection contract, and the PR #4/#5 validators continue enforcing it until a complete
+replacement is separately approved. Nothing here edits `architecture-design/v0.9.3/`, spec
+v1.0.1, ADR-0004 or ADR-0013.
+**Date:** 2026-11-24 (revision 10) · **Branch:** `feat/amb08-qdrant-reconciliation` (draft PR #7) ·
 **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18` · **Reviewed against:** PR #5 head
 `660f08f91a007cb23ac5d695b2fe1fdca17030e3` (read only).
 
 | Document | Purpose |
 |---|---|
-| **`OWNER_DECISION_BRIEF.md`** (this file) | Concise owner view: defaults, unresolved evidence, consequences; records D05-A |
+| **`OWNER_DECISION_BRIEF.md`** (this file) | Concise owner view: selected directions, unresolved evidence and consequences; records owner decisions |
 | `OPEN_DECISIONS.md` | The 12 decisions: binding requirements, options, M2/M3/M6/M8 matrix (§0), owner tick-boxes |
 | `COMPATIBILITY_AND_REBUILD_ANALYSIS.md` | PR #5 conformance and validator outcome (§12), data residency (§13), token budget (§7.3), rebuild classes (§9), live checks (§10) |
 | `CANONICAL_PAYLOAD_PROPOSAL.md` | Proposed payload, indexes, hashes, lexical and dense configuration, invariants |
@@ -144,8 +146,8 @@ minor live evidence check for the canonical UUID representation returned by Qdra
 3. **PR #5 at `660f08f`** implements no payload model yet; its v1.0.1 validator would fail a collection
    built to the proposal (7 failures, at least 2 under any option combination). That is expected and
    correct; the validator is replaced only after an amendment is approved (§2).
-4. **D07's recommendation (drop phrase matching) departs from the approved spec** and needs an
-   explicit amendment (§3).
+4. **D07's owner-selected direction (drop phrase matching) departs from the approved spec** and
+   needs an explicit amendment (§3).
 5. **Data handling (decided by the owner, D12-R):** stored points stay in the Seoul cluster,
    free-model inference runs in the US and telemetry and logs go to Qdrant's US management plane.
    You accepted these conditions and normal provider retention for public and project information;
@@ -153,8 +155,11 @@ minor live evidence check for the canonical UUID representation returned by Qdra
    decision section above; §4).
 6. **Tokenizer:** the mechanism is settled and D06b can be decided now; real chunk-size distributions
    need M3 corpus measurement (§6).
-7. **`fiscal_year`:** the recommended rule makes no issuer-level assumption beyond the filing's own
-   header; one inference (header value = value at filing) is to be verified at M3 (§7).
+7. **`fiscal_year` (D11-A1, owner-selected):** the rule makes no issuer-level assumption beyond
+   the filing's own header; the header-FYE semantics inference still requires M3 verification (§7).
+8. **D09–D11:** the owner has selected the text placement, filter-driven index set and sub-choices,
+   and header-derived fiscal-year rule. The related L-05/L-08/L-11 and M3/L-10 evidence gates remain
+   open; the decisions do not authorize implementation.
 
 ## 2. Review against PR #5 at `660f08f`
 
@@ -279,9 +284,47 @@ before collection creation.
 v2.0.0 amendment is separately approved. No config, validator, manifest writer, collection or test
 implementation was changed.
 
-## 8. Decisions (open except D12-R)
+## Owner decision on record: AMB08-D09 Option A (2026-11-24)
 
-| ID | Decision | Recommended default (open) | Unresolved evidence | Consequences | Gate |
+**Decided by the owner; not a recommendation.** Store both the verbatim canonical chunk
+`text` and the separately prepared `lexical_text` in the Qdrant payload. Citation evidence and
+quote excerpts use verbatim `text`; `lexical_text` is not an evidence source. The expected
+payload-size increase (approximately 2× text bytes) remains subject to L-11 capacity measurement.
+
+**Implementation boundary.** Documentation decision only. This does not amend spec v1.0.1 or
+authorize payload writer/reader, validator, index or collection changes. The selection becomes
+part of the governing collection contract only through the separately reviewed and owner-approved
+v2.0.0 amendment. L-11 remains open.
+
+## Owner decision on record: AMB08-D10 Option B and sub-choices (2026-11-24)
+
+**Decided by the owner; not a recommendation.** Use the filter-driven 11-index set. The
+`issuer_ids` index type is `keyword`; omit provenance echoes E1
+(`source_artifact_id`, `source_sha256`, `parser_version`, `embedding_model)); keep
+`section_title` and `heading_path` inside `locator` only (D1). `normalized_artifact_id`
+remains required for locator offsets and the Recall@k match key.
+
+**Implementation boundary.** Documentation decision only. The PR #4/#5 validators, fixtures,
+index creation and collections are unchanged. The selected index set becomes binding only through
+the separately reviewed and owner-approved v2.0.0 amendment. L-05, L-08 and L-11 remain open.
+
+## Owner decision on record: AMB08-D11 Option A1 (2026-11-24)
+
+**Decided by the owner; not a recommendation.** Derive `fiscal_year` from the filing's
+verified-header `fiscal_year_end_mmdd`, `report_date` and form using rule A1 in
+`OPEN_DECISIONS.md`. Only 10-K/10-Q families receive a value. Transition reports, non-periodic
+forms, missing or invalid inputs, inconsistent co-registrant year-ends and ambiguous 52/53-week
+cases produce null (the payload key is absent). Recompute the derived value when the verified
+header inputs change. No new canonical PostgreSQL source is introduced.
+
+**Implementation boundary.** Documentation decision only. The derivation function, tests, payload
+writer, validator and index are not changed. The rule enters the governing collection contract only
+through the separately reviewed and owner-approved v2.0.0 amendment. The M3 header-FYE semantics
+check and L-10 absent-key behaviour remain evidence gates.
+
+## 8. Decisions (D09–D11 selected; remaining decisions open except D12-R)
+
+| ID | Decision | Owner-selected direction / recommended default | Unresolved evidence | Consequences | Gate |
 |---|---|---|---|---|---|
 | D01 | Status enum | **A** `active/withdrawn/superseded`, `doc_status`, allow-list | L-10 | One enum registration; cheap status flips; renames S's field (amendment) | B-CREATE |
 | D02 | Date encoding | **A** integer `YYYYMMDD` | L-05, L-10 | No time-zone pseudo-instants; replaces S's datetime index (amendment) | B-CREATE |
@@ -291,12 +334,13 @@ implementation was changed.
 | D06 | Embedding input and size | **a-A** fixed serialization · **b-T1** 500-token cap · **c-Z1** keep targets, report effective sizes | L-06; M3 distributions | No silent truncation; tokenizer pinned at M3; C1/C2 effective sizes converge | B-M3, B-BUILD |
 | D07 | BM25 index | **B** stemmer + stopwords + BM25, no phrase matching | L-01, L-02, L-04, L-11 | **Departs from approved spec §2 L31: explicit amendment required**; adding phrase matching later rebuilds the index | B-CREATE, B-FREEZE |
 | D08 | Authority and vehicle | **A** draft v2.0.0 + ADR-0004 note for approval | O-1 | Two steps: direction now, text approval later; v1.0.1 governs meanwhile | B-CREATE |
-| D09 | Citation text | **A** store `text` and `lexical_text` | L-11 | V5 evidence in every result; about 2× payload text (amendment adds the field) | B-CREATE |
-| D10 | Index set | **B** 11 filter-driven indexes | L-05, L-08, L-11 | Every index has a consumer; replaces S §5's list (amendment); new validator needed | B-CREATE |
-| D11 | `fiscal_year` | **A1** derived from the filing's header FYE, form and `report_date` | M3 header check; L-10 | No new source; nulls for 8-K, transitions, mixed year-ends, 52/53-week edge | B-BUILD |
+| D09 | Citation text | **OWNER-SELECTED A:** store verbatim `text` and `lexical_text` | L-11 | V5 evidence in every result; about 2× payload text (amendment adds the field) | B-CREATE |
+| D10 | Index set | **OWNER-SELECTED B:** 11 filter-driven indexes; `issuer_ids` keyword; E1; D1; `normalized_artifact_id` required | L-05, L-08, L-11 | Every index has a consumer; replaces S §5's list (amendment); validator changes only after approval | B-CREATE |
+| D11 | `fiscal_year` | **OWNER-SELECTED A1:** derive from verified-header FYE, form and `report_date` | M3 header check; L-10 | No new source; nulls for 8-K, transitions, mixed year-ends, ambiguous 52/53-week cases | B-BUILD |
 | D12 | Embedding port, canary, residency | **A** dual-mode `VectorStore`, canary read-back · residency **decided by you (D12-R)**: Seoul storage, US Cloud Inference | L-06 | CI offline; M1 wording changes; no residency gate on visitor queries; visitor advisory in the interface | B-BUILD, B-M1 |
 
-Full matrix with alternatives and M2/M3/M6/M8 impact: `OPEN_DECISIONS.md` §0.
+Full matrix with alternatives and M2/M3/M6/M8 impact: `OPEN_DECISIONS.md` §0. D09–D11's
+owner selections do not close their listed evidence gates or authorize implementation.
 
 ## 9. Gates
 
@@ -320,8 +364,9 @@ separately authorised canary step for the live items.
 2. **Documents to obtain:** none for data handling (owner decision D12-R). The Cloud terms, DPA,
    sub-processor list and IIT policy are revisited only if a concrete requirement is identified.
 3. **Read-only evidence still needed:** L-09 collection-name constraints, collection-count/capacity limits and current cluster version/limits. The environment mapping is settled as `production` → `prod`.
-4. **Decisions:** tick `OPEN_DECISIONS.md` or reply "accept all recommendations" with any overrides.
-   Then a separate PR drafts the spec amendment for your approval.
+4. **Decisions:** D09–D11 are recorded as owner-selected on 2026-11-24. Remaining owner choices
+   are D06's detailed dense-unit contract and D12's port/canary/M1 wording; D07's no-phrase direction
+   needs formal amendment text. D08's v2.0.0 and ADR-0004 amendment drafts require separate approval.
 
 ## 11. Boundaries kept
 
