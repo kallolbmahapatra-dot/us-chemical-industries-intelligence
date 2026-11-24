@@ -1,8 +1,10 @@
 # AMB-08 — Evidence Log (revision 3)
 
-**Status:** PROPOSAL / evidence record for owner decision. **AMB-08 is not resolved.** This file
-records the evidence gathered for revisions 2 and 3 of the decision package so that every number,
-vendor statement and implementation fact can be checked without trusting the package.
+**Status:** Historical evidence record, not an approved design contract. The E5-small/XLM-R
+tokenizer measurements below are model-specific technical evidence only. The owner has not selected
+an embedding provider; D06 selects dense units derived from canonical chunks, while the detailed
+unit/input contract remains open. Do not interpret these measurements as a selected tokenizer, cap,
+prefix rule, serialization or provider guarantee. They are retained for audit and conditional reuse.
 **Date:** 2026-11-23 · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18`.
 **Companions:** `OWNER_DECISION_BRIEF.md` (start there), `OPEN_DECISIONS.md`,
 `CANONICAL_PAYLOAD_PROPOSAL.md`, `COMPATIBILITY_AND_REBUILD_ANALYSIS.md`, `TRACEABILITY_MATRIX.md`.
@@ -25,7 +27,12 @@ documentation and package registries were read (E5).
 
 ---
 
-## E1. Tokenizer of `intfloat/multilingual-e5-small` and the 512-token budget
+## E1. Historical conditional evidence: E5-small tokenizer and 512-token budget
+
+**Applicability warning.** E1 is specific to `intfloat/multilingual-e5-small` and the earlier
+Qdrant Cloud Inference scenario. It is not provider-neutral and is not a D06 selection. Reuse only
+if a later provider-authority decision and detailed D06 contract make this exact model/input path
+applicable; otherwise repeat measurements for the selected provider/model and unit serializer.
 
 ### E1.1 Provenance (M)
 
