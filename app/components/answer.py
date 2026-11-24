@@ -18,6 +18,11 @@ from .format import fmt_time
 from .guard import error_message, log
 from .safe import code, md_escape, sanitize_answer_markdown, to_plain_text
 
+PARTIAL_NOTE = (
+    ":material/info: This run ended before a complete answer was written. The sources and calculations below are "
+    "what the research service returned; each shows its own validation status."
+)
+
 STAGE_ICON = {
     "completed": ":material/check_circle:",
     "skipped": ":material/remove:",
@@ -142,26 +147,41 @@ def render_assistant(
                     sanitize_answer_markdown(env.answer_markdown, style_markers=False)
                     or "The run ended without an answer."
                 )
+                if env.citations or env.calculations:
+                    st.caption(PARTIAL_NOTE)
         else:
             with st.container(key=f"cii-answer-body-{turn.turn_id}"):
                 st.markdown(sanitize_answer_markdown(env.answer_markdown))
-            if env.calculations:
-                st.markdown(f"### Calculations · {len(env.calculations)}")
-                for n, c in enumerate(env.calculations):
-                    render_calculation(
-                        c,
-                        issuer_name=names.get(c.issuer_id, "Unknown issuer"),
-                        metric=metrics.get(c.metric_id),
-                        demo=demo,
-                        key=f"{turn.turn_id}-{n}",
-                    )
-            render_citations(env.citations, demo=demo, key=turn.turn_id)
-            render_warnings(env.warnings, names, key=turn.turn_id)
-            render_freshness(env.freshness, key=turn.turn_id)
+        if env is not None:
+            _evidence(env, turn_id=turn.turn_id, names=names, metrics=metrics, demo=demo)
         if env is not None:
             with st.container(key=f"cii-disclaimer-{turn.turn_id}"):
                 st.markdown(md_escape(env.disclaimer))
         _actions(turn, on_retry)
+
+
+def _evidence(
+    env: AnswerEnvelope, *, turn_id: str, names: dict[UUID, str], metrics: dict[str, MetricSummary], demo: bool
+) -> None:
+    """Calculations, sources, warnings and per-issuer freshness — for every run status, not only `completed`.
+
+    J §10: a stale-availability warning is attached to every answer; I §4.7: `finalize` always builds warnings
+    and freshness; ADR-0011: an overrun returns whatever validated content exists. Each source keeps its own
+    validation badge, so partial evidence is never presented as more than it is.
+    """
+    if env.calculations:
+        st.markdown(f"### Calculations · {len(env.calculations)}")
+        for n, c in enumerate(env.calculations):
+            render_calculation(
+                c,
+                issuer_name=names.get(c.issuer_id, "Unknown issuer"),
+                metric=metrics.get(c.metric_id),
+                demo=demo,
+                key=f"{turn_id}-{n}",
+            )
+    render_citations(env.citations, demo=demo, key=turn_id)
+    render_warnings(env.warnings, names, key=turn_id)
+    render_freshness(env.freshness, key=turn_id)
 
 
 def _refusal(env: AnswerEnvelope) -> None:

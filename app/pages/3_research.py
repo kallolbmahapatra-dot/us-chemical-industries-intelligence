@@ -11,7 +11,6 @@ from app.components.guard import service_call
 from app.components.safe import plain
 from app.components.shell import footer, page_header
 from cii.contracts.agent import QUESTION_MAX_CHARS
-from cii.contracts.enums import RunStatus
 
 SCOPE_ICONS = {
     "companies": ":material/apartment:",
@@ -199,12 +198,7 @@ with main:
 
 if side is not None:
     with side:
-        last = next(
-            (
-                t.envelope
-                for t in reversed(state.turns())
-                if t.envelope is not None and t.envelope.status == RunStatus.COMPLETED
-            ),
-            None,
-        )
+        # The latest answer of any status: a partial or refused run must not show an older answer's sources as
+        # if they were "cited in the latest answer" (UI-DEF-03).
+        last = next((t.envelope for t in reversed(state.turns()) if t.envelope is not None), None)
         render_inspector(last_citations=last.citations if last else [])

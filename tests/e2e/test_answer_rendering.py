@@ -17,10 +17,10 @@ from streamlit.testing.v1 import AppTest
 
 from cii.app_services.bundle import build_services
 from cii.contracts.agent import DISCLAIMER
-from cii.contracts.answers import AnswerEnvelope, IssuerFreshness
+from cii.contracts.answers import AnswerEnvelope, IssuerFreshness, RefusalInfo
 from cii.contracts.app_views import ServiceMode
 from cii.contracts.citations import Citation, CitationValidation
-from cii.contracts.enums import CitationValidationStatus, EvidenceKind, RunStatus, WarningCode
+from cii.contracts.enums import CitationValidationStatus, EvidenceKind, PolicyDecision, RunStatus, WarningCode
 from cii.contracts.ids import issuer_id_for
 from cii.contracts.issuer import IssuerRef
 from cii.contracts.warning_texts import warning
@@ -207,3 +207,51 @@ def test_calculation_basis_filing_validates_against_its_archive_cik(no_network):
     assert not at.exception, at.exception
     assert len(_link_urls(at)) == 2  # the correct archive CIK: both links
     assert sum("SEC link failed validation" in c.value for c in at.caption) == 1  # a contradicting archive CIK
+
+
+# ------------------------------------------------------------------------------- UI-DEF-03 non-completed runs
+STALE_TEXT = "Availability was last confirmed more than 48 hours ago"
+REFUSAL = RefusalInfo(
+    decision=PolicyDecision.REFUSE_INVESTMENT_ADVICE,
+    template_key="investment_advice",
+    message="I cannot recommend buying or selling securities.",
+    suggestion="Try a factual question instead.",
+)
+CLARIFY = RefusalInfo(
+    decision=PolicyDecision.CLARIFY,
+    template_key="clarify",
+    message="Which company do you mean?",
+    suggestion=None,
+)
+
+
+@pytest.mark.parametrize(
+    "status", [RunStatus.ABSTAINED, RunStatus.TIMED_OUT, RunStatus.BUDGET_EXHAUSTED, RunStatus.FAILED]
+)
+def test_non_completed_runs_keep_warnings_freshness_and_partial_evidence(no_network, status):
+    at = ask(envelope(status, md="The run stopped early."))
+    text = texts(at)
+    assert "The run stopped early." in text
+    assert STALE_TEXT in text  # J §10: the stale-availability warning is attached to every answer
+    assert "Data freshness" in text and "Co-registrant Sub Inc." in text
+    assert "Sources · 1" in text  # whatever evidence the service returned (ADR-0011 overrun rule)
+    assert "ended before a complete answer was written" in text  # partial evidence is labelled as such
+    assert "Filings cited in the latest answer" in text  # the inspector follows the latest answer
+
+
+@pytest.mark.parametrize(("status", "info"), [(RunStatus.REFUSED, REFUSAL), (RunStatus.NEEDS_CLARIFICATION, CLARIFY)])
+def test_refusals_and_clarifications_keep_explanation_warnings_and_freshness(no_network, status, info):
+    at = ask(envelope(status, md=None, citations=[], refusal=info))
+    text = texts(at)
+    assert info.message in text
+    if info.suggestion:
+        assert info.suggestion in text
+    assert STALE_TEXT in text and "Data freshness" in text
+    assert "Sources · " not in text and "ended before a complete answer" not in text
+
+
+def test_completed_answer_rendering_is_unchanged(no_network):
+    at = ask(envelope())
+    text = texts(at)
+    assert "Finding" in text and "Sources · 1" in text and STALE_TEXT in text and "Data freshness" in text
+    assert "ended before a complete answer" not in text
