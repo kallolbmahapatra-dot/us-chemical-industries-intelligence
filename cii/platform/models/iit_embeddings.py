@@ -36,6 +36,7 @@ from cii.platform.tls import TlsConfigurationError, context_with_private_ca, has
 _log = logging.getLogger(__name__)
 
 _PROVIDER = "iit_bge_embeddings"
+_MODEL_ID = "BAAI/bge-small-en-v1.5"
 _ENDPOINT_PATH = "/embeddings"
 _MAX_BATCH_SIZE = 16
 _MAX_REQUEST_TIMEOUT_S = 120.0
@@ -55,8 +56,8 @@ class IITEmbeddingConfig:
 
     def __post_init__(self) -> None:
         validate_https_base_url(self.base_url, "IIT embedding base URL")
-        if not self.model.strip():
-            raise ConfigurationError("IIT embedding model ID must not be empty")
+        if self.model != _MODEL_ID:
+            raise ConfigurationError("IIT embedding model must be BAAI/bge-small-en-v1.5")
         if not self.api_key.strip() or not header_value_is_safe(self.api_key):
             raise ConfigurationError("IIT API key must contain only safe printable ASCII")
         if not self.ca_bundle_path.strip():
