@@ -10,6 +10,7 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
+from cii.config import ConfigurationError
 from cii.contracts.enums import ErrorCode
 from cii.contracts.errors import IndexingError
 from cii.contracts.model_gateway import EmbeddingRequest
@@ -242,10 +243,12 @@ def test_refuses_batch_over_sixteen_before_network() -> None:
 
 
 def test_config_requires_tls_key_and_exact_bge_dimension() -> None:
-    with pytest.raises(Exception):
+    with pytest.raises(ConfigurationError):
         config(dimensions=768)
-    with pytest.raises(Exception):
+    with pytest.raises(ConfigurationError):
         config(api_key="contains whitespace")
+    with pytest.raises(ConfigurationError):
+        config(model="intfloat/multilingual-e5-small")
 
 
 def test_endpoint_path_is_appended_once() -> None:
