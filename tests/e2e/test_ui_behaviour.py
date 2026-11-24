@@ -175,3 +175,45 @@ def test_sources_fiscal_years_follow_the_catalogue_date(no_network):
     at.switch_page("pages/5_sources.py").run()
     assert not at.exception, at.exception
     assert at.multiselect(key="src-years").options == ["FY2030", "FY2029", "FY2028", "FY2027"]  # was hard-coded
+
+
+# ------------------------------------------------------------------------------- UI-03 / UI-DEF-09 cache expiry
+def test_catalogue_index_refreshes_after_the_j11_ttl(no_network):
+    from dataclasses import replace
+
+    from app.components.state import CATALOGUE_TTL_S
+    from cii.app_services.bundle import build_services
+    from cii.contracts.app_views import Page
+
+    class Renaming:
+        name = "Meridian Polymers Corp."
+
+        def __init__(self, inner) -> None:
+            self._inner = inner
+
+        def __getattr__(self, attr):
+            return getattr(self._inner, attr)
+
+        def search(self, q):
+            page = self._inner.search(q)
+            items = [
+                e.model_copy(update={"issuer": e.issuer.model_copy(update={"name": self.name})})
+                if e.issuer.issuer_id == MERIDIAN
+                else e
+                for e in page.items
+            ]
+            return Page(items=items, total=page.total, page=page.page, page_size=page.page_size)
+
+    base = build_services()
+    catalogue = Renaming(base.catalogue)
+    at = AppTest.from_file(MAIN, default_timeout=60)
+    at.session_state["cii.services"] = replace(base, catalogue=catalogue)
+    at.run()
+    at.multiselect(key="cii-ctx-picker").set_value([MERIDIAN]).run()
+    catalogue.name = "Meridian Polymers Holdings"  # an availability batch changed the catalogue row
+    at.run()
+    assert "Meridian Polymers Holdings" not in _texts(at)  # within the TTL the cached index is used
+    at.session_state["cii.catalogue_index_at"] -= CATALOGUE_TTL_S + 1
+    at.run()
+    assert not at.exception, at.exception
+    assert "Meridian Polymers Holdings" in _texts(at)  # used to stay on the first load for the whole session

@@ -8,6 +8,7 @@ preferences.
 
 from __future__ import annotations
 
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
@@ -33,6 +34,7 @@ from .guard import describe, service_call
 
 ScopeMode = Literal["companies", "industry", "catalogue"]
 MAX_PAGES = 50  # bounded paging: at most 50 requests per list (10,000 rows at the provisional page size of 200)
+CATALOGUE_TTL_S = 300  # J §11: catalogue data is cached for 5 minutes
 
 _K = "cii."
 
@@ -198,12 +200,19 @@ def fetch_all[T](fetch: Callable[[int], Page[T]]) -> Listing[T]:
 
 
 def catalogue_index() -> dict[UUID, CatalogueEntry]:
-    """All catalogue rows visible to research (core + adjacent, any tier, incl. foreign/inactive)."""
+    """All catalogue rows visible to research (core + adjacent, any tier, incl. foreign/inactive).
+
+    Cached per session for CATALOGUE_TTL_S (J §11) instead of for the whole session (UI-DEF-09), so tiers,
+    readiness and staleness shown in the rail, inspector and pickers are at most five minutes old. J §11 also
+    invalidates the cache when an availability batch completes; no service exposes that signal yet (UI-GAP-08).
+    """
     from cii.contracts.app_views import CatalogueSearch
     from cii.contracts.enums import PublishedTier
 
     cached = st.session_state.get(_K + "catalogue_index")
-    if cached is None:
+    loaded_at = st.session_state.get(_K + "catalogue_index_at")
+    expired = loaded_at is None or time.monotonic() - loaded_at > CATALOGUE_TTL_S
+    if cached is None or expired:
         query = CatalogueSearch(
             include_foreign_domiciled=True,
             include_inactive=True,
@@ -216,9 +225,13 @@ def catalogue_index() -> dict[UUID, CatalogueEntry]:
             what="The company catalogue",
         )
         if listing is None:
-            return {}  # not cached: retried on the next run
+            if cached is None:
+                return {}  # nothing loaded yet: retried on the next call
+            _set("catalogue_index_at", time.monotonic())  # keep the last index (the error is shown); retry later
+            return cached
         cached = {e.issuer.issuer_id: e for e in listing.items}
         _set("catalogue_index", cached)
+        _set("catalogue_index_at", time.monotonic())
     return cached
 
 
