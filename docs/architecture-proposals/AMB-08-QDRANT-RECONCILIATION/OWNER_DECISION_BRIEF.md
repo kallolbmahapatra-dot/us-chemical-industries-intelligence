@@ -1,15 +1,16 @@
-# AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 4)
+# AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 5)
 
-**Status:** PROPOSAL. **AMB-08 is not resolved.** D01–D07, D09–D11 and D12's port, canary and
+**Status:** PROPOSAL. **AMB-08 is not resolved.** D02–D07, D09–D11 and D12's port, canary and
 M1-wording choices are open. **AMB08-D08 Option A was owner-selected on 2026-11-24:** draft a
 separately versioned spec v2.0.0 and ADR-0004 amendment note for later approval. Drafting only;
-v1.0.1 remains governing until the complete replacement text is separately approved. **One owner decision is recorded:** the CII data-handling scope (D12-R, 2026-11-23;
-next section). Nothing else here is approved. Spec
+v1.0.1 remains governing until the complete replacement text is separately approved. **Two owner decisions are recorded:** AMB08-D01 Option A and its scoped visitor-data retention
+direction (2026-11-24; below), and the CII data-handling scope (D12-R, 2026-11-23; next section).
+Nothing else here is approved. Spec
 `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` is the only owner-approved Qdrant
 collection contract, and the PR #4/#5 validators correctly enforce it. A
 "spec v2.0.0" does not exist. Nothing here edits `architecture-design/v0.9.3/`, spec v1.0.1,
 ADR-0004 or ADR-0013.
-**Date:** 2026-11-23 (revision 4) · **Branch:** `feat/amb08-qdrant-reconciliation` (draft PR #7) ·
+**Date:** 2026-11-24 (revision 5) · **Branch:** `feat/amb08-qdrant-reconciliation` (draft PR #7) ·
 **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18` · **Reviewed against:** PR #5 head
 `660f08f91a007cb23ac5d695b2fe1fdca17030e3` (read only).
 
@@ -54,6 +55,29 @@ Effect: B-USERS's residency precondition is met (§9); the residency material in
 `COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §13 is the factual record the decision was made on, not a
 list of open items. This decision changes no proposed schema, payload, index, collection name,
 embedding, chunking or retrieval choice.
+
+## Owner decision on record: AMB08-D01 Option A (2026-11-24)
+
+**Decided by the owner; not a recommendation.** The payload status field is `doc_status`, with
+the allow-listed retrieval predicate `doc_status == active` and the values `active`,
+`withdrawn`, and `superseded`. Unknown or missing values must fail closed. SEC-deleted filings
+remain excluded from retrieval while their artifacts are retained, and points are upserted only
+after validation. Withdrawal is a reversible payload status update and does not require re-embedding;
+quarantine reasons remain authoritative in PostgreSQL rather than adding a separate Qdrant status.
+The required enum registration and payload-contract change must be included in the separately
+reviewed v2.0.0 amendment. Spec v1.0.1 remains governing until that complete amendment is separately
+approved. L-10 (missing-key equality-filter behaviour) remains unverified and is not waived by this
+decision.
+
+**Additional owner direction — visitor-data retention (2026-11-24).** Because the MVP has no login,
+registration, user accounts, or account-based workflows, it does not need long-term retention of
+visitor-specific session, conversation, or query data for account continuity or cross-device
+recovery. Keep such visitor data only for the minimum operational period justified by a concrete
+product or technical need; do not introduce long-term user-history storage. This direction does not
+set exact retention durations, change retention of public SEC filings or project-authored artifacts,
+or resolve the separate M8 retention/persistence decisions (including D-24/D-28). It does not alter
+the D12-R acceptance of normal provider-side retention and telemetry for public and project
+information.
 
 ## 1. Bottom line
 
