@@ -1,8 +1,11 @@
 # AMB-08 — Canonical Payload and Collection Proposal (revision 3)
 
-**Status:** PROPOSAL for owner decision. **AMB-08 is not resolved.** This document specifies the
-*recommended* canonical design; every row marked **OPEN** depends on an owner decision in
-`OPEN_DECISIONS.md` and is shown with its alternatives. It does not amend
+**Status:** Historical proposal retained as technical analysis, not an approved or current
+implementation contract. D01–D05, the high-level D06 dense-unit direction, D07 no-phrase direction,
+D08-A drafting authority and D12-R have owner-selected outcomes; the detailed D06 contract and formal
+D07 amendment remain open. Earlier one-input-per-chunk and E5/Cloud-Inference assumptions below are
+superseded as current design direction. Provider-specific measurements remain conditional evidence.
+It does not amend
 `architecture-design/v0.9.3/`, `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md`, ADR-0004
 or ADR-0013, and no collection was created, no point written, no embedding generated, and no Qdrant
 service contacted.
@@ -38,7 +41,7 @@ collection contract.
 | Collection name | **OWNER-SELECTED D05-A:** `cii_prod_{index_id}`; `index_id = {chunker_short}_{index_version}_{embedding_alias}` (three segments); one collection per index | C §2.2 L66, §6 L274; H §4.1 L93; A10 decision 3 | Owner decision 2026-11-24; implementation waits for approved spec amendment |
 | Point ID | `chunk_id` (UUIDv5, C §2.2 L60) | C §2.2 L61; H §4.1 L98; A10 decision 3; E L1156 | **OPEN-D04** (Rec A) |
 | Dense vector | named `dense`, size **384**, distance **Cosine** | A4 decision 2; S §2 L23–26; E `embedding_dim` is *measured*: recorded as 384 read back from the collection (R8) | A4 direction |
-| Dense provider / model | Qdrant Cloud Inference, `intfloat/multilingual-e5-small`; `Document{text, model}` at upsert and query (CI-1) | A4 decision 2 L28; S §2 L26 | A4 direction; input format and cap **OPEN-D06** |
+| Dense provider / model | **Unresolved.** Sealed baseline references IIT embeddings; PR #4 ADR-0004 records Qdrant Cloud Inference with E5-small as an accepted-for-implementation direction on its feature branch | ADR-0010, ADR-0013, F §3, H §3; PR #4 ADR-0004; owner record PR #8 | No provider selected; resolve authority before provider-specific unit contract or embedding operations |
 | Lexical | `qdrant_fulltext_bm25` full-text payload index on `lexical_text` | A4 decision 3; D-17; A10 L14–15; S §2 | A4 direction; parameters **OPEN-D07** (Rec B) |
 | Sparse vector | none in `qdrant_fulltext_bm25` mode (`qdrant_sparse_idf` fallback only, H §4.1 L95) | H §4.1 | Baseline-required |
 | Shards / replicas | 1 / 1 | H §4.1 L97 | Baseline-required (single-node tier) |
