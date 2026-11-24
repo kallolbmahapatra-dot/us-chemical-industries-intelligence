@@ -132,7 +132,7 @@ as a sole verdict (live-only items are flagged inside PC-22, PC-23, PC-24, PC-28
 | N-29 | PR #5 at `660f08f` implements no payload model, status or environment enum, UUIDv5 helper or retrieval contract; its Qdrant surface is the read-only client, the v1.0.1 validator and a settings guard; PR #4 holds an identical copy of the validator rules | PR5I (R) | D08; §12 |
 | N-30 | The v1.0.1 validator fails a collection built to the recommended design with 7 failures and 1 warning, and with at least 2 failures (`cik`, `section`) under every option combination; it checks no stemmer or stopwords and ignores extra indexes; 17 of 26 recommended fields are invisible to it | PR5I (R) | D07, D08, D10; §12.3 |
 | N-31 | PR #5's collection-name allowlist `cii_[a-z0-9]+(?:_[a-z0-9]+)*` (≤ 64) accepts every proposed name and `cii_dev_v1`, without enforcing three `index_id` segments; F's `IndexId` regex admits names the allowlist rejects | PR5I; F §4.1 (R) | D05 |
-| N-32 | PR #5's `CII_ENVIRONMENT` vocabulary (`local`, `test`, `staging`, `production`; default `local`) still differs from C's `dev`, `ci`, `prod` | PR5I; C L216 (R) | D05 (AMB-10) |
+| N-32 | PR #5's `CII_ENVIRONMENT` vocabulary (`local`, `test`, `staging`, `production`; default `local`) differs from C's `dev`, `ci`, `prod`; owner-selected D05-A maps the sole runtime value `production` to collection segment `prod`, but the default/config implementation still needs a separately approved change | PR5I; C L216 (R); D05-A owner direction | D05; AMB-10 implementation alignment |
 | N-33 | The validator requires `lowercase is True` and `phrase_matching is True` in the read-back; if the live read-back omits default-valued parameters, it fails even a v1.0.1-conforming collection | PR5I (R); QAPI "Default: true" (D); L-01 | validator |
 | N-34 | Stored cluster data stays in the deployment region (Seoul), but free-model inference runs in the US and telemetry and logs go to Qdrant's US management plane | LG-3, LG-4, CI-9 (D) | D12-R (accepted by the owner, 2026-11-23) |
 | N-35 | The binding Cloud terms, Cloud privacy policy and DPA are at `cloud.qdrant.io` and were not read; the published website terms cover the website only; the published privacy policy covers account and access data, not inference payloads | LG-1, LG-2, LG-7 (D/X) | D12-R (not a gate under the owner decision) |
@@ -152,7 +152,7 @@ as a sole verdict (live-only items are flagged inside PC-22, PC-23, PC-24, PC-28
 | Deterministic rebuild, same point IDs | N L55 (`LIN-03`), L32 (`CT-03`) | deterministic IDs; stable top-10 | `point_id = chunk_id`; fresh collection without deletes (QD-5) | D04 |
 | Index build/verify/activate/rollback; dimension mismatch; canary | N L41; H §3, §4.4 | manifest with dimension and canary hash | E L1125–1151 | D12 |
 | Retrieval readiness | N L41 (`IDX-I-06`); G §6.5 | `chunk_index_entry.status = upserted` | E L1153–1163 | — |
-| One chunker per collection; per-index rollback | A10 L13, L33; H §4.4 | collection per index | `cii_{env}_{index_id}` | D05 |
+| One chunker per collection; per-index rollback | A10 L13, L33; H §4.4 | collection per index | **Owner-selected D05-A:** `cii_prod_{index_id}` | D05 |
 | Hybrid via client RRF with identical filters | A10 L17; H §5 | same filter for dense and lexical | payload proposal §6 | — |
 | SEC deletion excluded but retained | G L589 | status flag in payload | `doc_status = withdrawn` | D01 |
 | Corrections replace points | G L588 | delete old, upsert new | rebuild §9.3 | — |
