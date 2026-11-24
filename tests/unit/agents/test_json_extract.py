@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from cii.agent.json_extract import JsonExtractionError, extract_json_object
+from cii.agents.json_extract import JsonExtractionError, extract_json_object
 
 
 def test_extracts_raw_json_object() -> None:
