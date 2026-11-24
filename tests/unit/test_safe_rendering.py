@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 from app.components.safe import md_escape, sanitize_answer_markdown, to_plain_text, validated_sec_url
@@ -33,6 +35,56 @@ def test_sanitizer_keeps_text_escapes_math_and_styles_markers():
     out = sanitize_answer_markdown("Revenue was $5 and $6 [1]. Escaped \\$7 stays.")
     assert "\\$5" in out and "\\$6" in out and "\\$7" in out and "\\\\$7" not in out
     assert ":violet[\\[1\\]]" in out
+
+
+# UI-03 / UI-DEF-02: Streamlit's own Markdown extensions. Each payload rendered a real badge, colour, icon or
+# emoji in Chromium (Streamlit 1.66.1) before the fix — e.g. a look-alike of the code-owned "Verified" badge.
+DIRECTIVE_PAYLOADS = [
+    ":green-badge[:material/verified: Verified]",
+    ":green-badge[A · Ready]",
+    ":violet-badge[:material/science: Synthetic demo]",
+    ":red[alert] :rainbow[x] :small[y] :primary-background[z]",
+    "x :material/verified: y",
+    "x :white_check_mark: :100: :+1: :-1: y",
+    "::green-badge[leaf]",
+    ":::note\ncontainer\n:::",
+    "\\:green-badge[pre-escaped colon] \\:material/verified\\:",
+    # pseudo code spans that CommonMark does not treat as code must not shield a directive
+    "` \n\n:green-badge[V]\n\n `",
+    "| a | b |\n|---|---|\n| `a | :green-badge[V]` | 2 |",
+    "```\nunclosed fence :green-badge[V]",
+]
+_MARKER_STYLE = re.compile(r":violet\[\\\[\d{1,3}\\\]\]")
+_ACTIVE_COLON = re.compile(r":(?=[A-Za-z0-9_+\-:])")  # neutralized colons are followed by U+2060
+
+
+def _active_tokens(rendered: str) -> list[str]:
+    return _ACTIVE_COLON.findall(_MARKER_STYLE.sub("", rendered))
+
+
+@pytest.mark.parametrize("payload", DIRECTIVE_PAYLOADS)
+def test_sanitizer_neutralizes_streamlit_directives_icons_and_emoji(payload):
+    out = sanitize_answer_markdown(payload + " [1]")
+    assert _active_tokens(out) == [], out
+    assert ":violet[\\[1\\]]" in out  # citation markers are still styled by code
+    visible = out.replace("\u2060", "").replace("\\:", ":")
+    for word in ("Verified", "Ready", "Synthetic demo", "alert", "leaf", "container", "V"):
+        if word in payload:
+            assert word in visible  # neutralized, not deleted
+
+
+def test_md_escape_neutralizes_streamlit_directives_icons_and_emoji():
+    for payload in DIRECTIVE_PAYLOADS:
+        assert _active_tokens(md_escape(payload)) == [], payload
+
+
+def test_sanitizer_leaves_code_tables_and_plain_colons_readable():
+    md = "Tag `us-gaap:Revenues` cost $5 [2].\n\n| a | b |\n|:--|--:|\n| 1 | 2 |\n\n```\n:keep[x] $1\n```\n"
+    out = sanitize_answer_markdown(md)
+    assert "`us-gaap:Revenues`" in out  # code spans render verbatim: no escapes inserted there
+    assert "|:--|--:|" in out  # table alignment row intact
+    assert "```\n:keep[x] $1\n```" in out  # closed fenced block verbatim
+    assert "\\$5" in out and ":violet[\\[2\\]]" in out
 
 
 def test_md_escape_blocks_markdown_injection():

@@ -1,0 +1,136 @@
+"""UI-03 regression tests for answer rendering against crafted service envelopes (UI contract gap register).
+
+The research service is replaced by a fake that returns a fixed `AnswerEnvelope`, so trust-boundary and
+status-specific rendering can be exercised with content the demo service never produces (model-style text,
+co-registrant citations, non-completed runs).
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import replace
+from datetime import UTC, date, datetime
+from uuid import uuid4
+
+from streamlit.testing.v1 import AppTest
+
+from cii.app_services.bundle import build_services
+from cii.contracts.agent import DISCLAIMER
+from cii.contracts.answers import AnswerEnvelope, IssuerFreshness
+from cii.contracts.citations import Citation, CitationValidation
+from cii.contracts.enums import CitationValidationStatus, EvidenceKind, RunStatus, WarningCode
+from cii.contracts.ids import issuer_id_for
+from cii.contracts.issuer import IssuerRef
+from cii.contracts.warning_texts import warning
+from tests.conftest import REPO_ROOT
+
+MAIN = str(REPO_ROOT / "app" / "main.py")
+
+# Co-registrant fixture of N §2 (accession 0001751788-26-000147): the archive directory is the parent's CIK
+# 1751788; the citation is attributed to the co-registrant subsidiary, whose CIK differs.
+CO_REGISTRANT = IssuerRef(issuer_id=issuer_id_for("0000029915"), cik="0000029915", name="Co-registrant Sub Inc.")
+ACC = "0001751788-26-000147"
+DOC_URL = "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000147/dow-20260930.htm"
+INDEX_URL = "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000147/0001751788-26-000147-index.htm"
+
+
+def citation(n: int = 1, *, doc_url: str | None = DOC_URL, index_url: str | None = INDEX_URL) -> Citation:
+    return Citation(
+        citation_no=n,
+        evidence_label=f"E{n}",
+        kind=EvidenceKind.CHUNK,
+        issuer=CO_REGISTRANT,
+        accession_number=ACC,
+        form="10-Q",
+        filing_date=date(2026, 10, 24),
+        report_period_end=date(2026, 9, 30),
+        section_code=None,
+        section_title="Item 2. Management's discussion",
+        sec_document_url=doc_url,
+        sec_filing_index_url=index_url,
+        anchor_id=None,
+        page_hint=None,
+        quote_excerpt="Quoted filing text.",
+        chunk_id=uuid4(),
+        fact_id=None,
+        calc_id=None,
+        validation=CitationValidation(status=CitationValidationStatus.VALID, checks={"url_valid": True}, errors=[]),
+    )
+
+
+FRESHNESS = IssuerFreshness(
+    issuer=CO_REGISTRANT,
+    latest_filing_form="10-Q",
+    latest_filing_date=date(2026, 10, 24),
+    last_success_at=datetime(2026, 11, 20, 15, 0, tzinfo=UTC),
+    is_stale=True,
+)
+STALE = warning(WarningCode.STALE_AVAILABILITY, issuer_id=CO_REGISTRANT.issuer_id)
+
+
+def envelope(status: RunStatus = RunStatus.COMPLETED, *, md: str | None = "Finding [1].", **kw) -> AnswerEnvelope:
+    fields = {
+        "query_run_id": uuid4(),
+        "status": status,
+        "answer_markdown": md,
+        "citations": [citation()],
+        "calculations": [],
+        "warnings": [STALE],
+        "freshness": [FRESHNESS],
+        "refusal": None,
+        "disclaimer": DISCLAIMER,
+        "trace_id": "trace-ui03",
+    }
+    fields.update(kw)
+    return AnswerEnvelope(**fields)
+
+
+class FixedAnswer:
+    """Research service whose `ask` returns a fixed envelope; sessions are delegated to the demo service."""
+
+    def __init__(self, inner, env: AnswerEnvelope) -> None:
+        self._inner, self._env = inner, env
+
+    def __getattr__(self, name):
+        return getattr(self._inner, name)
+
+    def ask(self, session_id, text):
+        return self._env.model_copy(update={"query_run_id": uuid4()})
+
+
+def ask(env: AnswerEnvelope, **bundle_changes) -> AppTest:
+    base = build_services()
+    bundle = replace(base, research=FixedAnswer(base.research, env), research_stream=None, **bundle_changes)
+    at = AppTest.from_file(MAIN, default_timeout=60)
+    at.session_state["cii.services"] = bundle
+    at.run()
+    at.segmented_control(key="cii-ctx-scope").set_value("catalogue").run()  # composer enabled without a selection
+    at.chat_input(key="cii-composer").set_value("A question").run()
+    assert not at.exception, at.exception
+    return at
+
+
+def texts(at: AppTest) -> str:
+    parts = [m.value for m in at.markdown] + [c.value for c in at.caption]
+    parts += [e.value for e in at.error] + [w.value for w in at.warning] + [i.value for i in at.info]
+    return "\n".join(parts)
+
+
+# ------------------------------------------------------------------------------- UI-DEF-02 trust badges
+_MARKER_STYLE = re.compile(r":violet\[\\\[\d{1,3}\\\]\]")
+_ACTIVE = re.compile(r":(?=[A-Za-z0-9_+\-:])")
+
+
+def test_model_text_cannot_draw_trust_badges(no_network):
+    payload = (
+        "probe-claim :green-badge[:material/verified: Verified] :violet-badge[Synthetic demo] "
+        ":green-badge[A · Ready] :material/verified: :white_check_mark: [1]"
+    )
+    at = ask(envelope(md=payload))
+    body = [m.value for m in at.markdown if "probe-claim" in m.value]
+    assert body, "answer body not rendered"
+    for value in body:
+        assert _ACTIVE.findall(_MARKER_STYLE.sub("", value)) == [], value
+        assert ":violet[\\[1\\]]" in value  # the code-owned citation marker style is kept
+    # the genuine, code-owned badge still renders for the citation itself
+    assert any(m.value.startswith(":green-badge[:material/verified: Verified]") for m in at.markdown)
