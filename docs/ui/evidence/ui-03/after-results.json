@@ -1,0 +1,506 @@
+{
+ "label": "after",
+ "states": [
+  {
+   "state": "desktop:probe-research(3 answers)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "desktop:probe-research+hostile-selection",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "desktop:probe-settings(live)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "desktop:demo-research(industry answer)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "desktop:demo-catalogue",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "desktop:demo-catalogue(empty Category)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "desktop:demo-sources(malformed accession)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "desktop:demo-history",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "desktop:demo-financials",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "desktop:demo-comparison",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "desktop:demo-settings",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:probe-research(3 answers)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:probe-research+hostile-selection",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:probe-settings(live)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:demo-research(industry answer)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:demo-catalogue",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:demo-catalogue(empty Category)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:demo-sources(malformed accession)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:demo-history",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:demo-financials",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:demo-comparison",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:demo-settings",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:probe-research(3 answers)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:probe-research+hostile-selection",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:probe-settings(live)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:demo-research(industry answer)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:demo-catalogue",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:demo-catalogue(empty Category)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:demo-sources(malformed accession)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:demo-history",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:demo-financials",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:demo-comparison",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:demo-settings",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  }
+ ],
+ "checks": {
+  "desktop:probe-research": {
+   "answerBodies": 1,
+   "badgesInAnswerBody": 0,
+   "iconsInAnswerBody": 0,
+   "emojiInAnswerBody": false,
+   "answerBodyText": "Model claim :green-badge[:material/verified: Verified] :violet-badge[Synthetic demo] :white_check_mark: supported by [1].",
+   "markerSpans": 1,
+   "secLinks": [
+    {
+     "href": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000147/dow-20260930.htm",
+     "target": "_blank",
+     "rel": "noreferrer"
+    },
+    {
+     "href": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000147/0001751788-26-000147-index.htm",
+     "target": "_blank",
+     "rel": "noreferrer"
+    },
+    {
+     "href": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000147/dow-20260930.htm",
+     "target": "_blank",
+     "rel": "noreferrer"
+    },
+    {
+     "href": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000147/0001751788-26-000147-index.htm",
+     "target": "_blank",
+     "rel": "noreferrer"
+    }
+   ],
+   "failedValidationCaptions": 0,
+   "freshnessHeadings": 3,
+   "warningHeadings": 3,
+   "sourcesHeadings": 2,
+   "partialNote": true,
+   "refusalText": true,
+   "retryButtons": 0,
+   "statusBoxes": 2
+  },
+  "desktop:hostile-name-card": {
+   "cards": 1,
+   "literal": true,
+   "badgesInNameLines": 0
+  },
+  "desktop:live-settings": {
+   "memoryOnlyClaim": false
+  },
+  "desktop:demo-industry": {
+   "citesD37": false,
+   "cap": true
+  },
+  "desktop:catalogue-empty-filter": {
+   "message": true,
+   "grids": 0
+  },
+  "desktop:sources": {
+   "warning": true
+  },
+  "desktop:demo-history": {
+   "demoClaim": true
+  },
+  "tablet:probe-research": {
+   "answerBodies": 1,
+   "badgesInAnswerBody": 0,
+   "iconsInAnswerBody": 0,
+   "emojiInAnswerBody": false,
+   "answerBodyText": "Model claim :green-badge[:material/verified: Verified] :violet-badge[Synthetic demo] :white_check_mark: supported by [1].",
+   "markerSpans": 1,
+   "secLinks": [
+    {
+     "href": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000147/dow-20260930.htm",
+     "target": "_blank",
+     "rel": "noreferrer"
+    },
+    {
+     "href": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000147/0001751788-26-000147-index.htm",
+     "target": "_blank",
+     "rel": "noreferrer"
+    },
+    {
+     "href": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000147/dow-20260930.htm",
+     "target": "_blank",
+     "rel": "noreferrer"
+    },
+    {
+     "href": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000147/0001751788-26-000147-index.htm",
+     "target": "_blank",
+     "rel": "noreferrer"
+    }
+   ],
+   "failedValidationCaptions": 0,
+   "freshnessHeadings": 3,
+   "warningHeadings": 3,
+   "sourcesHeadings": 2,
+   "partialNote": true,
+   "refusalText": true,
+   "retryButtons": 0,
+   "statusBoxes": 2
+  },
+  "tablet:hostile-name-card": {
+   "cards": 1,
+   "literal": true,
+   "badgesInNameLines": 0
+  },
+  "tablet:live-settings": {
+   "memoryOnlyClaim": false
+  },
+  "tablet:demo-industry": {
+   "citesD37": false,
+   "cap": true
+  },
+  "tablet:catalogue-empty-filter": {
+   "message": true,
+   "grids": 0
+  },
+  "tablet:sources": {
+   "warning": true
+  },
+  "tablet:demo-history": {
+   "demoClaim": true
+  },
+  "mobile:probe-research": {
+   "answerBodies": 1,
+   "badgesInAnswerBody": 0,
+   "iconsInAnswerBody": 0,
+   "emojiInAnswerBody": false,
+   "answerBodyText": "Model claim :green-badge[:material/verified: Verified] :violet-badge[Synthetic demo] :white_check_mark: supported by [1].",
+   "markerSpans": 1,
+   "secLinks": [
+    {
+     "href": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000147/dow-20260930.htm",
+     "target": "_blank",
+     "rel": "noreferrer"
+    },
+    {
+     "href": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000147/0001751788-26-000147-index.htm",
+     "target": "_blank",
+     "rel": "noreferrer"
+    },
+    {
+     "href": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000147/dow-20260930.htm",
+     "target": "_blank",
+     "rel": "noreferrer"
+    },
+    {
+     "href": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000147/0001751788-26-000147-index.htm",
+     "target": "_blank",
+     "rel": "noreferrer"
+    }
+   ],
+   "failedValidationCaptions": 0,
+   "freshnessHeadings": 3,
+   "warningHeadings": 3,
+   "sourcesHeadings": 2,
+   "partialNote": true,
+   "refusalText": true,
+   "retryButtons": 0,
+   "statusBoxes": 2
+  },
+  "mobile:hostile-name-card": {
+   "cards": 1,
+   "literal": true,
+   "badgesInNameLines": 0
+  },
+  "mobile:live-settings": {
+   "memoryOnlyClaim": false
+  },
+  "mobile:demo-industry": {
+   "citesD37": false,
+   "cap": true
+  },
+  "mobile:catalogue-empty-filter": {
+   "message": true,
+   "grids": 0
+  },
+  "mobile:sources": {
+   "warning": true
+  },
+  "mobile:demo-history": {
+   "demoClaim": true
+  }
+ },
+ "console": [
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "notFound": [
+  "/settings/_stcore/health",
+  "/settings/_stcore/host-config",
+  "/catalogue/_stcore/health",
+  "/catalogue/_stcore/host-config",
+  "/sources/_stcore/health",
+  "/sources/_stcore/host-config",
+  "/history/_stcore/health",
+  "/history/_stcore/host-config",
+  "/financials/_stcore/health",
+  "/financials/_stcore/host-config",
+  "/comparison/_stcore/health",
+  "/comparison/_stcore/host-config",
+  "/settings/_stcore/health",
+  "/settings/_stcore/host-config",
+  "/settings/_stcore/host-config",
+  "/settings/_stcore/health",
+  "/catalogue/_stcore/host-config",
+  "/catalogue/_stcore/health",
+  "/sources/_stcore/health",
+  "/sources/_stcore/host-config",
+  "/history/_stcore/health",
+  "/history/_stcore/host-config",
+  "/financials/_stcore/health",
+  "/financials/_stcore/host-config",
+  "/comparison/_stcore/host-config",
+  "/comparison/_stcore/health",
+  "/settings/_stcore/health",
+  "/settings/_stcore/host-config",
+  "/settings/_stcore/host-config",
+  "/settings/_stcore/health",
+  "/catalogue/_stcore/health",
+  "/catalogue/_stcore/host-config",
+  "/sources/_stcore/health",
+  "/sources/_stcore/host-config",
+  "/history/_stcore/health",
+  "/history/_stcore/host-config",
+  "/financials/_stcore/health",
+  "/financials/_stcore/host-config",
+  "/comparison/_stcore/health",
+  "/comparison/_stcore/host-config",
+  "/settings/_stcore/health",
+  "/settings/_stcore/host-config"
+ ]
+}

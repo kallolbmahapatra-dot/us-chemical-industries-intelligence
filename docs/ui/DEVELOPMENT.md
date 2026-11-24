@@ -61,19 +61,31 @@ match by prefix — so a new key that accidentally starts with an existing prefi
 * Icon-only buttons: give `st.button` a full descriptive label and a `cii-iconbtn-<icon>-…` key; the label is
   visually hidden but remains the accessible name. Never pass an empty label (a test checks every call).
 
-**Safe rendering.** Escape data with `safe.plain()` / `safe.md_escape()`; put identifiers in code spans with
-`safe.code()` (escapes are literal inside code spans); sanitize service Markdown with
-`safe.sanitize_answer_markdown()`; render SEC links only through `evidence.sec_links()`. No `unsafe_allow_html`,
-no content in `st.html`.
+**Safe rendering.** Escape data with `safe.plain()` / `safe.md_escape()` — also in `help=` tooltips, flashed
+messages, badge labels and expander labels, which Streamlit renders as Markdown too; put identifiers in code spans
+with `safe.code()` (escapes are literal inside code spans); sanitize service Markdown with
+`safe.sanitize_answer_markdown()`. Both escaping paths neutralize Streamlit's own extensions (`:green-badge[…]`,
+`:red[…]`, `::leaf`, `:material/…:` icons, `:emoji:` shortcodes) by inserting `\:` plus an invisible U+2060, so
+service text can never draw a badge identical to a code-owned one (UI-03, UI-DEF-02). Build trust badges only from
+the constants in `badges.py`. Render SEC links only through `evidence.sec_links()`, passing the filing's
+`archive_cik` when the service provides it (`FilingRef`) and otherwise `None` — never the cited issuer's CIK, which
+differs for co-registrant filings (UI-DEF-01). No `unsafe_allow_html`, no content in `st.html`.
 
 **State.** All UI state lives in `st.session_state` under `cii.*` (see `components/state.py`). The research
 session belongs to `ResearchAppService`; the UI stores only presentation state (turns with progress events, scope
 mode, preferences). Widgets that mirror service state are re-seeded from the service before they render and write
 back in `on_change` callbacks.
 
-**Service errors.** Call services through `guard.service_call(...)` (shows `CIIError.user_message`, returns a
-fallback) — never let a `CIIError` reach Streamlit's generic error page (F §6 rule 5). The research run in
-`answer.run_live` also catches unexpected exceptions, logs them server-side and shows a generic message.
+**Service errors.** Call services through `guard.service_call(...)`: a `CIIError` shows its `user_message` and
+error code; any other exception shows a neutral message with a short reference, and the server log records that
+reference with the exception type and frames but not the exception message (which can contain user input). Use
+`guard.describe(exc, what=…)` where a call needs custom handling (research run, session, selection, refresh). Never
+let an exception reach Streamlit's generic error page (F §6 rule 5). Validate user input against the contract
+pattern before building a request (e.g. the Sources accession filter). Offer Retry only where a new run can change
+the outcome (`answer.can_retry`).
+
+**Lists.** Load paged lists with `state.fetch_all(...)` (bounded at `MAX_PAGES` requests) and say so when the bound
+stops early; never show a total above a truncated list (UI-DEF-08).
 
 ## 4. Tests
 
