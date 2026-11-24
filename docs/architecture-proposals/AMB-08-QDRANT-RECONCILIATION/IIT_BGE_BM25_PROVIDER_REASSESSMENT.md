@@ -125,7 +125,7 @@ The IIT quickstart establishes the interface-level claims in §1.1. The followin
 | Exact model | Service model identifier is `bge-small-en-v1.5` | Is this exactly `BAAI/bge-small-en-v1.5`? Which checkpoint/revision and tokenizer files? |
 | Dimensions | Quickstart states 384 | Validate actual response vector length and reject any mismatch |
 | Input window | Quickstart states 512 model tokens | Tokenizer identity, special-token accounting, truncation/rejection behaviour |
-| Query instruction | BGE model-card guidance describes an instruction for short-query-to-passage retrieval | Whether IIT applies a prefix internally, expects caller-provided instruction, or expects raw query text |
+| Query instruction | BGE model card lists `Represent this sentence for searching relevant passages: ` for English v1.5 retrieval; it says passages do not need the instruction and recommends testing instructed vs raw queries for short-query-to-long-passage retrieval | Whether IIT applies the instruction internally, expects caller-provided instruction, or expects raw query text |
 | Passage input | BGE guidance does not require the query instruction on passages | Confirm service-side preprocessing and ensure the caller does not duplicate an internal prefix |
 | Normalization | Public model examples show normalized embeddings as a supported usage pattern | Whether IIT returns L2-normalized vectors by default or supports an option |
 | Similarity metric | Existing CII vector direction uses cosine | Confirm returned-vector normalization and cosine compatibility; retain cosine only after contract validation |
@@ -239,7 +239,7 @@ These tests establish client behaviour against a mock only. They do not establis
 - Hash tokenizer assets and record provenance.
 - Count complete serialized input, including approved query instruction and context.
 - Test exact 512-token boundary, one token over, and substantially over-limit input.
-- Test raw query vs instructed query and passage input independently.
+- Test raw query vs exact BGE v1.5 instructed query (`Represent this sentence for searching relevant passages: `) and passage input independently; do not add the instruction to passages.
 - Verify whether normalization occurs in the service; do not normalize twice.
 - Ensure no hidden E5 prefix or E5 tokenizer logic remains in the BGE path.
 
