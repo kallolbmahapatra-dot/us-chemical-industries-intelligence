@@ -28,9 +28,11 @@ from cii.contracts.app_views import (
     SessionState,
     SystemStatus,
 )
+from cii.contracts.enums import ChatSessionStatus
+from cii.contracts.errors import CIIError
 from cii.contracts.issuer import CatalogueEntry
 
-from .guard import describe, service_call
+from .guard import ServiceFailure, describe, service_call
 
 ScopeMode = Literal["companies", "industry", "catalogue"]
 MAX_PAGES = 50  # bounded paging: at most 50 requests per list (10,000 rows at the provisional page size of 200)
@@ -79,12 +81,36 @@ def is_demo() -> bool:
     return services().mode == ServiceMode.DEMO
 
 
-def system_status() -> SystemStatus | None:
-    """Non-privileged status (proposed P-UI-05); None when unavailable or not provided."""
+@dataclass(frozen=True)
+class StatusCheck:
+    """Outcome of asking the status extension (proposed P-UI-05).
+
+    ``provided`` is False when no status service is configured (F §2.10 alone): there is nothing to gate on.
+    ``failure`` is set when the service is configured but the check failed: availability is then *unknown*,
+    which is not the same as "not reported" (UI-05).
+    """
+
+    status: SystemStatus | None
+    provided: bool
+    failure: ServiceFailure | None = None
+
+
+STATUS_UNKNOWN = "System status could not be checked, so research chat is paused. Try again in a moment."
+
+
+def status_check() -> StatusCheck:
     svc = services().status
     if svc is None:
-        return None
-    return service_call(svc.system_status, fallback=None, what="System status", quiet=True)
+        return StatusCheck(None, provided=False)
+    try:
+        return StatusCheck(svc.system_status(), provided=True)
+    except Exception as exc:  # logged with a reference by describe(); the page keeps working
+        return StatusCheck(None, provided=True, failure=describe(exc, what="System status"))
+
+
+def system_status() -> SystemStatus | None:
+    """Non-privileged status (proposed P-UI-05); None when not provided or when the check failed."""
+    return status_check().status
 
 
 def catalogue_date() -> date | None:
@@ -106,34 +132,53 @@ def _remember(session: SessionState) -> SessionState:
     return session
 
 
+def _announce_new_session(reason: str) -> None:
+    previous: SessionState | None = st.session_state.get(_K + "session_state")
+    lost = bool(previous and (previous.selected_issuer_ids or previous.filters != QueryFilters()))
+    flash(
+        "Your previous research session is no longer available, so a new one was started"
+        + (" — your company selection and filing filters were cleared." if lost else ".")
+        + (f" {reason}" if reason else ""),
+        kind="warning",
+    )
+
+
 def research_session() -> SessionState:
     """The current research session.
 
     Uses the proposed history extension (P-UI-02) as the source of truth when available; otherwise the last
     ``SessionState`` returned by the F §2.10 calls (``open_session`` / ``update_selection``) is reused, so a
     service without the extension does not get a new session on every call.
+
+    Only an actual end of the session starts a new one (UI-05): the service reports the session ``expired`` or
+    ``closed``, or rejects it with a non-retryable ``CIIError``. A transient failure (an unexpected exception or
+    a retryable error) keeps the last known session, selection and filters and says so.
     """
     research = services().research
     history = services().research_history
     sid: UUID | None = st.session_state.get(_K + "session_id")
+    cached: SessionState | None = st.session_state.get(_K + "session_state")
     if sid is not None:
         if history is not None:
             try:
-                return _remember(history.get_session(sid))
-            except Exception as exc:  # expired, unknown or failing: open a new session below and say so
+                current = history.get_session(sid)
+            except Exception as exc:
                 failure = describe(exc, what="research session")
-                previous: SessionState | None = st.session_state.get(_K + "session_state")
-                lost = bool(previous and (previous.selected_issuer_ids or previous.filters != QueryFilters()))
-                flash(
-                    "Your previous research session is no longer available, so a new one was started"
-                    + (" — your company selection and filing filters were cleared." if lost else ".")
-                    + f" {failure.markdown()}",
-                    kind="warning",
-                )
-        else:
-            cached: SessionState | None = st.session_state.get(_K + "session_state")
-            if cached is not None and cached.session_id == sid:
-                return cached
+                if isinstance(exc, CIIError) and not exc.retryable:  # the service says this session is gone
+                    _announce_new_session(failure.markdown())
+                elif cached is not None and cached.session_id == sid:
+                    flash(
+                        "Your research session could not be refreshed, so the last known company selection and "
+                        f"filters are shown. {failure.markdown()}",
+                        kind="warning",
+                    )
+                    return cached
+            else:
+                if current.status == ChatSessionStatus.ACTIVE:
+                    return _remember(current)
+                _announce_new_session(f"The service reports the session as {current.status.value}.")
+        elif cached is not None and cached.session_id == sid:
+            return cached
     try:
         return _remember(research.open_session("anon:streamlit"))
     except Exception as exc:
@@ -226,13 +271,28 @@ def catalogue_index() -> dict[UUID, CatalogueEntry]:
         )
         if listing is None:
             if cached is None:
+                _set("catalogue_unavailable", True)
                 return {}  # nothing loaded yet: retried on the next call
             _set("catalogue_index_at", time.monotonic())  # keep the last index (the error is shown); retry later
             return cached
         cached = {e.issuer.issuer_id: e for e in listing.items}
         _set("catalogue_index", cached)
         _set("catalogue_index_at", time.monotonic())
+        _set("catalogue_unavailable", False)
     return cached
+
+
+def catalogue_unavailable() -> bool:
+    """True when no catalogue index could be loaded (the last attempt failed and nothing is cached)."""
+    catalogue_index()
+    return bool(st.session_state.get(_K + "catalogue_unavailable"))
+
+
+def unresolved_selection() -> list[UUID]:
+    """Selected issuer IDs that the catalogue index cannot describe right now. They stay selected in the research
+    session: an error must not make the selection look empty or silently drop it (UI-05)."""
+    idx = catalogue_index()
+    return [i for i in selection_ids() if i not in idx]
 
 
 def registry_archive_ciks(accessions: Iterable[str]) -> dict[str, frozenset[str]]:

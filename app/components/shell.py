@@ -57,8 +57,15 @@ def render_rail(current_slug: str) -> None:
 def _rail_selection() -> None:
     entries = state.selected_entries()
     with st.container(key="cii-rail-selection"):
-        st.markdown(f"**Selected companies** · {len(entries)}/{SELECTION_MAX_ISSUERS}")
-        if not entries:
+        missing = state.unresolved_selection()
+        st.markdown(f"**Selected companies** · {len(entries) + len(missing)}/{SELECTION_MAX_ISSUERS}")
+        if missing and state.catalogue_unavailable():  # an error must not make the selection look empty (UI-05)
+            n = len(missing)
+            st.caption(
+                f"{n} selected compan{'y' if n == 1 else 'ies'} cannot be shown because the company catalogue is "
+                "unavailable."
+            )
+        elif not entries:
             st.caption("None selected. Use the catalogue or the research context panel.")
         if entries:
             st.markdown(

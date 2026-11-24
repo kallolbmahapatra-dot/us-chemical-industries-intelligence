@@ -16,13 +16,20 @@ page_header(
     "display preferences for this session.",
 )
 
-status = state.system_status()
+check = state.status_check()
+status = check.status
 left, right = st.columns([1.5, 1], gap="large")
 
 with left:
     with st.container(key="cii-glass-primary-status"):
         st.markdown("### System availability")
-        if status is None:
+        if check.failure is not None:  # configured but failing: availability unknown, not "not reported" (UI-05)
+            st.warning(
+                f"**System status could not be retrieved.** {check.failure.markdown()} Research chat is paused "
+                "until the status can be checked.",
+                icon=":material/cloud_off:",
+            )
+        elif status is None:
             st.caption("System status is not reported by the configured services.")
         else:
             st.markdown(

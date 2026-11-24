@@ -88,9 +88,18 @@ back in `on_change` callbacks.
 error code; any other exception shows a neutral message with a short reference, and the server log records that
 reference with the exception type and frames but not the exception message (which can contain user input). Use
 `guard.describe(exc, what=…)` where a call needs custom handling (research run, session, selection, refresh). Never
-let an exception reach Streamlit's generic error page (F §6 rule 5). Validate user input against the contract
+let an exception reach Streamlit's generic error page (F §6 rule 5) — catch `Exception`, not only `CIIError`, also
+in page-level loops such as the financial and comparison runs (UI-05). Validate user input against the contract
 pattern before building a request (e.g. the Sources accession filter). Offer Retry only where a new run can change
-the outcome (`answer.can_retry`).
+the outcome (`answer.can_retry`), and only while the composer is enabled: a new run is gated like the composer
+(`composer_state()`), and a pending question is dropped with an explanation when chat is unavailable.
+
+**Unknown is not available (UI-05).** `state.status_check()` separates "no status service" (nothing to gate on),
+"status reported" and "status check failed"; a failed check pauses research chat with a clear message. Only a
+session the service reports `expired`/`closed`, or rejects with a non-retryable `CIIError`, is replaced by a new
+one; a transient failure keeps the last known session and selection and says so. When the catalogue cannot be
+loaded, selected companies are reported as "cannot be shown", never as an empty selection. Reopening an answer
+from the history asks before it replaces a conversation that has questions of its own.
 
 **Lists.** Load paged lists with `state.fetch_all(...)` (bounded at `MAX_PAGES` requests) and say so when the bound
 stops early; never show a total above a truncated list (UI-DEF-08).

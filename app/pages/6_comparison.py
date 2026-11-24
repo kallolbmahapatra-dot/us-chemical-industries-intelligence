@@ -7,12 +7,11 @@ import streamlit as st
 from app.components import state
 from app.components.evidence import render_calculation, render_warnings
 from app.components.finance_ui import issuer_choices, metric_picker, period_controls, results_csv, traces_json
-from app.components.guard import service_call
+from app.components.guard import describe, service_call
 from app.components.nav import path
 from app.components.safe import md_escape, plain
 from app.components.shell import footer, page_header
 from cii.contracts.calc import ComparisonRequest
-from cii.contracts.errors import CIIError
 
 page_header(
     "Analysis",
@@ -82,13 +81,13 @@ if run:
                 ComparisonRequest(metric_ids=picked, issuer_ids=chosen, period=period, alignment=alignment)
             )
         st.session_state["cii.cmp_error"] = None
-    except CIIError as exc:
+    except Exception as exc:  # CIIError or unexpected: the same message, code or reference (UI-05)
         st.session_state["cii.cmp_result"] = None  # never leave an earlier comparison on screen after a failure
-        st.session_state["cii.cmp_error"] = exc.user_message
+        st.session_state["cii.cmp_error"] = describe(exc, what="comparison").markdown()  # escaped Markdown
     st.session_state["cii.cmp_inputs"] = inputs_signature
 
 if err := st.session_state.get("cii.cmp_error"):
-    st.error(md_escape(err), icon=":material/error:")
+    st.error(f"**The comparison could not be completed.** {err}", icon=":material/error:")
 
 res = st.session_state.get("cii.cmp_result")
 if res is not None and st.session_state.get("cii.cmp_inputs") != inputs_signature:

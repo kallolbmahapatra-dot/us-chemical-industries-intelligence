@@ -64,14 +64,24 @@ def ask(question: str) -> None:
 
 
 def composer_state() -> tuple[bool, str]:
-    """(disabled, placeholder) for the chat composer — J §5 and J §10."""
-    status = state.system_status()
+    """(disabled, placeholder) for the chat composer — J §5 and J §10. The same gate applies to the suggestion
+    buttons, Retry and any pending question (UI-05)."""
+    check = state.status_check()
+    if check.failure is not None:  # availability unknown: do not present chat as available
+        return True, state.STATUS_UNKNOWN
+    status = check.status
     if status is not None and not status.chat_available:
         return True, status.chat_unavailable_reason or "Research chat is unavailable."
     mode = state.scope_mode()
-    ready = [e for e in state.selected_entries() if e.chat_enabled or e.calc_enabled]
-    if mode == "companies" and not ready:
-        return True, "Select a research-ready company, or switch the scope to Industry-wide or Catalogue & help"
+    if mode == "companies":
+        if state.catalogue_unavailable() and state.selection_ids():
+            return True, (
+                "The company catalogue is unavailable, so the selected companies cannot be checked. "
+                "Try again in a moment, or switch the scope to Catalogue & help."
+            )
+        ready = [e for e in state.selected_entries() if e.chat_enabled or e.calc_enabled]
+        if not ready:
+            return True, "Select a research-ready company, or switch the scope to Industry-wide or Catalogue & help"
     return False, {
         "companies": "Ask about the selected companies — filings, risks, metrics or comparisons",
         "industry": "Ask an industry-wide question across research-ready issuers",
@@ -122,6 +132,7 @@ else:
     main, side = st.container(), None
 
 with main:
+    disabled, placeholder = composer_state()  # one gate decision per run (composer, suggestions, Retry, pending)
     entries = state.selected_entries()
     with st.container(horizontal=True, vertical_alignment="center", key="cii-scope-summary"):
         mode = state.scope_mode()
@@ -144,7 +155,6 @@ with main:
                 "Choose a starting point or type your own question below. Answers cite the underlying "
                 "filings, and calculations are deterministic and traceable."
             )
-            disabled, _ = composer_state()
             options = SUGGESTIONS[state.scope_mode()]
             cols = st.columns(3)
             for n, (cat, q) in enumerate(options):
@@ -167,9 +177,14 @@ with main:
         for turn in turns:
             with st.container(key=f"cii-turn-{turn.turn_id}"):
                 render_user(turn)
-                render_assistant(turn, names=names, metrics=metrics, on_retry=ask)
+                render_assistant(
+                    turn, names=names, metrics=metrics, on_retry=ask, retry_block=placeholder if disabled else None
+                )
 
-        if pending:
+        if pending and disabled:  # e.g. a suggestion or Retry clicked just before chat became unavailable
+            state.set_pending_question(None)
+            st.warning(f"Your question was not sent: {plain(placeholder)}", icon=":material/block:")
+        elif pending:
             state.set_pending_question(None)
             turn = state.add_turn(pending)
             with st.container(key=f"cii-turn-{turn.turn_id}"):
@@ -184,7 +199,6 @@ with main:
                 )
             st.rerun()
 
-    disabled, placeholder = composer_state()
     with st.container(key="cii-composer-dock"):
         prompt = st.chat_input(placeholder, max_chars=QUESTION_MAX_CHARS, disabled=disabled, key="cii-composer")
         st.caption(
@@ -198,7 +212,10 @@ with main:
 
 if side is not None:
     with side:
-        # The latest answer of any status: a partial or refused run must not show an older answer's sources as
-        # if they were "cited in the latest answer" (UI-DEF-03).
-        last = next((t.envelope for t in reversed(state.turns()) if t.envelope is not None), None)
-        render_inspector(last_citations=last.citations if last else [])
+        # Only the latest turn: a partial, refused or failed run — including one that returned no envelope at all —
+        # must not show an older answer's sources as if they were "cited in the latest answer" (UI-DEF-03, UI-05).
+        latest = state.turns()[-1] if state.turns() else None
+        render_inspector(
+            last_citations=latest.envelope.citations if latest and latest.envelope else [],
+            latest_asked=latest is not None,
+        )

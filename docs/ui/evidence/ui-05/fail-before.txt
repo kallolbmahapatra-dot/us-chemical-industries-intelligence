@@ -1,0 +1,22 @@
+# UI-05 tests run against the pre-fix app/ code (git stash of app/ at UI-04 673b941), tests unchanged
+# command per file: uv run pytest -q <file>
+== tests/e2e/test_app_reliability.py
+FAILED tests/e2e/test_app_reliability.py::test_composer_is_paused_when_the_status_service_fails
+FAILED tests/e2e/test_app_reliability.py::test_pending_question_is_not_run_while_chat_is_unavailable
+FAILED tests/e2e/test_app_reliability.py::test_retry_is_disabled_while_research_chat_is_unavailable
+FAILED tests/e2e/test_app_reliability.py::test_retry_is_disabled_when_the_scope_has_no_research_ready_company
+FAILED tests/e2e/test_app_reliability.py::test_envelope_less_latest_run_does_not_show_an_older_answers_sources
+FAILED tests/e2e/test_app_reliability.py::test_history_reopen_asks_before_replacing_the_open_conversation
+FAILED tests/e2e/test_app_reliability.py::test_history_reopen_replaces_only_after_confirmation
+FAILED tests/e2e/test_app_reliability.py::test_unexpected_calculation_error_keeps_the_page_and_other_results
+FAILED tests/e2e/test_app_reliability.py::test_calculation_cii_error_shows_message_and_code
+FAILED tests/e2e/test_app_reliability.py::test_unexpected_comparison_error_is_reported_and_clears_the_old_result
+FAILED tests/e2e/test_app_reliability.py::test_transient_session_failure_keeps_the_session_and_selection[unexpected]
+FAILED tests/e2e/test_app_reliability.py::test_transient_session_failure_keeps_the_session_and_selection[retryable]
+FAILED tests/e2e/test_app_reliability.py::test_session_reported_expired_by_the_service_is_replaced_and_announced
+FAILED tests/e2e/test_app_reliability.py::test_catalogue_failure_does_not_present_the_selection_as_empty
+FAILED tests/e2e/test_app_reliability.py::test_live_mode_status_failure_is_also_explained_on_settings
+15 failed, 5 passed in 3.86s
+== tests/e2e/test_service_degradation.py
+FAILED tests/e2e/test_service_degradation.py::test_history_reopen_failure_is_explained_and_stays_on_history
+1 failed, 18 passed in 3.57s

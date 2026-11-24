@@ -31,6 +31,16 @@ if hist_svc is None:
 runs = service_call(lambda: hist_svc.history(state.session_id()), fallback=[], what="Session history")
 
 
+CONFIRM_KEY = "cii.hist_confirm"
+
+
+def open_questions() -> int:
+    """Questions in the research chat that reopening would replace. A thread made only of reopened answers loses
+    nothing (each is still listed here), so it needs no confirmation."""
+    turns = state.turns()
+    return len(turns) if any(not t.restored for t in turns) else 0
+
+
 def reopen(query_run_id) -> bool:  # type: ignore[no-untyped-def]
     """Load a stored answer into a new research thread. Shows why and returns False when it cannot."""
     env = service_call(lambda: hist_svc.answer(state.session_id(), query_run_id), fallback=None, what="This answer")
@@ -79,7 +89,25 @@ else:
                     icon=":material/open_in_full:",
                     key=f"hist-open-{n}",
                     help="Reopen this answer in the research view.",
-                ) and reopen(r.query_run_id):
-                    st.switch_page(path("research"))
+                ):
+                    if open_questions():  # never replace an open conversation silently (UI-05)
+                        st.session_state[CONFIRM_KEY] = r.query_run_id
+                        st.rerun()
+                    elif reopen(r.query_run_id):
+                        st.switch_page(path("research"))
+            if st.session_state.get(CONFIRM_KEY) == r.query_run_id and (k := open_questions()):
+                st.warning(
+                    f"{k} question{'s are' if k != 1 else ' is'} open in the research chat. Opening this answer "
+                    "replaces that conversation; the answers stored for this session stay listed here.",
+                    icon=":material/swap_horiz:",
+                )
+                with st.container(horizontal=True, key=f"cii-hist-confirm-{n}"):
+                    if st.button("Open in a new conversation", type="primary", key=f"hist-replace-{n}"):
+                        st.session_state.pop(CONFIRM_KEY, None)
+                        if reopen(r.query_run_id):
+                            st.switch_page(path("research"))
+                    if st.button("Cancel", key=f"hist-cancel-{n}"):
+                        st.session_state.pop(CONFIRM_KEY, None)
+                        st.rerun()
 
 footer()

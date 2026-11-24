@@ -15,12 +15,11 @@ from app.components.finance_ui import (
     summary_rows,
     traces_json,
 )
-from app.components.guard import service_call
+from app.components.guard import describe, service_call
 from app.components.nav import path
 from app.components.safe import code, md_escape, plain
 from app.components.shell import footer, page_header
 from cii.contracts.calc import CalculationRequest
-from cii.contracts.errors import CIIError
 
 page_header(
     "Analysis",
@@ -83,14 +82,18 @@ if run:
                             CalculationRequest(metric_id=mid, issuer_id=iid, period=period, selection_policy=policy)
                         )
                     )
-                except CIIError as exc:
-                    errors.append(exc.user_message)
+                except Exception as exc:  # any failure is reported per cell; other results are kept (UI-05)
+                    failure = describe(exc, what="calculation")
+                    metric_name = metrics[mid].name if mid in metrics else mid
+                    errors.append(
+                        f"**{plain(names.get(iid, 'Issuer'), 60)} · {plain(metric_name)}:** {failure.markdown()}"
+                    )
     st.session_state["cii.fin_results"] = results
-    st.session_state["cii.fin_errors"] = errors
+    st.session_state["cii.fin_errors"] = errors  # escaped Markdown
 
 results = st.session_state.get("cii.fin_results") or []
 for msg in st.session_state.get("cii.fin_errors") or []:
-    st.error(md_escape(msg), icon=":material/error:")
+    st.error(msg, icon=":material/error:")
 
 if results and st.session_state.get("cii.fin_inputs") != inputs_signature:
     st.info(

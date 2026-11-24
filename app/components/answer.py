@@ -116,8 +116,14 @@ def render_user(turn: state.Turn) -> None:
 
 
 def render_assistant(
-    turn: state.Turn, *, names: dict[UUID, str], metrics: dict[str, MetricSummary], on_retry: Callable[[str], None]
+    turn: state.Turn,
+    *,
+    names: dict[UUID, str],
+    metrics: dict[str, MetricSummary],
+    on_retry: Callable[[str], None],
+    retry_block: str | None = None,
 ) -> None:
+    """``retry_block`` is why a new run cannot start right now (the composer's gate), or None (UI-05)."""
     env = turn.envelope
     demo = state.is_demo()
     with st.container(key=f"cii-msg-assistant-{turn.turn_id}"):
@@ -139,7 +145,7 @@ def render_assistant(
                 )
                 st.caption(
                     "Nothing was answered for this question."
-                    + (" Use Retry to start a new run." if can_retry(turn) else "")
+                    + (" Use Retry to start a new run." if can_retry(turn) and not retry_block else "")
                 )
         elif env.refusal is not None:
             _refusal(env)
@@ -159,7 +165,7 @@ def render_assistant(
         if env is not None:
             with st.container(key=f"cii-disclaimer-{turn.turn_id}"):
                 st.markdown(md_escape(env.disclaimer))
-        _actions(turn, on_retry)
+        _actions(turn, on_retry, retry_block)
 
 
 def _evidence(
@@ -221,7 +227,7 @@ def can_retry(turn: state.Turn) -> bool:
     return turn.envelope.status in RETRYABLE_STATUSES
 
 
-def _actions(turn: state.Turn, on_retry: Callable[[str], None]) -> None:
+def _actions(turn: state.Turn, on_retry: Callable[[str], None], retry_block: str | None = None) -> None:
     env = turn.envelope
     with st.container(horizontal=True, vertical_alignment="center", key=f"cii-actions-{turn.turn_id}"):
         if env is not None and (env.answer_markdown or env.refusal):
@@ -230,13 +236,20 @@ def _actions(turn: state.Turn, on_retry: Callable[[str], None]) -> None:
                 body = to_plain_text(env.answer_markdown) if env.answer_markdown else env.refusal.message  # type: ignore[union-attr]
                 st.code(body + "\n\n" + (env.disclaimer if env else ""), language=None, wrap_lines=True)
         if can_retry(turn):
+            # Retry starts a new run, so it is gated exactly like the composer (chat unavailable, status unknown,
+            # no research-ready company in scope): shown, but disabled with the reason.
             st.button(
                 "Retry",
                 icon=":material/refresh:",
                 key=f"cii-retry-{turn.turn_id}",
                 on_click=on_retry,
                 args=(turn.question,),
-                help="Starts a new research run for this question with the current scope.",
+                disabled=retry_block is not None,
+                help=f"Retry is unavailable: {md_escape(retry_block)}"
+                if retry_block
+                else "Starts a new research run for this question with the current scope.",
             )
+            if retry_block:
+                st.caption(f"Retry is unavailable: {md_escape(retry_block)}")
         if env is not None and env.trace_id:
             st.caption(f"Trace {code(env.trace_id)}")

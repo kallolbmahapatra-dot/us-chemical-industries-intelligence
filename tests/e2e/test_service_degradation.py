@@ -149,11 +149,14 @@ def test_history_reopen_failure_is_explained_and_stays_on_history(no_network):
     at.segmented_control(key="cii-ctx-scope").set_value("catalogue").run()
     at.chat_input(key="cii-composer").set_value("What can CII do?").run()
     at.switch_page("pages/7_history.py").run()
+    open_turns = [t.turn_id for t in at.session_state["cii.turns"]]
     at.button(key="hist-open-0").click().run()
+    at.button(key="hist-replace-0").click().run()  # UI-05: confirm replacing the open conversation
     assert not at.exception, at.exception
     text = texts(at)
     assert "Stored answer unavailable." in text and "could not be reopened" in text
     assert any(b.key == "hist-open-0" for b in at.button)  # still on the history page
+    assert [t.turn_id for t in at.session_state["cii.turns"]] == open_turns  # a failed reopen replaces nothing
 
 
 # ------------------------------------------------------------------------------- UI-DEF-04 accession input

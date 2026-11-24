@@ -118,7 +118,8 @@ def render_selected_cards(entries: list[CatalogueEntry], key: str) -> None:
                 st.caption(n)
 
 
-def render_inspector(*, last_citations: list | None = None) -> None:
+def render_inspector(*, last_citations: list | None = None, latest_asked: bool = False) -> None:
+    """``last_citations`` are the latest turn's citations; ``latest_asked`` says whether a question was asked."""
     entries = state.selected_entries()
     idx = state.catalogue_index()
     selectable = sorted((e for e in idx.values() if e.selectable), key=lambda e: e.issuer.name)
@@ -159,7 +160,9 @@ def render_inspector(*, last_citations: list | None = None) -> None:
         elif len(entries) >= SELECTION_MAX_ISSUERS:
             st.caption(f"Maximum of {SELECTION_MAX_ISSUERS} companies selected. Remove one to add another.")
         render_selected_cards(entries, key="ctx")
-        if not entries:
+        if note := unresolved_selection_note():
+            st.caption(note)
+        elif not entries:
             st.caption("No company selected. Pick up to five, or switch the scope to industry-wide.")
 
         # --- Scope -------------------------------------------------------------------------------
@@ -214,7 +217,7 @@ def render_inspector(*, last_citations: list | None = None) -> None:
         # --- Source context ----------------------------------------------------------------------
         with st.container(key="cii-sec-title-sources"):
             st.markdown("Source context")
-        _source_context(entries, last_citations or [])
+        _source_context(entries, last_citations or [], latest_asked=latest_asked)
 
         # --- System ------------------------------------------------------------------------------
         with st.container(key="cii-sec-title-system"):
@@ -247,7 +250,21 @@ def scope_explanation(entries: list[CatalogueEntry], idx: dict[UUID, CatalogueEn
     return "Ask which companies are available, how research readiness works, or how to use CII."
 
 
-def _source_context(entries: list[CatalogueEntry], citations: list) -> None:
+def unresolved_selection_note() -> str | None:
+    """Explains selected companies that cannot be shown, so an error never makes the selection look empty."""
+    missing = state.unresolved_selection()
+    if not missing:
+        return None
+    n = len(missing)
+    if state.catalogue_unavailable():
+        return (
+            f":material/cloud_off: {n} selected compan{'y' if n == 1 else 'ies'} cannot be shown because the "
+            "company catalogue is unavailable. The selection is kept."
+        )
+    return None
+
+
+def _source_context(entries: list[CatalogueEntry], citations: list, *, latest_asked: bool = False) -> None:
     filings: dict[str, tuple[str, str, date | None]] = {}
     for c in citations:
         if c.accession_number and c.accession_number not in filings:
@@ -262,6 +279,8 @@ def _source_context(entries: list[CatalogueEntry], citations: list) -> None:
         if len(filings) > 6:
             st.caption(f"+ {len(filings) - 6} more in the answer's Sources section")
         return
+    if latest_asked:
+        st.caption("The latest question returned no cited filings.")
     if entries:
         lines = [
             f"- **{plain(e.issuer.name, 30)}** — {plain(e.latest_tracked_form or '—')} filed "
@@ -275,7 +294,11 @@ def _source_context(entries: list[CatalogueEntry], citations: list) -> None:
 
 
 def _system_rows() -> None:
-    status = state.system_status()
+    check = state.status_check()
+    status = check.status
+    if check.failure is not None:
+        st.caption(f":material/cloud_off: System status could not be retrieved. {check.failure.markdown()}")
+        return
     if status is None:
         st.caption("System status is not reported by this service.")
         return
