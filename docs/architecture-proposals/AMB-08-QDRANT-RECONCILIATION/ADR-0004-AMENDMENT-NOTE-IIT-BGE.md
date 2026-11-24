@@ -3,7 +3,7 @@
 **Status:** Superseded by the current ADR-0004 on the owner-directed cleanup branch  
 **Date:** 2026-11-25
 
-The authoritative decision is now maintained in [ADR-0004 — IIT Inference and Qdrant Retrieval](../../../../docs/decisions/ADR-0004-iit-inference-and-qdrant-retrieval.md).
+The authoritative decision is now maintained in [ADR-0004 — IIT Inference and Qdrant Retrieval](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/blob/docs%2Fiit-inference-authoritative-cleanup-20261125/docs/decisions/ADR-0004-iit-inference-and-qdrant-retrieval.md).
 
 The owner-selected architecture is:
 - IIT Qwen/Qwen3-8B for chat inference, port 1034.
