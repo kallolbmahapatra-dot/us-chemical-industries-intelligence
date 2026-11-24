@@ -31,13 +31,15 @@ from typing import Any
 
 from cii.config import ConfigurationError, Settings
 from cii.contracts.errors import CIIError
-from cii.contracts.model_gateway import ChatRequest
+from cii.contracts.model_gateway import ChatRequest, EmbeddingRequest
 from cii.platform.db import DatabaseConfig, SqlAlchemyDatabase
 from cii.platform.models.iit_chat import IITChatConfig, IITChatModel
+from cii.platform.models.iit_embeddings import IITEmbeddingConfig, IITEmbeddingModel
 from cii.platform.vectorstore.qdrant import QdrantConfig, QdrantReadOnlyClient
 
 # Module-level factories so unit tests can substitute fakes; production code never changes them.
 iit_model_factory: Callable[[IITChatConfig], Any] = IITChatModel
+iit_embedding_factory: Callable[[IITEmbeddingConfig], Any] = IITEmbeddingModel
 qdrant_client_factory: Callable[[QdrantConfig], Any] = QdrantReadOnlyClient
 database_factory: Callable[[DatabaseConfig], Any] = SqlAlchemyDatabase
 
@@ -98,6 +100,27 @@ def check_iit_chat(settings: Settings) -> dict[str, Any]:
     )
 
 
+def check_iit_embeddings(settings: Settings) -> dict[str, Any]:
+    """Send one synthetic embedding request; opt-in because it contacts IIT and may use quota."""
+    config = IITEmbeddingConfig.from_settings(settings)
+    request = EmbeddingRequest(
+        purpose="preflight",
+        texts=["CII synthetic embedding connectivity probe; no customer or filing data."],
+        timeout_s=settings.iit_embedding_timeout_seconds,
+    )
+    with iit_embedding_factory(config) as model:
+        response = model.embed(request)
+    return _result(
+        "iit-embeddings",
+        "pass",
+        model_id_matches_config=response.model_id == config.model,
+        dimensions=response.dimensions,
+        vector_count=len(response.embeddings),
+        vector_values_not_returned=True,
+        latency_ms=response.latency_ms,
+    )
+
+
 def check_qdrant(settings: Settings) -> dict[str, Any]:
     config = QdrantConfig.from_settings(settings)
     with qdrant_client_factory(config) as client:
@@ -137,6 +160,7 @@ def check_postgres(settings: Settings) -> dict[str, Any]:
 CHECKS: dict[str, Callable[[Settings], dict[str, Any]]] = {
     "iit-models": check_iit_models,
     "iit-chat": check_iit_chat,
+    "iit-embeddings": check_iit_embeddings,
     "qdrant": check_qdrant,
     "postgres": check_postgres,
 }
@@ -156,7 +180,12 @@ def _parser() -> argparse.ArgumentParser:
         prog="python -m cii.live_checks",
         description="Owner-run, read-only live checks of the CII provider adapters.",
     )
-    parser.add_argument("check", choices=[*READ_ONLY_CHECKS, "iit-chat", "all"])
+    parser.add_argument("check", choices=[*READ_ONLY_CHECKS, "iit-chat", "iit-embeddings", "all"])
+    parser.add_argument(
+        "--allow-iit-embedding-quota",
+        action="store_true",
+        help="required for iit-embeddings, which sends one synthetic embedding request",
+    )
     parser.add_argument(
         "--allow-iit-quota",
         action="store_true",
@@ -167,6 +196,9 @@ def _parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
+    if args.check == "iit-embeddings" and not args.allow_iit_embedding_quota:
+        print(json.dumps({"error": "iit-embeddings contacts IIT and may use quota; rerun with --allow-iit-embedding-quota"}))
+        return 2
     if args.check == "iit-chat" and not args.allow_iit_quota:
         print(json.dumps({"error": "iit-chat uses IIT quota; rerun with --allow-iit-quota"}))
         return 2
