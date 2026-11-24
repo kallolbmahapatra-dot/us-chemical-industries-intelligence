@@ -6,7 +6,9 @@
 next commit, which changes no code; its own CI result is recorded on the pull request.
 **Previous verification:** round 1 at `d226b99` (report commit `28a60c1`).
 **Round 3** (independent-review findings F-01 … F-14) is §10 and **supersedes** statements in §§3–6
-that it corrects (listed in §10.2). Round 3's results come from the working tree at review time;
+that it corrects (listed in §10.2).
+**Round 4** (2026-11-24, independent re-review R4-01 … R4-06) is §11 and **supersedes** statements in
+§10 that it corrects (listed in §11.2). Code verified in round 4: `95482780e99e150966889319fd4354aa2ee0e1ec`. Round 3's results come from the working tree at review time;
 the commit that adds them changes the CI result recorded on the pull request.
 **Design, traceability and conflicts:** `docs/implementation/pr5-integration-persistence-foundation.md`,
 `docs/implementation/qdrant-schema-reconciliation-proposal.md`,
@@ -303,3 +305,139 @@ is a fast-forward of `feat/pr5-integration-persistence-foundation` only; PR #5 s
   as `connection` until an explicit proxy setting exists.
 * The PR description still says "per-operation timeouts plus a total deadline"; it should be edited
   to the wording of §10.6.
+
+---
+
+## 11. Round 4 (2026-11-24): independent re-review R4-01 … R4-06
+
+Same rule: every result below comes from a command run in this round, in a Linux container, unless
+it is labelled as a GitHub Actions result. No live IIT, Qdrant, Supabase or SEC endpoint was
+contacted. Dispositions are in `docs/implementation/pr5-integration-persistence-foundation.md` §7.2;
+the owner decisions of 2026-11-24 and their effect on PR #5 are in §6.1 of that document.
+
+### 11.1 Branch governance
+
+| Check | Result |
+|---|---|
+| Head before editing | `660f08f91a007cb23ac5d695b2fe1fdca17030e3`: the remote branch after `git fetch`, the PR head reported by the GitHub API, and the reviewed commit were the same |
+| PR state | #5 open, **draft**, base `feat/d39-qdrant-cloud-retrieval-decision` at `47e765825ac221908fbcca6b86c3d37f1fa25f18` (merge base, unchanged), mergeable state clean; one owner comment (metadata correction request), no review threads |
+| PR #4 / `main` | Unchanged: `47e7658…` / `b199ec4…` |
+| Stacked PR #9 | Head `1f53567…`, based on `660f08f`; not modified in this phase |
+| Round-4 commits | `0670267` (code wording), `bf8983a` (logging test), `80e56ae` (local PostgreSQL tool), `9548278` (documents), then the commit that adds this section |
+
+### 11.2 Statements in earlier rounds that this round corrects
+
+| Earlier statement | Where | Correction |
+|---|---|---|
+| "The workflow has not run on GitHub yet; its first run is the pull request's next CI result" | §10.7, CI gates row | It ran: GitHub Actions run #22 (`45255137393`) on `660f08f`, event `pull_request`, jobs `unit-tests` **success** and `security-scans` **success** (pip-audit and gitleaks steps both succeeded) |
+| "Current head: `84b9cc7`"; "Verified code head: `aece547`, CI run #20"; "355 passed"; "Per-operation timeouts plus a total deadline" | PR description | Stale since round 3. The description is rewritten from §11 after the final push |
+| "timeouts (including the total deadline)" | Implementation document §4.2 | Deadline *check* after the headers and between body chunks; not a strict total deadline (AMB-19). Fixed |
+| "the adapters log only code, retryable flag and failure category … the key and upstream body are absent" (complete as far as it went) | Implementation document §5 | True for CII's adapters, but the OpenAI SDK logs request options, including prompt text, at DEBUG (§11.5). Now stated (AMB-21) |
+| Read-only ordering, rollback, client TLS and statement timeout: "U (stub)" and "S" only | Procedure §2 | Now also **G**: observed against a genuine PostgreSQL 16 server (§11.4) |
+| "A4 supersedes the IIT-embeddings assumption", phrase matching "if compatible", per-chunk `embed_text` | Reconciliation proposal §2.4, §2.5, §3, §4 | Marked superseded/corrected against the owner record of 2026-11-24 (no provider selected; `AMB08-D07` B; `AMB08-D06`) |
+
+### 11.3 Test execution
+
+Command (local): `uv run --locked python -W error -m pytest -W error -q -p no:cacheprovider`.
+
+| Run | Result |
+|---|---|
+| Baseline at `660f08f` before any change, Python 3.12.3 | 534 passed |
+| Final code `9548278`, Python 3.12.3 (locked environment) | **535 passed**, 0 warnings (534 + `test_prompts_and_completions_are_not_logged_at_info`) |
+| Final code `9548278`, Python 3.13.18 (separate locked environment) | 535 passed |
+| Per commit, clean worktree, import path confirmed inside the worktree, Ruff + full suite with `-W error` | `0670267` 534 · `bf8983a` 535 · `80e56ae` 535 · `9548278` 535; Ruff clean on each |
+
+Mutation check: adding `_log.info('mutation %s', body)` to `IITChatModel.complete` makes the new
+logging test fail (1 failed); the source was restored and re-verified unchanged with `git diff`.
+
+These are mocked/unit results (httpx `MockTransport`, stub engine, recorded driver fixtures,
+synthetic Qdrant payloads). They are not evidence about the live IIT, Qdrant or Supabase services.
+
+### 11.4 Health check against a genuine PostgreSQL server (evidence level G)
+
+`tests/tools/check_db_health_local_postgres.py --pg-bin /usr/lib/postgresql/16/bin`, run as the
+unprivileged `postgres` user with the repository's locked environment. Server: PostgreSQL
+16.15 (Ubuntu build) on `127.0.0.1`, throwaway CA, server certificate with the single name
+`localhost`, `pg_hba.conf` = `hostssl` + SCRAM only (non-TLS TCP rejected), `log_statement = all`.
+The directory was deleted afterwards. Two runs (before and after a lint-only edit), same result,
+exit code 0.
+
+| Expectation | Observed |
+|---|---|
+| `DatabaseHealth.ok` | `true` (`server_version_num` 160015) |
+| TLS on CII's own connection | `tls_in_use: true` |
+| Configured statement timeout applied by the server | 4,321 ms configured, 4,321 ms reported, `statement_timeout_applied: true` |
+| Statement sequence of CII's session (server log) | `BEGIN`, `select pg_catalog.version()`, `select current_schema()`, `show transaction isolation level`, `show standard_conforming_strings`, `SAVEPOINT`/`RELEASE` (SQLAlchemy/psycopg first-connect initialisation), `ROLLBACK`; then `BEGIN`, `SET TRANSACTION READ ONLY`, the health query, `ROLLBACK` |
+| Write or DDL statements in CII's session | none |
+| Unrelated CA | `STORE_READ_FAILED`, `failure: tls`, not retryable |
+| Host-name mismatch (`127.0.0.1` against the `localhost` certificate) | `STORE_READ_FAILED`, `failure: tls`, not retryable (proves `verify-full` checks the host name) |
+| Wrong password | `failure: authentication`, not retryable |
+| Missing database | `failure: database_missing`, not retryable |
+
+Not established: anything about Supabase (server version, session pooler, CA chain, message
+texts, the `options` parameter through its pooler). Those stay **L** (owner-run).
+
+### 11.5 Logging probe
+
+With the IIT test doubles (no network), a root logger at DEBUG captured the prompt canary in an
+`openai._base_client` "Request options" record; the completion canary did not appear. At INFO
+neither appeared (1 record: httpx's request line). The INFO behaviour is now a unit test; the
+DEBUG behaviour is AMB-21 (K §7's `prod` control needs a logging configuration CII does not have).
+
+### 11.6 Lint, lock, snapshot and security scans (local)
+
+| Check | Result |
+|---|---|
+| `ruff check cii tests` | All checks passed |
+| `uv lock --check` | Resolved 29 packages; `pyproject.toml` and `uv.lock` unchanged in round 4 |
+| `python -m cii.contracts.export --check` | `schemas/contracts.json` matches the contracts (no contract change in round 4) |
+| `pip-audit==2.10.1 --require-hashes --disable-pip` over `uv export --locked --extra dev --no-emit-project` | No known vulnerabilities found (28 packages) |
+| `gitleaks` 8.30.1 (release checksum `551f6fc8…70eb` verified), history, `.gitleaks.toml` | No leaks found |
+| `gitleaks` 8.30.1, `--no-git`, clean worktree at `9548278` (no local `.venv`) | No leaks found |
+
+### 11.7 Sealed and protected artifacts
+
+| Check | Result |
+|---|---|
+| `git diff --quiet 47e7658 9548278 -- architecture-design docs/evaluation docs/decisions docs/infrastructure config prompts README.md SHA256SUMS.json docs/PROJECT_SPECIFICATION.md docs/REQUIREMENTS_TRACEABILITY.md docs/RESEARCH_REFERENCES.json docs/data docs/architecture` | Succeeds: byte-identical to the PR #4 head |
+| `architecture-design/v0.9.1`, `v0.9.2`, `v0.9.3` against `main` | Byte-identical |
+| `architecture-design/v0.9.3/MANIFEST.sha256.json` | 99 match, 0 mismatch |
+| `SHA256SUMS.json` | 15/16; `README.md` mismatch pre-existing on the PR #4 head (AMB-13) |
+| 80-case dataset / 20-case forward-looking extension | `5f7adea6…f65f0` / `bc47a19c…d2b47`, unchanged |
+| Qdrant spec v1.0.0 / v1.0.1 | Unchanged (`b70e265f…` / `353d3ee5…`); validator unchanged |
+
+### 11.8 Operations not performed
+
+No IIT, Qdrant, Supabase or SEC request; no collection, index, point, embedding or upsert; no
+migration, DDL or write against any provider database (the only database server contacted was the
+throwaway loopback PostgreSQL of §11.4, created and deleted by the tool); no deployment; no merge,
+retarget or PR state change; no change to PR #4, `main` or PR #9 in this phase; no credentials or
+`.env` files used. Network use: PyPI (dependency installation, vulnerability data) and github.com
+(the pinned gitleaks release, checksum verified).
+
+### 11.9 Changed files in round 4 (`660f08f` → `9548278`)
+
+8 files, +371 / −29: `cii/platform/httpx_guards.py`, `cii/platform/vectorstore/qdrant.py`,
+`docs/implementation/pr5-integration-persistence-foundation.md`,
+`docs/implementation/pr5-live-verification-procedure.md`,
+`docs/implementation/qdrant-schema-reconciliation-proposal.md`,
+`tests/tools/check_db_health_local_postgres.py` (new), `tests/tools/measure_http_deadlines.py`,
+`tests/unit/platform/test_iit_chat.py`; plus this report in the following commit. Base → `9548278`:
+85 files, +9833 / −112.
+
+### 11.10 GitHub Actions
+
+The commit that adds this section changes only this report; its CI run (and therefore the run on
+the final PR head) is recorded in the PR description, which is written after that run completes.
+
+### 11.11 Remaining owner decisions and evidence gates (unchanged by round 4 unless stated)
+
+* **Owner-run live checks** (`uv run python -m cii.live_checks all`; optional `iit-chat
+  --allow-iit-quota`) — not run. Real Qdrant 1.20.2 collection read-back (AMB-17) — not captured.
+* **Embedding provider** — unresolved conflict (AMB-05; owner record 2026-11-24). PR #5 selects none.
+* **AMB-08** — PR #7: `AMB08-D01 … D05`, `D08 … D12` open; `D06` (dense units) and `D07` (no phrase
+  matching) have owner-selected *directions* whose amendments are not drafted or approved; spec
+  v1.0.1 governs.
+* **AMB-19** strict total deadline; **AMB-20** explicit proxy setting; **AMB-21** K §7 logging
+  controls (new).
+* AMB-01, AMB-02/03, AMB-07, AMB-10/11, AMB-12, AMB-13, AMB-14; **D-28** and **D-34** open.
