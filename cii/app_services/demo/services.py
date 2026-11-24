@@ -37,8 +37,8 @@ DEMO_NOTICE = DemoNotice(
     mode=ServiceMode.DEMO,
     headline="Demo mode — synthetic data",
     detail="All companies, tickers, CIKs, filings, figures and answers in this workspace are fictional and "
-    "generated deterministically. No SEC, database, vector-store or model calls are made, and nothing is "
-    "persisted.",
+    "generated deterministically. Tickers end in -DEMO and CIKs use an unallocated range, so these identifiers "
+    "cannot match a real issuer. No SEC, database, vector-store or model calls are made, and nothing is persisted.",
     synthetic_cik_range=SYNTHETIC_CIK_RANGE,
 )
 

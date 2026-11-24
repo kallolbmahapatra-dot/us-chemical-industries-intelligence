@@ -36,7 +36,7 @@ def _texts(app) -> str:
 def _select(app, *tickers):
     """Select companies in the inspector picker; options are labels 'Name · TICKER · CIK 0099…'."""
     picker = app.multiselect(key="cii-ctx-picker")
-    labels = [o for o in picker.options if any(f"· {t} ·" in o for t in tickers)]
+    labels = [o for o in picker.options if any(f"· {t}-DEMO ·" in o for t in tickers)]
     assert len(labels) == len(tickers), labels
     picker.set_value([issuer_id_for(label.rsplit("CIK ", 1)[1]) for label in labels]).run()
     assert not app.exception, app.exception

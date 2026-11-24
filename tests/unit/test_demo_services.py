@@ -48,7 +48,7 @@ def _entry(bundle, ticker):
     page = bundle.catalogue.search(
         CatalogueSearch(include_foreign_domiciled=True, include_inactive=True, tiers=list(PublishedTier), page_size=200)
     )
-    return next(e for e in page.items if ticker in e.tickers)
+    return next(e for e in page.items if f"{ticker}-DEMO" in e.tickers)
 
 
 def test_bundle_implements_protocols(bundle):
@@ -110,6 +110,16 @@ def test_catalogue_entries_are_synthetic(bundle):
         CatalogueSearch(include_foreign_domiciled=True, include_inactive=True, tiers=list(PublishedTier), page_size=200)
     ).items
     assert all("0099000101" <= e.issuer.cik <= "0099000199" for e in rows)
+
+
+def test_synthetic_identifiers_cannot_collide_with_real_issuers(bundle):
+    rows = bundle.catalogue.search(
+        CatalogueSearch(include_foreign_domiciled=True, include_inactive=True, tiers=list(PublishedTier), page_size=200)
+    ).items
+    tickers = [t for e in rows for t in e.tickers]
+    assert tickers and all(t.endswith("-DEMO") for t in tickers)
+    assert all("0099000101" <= e.issuer.cik <= "0099000199" for e in rows)
+    assert "-DEMO" in bundle.status.demo_notice().detail
 
 
 def test_request_refresh_is_refused_in_demo_rather_than_faked(bundle):

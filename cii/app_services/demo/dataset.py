@@ -1,8 +1,9 @@
 """Deterministic SYNTHETIC dataset for demo mode.
 
 Everything in this module is fictional: issuer names, tickers, CIKs, accession numbers, filing text and
-financial values. CIKs use the range 0099000101–0099000199, far above any CIK the SEC has allocated, and no
-value is fetched from or derived from SEC data. The dataset exists so the research workspace can be
+financial values. CIKs use the range 0099000101–0099000199, far above any CIK the SEC has allocated, and every
+ticker ends in "-DEMO" (a suffix no US exchange symbol uses), so no identifier can match a real issuer. No value
+is fetched from or derived from SEC data. The dataset exists so the research workspace can be
 demonstrated and tested before the real application services (catalogue, registry, retrieval, finance,
 agents) are implemented. It is built once per process from constants only — no clock, randomness or I/O.
 """
@@ -207,7 +208,7 @@ ISSUERS: tuple[DemoIssuer, ...] = (
     DemoIssuer(
         cik="0099000101",
         name="Meridian Polymers Corp.",
-        ticker="MRDP",
+        ticker="MRDP-DEMO",
         exchange="NYSE",
         classification=CORE,
         category=BC.PLASTICS_RESINS_ELASTOMERS,
@@ -274,7 +275,7 @@ ISSUERS: tuple[DemoIssuer, ...] = (
     DemoIssuer(
         cik="0099000102",
         name="Halvorsen Specialty Chemicals Inc.",
-        ticker="HSCI",
+        ticker="HSCI-DEMO",
         exchange="NYSE",
         classification=CORE,
         category=BC.SPECIALTY_CHEMICALS,
@@ -339,7 +340,7 @@ ISSUERS: tuple[DemoIssuer, ...] = (
     DemoIssuer(
         cik="0099000103",
         name="Cobalt Ridge Coatings Co.",
-        ticker="CRCX",
+        ticker="CRCX-DEMO",
         exchange="NYSE",
         classification=ADJ,
         category=BC.PAINTS_COATINGS,
@@ -403,7 +404,7 @@ ISSUERS: tuple[DemoIssuer, ...] = (
     DemoIssuer(
         cik="0099000104",
         name="Prairie Crest Agrosciences Inc.",
-        ticker="PCAG",
+        ticker="PCAG-DEMO",
         exchange="NYSE",
         classification=CORE,
         category=BC.AGRICULTURAL_CHEMICALS,
@@ -469,7 +470,7 @@ ISSUERS: tuple[DemoIssuer, ...] = (
     DemoIssuer(
         cik="0099000105",
         name="Northgate Industrial Gases Corp.",
-        ticker="NIGC",
+        ticker="NIGC-DEMO",
         exchange="NYSE",
         classification=ADJ,
         category=BC.INDUSTRIAL_GASES,
@@ -529,7 +530,7 @@ ISSUERS: tuple[DemoIssuer, ...] = (
     DemoIssuer(
         cik="0099000106",
         name="Tidewater Chlor-Alkali Holdings, Inc.",
-        ticker="TCAH",
+        ticker="TCAH-DEMO",
         exchange="NYSE",
         classification=CORE,
         category=BC.INDUSTRIAL_INORGANIC,
@@ -590,7 +591,7 @@ ISSUERS: tuple[DemoIssuer, ...] = (
     DemoIssuer(
         cik="0099000107",
         name="Ashgrove Adhesives Group, Inc.",
-        ticker="AAGX",
+        ticker="AAGX-DEMO",
         exchange="NASDAQ",
         classification=ADJ,
         category=BC.ADHESIVES_SEALANTS,
@@ -644,7 +645,7 @@ ISSUERS: tuple[DemoIssuer, ...] = (
     DemoIssuer(
         cik="0099000108",
         name="Lumen Surfactants Inc.",
-        ticker="LMSF",
+        ticker="LMSF-DEMO",
         exchange="NASDAQ",
         classification=CORE,
         category=BC.SURFACE_ACTIVE_AGENTS,
@@ -698,7 +699,7 @@ ISSUERS: tuple[DemoIssuer, ...] = (
     DemoIssuer(
         cik="0099000109",
         name="Vireo Organics Corp.",
-        ticker="VROC",
+        ticker="VROC-DEMO",
         exchange="NYSE",
         classification=CORE,
         category=BC.INDUSTRIAL_ORGANIC,
@@ -752,7 +753,7 @@ ISSUERS: tuple[DemoIssuer, ...] = (
     DemoIssuer(
         cik="0099000110",
         name="Calder Bay Materials Inc.",
-        ticker="CBMI",
+        ticker="CBMI-DEMO",
         exchange="NASDAQ",
         classification=CORE,
         category=BC.DIVERSIFIED_LIMITED_CHEMICAL,
@@ -805,7 +806,7 @@ ISSUERS: tuple[DemoIssuer, ...] = (
     DemoIssuer(
         cik="0099000111",
         name="Stonebridge Elastomers plc",
-        ticker="SBEL",
+        ticker="SBEL-DEMO",
         exchange="NYSE",
         classification=CORE,
         category=BC.PLASTICS_RESINS_ELASTOMERS,
@@ -857,7 +858,7 @@ ISSUERS: tuple[DemoIssuer, ...] = (
     DemoIssuer(
         cik="0099000112",
         name="Kestrel Fine Ingredients Inc.",
-        ticker="KFII",
+        ticker="KFII-DEMO",
         exchange="NASDAQ",
         classification=ADJ,
         category=BC.SPECIALTY_INGREDIENTS,
@@ -907,7 +908,7 @@ ISSUERS: tuple[DemoIssuer, ...] = (
     DemoIssuer(
         cik="0099000113",
         name="Orchard Lane Home Care Co.",
-        ticker="OLHC",
+        ticker="OLHC-DEMO",
         exchange="NYSE",
         classification=ADJ,
         category=BC.SOAPS_DETERGENTS_CLEANING,
@@ -959,7 +960,7 @@ ISSUERS: tuple[DemoIssuer, ...] = (
     DemoIssuer(
         cik="0099000114",
         name="Brightwater Process Chemicals Inc.",
-        ticker="BWPC",
+        ticker="BWPC-DEMO",
         exchange="NASDAQ",
         classification=CORE,
         category=BC.SPECIALTY_CHEMICALS,
@@ -1012,7 +1013,7 @@ ISSUERS: tuple[DemoIssuer, ...] = (
     DemoIssuer(
         cik="0099000115",
         name="Granite Peak Chemical Distribution, Inc.",
-        ticker="GPCD",
+        ticker="GPCD-DEMO",
         exchange="NYSE",
         classification=ADJ,
         category=BC.CHEMICAL_DISTRIBUTION,
@@ -1058,7 +1059,7 @@ ISSUERS: tuple[DemoIssuer, ...] = (
     DemoIssuer(
         cik="0099000116",
         name="Sable Creek Fertilizers Inc.",
-        ticker="SCFZ",
+        ticker="SCFZ-DEMO",
         exchange="NYSE American",
         classification=CORE,
         category=BC.AGRICULTURAL_CHEMICALS,
@@ -1087,7 +1088,7 @@ ISSUERS: tuple[DemoIssuer, ...] = (
     DemoIssuer(
         cik="0099000117",
         name="Ironwood Pigments Corp.",
-        ticker="IWPG",
+        ticker="IWPG-DEMO",
         exchange="OTC",
         classification=CORE,
         category=BC.INDUSTRIAL_INORGANIC,
@@ -1116,7 +1117,7 @@ ISSUERS: tuple[DemoIssuer, ...] = (
     DemoIssuer(
         cik="0099000118",
         name="Delphine Resin Technologies Ltd.",
-        ticker="DRTX",
+        ticker="DRTX-DEMO",
         exchange="NASDAQ",
         classification=IndustryClassification.REVIEW_REQUIRED,
         category=BC.UNKNOWN,

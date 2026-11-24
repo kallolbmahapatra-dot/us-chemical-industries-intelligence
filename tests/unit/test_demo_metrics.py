@@ -39,7 +39,7 @@ def calc():
 
 
 def _iss(ticker):
-    return next(i for i in load_dataset().issuers if i.ticker == ticker)
+    return next(i for i in load_dataset().issuers if i.ticker == f"{ticker}-DEMO")
 
 
 def test_gross_margin_is_exact_decimal_arithmetic(calc):
