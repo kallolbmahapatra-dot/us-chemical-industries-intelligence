@@ -1,6 +1,10 @@
 # AMB-08 — Compatibility and Rebuild Analysis (revision 4)
 
-**Status:** PROPOSAL / analysis for owner decision. **AMB-08 is not resolved.** Nothing here amends
+**Status:** Historical compatibility analysis retained as evidence, not an approved/current
+implementation contract. D01–D05, high-level D06 dense-unit direction, D07 no-phrase direction,
+D08-A drafting authority and D12-R have owner-selected outcomes. D06's detailed contract and D07's
+formal amendment remain open. E5/Cloud-Inference measurements are conditional evidence only; the
+provider remains unresolved. Nothing here amends
 `architecture-design/v0.9.3/`, `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md`, ADR-0004
 (Qdrant) or ADR-0013. No collection was created, no point written, no embedding generated, no live
 Qdrant request made, and no credential requested.
@@ -55,7 +59,7 @@ IIT-embedding locations carry their register IDs (`TRACEABILITY_MATRIX.md` §6).
 | `O_MILESTONE_PLAN.md` | Capstone row "IIT chat + embeddings" (IIT-38); stop-the-line on "embeddings quota" before M3 (IIT-39) | L10, L78 | Owner (rubric); next revision |
 | `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` (S) | **Conflicts** on every area in `CANONICAL_PAYLOAD_PROPOSAL.md` §4; retained unchanged | whole | New v2.0.0 (D08-A) |
 | `docs/infrastructure/qdrant-dev-collection-spec.v1.0.0.md` | Superseded by v1.0.1; unchanged | — | — |
-| `docs/decisions/ADR-0004-qdrant-cloud-inference-and-retrieval.md` (A4) | Approved direction. **Silent** on H/A10/A13/F; region question of L46 now answered by vendor documentation (CI-9: US region for free models); title "(D-39)" collides with the sealed D-39 (AMB-12) | L25–33, L46, L50 | Short amendment note (D08-A); not edited here |
+| `docs/decisions/ADR-0004-qdrant-cloud-inference-and-retrieval.md` (A4) | Accepted-for-implementation direction on PR #4's feature branch; conflicts with sealed-baseline IIT embedding references and is not the final provider-authority decision. Title "(D-39)" collides with sealed D-39 (AMB-12) | L25–33, L46, L50 | Resolve provider authority before provider-specific implementation; D08-A permits a draft amendment note, not approval |
 | `docs/PROJECT_SPECIFICATION.md`, `docs/architecture/TARGET_ARCHITECTURE.md`, `docs/REQUIREMENTS_TRACEABILITY.md` | Embedding text superseded by A4 L50 (IIT-49 … IIT-51) | L116/L190, L25, L6 | Already declared superseded |
 | `prompts/MASTER_ARCHITECTURE_GENERATION_PROMPT.md` | Requirement source naming the IIT embeddings endpoint (IIT-52); not covered by A4 L50 | L85, L419 | Owner (rubric authority) |
 | `docs/data/DATA_MODEL.json` (baseline) | Pre-dates E (V-11); superseded by D-29 | L93–102 | None |
