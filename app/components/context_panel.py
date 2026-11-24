@@ -8,7 +8,6 @@ from uuid import UUID
 import streamlit as st
 
 from cii.contracts.agent import INDUSTRY_SCOPE_MAX_ISSUERS, SELECTION_MAX_ISSUERS
-from cii.contracts.app_views import QueryFilters
 from cii.contracts.enums import PublishedTier
 from cii.contracts.issuer import CatalogueEntry
 from cii.contracts.warning_texts import reason_text
@@ -52,6 +51,14 @@ def corpus_window() -> tuple[date, date]:
     return end - timedelta(days=CORPUS_DAYS - 1), end
 
 
+def fiscal_year_options(extra: list[int] | None = None) -> list[int]:
+    """Recent fiscal years ending at the catalogue date's year (newest first), plus any years already saved in
+    the filters so a saved year is never hidden or silently dropped. The corpus window and the periods that
+    actually have data are not exposed by any service yet (UI-GAP-09)."""
+    end = corpus_window()[1]
+    return sorted({*range(end.year - 3, end.year + 1), *(extra or [])}, reverse=True)
+
+
 def _on_filters_change() -> None:
     start, end = corpus_window()
     rng = st.session_state.get("cii-ctx-dates") or ()
@@ -61,11 +68,15 @@ def _on_filters_change() -> None:
         date_from = None if rng[0] == start else rng[0]
         date_to = None if rng[1] == end else rng[1]
     years = sorted(st.session_state.get("cii-ctx-years") or [])
-    flt = QueryFilters(
-        filing_date_from=date_from,
-        filing_date_to=date_to,
-        fiscal_years=years,
-        include_amendments=bool(st.session_state.get("cii-ctx-amend", True)),
+    # model_copy keeps fields this panel does not edit (e.g. form_families set by the service): a UI change
+    # must not reset them to their defaults.
+    flt = current.model_copy(
+        update={
+            "filing_date_from": date_from,
+            "filing_date_to": date_to,
+            "fiscal_years": years,
+            "include_amendments": bool(st.session_state.get("cii-ctx-amend", True)),
+        }
     )
     msg = state.update_scope(flt=flt)
     if msg:
@@ -171,18 +182,21 @@ def render_inspector(*, last_citations: list | None = None) -> None:
             st.markdown("Filings")
         start, end = corpus_window()
         flt = state.filters()
-        st.session_state["cii-ctx-dates"] = (flt.filing_date_from or start, flt.filing_date_to or end)
+        value = (flt.filing_date_from or start, flt.filing_date_to or end)
+        st.session_state["cii-ctx-dates"] = value
         st.date_input(
             "Filing date range",
             key="cii-ctx-dates",
-            min_value=start,
-            max_value=end,
+            # Widen the bounds to a saved range outside the window instead of raising (which took the panel
+            # down) or clamping (which would misstate the filter actually applied).
+            min_value=min(start, *value),
+            max_value=max(end, *value),
             format="YYYY-MM-DD",
             on_change=_on_filters_change,
             help="Defaults to the five-year corpus window ending on the catalogue date.",
         )
-        years = list(range(end.year - 3, end.year + 1))
-        st.session_state["cii-ctx-years"] = [y for y in flt.fiscal_years if y in years]
+        years = sorted(fiscal_year_options(flt.fiscal_years))
+        st.session_state["cii-ctx-years"] = list(flt.fiscal_years)
         st.pills(
             "Fiscal years",
             options=years,
@@ -194,6 +208,8 @@ def render_inspector(*, last_citations: list | None = None) -> None:
         )
         st.session_state["cii-ctx-amend"] = flt.include_amendments
         st.toggle("Include amended filings (10-K/A, 10-Q/A)", key="cii-ctx-amend", on_change=_on_filters_change)
+        if flt.form_families is not None:  # set by the service, not editable here: shown so it is not hidden
+            st.caption("Form types limited to " + ", ".join(plain(f.value) for f in flt.form_families) + ".")
 
         # --- Source context ----------------------------------------------------------------------
         with st.container(key="cii-sec-title-sources"):

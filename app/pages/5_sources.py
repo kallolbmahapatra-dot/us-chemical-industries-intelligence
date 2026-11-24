@@ -5,6 +5,7 @@ from __future__ import annotations
 import streamlit as st
 
 from app.components import badges, state
+from app.components.context_panel import fiscal_year_options
 from app.components.evidence import sec_links
 from app.components.format import fmt_bytes, fmt_date
 from app.components.guard import service_call
@@ -54,7 +55,7 @@ with st.container(key="cii-filter-sources"):
         )
     with c3:
         years = st.multiselect(
-            "Fiscal year", [2026, 2025, 2024, 2023], format_func=lambda y: f"FY{y}", key="src-years", placeholder="All"
+            "Fiscal year", fiscal_year_options(), format_func=lambda y: f"FY{y}", key="src-years", placeholder="All"
         )
     with c4:
         acc = st.text_input("Accession", placeholder="0000000000-00-000000", key="src-acc", max_chars=20)

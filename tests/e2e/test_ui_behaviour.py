@@ -113,3 +113,65 @@ def test_catalogue_empty_state(no_network):
     at.text_input(key="cat-q").set_value("no such issuer zzz").run()
     assert not at.exception, at.exception
     assert "No issuers match these filters" in _texts(at)
+
+
+# ------------------------------------------------------------------------------- UI-03: inspector filters
+def _set_filters(at, **changes):
+    from cii.contracts.app_views import QueryFilters
+
+    bundle = at.session_state["cii.services"]
+    sid = at.session_state["cii.session_id"]
+    current = bundle.research_history.get_session(sid)
+    bundle.research.update_selection(sid, list(current.selected_issuer_ids), QueryFilters(**changes))
+    at.run()
+    assert not at.exception, at.exception
+
+
+def test_saved_date_range_outside_the_window_does_not_break_the_inspector(no_network):
+    from datetime import date
+
+    at = _app()
+    _set_filters(at, filing_date_from=date(2015, 1, 1))  # used to raise StreamlitValueBelowMinError
+    assert at.date_input(key="cii-ctx-dates").value[0] == date(2015, 1, 1)  # shown as applied, not clamped
+
+
+def test_ui_filter_change_keeps_service_fields_and_saved_years(no_network):
+    from cii.contracts.enums import FormFamily
+
+    at = _app()
+    _set_filters(at, form_families=[FormFamily.TEN_K], fiscal_years=[2019])
+    assert "Form types limited to 10-K" in _texts(at)  # not editable here, but visible
+    assert "FY2019" in at.pills(key="cii-ctx-years").options  # a saved year is offered, not hidden
+    at.toggle(key="cii-ctx-amend").set_value(False).run()
+    assert not at.exception, at.exception
+    filters = _session(at).filters
+    assert filters.include_amendments is False
+    assert filters.form_families == [FormFamily.TEN_K]  # used to be reset to None by any UI change
+    assert filters.fiscal_years == [2019]  # used to be dropped because the pills did not show it
+
+
+def test_sources_fiscal_years_follow_the_catalogue_date(no_network):
+    from dataclasses import replace
+    from datetime import UTC, datetime
+
+    from cii.app_services.bundle import build_services
+
+    class LaterCatalogue:
+        def __init__(self, inner) -> None:
+            self._inner = inner
+
+        def __getattr__(self, name):
+            return getattr(self._inner, name)
+
+        def system_status(self):
+            return self._inner.system_status().model_copy(
+                update={"catalogue_as_of": datetime(2030, 1, 15, 12, 0, tzinfo=UTC)}
+            )
+
+    base = build_services()
+    at = AppTest.from_file(MAIN, default_timeout=60)
+    at.session_state["cii.services"] = replace(base, status=LaterCatalogue(base.status))
+    at.run()
+    at.switch_page("pages/5_sources.py").run()
+    assert not at.exception, at.exception
+    assert at.multiselect(key="src-years").options == ["FY2030", "FY2029", "FY2028", "FY2027"]  # was hard-coded
