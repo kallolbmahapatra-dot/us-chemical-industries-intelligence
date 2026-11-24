@@ -1,7 +1,9 @@
 # AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 4)
 
-**Status:** PROPOSAL. **AMB-08 is not resolved.** D01–D11 and D12's port, canary and M1-wording
-choices are open. **One owner decision is recorded:** the CII data-handling scope (D12-R, 2026-11-23;
+**Status:** PROPOSAL. **AMB-08 is not resolved.** D01–D07, D09–D11 and D12's port, canary and
+M1-wording choices are open. **AMB08-D08 Option A was owner-selected on 2026-11-24:** draft a
+separately versioned spec v2.0.0 and ADR-0004 amendment note for later approval. Drafting only;
+v1.0.1 remains governing until the complete replacement text is separately approved. **One owner decision is recorded:** the CII data-handling scope (D12-R, 2026-11-23;
 next section). Nothing else here is approved. Spec
 `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` is the only owner-approved Qdrant
 collection contract, and the PR #4/#5 validators correctly enforce it. A
@@ -58,9 +60,10 @@ embedding, chunking or retrieval choice.
 1. **The conflict is real.** Spec v1.0.1 cannot represent a co-registrant filing (one `issuer_id`),
    cannot serve citation rule V5 for C2/C3 chunks (it stores no verbatim text), and its single
    collection cannot host the three M6 chunker experiments.
-2. **Recommended direction (D08-A):** draft an amendment of the spec (v2.0.0) for your approval.
-   Until you approve the drafted text, v1.0.1 governs every collection and nothing in this package
-   may be implemented as if it were in force.
+2. **D08-A is now the owner's selected direction (2026-11-24):** draft an amendment of the spec
+   (v2.0.0) and a corresponding ADR-0004 note for separate approval. This records authority to draft,
+   not approval of the drafted text. Until that text is separately approved, v1.0.1 governs every
+   collection and nothing in this package may be implemented as if v2.0.0 were in force.
 3. **PR #5 at `660f08f`** implements no payload model yet; its v1.0.1 validator would fail a collection
    built to the proposal (7 failures, at least 2 under any option combination). That is expected and
    correct; the validator is replaced only after an amendment is approved (§2).
