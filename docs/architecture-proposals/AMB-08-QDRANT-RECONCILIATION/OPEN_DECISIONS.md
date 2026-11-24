@@ -1,11 +1,11 @@
-# AMB-08 — Open Decisions Register (revision 4)
+# AMB-08 — Open Decisions Register (revision 5)
 
 **Status:** PROPOSAL for owner decision. **AMB-08 is not resolved.** D04–D07, D09–D11 and D12's
-port, canary and M1-wording choices are open. **AMB08-D03 Option A was owner-selected on 2026-11-24.** **AMB08-D08 is owner-decided: Option A (2026-11-24),
-authorising drafting only; the proposed v2.0.0 text still requires separate owner approval.  **One owner decision is recorded:** D12-R, the CII
-data-handling scope (residency, retention and visitor data), decided by the owner on 2026-11-23
-(§AMB08-D12, "D12-R — Owner decision recorded"). "Recommended" is the architect's recommendation,
-not a decision. **No other part of this package is approved:** `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` remains the only
+port, canary and M1-wording choices remain open. Owner-selected outcomes recorded: AMB08-D01 Option A,
+AMB08-D02 Option A, AMB08-D03 Option A and AMB08-D08 Option A (2026-11-24), plus D12-R (CII
+data-handling scope, 2026-11-23). D08-A authorizes drafting only; the proposed v2.0.0 text still
+requires separate owner approval. "Recommended" is the architect's recommendation, not a decision.
+**No other part of this package is approved:** `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` remains the only
 owner-approved Qdrant collection contract, and the PR #4/#5 validators correctly enforce it. A
 "spec v2.0.0" does not exist; it would be drafted only if the owner chooses D08-A and would bind
 only after a separate owner approval. Nothing here amends `architecture-design/v0.9.3/`, spec
