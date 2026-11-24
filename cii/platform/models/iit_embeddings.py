@@ -1,10 +1,11 @@
 """IIT BAAI bge-small-en-v1.5 embedding adapter.
 
-The application calls IIT's embedding service; Qdrant only stores and retrieves the resulting
-numeric vectors. This adapter deliberately does not tokenize, truncate, add prefixes, split chunks,
-or decide D06 dense-unit boundaries. Callers must supply the final, contract-preprocessed text.
-The service documents a 512-model-token input limit; until D06 pins the tokenizer and serializer,
-client-side token counting is not claimed. Provider rejection is surfaced without truncation.
+The application calls IIT's embedding service through the official OpenAI SDK and an explicit
+hardened HTTPX client; Qdrant only stores and retrieves the resulting numeric vectors. This adapter
+does not tokenize, truncate, add prefixes, split chunks or decide D06 dense-unit boundaries. Callers
+supply final, contract-preprocessed inputs. The service documents a 512-model-token input limit;
+D06 requires a pinned tokenizer and measured application budget before client-side token counting
+can be claimed. Provider rejection is surfaced without truncation.
 """
 
 from __future__ import annotations
@@ -19,11 +20,13 @@ from dataclasses import dataclass, field
 from typing import Any, Self
 
 import httpx
+import openai
 
+from cii import __version__
 from cii.config import ConfigurationError, Settings, validate_https_base_url
 from cii.contracts.enums import ErrorCode
 from cii.contracts.errors import IndexingError
-from cii.contracts.model_gateway import EmbeddingRequest, EmbeddingResponse
+from cii.contracts.model_gateway import EmbeddingRequest, EmbeddingResponse, TokenUsage
 from cii.platform.httpx_guards import (
     header_value_is_safe,
     request_identity_encoding,
@@ -97,6 +100,18 @@ class IITEmbeddingConfig:
         return self.base_url.rstrip("/") + _ENDPOINT_PATH
 
 
+_SDK_RAW_RESPONSE_HEADER = "x-stainless-raw-response"
+
+
+def _strip_vendor_headers(request: httpx.Request) -> None:
+    for name in list(request.headers.keys()):
+        lowered = name.lower()
+        if lowered == _SDK_RAW_RESPONSE_HEADER:
+            continue
+        if lowered.startswith(("x-stainless", "openai-")):
+            del request.headers[name]
+
+
 def build_http_client(
     config: IITEmbeddingConfig,
     ssl_context: ssl.SSLContext,
@@ -113,7 +128,7 @@ def build_http_client(
         trust_env=False,
         transport=transport,
         event_hooks={
-            "request": [request_identity_encoding, stamp_deadline],
+            "request": [_strip_vendor_headers, request_identity_encoding, stamp_deadline],
             "response": [response_guard(_MAX_RESPONSE_BYTES)],
         },
     )
@@ -194,6 +209,16 @@ class IITEmbeddingModel:
         self._config = config
         self._clock = clock
         self._http = build_http_client(config, ssl_context, transport=transport)
+        self._client = openai.OpenAI(
+            api_key=config.api_key,
+            base_url=config.base_url,
+            max_retries=0,
+            timeout=httpx.Timeout(
+                _MAX_REQUEST_TIMEOUT_S, connect=config.connect_timeout_s
+            ),
+            http_client=self._http,
+            default_headers={"User-Agent": f"cii/{__version__}"},
+        )
 
     def __repr__(self) -> str:
         return (
@@ -215,15 +240,15 @@ class IITEmbeddingModel:
         return self._config.model
 
     def embed(self, request: EmbeddingRequest) -> EmbeddingResponse:
-        """Embed 1–16 final-preprocessed texts, preserving input order exactly."""
-        if not 1 <= len(request.texts) <= _MAX_BATCH_SIZE:
+        """Embed 1–16 final-preprocessed inputs, preserving input order exactly."""
+        if not 1 <= len(request.inputs) <= _MAX_BATCH_SIZE:
             raise _failure(
                 ErrorCode.EMBED_FAILED,
                 retryable=False,
                 failure="batch_size",
                 message="An IIT embedding request must contain between 1 and 16 texts.",
             )
-        if any(not text.strip() or "\x00" in text for text in request.texts):
+        if any(not text.strip() or "\x00" in text for text in request.inputs):
             raise _failure(
                 ErrorCode.EMBED_FAILED,
                 retryable=False,
@@ -234,32 +259,28 @@ class IITEmbeddingModel:
         timeout_s = min(float(request.timeout_s), _MAX_REQUEST_TIMEOUT_S)
         started = self._clock()
         error: IndexingError | None = None
-        response_body: bytes | None = None
+        response_body: bytes = b""
         try:
-            response = self._http.post(
-                self._config.endpoint_url,
-                headers={
-                    "Authorization": f"Bearer {self._config.api_key}",
-                    "Content-Type": "application/json",
-                },
-                json={"model": self._config.model, "input": request.texts},
+            raw_response = self._client.embeddings.with_raw_response.create(
+                model=self._config.model,
+                input=request.inputs,
+                encoding_format="float",
                 timeout=httpx.Timeout(
                     timeout_s,
                     connect=min(self._config.connect_timeout_s, timeout_s),
                 ),
             )
-            if response.status_code >= 300:
-                error = _status_failure(response.status_code)
-            else:
-                response_body = response.content
-        except httpx.TimeoutException:
+            response_body = raw_response.http_response.content
+        except openai.APIStatusError as exc:
+            error = _status_failure(exc.status_code)
+        except openai.APITimeoutError:
             error = _failure(
                 ErrorCode.EMBED_FAILED,
                 retryable=True,
                 failure="timeout",
                 message="The IIT embedding service did not respond within the timeout.",
             )
-        except httpx.TransportError as exc:
+        except openai.APIConnectionError as exc:
             refused = unsafe_response_in(exc)
             if refused is not None:
                 error = _failure(
@@ -282,6 +303,13 @@ class IITEmbeddingModel:
                     failure="connection",
                     message="The IIT embedding service is unreachable.",
                 )
+        except openai.OpenAIError:
+            error = _failure(
+                ErrorCode.EMBED_FAILED,
+                retryable=False,
+                failure="client_error",
+                message="The IIT embedding client failed unexpectedly.",
+            )
         except Exception:  # noqa: BLE001 - never leak transport or serialization details
             error = _failure(
                 ErrorCode.EMBED_FAILED,
@@ -301,7 +329,6 @@ class IITEmbeddingModel:
 
         payload: Any = None
         try:
-            assert response_body is not None
             payload = json.loads(response_body)
         except (ValueError, UnicodeDecodeError, RecursionError, AssertionError):
             raise _failure(
@@ -313,12 +340,13 @@ class IITEmbeddingModel:
 
         return self._parse_response(
             payload,
-            expected_count=len(request.texts),
+            expected_count=len(request.inputs),
+            inputs=request.inputs,
             latency_ms=max(0, round((self._clock() - started) * 1000)),
         )
 
     def _parse_response(
-        self, payload: Any, *, expected_count: int, latency_ms: int
+        self, payload: Any, *, expected_count: int, inputs: list[str], latency_ms: int
     ) -> EmbeddingResponse:
         if not isinstance(payload, dict):
             raise _failure(
@@ -417,10 +445,32 @@ class IITEmbeddingModel:
                 message="The IIT embedding service returned an incomplete batch.",
             )
         return EmbeddingResponse(
-            embeddings=[vector for vector in vectors if vector is not None],
+            vectors=[vector for vector in vectors if vector is not None],
             model_id=model_id,
-            dimensions=self._config.dimensions,
+            dimension=self._config.dimensions,
             latency_ms=latency_ms,
+            usage=self._usage(payload.get("usage"), inputs),
+        )
+
+    @staticmethod
+    def _usage(raw: Any, inputs: list[str]) -> TokenUsage:
+        """Use provider-reported prompt usage, else ADR-0013's deterministic estimate."""
+        prompt_tokens = raw.get("prompt_tokens") if isinstance(raw, dict) else None
+        if (
+            isinstance(prompt_tokens, int)
+            and not isinstance(prompt_tokens, bool)
+            and prompt_tokens >= 0
+        ):
+            return TokenUsage(
+                prompt_tokens=prompt_tokens,
+                completion_tokens=0,
+                estimated=False,
+            )
+        estimated = math.ceil(sum(len(value) for value in inputs) / 4)
+        return TokenUsage(
+            prompt_tokens=estimated,
+            completion_tokens=0,
+            estimated=True,
         )
 
 

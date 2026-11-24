@@ -462,6 +462,113 @@
       "title": "ChatResponse",
       "type": "object"
     },
+    "model_gateway.EmbeddingRequest": {
+      "additionalProperties": false,
+      "description": "Final-preprocessed document or query inputs for the IIT BGE embedding service.",
+      "properties": {
+        "inputs": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Inputs",
+          "type": "array"
+        },
+        "purpose": {
+          "enum": [
+            "embedding_index",
+            "embedding_query",
+            "preflight"
+          ],
+          "title": "Purpose",
+          "type": "string"
+        },
+        "timeout_s": {
+          "default": 60.0,
+          "exclusiveMinimum": 0,
+          "maximum": 120,
+          "title": "Timeout S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "purpose",
+        "inputs"
+      ],
+      "title": "EmbeddingRequest",
+      "type": "object"
+    },
+    "model_gateway.EmbeddingResponse": {
+      "$defs": {
+        "TokenUsage": {
+          "additionalProperties": false,
+          "properties": {
+            "completion_tokens": {
+              "minimum": 0,
+              "title": "Completion Tokens",
+              "type": "integer"
+            },
+            "estimated": {
+              "title": "Estimated",
+              "type": "boolean"
+            },
+            "prompt_tokens": {
+              "minimum": 0,
+              "title": "Prompt Tokens",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "prompt_tokens",
+            "completion_tokens",
+            "estimated"
+          ],
+          "title": "TokenUsage",
+          "type": "object"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Validated vectors in exactly the same order as the request inputs.",
+      "properties": {
+        "dimension": {
+          "minimum": 1,
+          "title": "Dimension",
+          "type": "integer"
+        },
+        "latency_ms": {
+          "minimum": 0,
+          "title": "Latency Ms",
+          "type": "integer"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "usage": {
+          "$ref": "#/$defs/TokenUsage"
+        },
+        "vectors": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Vectors",
+          "type": "array"
+        }
+      },
+      "required": [
+        "vectors",
+        "model_id",
+        "dimension",
+        "latency_ms",
+        "usage"
+      ],
+      "title": "EmbeddingResponse",
+      "type": "object"
+    },
     "model_gateway.TokenUsage": {
       "additionalProperties": false,
       "properties": {

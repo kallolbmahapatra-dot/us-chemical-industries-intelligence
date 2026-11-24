@@ -31,6 +31,23 @@ class CheckResult:
 
 
 Opener = Callable[..., Any]
+_MAX_PREFLIGHT_RESPONSE_BYTES = 2 * 1024 * 1024
+
+
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        # Never forward authenticated provider headers to a redirect target.
+        return None
+
+
+def _safe_urlopen(request: urllib.request.Request, *, timeout: int, context: ssl.SSLContext | None):
+    """Open without ambient proxies or redirects; caller supplies a verified TLS context."""
+    opener = urllib.request.build_opener(
+        urllib.request.ProxyHandler({}),
+        _NoRedirectHandler(),
+        urllib.request.HTTPSHandler(context=context),
+    )
+    return opener.open(request, timeout=timeout)
 
 
 def _http_json(
@@ -41,7 +58,7 @@ def _http_json(
     body: dict[str, Any] | None = None,
     timeout: int = 10,
     ssl_context: ssl.SSLContext | None = None,
-    opener: Opener = urllib.request.urlopen,
+    opener: Opener = _safe_urlopen,
 ) -> tuple[int, dict[str, Any] | None]:
     """Perform one bounded JSON request; never return response text in exceptions."""
     data = None if body is None else json.dumps(body).encode("utf-8")
@@ -49,7 +66,9 @@ def _http_json(
     try:
         with opener(request, timeout=timeout, context=ssl_context) as response:
             status = int(response.status)
-            raw = response.read()
+            raw = response.read(_MAX_PREFLIGHT_RESPONSE_BYTES + 1)
+            if len(raw) > _MAX_PREFLIGHT_RESPONSE_BYTES:
+                raise RuntimeError("response too large")
     except urllib.error.HTTPError as exc:
         raise RuntimeError(f"HTTP {exc.code}") from None
     except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError) as exc:
@@ -86,7 +105,7 @@ def _qdrant_schema_issues(
     return list(report.failures), list(report.warnings)
 
 
-def check_iit_chat(settings: Settings, *, opener: Opener = urllib.request.urlopen) -> list[CheckResult]:
+def check_iit_chat(settings: Settings, *, opener: Opener = _safe_urlopen) -> list[CheckResult]:
     missing = settings.missing_iit_requirements()
     if missing:
         return [_result("iit_chat", "skipped", "Missing required local settings: " + ", ".join(missing))]
@@ -160,7 +179,7 @@ def _qdrant_collection_check(settings: Settings, *, opener: Opener) -> CheckResu
     )
 
 
-def check_qdrant(settings: Settings, *, opener: Opener = urllib.request.urlopen) -> list[CheckResult]:
+def check_qdrant(settings: Settings, *, opener: Opener = _safe_urlopen) -> list[CheckResult]:
     if not settings.qdrant_url or not settings.qdrant_api_key:
         return [_result(
             "qdrant",
@@ -184,7 +203,7 @@ def check_qdrant(settings: Settings, *, opener: Opener = urllib.request.urlopen)
     ]
 
 
-def check_sec(settings: Settings, *, opener: Opener = urllib.request.urlopen) -> list[CheckResult]:
+def check_sec(settings: Settings, *, opener: Opener = _safe_urlopen) -> list[CheckResult]:
     headers = {"User-Agent": settings.sec_user_agent, "Accept": "application/json"}
     targets = (
         ("sec_website", "https://www.sec.gov/"),
@@ -206,7 +225,7 @@ def check_sec(settings: Settings, *, opener: Opener = urllib.request.urlopen) ->
     return results
 
 
-def run_preflight(settings: Settings, *, opener: Opener = urllib.request.urlopen) -> dict[str, Any]:
+def run_preflight(settings: Settings, *, opener: Opener = _safe_urlopen) -> dict[str, Any]:
     checks = check_iit_chat(settings, opener=opener) + check_qdrant(settings, opener=opener) + check_sec(settings, opener=opener)
     return {
         "schema_version": "1.0",

@@ -6,8 +6,11 @@ on:
     # stacked PRs target (e.g. PR #5 into feat/d39-qdrant-cloud-retrieval-decision). Pushes to
     # feature branches are not a trigger, so each PR commit runs once.
     branches:
+      - main
       - implementation/m1-foundation
       - "feat/**"
+      - "docs/**"
+      - "remediation/**"
   push:
     branches:
       - implementation/m1-foundation
@@ -83,6 +86,24 @@ jobs:
         # .gitleaks.toml keeps the default rules and allowlists one rule on the sealed manifests.
         run: |
           "$RUNNER_TEMP/gitleaks-bin/gitleaks" detect --source . --config .gitleaks.toml \
-            --redact --no-banner --exit-code 1
+            --redact --no-banner --report-format json --report-path "$RUNNER_TEMP/gitleaks-history.json" --exit-code 1
           "$RUNNER_TEMP/gitleaks-bin/gitleaks" detect --source . --no-git --config .gitleaks.toml \
-            --redact --no-banner --exit-code 1
+            --redact --no-banner --report-format json --report-path "$RUNNER_TEMP/gitleaks-working-tree.json" --exit-code 1
+      - name: Summarize redacted secret-scan findings
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          runner_temp = Path(os.environ["RUNNER_TEMP"])
+          for report in (runner_temp / "gitleaks-history.json", runner_temp / "gitleaks-working-tree.json"):
+              if report.exists():
+                  for finding in json.loads(report.read_text(encoding="utf-8")):
+                      print({
+                          "rule": finding.get("RuleID"),
+                          "file": finding.get("File"),
+                          "commit": finding.get("Commit"),
+                          "line": finding.get("StartLine"),
+                      })
+          PY

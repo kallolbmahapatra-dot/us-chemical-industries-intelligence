@@ -33,10 +33,11 @@ def payload(
     model: str = MODEL,
     vectors: list[list[float]] | None = None,
     indices: list[int] | None = None,
+    usage: dict[str, int] | None = None,
 ) -> dict[str, Any]:
     values = vectors or [vector(), vector(0.5)]
     order = indices or list(range(len(values)))
-    return {
+    result = {
         "object": "list",
         "model": model,
         "data": [
@@ -44,12 +45,15 @@ def payload(
             for position, index in enumerate(order)
         ],
     }
+    if usage is not None:
+        result["usage"] = usage
+    return result
 
 
 def request(texts: list[str] | None = None) -> EmbeddingRequest:
     return EmbeddingRequest(
         purpose="embedding_query",
-        texts=texts or ["first query", "second query"],
+        inputs=texts or ["first query", "second query"],
         timeout_s=10,
     )
 
@@ -92,7 +96,7 @@ def test_posts_openai_compatible_payload_to_port_1035_embeddings(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     model, requests = make_model(
-        lambda _request: httpx.Response(200, json=payload(vectors=[vector()])),
+        lambda _request: httpx.Response(200, json=payload(vectors=[vector()], usage={"prompt_tokens": 9, "total_tokens": 9})),
         monkeypatch,
     )
     try:
@@ -107,10 +111,71 @@ def test_posts_openai_compatible_payload_to_port_1035_embeddings(
     assert json.loads(sent.content) == {
         "model": MODEL,
         "input": ["a preprocessed document"],
+        "encoding_format": "float",
     }
     assert result.model_id == MODEL
-    assert result.dimensions == DIMENSIONS
-    assert result.embeddings == [vector()]
+    assert result.dimension == DIMENSIONS
+    assert result.vectors == [vector()]
+    assert result.usage.prompt_tokens == 9
+    assert result.usage.completion_tokens == 0
+    assert result.usage.estimated is False
+
+
+
+def test_embedding_adapter_uses_official_sdk_with_explicit_httpx_client(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model, _ = make_model(
+        lambda _request: httpx.Response(200, json=payload(vectors=[vector()])),
+        monkeypatch,
+    )
+    try:
+        assert model._client._client is model._http
+        assert model._client.max_retries == 0
+        result = model.embed(request(["sdk request"]))
+        assert result.vectors == [vector()]
+    finally:
+        model.close()
+
+
+def test_sdk_wrapped_unsafe_response_is_classified_without_retry(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from cii.platform.httpx_guards import UnsafeResponse
+
+    def refuse(request_obj: httpx.Request) -> httpx.Response:
+        raise UnsafeResponse("too_large", request_obj)
+
+    model, _ = make_model(refuse, monkeypatch)
+    try:
+        with pytest.raises(IndexingError) as caught:
+            model.embed(request())
+    finally:
+        model.close()
+
+    assert caught.value.code == ErrorCode.EMBED_FAILED
+    assert caught.value.retryable is False
+    assert caught.value.details["failure"] == "response_too_large"
+    assert caught.value.__cause__ is None
+    assert caught.value.__context__ is None
+
+
+
+def test_embedding_usage_is_estimated_when_provider_omits_usage(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    inputs = ["12345678", "abcdefgh"]
+    model, _ = make_model(
+        lambda _request: httpx.Response(200, json=payload(vectors=[vector(), vector()])),
+        monkeypatch,
+    )
+    try:
+        result = model.embed(request(inputs))
+    finally:
+        model.close()
+    assert result.usage.prompt_tokens == 4
+    assert result.usage.completion_tokens == 0
+    assert result.usage.estimated is True
 
 
 def test_reorders_response_by_index_to_preserve_input_order(
@@ -127,7 +192,7 @@ def test_reorders_response_by_index_to_preserve_input_order(
         result = model.embed(request())
     finally:
         model.close()
-    assert result.embeddings == [first, second]
+    assert result.vectors == [first, second]
 
 
 @pytest.mark.parametrize(
@@ -234,6 +299,29 @@ def test_maps_transport_timeout_to_retryable_embedding_failure(
     assert caught.value.code == ErrorCode.EMBED_FAILED
     assert caught.value.retryable is True
     assert caught.value.details["failure"] == "timeout"
+
+
+
+def test_classifies_guarded_unsafe_response_as_non_retryable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from cii.platform.httpx_guards import UnsafeResponse
+
+    def refuse(request_obj: httpx.Request) -> httpx.Response:
+        raise UnsafeResponse("too_large", request_obj)
+
+    model, _ = make_model(refuse, monkeypatch)
+    try:
+        with pytest.raises(IndexingError) as caught:
+            model.embed(request())
+    finally:
+        model.close()
+
+    assert caught.value.code == ErrorCode.EMBED_FAILED
+    assert caught.value.retryable is False
+    assert caught.value.details["failure"] == "response_too_large"
+    assert caught.value.__cause__ is None
+    assert caught.value.__context__ is None
 
 
 def test_rejects_zero_vector(monkeypatch: pytest.MonkeyPatch) -> None:

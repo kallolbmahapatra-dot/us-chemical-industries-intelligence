@@ -2,28 +2,46 @@
 
 CII is a research and financial-analysis assistant for publicly reporting US chemical-industry issuers discoverable through SEC EDGAR. It does not provide buy/sell/hold recommendations, share-price targets, portfolio construction or personalized investment advice.
 
-## Project documentation
+## Current authority and decisions
 
-1. `docs/PROJECT_SPECIFICATION.md`
-2. `docs/REQUIREMENTS_TRACEABILITY.md`
-3. `docs/architecture/TARGET_ARCHITECTURE.md`
-4. `docs/data/DATA_MODEL.json`
-5. `config/INDUSTRY_ELIGIBILITY_RULES.json`
-6. `config/SOURCE_REGISTER.json`
-7. `docs/evaluation/evaluation_dataset.json`
-8. `prompts/MASTER_ARCHITECTURE_GENERATION_PROMPT.md`
-9. `docs/decisions/` — accepted and proposed architecture decision records
+- [Owner-directed remediation decisions — ADR-0017](docs/decisions/ADR-0017-owner-directed-remediation-decisions.md)
+- [Consolidated contradiction and dependency register](docs/remediation/CONTRADICTION_AND_DEPENDENCY_REGISTER_20261125.md)
+- [AMB-08 current Qdrant decision register](docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CURRENT_DECISION_REGISTER.md)
+- [Qdrant v2.0.0 collection proposal](docs/infrastructure/qdrant-collection-spec.v2.0.0.md) — proposed; not normative until separately approved
+- [Qdrant v1.0.1 historical archive](docs/archive/qdrant-dev-collection-spec.v1.0.1.md)
+- [CII project specification](docs/PROJECT_SPECIFICATION.md)
+- [Requirements traceability](docs/REQUIREMENTS_TRACEABILITY.md)
+- [Target architecture](docs/architecture/TARGET_ARCHITECTURE.md)
 
 ## Implementation status
 
-M1 foundation bootstrap has started on a feature branch. The initial slice introduces:
-- a typed, validated environment-configuration contract;
-- separate IIT chat and Qdrant embedding/retrieval settings;
-- safe defaults for the selected model IDs, vector dimensions and lexical mode;
-- unit tests for configuration validation and secret redaction;
-- a GitHub Actions test/lint workflow.
+The M1 platform foundation is under active review on feature branches and stacked draft PRs (#19 and #20). The offline foundation currently includes:
+- typed configuration and domain contracts;
+- separate IIT chat and BGE embedding adapters using the official OpenAI SDK with hardened HTTPX transport;
+- Qdrant read-only inspection/schema-validation foundations;
+- PostgreSQL connection and health-check foundations;
+- provider-neutral object-store contracts and a content-address-validating in-memory fake;
+- bounded, redirect/proxy-restricted provider preflight;
+- unit, contract, security and CI checks.
 
-This is not yet a live SEC ingestion service or a production deployment. No live SEC census, Supabase Cloud connection, database migration, or application runtime integration is claimed by this bootstrap.
+This is not an end-to-end CII product. SEC issuer discovery and filing ingestion, XBRL financial analysis, the complete dense-unit/hybrid retrieval pipeline, Supabase Storage provider adapter, LangGraph orchestration, integrated Streamlit application and deployment remain incomplete. No live SEC ingestion, IIT embedding generation, Qdrant collection write, Supabase bucket operation, database migration or production deployment is claimed.
+
+## Owner-selected product and provider direction
+
+- Public anonymous chatbot without login, with a visitor advisory, rate limits, abuse controls and explicit data-handling acceptance. Implementation/release controls remain pending.
+- IIT Qwen chat and BAAI BGE embeddings; no geographic processing-region restriction for the intended public-data workload. Never send credentials, secrets or personal data to inference providers.
+- Supabase Postgres for canonical relational metadata and Supabase Storage (S3-compatible API) for original filing artifacts.
+- Qdrant for rebuildable vector and lexical retrieval indexes; GitHub for source code and versioned project artifacts.
+
+## Latest offline validation
+
+GitHub Actions run [45513276249](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/45513276249) succeeded for the remediation code commit:
+- 573 tests passed;
+- Ruff lint passed;
+- pip-audit found no known dependency vulnerabilities;
+- Gitleaks found no leaks in scanned history or working tree.
+
+The only subsequent changes to that tested code are documentation updates. Live provider availability, Qdrant schema read-back, SEC ingestion, Supabase Storage behavior, capacity/latency and retrieval quality remain unverified.
 
 ## Development checks
 
@@ -36,4 +54,6 @@ python -m ruff check cii tests
 python -m cii.preflight
 ```
 
-The read-only provider preflight checks IIT model-list authentication/TLS, Qdrant API authentication and configured collection schema, and SEC website/submissions reachability. It uses bounded HTTPS requests, reports missing optional provider credentials as skipped, and never prints response bodies or secret values. A missing Qdrant collection is a warning rather than an automatic create operation. Run it only after supplying local environment variables and the IIT CA bundle.\n\nConfiguration is read from process environment variables. The repository's `.env.example` documents variable names and safe placeholders; the current settings module does not automatically load a local `.env` file. Never commit real credentials, API keys, CA certificates, raw filings or production data.
+The read-only provider preflight performs bounded HTTPS checks for configured IIT, Qdrant and SEC endpoints. It refuses redirects, disables ambient proxy use, bounds response bodies, reports missing optional provider credentials as skipped, and never prints response bodies or secret values. A missing Qdrant collection is a warning rather than an automatic create operation. Preflight can contact live providers; run it only after separately authorizing the check and supplying local environment variables and the IIT CA bundle.
+
+Configuration is read from process environment variables. The repository's `.env.example` documents variable names and safe placeholders; the current settings module does not automatically load a local `.env` file. Never commit real credentials, API keys, CA certificates, raw filings or production data.

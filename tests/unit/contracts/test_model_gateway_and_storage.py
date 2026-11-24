@@ -8,7 +8,14 @@ import pytest
 from pydantic import ValidationError
 
 from cii.contracts.enums import ModelCallPurpose, StorageCodec
-from cii.contracts.model_gateway import ChatMessage, ChatRequest, ChatResponse, TokenUsage
+from cii.contracts.model_gateway import (
+    ChatMessage,
+    ChatRequest,
+    ChatResponse,
+    EmbeddingRequest,
+    EmbeddingResponse,
+    TokenUsage,
+)
 from cii.contracts.storage import ObjectMeta, PutResult
 from tests.helpers import chat_request
 
@@ -64,6 +71,33 @@ def test_token_usage_and_chat_response() -> None:
         raw_reasoning_present=False,
     )
     assert response.usage.estimated is True
+
+
+
+def test_embedding_contract_matches_v093_domain_fields_and_requires_usage() -> None:
+    request = EmbeddingRequest(purpose="embedding_index", inputs=["preprocessed filing text"])
+    assert request.inputs == ["preprocessed filing text"]
+    with pytest.raises(ValidationError):
+        EmbeddingRequest(purpose="synthesis", inputs=["not an embedding purpose"])
+    with pytest.raises(ValidationError):
+        EmbeddingRequest(purpose="embedding_query", inputs=["   "])
+
+    response = EmbeddingResponse(
+        vectors=[[0.1, 0.2]],
+        model_id="BAAI/bge-small-en-v1.5",
+        dimension=2,
+        latency_ms=1,
+        usage=TokenUsage(prompt_tokens=4, completion_tokens=0, estimated=True),
+    )
+    assert response.dimension == 2
+    assert response.usage.estimated is True
+    with pytest.raises(ValidationError):
+        EmbeddingResponse(
+            vectors=[[0.1, 0.2]],
+            model_id="BAAI/bge-small-en-v1.5",
+            dimension=2,
+            latency_ms=1,
+        )
 
 
 def test_put_result_and_object_meta_validate_keys() -> None:

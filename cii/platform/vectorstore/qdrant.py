@@ -184,7 +184,7 @@ def require_ready(inspection: CollectionInspection) -> CollectionInspection:
         ErrorCode.INDEX_NOT_READY,
         retryable=False,
         message=(
-            "The Qdrant collection does not conform to the current legacy schema check "
+            "The Qdrant collection does not conform to interim checks derived from spec v1.0.1 "
             "(temporary check; AMB-08)."
         ),
         failure="schema_mismatch",

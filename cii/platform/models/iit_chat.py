@@ -1,4 +1,4 @@
-"""IIT ``Qwen/Qwen3-8B`` chat-completions adapter (ADR-0004 decision 1; ADR-0013 decisions 1, 4, 6).
+"""IIT ``Qwen/Qwen3-8B`` chat-completions adapter (ADR-0017 D-06; ADR-0013 decisions 1, 4, 6).
 
 Implementation of the ``ChatModel`` port over the official OpenAI Python SDK (pinned 2.x) with an
 explicit ``httpx`` client:

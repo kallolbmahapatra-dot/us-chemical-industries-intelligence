@@ -6,7 +6,15 @@ from typing import Self
 from unittest.mock import patch
 
 from cii.config import Settings
-from cii.preflight import check_iit_chat, check_qdrant, check_sec, run_preflight
+from cii.preflight import (
+    _MAX_PREFLIGHT_RESPONSE_BYTES,
+    _http_json,
+    _NoRedirectHandler,
+    check_iit_chat,
+    check_qdrant,
+    check_sec,
+    run_preflight,
+)
 
 
 class FakeResponse:
@@ -20,8 +28,8 @@ class FakeResponse:
     def __exit__(self, *_args: object) -> None:
         return None
 
-    def read(self) -> bytes:
-        return self.payload
+    def read(self, size: int = -1) -> bytes:
+        return self.payload if size < 0 else self.payload[:size]
 
 
 def response(payload: object, status: int = 200) -> FakeResponse:
@@ -190,6 +198,23 @@ class PreflightTests(unittest.TestCase):
             headers.get("User-agent") == settings.sec_user_agent
             for headers in seen_headers
         ))
+
+    def test_preflight_redirect_handler_refuses_redirect_targets(self) -> None:
+        import urllib.request
+
+        handler = _NoRedirectHandler()
+        request = urllib.request.Request("https://provider.example.test/")
+        self.assertIsNone(
+            handler.redirect_request(request, None, 302, "Found", {}, "https://attacker.example.test/")
+        )
+
+    def test_preflight_rejects_oversized_response_body(self) -> None:
+        oversized = FakeResponse(b"x" * (_MAX_PREFLIGHT_RESPONSE_BYTES + 1))
+        with self.assertRaisesRegex(RuntimeError, "response too large"):
+            _http_json(
+                "https://provider.example.test/",
+                opener=lambda *_args, **_kwargs: oversized,
+            )
 
     def test_full_report_counts_skipped_optional_providers(self) -> None:
         settings = Settings.from_env(BASE_ENV)

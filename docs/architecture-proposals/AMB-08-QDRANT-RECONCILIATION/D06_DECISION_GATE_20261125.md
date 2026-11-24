@@ -1,20 +1,24 @@
 # D06 Decision Gate — 2026-11-25
 
-**Status:** Technical recommendation only; no final physical layout or complete D06 contract selected  
+**Status:** Owner-approved D06 design defaults; physical layout and numeric conformance parameters remain open  
 **Authority:** Project owner  
 **Inputs:** Owner directions recorded 2026-11-24; PR #11 technical package; PR #16 offline conformance and experiment plan
 
-## 1. What is already selected
+## 1. Owner-approved design defaults
 
-- Dense units derive from canonical chunks.
-- Canonical chunks remain the citation and evaluation unit.
-- Dense-unit search results roll up to canonical chunks before chunk-level fusion and deduplication.
-- Investigate Option B (Qdrant multivector/MaxSim) first.
-- Minimum splitting: one dense unit when the complete final serialized input fits the accepted budget; split only when required.
-- Over-limit inputs require explicit reason-coded handling. Silent truncation, silent dropping and partial-success reporting are not acceptable.
+The owner approved the eight proposed design defaults (ADR-0017 D-02):
 
-These are owner-selected high-level directions, not a completed physical schema or executable D06 contract.
+- Dense units derive from canonical chunks; canonical chunks remain citation/evaluation units.
+- Pin the exact BAAI/bge-small-en-v1.5 tokenizer artifact/revision and record its hash and preprocessing version; no floating tokenizer.
+- Measure token counts offline and select a hard application budget below the documented 512-token service limit with a measured safety margin. The numeric budget remains to be measured and separately approved; do not assume 500.
+- Preserve canonical chunk boundaries when the complete serialized input fits; split oversized chunks only with deterministic sentence/paragraph-aware boundaries.
+- Preserve table header context in every table unit and split by row groups; never silently truncate. If no safe split exists, return a reason-coded unprocessable/over-limit state.
+- A canonical chunk is dense-ready only when every required dense unit has a validated vector and deterministic identity; no partial readiness.
+- Roll dense-unit hits up to canonical chunks before chunk-level fusion/dedup. Evaluate max-score versus alternatives and unit-count bias before fixing aggregation.
+- Fail closed with explicit reason codes; no provider-side silent truncation.
+- Multivector/MaxSim remains the first conformance candidate. Candidate K, physical layout, capacity and latency remain experimental gates.
 
+The owner-approved defaults do not select a final physical layout or numeric token budget. The exact tokenizer artifact/hash, serializer/identity, numeric budget, detailed reason codes, aggregation rule and capacity thresholds remain to be evidenced or finalized.
 ## 2. Technical comparison
 
 ### B1 — direct one-row MaxSim over multivector points

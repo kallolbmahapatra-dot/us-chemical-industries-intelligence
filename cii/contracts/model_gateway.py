@@ -37,35 +37,34 @@ class ChatRequest(ContractModel):
 
 
 class EmbeddingRequest(ContractModel):
-    """Preprocessed document or query texts for the IIT BGE embedding service."""
+    """Final-preprocessed document or query inputs for the IIT BGE embedding service."""
 
-    purpose: ModelCallPurpose
-    texts: list[str] = Field(min_length=1, max_length=16)
-    timeout_s: float = Field(default=30.0, gt=0, le=120)
-    query_run_id: UUID | None = None
-    eval_run_id: UUID | None = None
+    purpose: Literal["embedding_index", "embedding_query", "preflight"]
+    inputs: list[str] = Field(min_length=1, max_length=16)
+    timeout_s: float = Field(default=60.0, gt=0, le=120)
 
-    @field_validator("texts")
+    @field_validator("inputs")
     @classmethod
-    def validate_texts(cls, values: list[str]) -> list[str]:
+    def validate_inputs(cls, values: list[str]) -> list[str]:
         if any(not value.strip() or "\x00" in value for value in values):
-            raise ValueError("embedding texts must be non-empty and contain no NUL")
+            raise ValueError("embedding inputs must be non-empty and contain no NUL")
         return values
-
-
-class EmbeddingResponse(ContractModel):
-    """Validated vectors in exactly the same order as the request texts."""
-
-    embeddings: list[list[float]]
-    model_id: str
-    dimensions: int = Field(ge=1)
-    latency_ms: int = Field(ge=0)
 
 
 class TokenUsage(ContractModel):
     prompt_tokens: int = Field(ge=0)
     completion_tokens: int = Field(ge=0)
     estimated: bool  # True when the endpoint did not report usage (ADR-0013 §6)
+
+
+class EmbeddingResponse(ContractModel):
+    """Validated vectors in exactly the same order as the request inputs."""
+
+    vectors: list[list[float]]
+    model_id: str
+    dimension: int = Field(ge=1)
+    latency_ms: int = Field(ge=0)
+    usage: TokenUsage
 
 
 class ChatResponse(ContractModel):

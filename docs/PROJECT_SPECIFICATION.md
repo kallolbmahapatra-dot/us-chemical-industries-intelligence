@@ -3,7 +3,10 @@
 
 **Specification version:** 1.0.0  
 **Date:** 23 November 2026  
-**Status:** Scope and target architecture baseline; implementation has not started.
+**Status:** Original scope and target architecture baseline; implementation has started on feature branches, but the end-to-end product remains incomplete.
+
+**Current decision authority:** Owner-approved provider, access, environment and embedding decisions are recorded in [ADR-0017](decisions/ADR-0017-owner-directed-remediation-decisions.md) and the [AMB-08 Current Decision Register](architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CURRENT_DECISION_REGISTER.md). Where this 23 November scope baseline conflicts with those later decisions, the later decision records govern. This document remains the product-scope baseline; it is not the live implementation-status report.
+
 
 ## 1. Executive decision
 

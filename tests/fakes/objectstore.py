@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+import gzip
+import hashlib
 import io
+import zlib
 from collections.abc import Iterator
 from typing import BinaryIO
 
 from cii.contracts.enums import ErrorCode, StorageCodec
 from cii.contracts.errors import StorageError
 from cii.contracts.storage import ObjectMeta, PutResult
-from cii.platform.objectstore.keys import InvalidObjectKey, validate_object_key
+from cii.platform.objectstore.keys import InvalidObjectKey, digest_of_key, validate_object_key
 
 
 def _invalid_key(code: ErrorCode) -> StorageError:
@@ -38,6 +41,23 @@ class InMemoryObjectStore:
     def put(self, key: str, src: BinaryIO, *, content_type: str, codec: StorageCodec) -> PutResult:
         self._check(key, ErrorCode.STORE_WRITE_FAILED, codec)
         data = src.read()
+        try:
+            original = gzip.decompress(data) if codec is StorageCodec.gzip else data
+        except (EOFError, OSError, zlib.error):
+            raise StorageError(
+                ErrorCode.STORE_HASH_MISMATCH,
+                retryable=False,
+                user_message="The stored object does not match its content address.",
+                details={"component": "object_store", "failure": "invalid_gzip"},
+            ) from None
+        actual_digest = hashlib.sha256(original).hexdigest()
+        if actual_digest != digest_of_key(key):
+            raise StorageError(
+                ErrorCode.STORE_HASH_MISMATCH,
+                retryable=False,
+                user_message="The stored object does not match its content address.",
+                details={"component": "object_store", "failure": "content_hash_mismatch"},
+            )
         existing = self._objects.get(key)
         if existing is not None:
             if len(existing[0]) != len(data):

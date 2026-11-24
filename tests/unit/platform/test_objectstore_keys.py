@@ -47,6 +47,37 @@ def test_rejects_keys_outside_the_content_address_rule(key: str, codec) -> None:
         validate_object_key(key, codec)
 
 
+
+def test_fake_store_rejects_content_that_does_not_match_key() -> None:
+    import io
+
+    from cii.contracts.enums import ErrorCode
+    from cii.contracts.errors import StorageError
+    from tests.fakes.objectstore import InMemoryObjectStore
+
+    store = InMemoryObjectStore()
+    key = content_address_key(SHA, StorageCodec.identity)
+    with pytest.raises(StorageError) as caught:
+        store.put(key, io.BytesIO(b"different bytes"), content_type="text/plain", codec=StorageCodec.identity)
+    assert caught.value.code is ErrorCode.STORE_HASH_MISMATCH
+    assert caught.value.details["failure"] == "content_hash_mismatch"
+    assert store.write_count == 0
+
+
+def test_fake_store_accepts_gzip_by_hashing_original_bytes() -> None:
+    import gzip
+    import io
+
+    from tests.fakes.objectstore import InMemoryObjectStore
+
+    store = InMemoryObjectStore()
+    key = content_address_key(SHA, StorageCodec.gzip)
+    compressed = gzip.compress(b"original bytes", mtime=0)
+    result = store.put(key, io.BytesIO(compressed), content_type="text/plain", codec=StorageCodec.gzip)
+    assert result.existed is False
+    assert gzip.decompress(store.get(key).read()) == b"original bytes"
+
+
 def test_digest_round_trip() -> None:
     for codec in StorageCodec:
         assert digest_of_key(content_address_key(SHA, codec)) == SHA

@@ -1,6 +1,6 @@
 # IIT BGE Embedding Adapter
 
-**Status:** Implemented offline adapter candidate; automated CI and live endpoint compatibility remain unverified  
+**Status:** Implemented offline adapter candidate using the approved OpenAI SDK transport; automated CI and live endpoint compatibility remain unverified  
 **Provider:** IIT BAAI bge-small-en-v1.5  
 **Endpoint:** `https://103.42.50.41:1035/v1/embeddings`  
 **Model dimensions:** 384  
@@ -26,13 +26,13 @@ and a response containing the requested `model` plus `data` items with `index` a
 
 **Important:** this wire-level schema is an implementation assumption based on the documented embeddings operation and owner-confirmed service compatibility. It has not been confirmed by a live port-1035 call in this work. The opt-in owner-run check below is the validation gate.
 
-## Input contract and D06 boundary
+## Canonical input/output contract and D06 boundary
 
-The adapter accepts final, already-preprocessed strings. It does not add a query/document prefix, tokenize, truncate, split canonical chunks, or decide dense-unit boundaries. Apply the owner-confirmed BGE preprocessing exactly once upstream.
+The domain contract follows v0.9.3 F §3: `EmbeddingRequest.inputs`, restricted `purpose` values (`embedding_index`, `embedding_query`, `preflight`), and `EmbeddingResponse.vectors`, `dimension`, and required `usage: TokenUsage`. The OpenAI-compatible wire fields (`input`, `data[].embedding`, `data[].index`, and optional provider `usage`) remain inside the adapter. The adapter accepts final, already-preprocessed inputs. It does not add a query/document prefix, tokenize, truncate, split canonical chunks, or decide dense-unit boundaries. Apply the owner-confirmed BGE preprocessing exactly once upstream.
 
-The provider documents a 512-model-token input limit. Until D06 pins the tokenizer/checkpoint and exact serializer, this adapter does not claim client-side token counting. The service's rejection is surfaced as a non-retryable embedding failure; no truncation is attempted.
+The provider documents a 512-model-token input limit. The owner approved pinning the exact BGE tokenizer artifact/revision and hash, then measuring serialized inputs offline and selecting a lower hard budget with a measured safety margin. The exact artifact/hash and numeric budget remain to be evidenced and separately approved. Until then, this adapter does not claim client-side token counting. The service's rejection is surfaced as a non-retryable embedding failure; no truncation is attempted.
 
-Batch size is enforced at 1–16. Response dimensions are enforced at 384. Vectors are not renormalized by the adapter; it preserves the service-returned numeric values after finite-value validation.
+Batch size is enforced at 1–16. Response dimensions are enforced at 384. Vectors are not renormalized by the adapter; it preserves the service-returned numeric values after finite-value validation. Provider prompt-token usage is recorded when valid; otherwise the adapter uses ADR-0013's deterministic character-based estimate and marks it estimated (embedding completion tokens are zero).
 
 ## Security and failure behaviour
 
@@ -74,4 +74,4 @@ The command sends one synthetic sentence, reports only model match, dimensions, 
 
 ## D06 and indexing integration still outstanding
 
-The adapter does not implement the D06 dense-unit planner, tokenizer pin, serializer, table/header handling, overflow/readiness policy, Qdrant physical layout, MaxSim query, canonical-chunk roll-up, RRF or index-generation manifest. Those remain separate approved contracts and implementation tasks. This adapter alone does not authorize embedding a corpus, creating a collection, writing vectors, running a canary or deploying.
+The adapter does not implement the D06 dense-unit planner, tokenizer artifact pin/hash verification, serializer, table/header handling, overflow/readiness policy, Qdrant physical layout, MaxSim query, canonical-chunk roll-up, RRF or index-generation manifest. The owner has approved the D06 design defaults; these remain separate implementation and evidence tasks. The numeric token budget, exact physical layout, candidate K, score aggregation and capacity/latency thresholds remain open. This adapter alone does not authorize embedding a corpus, creating a collection, writing vectors, running a canary or deploying.
