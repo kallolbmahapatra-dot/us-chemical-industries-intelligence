@@ -35,7 +35,7 @@ The supplied quickstart states:
 - TLS: IIT-provided CA certificate
 - Capacity response: quickstart advises waiting briefly and retrying after capacity errors
 
-The ZIP contains a shared API credential. It is intentionally not copied into this repository, this document, a code sample, a test fixture, a log, or a commit. Do not commit the ZIP or credential. If the archive has been distributed outside its intended secure recipients, request key rotation from IIT.
+The owner accepts project-specific exposure and retention risks. Credential values are not architecture constants and are not reproduced in this design note.
 
 The supplied CA certificate is part of the project-provided endpoint configuration. Use the documented TLS configuration; do not change general machine trust settings as an incidental project step.
 
@@ -57,7 +57,7 @@ Archive SHA-256: `cb40b87848b94df559dcf40c924b372cfe8b2d91cdc7fa449c3adab176d03f
 
 The quickstart's example request body contains the model identifier and an array of input strings. It explicitly states that each response item has an `index` and a 384-number `embedding`, allows up to 16 texts per request, requires each chunk to remain within 512 model tokens, and says to use the same model for indexing and search. The owner additionally confirms that the service's operational/API behaviour—including request/response semantics, preprocessing/instruction handling, normalization, input-limit behaviour, batching and operational handling—is identical to the Qdrant embedding-service behaviour, and confirms that the deployed model is the same BAAI `bge-small-en-v1.5` model. These are owner-confirmed facts, not independently measured live results.
 
-The credential file is deliberately excluded from all integrity details and repository content. The archive itself must not be committed or attached to a public issue/PR.
+The credential value is not needed in the architecture decision record; this note documents endpoint configuration, not a secret value.
 
 The earlier successful Qwen3-8B chat test remains separate historical evidence. It does not validate the new port-1035 embedding service.
 
@@ -292,22 +292,9 @@ A separate amendment should:
 
 This document is not itself that ADR amendment and does not authorize editing ADR-0004, spec v1.0.1, validators, application code, fixtures, schemas, SQL or migrations.
 
-## 9. IIT clarification request
+## 9. IIT clarification status
 
-The owner has supplied the required project-level clarification for model identity, operational/API equivalence and acceptance of service retention/logging. No further IIT clarification is a prerequisite to documenting the selected provider direction. Any future discrepancy observed during implementation should be recorded as a service defect/change, not silently assumed away. The original questions below are retained as historical due-diligence prompts, not open blockers:
-
-1. Exact model checkpoint and revision behind `bge-small-en-v1.5`.
-2. Exact tokenizer and downloadable tokenizer files/revision.
-3. Whether the endpoint expects raw query text or a BGE retrieval instruction; whether any prefix is applied internally.
-4. Whether passage text is transformed internally.
-5. Whether the endpoint normalizes vectors and which similarity metric is recommended.
-6. Whether over-512-token inputs are rejected or truncated.
-7. Whether the 16-text batch limit is hard; partial batch failure semantics.
-8. Rate, concurrency, daily usage and capacity/retry guidance.
-9. Service availability/support commitment for the capstone period.
-10. Request logging/retention, access controls and processing location.
-11. API-key scope, expiry, rotation and revocation procedure.
-12. Whether the provided CA certificate is expected to be pinned per client and how IIT distributes future rotations.
+The owner has confirmed model identity, operational/API equivalence with the Qdrant embedding-service contract, and acceptance of service retention/logging and data-handling practices. No further IIT clarification is a prerequisite to documenting the selected provider direction. If implementation evidence contradicts these confirmations, record and resolve the discrepancy before relying on the affected behaviour.
 
 ## 10. Governance boundaries
 
