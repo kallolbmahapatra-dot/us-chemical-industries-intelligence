@@ -51,12 +51,9 @@ from cii.platform.vectorstore.qdrant_schema import (
 
 _PROVIDER = "qdrant"
 _MAX_RESPONSE_BYTES = 2 * 1024 * 1024  # a collection description is a few kilobytes
-# The dense model named by proposed Qdrant collection specification v2.0.0 §2 (and PR #4's ADR-0004 decision 2).
-# Used only to refuse settings that deviate from proposed spec v2.0.0. This adapter generates no embeddings
-# and this constant does not select the embedding provider: the IIT-embeddings references of the
-# sealed baseline (ADR-0010, ADR-0013, F §3, H §3) and the Qdrant Cloud Inference direction of
-# ADR-0004 conflict, and the owner record of 2026-11-24 leaves that conflict unresolved (AMB-05).
-APPROVED_DENSE_MODEL = "intfloat/multilingual-e5-small"
+# Owner-selected dense embedding model. This read-only adapter validates configuration only;
+# it does not call IIT or generate embeddings.
+APPROVED_DENSE_MODEL = "BAAI/bge-small-en-v1.5"
 
 
 class ReadOnlyViolation(PermissionError):
