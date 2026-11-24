@@ -300,7 +300,7 @@ v2.0.0 amendment. L-11 remains open.
 
 **Decided by the owner; not a recommendation.** Use the filter-driven 11-index set. The
 `issuer_ids` index type is `keyword`; omit provenance echoes E1
-(`source_artifact_id`, `source_sha256`, `parser_version`, `embedding_model)); keep
+(`source_artifact_id`, `source_sha256`, `parser_version`, `embedding_model`)); keep
 `section_title` and `heading_path` inside `locator` only (D1). `normalized_artifact_id`
 remains required for locator offsets and the Recall@k match key.
 
