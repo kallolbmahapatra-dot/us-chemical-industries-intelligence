@@ -90,7 +90,7 @@ def domicile(e: CatalogueEntry) -> str:
 # value: the rows shown always correspond to the widgets (UI-DEF-05).
 empty_filters = [label for label, value in (("Category", classes), ("Availability tier", tiers)) if not value]
 if empty_filters:
-    rows, total = [], 0
+    rows, total, listing = [], 0, None
 else:
     query = CatalogueSearch(
         text=text or None,
@@ -104,18 +104,29 @@ else:
     )
     with st.spinner("Searching the catalogue…"):
         listing = service_call(
-            lambda: state.fetch_all(lambda n: state.services().catalogue.search(query.model_copy(update={"page": n}))),
+            lambda: state.fetch_all(
+                lambda n: state.services().catalogue.search(query.model_copy(update={"page": n})),
+                key=lambda e: e.issuer.issuer_id,
+            ),
             fallback=None,
-            what="The company catalogue",
+            what="The catalogue search",
         )
     if listing is None:
         footer()
         st.stop()
     rows, total = listing.items, listing.total
+note = state.listing_note(listing, "matching issuers") if listing is not None else None
 
 k1, k2, k3, k4 = st.columns(4)
 for col, key, label, value, help_ in (
-    (k1, "shown", "Issuers shown", total, "Matching the current filters."),
+    # The rows shown, never the service's total above a truncated list (UI-06); the note below says why.
+    (
+        k1,
+        "shown",
+        "Issuers shown",
+        len(rows),
+        f"{len(rows):,} of {total:,} matching issuers are shown." if note else "Matching the current filters.",
+    ),
     (k2, "ready", "Research-ready", sum(e.chat_enabled for e in rows), "Indexed filings and financial facts."),
     (
         k3,
@@ -153,8 +164,8 @@ table = [
 ]
 
 st.markdown(f"### Results · {len(rows)}")
-if len(rows) < total:  # only when the bounded paging stopped early
-    st.caption(f"Showing the first {len(rows):,} of {total:,} matching issuers; narrow the filters to see the rest.")
+if note:  # paging stopped early: bounded, repeated rows or a short service listing
+    st.caption(note)
 if empty_filters:
     with st.container(key="cii-glass-secondary-empty"):
         st.markdown(

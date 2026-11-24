@@ -15,6 +15,7 @@ Without an established archive CIK, or for a citation that failed validation, no
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
+from decimal import Decimal
 from urllib.parse import urlsplit
 from uuid import UUID
 
@@ -218,8 +219,22 @@ def render_citations(
 
 
 # ------------------------------------------------------------------------------------------ calculations
-def _fmt_input_value(v) -> str:  # type: ignore[no-untyped-def]
-    return fmt_usd_m(v) if v is not None else "—"
+def fmt_fact_value(v: Decimal | None, unit: str | None) -> str:
+    """A reported fact value in its own unit (UI-06): only US-dollar amounts get a dollar sign. Inputs used to be
+    shown as "$…M" whatever their unit, so share counts and per-share amounts read as dollar millions."""
+    if v is None:
+        return "—"
+    u = (unit or "").strip()
+    sign = "−" if v < 0 else ""
+    if u == "USD":
+        return fmt_usd_m(v)
+    if u.lower() in ("usd/shares", "usd/share", "usd-per-shares"):
+        return f"{sign}${abs(v):,.2f} per share"
+    if u.lower() == "shares":
+        return f"{sign}{abs(v) / Decimal(1_000_000):,.1f}M shares"
+    if u.lower() == "pure":
+        return f"{sign}{abs(v).normalize():f}"
+    return f"{sign}{abs(v):,} {u}".rstrip()
 
 
 def render_calculation(
@@ -271,7 +286,8 @@ def render_calculation(
                 continue
             rows.append(
                 f"| {plain(i.role)} | {plain(i.concept_group or '—')} | {code(f.tag)} | "
-                f"{_fmt_input_value(f.value_numeric)} | {period_range(f.period_start, f.period_end)} | "
+                f"{md_escape(fmt_fact_value(f.value_numeric, f.unit))} | "
+                f"{period_range(f.period_start, f.period_end)} | "
                 f"{plain(f.form)} filed {fmt_date(f.filed_date)} · {code(f.accession_number)} |"
             )
         if c.trace.inputs:

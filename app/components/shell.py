@@ -59,12 +59,10 @@ def _rail_selection() -> None:
     with st.container(key="cii-rail-selection"):
         missing = state.unresolved_selection()
         st.markdown(f"**Selected companies** · {len(entries) + len(missing)}/{SELECTION_MAX_ISSUERS}")
-        if missing and state.catalogue_unavailable():  # an error must not make the selection look empty (UI-05)
-            n = len(missing)
-            st.caption(
-                f"{n} selected compan{'y' if n == 1 else 'ies'} cannot be shown because the company catalogue is "
-                "unavailable."
-            )
+        if missing:  # an error or a catalogue refresh must not make the selection look smaller (UI-05, UI-06)
+            from .context_panel import unresolved_selection_note
+
+            st.caption(unresolved_selection_note() or "")
         elif not entries:
             st.caption("None selected. Use the catalogue or the research context panel.")
         if entries:
@@ -88,10 +86,26 @@ def demo_banner() -> None:
         )
 
 
+def _catalogue_banner() -> None:
+    """The one place a catalogue load failure is reported (UI-06), whichever panels needed the catalogue."""
+    failure = state.catalogue_failure()
+    if failure is None:
+        return
+    if since := state.catalogue_stale_since():
+        st.warning(
+            f"**The company catalogue could not be refreshed.** Data loaded {fmt_et(since)} is shown, so tiers, "
+            f"readiness and freshness may be out of date. {failure.markdown()}",
+            icon=":material/history:",
+        )
+    else:
+        st.error(f"**The company catalogue is unavailable.** {failure.markdown()}", icon=":material/cloud_off:")
+
+
 def page_header(
     eyebrow: str, title: str, subtitle: str | None = None, actions: Callable[[], None] | None = None
 ) -> None:
     demo_banner()
+    _catalogue_banner()
     flashed = state.flash()
     with st.container(key="cii-page-header"):
         if actions is None:

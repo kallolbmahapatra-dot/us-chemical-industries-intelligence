@@ -17,7 +17,14 @@ from .format import fmt_date, fmt_et
 from .nav import path
 from .safe import md_escape, plain
 
-CORPUS_DAYS = 1825  # corpus window (conventions §4: 1,825 calendar dates)
+# Provisional default for the filing-date range (UI-06). J §5 makes the corpus window the default range; the window
+# itself is defined per corpus manifest (conventions glossary, D-11) and no service reports it (UI-GAP-09). 1,825
+# dates is the conventions' default and D-11's recommended default — D-11 is OPEN, so this is not an approved value.
+PROVISIONAL_CORPUS_DAYS = 1825
+WINDOW_HELP = (
+    "Defaults to the last 1,825 days up to the catalogue date. This is a provisional corpus window: the services do "
+    "not report the actual window yet. Leaving the full default range applies no date filter."
+)
 SCOPE_LABELS = {"companies": "Selected companies", "industry": "Industry-wide", "catalogue": "Catalogue & help"}
 SCOPE_SHORT = {"companies": "Companies", "industry": "Industry", "catalogue": "Catalogue"}
 
@@ -30,6 +37,9 @@ def picker_label(e: CatalogueEntry) -> str:
 
 def _on_picker_change() -> None:
     ids = list(st.session_state.get("cii-ctx-picker") or [])
+    # The picker lists only issuers the catalogue describes now; selected ones it cannot show stay selected until
+    # removed explicitly, instead of being dropped by an unrelated change (UI-06).
+    ids += [i for i in state.unresolved_selection() if i not in ids]
     msg = state.update_scope(ids=ids)
     if msg:
         state.flash(msg, kind="warning")  # update_scope returns escaped Markdown
@@ -46,27 +56,52 @@ def open_issuer(issuer_id: UUID) -> None:
     st.session_state["cii.issuer_detail"] = issuer_id
 
 
-def corpus_window() -> tuple[date, date]:
-    end = state.catalogue_date() or date.today()
-    return end - timedelta(days=CORPUS_DAYS - 1), end
+def remove_unlisted() -> None:
+    """Remove selected issuers that a complete, current catalogue no longer lists."""
+    idx = state.catalogue_index()
+    msg = state.update_scope(ids=[i for i in state.selection_ids() if i in idx])
+    if msg:
+        state.flash(msg, kind="warning")  # update_scope returns escaped Markdown
+
+
+def corpus_window() -> tuple[date, date] | None:
+    """The provisional default filing-date range: PROVISIONAL_CORPUS_DAYS dates ending on the catalogue date.
+
+    The end is the catalogue snapshot date the services report; without one, the newest availability check in
+    the catalogue (the same information, per issuer). Never the wall clock (UI-06); None when neither is known.
+    """
+    end = state.catalogue_date()
+    if end is None:
+        checks = [e.last_success_at for e in state.catalogue_index().values() if e.last_success_at]
+        end = max(checks).date() if checks else None
+    if end is None:
+        return None
+    return end - timedelta(days=PROVISIONAL_CORPUS_DAYS - 1), end
+
+
+def window_fiscal_years(window: tuple[date, date] | None, extra: list[int] | None = None) -> list[int]:
+    """Fiscal-year labels for the years the window touches (newest first), plus years already saved, so a saved
+    year is never hidden or silently dropped. Which periods actually have data is not exposed yet (UI-GAP-09)."""
+    years = set(extra or [])
+    if window is not None:
+        years |= set(range(window[0].year, window[1].year + 1))
+    return sorted(years, reverse=True)
 
 
 def fiscal_year_options(extra: list[int] | None = None) -> list[int]:
-    """Recent fiscal years ending at the catalogue date's year (newest first), plus any years already saved in
-    the filters so a saved year is never hidden or silently dropped. The corpus window and the periods that
-    actually have data are not exposed by any service yet (UI-GAP-09)."""
-    end = corpus_window()[1]
-    return sorted({*range(end.year - 3, end.year + 1), *(extra or [])}, reverse=True)
+    return window_fiscal_years(corpus_window(), extra)
 
 
 def _on_filters_change() -> None:
-    start, end = corpus_window()
-    rng = st.session_state.get("cii-ctx-dates") or ()
+    window = corpus_window()
+    rng = tuple(st.session_state.get("cii-ctx-dates") or ())
     current = state.filters()
     date_from, date_to = current.filing_date_from, current.filing_date_to
-    if isinstance(rng, (tuple, list)) and len(rng) == 2:
-        date_from = None if rng[0] == start else rng[0]
-        date_to = None if rng[1] == end else rng[1]
+    if len(rng) == 2:  # a complete range; equal to the default window = no filter
+        date_from = None if window and rng[0] == window[0] else rng[0]
+        date_to = None if window and rng[1] == window[1] else rng[1]
+    elif not rng and window is None:  # cleared, with no default range to fall back to
+        date_from = date_to = None
     years = sorted(st.session_state.get("cii-ctx-years") or [])
     # model_copy keeps fields this panel does not edit (e.g. form_families set by the service): a UI change
     # must not reset them to their defaults.
@@ -162,6 +197,14 @@ def render_inspector(*, last_citations: list | None = None, latest_asked: bool =
         render_selected_cards(entries, key="ctx")
         if note := unresolved_selection_note():
             st.caption(note)
+            if _unresolved_removable():
+                st.button(
+                    "Remove companies no longer listed",
+                    icon=":material/playlist_remove:",
+                    key="cii-remove-unlisted",
+                    on_click=remove_unlisted,
+                    type="tertiary",
+                )
         elif not entries:
             st.caption("No company selected. Pick up to five, or switch the scope to industry-wide.")
 
@@ -183,21 +226,36 @@ def render_inspector(*, last_citations: list | None = None, latest_asked: bool =
         # --- Filings -----------------------------------------------------------------------------
         with st.container(key="cii-sec-title-filings"):
             st.markdown("Filings")
-        start, end = corpus_window()
+        window = corpus_window()
         flt = state.filters()
-        value = (flt.filing_date_from or start, flt.filing_date_to or end)
-        st.session_state["cii-ctx-dates"] = value
-        st.date_input(
-            "Filing date range",
-            key="cii-ctx-dates",
-            # Widen the bounds to a saved range outside the window instead of raising (which took the panel
-            # down) or clamping (which would misstate the filter actually applied).
-            min_value=min(start, *value),
-            max_value=max(end, *value),
-            format="YYYY-MM-DD",
-            on_change=_on_filters_change,
-            help="Defaults to the five-year corpus window ending on the catalogue date.",
-        )
+        if window is not None:
+            start, end = window
+            value = (flt.filing_date_from or start, flt.filing_date_to or end)
+            st.session_state["cii-ctx-dates"] = value
+            st.date_input(
+                "Filing date range",
+                key="cii-ctx-dates",
+                # Widen the bounds to a saved range outside the window instead of raising (which took the panel
+                # down) or clamping (which would misstate the filter actually applied).
+                min_value=min(start, *value),
+                max_value=max(end, *value),
+                format="YYYY-MM-DD",
+                on_change=_on_filters_change,
+                help=WINDOW_HELP,
+            )
+        else:  # no catalogue date at all: show the saved range only, never one ending on today's date (UI-06)
+            saved = tuple(d for d in (flt.filing_date_from, flt.filing_date_to) if d is not None)
+            st.session_state["cii-ctx-dates"] = saved if len(saved) == 2 or flt.filing_date_from else ()
+            st.date_input(
+                "Filing date range",
+                key="cii-ctx-dates",
+                format="YYYY-MM-DD",
+                on_change=_on_filters_change,
+                help=WINDOW_HELP,
+            )
+            st.caption("The catalogue date is not reported, so no default filing-date range is applied.")
+            if flt.filing_date_to and not flt.filing_date_from:  # never hide a saved filter the picker cannot show
+                st.caption(f"Filter applied: filed on or before {fmt_date(flt.filing_date_to)}.")
         years = sorted(fiscal_year_options(flt.fiscal_years))
         st.session_state["cii-ctx-years"] = list(flt.fiscal_years)
         st.pills(
@@ -251,17 +309,35 @@ def scope_explanation(entries: list[CatalogueEntry], idx: dict[UUID, CatalogueEn
 
 
 def unresolved_selection_note() -> str | None:
-    """Explains selected companies that cannot be shown, so an error never makes the selection look empty."""
+    """Explains selected companies that cannot be shown, so neither an error nor a catalogue refresh makes the
+    selection look smaller than it is (UI-05, UI-06)."""
     missing = state.unresolved_selection()
     if not missing:
         return None
     n = len(missing)
+    some = f"{n} selected compan{'y' if n == 1 else 'ies'}"
     if state.catalogue_unavailable():
         return (
-            f":material/cloud_off: {n} selected compan{'y' if n == 1 else 'ies'} cannot be shown because the "
-            "company catalogue is unavailable. The selection is kept."
+            f":material/cloud_off: {some} cannot be shown because the company catalogue is unavailable. "
+            "The selection is kept."
         )
-    return None
+    if not state.catalogue_complete():
+        return f":material/info: {some} cannot be shown because the catalogue list was not loaded completely."
+    names = [state.known_name(i) for i in missing]
+    who = ", ".join(plain(x, 48) for x in names if x) or some
+    unnamed = sum(x is None for x in names)
+    if unnamed and any(names):
+        who += f" and {unnamed} other{'s' if unnamed != 1 else ''}"
+    verb = "is" if n == 1 else "are"
+    return (
+        f":material/playlist_remove: {who} {verb} no longer listed in the company catalogue (removed or "
+        f"reclassified). {'It stays' if n == 1 else 'They stay'} selected until you remove "
+        f"{'it' if n == 1 else 'them'}; research about {'it' if n == 1 else 'them'} may fail."
+    )
+
+
+def _unresolved_removable() -> bool:
+    return bool(state.unresolved_selection()) and not state.catalogue_unavailable() and state.catalogue_complete()
 
 
 def _source_context(entries: list[CatalogueEntry], citations: list, *, latest_asked: bool = False) -> None:

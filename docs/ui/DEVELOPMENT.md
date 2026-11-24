@@ -101,8 +101,25 @@ one; a transient failure keeps the last known session and selection and says so.
 loaded, selected companies are reported as "cannot be shown", never as an empty selection. Reopening an answer
 from the history asks before it replaces a conversation that has questions of its own.
 
-**Lists.** Load paged lists with `state.fetch_all(...)` (bounded at `MAX_PAGES` requests) and say so when the bound
-stops early; never show a total above a truncated list (UI-DEF-08).
+**Lists.** Load paged lists with `state.fetch_all(fetch, key=…)` (bounded at `MAX_PAGES` requests). Pass a row key:
+rows are de-duplicated and loading stops when a page repeats rows or is not the page asked for (UI-06). Show
+`state.listing_note(listing, noun)` when a list is shorter than its total — it names the reason (bound, repeated
+rows, short service listing) — and never show a total above a truncated list: headings and KPIs count the rows
+shown ("N of M") (UI-DEF-08, UI-06).
+
+**Catalogue index (UI-06).** `state.catalogue_index()` loads quietly: a failure is reported once, by the banner in
+`shell.page_header`, and retried after `CATALOGUE_RETRY_S`; a failed refresh keeps the last index and the banner
+says it may be out of date. Besides the J §11 five-minute TTL, a changed `SystemStatus.catalogue_as_of` reloads the
+index (no catalogue version exists, UI-GAP-08). Selected issuers the index cannot describe are never dropped
+silently: `context_panel.unresolved_selection_note()` explains why (catalogue unavailable, list incomplete, no
+longer listed), they stay selected until removed explicitly, and widget defaults are filtered to the options.
+
+**Dates and values (UI-06).** The default filing-date range is `PROVISIONAL_CORPUS_DAYS` (1,825) dates ending on the
+catalogue date — the conventions' default and D-11's recommended default, not an approved value (D-11 is open) —
+and never ends on the wall clock; without any catalogue date no default range is applied. Format fact values with
+`evidence.fmt_fact_value(value, unit)`: only US-dollar amounts get a dollar sign, and escape the result like any
+other value placed in Markdown. AppTest renders the rail (it lives in `app/main.py`) only on an app's first run;
+test rail behaviour by rendering `shell._rail_selection()` with `AppTest.from_function`.
 
 ## 4. Tests
 

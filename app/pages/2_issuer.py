@@ -37,7 +37,14 @@ def refresh_outcome(job: JobRef) -> tuple[str, str]:
 idx = state.catalogue_index()
 issuer_id = st.session_state.get("cii.issuer_detail")
 if issuer_id is None or issuer_id not in idx:
-    page_header("Data", "Issuer details", "Choose an issuer in the Company catalogue to see its details.")
+    name = state.known_name(issuer_id) if issuer_id is not None else None
+    if issuer_id is not None and state.catalogue_unavailable():  # an error, not a removal (the banner says why)
+        subtitle = "The issuer's details cannot be shown while the company catalogue is unavailable."
+    elif name and state.catalogue_complete():  # listed earlier in this session, gone after a refresh (UI-06)
+        subtitle = f"{plain(name)} is no longer listed in the company catalogue, so its details cannot be shown."
+    else:
+        subtitle = "Choose an issuer in the Company catalogue to see its details."
+    page_header("Data", "Issuer details", subtitle)
     st.page_link(path("catalogue"), label="Open the Company catalogue", icon=":material/apartment:")
     footer()
     st.stop()

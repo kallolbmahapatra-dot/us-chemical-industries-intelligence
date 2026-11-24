@@ -174,7 +174,9 @@ def test_sources_fiscal_years_follow_the_catalogue_date(no_network):
     at.run()
     at.switch_page("pages/5_sources.py").run()
     assert not at.exception, at.exception
-    assert at.multiselect(key="src-years").options == ["FY2030", "FY2029", "FY2028", "FY2027"]  # was hard-coded
+    # UI-03: derived from the catalogue date, not hard-coded. UI-06: every year the provisional 1,825-day window
+    # (2025-01-17 → 2030-01-15) touches, not only the last four.
+    assert at.multiselect(key="src-years").options == ["FY2030", "FY2029", "FY2028", "FY2027", "FY2026", "FY2025"]
 
 
 # ------------------------------------------------------------------------------- UI-03 / UI-DEF-09 cache expiry
