@@ -1,9 +1,9 @@
-# AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 6)
+# AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 7)
 
 **Status:** PROPOSAL. **AMB-08 is not resolved.** D04–D07, D09–D11 and D12's port, canary and
 M1-wording choices are open. **AMB08-D03 Option A was owner-selected on 2026-11-24.** **AMB08-D08 Option A was owner-selected on 2026-11-24:** draft a
 separately versioned spec v2.0.0 and ADR-0004 amendment note for later approval. Drafting only;
-v1.0.1 remains governing until the complete replacement text is separately approved. **Three AMB-08 decisions/directions are recorded:** AMB08-D01 Option A and its scoped visitor-data
+v1.0.1 remains governing until the complete replacement text is separately approved. **Four AMB-08 decisions/directions are recorded:** AMB08-D01 Option A and its scoped visitor-data
 retention direction, AMB08-D02 and AMB08-D03 Option A (2026-11-24; below), and the CII data-handling scope
 (D12-R, 2026-11-23; next section).
 Nothing else here is approved. Spec
