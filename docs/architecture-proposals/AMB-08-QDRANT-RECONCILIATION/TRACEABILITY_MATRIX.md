@@ -1,13 +1,16 @@
 # AMB-08 — Traceability Matrix (revision 6)
 
 **Status:** Historical traceability/evidence record, not an approved implementation contract.
-D01–D05, high-level D06 dense-unit direction, D07 no-phrase direction, D08-A drafting authority,
-D09-A, D10-B (keyword/E1/D1) and D11-A1, and D12-R have owner-selected outcomes. D06's detailed
-contract and D07's formal amendment remain open; D12's port, canary and M1 wording remain open.
-D09–D11's evidence gates remain open, and these selections do not approve spec v2.0.0 or authorize
-implementation. This matrix preserves the source audit and separates provider-specific evidence
-from selected architecture.
-**Date:** 2026-11-24 (revision 6) · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18` ·
+D01–D05, the high-level D06 dense-unit direction and D06 investigation directions (Option B first,
+minimum splitting, explicit over-limit handling), D07 no-phrase direction, D08-A drafting authority,
+D09-A, D10-B (keyword/E1/D1), D11-A1 and D12-R have owner-selected outcomes at their recorded scope.
+D06's detailed contract, D07's formal amendment and D12's canary/M1 wording remain open. D09–D11
+evidence gates remain open. These directions do not approve spec v2.0.0 or authorize implementation.
+This matrix preserves source provenance and separates historical provider evidence from current
+owner-selected architecture.
+**Revision 7 change record (2026-11-24):** The owner directed Option B multivector/MaxSim as the first D06 physical-layout investigation, minimum splitting, and explicit reason-coded over-limit handling. These are investigation directions only, not final D06 approval. Option A remains fallback; Option C remains blocked by D04-A. D12 documentation now separates the IIT BGE embedding provider from Qdrant raw-vector storage and distinguishes IIT data-handling acceptance from D12-R Qdrant residency. No implementation or live operation is authorized.
+
+**Date:** 2026-11-24 (revision 7) · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18` ·
 **Implementation reviewed:** PR #5 head `660f08f91a007cb23ac5d695b2fe1fdca17030e3` (read only).
 Line numbers (`Lnnn`) refer to the files as they stand at that commit unless a PR #5 file is named.
 
@@ -130,7 +133,7 @@ as a sole verdict (live-only items are flagged inside PC-22, PC-23, PC-24, PC-28
 | N-17 | The tokenizer's normaliser turns newlines into whitespace: the `\n\n` separator costs 0 tokens and the model does not see paragraph breaks | E1.3 (M) | D06a |
 | N-18 | C3's 40-row table groups (`CHK` L23) exceed the budget; about 13–15 rows fit with a capped header | E1.3 (M) | D06b |
 | N-19 | Historical Qdrant Cloud Inference/E5 behaviour only; owner-selected IIT BGE service has separately owner-confirmed Qdrant-equivalent operational/API behaviour; do not infer E5 prefixes/model vector compatibility | CI-2 … CI-4, CI-6, CI-9 (D) | D06, D09, D12 |
-| N-20 | The v1.20.x API has no embed-only path, and the open-source server does not implement `Document` inference, so the CI/local `qdrant/qdrant` container (C4 L257–258) cannot use Cloud Inference | CI-11, CI-12 (D) | D12 |
+| N-20 | Historical Qdrant Cloud Inference/E5 constraint only: the reviewed v1.20.x API has no embed-only path and the open-source server does not implement `Document` inference. This does not constrain the owner-selected IIT BGE client-side embedding path; CI uses fake embeddings and Qdrant raw-vector operations | CI-11, CI-12 (D); owner provider direction | D12 |
 | N-21 | Phrase matching is independent of BM25 scoring and serves only the Phrase Match filter; no CII filter or query uses it | QD-2 (D); F L770–777, I L155 (R) | D07 |
 | N-22 | BM25 `k`/`b` are query-time (named `k`, defaults 1.2/0.75); BM25 statistics are per shard and stale after deletes until optimisation | QD-4, QD-5 (D) | D07; LIN-03 |
 | N-23 | G §5.3 already uses `fiscal_quarter_of`/`next_fiscal_year_end` with the 10-day 52/53-week tolerance of AVR L167 | G L274–281; AVR L167 (R) | D11 |
@@ -170,10 +173,10 @@ as a sole verdict (live-only items are flagged inside PC-22, PC-23, PC-24, PC-28
 | Frozen retrieval config | `CHK` freeze; L §3.4 | `lexical_config_hash`, `embedding_canary_hash` before freeze | `lexical_config`; canary | D07, D12 |
 | Free-tier capacity | D-15; H §4.6; R-05 | sizing before every build | D09, D10, L-11 | D09, D10 |
 | Lexical mode by capability | D-17; A-06 | full-text BM25 if ≥ 1.20 | `qdrant_fulltext_bm25` | D07 |
-| Dense via Cloud Inference, rebuildable index, failure behaviour | A4 L28–33 | model, 384, no cross-model mixing | payload proposal §10 | D06, D12 |
+| Dense vectors from IIT BGE; Qdrant stores/searches raw vectors; rebuildable index and failure behaviour | Owner provider direction; PR #12 | model identity, dimension, canary and no cross-model mixing | payload proposal §10; D12 addendum | D06, D12 |
 | 512-token hard limit, room for tokenizer and prefix | S §6 L160 | cap on actual tokens of `embed_text` | Historical E5 500-token working-budget proposal only; not approved for BGE | D06b |
 | No caller prefix | S §6 L149; CI-2, CI-3 | `Document.text` = `embed_text` / raw query | R9 | D06a |
-| CI without live calls | N L8 | store contract usable without Cloud Inference | raw-vector mode | D12 |
+| CI without live calls | N L8 | provider client is mocked; Qdrant raw-vector store can be tested independently | deterministic fake embeddings | D12 |
 | Enums registered | C L77, L5 | status enum in C §3 | D01 amendment | D01 |
 | Date/time conventions | C L245–246, L252 | dates are dates; FY label rule | integer dates; derived FY | D02, D11 |
 | No new canonical source for `fiscal_year` | E (D-29); standing instruction | derived payload value only | rule A1 | D11 |
