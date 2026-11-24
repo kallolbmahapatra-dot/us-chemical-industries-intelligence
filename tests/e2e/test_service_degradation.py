@@ -137,3 +137,17 @@ def test_expired_research_session_is_announced(no_network):
     text = texts(at)
     assert "no longer available, so a new one was started" in text
     assert "company selection and filing filters were cleared" in text
+
+
+def test_history_reopen_failure_is_explained_and_stays_on_history(no_network):
+    base = build_services()
+    err = CIIError(ErrorCode.TOOL_FAILED, "Stored answer unavailable.")
+    at = _app(replace(base, research_history=Wrap(base.research_history, answer=_raise(err))))
+    at.segmented_control(key="cii-ctx-scope").set_value("catalogue").run()
+    at.chat_input(key="cii-composer").set_value("What can CII do?").run()
+    at.switch_page("pages/7_history.py").run()
+    at.button(key="hist-open-0").click().run()
+    assert not at.exception, at.exception
+    text = texts(at)
+    assert "Stored answer unavailable." in text and "could not be reopened" in text
+    assert any(b.key == "hist-open-0" for b in at.button)  # still on the history page

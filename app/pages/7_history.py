@@ -27,19 +27,20 @@ if hist_svc is None:
 runs = service_call(lambda: hist_svc.history(state.session_id()), fallback=[], what="Session history")
 
 
-def reopen(query_run_id) -> None:  # type: ignore[no-untyped-def]
-    env = service_call(
-        lambda: hist_svc.answer(state.session_id(), query_run_id), fallback=None, what="This answer", quiet=True
-    )
+def reopen(query_run_id) -> bool:  # type: ignore[no-untyped-def]
+    """Load a stored answer into a new research thread. Shows why and returns False when it cannot."""
+    env = service_call(lambda: hist_svc.answer(state.session_id(), query_run_id), fallback=None, what="This answer")
     run = next((r for r in runs if r.query_run_id == query_run_id), None)
     if env is None or run is None:
-        return
+        st.warning("This answer could not be reopened. The question is still listed here.", icon=":material/info:")
+        return False
     state.new_research()
     turn = state.add_turn(run.question)
     turn.envelope = env
     turn.restored = True
     turn.progress_reported = False
     turn.asked_at = run.asked_at
+    return True
 
 
 if not runs:
@@ -67,14 +68,14 @@ else:
                 )
                 st.markdown(badges.RUN[r.status])
             with act:
+                # Reopen in the script body (not on_click) so a failure is shown here instead of switching
+                # to the research page with nothing loaded.
                 if st.button(
                     "Open",
                     icon=":material/open_in_full:",
                     key=f"hist-open-{n}",
-                    on_click=reopen,
-                    args=(r.query_run_id,),
                     help="Reopen this answer in the research view.",
-                ):
+                ) and reopen(r.query_run_id):
                     st.switch_page(path("research"))
 
 footer()
