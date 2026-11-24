@@ -1,4 +1,4 @@
-"""Read-only Qdrant Cloud adapter (ADR-0004; proposed Qdrant collection specification v2.0.0).
+"""Read-only Qdrant adapter for the owner-selected IIT BGE retrieval architecture.
 
 The adapter issues HTTPS ``GET`` requests only (``/`` and ``/collections/{name}``). It has no
 method that creates, modifies or deletes a collection, index or point, and an httpx request hook
@@ -173,11 +173,10 @@ def inspect_collection(
 
 
 def require_ready(inspection: CollectionInspection) -> CollectionInspection:
-    """Raise ``INDEX_NOT_READY`` unless the inspection conforms to proposed Qdrant collection specification v2.0.0.
+    """Raise ``INDEX_NOT_READY`` unless the inspection passes the legacy schema check.
 
-    This is a configuration check against the proposed spec v2.0.0 only. That spec conflicts with the
-    architecture's index and payload contracts (AMB-08, unresolved), so passing it does not mean
-    the collection satisfies the M6 retrieval contract, and it must not be used as the M6 gate.
+    This legacy validator has not yet been reconciled with the complete v2.0.0 contract. Passing it
+    does not establish M6 readiness and must not be used to approve a collection.
     """
     if inspection.ok:
         return inspection
@@ -185,7 +184,7 @@ def require_ready(inspection: CollectionInspection) -> CollectionInspection:
         ErrorCode.INDEX_NOT_READY,
         retryable=False,
         message=(
-            "The Qdrant collection does not conform to proposed Qdrant collection specification v2.0.0 "
+            "The Qdrant collection does not conform to the current legacy schema check "
             "(temporary check; AMB-08)."
         ),
         failure="schema_mismatch",
