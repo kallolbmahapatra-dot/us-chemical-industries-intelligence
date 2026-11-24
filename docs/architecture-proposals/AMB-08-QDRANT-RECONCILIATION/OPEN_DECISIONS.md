@@ -1,7 +1,8 @@
 # AMB-08 — Open Decisions Register (revision 4)
 
-**Status:** PROPOSAL for owner decision. **AMB-08 is not resolved.** D01–D11 and D12's port,
-canary and M1-wording choices are open. **One owner decision is recorded:** D12-R, the CII
+**Status:** PROPOSAL for owner decision. **AMB-08 is not resolved.** D01–D07, D09–D11 and D12's
+port, canary and M1-wording choices are open. **AMB08-D08 is owner-decided: Option A (2026-11-24),
+authorising drafting only; the proposed v2.0.0 text still requires separate owner approval.  **One owner decision is recorded:** D12-R, the CII
 data-handling scope (residency, retention and visitor data), decided by the owner on 2026-11-23
 (§AMB08-D12, "D12-R — Owner decision recorded"). "Recommended" is the architect's recommendation,
 not a decision. **No other part of this package is approved:** `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` remains the only
@@ -72,7 +73,7 @@ this matrix.
 | AMB08-D05 | Collection naming | **A** `cii_{env}_{index_id}`, reserved canary prefix, segment definitions | B single `cii_dev_v1` · C `cii_dev_v1` for canary + A | One collection per chunker and index; passes PR #5's name allowlist; replaces S's `cii_dev_v1` (S amendment); owner maps `{env}` | none | none | names, manifest rows, config default | none | L-09 | B-CREATE |
 | AMB08-D06 | Embedding input and chunk size | **a-A** fixed serialization · **b-T1** tokenizer-aware cap of 500 actual tokens · **c-Z1** keep targets, report effective sizes | a: B, C · b: T2, T3, T4 · c: Z2, Z3 | No silent truncation; pinned tokenizer at M3; effective C1/C2 sizes converge; corpus distribution measured at M3 | none | chunker output, cap check, table row groups, header | effective sizes reported; canary texts | none | L-06; M3 corpus measurement | B-M3, B-BUILD |
 | AMB08-D07 | BM25 text index | **B** word, lowercase, Snowball English, English stopwords, BM25, **no phrase matching** | A = B + phrase matching (S-conformant) · C S-literal · D minimal | **Departs from owner-approved S §2 L31; needs an explicit owner-approved amendment of S before any collection omits phrase matching**; PR #4/#5 validators enforce it until then | none | none | index request, validator, `TextQuery`, freeze | no phrase filters for the agent | L-01, L-02, L-04, L-11 | B-CREATE, B-FREEZE |
-| AMB08-D08 | Authority and amendment vehicle | **A** draft spec v2.0.0 + ADR-0004 note for owner approval; sealed package untouched | B align the architecture to S · C keep both | v2.0.0 binds only after separate approval; until then S v1.0.1 governs every collection | none | none | root of every B-CREATE item | none | O-1 confirmation | B-CREATE |
+| AMB08-D08 | Authority and amendment vehicle | **OWNER-SELECTED A (2026-11-24):** draft spec v2.0.0 + ADR-0004 amendment note; sealed package untouched | B align the architecture to S · C keep both | Drafting is authorised; v2.0.0 binds only after separate approval of its complete text. Until then S v1.0.1 governs every collection | none | none | root of every B-CREATE item | none | O-1 confirmation | B-CREATE |
 | AMB08-D09 | Citation-text placement | **A** store verbatim `text` and `lexical_text` | B hydrate from object storage · C `header_len` | One round trip; about 2× payload text; adds a field S lacks (S amendment) | none | none | payload writer/reader, sizing, citation validator | critic reads `text` | L-11 | B-CREATE |
 | AMB08-D10 | Index set and echoes | **B** 11 filter-driven indexes; `issuer_ids` keyword; `normalized_artifact_id` required; E1; D1 | A H-literal · C S-literal · sub-choices `uuid`, E2, D2 | Every index has a consumer; replaces S §5's list (S amendment) | none | none | index creation, validator, sizing | planner filters rely on them | L-05, L-08, L-11 | B-CREATE |
 | AMB08-D11 | `fiscal_year` rule | **A1** derive from the verified header's FYE, `report_date` and form; periodic reports only; null when ambiguous | A1-R · A2 · B XBRL `fy` · C, D (new stored source) · E · F | No new canonical source; no issuer-level assumption beyond the header value (see D11); recomputed if the header changes | none (A2 only) | header FYE input; function and tests | computed at upsert | planner uses `filing_date_range` for 8-K/EX-99 | M3 check of header FYE semantics; L-10 | B-BUILD |
@@ -534,6 +535,15 @@ names, hashes, dates, status, naming, indexes and lexical configuration (`CANONI
 
 **Recommendation: A.**
 
+**Owner decision recorded — Option A (2026-11-24).** The project owner selected Option A:
+prepare a separately versioned `docs/infrastructure/qdrant-dev-collection-spec.v2.0.0.md`
+and a corresponding ADR-0004 amendment note, leaving the sealed `architecture-design/v0.9.3/`
+package and spec v1.0.1 untouched. This authorises documentation drafting only. It does **not**
+approve the resulting v2.0.0 text, amend the governing collection contract, authorise implementation,
+or permit collection creation or other live Qdrant operations. The complete draft must return for
+separate owner review and approval. Until then, v1.0.1 remains the only owner-approved collection
+contract and the PR #4/#5 validators remain correct.
+
 **Status of the proposed spec v2.0.0 (not approved).** No v2.0.0 exists. Choosing A authorises
 *drafting* it; the draft is an A3 proposal and becomes binding only when the owner approves it by
 the same route that approved v1.0.1 (S §9's first gate, "Owner approves the collection design
@@ -551,7 +561,8 @@ later. The owner can also approve the direction and reject the drafted wording.
 **Gate:** B-CREATE (root). **Related:** AMB-05, AMB-08, AMB-09, AMB-12 (A4's "(D-39)" title collides
 with the sealed D-39).
 
-Owner: ☐ A ☐ B ☐ C ☐ other: ________
+Owner: ☒ A ☐ B ☐ C ☐ other: ________  
+**Recorded:** 2026-11-24 · Draft spec v2.0.0 and ADR-0004 amendment note only; separate approval required before either becomes authoritative.
 
 ---
 
