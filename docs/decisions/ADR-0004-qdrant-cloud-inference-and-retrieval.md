@@ -1,65 +1,35 @@
-# ADR-0004 (D-39): Qdrant Cloud Inference and Retrieval
+# ADR-0004 — IIT Inference and Qdrant Retrieval
 
-**Status:** Accepted for implementation on the feature branch; merge remains subject to PR review  
-**Date:** 2026-11-23  
-**Scope:** CII MVP model and retrieval infrastructure  
-**Related decisions:** ADR-0002 (source and storage registry), D-16 (tracing), D-26 (evaluation), D-38 (baseline reseal)
+**Status:** Owner-directed architecture decision; implementation and live-service validation pending  
+**Date:** 2026-11-25  
+**Scope:** CII MVP chat, dense embedding, lexical retrieval and hybrid candidate retrieval
 
-## Context
+## Decision authority
 
-The IIT Track B guide documents the `Qwen/Qwen3-8B` chat-completions endpoint but does not provide an embeddings endpoint. A request to `/v1/embeddings` on the tested IIT host returned HTTP 404 with the message that the endpoint is unavailable in this pilot. CII therefore requires a separate embedding service.
-
-The owner created Qdrant Cloud cluster `cii-dev-free` in AWS `ap-northeast-2` (Seoul), running Qdrant 1.20.2. Observed limits: one node, 1 GiB RAM, 4 GB disk and 0.5 vCPU. This is a development/prototype cluster, not a production availability commitment.
-
-Synthetic-disclosure smoke-test evidence:
-
-1. Authenticated HTTPS collections request: HTTP 200.
-2. Temporary collection with a named 384-dimensional cosine dense vector: created.
-3. Qdrant Cloud Inference using `intfloat/multilingual-e5-small`: synthetic disclosure embedded and stored (43 inference tokens).
-4. Natural-language E5 query: embedded and retrieved the stored point (HTTP 200; 18 inference tokens; observed score 0.858266).
-5. Full-text payload index on `text`: created with word tokenization, lowercase normalization, phrase matching and BM25 scoring.
-6. Lexical query: retrieved the synthetic point (HTTP 200; observed BM25 score 2.1216555).
-
-These are connectivity/single-point smoke tests only. They do not establish multi-document relevance, ranking quality, production capacity, latency SLOs, availability, cost at scale or hybrid retrieval quality.
+The project owner is the final decision authority for this architecture. This decision supersedes the previous dense-inference direction and all conflicting active implementation guidance. No alternative dense inference provider is retained as an active option.
 
 ## Decision
 
-1. **Chat inference:** Use the IIT-provided `Qwen/Qwen3-8B` chat-completions endpoint within the documented pilot constraints. Keep chat configuration and client separate from embeddings.
-2. **Dense embeddings:** Use Qdrant Cloud Inference with `intfloat/multilingual-e5-small` as the initial dense embedding provider. Pin model identity and expected 384-dimensional vector schema explicitly.
-3. **Lexical retrieval:** Use Qdrant's indexed text payload with BM25 scoring as the initial lexical mode, identified as `qdrant_fulltext_bm25`. This is distinct from the separately enabled `qdrant/bm25` sparse-inference model.
-4. **Hybrid retrieval:** Implement dense + lexical retrieval with Reciprocal Rank Fusion (RRF) as the initial candidate fusion strategy. RRF is not validated by the smoke tests and remains subject to the approved evaluation protocol.
-5. **System of record:** Supabase Cloud PostgreSQL remains canonical for metadata, workflow and evaluation state; Supabase Storage retains raw SEC filings and derived artifacts. Qdrant stores rebuildable retrieval indexes only.
-6. **Failure behavior:** If Qdrant or its inference service is unavailable, retrieval-dependent answers must abstain or explicitly report retrieval unavailability. Structured financial calculations may continue only when canonical data and provenance are available.
-7. **Data handling:** Send only approved SEC public-source material and the minimum query/chunk content required for retrieval. Never commit or log credentials.
+1. **Chat inference:** Use IIT Qwen/Qwen3-8B through the chat-completions service at https://103.42.50.41:1034/v1. Keep chat configuration, credentials, health checks and error handling separate from embedding inference.
+2. **Dense embedding inference:** Use IIT's BAAI bge-small-en-v1.5 service at https://103.42.50.41:1035/v1. The documented operation is POST /embeddings relative to that base URL. The model produces 384-dimensional vectors; the documented request limit is 16 texts and the input limit is 512 model tokens. Do not duplicate the /v1 path segment.
+3. **Embedding ownership:** The application obtains document and query embeddings from IIT, validates response shape, dimensions, finite numeric values and input/output association, then supplies numeric vectors to Qdrant. Qdrant is the vector storage and retrieval system, not the embedding inference provider.
+4. **Preprocessing contract:** Use the owner-confirmed BGE query/document preprocessing, normalization, batching and response behaviour. Apply the contract exactly once. Do not introduce preprocessing assumptions from another model.
+5. **Lexical retrieval:** Use Qdrant full-text payload indexing with BM25 scoring over lexical_text. This is a Qdrant payload text index, not a separate sparse-vector inference service.
+6. **Hybrid retrieval:** Retain Reciprocal Rank Fusion (RRF) as the initial candidate-fusion strategy, subject to the approved evaluation protocol. Dense-unit results must be rolled up to canonical chunks before chunk-level fusion and deduplication.
+7. **Canonical evidence:** Canonical chunks remain the citation and evaluation unit. lexical_text is a retrieval representation, not citation evidence.
+8. **Index compatibility:** Record provider, exact model identifier, preprocessing/tokenizer version and index generation in the index manifest. A model or preprocessing change requires a new dense index generation and complete re-embedding. Do not mix incompatible vector generations.
+9. **Failure behaviour:** Chat and embedding services are independent dependencies. Dense embedding failure must be surfaced distinctly. Retrieval-dependent answers must follow the approved abstention/unavailability policy; lexical-only fallback is allowed only if the approved retrieval contract and evaluation explicitly permit it.
+10. **Data handling:** The owner accepts IIT's project-service retention, logging and data-handling practices, including retention of submitted text. This is owner risk acceptance, not an independent legal, security or regional audit. Do not claim a verified physical processing region unless separately evidenced.
 
-## Alternatives considered
+## Explicitly unresolved
 
-- **IIT embeddings:** Not available at the tested pilot endpoint; reconsider only if IIT supplies a documented, supported embeddings service.
-- **Local FastEmbed:** Not selected because the owner prefers cloud-hosted embedding inference. Retain as a fallback if cloud cost, availability or data terms prove unsuitable.
-- **Qdrant `qdrant/bm25` sparse inference:** Not selected as the initial lexical mode. Evaluate separately rather than conflating it with full-text BM25.
-- **Dense-only retrieval:** Not selected as the sole mode because exact chemical names, accounting labels and regulatory phrases may require lexical matching. Hybrid benefit must be measured.
+- D06 dense-unit serialization, planner/identity, tokenizer pinning and accepted input budget, table/header handling, physical vector layout, completeness/readiness, overflow policy, candidate bound and score aggregation.
+- Exact collection schema and payload/index contract pending the v2.0.0 specification and its approval.
+- Live endpoint availability, measured latency/capacity, retrieval quality and operational SLOs.
+- Implementation sequencing and production readiness gates.
 
-## Consequences and constraints
+The owner has directed that the multivector/MaxSim layout be investigated first, with minimum splitting and explicit over-limit handling. This is an investigation direction, not approval of a final physical layout or detailed D06 contract.
 
-- Embeddings are a separate service dependency from IIT chat; health checks, retries, metrics and capability flags must distinguish them.
-- The current Qdrant free-tier cluster is for development and bounded evaluation only. Revalidate capacity, pricing, availability and provider terms before production.
-- Confirm Qdrant Cloud Inference processing region, retention and data-processing terms before sending non-public or sensitive material. The cluster is in Seoul; inference processing may occur in a provider-managed region distinct from the cluster region.
-- Model changes require a new vector/index version and a controlled re-embedding plan. Do not mix incompatible model vectors in the same named vector space.
-- Chunk text and metadata must be reproducible from retained source artifacts and parser/chunker versions.
-- Temporary collection `cii_inference_smoke_20261123` is not a production collection.
-- This ADR supersedes the IIT-embeddings assumptions in `docs/PROJECT_SPECIFICATION.md` §6.1 and §9, `docs/architecture/TARGET_ARCHITECTURE.md` ingestion flow, and `docs/REQUIREMENTS_TRACEABILITY.md` hosted-embeddings row. Those baseline files require a separately versioned reconciliation; this ADR does not rewrite them.
-- The sealed `architecture-design/v0.9.3/` package, its manifests, evaluation baselines and locked datasets remain unchanged.
+## Implementation and safety boundary
 
-## Required validation before production
-
-- Multi-document retrieval tests on representative SEC filings: exact-term, semantic and mixed queries.
-- RRF comparison against dense-only and lexical-only baselines using the approved evaluation protocol; do not tune against locked held-out cases.
-- Citation/locator correctness and source-grounding checks.
-- Rate-limit, timeout, retry, outage and recovery behavior.
-- Measured latency, token usage, storage growth and cost.
-- Provider data-processing region, retention and terms verified for intended data classes.
-- Supabase Cloud, object storage and runtime wiring preflight completed.
-
-## Implementation boundary
-
-Implementation may proceed on a feature branch after this owner direction. This ADR authorizes no production deployment, live database migration, CardWise environment change, change to `main`, or modification of `architecture-design/v0.9.3/`. The first M1 slice must establish configuration contracts and provider interfaces without embedding credentials or assuming Supabase Cloud has passed preflight.
+This decision authorizes documentation reconciliation and implementation planning only. It does not authorize live IIT, Qdrant, SEC or Supabase requests; embedding generation; collection creation or writes; canaries; migrations; deployment; or changes to sealed architecture artifacts. Those actions require their own explicit authorization and acceptance gates.
