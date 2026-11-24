@@ -1,10 +1,11 @@
 # AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 11)
 
 **Status:** Proposal package; AMB-08 is not fully resolved or approved as a whole. Owner-selected
-outcomes are D01-A through D05-A, the high-level D06 dense-unit direction, the D07 no-phrase
+outcomes are D01-A through D05-A, the high-level D06 dense-unit direction plus D06 investigation
+directions (Option B first, minimum splitting, explicit over-limit handling), the D07 no-phrase
 direction, D08-A (drafting authority only), D09-A, D10-B with keyword/E1/D1 sub-choices, D11-A1,
-and D12-R. D06's detailed unit contract, D07's formal specification amendment, and D12's port,
-canary and M1-wording choices remain open. D08-A authorizes drafting a separately versioned spec
+and D12-R. D06's detailed unit contract, D07's formal specification amendment, and D12's canary
+and M1-wording choices remain open. D08-A authorizes drafting a separately versioned spec
 v2.0.0 and ADR-0004 amendment note; the complete resulting text requires separate approval.
 v1.0.1 remains governing until then.
 **D09–D11 are owner-selected design directions only. They do not approve the proposed v2.0.0 text
@@ -153,8 +154,7 @@ minor live evidence check for the canonical UUID representation returned by Qdra
    You accepted these conditions and normal provider retention for public and project information;
    they are not blockers. The interface advises visitors not to submit sensitive information (owner
    decision section above; §4).
-6. **Tokenizer:** the mechanism is settled and D06b can be decided now; real chunk-size distributions
-   need M3 corpus measurement (§6).
+6. **Dense-unit planning:** the owner directs minimum splitting and explicit over-limit handling; the accepted BGE budget, tokenizer provenance, table policy and actual corpus distributions still require M3 evidence (§6).
 7. **`fiscal_year` (D11-A1, owner-selected):** the rule makes no issuer-level assumption beyond
    the filing's own header; the header-FYE semantics inference still requires M3 verification (§7).
 8. **D09–D11:** the owner has selected the text placement, filter-driven index set and sub-choices,
@@ -165,7 +165,7 @@ minor live evidence check for the canonical UUID representation returned by Qdra
 
 | Area | PR #5 implementation | Proposal | Result |
 |---|---|---|---|
-| Dense vector, model, lexical mode | `dense`, 384, Cosine, `intfloat/multilingual-e5-small`, `qdrant_fulltext_bm25` (settings guard + validator) | same | **Match** |
+| Dense vector, model, lexical mode | PR #5 snapshot: `dense`, 384, Cosine, historical `intfloat/multilingual-e5-small`, `qdrant_fulltext_bm25` | historical PR #5 snapshot | **Historical match only**; new generation uses owner-selected IIT BGE and requires a new dense generation/full re-embedding |
 | Collection name | allowlist `cii_[a-z0-9]+(?:_[a-z0-9]+)*`, ≤ 64; default `cii_dev_v1` | **OWNER-SELECTED D05-A:** `cii_prod_{index_id}`, canary/smoke `cii_prod_canary_{purpose}_{generation}` | **Pattern-compatible**; `CII_ENVIRONMENT=production` maps to `prod`; default changes only after the separately approved spec amendment |
 | Identifier formats | `CIK`, `Accession`, `Sha256`, `ArchiveUrl`, `IndexId` | same formats | **Match** |
 | Payload model, status enum, UUIDv5 `chunk_id`, retrieval contracts | not implemented | proposed | Nothing to conflict with yet (M6 work) |
@@ -227,9 +227,9 @@ owner actions. This brief gives no legal advice.
 
 | Class | Established | Still open |
 |---|---|---|
-| **Vendor-documented (D)** | Document input; automatic E5 prefixes, no double prefix; silent truncation; input not stored; free models US-only; no embed-only API; BM25 `scoring` forms; phrase matching filter-only; Snowball/stopwords configurable; `k`/`b` query-time; in-region storage; telemetry to US | CI-8 vs CI-9 for short free-model queries |
+| **Vendor-documented (D)** | Historical Qdrant Cloud Inference/E5 facts: Document input, E5 prefixes, truncation and US free-model hosting; Qdrant BM25/full-text configuration facts remain relevant | Historical E5 facts do not define the IIT BGE path; target Qdrant version/API conformance remains to be tested |
 | **Live cluster (L)** | — (no cluster contacted) | L-01 read-back shape; L-02 stemmer/stopwords on 1.20.2; L-04 BM25 drift; L-05 index read-backs; L-06 context window, prefix counting, tokenizer identity, determinism; L-07; L-08; L-09; L-10 absent keys; L-11 capacity; existence of collections (O-1) |
-| **Contractual / legal (X)** | Owner decision D12-R: Seoul storage, US inference and normal provider retention and telemetry accepted for CII's data classes | None open as capstone gates. Cloud terms, DPA, sub-processors, inference-input retention and logging, transfer mechanism, free-tier coverage, IIT policy and applicable law are revisited only if a concrete requirement is identified |
+| **Owner data-handling acceptance** | D12-R covers Qdrant Seoul storage and the previously selected US Cloud Inference path. Separately, owner accepts IIT BGE service retention/logging and data handling, including retention of submitted text | IIT physical processing region is not established by either acceptance; no independent legal or regional audit is claimed |
 
 ## 6. Embedding model and dense-unit sizing: current owner direction and open M3 work
 
@@ -237,7 +237,9 @@ owner actions. This brief gives no legal advice.
 
 **Historical evidence only:** the earlier XLM-R/E5 tokenizer measurements, E5 passage/query prefix counts, 508-token arithmetic and 500-token working-budget proposal describe the former multilingual-e5-small/Qdrant Cloud Inference path. They are not BGE measurements and are not an approved D06 cap. Do not use those figures to serialize or size BGE inputs.
 
-**Still open under D06:** the detailed serialization, dense-unit planner/identity, accepted unit budget, table/header handling, overflow policy, physical layout, K bound, completeness/readiness, roll-up and score aggregation. M3 must measure actual CII corpus distributions using the confirmed BGE model/tokenization behaviour and the complete candidate serialization. The quickstart's 512-token maximum is a provider limit, not an owner-selected 500-token cap or an automatic unit-size decision.
+**Owner-directed investigation scope (2026-11-24; not final D06 approval):** investigate Option B multivector/MaxSim first; retain Option A named slots as fallback; do not pursue Option C under D04-A absent a separate owner decision. Use minimum splitting—keep one unit when the complete serialized input fits, split only when necessary. Use explicit reason-coded over-limit/dense-exclusion handling; do not silently truncate or drop content. Whether lexical availability suffices and the generation-level completeness rule remain open.
+
+**Still open under D06:** detailed serialization, planner/identity, accepted unit budget, tokenizer provenance, table/header/fragmentation policy, physical-layout final approval, score aggregation, completeness/readiness and capacity. M3 must measure actual CII corpus distributions using the complete candidate BGE serialization. The quickstart's 512-token maximum is a provider limit, not an owner-selected 500-token cap or automatic unit-size decision.
 
 **Implementation boundary:** the owner-selected provider direction does not select a D06 physical layout or authorize implementation, embedding calls, collection creation or upserts. Spec v1.0.1 remains governing until the full v2.0.0 amendment is separately approved.
 ## 7. `fiscal_year`: assumption check
@@ -316,7 +318,7 @@ writer, validator and index are not changed. The rule enters the governing colle
 through the separately reviewed and owner-approved v2.0.0 amendment. The M3 header-FYE semantics
 check and L-10 absent-key behaviour remain evidence gates.
 
-## 8. Decisions (D09–D11 selected; remaining decisions open except D12-R)
+## 8. Decisions (D01–D11 selected directions at recorded scope; D06 details and D12 implementation choices remain open)
 
 | ID | Decision | Owner-selected direction / recommended default | Unresolved evidence | Consequences | Gate |
 |---|---|---|---|---|---|
@@ -325,13 +327,13 @@ check and L-10 absent-key behaviour remain evidence gates.
 | D03 | Schema version | **OWNER-SELECTED A:** `payload.v1`; canonical payload table supersedes H §4.2 | none | First materialized schema; keep collection-spec and application-package versions separate | B-CREATE |
 | D04 | Point ID | **OWNER-SELECTED A:** `point_id = chunk_id` | L-07 (minor) | One canonical identity; no second namespace or payload index; S §4 mapping reconciled in amendment | B-CREATE, B-BUILD |
 | D05 | **OWNER-SELECTED A:** production-only `cii_prod_{index_id}`; canary/smoke `cii_prod_canary_{purpose}_{generation}` | L-09 | One production environment; tests/experiments isolated by collection, not in serving collection; `CII_ENVIRONMENT=production` maps to `prod` | B-CREATE |
-| D06 | Embedding input and size | **OWNER-SELECTED PROVIDER:** IIT BGE-small-en-v1.5; owner confirms same BAAI model and Qdrant-equivalent operational/API contract | Detailed serialization, unit planner/identity, accepted token budget, table/header and overflow policy, physical layout, K, roll-up/completeness and score aggregation remain open | M3 corpus measurements using BGE behaviour; no E5/XLM-R measurements or 500-token working cap carry forward | B-M3, B-BUILD |
+| D06 | Dense-unit contract and sizing | **OWNER-SELECTED PROVIDER:** IIT BGE-small-en-v1.5. **OWNER-DIRECTED INVESTIGATION:** Option B first; minimum splitting; explicit reason-coded over-limit handling | Final physical layout, serialization, tokenizer/budget, table policy, lexical-only eligibility, completeness/readiness, score aggregation and capacity remain open | Offline B-first MaxSim conformance and M3 corpus measurements; no E5/XLM-R measurements or 500-token working cap carry forward | B-M3, B-BUILD |
 | D07 | BM25 index | **B** stemmer + stopwords + BM25, no phrase matching | L-01, L-02, L-04, L-11 | **Departs from approved spec §2 L31: explicit amendment required**; adding phrase matching later rebuilds the index | B-CREATE, B-FREEZE |
 | D08 | Authority and vehicle | **A** draft v2.0.0 + ADR-0004 note for approval | O-1 | Two steps: direction now, text approval later; v1.0.1 governs meanwhile | B-CREATE |
 | D09 | Citation text | **OWNER-SELECTED A:** store verbatim `text` and `lexical_text` | L-11 | V5 evidence in every result; about 2× payload text (amendment adds the field) | B-CREATE |
 | D10 | Index set | **OWNER-SELECTED B:** 11 filter-driven indexes; `issuer_ids` keyword; E1; D1; `normalized_artifact_id` required | L-05, L-08, L-11 | Every index has a consumer; replaces S §5's list (amendment); validator changes only after approval | B-CREATE |
 | D11 | `fiscal_year` | **OWNER-SELECTED A1:** derive from verified-header FYE, form and `report_date` | M3 header check; L-10 | No new source; nulls for 8-K, transitions, mixed year-ends, ambiguous 52/53-week cases | B-BUILD |
-| D12 | Embedding port, canary, residency | **A** dual-mode `VectorStore`, canary read-back · residency **decided by you (D12-R)**: Seoul storage, US Cloud Inference | L-06 | CI offline; M1 wording changes; no residency gate on visitor queries; visitor advisory in the interface | B-BUILD, B-M1 |
+| D12 | Embedding provider/store boundary, canary, residency | Owner-selected IIT BGE `EmbeddingProvider` supplies vectors; Qdrant `VectorStore` stores/searches raw vectors; chat client separate; CI uses fake embeddings. D12-R remains Qdrant-only; IIT retention/logging acceptance is separate and IIT region is unverified | L-06 rewritten for IIT integration; canary procedure and M1 wording | New dense generation/full re-embedding; no E5/BGE mixing; no live call/canary without separate authorization | B-BUILD, B-M1 |
 
 Full matrix with alternatives and M2/M3/M6/M8 impact: `OPEN_DECISIONS.md` §0. D09–D11's
 owner selections do not close their listed evidence gates or authorize implementation.
