@@ -1,4 +1,4 @@
-# AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 10)
+# AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 11)
 
 **Status:** Proposal package; AMB-08 is not fully resolved or approved as a whole. Owner-selected
 outcomes are D01-A through D05-A, the high-level D06 dense-unit direction, the D07 no-phrase
@@ -13,7 +13,7 @@ or authorize implementation or live Qdrant operations.** Spec
 Qdrant collection contract, and the PR #4/#5 validators continue enforcing it until a complete
 replacement is separately approved. Nothing here edits `architecture-design/v0.9.3/`, spec
 v1.0.1, ADR-0004 or ADR-0013.
-**Date:** 2026-11-24 (revision 10) · **Branch:** `docs/amb08-d09-d11-owner-decisions-20261124` (review branch; parent `feat/amb08-qdrant-reconciliation`, draft PR #7) ·
+**Date:** 2026-11-24 (revision 11) · **Branch:** `docs/amb08-d09-d11-owner-decisions-20261124` (review branch; parent `feat/amb08-qdrant-reconciliation`, draft PR #7) ·
 **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18` · **Reviewed against:** PR #5 head
 `660f08f91a007cb23ac5d695b2fe1fdca17030e3` (read only).
 
