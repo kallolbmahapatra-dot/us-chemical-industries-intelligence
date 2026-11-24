@@ -161,7 +161,7 @@ minor live evidence check for the canonical UUID representation returned by Qdra
 | Area | PR #5 implementation | Proposal | Result |
 |---|---|---|---|
 | Dense vector, model, lexical mode | `dense`, 384, Cosine, `intfloat/multilingual-e5-small`, `qdrant_fulltext_bm25` (settings guard + validator) | same | **Match** |
-| Collection name | allowlist `cii_[a-z0-9]+(?:_[a-z0-9]+)*`, ≤ 64; default `cii_dev_v1` | `cii_{env}_{index_id}`, canary prefix | **Compatible**; default changes under D05; `{env}` mapping open (PR #5 uses `local/test/staging/production`) |
+| Collection name | allowlist `cii_[a-z0-9]+(?:_[a-z0-9]+)*`, ≤ 64; default `cii_dev_v1` | **OWNER-SELECTED D05-A:** `cii_prod_{index_id}`, canary/smoke `cii_prod_canary_{purpose}_{generation}` | **Pattern-compatible**; `CII_ENVIRONMENT=production` maps to `prod`; default changes only after the separately approved spec amendment |
 | Identifier formats | `CIK`, `Accession`, `Sha256`, `ArchiveUrl`, `IndexId` | same formats | **Match** |
 | Payload model, status enum, UUIDv5 `chunk_id`, retrieval contracts | not implemented | proposed | Nothing to conflict with yet (M6 work) |
 | Index requirements | `chunk_id`, `cik`, `accession_number`, `form`, `section`, `document_status` keyword; `filing_date` datetime; `report_period_end` optional | 11 filter-driven indexes (D10-B), integer dates (D02-A) | **Mismatch**: 6 failures + 1 warning; only `accession_number` matches |
