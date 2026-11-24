@@ -103,13 +103,15 @@ else:
         page_size=200,
     )
     with st.spinner("Searching the catalogue…"):
-        page = service_call(
-            lambda: state.services().catalogue.search(query), fallback=None, what="The company catalogue"
+        listing = service_call(
+            lambda: state.fetch_all(lambda n: state.services().catalogue.search(query.model_copy(update={"page": n}))),
+            fallback=None,
+            what="The company catalogue",
         )
-    if page is None:
+    if listing is None:
         footer()
         st.stop()
-    rows, total = page.items, page.total
+    rows, total = listing.items, listing.total
 
 k1, k2, k3, k4 = st.columns(4)
 for col, key, label, value, help_ in (
@@ -151,6 +153,8 @@ table = [
 ]
 
 st.markdown(f"### Results · {len(rows)}")
+if len(rows) < total:  # only when the bounded paging stopped early
+    st.caption(f"Showing the first {len(rows):,} of {total:,} matching issuers; narrow the filters to see the rest.")
 if empty_filters:
     with st.container(key="cii-glass-secondary-empty"):
         st.markdown(

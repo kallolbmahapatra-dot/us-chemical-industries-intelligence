@@ -8,6 +8,7 @@ preferences.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from typing import Literal
@@ -19,6 +20,7 @@ from cii.app_services.bundle import ServiceBundle, ServiceModeError, build_servi
 from cii.contracts.answers import AnswerEnvelope
 from cii.contracts.app_views import (
     DemoNotice,
+    Page,
     ProgressEvent,
     QueryFilters,
     ServiceMode,
@@ -30,6 +32,7 @@ from cii.contracts.issuer import CatalogueEntry
 from .guard import describe, service_call
 
 ScopeMode = Literal["companies", "industry", "catalogue"]
+MAX_PAGES = 50  # bounded paging: at most 50 requests per list (10,000 rows at the provisional page size of 200)
 
 _K = "cii."
 
@@ -166,6 +169,34 @@ def update_scope(ids: list[UUID] | None = None, flt: QueryFilters | None = None)
     return None
 
 
+@dataclass(frozen=True)
+class Listing[T]:
+    items: list[T]
+    total: int
+
+    @property
+    def truncated(self) -> bool:
+        return len(self.items) < self.total
+
+
+def fetch_all[T](fetch: Callable[[int], Page[T]]) -> Listing[T]:
+    """Request pages 1, 2, … until every row reported by ``total`` is loaded (bounded by MAX_PAGES).
+
+    The page size is the service's; the UI asks for the next page number until nothing is left (UI-DEF-08:
+    lists used to stop after the first 200 rows while headings showed the full total).
+    """
+    items: list[T] = []
+    page_no, total = 1, 0
+    while page_no <= MAX_PAGES:
+        page = fetch(page_no)
+        items.extend(page.items)
+        total = page.total
+        if not page.items or len(items) >= total:
+            break
+        page_no += 1
+    return Listing(items, total)
+
+
 def catalogue_index() -> dict[UUID, CatalogueEntry]:
     """All catalogue rows visible to research (core + adjacent, any tier, incl. foreign/inactive)."""
     from cii.contracts.app_views import CatalogueSearch
@@ -179,10 +210,14 @@ def catalogue_index() -> dict[UUID, CatalogueEntry]:
             tiers=[PublishedTier.A, PublishedTier.B, PublishedTier.C],
             page_size=200,
         )
-        page = service_call(lambda: services().catalogue.search(query), fallback=None, what="The company catalogue")
-        if page is None:
+        listing = service_call(
+            lambda: fetch_all(lambda n: services().catalogue.search(query.model_copy(update={"page": n}))),
+            fallback=None,
+            what="The company catalogue",
+        )
+        if listing is None:
             return {}  # not cached: retried on the next run
-        cached = {e.issuer.issuer_id: e for e in page.items}
+        cached = {e.issuer.issuer_id: e for e in listing.items}
         _set("catalogue_index", cached)
     return cached
 

@@ -72,12 +72,18 @@ if acc_text and acc_value is None:
     )
 search = FilingSearch(issuer_ids=issuers, form_families=forms, fiscal_years=years, accession=acc_value, page_size=200)
 with st.spinner("Loading filings…"):
-    page = service_call(lambda: lineage.list_filings(search), fallback=None, what="The filing registry")
-if page is None:
+    listing = service_call(
+        lambda: state.fetch_all(lambda n: lineage.list_filings(search.model_copy(update={"page": n}))),
+        fallback=None,
+        what="The filing registry",
+    )
+if listing is None:
     footer()
     st.stop()
-rows = page.items
-st.markdown(f"### Filings · {page.total}")
+rows = listing.items
+st.markdown(f"### Filings · {listing.total}")
+if listing.truncated:  # only when the bounded paging stopped early
+    st.caption(f"Showing the first {len(rows):,} of {listing.total:,} filings; narrow the filters to see the rest.")
 if not rows:
     with st.container(key="cii-glass-secondary-src-empty"):
         st.markdown(":material/search_off: No filings match these filters.")
