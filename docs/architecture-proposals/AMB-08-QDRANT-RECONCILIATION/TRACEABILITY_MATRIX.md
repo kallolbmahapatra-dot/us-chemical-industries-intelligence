@@ -1,8 +1,10 @@
 # AMB-08 — Traceability Matrix (revision 4)
 
-**Status:** PROPOSAL / evidence record for owner decision. **AMB-08 is not resolved.** This matrix
-traces every claim of the existing AMB-08 proposal and every requirement the recommended design
-rests on to the exact source sections, so the owner can check the package without trusting it.
+**Status:** Historical traceability/evidence record, not an approved implementation contract.
+D01–D05, high-level D06 dense-unit direction, D07 no-phrase direction, D08-A drafting authority and
+D12-R have owner-selected outcomes. D06's detailed contract and D07's formal amendment remain open;
+D09–D11 and remaining D12 choices remain open. This matrix preserves the source audit and separates
+provider-specific evidence from selected architecture.
 **Date:** 2026-11-23 (revision 4) · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18` ·
 **Implementation reviewed:** PR #5 head `660f08f91a007cb23ac5d695b2fe1fdca17030e3` (read only).
 Line numbers (`Lnnn`) refer to the files as they stand at that commit unless a PR #5 file is named.
@@ -12,7 +14,7 @@ Line numbers (`Lnnn`) refer to the files as they stand at that commit unless a P
 | Abbr. | Source (path from repository root) | Ref / status as read |
 |---|---|---|
 | **PR4** | Pull request #4 "M1 foundation: provider configuration and Qdrant retrieval decision", branch `feat/d39-qdrant-cloud-retrieval-decision` | head `47e765825ac221908fbcca6b86c3d37f1fa25f18`, open, **draft**, base `implementation/m1-foundation` (`92f3dd1109d7877c9d1e23dc1e1f170bb37b6ad7`) |
-| **PR5** | Pull request #5 "Integration and persistence foundation", branch `feat/pr5-integration-persistence-foundation` | head `84b9cc79d575370920902d2d01653b15a4332e4c`, open, **draft**, base = PR4's branch. Read-only; not modified by this package. Advanced by others to `660f08f91a007cb23ac5d695b2fe1fdca17030e3` during revision 2: seven commits (provider-traffic hardening, contract JSON Schema snapshot, CI gates); for AMB-08 only the client-side collection-name rule matters (D05). PR5 citations stay against `84b9cc7` |
+| **PR5** | Pull request #5 "Integration and persistence foundation", branch `feat/pr5-integration-persistence-foundation` | Current head re-fetched 2026-11-24: `e07c529c6b99460f0675a0800379c1649118be6e`, open, **draft**, base = PR4's branch. PR5 remains a read-only implementation under review. Earlier revision-specific observations are historical and must not be read as current-head claims. |
 | **P5** | `docs/implementation/qdrant-schema-reconciliation-proposal.md` | exists **only on the PR5 head**; claims quoted in §3 |
 | **P5R** | `docs/implementation/pr5-integration-persistence-foundation.md` §6 (AMB register), `pr5-live-verification-procedure.md` | PR5 head; AMB-05 … AMB-18 |
 | **S** | `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` | "Owner-approved design; implementation and live schema validation pending" (L3); only the first §9 gate ticked (L186) |
