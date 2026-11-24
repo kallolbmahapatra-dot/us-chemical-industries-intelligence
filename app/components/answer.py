@@ -12,7 +12,7 @@ from cii.contracts.app_views import PROGRESS_LABELS, MetricSummary, ProgressEven
 from cii.contracts.enums import RunStatus
 
 from . import badges, state
-from .evidence import render_calculation, render_citations, render_freshness, render_warnings
+from .evidence import archive_cik_for, render_calculation, render_citations, render_freshness, render_warnings
 from .format import fmt_time
 from .guard import describe
 from .safe import code, md_escape, sanitize_answer_markdown, to_plain_text
@@ -181,9 +181,21 @@ def _evidence(
                 demo=demo,
                 key=f"{turn_id}-{n}",
             )
-    render_citations(env.citations, demo=demo, key=turn_id)
+    render_citations(env.citations, demo=demo, key=turn_id, archive_ciks=citation_archive_ciks(env))
     render_warnings(env.warnings, names, key=turn_id)
     render_freshness(env.freshness, key=turn_id)
+
+
+def citation_archive_ciks(env: AnswerEnvelope) -> dict[str, str | None]:
+    """Archive CIK per cited accession, from the filing metadata the UI can see: the ``FilingRef``s carried by
+    the answer's calculations and the filing registry (P-UI-04). Never the cited issuer's CIK (UI-04)."""
+    linked = [c for c in env.citations if c.sec_document_url or c.sec_filing_index_url]
+    accessions = [c.accession_number for c in linked if c.accession_number]
+    if not accessions:
+        return {}
+    refs = [r for calc in env.calculations for r in calc.citations]
+    registry = state.registry_archive_ciks(accessions)
+    return {acc: archive_cik_for(acc, refs, registry) for acc in accessions}
 
 
 def _refusal(env: AnswerEnvelope) -> None:

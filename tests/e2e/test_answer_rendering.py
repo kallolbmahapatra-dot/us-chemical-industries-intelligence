@@ -25,6 +25,7 @@ from cii.contracts.ids import issuer_id_for
 from cii.contracts.issuer import IssuerRef
 from cii.contracts.warning_texts import warning
 from tests.conftest import REPO_ROOT
+from tests.unit.test_safe_rendering import BOUNDARY_PAYLOADS, canonical_violations
 
 MAIN = str(REPO_ROOT / "app" / "main.py")
 
@@ -140,13 +141,53 @@ def test_model_text_cannot_draw_trust_badges(no_network):
     assert any(m.value.startswith(":green-badge[:material/verified: Verified]") for m in at.markdown)
 
 
-# ------------------------------------------------------------------------------- UI-DEF-01 co-registrant links
+@pytest.mark.parametrize("payload", list(BOUNDARY_PAYLOADS.values()), ids=list(BOUNDARY_PAYLOADS))
+def test_model_text_cannot_draw_badges_through_code_or_fence_boundaries(no_network, payload):
+    """UI-04: the answer body Streamlit receives is inert for every demonstrated boundary bypass, for completed
+    and non-completed runs, while the genuine code-owned Verified badge of the citation still renders."""
+    for status in (RunStatus.COMPLETED, RunStatus.ABSTAINED):
+        at = ask(envelope(status, md="probe-claim " + payload + " [1]"), lineage=Registry({ACC: ["0001751788"]}))
+        body = [m.value for m in at.markdown if "probe-claim" in m.value]
+        assert len(body) == 1, "answer body not rendered"
+        assert canonical_violations(body[0]) == [], body[0]
+        assert any(m.value.startswith(":green-badge[:material/verified: Verified]") for m in at.markdown)
+
+
+# ------------------------------------------------------------------------------- UI-DEF-01 / UI-04 SEC links
 def _link_urls(at: AppTest) -> list[str]:
     return [el.proto.url for el in at.get("link_button")]
 
 
+def _lineage_row(accession: str, archive_cik: str | None):
+    """A filing-registry row (P-UI-04) for ``accession`` built from a demo row. ``model_copy`` does not validate,
+    so a malformed archive CIK can be injected to check that it is never trusted."""
+    from cii.contracts.app_views import FilingSearch
+
+    row = build_services().lineage.list_filings(FilingSearch(page_size=1)).items[0]
+    return row.model_copy(
+        update={"filing": row.filing.model_copy(update={"accession_number": accession, "archive_cik": archive_cik})}
+    )
+
+
+class Registry:
+    """Filing registry whose rows report the given archive CIK per accession (several rows = several filers)."""
+
+    def __init__(self, rows: dict[str, list[str | None]], *, fail: bool = False) -> None:
+        self._rows, self._fail, self.calls = rows, fail, 0
+
+    def list_filings(self, q):
+        from cii.contracts.app_views import Page
+
+        self.calls += 1
+        if self._fail:
+            raise RuntimeError("registry unavailable 0001751788-26-000147")
+        rows = [(acc, cik) for acc, ciks in self._rows.items() for cik in ciks if q.accession in (None, acc)]
+        items = [_lineage_row(acc, cik) for acc, cik in rows]
+        return Page(items=items, total=len(items), page=1, page_size=q.page_size)
+
+
 def test_co_registrant_citation_keeps_sec_links_in_demo_mode(no_network):
-    at = ask(envelope())
+    at = ask(envelope(), lineage=Registry({ACC: ["0001751788"]}))
     text = texts(at)
     assert "SEC link failed validation" not in text
     assert [b.label for b in at.button if b.label in ("Open on SEC.gov", "Filing index")] == [
@@ -156,7 +197,7 @@ def test_co_registrant_citation_keeps_sec_links_in_demo_mode(no_network):
 
 
 def test_co_registrant_citation_opens_archive_cik_urls_in_live_mode(no_network):
-    at = ask(envelope(), mode=ServiceMode.LIVE)
+    at = ask(envelope(), mode=ServiceMode.LIVE, lineage=Registry({ACC: ["0001751788"]}))
     assert "SEC link failed validation" not in texts(at)
     assert _link_urls(at) == [DOC_URL, INDEX_URL]
 
@@ -173,7 +214,11 @@ def test_co_registrant_citation_opens_archive_cik_urls_in_live_mode(no_network):
     ids=["traversal", "accession", "query", "mixed-folders"],
 )
 def test_structurally_invalid_sec_links_are_still_suppressed(no_network, doc_url, index_url):
-    at = ask(envelope(citations=[citation(doc_url=doc_url, index_url=index_url)]), mode=ServiceMode.LIVE)
+    at = ask(
+        envelope(citations=[citation(doc_url=doc_url, index_url=index_url)]),
+        mode=ServiceMode.LIVE,
+        lineage=Registry({ACC: ["0001751788"]}),
+    )
     assert "SEC link failed validation and is not shown." in texts(at)
     assert _link_urls(at) == []
 

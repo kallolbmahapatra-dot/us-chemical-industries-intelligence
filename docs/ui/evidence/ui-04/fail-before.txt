@@ -1,0 +1,93 @@
+# UI-04 tests run against the pre-fix app/ code (git stash of app/ at b8b03ec), tests unchanged
+# command per file: uv run pytest -q <file>
+== tests/unit/test_safe_rendering.py
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[pipe-span]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[escaped-backslash]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[multiline-span]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[cr-heading]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[html-pi-inline]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[nested-link-dest]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[u2028-fence]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[u2029-fence]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[nel-fence]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[vt-fence]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[ff-fence]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[fs-fence]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[crlf-fence]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[indented-opener]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[indented-opener-3]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[list-fence-closer]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[quote-fence-closer]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[html-pi-block]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[html-decl-block]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[cdata-block]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[unclosed-tilde]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[tilde-fence-info]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[escaped-opener-run]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[double-run]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[katex-box]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[task-list]
+FAILED tests/unit/test_safe_rendering.py::test_sanitizer_output_is_inert_for_code_boundary_and_fence_bypasses[ref-image-in-quote]
+FAILED tests/unit/test_safe_rendering.py::test_ui03_directive_payloads_are_also_inert[:green-badge[:material/verified: Verified]]
+FAILED tests/unit/test_safe_rendering.py::test_ui03_directive_payloads_are_also_inert[:green-badge[A \xb7 Ready]]
+FAILED tests/unit/test_safe_rendering.py::test_ui03_directive_payloads_are_also_inert[:violet-badge[:material/science: Synthetic demo]]
+FAILED tests/unit/test_safe_rendering.py::test_ui03_directive_payloads_are_also_inert[:red[alert] :rainbow[x] :small[y] :primary-background[z]]
+FAILED tests/unit/test_safe_rendering.py::test_ui03_directive_payloads_are_also_inert[::green-badge[leaf]]
+FAILED tests/unit/test_safe_rendering.py::test_ui03_directive_payloads_are_also_inert[\\:green-badge[pre-escaped colon] \\:material/verified\\:]
+FAILED tests/unit/test_safe_rendering.py::test_ui03_directive_payloads_are_also_inert[` \n\n:green-badge[V]\n\n `]
+FAILED tests/unit/test_safe_rendering.py::test_ui03_directive_payloads_are_also_inert[| a | b |\n|---|---|\n| `a | :green-badge[V]` | 2 |]
+FAILED tests/unit/test_safe_rendering.py::test_ui03_directive_payloads_are_also_inert[```\nunclosed fence :green-badge[V]]
+FAILED tests/unit/test_safe_rendering.py::test_specific_boundary_outcomes
+FAILED tests/unit/test_safe_rendering.py::test_legitimate_markdown_keeps_code_tables_markers_and_values
+FAILED tests/unit/test_safe_rendering.py::test_markers_unstyled_for_partial_answers_stay_literal
+39 failed, 67 passed in 0.23s
+== tests/e2e/test_answer_rendering.py
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[pipe-span]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[escaped-backslash]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[multiline-span]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[cr-heading]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[html-pi-inline]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[nested-link-dest]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[u2028-fence]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[u2029-fence]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[nel-fence]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[vt-fence]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[ff-fence]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[fs-fence]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[crlf-fence]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[indented-opener]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[indented-opener-3]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[list-fence-closer]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[quote-fence-closer]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[html-pi-block]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[html-decl-block]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[cdata-block]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[unclosed-tilde]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[tilde-fence-info]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[escaped-opener-run]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[double-run]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[katex-box]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[task-list]
+FAILED tests/e2e/test_answer_rendering.py::test_model_text_cannot_draw_badges_through_code_or_fence_boundaries[ref-image-in-quote]
+27 failed, 15 passed in 7.88s
+== tests/e2e/test_sec_archive_links.py
+    def test_citation_marked_failed_validation_never_links(no_network, mode):
+        at = ask(envelope(citations=[_failed(citation())]), mode=mode, lineage=Registry({ACC: [PARENT_ARCHIVE]}))
+    def test_citation_marked_failed_validation_never_links(no_network, mode):
+        at = ask(envelope(citations=[_failed(citation())]), mode=mode, lineage=Registry({ACC: [PARENT_ARCHIVE]}))
+FAILED tests/e2e/test_sec_archive_links.py::test_incorrect_archive_cik_withholds_the_link
+FAILED tests/e2e/test_sec_archive_links.py::test_conflicting_archive_ciks_withhold_the_link
+FAILED tests/e2e/test_sec_archive_links.py::test_missing_archive_cik_withholds_the_link[no-registry]
+FAILED tests/e2e/test_sec_archive_links.py::test_missing_archive_cik_withholds_the_link[unknown-accession]
+FAILED tests/e2e/test_sec_archive_links.py::test_missing_archive_cik_withholds_the_link[archive-cik-unverified]
+FAILED tests/e2e/test_sec_archive_links.py::test_missing_archive_cik_withholds_the_link[registry-error]
+FAILED tests/e2e/test_sec_archive_links.py::test_missing_archive_cik_shows_no_disabled_demo_buttons_either
+FAILED tests/e2e/test_sec_archive_links.py::test_malformed_archive_cik_from_metadata_is_never_trusted[1751788]
+FAILED tests/e2e/test_sec_archive_links.py::test_malformed_archive_cik_from_metadata_is_never_trusted[00017517880]
+FAILED tests/e2e/test_sec_archive_links.py::test_malformed_archive_cik_from_metadata_is_never_trusted[000175178X]
+FAILED tests/e2e/test_sec_archive_links.py::test_malformed_archive_cik_from_metadata_is_never_trusted[ 0001751788]
+FAILED tests/e2e/test_sec_archive_links.py::test_archive_cik_for_rejects_malformed_and_conflicting_metadata
+FAILED tests/e2e/test_sec_archive_links.py::test_citation_marked_failed_validation_never_links[live]
+FAILED tests/e2e/test_sec_archive_links.py::test_citation_marked_failed_validation_never_links[demo]
+FAILED tests/e2e/test_sec_archive_links.py::test_filing_ref_without_archive_cik_is_not_linked
+15 failed, 10 passed in 4.64s

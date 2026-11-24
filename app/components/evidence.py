@@ -5,14 +5,16 @@ disabled (with an explanation) for synthetic demo filings because no such docume
 
 SEC link validation in the UI (H §8.2 rule V4, UI-PRO-07): an Archive URL is built from the filing's verified
 ``archive_cik`` — for a co-registrant (joint) filing that is one filer's CIK and the URL is valid for every
-filer. The UI therefore never compares a URL with the *cited issuer's* CIK. It checks structure (host, scheme,
-path shape, accession, document name) and, when the filing's ``archive_cik`` is known (``FilingRef``), that CIK.
-`Citation` carries no ``archive_cik`` (UI-GAP-06), so the CIK part of V4 is left to `CitationValidator`.
+filer. The UI therefore never compares a URL with the *cited issuer's* CIK. A link is shown only when it checks
+out against structure (host, scheme, path shape, accession, document name) **and** the filing's archive CIK as
+supplied by filing metadata (UI-04): a ``FilingRef`` — carried by the answer's calculations or returned by the
+filing registry (P-UI-04) for the cited accession. `Citation` itself carries no ``archive_cik`` (UI-GAP-06).
+Without an established archive CIK, or for a citation that failed validation, no link is shown.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from urllib.parse import urlsplit
 from uuid import UUID
 
@@ -23,8 +25,9 @@ from cii.contracts.answers import IssuerFreshness
 from cii.contracts.app_views import MetricSummary
 from cii.contracts.calc import CalculationResult
 from cii.contracts.citations import Citation
-from cii.contracts.enums import ErrorCode, EvidenceKind
+from cii.contracts.enums import CitationValidationStatus, ErrorCode, EvidenceKind
 from cii.contracts.filing import FilingRef
+from cii.contracts.ids import ACCESSION_RE, CIK_RE
 from cii.contracts.warning_texts import WARNING_CATEGORY, WARNING_SEVERITY
 
 from . import badges
@@ -67,6 +70,34 @@ def _archive_dir(url: str) -> str:
     return f"{segs[4]}/{segs[5]}"
 
 
+LINK_PENDING = "SEC link pending verification"
+LINK_NO_ARCHIVE_CIK = (
+    "SEC link not shown: the filing's archive CIK is not established by the filing metadata, so the link cannot "
+    "be validated."
+)
+LINK_FAILED = "SEC link failed validation and is not shown."
+LINK_CITATION_FAILED = "SEC links are not shown because this citation failed validation."
+
+
+def _cik10(value: object) -> str | None:
+    """A well-formed 10-digit archive CIK, else None (a malformed value is treated as missing, never trusted)."""
+    return value if isinstance(value, str) and CIK_RE.match(value) else None
+
+
+def archive_cik_for(
+    accession: str | None, refs: Iterable[FilingRef], registry: Mapping[str, Iterable[str]]
+) -> str | None:
+    """The archive CIK that filing metadata establishes for ``accession``: every verified value reported by the
+    answer's own ``FilingRef``s and by the filing registry must agree. Missing, malformed or conflicting → None."""
+    if not accession or not ACCESSION_RE.match(accession):
+        return None
+    found = {r.archive_cik for r in refs if r.accession_number == accession and r.archive_cik is not None}
+    found |= set(registry.get(accession, ()))
+    if len(found) != 1:
+        return None
+    return _cik10(next(iter(found)))
+
+
 def sec_links(
     doc_url: str | None,
     index_url: str | None,
@@ -75,20 +106,29 @@ def sec_links(
     archive_cik: str | None,
     demo: bool,
     key: str,
+    citation_failed: bool = False,
 ) -> None:
     """Render 'Open on SEC.gov' and 'Filing index' actions for a filing, or explain why they are absent.
 
-    ``archive_cik`` is the filing's verified archive CIK when the service provides it (``FilingRef``), else
-    ``None`` — never the cited issuer's CIK, which differs for co-registrant filings (see module docstring).
+    ``archive_cik`` is the filing's archive CIK as established by filing metadata (``FilingRef`` or the filing
+    registry), else ``None`` — never the cited issuer's CIK, which differs for co-registrant filings (see module
+    docstring). With ``None``, or for a citation that failed validation, no link is shown (UI-04).
     """
-    doc = validated_sec_url(doc_url, accession=accession, cik=archive_cik)
-    idx = validated_sec_url(index_url, accession=accession, cik=archive_cik)
     if doc_url is None and index_url is None:
-        st.caption(f":material/link_off: SEC link pending verification · accession {code(accession or '—')}")
+        st.caption(f":material/link_off: {LINK_PENDING} · accession {code(accession or '—')}")
         return
+    if citation_failed:
+        st.caption(f":material/gpp_bad: {LINK_CITATION_FAILED}")
+        return
+    cik = _cik10(archive_cik)
+    if cik is None:
+        st.caption(f":material/link_off: {LINK_NO_ARCHIVE_CIK} Accession {code(accession or '—')}.")
+        return
+    doc = validated_sec_url(doc_url, accession=accession, cik=cik)
+    idx = validated_sec_url(index_url, accession=accession, cik=cik)
     same_dir = not (doc and idx) or _archive_dir(doc) == _archive_dir(idx)  # both links from one archive folder
     if (doc_url and doc is None) or (index_url and idx is None) or not same_dir:
-        st.caption(":material/gpp_bad: SEC link failed validation and is not shown.")
+        st.caption(f":material/gpp_bad: {LINK_FAILED}")
         return
     with st.container(horizontal=True, key=f"cii-links-{key}"):
         if demo:
@@ -104,7 +144,7 @@ def sec_links(
 
 
 # ------------------------------------------------------------------------------------------ citations
-def render_citation(c: Citation, *, demo: bool, key: str) -> None:
+def render_citation(c: Citation, *, demo: bool, key: str, archive_cik: str | None = None) -> None:
     with st.container(key=f"cii-cite-{key}-{c.citation_no}"):
         head = f":violet-badge[{c.citation_no}] **{plain(c.issuer.name, 60)}** {badges.form_badge(c.form)}"
         if c.kind == EvidenceKind.CATALOGUE:
@@ -144,27 +184,37 @@ def render_citation(c: Citation, *, demo: bool, key: str) -> None:
             c.sec_document_url,
             c.sec_filing_index_url,
             accession=c.accession_number,
-            archive_cik=None,  # not carried by Citation (UI-GAP-06); never c.issuer.cik (co-registrants)
+            archive_cik=archive_cik,  # from filing metadata (UI-GAP-06); never c.issuer.cik (co-registrants)
             demo=demo,
             key=f"{key}-{c.citation_no}",
+            citation_failed=c.validation.status == CitationValidationStatus.INVALID,
         )
 
 
-def render_citations(citations: list[Citation], *, demo: bool, key: str, inline_limit: int = 4) -> None:
+def render_citations(
+    citations: list[Citation],
+    *,
+    demo: bool,
+    key: str,
+    inline_limit: int = 4,
+    archive_ciks: Mapping[str, str | None] | None = None,
+) -> None:
+    """``archive_ciks`` maps a cited accession to the archive CIK established by filing metadata."""
     if not citations:
         return
+    ciks = archive_ciks or {}
     st.markdown(f"### Sources · {len(citations)}")
     first, rest = citations[:inline_limit], citations[inline_limit:]
     cols = st.columns(2) if len(first) > 1 else [st.container()]
     for i, c in enumerate(first):
         with cols[i % len(cols)]:
-            render_citation(c, demo=demo, key=key)
+            render_citation(c, demo=demo, key=key, archive_cik=ciks.get(c.accession_number or ""))
     if rest:
         with st.expander(f"Show {len(rest)} more source{'s' if len(rest) != 1 else ''}", icon=":material/menu_book:"):
             cols2 = st.columns(2)
             for i, c in enumerate(rest):
                 with cols2[i % 2]:
-                    render_citation(c, demo=demo, key=key)
+                    render_citation(c, demo=demo, key=key, archive_cik=ciks.get(c.accession_number or ""))
 
 
 # ------------------------------------------------------------------------------------------ calculations

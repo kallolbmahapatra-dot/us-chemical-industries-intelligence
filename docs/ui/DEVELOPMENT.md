@@ -66,10 +66,18 @@ messages, badge labels and expander labels, which Streamlit renders as Markdown 
 with `safe.code()` (escapes are literal inside code spans); sanitize service Markdown with
 `safe.sanitize_answer_markdown()`. Both escaping paths neutralize Streamlit's own extensions (`:green-badge[…]`,
 `:red[…]`, `::leaf`, `:material/…:` icons, `:emoji:` shortcodes) by inserting `\:` plus an invisible U+2060, so
-service text can never draw a badge identical to a code-owned one (UI-03, UI-DEF-02). Build trust badges only from
-the constants in `badges.py`. Render SEC links only through `evidence.sec_links()`, passing the filing's
-`archive_cik` when the service provides it (`FilingRef`) and otherwise `None` — never the cited issuer's CIK, which
-differs for co-registrant filings (UI-DEF-01). No `unsafe_allow_html`, no content in `st.html`.
+service text can never draw a badge identical to a code-owned one (UI-03, UI-DEF-02). The answer sanitizer keeps
+code verbatim, so it decides what is code exactly as the renderer will (UI-04): line separators (CR, U+2028, NEL,
+VT, FF …) become `\n`, only unindented closed fences and same-line, pipe-free code spans are code, and every other
+`` ` ``, `<`, `[`, `]`, `$` and `~` in answer text is escaped (they render unchanged). Check new sanitizer behaviour
+with `tests/unit/test_safe_rendering.py::canonical_violations` and, for rendering questions, in Chromium with
+`docs/ui/evidence/ui-04/render_probe.py`. Build trust badges only from the constants in `badges.py`.
+
+**SEC links.** Render them only through `evidence.sec_links()`, passing the archive CIK that filing metadata
+establishes: `FilingRef.archive_cik`, or for a citation `answer.citation_archive_ciks()` (the answer's calculation
+`FilingRef`s plus the filing registry, P-UI-04). Never pass the cited issuer's CIK, which differs for co-registrant
+filings (UI-DEF-01). No archive CIK (missing, malformed or conflicting) means no link, and a citation marked
+`invalid` never links (UI-04). No `unsafe_allow_html`, no content in `st.html`.
 
 **State.** All UI state lives in `st.session_state` under `cii.*` (see `components/state.py`). The research
 session belongs to `ResearchAppService`; the UI stores only presentation state (turns with progress events, scope

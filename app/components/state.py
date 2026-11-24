@@ -9,7 +9,7 @@ preferences.
 from __future__ import annotations
 
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from typing import Literal
@@ -233,6 +233,41 @@ def catalogue_index() -> dict[UUID, CatalogueEntry]:
         _set("catalogue_index", cached)
         _set("catalogue_index_at", time.monotonic())
     return cached
+
+
+def registry_archive_ciks(accessions: Iterable[str]) -> dict[str, frozenset[str]]:
+    """Archive CIKs that the filing registry (proposed P-UI-04) reports for each accession, for SEC link
+    validation of citations (UI-04; `Citation` carries no archive CIK, UI-GAP-06).
+
+    Results are cached per accession for CATALOGUE_TTL_S so a rerun does not query the registry again. A missing
+    registry, an unknown accession or a failing call yields no entry, and the link is then withheld.
+    """
+    from cii.contracts.app_views import FilingSearch
+    from cii.contracts.ids import ACCESSION_RE
+
+    lineage = services().lineage
+    cache: dict[str, tuple[float, frozenset[str]]] = _get("archive_cik_cache", dict)
+    out: dict[str, frozenset[str]] = {}
+    for acc in dict.fromkeys(accessions):
+        if not ACCESSION_RE.match(acc or ""):
+            continue
+        hit = cache.get(acc)
+        if hit is not None and time.monotonic() - hit[0] <= CATALOGUE_TTL_S:
+            out[acc] = hit[1]
+            continue
+        if lineage is None:
+            continue
+        try:
+            page = lineage.list_filings(FilingSearch(accession=acc, page_size=50))
+        except Exception as exc:  # logged with a reference; the link is withheld, the answer still renders
+            describe(exc, what="filing registry lookup")
+            continue
+        found = frozenset(
+            r.filing.archive_cik for r in page.items if r.filing.accession_number == acc and r.filing.archive_cik
+        )
+        cache[acc] = (time.monotonic(), found)
+        out[acc] = found
+    return out
 
 
 def selected_entries() -> list[CatalogueEntry]:
