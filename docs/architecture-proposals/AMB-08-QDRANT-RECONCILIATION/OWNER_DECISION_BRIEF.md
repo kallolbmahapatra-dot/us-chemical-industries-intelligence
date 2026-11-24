@@ -1,23 +1,23 @@
-# AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 8)
+# AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 9)
 
-**Status:** PROPOSAL. **AMB-08 is not resolved.** D05–D07, D09–D11 and D12's port, canary and
-M1-wording choices are open. **AMB08-D03 and AMB08-D04 Option A were owner-selected on 2026-11-24.** **AMB08-D08 Option A was owner-selected on 2026-11-24:** draft a
+**Status:** PROPOSAL. **AMB-08 is not resolved.** D06–D07, D09–D11 and D12's port, canary and
+M1-wording choices are open. **AMB08-D03, AMB08-D04 and AMB08-D05 Option A were owner-selected on 2026-11-24.** **AMB08-D08 Option A was owner-selected on 2026-11-24:** draft a
 separately versioned spec v2.0.0 and ADR-0004 amendment note for later approval. Drafting only;
-v1.0.1 remains governing until the complete replacement text is separately approved. **Six AMB-08 decisions/directions are recorded:** AMB08-D01 Option A and its scoped visitor-data
-retention direction, AMB08-D02, AMB08-D03 and AMB08-D04 Option A (2026-11-24; below), and the CII data-handling scope
+v1.0.1 remains governing until the complete replacement text is separately approved. **Seven AMB-08 decisions/directions are recorded:** AMB08-D01 Option A and its scoped visitor-data
+retention direction, AMB08-D02, AMB08-D03, AMB08-D04 and AMB08-D05 Option A (2026-11-24; below), and the CII data-handling scope
 (D12-R, 2026-11-23; next section).
 Nothing else here is approved. Spec
 `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` is the only owner-approved Qdrant
 collection contract, and the PR #4/#5 validators correctly enforce it. A
 "spec v2.0.0" does not exist. Nothing here edits `architecture-design/v0.9.3/`, spec v1.0.1,
 ADR-0004 or ADR-0013.
-**Date:** 2026-11-24 (revision 6) · **Branch:** `feat/amb08-qdrant-reconciliation` (draft PR #7) ·
+**Date:** 2026-11-24 (revision 9) · **Branch:** `feat/amb08-qdrant-reconciliation` (draft PR #7) ·
 **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18` · **Reviewed against:** PR #5 head
 `660f08f91a007cb23ac5d695b2fe1fdca17030e3` (read only).
 
 | Document | Purpose |
 |---|---|
-| **`OWNER_DECISION_BRIEF.md`** (this file) | Concise owner view: defaults, unresolved evidence, consequences |
+| **`OWNER_DECISION_BRIEF.md`** (this file) | Concise owner view: defaults, unresolved evidence, consequences; records D05-A |
 | `OPEN_DECISIONS.md` | The 12 decisions: binding requirements, options, M2/M3/M6/M8 matrix (§0), owner tick-boxes |
 | `COMPATIBILITY_AND_REBUILD_ANALYSIS.md` | PR #5 conformance and validator outcome (§12), data residency (§13), token budget (§7.3), rebuild classes (§9), live checks (§10) |
 | `CANONICAL_PAYLOAD_PROPOSAL.md` | Proposed payload, indexes, hashes, lexical and dense configuration, invariants |
@@ -254,6 +254,31 @@ is recomputed. The label is CII's C §4 label, not the issuer's own name for the
 ending in early January differ). Options A2, A1-R and B would add issuer-level assumptions and are not
 the default. No new canonical source is created.
 
+## Owner decision on record: AMB08-D05 Option A (2026-11-24)
+
+**Decided by the owner; not a recommendation.** CII has one environment only: production. All
+development, validation, tests and experiments are performed in that production environment.
+Accordingly, `CII_ENVIRONMENT=production` maps to the collection-name segment `prod`; there are
+no separate `dev`, `ci`, `local`, `test` or `staging` Qdrant environments.
+
+Use `cii_prod_{index_id}` for every manifest-tracked collection, including the serving index and
+each independently built experiment index. Reserve
+`cii_prod_canary_{purpose}_{generation}` for canary/smoke collections outside
+`index_manifest`. Environment is not part of `index_id`. Preserve one collection per chunker/index
+and per-index rollback.
+
+**Testing isolation is mandatory.** Running tests in the production environment does not mean
+writing test points into the serving collection. Each experiment index has its own collection and
+manifest identity; test and smoke collections remain separate. This decision does not authorize
+live collection creation, embeddings, upserts, destructive testing or production data mutation.
+Use synthetic or otherwise explicitly approved test inputs. L-09 (name constraints, collection
+count/capacity and free-tier limits) must be checked, with cost and cleanup/retirement controls,
+before collection creation.
+
+**Implementation boundary.** Documentation only. Spec v1.0.1 remains governing until the complete
+v2.0.0 amendment is separately approved. No config, validator, manifest writer, collection or test
+implementation was changed.
+
 ## 8. Decisions (open except D12-R)
 
 | ID | Decision | Recommended default (open) | Unresolved evidence | Consequences | Gate |
@@ -262,7 +287,7 @@ the default. No new canonical source is created.
 | D02 | Date encoding | **A** integer `YYYYMMDD` | L-05, L-10 | No time-zone pseudo-instants; replaces S's datetime index (amendment) | B-CREATE |
 | D03 | Schema version | **OWNER-SELECTED A:** `payload.v1`; canonical payload table supersedes H §4.2 | none | First materialized schema; keep collection-spec and application-package versions separate | B-CREATE |
 | D04 | Point ID | **OWNER-SELECTED A:** `point_id = chunk_id` | L-07 (minor) | One canonical identity; no second namespace or payload index; S §4 mapping reconciled in amendment | B-CREATE, B-BUILD |
-| D05 | Collection naming | **A** `cii_{env}_{index_id}` + canary prefix | L-09; `{env}` mapping (your input) | Passes PR #5's allowlist; replaces `cii_dev_v1` (amendment) | B-CREATE |
+| D05 | **OWNER-SELECTED A:** production-only `cii_prod_{index_id}`; canary/smoke `cii_prod_canary_{purpose}_{generation}` | L-09 | One production environment; tests/experiments isolated by collection, not in serving collection; `CII_ENVIRONMENT=production` maps to `prod` | B-CREATE |
 | D06 | Embedding input and size | **a-A** fixed serialization · **b-T1** 500-token cap · **c-Z1** keep targets, report effective sizes | L-06; M3 distributions | No silent truncation; tokenizer pinned at M3; C1/C2 effective sizes converge | B-M3, B-BUILD |
 | D07 | BM25 index | **B** stemmer + stopwords + BM25, no phrase matching | L-01, L-02, L-04, L-11 | **Departs from approved spec §2 L31: explicit amendment required**; adding phrase matching later rebuilds the index | B-CREATE, B-FREEZE |
 | D08 | Authority and vehicle | **A** draft v2.0.0 + ADR-0004 note for approval | O-1 | Two steps: direction now, text approval later; v1.0.1 governs meanwhile | B-CREATE |
@@ -294,7 +319,7 @@ separately authorised canary step for the live items.
    model.
 2. **Documents to obtain:** none for data handling (owner decision D12-R). The Cloud terms, DPA,
    sub-processor list and IIT policy are revisited only if a concrete requirement is identified.
-3. **Statements needed:** the `{env}` mapping. (Data region and data classes: settled by D12-R.)
+3. **Read-only evidence still needed:** L-09 collection-name constraints, collection-count/capacity limits and current cluster version/limits. The environment mapping is settled as `production` → `prod`.
 4. **Decisions:** tick `OPEN_DECISIONS.md` or reply "accept all recommendations" with any overrides.
    Then a separate PR drafts the spec amendment for your approval.
 
