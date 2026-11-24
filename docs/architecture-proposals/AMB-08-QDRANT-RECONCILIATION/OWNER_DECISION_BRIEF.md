@@ -1,10 +1,10 @@
 # AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 6)
 
-**Status:** PROPOSAL. **AMB-08 is not resolved.** D03–D07, D09–D11 and D12's port, canary and
-M1-wording choices are open. **AMB08-D08 Option A was owner-selected on 2026-11-24:** draft a
+**Status:** PROPOSAL. **AMB-08 is not resolved.** D04–D07, D09–D11 and D12's port, canary and
+M1-wording choices are open. **AMB08-D03 Option A was owner-selected on 2026-11-24.** **AMB08-D08 Option A was owner-selected on 2026-11-24:** draft a
 separately versioned spec v2.0.0 and ADR-0004 amendment note for later approval. Drafting only;
 v1.0.1 remains governing until the complete replacement text is separately approved. **Three AMB-08 decisions/directions are recorded:** AMB08-D01 Option A and its scoped visitor-data
-retention direction, AMB08-D02 Option A (both 2026-11-24; below), and the CII data-handling scope
+retention direction, AMB08-D02 and AMB08-D03 Option A (2026-11-24; below), and the CII data-handling scope
 (D12-R, 2026-11-23; next section).
 Nothing else here is approved. Spec
 `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` is the only owner-approved Qdrant
@@ -95,6 +95,29 @@ The decision is documentation-only. Corresponding validator and fixture changes 
 separately reviewed v2.0.0 amendment; spec v1.0.1 governs until that amendment is separately
 approved. L-05 (index read-back shape) and L-10 (absent-key range behaviour) remain live evidence
 gates.
+
+## Owner decision on record: AMB08-D03 Option A (2026-11-24)
+
+**Decided by the owner; not a recommendation.** Use `payload.v1` for each Qdrant point's
+`payload_schema_version` and the non-null `index_manifest.payload_schema_version`. The proposed
+canonical payload table in `CANONICAL_PAYLOAD_PROPOSAL.md` supersedes H §4.2; the separately
+approved amendment must enumerate the differences. Incorporate the useful improvements into this
+first materialized `payload.v1` schema rather than introducing `payload.v2` merely to distinguish
+the new canonical table from the older H table.
+
+**Repository version audit (2026-11-24).** The owner-approved Qdrant collection specification
+`qdrant-dev-collection-spec.v1.0.1.md` exists; its predecessor v1.0.0 is retained as superseded
+history. No Qdrant spec v2.0.0 file exists; D08-A authorizes drafting it, not treating it as approved.
+`payload.v2` is only an unselected proposal option, not an implemented schema. The separate
+`2.0.0` in PR #5's `schemas/contracts.json` and `cii/contracts/__init__.py` is the application
+contract-package version, not a Qdrant payload or collection-spec version. The v1.0.1 spec's
+`payload_schema_version = 1.0.1` conflates the collection-spec label with the payload-schema
+identifier; the architecture/data-model references and F §7 use the `payload.v1` convention.
+No payload model or materialized point currently creates a compatibility migration.
+
+This is documentation-only. The v1.0.1 specification remains governing until the complete v2.0.0
+amendment is separately approved. No payload model, JSON Schema snapshot, manifest writer,
+validator or collection is changed by this decision.
 
 ## 1. Bottom line
 
@@ -224,7 +247,7 @@ the default. No new canonical source is created.
 |---|---|---|---|---|---|
 | D01 | Status enum | **A** `active/withdrawn/superseded`, `doc_status`, allow-list | L-10 | One enum registration; cheap status flips; renames S's field (amendment) | B-CREATE |
 | D02 | Date encoding | **A** integer `YYYYMMDD` | L-05, L-10 | No time-zone pseudo-instants; replaces S's datetime index (amendment) | B-CREATE |
-| D03 | Schema version | **A** `payload.v1` + supersession of H §4.2 | none | Keeps E/F names; replaces S's `1.0.1` value (amendment) | B-CREATE |
+| D03 | Schema version | **OWNER-SELECTED A:** `payload.v1`; canonical payload table supersedes H §4.2 | none | First materialized schema; keep collection-spec and application-package versions separate | B-CREATE |
 | D04 | Point ID | **A** `point_id = chunk_id` | L-07 (minor) | No new constant or index; departs from S §4 (amendment) | B-CREATE, B-BUILD |
 | D05 | Collection naming | **A** `cii_{env}_{index_id}` + canary prefix | L-09; `{env}` mapping (your input) | Passes PR #5's allowlist; replaces `cii_dev_v1` (amendment) | B-CREATE |
 | D06 | Embedding input and size | **a-A** fixed serialization · **b-T1** 500-token cap · **c-Z1** keep targets, report effective sizes | L-06; M3 distributions | No silent truncation; tokenizer pinned at M3; C1/C2 effective sizes converge | B-M3, B-BUILD |
