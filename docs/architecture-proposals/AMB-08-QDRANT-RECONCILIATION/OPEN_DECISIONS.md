@@ -2,15 +2,17 @@
 
 **Status:** Proposal package; AMB-08 is not fully resolved or approved as a whole. Owner-selected
 outcomes: D01-A through D05-A, the high-level D06 dense-unit direction, the D07 no-phrase direction,
-D08-A (drafting authority only), and D12-R. D06's detailed unit contract, D07's formal specification
-amendment, D09–D11, and D12's port, canary and M1-wording choices remain open.
-D08-A authorizes drafting of the proposed v2.0.0 specification and ADR-0004 amendment note only;
-the resulting text still requires separate owner approval. "Recommended" is the architect's
-recommendation, not a decision. **No other part of this package is approved:** `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` remains the only
-owner-approved Qdrant collection contract, and the PR #4/#5 validators correctly enforce it. A
-"spec v2.0.0" does not exist; D08-A has already authorized drafting, and it would bind
-only after a separate owner approval. Nothing here amends `architecture-design/v0.9.3/`, spec
-v1.0.1, ADR-0004 (Qdrant) or ADR-0013.
+D08-A (drafting authority only), D09-A, D10-B with keyword/E1/D1 sub-choices, D11-A1, and D12-R.
+D06's detailed unit contract, D07's formal specification amendment, and D12's port, canary and
+M1-wording choices remain open. D08-A authorizes drafting of the proposed v2.0.0 specification and
+ADR-0004 amendment note only; the resulting text still requires separate owner approval.
+"Recommended" is the architect's recommendation, not a decision.
+**These D09–D11 selections approve design directions in this proposal package only. They do not
+approve the proposed v2.0.0 text or authorize implementation or live Qdrant operations.**
+`docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` remains the only owner-approved Qdrant
+collection contract, and the PR #4/#5 validators continue to enforce it until a complete replacement
+is separately approved. Nothing here edits `architecture-design/v0.9.3/`, spec v1.0.1,
+ADR-0004 (Qdrant) or ADR-0013.
 **Date:** 2026-11-24 (revision 7) · **Base:** PR #4 head
 `47e765825ac221908fbcca6b86c3d37f1fa25f18` · **Implementation reviewed:** PR #5 head
 `660f08f91a007cb23ac5d695b2fe1fdca17030e3` (read only) · **Part of:** `OWNER_DECISION_BRIEF.md`
@@ -75,10 +77,18 @@ this matrix.
 | AMB08-D06 | Dense-unit architecture and detailed unit contract | **OWNER-SELECTED HIGH-LEVEL DIRECTION (2026-11-24):** derive dense embedding units from canonical chunks; canonical chunks remain citation/evaluation unit; unit hits roll up before chunk-level fusion/dedup | Detailed serialization, unit planning/identity, tokenizer/provider fit and overflow, table/header policy, roll-up completeness and capacity remain open; earlier a-A/b-T1/c-Z1 options are not selected | Preserves canonical chunk identity and citations while allowing bounded dense inputs; no provider, tokenizer, cap, serialization or unit size is approved | none | deterministic unit planner and chunker interface; table/header treatment | unit-to-chunk roll-up, completeness and capacity evidence | none | provider authority; tokenizer/provider fit; M3 corpus measurement | B-M3, B-BUILD |
 | AMB08-D07 | BM25 text-index configuration | **OWNER-SELECTED DIRECTION (2026-11-24):** word, lowercase, Snowball English, English stopwords, BM25, **no phrase matching** | Formal replacement-spec text, exact serialized read-back and live compatibility evidence remain pending | No phrase-match filter is intended for the agent. This departs from v1.0.1; until a separately approved replacement is effective, v1.0.1 and PR #4/#5 validators continue to require phrase matching | none | none | replacement index request, validator and `TextQuery` contract after approval | no phrase filters for the agent | L-01, L-02, L-04, L-11 | B-CREATE, B-FREEZE |
 | AMB08-D08 | Authority and amendment vehicle | **OWNER-SELECTED A (2026-11-24):** draft spec v2.0.0 + ADR-0004 amendment note; sealed package untouched | B align the architecture to S · C keep both | Drafting is authorised; v2.0.0 binds only after separate approval of its complete text. Until then S v1.0.1 governs every collection | none | none | root of every B-CREATE item | none | O-1 confirmation | B-CREATE |
-| AMB08-D09 | Citation-text placement | **A** store verbatim `text` and `lexical_text` | B hydrate from object storage · C `header_len` | One round trip; about 2× payload text; adds a field S lacks (S amendment) | none | none | payload writer/reader, sizing, citation validator | critic reads `text` | L-11 | B-CREATE |
-| AMB08-D10 | Index set and echoes | **B** 11 filter-driven indexes; `issuer_ids` keyword; `normalized_artifact_id` required; E1; D1 | A H-literal · C S-literal · sub-choices `uuid`, E2, D2 | Every index has a consumer; replaces S §5's list (S amendment) | none | none | index creation, validator, sizing | planner filters rely on them | L-05, L-08, L-11 | B-CREATE |
-| AMB08-D11 | `fiscal_year` rule | **A1** derive from the verified header's FYE, `report_date` and form; periodic reports only; null when ambiguous | A1-R · A2 · B XBRL `fy` · C, D (new stored source) · E · F | No new canonical source; no issuer-level assumption beyond the header value (see D11); recomputed if the header changes | none (A2 only) | header FYE input; function and tests | computed at upsert | planner uses `filing_date_range` for 8-K/EX-99 | M3 check of header FYE semantics; L-10 | B-BUILD |
+| AMB08-D09 | Citation-text placement | **OWNER-SELECTED A (2026-11-24):** store verbatim `text` and `lexical_text` | B hydrate from object storage · C `header_len` | One round trip; about 2× payload text; adds a field S lacks (S amendment) | none | none | payload writer/reader, sizing, citation validator | critic reads `text` | L-11 | B-CREATE |
+| AMB08-D10 | Index set and echoes | **OWNER-SELECTED B (2026-11-24):** 11 filter-driven indexes; `issuer_ids` keyword; `normalized_artifact_id` required; E1; D1 | A H-literal · C S-literal · sub-choices `uuid`, E2, D2 | Every index has a consumer; replaces S §5's list (S amendment) | none | none | index creation, validator, sizing | planner filters rely on them | L-05, L-08, L-11 | B-CREATE |
+| AMB08-D11 | `fiscal_year` rule | **OWNER-SELECTED A1 (2026-11-24):** derive from the verified header's FYE, `report_date` and form; periodic reports only; null when ambiguous | A1-R · A2 · B XBRL `fy` · C, D (new stored source) · E · F | No new canonical source; no issuer-level assumption beyond the header value (see D11); recomputed if the header changes | none (A2 only) | header FYE input; function and tests | computed at upsert | planner uses `filing_date_range` for 8-K/EX-99 | M3 check of header FYE semantics; L-10 | B-BUILD |
 | AMB08-D12 | Embedding port, canary, residency mode, IIT text | **A** dual-mode Document-aware `VectorStore`; canary-collection read-back · residency **decided by the owner (D12-R, 2026-11-23)**: Seoul storage and US Cloud Inference accepted | B embed-only (not documented) · C local FastEmbed · residency R-b, R-c, R-d not required (§D12) | CI offline; M1 wording changes; no residency gate on visitor queries; the interface advises visitors not to submit sensitive information | none | none (fakes) | port, canary, usage ledger | executor's query-embedding call disappears | L-06 | B-BUILD, B-M1 |
+
+**Changes in revision 8 (documentation only):** D09 Option A, D10 Option B with `issuer_ids` keyword,
+E1 provenance-echo omission and D1 locator-only display fields, and D11 Option A1 were owner-selected
+on 2026-11-24. The decision blocks and matrix now record these selections. L-11 (D09 sizing),
+L-05/L-08/L-11 (D10 read-back, index-build and capacity evidence), and the M3 header-FYE check plus
+L-10 (D11 absent-key behaviour) remain open evidence gates. D08's proposed v2.0.0 text still requires
+separate approval. Documentation only: no validator, implementation, collection, embedding or live
+operation changed.
 
 **Changes in revision 7 (documentation only):** AMB08-D05 Option A was owner-selected on 2026-11-24. The only environment is `prod`; `CII_ENVIRONMENT=production` maps to the collection-name segment `prod`. All tests and experiments run in that production environment but use isolated collections/indexes, not the serving collection. The existing L-09 evidence gate remains; no live collection was created and no validator or implementation changed.
 
@@ -100,8 +110,9 @@ recompute-on-change rule added; D12 gains a residency mode and the B-USERS gate
 requirements separated from choices; D06 split; D07 changed from A to B; D11 rule; D12 raw-vector
 path.
 
-**Suggested order:** D08 first (it fixes which document governs), then D01–D04 and D09–D11, then
-D06, D07 and D12 (port, canary and M1 wording; D12-R is decided), which also carry live evidence.
+**Suggested order:** D08's separately approved amendment text first (it fixes which document
+governs), then D06's detailed unit contract, D07's formal BM25 amendment, and D12's port, canary
+and M1 wording. D09–D11 now have owner-selected directions; their evidence gates remain open.
 
 Each block ends with an owner line. A decision is recorded only when the owner ticks it, or when
 the owner's own decision is written into the block as an owner decision record (D01 and D12-R).
@@ -644,7 +655,7 @@ hydrated from the chunk-set artifact at retrieval time?
 | **B** | No `text` in the payload; hydrate via `ChunkTextReader` | + Smaller payload. − An object-store read (random access into gzip JSONL) on every retrieval, with provider risk (D-34, AMB-16); contradicts H §4.2/A10 |
 | **C** | Only `lexical_text` plus an integer `header_len`; `text = lexical_text[header_len:]` | + No duplication. − A tampered `lexical_text` changes both index and quote source |
 
-**Recommendation: A.** Revisit B or C only if the H §4.6 sizing check (D-15) fails.
+**Recommendation (owner-selected): A.** Revisit B or C only if the H §4.6 sizing check (D-15) fails.
 
 **If delayed.** The payload cannot be fixed; sizing cannot run; V5's input stays undefined.
 
@@ -655,7 +666,18 @@ work per O §2). M8: the critic and citation validation of agent answers read `t
 
 **Gate:** B-CREATE. **Related:** D10, D-15, R-05.
 
-Owner: ☐ A ☐ B ☐ C ☐ other: ________
+Owner: ☒ A ☐ B ☐ C ☐ other: ________
+
+**Owner decision recorded — Option A (2026-11-24).** The owner approved storing both the
+verbatim canonical chunk text (`text`) and the separately prepared `lexical_text` in the Qdrant
+payload. Citation evidence and quote excerpts must use verbatim `text`, never `lexical_text`;
+the existing text-integrity requirements remain applicable. The expected payload-size increase
+(approximately 2× text bytes) remains subject to L-11 capacity measurement.
+
+**Implementation boundary.** Documentation decision only. The selection does not amend spec
+v1.0.1 or authorize payload-writer/reader, validator or index changes. It becomes part of the
+governing collection contract only through the separately reviewed and owner-approved v2.0.0
+amendment. L-11 remains open.
 
 ---
 
@@ -697,7 +719,8 @@ constant per collection): **E1 omit** (recommended) or **E2 include** (≈ 64 + 
 Display fields `section_title`, `heading_path`: **D1 only inside `locator`** (recommended; F
 `Locator` carries both) or **D2 also top level** with invariant I-09.
 
-**Recommendation: B** with `issuer_ids` as keyword, `normalized_artifact_id` required, E1 and D1.
+**Recommendation (owner-selected): B** with `issuer_ids` as keyword, `normalized_artifact_id`
+required, E1 and D1.
 
 **If delayed.** Indexes cannot be created before ingestion; validator lists and sizing cannot be
 fixed.
@@ -710,7 +733,18 @@ populated collection), L-11 (memory).
 
 **Gate:** B-CREATE. **Related:** D04, D09, D-15.
 
-Owner: ☐ A ☐ B ☐ C ☐ other: ________ `issuer_ids`: ☐ keyword ☐ uuid · Echoes: ☐ E1 ☐ E2 · Display: ☐ D1 ☐ D2
+Owner: ☐ A ☒ B ☐ C ☐ other: ________ `issuer_ids`: ☒ keyword ☐ uuid · Echoes: ☒ E1 ☐ E2 · Display: ☒ D1 ☐ D2
+
+**Owner decision recorded — Option B and sub-choices (2026-11-24).** The owner approved the
+filter-driven 11-index set. The `issuer_ids` index uses `keyword`; provenance echoes
+(`source_artifact_id`, `source_sha256`, `parser_version`, `embedding_model`) are omitted (E1);
+`section_title` and `heading_path` remain inside `locator` only (D1). `normalized_artifact_id`
+remains required for locator offsets and the Recall@k match key.
+
+**Implementation boundary.** Documentation decision only. This does not change the PR #4/#5
+validators, fixtures, index creation or any collection. The selected index set takes effect only
+through the separately reviewed and owner-approved v2.0.0 amendment. L-05, L-08 and L-11 remain
+open evidence gates.
 
 ---
 
@@ -813,7 +847,8 @@ registered 10-K `report_date`s differs from the anniversary), which reads more r
 | **E** | Drop the payload field; translate `fiscal_years` into per-issuer `report_period_end` ranges at query time | + No derived field. − Breaks H §4.3's one-to-one filter mapping; per-issuer ranges; co-registrant handling |
 | **F** | Defer: no `fiscal_year` until M4; planner uses filing-date ranges | − H §4.2 field unfilled; weaker period targeting in `RET-WRONG-PERIOD` cases |
 
-**Recommendation: A1**, with the test table above added to the spec and A1-R as an owner option.
+**Recommendation (owner-selected): A1**, with the test table above added to the spec. A1-R remains
+an unselected alternative, not an additional owner decision.
 
 **If delayed.** The value cannot be computed at upsert; the `fiscal_years` filter is
 unimplementable.
@@ -829,7 +864,19 @@ transition periods the planner uses `filing_date_range` (I §3), and abstains ra
 **Gate:** B-BUILD. The `fiscal_year` index belongs to D10's set and is therefore created at
 B-CREATE. **Related:** C §4, AV-U-02, N-02, N-23 … N-25.
 
-Owner: ☐ A1 ☐ A1-R ☐ A2 ☐ B ☐ C ☐ D ☐ E ☐ F ☐ other: ________
+Owner: ☒ A1 ☐ A1-R ☐ A2 ☐ B ☐ C ☐ D ☐ E ☐ F ☐ other: ________
+
+**Owner decision recorded — Option A1 (2026-11-24).** The owner approved deriving
+`fiscal_year` from the filing's verified-header `fiscal_year_end_mmdd`, `report_date` and
+form, using the A1 rule above. Only 10-K/10-Q families receive a value; transition reports,
+non-periodic forms, missing or invalid inputs, inconsistent co-registrant year-ends and ambiguous
+52/53-week cases produce null (the payload key is absent). The value is recomputed when the
+verified header inputs change. No new canonical PostgreSQL source is introduced.
+
+**Implementation boundary.** Documentation decision only. The derivation function, tests, payload
+writer, validator and index are not changed here. The rule enters the governing collection contract
+only through the separately reviewed and owner-approved v2.0.0 amendment. The M3 header-FYE
+semantics check and L-10 absent-key behaviour remain evidence gates.
 
 ---
 
