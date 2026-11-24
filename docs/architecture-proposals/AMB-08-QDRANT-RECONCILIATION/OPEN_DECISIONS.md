@@ -1,7 +1,7 @@
 # AMB-08 — Open Decisions Register (revision 4)
 
-**Status:** PROPOSAL for owner decision. **AMB-08 is not resolved.** D01–D07, D09–D11 and D12's
-port, canary and M1-wording choices are open. **AMB08-D08 is owner-decided: Option A (2026-11-24),
+**Status:** PROPOSAL for owner decision. **AMB-08 is not resolved.** D04–D07, D09–D11 and D12's
+port, canary and M1-wording choices are open. **AMB08-D03 Option A was owner-selected on 2026-11-24.** **AMB08-D08 is owner-decided: Option A (2026-11-24),
 authorising drafting only; the proposed v2.0.0 text still requires separate owner approval.  **One owner decision is recorded:** D12-R, the CII
 data-handling scope (residency, retention and visitor data), decided by the owner on 2026-11-23
 (§AMB08-D12, "D12-R — Owner decision recorded"). "Recommended" is the architect's recommendation,
@@ -68,7 +68,7 @@ this matrix.
 |---|---|---|---|---|---|---|---|---|---|---|
 | AMB08-D01 | **OWNER-SELECTED A (2026-11-24)**: `doc_status` ∈ `{active, withdrawn, superseded}`, retrieval allow-list `== active` | A selected; B `DerivedRowStatus` + delete on withdrawal · C S's `staged/indexable/superseded/quarantined` · D A + `quarantined` | Cheap status flips; unknown/missing values fail closed; quarantine reason remains in PostgreSQL; needs C §3 enum registration and S v2.0.0 amendment | none | none | status field, keyword index, filter, G §9.2 withdrawal path | relies on the filter | L-10 | B-CREATE |
 | AMB08-D02 | **OWNER-SELECTED A (2026-11-24):** integer `YYYYMMDD` (`filing_date_int`, `report_period_end_int`) with integer range indexes | A selected; B datetime · C both · D keyword (not viable) | Preserve calendar-date semantics; format as human-readable date only at display boundary; replaces S's datetime index through separately approved v2.0.0 amendment; validator/fixtures change only after approval | none | none | filter translator, index type, validator lists | `filing_date_range` translated | L-05, L-10 | B-CREATE |
-| AMB08-D03 | Payload schema version | **A** `payload.v1` + statement that the proposed table supersedes H §4.2 | B `payload.v2` · C semver | Keeps E/F/`PayloadV1` names; replaces S's `1.0.1` value (S amendment) | none | none | manifest row, `PayloadV1`, JSON Schema snapshot | none | none | B-CREATE |
+| AMB08-D03 | **OWNER-SELECTED A (2026-11-24):** `payload.v1`; canonical payload table supersedes H §4.2 | A selected; B `payload.v2` · C semver | Keep the first materialized schema aligned with E/F/H; v1.0.1's `1.0.1` is the collection-spec version, not the payload version; incorporate useful canonical deltas into `payload.v1` through the approved amendment | none | none | manifest row, `PayloadV1`, JSON Schema snapshot | none | none | B-CREATE |
 | AMB08-D04 | Point ID | **A** `point_id = chunk_id` | B S's `UUIDv5(NS_POINT, chunk_id)` + E column · C mixed | No new constant; no `chunk_id` index; departs from S §4 (S amendment) | none | none (`chunk_id` identical) | upsert mapper, index list, `CT-03` vectors | none | L-07 (minor) | B-CREATE, B-BUILD |
 | AMB08-D05 | Collection naming | **A** `cii_{env}_{index_id}`, reserved canary prefix, segment definitions | B single `cii_dev_v1` · C `cii_dev_v1` for canary + A | One collection per chunker and index; passes PR #5's name allowlist; replaces S's `cii_dev_v1` (S amendment); owner maps `{env}` | none | none | names, manifest rows, config default | none | L-09 | B-CREATE |
 | AMB08-D06 | Embedding input and chunk size | **a-A** fixed serialization · **b-T1** tokenizer-aware cap of 500 actual tokens · **c-Z1** keep targets, report effective sizes | a: B, C · b: T2, T3, T4 · c: Z2, Z3 | No silent truncation; pinned tokenizer at M3; effective C1/C2 sizes converge; corpus distribution measured at M3 | none | chunker output, cap check, table row groups, header | effective sizes reported; canary texts | none | L-06; M3 corpus measurement | B-M3, B-BUILD |
@@ -268,6 +268,18 @@ row, R).
 | **C** | Semver (`1.0.1`, `2.0.0`) | − Different format from E/F/H; mixes the document version with the payload version |
 
 **Recommendation: A**, with the supersession statement.
+
+**Repository version audit (2026-11-24), requested by the owner.**
+
+* `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` exists and is the owner-approved collection specification. The earlier `v1.0.0` specification also exists but is explicitly superseded by v1.0.1 and is retained for audit history.
+* No `docs/infrastructure/qdrant-dev-collection-spec.v2.0.0.md` exists on the inspected PR #4 or PR #7 branches. D08-A authorises drafting that replacement, not treating it as existing or approved.
+* `payload.v2` is only the unselected D03 alternative in this proposal; no implemented payload schema, model or points use it.
+* `2.0.0` in PR #5's `schemas/contracts.json` and `cii/contracts/__init__.py` is the application contract-package version. It is a separate version axis and must not be confused with the Qdrant payload or collection-spec version.
+* The existing v1.0.1 collection spec uses `payload_schema_version = 1.0.1`, but that value conflates the collection-spec label with the payload-schema identifier. The sealed architecture/data-model references use `payload.v1`, and F §7 describes persisted schema labels in that form. No payload model or materialized point currently forces a compatibility migration.
+
+**Owner-selected outcome — Option A (2026-11-24).** The owner selected `payload.v1` as the identifier written to each point and `index_manifest.payload_schema_version`. The separately reviewed collection-spec amendment must state that the canonical payload table in `CANONICAL_PAYLOAD_PROPOSAL.md` supersedes H §4.2 and enumerate its deltas. Useful additive and non-additive improvements in the canonical table are to be incorporated into this first `payload.v1` contract; do not introduce `payload.v2` merely to distinguish it from the older table. The schema version remains independent of the collection-spec document version (`v2.0.0` under D08-A) and the application contract-package version (`2.0.0`).
+
+**Implementation boundary.** This is a documentation decision only. The v1.0.1 specification remains governing until the complete v2.0.0 amendment is separately approved. No payload model, JSON Schema snapshot, manifest writer, validator or collection is changed by this decision.
 
 **If delayed.** No manifest row and no collection; the contract model cannot be named.
 
