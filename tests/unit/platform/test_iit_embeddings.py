@@ -1,0 +1,255 @@
+"""IIT BGE adapter contract tests. Every request uses httpx.MockTransport; no network is used."""
+
+from __future__ import annotations
+
+import json
+import ssl
+from typing import Any
+
+import httpx
+import pytest
+from pydantic import ValidationError
+
+from cii.contracts.enums import ErrorCode
+from cii.contracts.errors import IndexingError
+from cii.contracts.model_gateway import EmbeddingRequest
+from cii.platform.models.iit_embeddings import (
+    IITEmbeddingConfig,
+    IITEmbeddingModel,
+)
+from cii.platform.tls import context_with_private_ca
+from tests.helpers import IIT_TEST_KEY, TEST_CA_BUNDLE
+
+MODEL = "BAAI/bge-small-en-v1.5"
+DIMENSIONS = 384
+
+
+def vector(value: float = 1.0) -> list[float]:
+    return [value] + [0.0] * (DIMENSIONS - 1)
+
+
+def payload(
+    *,
+    model: str = MODEL,
+    vectors: list[list[float]] | None = None,
+    indices: list[int] | None = None,
+) -> dict[str, Any]:
+    values = vectors or [vector(), vector(0.5)]
+    order = indices or list(range(len(values)))
+    return {
+        "object": "list",
+        "model": model,
+        "data": [
+            {"object": "embedding", "index": index, "embedding": values[position]}
+            for position, index in enumerate(order)
+        ],
+    }
+
+
+def request(texts: list[str] | None = None) -> EmbeddingRequest:
+    return EmbeddingRequest(
+        purpose="embedding_query",
+        texts=texts or ["first query", "second query"],
+        timeout_s=10,
+    )
+
+
+def config(**overrides: Any) -> IITEmbeddingConfig:
+    values: dict[str, Any] = {
+        "base_url": "https://iit.example.test/v1",
+        "model": MODEL,
+        "dimensions": DIMENSIONS,
+        "api_key": IIT_TEST_KEY,
+        "ca_bundle_path": TEST_CA_BUNDLE,
+        "connect_timeout_s": 5,
+    }
+    values.update(overrides)
+    return IITEmbeddingConfig(**values)
+
+
+def make_model(
+    handler: Any, monkeypatch: pytest.MonkeyPatch, **overrides: Any
+) -> tuple[IITEmbeddingModel, list[httpx.Request]]:
+    requests: list[httpx.Request] = []
+
+    def record(request_obj: httpx.Request) -> httpx.Response:
+        requests.append(request_obj)
+        return handler(request_obj)
+
+    monkeypatch.setattr(
+        "cii.platform.models.iit_embeddings.context_with_private_ca",
+        lambda _path: ssl.create_default_context(),
+    )
+    model = IITEmbeddingModel(
+        config(**overrides),
+        transport=httpx.MockTransport(record),
+        clock=lambda: 12.0,
+    )
+    return model, requests
+
+
+def test_posts_openai_compatible_payload_to_port_1035_embeddings(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model, requests = make_model(
+        lambda _request: httpx.Response(200, json=payload(vectors=[vector()])),
+        monkeypatch,
+    )
+    try:
+        result = model.embed(request(["a preprocessed document"]))
+    finally:
+        model.close()
+
+    sent = requests[0]
+    assert sent.method == "POST"
+    assert str(sent.url) == "https://iit.example.test/v1/embeddings"
+    assert sent.headers["authorization"] == f"Bearer {IIT_TEST_KEY}"
+    assert json.loads(sent.content) == {
+        "model": MODEL,
+        "input": ["a preprocessed document"],
+    }
+    assert result.model_id == MODEL
+    assert result.dimensions == DIMENSIONS
+    assert result.embeddings == [vector()]
+
+
+def test_reorders_response_by_index_to_preserve_input_order(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    second, first = vector(0.5), vector()
+    model, _ = make_model(
+        lambda _request: httpx.Response(
+            200, json=payload(vectors=[second, first], indices=[1, 0])
+        ),
+        monkeypatch,
+    )
+    try:
+        result = model.embed(request())
+    finally:
+        model.close()
+    assert result.embeddings == [first, second]
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        {"model": MODEL, "data": []},
+        {"model": "unexpected-model", "data": [{"index": 0, "embedding": vector()}]},
+        {"model": MODEL, "data": [{"index": 0, "embedding": vector()}, {"index": 0, "embedding": vector()}]},
+        {"model": MODEL, "data": [{"index": True, "embedding": vector()}, {"index": 1, "embedding": vector()}]},
+        {"model": MODEL, "data": [{"index": 0, "embedding": vector()}, {"index": 2, "embedding": vector()}]},
+    ],
+)
+def test_rejects_wrong_model_or_incomplete_duplicate_and_invalid_indices(
+    response: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    model, _ = make_model(
+        lambda _request: httpx.Response(200, json=response), monkeypatch
+    )
+    try:
+        with pytest.raises(IndexingError) as caught:
+            model.embed(request())
+    finally:
+        model.close()
+    assert caught.value.code == ErrorCode.EMBED_FAILED
+    assert caught.value.__cause__ is None
+
+
+def test_rejects_dimension_mismatch_with_specific_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model, _ = make_model(
+        lambda _request: httpx.Response(
+            200, json=payload(vectors=[[0.1] * 383, vector()])
+        ),
+        monkeypatch,
+    )
+    try:
+        with pytest.raises(IndexingError) as caught:
+            model.embed(request())
+    finally:
+        model.close()
+    assert caught.value.code == ErrorCode.EMBED_DIM_MISMATCH
+    assert caught.value.details["expected_dimensions"] == DIMENSIONS
+    assert caught.value.details["actual_dimensions"] == 383
+
+
+@pytest.mark.parametrize(
+    "bad_value",
+    [float("nan"), float("inf"), "1.0", True],
+)
+def test_rejects_non_finite_or_non_numeric_values(
+    bad_value: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    bad = vector()
+    bad[0] = bad_value
+    model, _ = make_model(
+        lambda _request: httpx.Response(
+            200, json=payload(vectors=[bad, vector()])
+        ),
+        monkeypatch,
+    )
+    try:
+        with pytest.raises(IndexingError) as caught:
+            model.embed(request())
+    finally:
+        model.close()
+    assert caught.value.code == ErrorCode.EMBED_FAILED
+
+
+@pytest.mark.parametrize(
+    ("status", "retryable"),
+    [(400, False), (401, False), (403, False), (413, False), (422, False), (429, True), (500, True), (503, True)],
+)
+def test_maps_http_failures_without_exposing_upstream_body(
+    status: int, retryable: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    model, _ = make_model(
+        lambda _request: httpx.Response(status, text="private upstream diagnostic"),
+        monkeypatch,
+    )
+    try:
+        with pytest.raises(IndexingError) as caught:
+            model.embed(request())
+    finally:
+        model.close()
+    assert caught.value.code == ErrorCode.EMBED_FAILED
+    assert caught.value.retryable is retryable
+    assert "private upstream diagnostic" not in str(caught.value)
+    assert caught.value.__cause__ is None
+
+
+def test_maps_transport_timeout_to_retryable_embedding_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def timeout(request_obj: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("private timeout detail", request=request_obj)
+
+    model, _ = make_model(timeout, monkeypatch)
+    try:
+        with pytest.raises(IndexingError) as caught:
+            model.embed(request())
+    finally:
+        model.close()
+    assert caught.value.code == ErrorCode.EMBED_FAILED
+    assert caught.value.retryable is True
+    assert caught.value.details["failure"] == "timeout"
+
+
+def test_refuses_batch_over_sixteen_before_network() -> None:
+    with pytest.raises(ValidationError):
+        request([f"text {index}" for index in range(17)])
+
+
+def test_config_requires_tls_key_and_exact_bge_dimension() -> None:
+    with pytest.raises(Exception):
+        config(dimensions=768)
+    with pytest.raises(Exception):
+        config(api_key="contains whitespace")
+
+
+def test_endpoint_path_is_appended_once() -> None:
+    assert config().endpoint_url == "https://iit.example.test/v1/embeddings"
+    assert config(base_url="https://iit.example.test/v1/").endpoint_url == (
+        "https://iit.example.test/v1/embeddings"
+    )
