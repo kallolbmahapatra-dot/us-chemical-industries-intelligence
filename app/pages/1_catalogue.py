@@ -13,7 +13,8 @@ from app.components.safe import md_escape, plain
 from app.components.shell import footer, page_header
 from cii.contracts.agent import SELECTION_MAX_ISSUERS
 from cii.contracts.app_views import CatalogueSearch
-from cii.contracts.enums import BusinessCategory, IndustryClassification, PublishedTier
+from cii.contracts.enums import BusinessCategory, ExchangeListingStatus, IndustryClassification, PublishedTier
+from cii.contracts.issuer import CatalogueEntry
 from cii.contracts.warning_texts import reason_text
 
 READINESS_OPTIONS = ["indexed", "facts_only", "metadata_only"]
@@ -73,26 +74,46 @@ with st.container(key="cii-filter-catalogue"):
     with c7:
         inactive = st.toggle("Inactive", key="cat-inactive", help="Include inactive or deregistered issuers.")
 
-query = CatalogueSearch(
-    text=text or None,
-    classifications=classes or [IndustryClassification.CORE],
-    business_categories=cats,
-    include_foreign_domiciled=foreign,
-    tiers=tiers or [PublishedTier.A],
-    include_inactive=inactive,
-    readiness=readiness,
-    page_size=200,
-)
-with st.spinner("Searching the catalogue…"):
-    page = service_call(lambda: state.services().catalogue.search(query), fallback=None, what="The company catalogue")
-if page is None:
-    footer()
-    st.stop()
-rows = page.items
+
+def domicile(e: CatalogueEntry) -> str:
+    """J §3.2: "Delaware, US" or "Incorporated in Ireland · US-listed"; unknown stays unknown (F §4.2)."""
+    if e.us_domiciled is None:
+        return "Unknown"
+    if e.us_domiciled:
+        return f"{e.incorporation_jurisdiction}, US" if e.incorporation_jurisdiction else "US"
+    where = e.incorporation_jurisdiction or e.incorporation_country or "a non-US jurisdiction"
+    listed = " · US-listed" if e.exchange_listing_status == ExchangeListingStatus.LISTED else ""
+    return f"Incorporated in {where}{listed}"
+
+
+# An emptied required filter shows no rows (with the reason) instead of being silently replaced by another
+# value: the rows shown always correspond to the widgets (UI-DEF-05).
+empty_filters = [label for label, value in (("Category", classes), ("Availability tier", tiers)) if not value]
+if empty_filters:
+    rows, total = [], 0
+else:
+    query = CatalogueSearch(
+        text=text or None,
+        classifications=classes,
+        business_categories=cats,
+        include_foreign_domiciled=foreign,
+        tiers=tiers,
+        include_inactive=inactive,
+        readiness=readiness,
+        page_size=200,
+    )
+    with st.spinner("Searching the catalogue…"):
+        page = service_call(
+            lambda: state.services().catalogue.search(query), fallback=None, what="The company catalogue"
+        )
+    if page is None:
+        footer()
+        st.stop()
+    rows, total = page.items, page.total
 
 k1, k2, k3, k4 = st.columns(4)
 for col, key, label, value, help_ in (
-    (k1, "shown", "Issuers shown", page.total, "Matching the current filters."),
+    (k1, "shown", "Issuers shown", total, "Matching the current filters."),
     (k2, "ready", "Research-ready", sum(e.chat_enabled for e in rows), "Indexed filings and financial facts."),
     (
         k3,
@@ -112,15 +133,13 @@ table = [
         "Ticker": ", ".join(e.tickers) or "—",
         "CIK": e.issuer.cik,
         "Category": f"{e.classification.value.capitalize()} · {e.business_category.value.replace('_', ' ')}",
-        "Domicile": (
-            f"{e.incorporation_jurisdiction}, US"
-            if e.us_domiciled
-            else f"Incorporated in {e.incorporation_jurisdiction} · US-listed"
-        ),
+        "Domicile": domicile(e),
         "Tier": badges.TIER_TEXT[e.published_tier],
         "Latest filing": f"{e.latest_tracked_form or '—'} · {fmt_date(e.latest_tracked_filing_date)}",
-        "10-K": e.tenk_count + e.tenk_amendment_count,
+        "10-K": e.tenk_count,
+        "10-K/A": e.tenk_amendment_count,
         "10-Q": e.tenq_count,
+        "10-Q/A": e.tenq_amendment_count,
         "8-K": e.eightk_selected_count,
         "XBRL coverage": float(e.xbrl_coverage_ratio) if e.xbrl_coverage_ratio is not None else None,
         "Research": badges.READINESS_TEXT[e.research_readiness],
@@ -132,7 +151,14 @@ table = [
 ]
 
 st.markdown(f"### Results · {len(rows)}")
-if not rows:
+if empty_filters:
+    with st.container(key="cii-glass-secondary-empty"):
+        st.markdown(
+            f":material/filter_alt_off: **No issuers are shown because {' and '.join(empty_filters)} "
+            f"{'has' if len(empty_filters) == 1 else 'have'} no value selected.** Choose at least one value."
+        )
+    event = None
+elif not rows:
     with st.container(key="cii-glass-secondary-empty"):
         st.markdown(
             ":material/search_off: **No issuers match these filters.** Try a shorter search, include Tier C, "
@@ -153,8 +179,10 @@ else:
             "XBRL coverage": st.column_config.ProgressColumn(
                 format="percent", min_value=0, max_value=1, help="Required financial concepts present"
             ),
-            "10-K": st.column_config.NumberColumn(help="10-K and 10-K/A filed in the last 365 days"),
+            "10-K": st.column_config.NumberColumn(help="10-K filed in the last 365 days"),
+            "10-K/A": st.column_config.NumberColumn(help="10-K/A amendments filed in the last 365 days"),
             "10-Q": st.column_config.NumberColumn(help="10-Q filed in the last 365 days"),
+            "10-Q/A": st.column_config.NumberColumn(help="10-Q/A amendments filed in the last 365 days"),
             "8-K": st.column_config.NumberColumn(help="Selected 8-K filed in the last 365 days"),
             "Issues": st.column_config.NumberColumn(help="Availability reasons; see issuer details"),
         },
