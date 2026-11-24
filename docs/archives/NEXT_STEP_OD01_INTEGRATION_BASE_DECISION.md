@@ -54,3 +54,18 @@ Prefer Option A if PR #5 and PR #9 are expected to land soon and are intended to
 7. Run the complete architecture and UI test/lint/security gates on the resulting tree before requesting review.
 
 **No implementation authorization is implied by this document.**
+
+
+## Live GitHub status recheck (2026-11-25)
+
+The GitHub PR metadata was re-fetched after this decision note was first drafted:
+
+| PR | State | Base branch / SHA | Head branch / SHA |
+|---|---|---|---|
+| #4 | Open, draft, unmerged | `implementation/m1-foundation` / `92f3dd1109d7877c9d1e23dc1e1f170bb37b6ad7` | `feat/d39-qdrant-cloud-retrieval-decision` / `47e765825ac221908fbcca6b86c3d37f1fa25f18` |
+| #5 | Open, draft, unmerged | `feat/d39-qdrant-cloud-retrieval-decision` / `47e765825ac221908fbcca6b86c3d37f1fa25f18` | `feat/pr5-integration-persistence-foundation` / `1a33a2c1fe57f64bdc89a2ce9c3e79da8f1a8cf5` |
+| #9 | Open, draft, unmerged | `feat/pr5-integration-persistence-foundation` / `e07c529c6b99460f0675a0800379c1649118be6e` | `feat/m8-agent-skeleton-json-extraction` / `eba60d19c57cdb0d8531cd1d416dc81c3585344d` |
+
+This confirms the dependency chain is still open: #5 is stacked on #4, and #9 is stacked on #5. It also exposes a sequencing detail: PR #9's recorded base SHA is `e07c529`, while PR #5's current head is `1a33a2c`. PR #5's own description says the later commits after `e07c529` are documentation-only, but this must still be checked by commit ancestry/tree comparison before treating the PR #9 base as current.
+
+**Updated recommendation:** Option A is the safer default: do not transfer UI or continue M2/M3 implementation until the owner-approved PR #4 → #5 → #9 sequence has settled and the resulting base SHA is pinned. If schedule constraints make that impossible, the owner must explicitly choose Option B or C and accept the rebase/reconciliation risk. No PR was merged or changed by this recheck.
