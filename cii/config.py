@@ -184,7 +184,7 @@ class Settings:
             qdrant_dense_model=_required(
                 source,
                 "CII_QDRANT_DENSE_MODEL",
-                default="intfloat/multilingual-e5-small",
+                default="BAAI/bge-small-en-v1.5",
             ),
             qdrant_dense_dimensions=_positive_int(
                 source, "CII_QDRANT_DENSE_DIMENSIONS", default=384
