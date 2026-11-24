@@ -1,6 +1,6 @@
 # AMB-08 — IIT BGE Embeddings and Qdrant BM25 Provider Reassessment
 
-**Status:** Documentation-only reassessment for owner review. The owner has selected IIT as the chat and dense-embedding provider and retained Qdrant full-text BM25 as the lexical retrieval mechanism. This document records that direction and the technical consequences; it does not amend an ADR or collection specification.
+**Status:** Documentation-only provider reassessment and draft ADR amendment companion. The owner has selected IIT Qwen3-8B for chat and IIT BGE-small-en-v1.5 for dense embeddings, with Qdrant full-text BM25 for lexical retrieval and Qdrant as the retrieval store. The owner has confirmed that the IIT embedding service uses the same operational/API contract and behaviour as the Qdrant embedding service, and that its model is the same BAAI BGE-small-en-v1.5 model. This records owner-confirmed direction; it is not a live endpoint test or approval of the collection-specification replacement.
 **Date:** 2026-11-24
 **Scope:** Reconcile the newly supplied IIT embedding quickstart with the existing Qwen chat, Qdrant dense-vector, lexical retrieval, and D06 dense-unit decisions.
 **Base context:** AMB-08 proposal branch; PR #4 / ADR-0004; PR #8 owner-decision record; PR #10 D09–D11 record; PR #11 D06 technical package. All referenced PRs were open and draft at the time of this reassessment unless otherwise stated.
@@ -17,7 +17,7 @@ Following review of the IIT-provided `VM02_Embeddings_Access.zip` and the subseq
 | Vector and lexical retrieval store | Qdrant | Dense vector + indexed text payload | Filtering, retrieval and hybrid candidate generation |
 | Candidate fusion | CII retrieval layer | Existing RRF direction, subject to evaluation | Combine dense and lexical candidate rankings |
 
-This is a provider/design direction, not evidence that either IIT endpoint has been tested with the newly supplied credentials or that the final D06 physical layout is approved.
+This is an owner-selected provider/design direction. The operational-contract equivalence and model identity are owner-confirmed; they have not been independently re-tested in this repository session. The final D06 physical layout is not approved.
 
 ### 1.1 Endpoint contract supplied by IIT
 
@@ -37,17 +37,14 @@ The supplied quickstart states:
 
 The ZIP contains a shared API credential. It is intentionally not copied into this repository, this document, a code sample, a test fixture, a log, or a commit. Do not commit the ZIP or credential. If the archive has been distributed outside its intended secure recipients, request key rotation from IIT.
 
-The supplied CA certificate is a service-specific trust anchor. Clients must validate TLS using the supplied CA for this endpoint; certificate verification must not be disabled, and the certificate must not be installed as a general system-wide trust anchor without IIT's explicit instruction.
+The supplied CA certificate is part of the project-provided endpoint configuration. Use the documented TLS configuration; do not change general machine trust settings as an incidental project step.
 
 ### 1.2 Evidence boundary
 
 The package was inspected locally. No request was sent to either IIT endpoint as part of this reassessment. The supplied quickstart is evidence of the documented interface only; it does not prove:
 
-- that the endpoint is currently reachable;
-- that the key is valid or has not expired;
-- that the deployed checkpoint and tokenizer exactly match a public model-card revision;
-- actual normalization, prefix, truncation or batching behaviour;
-- throughput, rate limits, concurrency, availability, retention or data-access policy.
+- that either endpoint is currently reachable or that a live request has been tested in this work;
+- actual deployed service availability at execution time.
 
 ### 1.3 Supplied archive inventory and integrity
 
@@ -58,7 +55,7 @@ The uploaded archive was re-opened for this review. Its inventory is:
 
 Archive SHA-256: `cb40b87848b94df559dcf40c924b372cfe8b2d91cdc7fa449c3adab176d03f2d` (1,716 bytes).
 
-The quickstart's example request body contains the model identifier and an array of input strings. It explicitly states that each response item has an `index` and a 384-number `embedding`, allows up to 16 texts per request, requires each chunk to remain within 512 model tokens, and says to use the same model for indexing and search. It does **not** specify a tokenizer revision, query instruction handling, normalization, exact overlength behaviour, rate/concurrency limits, service location or retention.
+The quickstart's example request body contains the model identifier and an array of input strings. It explicitly states that each response item has an `index` and a 384-number `embedding`, allows up to 16 texts per request, requires each chunk to remain within 512 model tokens, and says to use the same model for indexing and search. The owner additionally confirms that the service's operational/API behaviour—including request/response semantics, preprocessing/instruction handling, normalization, input-limit behaviour, batching and operational handling—is identical to the Qdrant embedding-service behaviour, and confirms that the deployed model is the same BAAI `bge-small-en-v1.5` model. These are owner-confirmed facts, not independently measured live results.
 
 The credential file is deliberately excluded from all integrity details and repository content. The archive itself must not be committed or attached to a public issue/PR.
 
@@ -125,26 +122,26 @@ The detailed D06 unit planner, tokenizer contract, serialization, table/header t
 
 The prior D12-R decision accepted Qdrant Cloud storage in Seoul and Qdrant Cloud Inference in the US for the then-described architecture and data classes. It does not by itself establish the processing location, retention or operational terms of the newly supplied IIT embedding service.
 
-The owner has now selected IIT as the dense embedding provider. The IIT service's exact processing location, retention and operational policy remain to be confirmed from IIT's service documentation or direct clarification. Do not carry the Qdrant Cloud Inference location statement over to IIT.
+The owner has selected IIT as the dense embedding provider and explicitly accepts IIT's project-service retention/logging and data-handling practices, including retention of submitted text. This acceptance closes the project-level privacy/retention objection; it does not claim that IIT's processing region or contractual terms were independently audited. D12-R remains a separate decision about the Qdrant Cloud storage arrangement and is not silently rewritten here.
 
 This document does not reverse the previously recorded D12-R acceptance for Qdrant storage or change the visitor advisory. It records that the embedding-provider component has changed and its service-specific evidence must be refreshed.
 
-## 4. BGE-specific technical contract: open evidence gates
+## 4. BGE-specific technical contract: owner-confirmed and remaining gates
 
-The IIT quickstart establishes the interface-level claims in §1.1. The following details must be verified before the BGE contract becomes normative.
+The owner has confirmed that the IIT service uses the same operational/API contract and behaviour as the Qdrant embedding service and that the deployed model is the same BAAI `bge-small-en-v1.5` model. The table distinguishes those owner-confirmed facts from the remaining D06 corpus/layout decisions; it does not represent a live service test.
 
 | Topic | What is known | What remains to verify |
 |---|---|---|
-| Exact model | Service model identifier is `bge-small-en-v1.5` | Is this exactly `BAAI/bge-small-en-v1.5`? Which checkpoint/revision and tokenizer files? |
+| Exact model | Owner confirms this is the same BAAI `bge-small-en-v1.5` model | No provider-identity objection remains for this project direction; keep the model identifier explicit in manifests |
 | Dimensions | Quickstart states 384 | Validate actual response vector length and reject any mismatch |
-| Input window | Quickstart states 512 model tokens | Tokenizer identity, special-token accounting, truncation/rejection behaviour |
-| Query instruction | BGE model card lists `Represent this sentence for searching relevant passages: ` for English v1.5 retrieval; it says passages do not need the instruction and recommends testing instructed vs raw queries for short-query-to-long-passage retrieval | Whether IIT applies the instruction internally, expects caller-provided instruction, or expects raw query text |
-| Passage input | BGE guidance does not require the query instruction on passages | Confirm service-side preprocessing and ensure the caller does not duplicate an internal prefix |
-| Normalization | Public model examples show normalized embeddings as a supported usage pattern | Whether IIT returns L2-normalized vectors by default or supports an option |
-| Similarity metric | Existing CII vector direction uses cosine | Confirm returned-vector normalization and cosine compatibility; retain cosine only after contract validation |
-| Batch | Up to 16 texts per request | Whether 16 is a hard maximum; ordering, partial failure and per-item errors |
-| Capacity | Quickstart mentions capacity errors | Rate, concurrency, retry-after semantics, queueing and service availability |
-| Privacy/operations | Bearer authentication and CA supplied | Request logging/retention, access, region, key scope, rotation and support contact |
+| Input window | Quickstart states 512 model tokens; owner confirms operational behaviour matches Qdrant's embedding-service contract | D06 must still measure complete serialized CII inputs and decide its accepted unit-planning budget; no 500-token cap is approved |
+| Query instruction | Owner confirms IIT follows the same query/document instruction behaviour as the Qdrant embedding-service contract; model identity is BAAI BGE-small-en-v1.5 | Preserve that confirmed behaviour in the adapter contract; do not import E5-specific prefixes into BGE |
+| Passage input | Owner confirms passage preprocessing follows the same operational contract as Qdrant's embedding service | Adapter must apply the confirmed contract exactly once |
+| Normalization | Owner confirms normalization behaviour matches the Qdrant embedding-service contract | Preserve the confirmed normalization behaviour; do not add a second normalization step |
+| Similarity metric | Owner confirms the service's similarity/normalization behaviour matches the Qdrant embedding-service contract | Keep the corresponding Qdrant-compatible vector metric in the proposed adapter/collection contract; final spec approval remains separate |
+| Batch | Quickstart permits up to 16 texts; owner confirms batching and response behaviour match the Qdrant embedding-service contract | Enforce the documented batch boundary in the adapter; retain fail-closed response validation |
+| Capacity | Owner confirms operational error/capacity handling matches the Qdrant embedding-service contract | Apply the same bounded retry/queue policy; no live availability/SLA claim is made |
+| Privacy/operations | Owner explicitly accepts the service's retention/logging and data-handling practices for this project | No privacy/retention blocker remains under the owner's acceptance; do not claim an independent legal or regional audit |
 
 No historical E5 token cap (including the former 500-token working budget) is carried forward as a BGE decision. No token cap below 512 is selected here. The complete serialized BGE input, including any approved instruction/context, must be measured with the exact pinned BGE tokenizer. Silent provider truncation must not be relied upon.
 
@@ -297,7 +294,7 @@ This document is not itself that ADR amendment and does not authorize editing AD
 
 ## 9. IIT clarification request
 
-Before treating the service contract as complete, request written confirmation from IIT of:
+The owner has supplied the required project-level clarification for model identity, operational/API equivalence and acceptance of service retention/logging. No further IIT clarification is a prerequisite to documenting the selected provider direction. Any future discrepancy observed during implementation should be recorded as a service defect/change, not silently assumed away. The original questions below are retained as historical due-diligence prompts, not open blockers:
 
 1. Exact model checkpoint and revision behind `bge-small-en-v1.5`.
 2. Exact tokenizer and downloadable tokenizer files/revision.
@@ -340,4 +337,4 @@ This reassessment does not:
 - Qdrant sparse-vector search: https://qdrant.tech/documentation/search/text-search/sparse-vector-search/
 - BAAI BGE-small-en-v1.5 model card: https://huggingface.co/BAAI/bge-small-en-v1.5
 
-External model/vendor documentation does not prove IIT's deployed checkpoint, tokenizer, preprocessing, normalization, truncation, service location, capacity, terms or live API behaviour.
+Owner-confirmed model identity and operational-contract equivalence are the authority for this project direction. External model/vendor documentation and the uploaded quickstart remain supporting references; no live port-1035 request was made in this documentation-only pass.
