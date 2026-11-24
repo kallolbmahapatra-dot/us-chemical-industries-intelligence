@@ -66,7 +66,7 @@ this matrix.
 
 | ID | Decision | Recommended default (open) | Alternatives | Consequences of the default | M2 | M3 | M6 | M8 | Live / external dependency | Gate |
 |---|---|---|---|---|---|---|---|---|---|---|
-| AMB08-D01 | Payload status enum | **A** `{active, withdrawn, superseded}`, field `doc_status`, allow-list `== active` | B `DerivedRowStatus` + delete on withdrawal · C S's `staged/indexable/superseded/quarantined` · D A + `quarantined` | One C §3 enum registration; cheap status flips; filter fails closed; renames S's `document_status` (needs the S amendment) | none | none | status field, keyword index, filter, G §9.2 withdrawal path | relies on the filter | L-10 | B-CREATE |
+| AMB08-D01 | **OWNER-SELECTED A (2026-11-24)**: `doc_status` ∈ `{active, withdrawn, superseded}`, retrieval allow-list `== active` | A selected; B `DerivedRowStatus` + delete on withdrawal · C S's `staged/indexable/superseded/quarantined` · D A + `quarantined` | Cheap status flips; unknown/missing values fail closed; quarantine reason remains in PostgreSQL; needs C §3 enum registration and S v2.0.0 amendment | none | none | status field, keyword index, filter, G §9.2 withdrawal path | relies on the filter | L-10 | B-CREATE |
 | AMB08-D02 | Date encoding | **A** integer `YYYYMMDD` (`filing_date_int`, `report_period_end_int`) | B datetime (date-only strings documented) · C both · D keyword (not viable) | Dates stay calendar dates; replaces S's `filing_date` datetime index (S amendment; PR #4/#5 validator lists change) | none | none | filter translator, index type, validator lists | `filing_date_range` translated | L-05, L-10 | B-CREATE |
 | AMB08-D03 | Payload schema version | **A** `payload.v1` + statement that the proposed table supersedes H §4.2 | B `payload.v2` · C semver | Keeps E/F/`PayloadV1` names; replaces S's `1.0.1` value (S amendment) | none | none | manifest row, `PayloadV1`, JSON Schema snapshot | none | none | B-CREATE |
 | AMB08-D04 | Point ID | **A** `point_id = chunk_id` | B S's `UUIDv5(NS_POINT, chunk_id)` + E column · C mixed | No new constant; no `chunk_id` index; departs from S §4 (S amendment) | none | none (`chunk_id` identical) | upsert mapper, index list, `CT-03` vectors | none | L-07 (minor) | B-CREATE, B-BUILD |
@@ -78,6 +78,8 @@ this matrix.
 | AMB08-D10 | Index set and echoes | **B** 11 filter-driven indexes; `issuer_ids` keyword; `normalized_artifact_id` required; E1; D1 | A H-literal · C S-literal · sub-choices `uuid`, E2, D2 | Every index has a consumer; replaces S §5's list (S amendment) | none | none | index creation, validator, sizing | planner filters rely on them | L-05, L-08, L-11 | B-CREATE |
 | AMB08-D11 | `fiscal_year` rule | **A1** derive from the verified header's FYE, `report_date` and form; periodic reports only; null when ambiguous | A1-R · A2 · B XBRL `fy` · C, D (new stored source) · E · F | No new canonical source; no issuer-level assumption beyond the header value (see D11); recomputed if the header changes | none (A2 only) | header FYE input; function and tests | computed at upsert | planner uses `filing_date_range` for 8-K/EX-99 | M3 check of header FYE semantics; L-10 | B-BUILD |
 | AMB08-D12 | Embedding port, canary, residency mode, IIT text | **A** dual-mode Document-aware `VectorStore`; canary-collection read-back · residency **decided by the owner (D12-R, 2026-11-23)**: Seoul storage and US Cloud Inference accepted | B embed-only (not documented) · C local FastEmbed · residency R-b, R-c, R-d not required (§D12) | CI offline; M1 wording changes; no residency gate on visitor queries; the interface advises visitors not to submit sensitive information | none | none (fakes) | port, canary, usage ledger | executor's query-embedding call disappears | L-06 | B-BUILD, B-M1 |
+
+**Changes in revision 5 (documentation only):** D01 Option A and the additional visitor-data retention direction were recorded as owner decisions on 2026-11-24. L-10 remains an evidence gate; no retention duration or M8 persistence decision is set here.
 
 **Changes in revision 4 (documentation only):** the owner's data-handling scope decision is
 recorded as D12-R (§AMB08-D12); B-USERS's residency precondition is met; the X items of
@@ -95,7 +97,7 @@ path.
 D06, D07 and D12 (port, canary and M1 wording; D12-R is decided), which also carry live evidence.
 
 Each block ends with an owner line. A decision is recorded only when the owner ticks it, or when
-the owner's own decision is written into the block as an owner decision record (D12-R only).
+the owner's own decision is written into the block as an owner decision record (D01 and D12-R).
 
 ---
 
@@ -144,7 +146,28 @@ equality condition (QD-10, QD-11, D); confirm live before relying on fail-closed
 
 **Gate:** B-CREATE. **Related:** AMB-08, C §3, D08.
 
-Owner: ☐ A ☐ B ☐ C ☐ D ☐ other: ________ Field name: ☐ `doc_status` ☐ `status` ☐ other: ______
+**Owner decision recorded — Option A (2026-11-24).** The owner selected `doc_status` with the
+allow-listed retrieval predicate `doc_status == active` and the values `active`, `withdrawn`, and
+`superseded`. Missing or unknown values remain ineligible (fail closed); SEC-deleted filings remain
+excluded from retrieval while their artifacts are retained; points are written only after validation.
+Withdrawal is represented by a payload status update, without re-embedding; quarantine reasons remain
+authoritative in PostgreSQL rather than introducing a separate Qdrant status.
+
+**Additional owner direction — visitor-data retention (2026-11-24).** Because the MVP has no login,
+registration, user accounts, or account-based workflows, it does not need long-term retention of
+visitor-specific session, conversation, or query data for account continuity or cross-device recovery.
+Keep such visitor data only for the minimum operational period justified by a concrete product or
+technical need; do not introduce long-term user-history storage. This direction does not set exact
+retention durations, does not change retention of public SEC filings or project-authored artifacts,
+and does not itself resolve the separate M8 retention/persistence decisions (including D-24/D-28).
+It also does not change the D12-R acceptance of normal provider-side retention/telemetry for public
+and project information.
+
+**Implementation boundary.** This is a documentation decision only. The C §3 enum registration and
+payload/spec changes belong in the separately reviewed v2.0.0 amendment. Spec v1.0.1 remains the
+governing contract until that complete amendment is separately approved. L-10 (missing-key equality
+filter behaviour) remains a live evidence check; this decision does not claim that behaviour has
+been observed on the owner's cluster.
 
 ---
 
