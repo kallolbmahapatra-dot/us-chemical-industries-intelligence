@@ -63,8 +63,13 @@ with left:
             "endpoint directly.\n"
             "- Model and filing text is rendered as Markdown with HTML disabled; SEC links are built by code and "
             "validated before display.\n"
-            "- No file uploads, accounts or persisted conversations. Session history lives in memory only.\n"
-            "- Factual analysis of SEC filings. Not investment advice."
+            "- No file uploads.\n"
+            + (
+                "- In this demo there are no accounts and nothing is persisted: session history lives in memory only.\n"
+                if state.is_demo()
+                else ""
+            )
+            + "- Factual analysis of SEC filings. Not investment advice."
         )
 
 with right:

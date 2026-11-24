@@ -11,11 +11,15 @@ from app.components.nav import path
 from app.components.safe import code, plain
 from app.components.shell import footer, page_header
 
+# Retention is a service property (D-24/D-28 open): only the demo, whose services keep everything in memory, may
+# say that nothing is persisted (UI-DEF-16).
 page_header(
     "Research",
     "Session history",
-    "Questions asked in this browser session. History is kept in memory only and disappears when the "
-    "session ends — nothing is persisted.",
+    "Questions asked in this browser session, with their status and trace ID."
+    + (
+        " In this demo, history is kept in memory only and disappears when the session ends." if state.is_demo() else ""
+    ),
 )
 
 hist_svc = state.services().research_history

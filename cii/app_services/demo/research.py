@@ -460,7 +460,8 @@ class DemoResearchService:
             kept = ready[:INDUSTRY_SCOPE_MAX_ISSUERS]
             note = (
                 f"No company was selected, so this industry question ran on {len(kept)} of {len(ready)} "
-                f"research-ready issuers (cap {INDUSTRY_SCOPE_MAX_ISSUERS}, decision D-37)."
+                f"research-ready issuers (cap {INDUSTRY_SCOPE_MAX_ISSUERS}; which issuers are kept is a provisional "
+                "demo rule)."
             )
             return [self._ds.issuer(e.issuer.issuer_id) for e in kept], note  # type: ignore[misc]
         if outcome.intent == Intent.FINANCIAL_METRIC:
