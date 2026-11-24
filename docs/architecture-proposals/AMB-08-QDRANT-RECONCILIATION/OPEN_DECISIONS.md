@@ -901,21 +901,19 @@ The prior Qdrant Cloud Inference / E5 dual-mode `Document` path below is retaine
 
 **Binding requirements (not choices).**
 
-* A4 decision 2 (A1): Cloud Inference, `intfloat/multilingual-e5-small`, pinned model identity,
-  384-dimensional schema. A4 L44 (A1): embeddings are a separate dependency from IIT chat; health
-  checks, retries, metrics and capability flags must distinguish them.
+* The former A4 decision 2 Cloud Inference/E5 direction is historical for the superseded dense
+  generation. The owner-selected current provider is IIT BGE-small-en-v1.5; keep embedding and IIT
+  chat dependencies separate, including health checks, retries, metrics and capability flags.
 * `index_manifest.embedding_canary_hash char(64) NOT NULL` (E L1133, A1); a changed canary blocks
-  building into an existing index (H §3 L84, A2; R-20).
-* No live SEC or model calls in CI (N §1 L8, A2).
-* S §6 L153–158 (A1): a synthetic canary confirms model, prefix behaviour and 384-dimensional vectors
-  before corpus ingestion.
-* "Do not send non-public or sensitive data to provider-managed inference until data-processing
-  region, retention and terms are confirmed for that data class" (S §8 L182, A1; A4 L46, L60, A1).
-  User queries "may contain personal data" (K L18, A2) and are masked only in `query_text_redacted`,
-  logs and traces (K L109), so **until the X items of
-  `COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §13 are confirmed, only public SEC text and project-authored
-  or synthetic queries may be sent to Cloud Inference** (R13). **The D12-R owner decision (below)
-  gives this confirmation for CII's data classes**; R13 is satisfied. S and A4 are not edited.
+  building into an existing index (H §3 L84, A2; R-20). The canary procedure must be adapted to
+  client-generated BGE vectors and requires separate live-operation authorization.
+* No live SEC or model calls in CI (N §1 L8, A2); use deterministic fake embeddings.
+* The earlier S §6 canary's E5 prefix assumptions do not transfer. Validate the BGE model identity,
+  preprocessing contract, dimension and vector read-back under an explicitly authorized canary.
+* The owner accepts IIT service retention/logging and data handling, including retention of submitted
+  text. This is an owner acceptance, not an independent legal/security audit and does not establish
+  IIT's physical processing region. D12-R separately records the owner's Qdrant storage/Cloud
+  Inference acceptance; it must not be used to infer IIT's region.
 
 **Historical documented facts (D; Qdrant Cloud Inference/E5 path only).** No embed-only path exists in the reviewed v1.20.x API (CI-11); the open-source server does not implement `Document` inference (CI-12); stored vectors can be read back (QD-13); usage is reported as inference tokens per model (CI-10); the inference input is not stored (CI-6); free models run in the US region (CI-9). These facts do not describe the IIT BGE service. The owner separately confirms IIT operational/API equivalence to the Qdrant embedding-service contract and accepts IIT service retention/logging/data handling, including retention of submitted text. The physical processing region of IIT is not established here.
 
