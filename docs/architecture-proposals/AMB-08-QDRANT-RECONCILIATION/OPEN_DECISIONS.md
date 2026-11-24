@@ -1,7 +1,8 @@
-# AMB-08 — Open Decisions Register (revision 5)
+# AMB-08 — Open Decisions Register (revision 6)
 
-**Status:** PROPOSAL for owner decision. **AMB-08 is not resolved.** D04–D07, D09–D11 and D12's
-port, canary and M1-wording choices remain open. Owner-selected outcomes recorded: AMB08-D01 Option A,
+**Status:** PROPOSAL for owner decision. **AMB-08 is not resolved.** D05–D07, D09–D11 and D12's
+port, canary and M1-wording choices remain open. Owner-selected outcomes recorded: D01-A, D02-A,
+D03-A and **D04-A** (2026-11-24), D08-A (2026-11-24), and D12-R (2026-11-23). Owner-selected outcomes recorded: AMB08-D01 Option A,
 AMB08-D02 Option A, AMB08-D03 Option A and AMB08-D08 Option A (2026-11-24), plus D12-R (CII
 data-handling scope, 2026-11-23). D08-A authorizes drafting only; the proposed v2.0.0 text still
 requires separate owner approval. "Recommended" is the architect's recommendation, not a decision.
@@ -69,7 +70,7 @@ this matrix.
 | AMB08-D01 | **OWNER-SELECTED A (2026-11-24)**: `doc_status` ∈ `{active, withdrawn, superseded}`, retrieval allow-list `== active` | A selected; B `DerivedRowStatus` + delete on withdrawal · C S's `staged/indexable/superseded/quarantined` · D A + `quarantined` | Cheap status flips; unknown/missing values fail closed; quarantine reason remains in PostgreSQL; needs C §3 enum registration and S v2.0.0 amendment | none | none | status field, keyword index, filter, G §9.2 withdrawal path | relies on the filter | L-10 | B-CREATE |
 | AMB08-D02 | **OWNER-SELECTED A (2026-11-24):** integer `YYYYMMDD` (`filing_date_int`, `report_period_end_int`) with integer range indexes | A selected; B datetime · C both · D keyword (not viable) | Preserve calendar-date semantics; format as human-readable date only at display boundary; replaces S's datetime index through separately approved v2.0.0 amendment; validator/fixtures change only after approval | none | none | filter translator, index type, validator lists | `filing_date_range` translated | L-05, L-10 | B-CREATE |
 | AMB08-D03 | **OWNER-SELECTED A (2026-11-24):** `payload.v1`; canonical payload table supersedes H §4.2 | A selected; B `payload.v2` · C semver | Keep the first materialized schema aligned with E/F/H; v1.0.1's `1.0.1` is the collection-spec version, not the payload version; incorporate useful canonical deltas into `payload.v1` through the approved amendment | none | none | manifest row, `PayloadV1`, JSON Schema snapshot | none | none | B-CREATE |
-| AMB08-D04 | Point ID | **A** `point_id = chunk_id` | B S's `UUIDv5(NS_POINT, chunk_id)` + E column · C mixed | No new constant; no `chunk_id` index; departs from S §4 (S amendment) | none | none (`chunk_id` identical) | upsert mapper, index list, `CT-03` vectors | none | L-07 (minor) | B-CREATE, B-BUILD |
+| AMB08-D04 | **OWNER-SELECTED A (2026-11-24):** `point_id = chunk_id` | A selected; B S's `UUIDv5(NS_POINT, chunk_id)` + E column · C mixed | One canonical ID across PostgreSQL, Qdrant, `chunk_index_entry` and `RetrievedChunk`; no extra namespace or `chunk_id` payload index; S §4 mapping replaced only through separately approved amendment | none | none (`chunk_id` identical) | upsert mapper, required-index list, `CT-03` vectors | none | L-07 (minor) | B-CREATE, B-BUILD |
 | AMB08-D05 | Collection naming | **A** `cii_{env}_{index_id}`, reserved canary prefix, segment definitions | B single `cii_dev_v1` · C `cii_dev_v1` for canary + A | One collection per chunker and index; passes PR #5's name allowlist; replaces S's `cii_dev_v1` (S amendment); owner maps `{env}` | none | none | names, manifest rows, config default | none | L-09 | B-CREATE |
 | AMB08-D06 | Embedding input and chunk size | **a-A** fixed serialization · **b-T1** tokenizer-aware cap of 500 actual tokens · **c-Z1** keep targets, report effective sizes | a: B, C · b: T2, T3, T4 · c: Z2, Z3 | No silent truncation; pinned tokenizer at M3; effective C1/C2 sizes converge; corpus distribution measured at M3 | none | chunker output, cap check, table row groups, header | effective sizes reported; canary texts | none | L-06; M3 corpus measurement | B-M3, B-BUILD |
 | AMB08-D07 | BM25 text index | **B** word, lowercase, Snowball English, English stopwords, BM25, **no phrase matching** | A = B + phrase matching (S-conformant) · C S-literal · D minimal | **Departs from owner-approved S §2 L31; needs an explicit owner-approved amendment of S before any collection omits phrase matching**; PR #4/#5 validators enforce it until then | none | none | index request, validator, `TextQuery`, freeze | no phrase filters for the agent | L-01, L-02, L-04, L-11 | B-CREATE, B-FREEZE |
@@ -322,6 +323,18 @@ the first write": S §4 L109–118 (A1); E's `index_manifest` has no column for 
 A worked comparison with synthetic inputs is in `COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §2.
 
 **Recommendation: A.** It is the rule of C, E, H and A10; S's rule is the outlier.
+
+**Owner-selected outcome — Option A (2026-11-24).** The owner selected `point_id = chunk_id`.
+The canonical UUIDv5 `chunk_id` remains unchanged and is used directly as the Qdrant point ID,
+giving PostgreSQL, Qdrant, `chunk_index_entry` and `RetrievedChunk` one shared identity. No
+additional `NS_POINT` namespace, manifest column or `chunk_id` payload index is introduced.
+This decision follows C §2.2, H §4.1, A10 decision 3 and E's data-model intent; the conflicting
+S §4 mapping is to be reconciled only in the separately reviewed collection-spec amendment.
+
+**Implementation boundary.** Documentation-only. The v1.0.1 specification remains governing until
+the complete v2.0.0 amendment is separately approved. No upsert mapper, index, schema or test vector
+was changed. L-07 remains a minor live evidence check for the canonical UUID representation returned
+by Qdrant.
 
 **If delayed.** The required-index set (whether `chunk_id` is indexed), the upsert mapper, `CT-03`
 vectors and `chunk_index_entry.point_id` semantics stay open.
