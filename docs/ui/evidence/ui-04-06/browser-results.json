@@ -1,0 +1,409 @@
+{
+ "states": [
+  {
+   "state": "desktop:live-research(crafted answer)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "desktop:demo-research(industry answer)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "desktop:demo-history(reopen confirmation)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "desktop:demo-financials(currency metric)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "desktop:demo-comparison",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "desktop:demo-catalogue",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "desktop:demo-sources",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "desktop:demo-settings",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "desktop:degraded-research",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "desktop:degraded-settings",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:live-research(crafted answer)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:demo-research(industry answer)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:demo-history(reopen confirmation)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:demo-financials(currency metric)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:demo-comparison",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:demo-catalogue",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:demo-sources",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:demo-settings",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:degraded-research",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "tablet:degraded-settings",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:live-research(crafted answer)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:demo-research(industry answer)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:demo-history(reopen confirmation)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:demo-financials(currency metric)",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:demo-comparison",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:demo-catalogue",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:demo-sources",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:demo-settings",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:degraded-research",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  },
+  {
+   "state": "mobile:degraded-settings",
+   "axe": [],
+   "pageOverflow": 0,
+   "mainOverflow": 0,
+   "exceptions": 0
+  }
+ ],
+ "checks": {
+  "desktop:live-answer": {
+   "badgesInBody": 0,
+   "iconsInBody": 0,
+   "katexInBody": 0,
+   "checkboxesInBody": 0,
+   "imagesInBody": 0,
+   "linksInBody": [],
+   "markerSpans": 4,
+   "dollarAmountShown": true,
+   "secLinks": [
+    {
+     "href": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000148/doc.htm",
+     "target": "_blank",
+     "rel": "noreferrer"
+    },
+    {
+     "href": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000148/0001751788-26-000148-index.htm",
+     "target": "_blank",
+     "rel": "noreferrer"
+    }
+   ],
+   "citationFailedCaption": true,
+   "noArchiveCikCaption": true,
+   "genuineVerifiedBadges": 4
+  },
+  "desktop:demo-industry": {
+   "disabledSecButtons": 4,
+   "noArchiveCikCaption": false
+  },
+  "desktop:history-confirm": {
+   "warning": true,
+   "replaceButton": true,
+   "cancelButton": true
+  },
+  "desktop:financials": {
+   "dollars": 4,
+   "backslashDollar": 0,
+   "katex": 0
+  },
+  "desktop:degraded-research": {
+   "composerDisabled": true,
+   "placeholder": "System status could not be checked, so research chat is paused. Try again in a moment.",
+   "catalogueBanners": 1
+  },
+  "desktop:degraded-settings": {
+   "statusWarning": true
+  },
+  "tablet:live-answer": {
+   "badgesInBody": 0,
+   "iconsInBody": 0,
+   "katexInBody": 0,
+   "checkboxesInBody": 0,
+   "imagesInBody": 0,
+   "linksInBody": [],
+   "markerSpans": 4,
+   "dollarAmountShown": true,
+   "secLinks": [
+    {
+     "href": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000148/doc.htm",
+     "target": "_blank",
+     "rel": "noreferrer"
+    },
+    {
+     "href": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000148/0001751788-26-000148-index.htm",
+     "target": "_blank",
+     "rel": "noreferrer"
+    }
+   ],
+   "citationFailedCaption": true,
+   "noArchiveCikCaption": true,
+   "genuineVerifiedBadges": 4
+  },
+  "tablet:demo-industry": {
+   "disabledSecButtons": 4,
+   "noArchiveCikCaption": false
+  },
+  "tablet:history-confirm": {
+   "warning": true,
+   "replaceButton": true,
+   "cancelButton": true
+  },
+  "tablet:financials": {
+   "dollars": 4,
+   "backslashDollar": 0,
+   "katex": 0
+  },
+  "tablet:degraded-research": {
+   "composerDisabled": true,
+   "placeholder": "System status could not be checked, so research chat is paused. Try again in a moment.",
+   "catalogueBanners": 1
+  },
+  "tablet:degraded-settings": {
+   "statusWarning": true
+  },
+  "mobile:live-answer": {
+   "badgesInBody": 0,
+   "iconsInBody": 0,
+   "katexInBody": 0,
+   "checkboxesInBody": 0,
+   "imagesInBody": 0,
+   "linksInBody": [],
+   "markerSpans": 4,
+   "dollarAmountShown": true,
+   "secLinks": [
+    {
+     "href": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000148/doc.htm",
+     "target": "_blank",
+     "rel": "noreferrer"
+    },
+    {
+     "href": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000148/0001751788-26-000148-index.htm",
+     "target": "_blank",
+     "rel": "noreferrer"
+    }
+   ],
+   "citationFailedCaption": true,
+   "noArchiveCikCaption": true,
+   "genuineVerifiedBadges": 4
+  },
+  "mobile:demo-industry": {
+   "disabledSecButtons": 4,
+   "noArchiveCikCaption": false
+  },
+  "mobile:history-confirm": {
+   "warning": true,
+   "replaceButton": true,
+   "cancelButton": true
+  },
+  "mobile:financials": {
+   "dollars": 4,
+   "backslashDollar": 0,
+   "katex": 0
+  },
+  "mobile:degraded-research": {
+   "composerDisabled": true,
+   "placeholder": "System status could not be checked, so research chat is paused. Try again in a moment.",
+   "catalogueBanners": 1
+  },
+  "mobile:degraded-settings": {
+   "statusWarning": true
+  }
+ },
+ "console": [
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "desktop: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "tablet: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)",
+  "mobile: Failed to load resource: the server responded with a status of 404 (Not Found)"
+ ],
+ "notFound": [
+  "/catalogue/_stcore/health",
+  "/catalogue/_stcore/host-config",
+  "/sources/_stcore/health",
+  "/sources/_stcore/host-config",
+  "/settings/_stcore/health",
+  "/settings/_stcore/host-config",
+  "/settings/_stcore/host-config",
+  "/settings/_stcore/health",
+  "/catalogue/_stcore/health",
+  "/catalogue/_stcore/host-config",
+  "/sources/_stcore/host-config",
+  "/sources/_stcore/health",
+  "/settings/_stcore/health",
+  "/settings/_stcore/host-config",
+  "/settings/_stcore/health",
+  "/settings/_stcore/host-config",
+  "/catalogue/_stcore/health",
+  "/catalogue/_stcore/host-config",
+  "/sources/_stcore/health",
+  "/sources/_stcore/host-config",
+  "/settings/_stcore/health",
+  "/settings/_stcore/host-config",
+  "/settings/_stcore/health",
+  "/settings/_stcore/host-config"
+ ]
+}
