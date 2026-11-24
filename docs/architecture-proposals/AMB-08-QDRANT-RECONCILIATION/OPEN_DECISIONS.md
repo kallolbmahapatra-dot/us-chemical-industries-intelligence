@@ -655,7 +655,7 @@ hydrated from the chunk-set artifact at retrieval time?
 | **B** | No `text` in the payload; hydrate via `ChunkTextReader` | + Smaller payload. − An object-store read (random access into gzip JSONL) on every retrieval, with provider risk (D-34, AMB-16); contradicts H §4.2/A10 |
 | **C** | Only `lexical_text` plus an integer `header_len`; `text = lexical_text[header_len:]` | + No duplication. − A tampered `lexical_text` changes both index and quote source |
 
-**Recommendation (owner-selected): A.** Revisit B or C only if the H §4.6 sizing check (D-15) fails.
+**Owner-selected decision: Option A.** Revisit B or C only if the H §4.6 sizing check (D-15) fails.
 
 **If delayed.** The payload cannot be fixed; sizing cannot run; V5's input stays undefined.
 
@@ -719,7 +719,7 @@ constant per collection): **E1 omit** (recommended) or **E2 include** (≈ 64 + 
 Display fields `section_title`, `heading_path`: **D1 only inside `locator`** (recommended; F
 `Locator` carries both) or **D2 also top level** with invariant I-09.
 
-**Recommendation (owner-selected): B** with `issuer_ids` as keyword, `normalized_artifact_id`
+**Owner-selected decision: Option B** with `issuer_ids` as keyword, `normalized_artifact_id`
 required, E1 and D1.
 
 **If delayed.** Indexes cannot be created before ingestion; validator lists and sizing cannot be
@@ -847,7 +847,7 @@ registered 10-K `report_date`s differs from the anniversary), which reads more r
 | **E** | Drop the payload field; translate `fiscal_years` into per-issuer `report_period_end` ranges at query time | + No derived field. − Breaks H §4.3's one-to-one filter mapping; per-issuer ranges; co-registrant handling |
 | **F** | Defer: no `fiscal_year` until M4; planner uses filing-date ranges | − H §4.2 field unfilled; weaker period targeting in `RET-WRONG-PERIOD` cases |
 
-**Recommendation (owner-selected): A1**, with the test table above added to the spec. A1-R remains
+**Owner-selected decision: Option A1**, with the test table above added to the spec. A1-R remains
 an unselected alternative, not an additional owner decision.
 
 **If delayed.** The value cannot be computed at upsert; the `fiscal_years` filter is
