@@ -18,7 +18,6 @@ from cii.platform.models.iit_embeddings import (
     IITEmbeddingConfig,
     IITEmbeddingModel,
 )
-from cii.platform.tls import context_with_private_ca
 from tests.helpers import IIT_TEST_KEY, TEST_CA_BUNDLE
 
 MODEL = "BAAI/bge-small-en-v1.5"
@@ -269,6 +268,13 @@ def test_rejects_vector_norm_overflow(monkeypatch: pytest.MonkeyPatch) -> None:
         model.close()
     assert caught.value.code == ErrorCode.EMBED_FAILED
     assert caught.value.details["failure"] == "invalid_vector_norm"
+
+
+def test_rejects_nul_and_blank_inputs() -> None:
+    with pytest.raises(ValidationError):
+        request(["contains\\x00nul"])
+    with pytest.raises(ValidationError):
+        request(["   "])
 
 
 def test_refuses_batch_over_sixteen_before_network() -> None:
