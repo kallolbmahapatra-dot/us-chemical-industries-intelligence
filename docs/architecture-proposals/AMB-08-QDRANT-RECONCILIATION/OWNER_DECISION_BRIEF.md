@@ -1,11 +1,11 @@
 # AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 9)
 
-**Status:** PROPOSAL. **AMB-08 is not resolved.** D06–D07, D09–D11 and D12's port, canary and
-M1-wording choices are open. **AMB08-D03, AMB08-D04 and AMB08-D05 Option A were owner-selected on 2026-11-24.** **AMB08-D08 Option A was owner-selected on 2026-11-24:** draft a
-separately versioned spec v2.0.0 and ADR-0004 amendment note for later approval. Drafting only;
-v1.0.1 remains governing until the complete replacement text is separately approved. **Seven AMB-08 decisions/directions are recorded:** AMB08-D01 Option A and its scoped visitor-data
-retention direction, AMB08-D02, AMB08-D03, AMB08-D04 and AMB08-D05 Option A (2026-11-24; below), and the CII data-handling scope
-(D12-R, 2026-11-23; next section).
+**Status:** Proposal package; AMB-08 is not fully resolved or approved as a whole. Owner-selected
+outcomes are D01-A through D05-A, the high-level D06 dense-unit direction, the D07 no-phrase
+direction, D08-A (drafting authority only), and D12-R. D06's detailed unit contract, D07's formal
+specification amendment, D09–D11, and D12's port, canary and M1-wording choices remain open.
+D08-A authorizes drafting a separately versioned spec v2.0.0 and ADR-0004 amendment note; the
+complete resulting text requires separate approval. v1.0.1 remains governing until then.
 Nothing else here is approved. Spec
 `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` is the only owner-approved Qdrant
 collection contract, and the PR #4/#5 validators correctly enforce it. A
