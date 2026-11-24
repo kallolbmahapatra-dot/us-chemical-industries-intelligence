@@ -61,18 +61,19 @@ The current approved v1.0.1 Qdrant contract remains governing until a separately
 
 The following AMB-08 items remain open in the proposal:
 
-- `AMB08-D01` payload status enumeration;
-- `AMB08-D02` date representation;
-- `AMB08-D03` payload schema version;
-- `AMB08-D04` point ID;
-- `AMB08-D05` collection naming;
-- `AMB08-D08` authority and amendment vehicle;
 - `AMB08-D09` citation-text placement;
 - `AMB08-D10` index set and echoes;
 - `AMB08-D11` fiscal-year rule;
 - `AMB08-D12` embedding port, canary and M1 wording. The separate D12-R data-handling/residency choice is already recorded; it does not close these other D12 choices.
 
-`AMB08-D06` and `AMB08-D07` now have owner-selected directions, but their complete contracts and approved amendments are still pending.
+Decision status:
+- `AMB08-D01`–`D05`: owner-selected outcomes.
+- `AMB08-D06`: high-level direction selected — dense embedding units derive from canonical chunks; canonical chunks remain the citation/evaluation unit; unit hits roll up before chunk-level fusion/dedup. Detailed unit contract and amendments remain open.
+- `AMB08-D07`: no-phrase direction selected (word/lowercase/Snowball English/English stopwords/BM25). Spec v1.0.1 still governs and requires phrase matching until a separately approved replacement takes effect.
+- `AMB08-D08`: drafting direction selected; the resulting spec v2.0.0 and ADR-0004 amendment note require separate approval.
+- `AMB08-D12-R`: owner-selected data-handling/residency direction; remaining D12 port, canary and M1 wording choices remain open.
+
+This is status reporting only. It does not enlarge the six decisions in §1 or approve implementation.
 
 ### 4.2 Other M6 decisions and evidence gates
 
