@@ -54,7 +54,16 @@ uv run ruff check . && uv run ruff format --check .
 uv lock --check
 ```
 
-Architecture, design decisions, verification evidence, screenshots and known limitations are in
-[`docs/ui/UI-01_IMPLEMENTATION_REPORT.md`](docs/ui/UI-01_IMPLEMENTATION_REPORT.md).
+More documentation:
+
+* [`docs/ui/DEVELOPMENT.md`](docs/ui/DEVELOPMENT.md) — setup, code layout, conventions, tests, browser checks,
+  troubleshooting.
+* [`docs/ui/UI-01_IMPLEMENTATION_REPORT.md`](docs/ui/UI-01_IMPLEMENTATION_REPORT.md) — architecture, design
+  decisions and the original verification (with errata).
+* [`docs/ui/UI-02_QUALITY_PASS_REPORT.md`](docs/ui/UI-02_QUALITY_PASS_REPORT.md) — accessibility, responsive,
+  resilience and state-management audit with before/after evidence, remaining issues and approvals required.
+
+This remains a synthetic-data demonstration: it is not production-ready, and its integrations, security and
+deployment have not been approved.
 
 Factual analysis of SEC filings. Not investment advice.

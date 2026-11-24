@@ -2,10 +2,27 @@
 
 **Scope:** Premium glassmorphism research workspace for Chemical Industries Intelligence (CII), built on
 Streamlit as specified in `architecture-design/v0.9.3/J_UI_INFORMATION_ARCHITECTURE.md`.
-**Status:** Implemented and verified in **demo mode** (deterministic synthetic data). Not merged, not pushed.
+**Status:** Implemented in **demo mode** (deterministic synthetic data) and pushed to
+`claude/clever-noether-d0dzb6` at `accf63d`; not merged. Superseded in part by
+[`UI-02_QUALITY_PASS_REPORT.md`](UI-02_QUALITY_PASS_REPORT.md) — see the errata below.
 **Date:** 2026-11-24
 
 > Factual analysis of SEC filings. Not investment advice.
+
+## Errata (added by the UI-02 quality pass)
+
+A later audit of the code at `accf63d` found these statements in this report to be inaccurate or overstated.
+They are corrected below; the body of the report is otherwise kept as the UI-01 record.
+
+| Original statement | Correction |
+|---|---|
+| "33 enumerations with values identical to conventions §3" (§2.1) | `enums.py` defines **37** enumerations: 35 are tested equal to conventions §3, `ArtifactType` is checked for presence, and `ErrorCode` is a documented **subset**. |
+| "All pages load with … no console errors" (§8) | UI-01 inspected the console of the research page only. UI-02 audited every page at three viewports; the only console messages are Streamlit's own deep-link probes (`/<page>/_stcore/host-config`, 404). |
+| "No horizontal overflow … at all three sizes" (§8, §4 row 13) | Measured on the research page only. UI-02 found a 51 px table overflow (tablet research answer), a clipped Period control with 48 px overflow (tablet financial analysis), and a mobile drawer that squeezed the page to 109 px — all fixed in UI-02. |
+| "The UI already handles … service errors via `CIIError.user_message`" (§10) | Only selection updates, calculations, comparisons and refresh requests caught `CIIError`; a failing research stream or issuer profile crashed the page. Fixed in UI-02 (`app/components/guard.py`). |
+| "the UI degrades gracefully if [proposed extensions are] absent" (§2.3) | Without the history extension every call opened a new research session, so the selection was lost. Fixed in UI-02. |
+| Colour tokens "slate `#72758A`" (§3) | `#72758A` (4.0–4.2:1) and the faint text tone `#A2A4B8` (2.3:1) fail WCAG AA for small text; UI-02 changed them to `#5F6277` and `#696C81` and added `--cii-violet-text`. |
+| "fictional tickers" (§2.4) | Since UI-02 every demo ticker ends in `-DEMO`, so no synthetic identifier can match a real issuer. Screenshots were refreshed accordingly. |
 
 ---
 
@@ -45,7 +62,8 @@ Streamlit UI (app/)  ──►  cii.app_services (api.py protocols, bundle.py co
 
 Field names, types and constraints are copied from F §4 (contract version `2.0.0`): `ContractModel`,
 identifier types (`CIK`, `Accession`, `ArchiveUrl`, …), the deterministic `issuer_id`/`filing_id` UUID v5
-formulas, 33 enumerations with values identical to conventions §3 (tested against the document text),
+formulas, 37 enumerations (35 tested equal to conventions §3, `ArtifactType` checked for presence, `ErrorCode`
+a documented subset — corrected in UI-02),
 `IssuerRef`, `NameAlias`, `TickerObservation`, `SicObservation`, `ConceptCoverage`, `CatalogueEntry`,
 `FilingRef`, `FinancialFact`, `PeriodSpec`, `CalculationRequest/Input/Step/Trace/Result`,
 `ComparisonRequest/Result`, `CitationValidation`, `Citation` (with its kind validators), `DataWarning`,
