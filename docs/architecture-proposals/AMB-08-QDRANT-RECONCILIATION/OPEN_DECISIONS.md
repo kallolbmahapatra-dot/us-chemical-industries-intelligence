@@ -1,7 +1,8 @@
 # AMB-08 — Open Decisions Register (revision 9)
 
 **Status:** Proposal package; AMB-08 is not fully resolved or approved as a whole. Owner-selected
-outcomes: D01-A through D05-A, the high-level D06 dense-unit direction, the D07 no-phrase direction,
+outcomes: D01-A through D05-A, the high-level D06 dense-unit direction plus the D06 investigation
+directions (Option B first, minimum splitting, explicit over-limit handling), the D07 no-phrase direction,
 D08-A (drafting authority only), D09-A, D10-B with keyword/E1/D1 sub-choices, D11-A1, and D12-R.
 D06's detailed unit contract, D07's formal specification amendment, and D12's port, canary and
 M1-wording choices remain open. D08-A authorizes drafting of the proposed v2.0.0 specification and
@@ -59,7 +60,7 @@ Gate tags (from milestone plan `O` §2, `CHK` freeze fields and K §1):
 | **B-BUILD** | Before the first embedding/upsert |
 | **B-FREEZE** | Before the retrieval freeze (`CHK` `experiment.freeze.frozen_fields`) |
 | **B-M1** | Wording of the M1 exit criterion (N §7 L87) |
-| **B-USERS** | Before any real end-user query text is sent to Cloud Inference (first user-facing use, at the latest M9 deployment). **Residency precondition met by the D12-R owner decision (2026-11-23):** Seoul storage and US Cloud Inference are accepted for visitor queries; the only remaining expectation is the brief visitor advisory in the interface (D12-R). M6 and M8 use only SEC public text and the project-authored evaluation queries |
+| **B-USERS** | Before first user-facing use: provide the visitor advisory not to submit sensitive, personal or confidential information. D12-R remains the owner decision for Qdrant storage/Cloud Inference handling; it does not establish IIT's physical processing region. The owner separately accepts IIT's project-service retention/logging and data-handling practices, including retention of submitted text |
 
 No decision blocks M2 (catalogue), M4 (availability/XBRL) or M5 (corpus frozen with no index;
 `O` §2 M5 row "no embedding or indexing"). Milestones: M2 catalogue, M3 registry, ingestion and
@@ -74,15 +75,15 @@ this matrix.
 | AMB08-D03 | **OWNER-SELECTED A (2026-11-24):** `payload.v1`; canonical payload table supersedes H §4.2 | A selected; B `payload.v2` · C semver | Keep the first materialized schema aligned with E/F/H; v1.0.1's `1.0.1` is the collection-spec version, not the payload version; incorporate useful canonical deltas into `payload.v1` through the approved amendment | none | none | manifest row, `PayloadV1`, JSON Schema snapshot | none | none | B-CREATE |
 | AMB08-D04 | **OWNER-SELECTED A (2026-11-24):** `point_id = chunk_id` | A selected; B S's `UUIDv5(NS_POINT, chunk_id)` + E column · C mixed | One canonical ID across PostgreSQL, Qdrant, `chunk_index_entry` and `RetrievedChunk`; no extra namespace or `chunk_id` payload index; S §4 mapping replaced only through separately approved amendment | none | none (`chunk_id` identical) | upsert mapper, required-index list, `CT-03` vectors | none | L-07 (minor) | B-CREATE, B-BUILD |
 | AMB08-D05 | **OWNER-SELECTED A (2026-11-24):** production-only `cii_prod_{index_id}`; reserved canary/smoke prefix `cii_prod_canary_{purpose}_{generation}` | A selected; B single collection · C special dev canary | One production environment; tests/experiments use isolated per-index collections, never the serving collection; `CII_ENVIRONMENT=production` maps to `prod` in collection names; replaces `cii_dev_v1` by amendment | none | none | names, manifest rows, config default and preflight | none | L-09 | B-CREATE |
-| AMB08-D06 | Dense-unit architecture and detailed unit contract | **OWNER-SELECTED HIGH-LEVEL DIRECTION (2026-11-24):** derive dense embedding units from canonical chunks; canonical chunks remain citation/evaluation unit; unit hits roll up before chunk-level fusion/dedup | Detailed serialization, unit planning/identity, tokenizer/provider fit and overflow, table/header policy, roll-up completeness and capacity remain open; earlier a-A/b-T1/c-Z1 options are not selected | Preserves canonical chunk identity and citations while allowing bounded dense inputs; no provider, tokenizer, cap, serialization or unit size is approved | none | deterministic unit planner and chunker interface; table/header treatment | unit-to-chunk roll-up, completeness and capacity evidence | none | BGE-specific serialization and M3 corpus measurement; detailed unit contract | B-M3, B-BUILD |
+| AMB08-D06 | Dense-unit architecture and detailed unit contract | **OWNER-SELECTED HIGH-LEVEL DIRECTION (2026-11-24):** derive dense embedding units from canonical chunks; canonical chunks remain citation/evaluation unit; unit hits roll up before chunk-level fusion/dedup. **OWNER-DIRECTED INVESTIGATION (2026-11-24):** investigate Option B multivector/MaxSim first; minimum splitting; explicit reason-coded over-limit handling | Investigation priority only—not final layout approval. Option A remains fallback; Option C conflicts with D04-A. Exact serialization, planner/identity, accepted token budget, unit size, table/header/fragmentation policy, lexical-only eligibility, completeness/readiness, score aggregation and capacity remain open | Preserves canonical chunk identity and citations. No final physical layout, tokenizer revision, accepted budget, unit size, table fragmentation, completeness policy or production schema is approved | none | deterministic minimum-split planner; B multivector API/MaxSim conformance; table and over-limit distributions | unit-to-chunk roll-up, completeness and capacity evidence | none | BGE-compatible serialization and M3 corpus measurement; offline B-first evidence | B-M3, B-BUILD |
 | AMB08-D07 | BM25 text-index configuration | **OWNER-SELECTED DIRECTION (2026-11-24):** word, lowercase, Snowball English, English stopwords, BM25, **no phrase matching** | Formal replacement-spec text, exact serialized read-back and live compatibility evidence remain pending | No phrase-match filter is intended for the agent. This departs from v1.0.1; until a separately approved replacement is effective, v1.0.1 and PR #4/#5 validators continue to require phrase matching | none | none | replacement index request, validator and `TextQuery` contract after approval | no phrase filters for the agent | L-01, L-02, L-04, L-11 | B-CREATE, B-FREEZE |
 | AMB08-D08 | Authority and amendment vehicle | **OWNER-SELECTED A (2026-11-24):** draft spec v2.0.0 + ADR-0004 amendment note; sealed package untouched | B align the architecture to S · C keep both | Drafting is authorised; v2.0.0 binds only after separate approval of its complete text. Until then S v1.0.1 governs every collection | none | none | root of every B-CREATE item | none | O-1 confirmation | B-CREATE |
 | AMB08-D09 | Citation-text placement | **OWNER-SELECTED A (2026-11-24):** store verbatim `text` and `lexical_text` | B hydrate from object storage · C `header_len` | One round trip; about 2× payload text; adds a field S lacks (S amendment) | none | none | payload writer/reader, sizing, citation validator | critic reads `text` | L-11 | B-CREATE |
 | AMB08-D10 | Index set and echoes | **OWNER-SELECTED B (2026-11-24):** 11 filter-driven indexes; `issuer_ids` keyword; `normalized_artifact_id` required; E1; D1 | A H-literal · C S-literal · sub-choices `uuid`, E2, D2 | Every index has a consumer; replaces S §5's list (S amendment) | none | none | index creation, validator, sizing | planner filters rely on them | L-05, L-08, L-11 | B-CREATE |
 | AMB08-D11 | `fiscal_year` rule | **OWNER-SELECTED A1 (2026-11-24):** derive from the verified header's FYE, `report_date` and form; periodic reports only; null when ambiguous | A1-R · A2 · B XBRL `fy` · C, D (new stored source) · E · F | No new canonical source; no issuer-level assumption beyond the header value (see D11); recomputed if the header changes | none (A2 only) | header FYE input; function and tests | computed at upsert | planner uses `filing_date_range` for 8-K/EX-99 | M3 check of header FYE semantics; L-10 | B-BUILD |
-| AMB08-D12 | Embedding port, canary, residency mode, IIT text | **A** dual-mode Document-aware `VectorStore`; canary-collection read-back · residency **decided by the owner (D12-R, 2026-11-23)**: Seoul storage and US Cloud Inference accepted | B embed-only (not documented) · C local FastEmbed · residency R-b, R-c, R-d not required (§D12) | CI offline; M1 wording changes; no residency gate on visitor queries; the interface advises visitors not to submit sensitive information | none | none (fakes) | port, canary, usage ledger | executor's query-embedding call disappears | L-06 | B-BUILD, B-M1 |
+| AMB08-D12 | Embedding provider/store boundary, canary, residency and M1 wording | **OWNER-SELECTED PROVIDER DIRECTION:** IIT BGE-small-en-v1.5 produces document/query vectors; application validates vectors and passes raw numeric vectors to Qdrant `VectorStore`. Keep IIT chat and embedding clients separate. CI uses deterministic fake embeddings; live canary/read-back procedure and M1 wording remain open | Previous dual-mode Document-aware Cloud Inference path is superseded for the new dense generation. D12-R continues to cover Qdrant Seoul storage/old US Cloud Inference acceptance only; owner separately accepts IIT retention/logging/data handling, but IIT processing region is not established | New dense generation/full re-embedding required; no E5/BGE mixing. Separate provider health, usage, retries and secret handling. No live call or canary is authorized | none | fake embedding contract and offline adapter tests | raw-vector write/query adapter; canary only after separate authorization | none | L-06 rewritten as IIT BGE integration verification; M1 wording | B-BUILD, B-M1 |
 
-**Changes in revision 9 (documentation only):** The owner selected IIT BGE-small-en-v1.5 as the dense embedding provider and confirmed operational/API equivalence with the Qdrant embedding-service contract. This supersedes the earlier unresolved provider-authority wording; D06's detailed unit contract remains open. Historical E5/XLM-R tokenizer evidence and the former 500-token working-budget proposal are not BGE decisions. No physical layout, unit size, K, accepted token budget, table overflow or score aggregation was selected.
+**Changes in revision 10 (documentation only):** Recorded the owner's D06 investigation directions exactly at their authorized scope: Option B multivector/MaxSim first; minimum splitting; explicit reason-coded over-limit handling. These are not final D06 approval. Option A remains fallback; D04-A continues to block Option C absent a separate owner decision. Detailed serialization, accepted budget, unit size, table policy, completeness/readiness and score aggregation remain open. Updated D12 to separate the IIT BGE `EmbeddingProvider` from the raw-vector Qdrant `VectorStore`, distinguish IIT data-handling acceptance from D12-R Qdrant residency, and preserve the no-live-operation boundary. Historical E5/XLM-R evidence and the former 500-token proposal remain historical only.
 
 **Changes in revision 8 (documentation only):** D09 Option A, D10 Option B with `issuer_ids` keyword,
 E1 provenance-echo omission and D1 locator-only display fields, and D11 Option A1 were owner-selected
@@ -442,6 +443,14 @@ collection or test implementation was changed.
 **Owner-selected high-level direction (2026-11-24).** Dense embedding units are derived from canonical
 chunks. Canonical chunks remain the authoritative citation and evaluation unit. Dense-unit hits
 must be rolled up to their canonical chunk before chunk-level fusion and deduplication.
+
+**Owner-directed investigation scope (2026-11-24; not final D06 approval).** The owner directed:
+
+1. **Physical-layout investigation: Option B** — investigate one Qdrant multivector per canonical point using client-generated IIT BGE vectors and MaxSim first. Option A named slots remains a fallback comparator. Option C remains in conflict with D04-A and is not pursued unless D04 is separately reopened.
+2. **Dense-unit splitting: minimum** — retain one unit when the complete final serialized input fits the eventual accepted budget; split only when necessary. The accepted budget, tokenizer revision, serialization and exact split boundaries remain open.
+3. **Over-limit handling: explicit** — preserve the canonical chunk and record a reason-coded dense exclusion/overflow state. Never silently truncate, drop content or mark a partial unit set dense-complete. Whether lexical retrieval remains eligible and what generation-level completeness policy applies remain open.
+
+These are directions for investigation and evidence planning only. They do not select a final physical layout, accepted input budget, unit size, table fragmentation policy, score aggregation, readiness/completeness rule, or production schema. They do not authorize implementation or live operations.
 
 This replaces the earlier proposal's assumption that one dense embedding input is necessarily
 identical to one canonical chunk. It does not select an embedding provider, Qdrant physical layout,
@@ -882,11 +891,13 @@ semantics check and L-10 absent-key behaviour remain evidence gates.
 
 ---
 
-## AMB08-D12 — Dense-embedding port, canary procedure, residency mode and amendment of IIT-embedding text
+## AMB08-D12 — Dense-embedding provider/store boundary, canary procedure, residency and IIT-text amendment
 
-**Question.** With dense vectors produced by Qdrant Cloud Inference, what replaces the
-`EmbeddingModel` port, how is the embedding canary produced, which text may be sent to the
-US-hosted inference service and when, and which IIT-embedding text is amended?
+**Current owner-selected provider direction (2026-11-24).** IIT BGE-small-en-v1.5 is the dense embedding provider. The application obtains and validates 384-dimensional document/query vectors from the IIT embedding service, then supplies raw numeric vectors to Qdrant for storage and vector search. IIT chat inference remains a separate client/dependency. Qdrant remains the retrieval/index store, not the dense embedding inference provider.
+
+The prior Qdrant Cloud Inference / E5 dual-mode `Document` path below is retained as historical decision context only and is superseded for the new dense-index generation. It must not be used as the current D12 implementation recommendation.
+
+**Question.** What is the precise `EmbeddingProvider` contract for IIT BGE, how is a future embedding canary/read-back performed, how do CI and local tests remain offline, and which IIT-embedding text is amended?
 
 **Binding requirements (not choices).**
 
@@ -906,18 +917,16 @@ US-hosted inference service and when, and which IIT-embedding text is amended?
   or synthetic queries may be sent to Cloud Inference** (R13). **The D12-R owner decision (below)
   gives this confirmation for CII's data classes**; R13 is satisfied. S and A4 are not edited.
 
-**Documented facts (D).** No embed-only path exists in the v1.20.x API (CI-11); the open-source
-server does not implement `Document` inference (CI-12); stored vectors can be read back (QD-13);
-usage is reported as inference tokens per model (CI-10); the inference input is not stored (CI-6);
-free models run in the US region (CI-9).
+**Historical documented facts (D; Qdrant Cloud Inference/E5 path only).** No embed-only path exists in the reviewed v1.20.x API (CI-11); the open-source server does not implement `Document` inference (CI-12); stored vectors can be read back (QD-13); usage is reported as inference tokens per model (CI-10); the inference input is not stored (CI-6); free models run in the US region (CI-9). These facts do not describe the IIT BGE service. The owner separately confirms IIT operational/API equivalence to the Qdrant embedding-service contract and accepts IIT service retention/logging/data handling, including retention of submitted text. The physical processing region of IIT is not established here.
 
 **Options requiring approval.**
 
 | Option | Design | Consequences |
 |---|---|---|
-| **A** | **Dual-mode Document-aware `VectorStore`**: Cloud mode sends `Document{text, model}` at upsert and query; raw-vector mode (deterministic fake vectors in CI; optionally FastEmbed locally, A4 L38) keeps the same contract for the `qdrant/qdrant` container. Canary: five fixed texts upserted to a reserved-prefix canary collection, vectors read back, SHA-256 of rounded vectors (P-EMB-07 semantics). Usage ledger fed from `usage.inference` tokens | + Matches the approved direction and the documented API. + CI stays offline. − Amends F §3, the fakes and PF; the canary needs a separately authorised collection |
-| **B** | Keep `EmbeddingModel` with a Cloud embed-only call | − **Not documented** for 1.20.x (CI-11); would otherwise need upserts into a scratch collection to obtain vectors |
-| **C** | Local FastEmbed as the primary provider | − Not selected by the owner (A4 L38); retained as a fallback if cloud cost, availability or terms fail |
+| **Current direction** | Separate `EmbeddingProvider` (IIT BGE) from raw-vector `VectorStore` (Qdrant). Keep chat and embedding clients separate. CI uses deterministic fake embeddings. | Matches the owner-selected provider boundary and preserves offline tests. Exact client contract and canary remain evidence/approval gates. |
+| **Historical A** | Dual-mode Document-aware `VectorStore` with Qdrant Cloud Inference and raw-vector CI mode | Superseded for the new dense-index generation; retained only to explain prior ADR/spec references. |
+| **Historical B** | Cloud embed-only call | Superseded; not the selected provider path. |
+| **Historical C** | Local FastEmbed as primary provider | Not selected; do not introduce without a separate owner decision. |
 
 **IIT text.** `TRACEABILITY_MATRIX.md` §6 lists every location (52) that assumes IIT embeddings, with
 the vehicle for each. None is edited here; the sealed ones go into the next architecture revision
@@ -1054,12 +1063,12 @@ are not options.
 | R5 | `section_code` (`10K.ITEM_1A`) replaces S's `section` (`Item 1A`) | `RetrievalFilters.section_codes`, `Locator.section_code` | R |
 | R6 | `locator` is F's `Locator`; no separate `locator_version` | F L743–746; H §4.2 L123 | R |
 | R7 | `lexical_text` is written to the payload explicitly | Cloud Inference does not store its input (CI-6); BM25 indexes payload text (QD-1) | D |
-| R8 | Dense vector `dense`, 384, Cosine, `intfloat/multilingual-e5-small` via Cloud Inference; `index_manifest.embedding_dim` records 384 as read back | A4 decision 2; S §2 L23–26; E L1132 ("measured") is satisfied by the read-back | R |
-| R9 | No caller-side prefix; hashes cover the caller-supplied text | S §6 L149; CI-2, CI-3 | R/D |
-| R10 | Chunks leave room for 2 special tokens and the 2-token `"passage: "` prefix inside 512 | S §6 L160; `EVIDENCE_LOG.md` E1.3 | R/M |
+| R8 | Dense vector space is IIT BGE-small-en-v1.5, 384D, with Qdrant storing/searching application-supplied numeric vectors; do not mix with historical E5 vectors. `index_manifest.embedding_dim` records the validated dimension | Owner provider direction; IIT quickstart; PR #12 provider reassessment | Owner-selected provider direction; target Qdrant metric/read-back still requires the governing spec and authorized evidence |
+| R9 | Use the owner-confirmed IIT BGE preprocessing/instruction and query/document parity contract; do not inherit E5 `passage:`/`query:` prefix arithmetic. Hashes cover the exact serialized bytes submitted to the embedding service | Owner confirmation of operational/API equivalence; BGE model/quickstart supporting references | D06 detailed serialization and tokenizer verification remain open/D |
+| R10 | Historical E5/XLM-R two-special-token and `passage:` prefix arithmetic is not a BGE requirement. The quickstart states a 512-model-token input limit; the complete BGE serialized input must be measured with the exact pinned tokenizer before selecting the accepted D06 budget | IIT VM02 quickstart; historical E1.3 remains provenance for E5 only | D06 tokenizer provenance and accepted budget remain open |
 | R11 | `fiscal_year` gets no new canonical stored source without an approved E amendment; only D11 options C and D would create one | E accepted (D-29); standing instruction | R |
 | R12 | Qdrant is a rebuildable index; PostgreSQL and object storage are canonical | A4 decision 5; S §1 L16; G §9.4 | R |
-| R13 | Until region, retention and terms are confirmed for user-query data, only public SEC text and project-authored or synthetic queries go to Cloud Inference. **Satisfied by the D12-R owner decision (2026-11-23)** | S §8 L182; A4 L46, L60; K L18; D12-R | R |
+| R13 | Qdrant D12-R residency/retention acceptance applies to the previously selected Qdrant Cloud storage/inference path. Separately, the owner accepts IIT BGE service retention/logging and data handling, including retention of submitted text. Do not infer IIT's physical processing region from D12-R or from that acceptance | D12-R owner record; 2026-11-24 owner confirmation; PR #12 | No project-level blocker under the owner's stated acceptance; regional processing remains unverified and is not claimed |
 | R14 | Every departure from S (point ID, names, types, status, dates, indexes, phrase matching, collection name) takes effect only through an owner-approved amendment of S; until then the PR #4/#5 v1.0.1 validators are correct | S L3 (owner-approved); D-01 | R |
 
 ## What this register does not decide
@@ -1069,7 +1078,7 @@ are not options.
 * The Qdrant behaviours L-01 … L-11 (`COMPATIBILITY_AND_REBUILD_ANALYSIS.md` §10): evidence to
   collect, not decisions.
 * Contents of M6 experiments beyond the constraints stated here.
-* Whether Cloud Inference satisfies the capstone rubric's "embeddings" item (D12).
+* Whether the IIT BGE service satisfies any separate capstone rubric requirement for "embeddings"; that is for the owner and rubric authority to confirm.
 * Legal questions (applicable data-protection law, transfer mechanism, contract coverage of the free
   tier): under the D12-R owner decision they are not capstone gates and are revisited only if a
   concrete requirement is identified; the package gives no legal advice.
