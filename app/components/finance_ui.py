@@ -82,6 +82,21 @@ def issuer_choices(entries: list[CatalogueEntry]) -> list[CatalogueEntry]:
     return [e for e in entries if e.calc_enabled]
 
 
+_FORMULA_START = ("=", "+", "-", "@", "\t", "\r")
+
+
+def csv_cell(value: object) -> object:
+    """Neutralize spreadsheet formula injection (CWE-1236) in a text cell: a value that a spreadsheet would read
+    as a formula gets a leading apostrophe. Numbers (including negative ones) are written unchanged."""
+    if not isinstance(value, str) or not value.startswith(_FORMULA_START):
+        return value
+    try:
+        float(value)
+    except ValueError:
+        return "'" + value
+    return value
+
+
 def results_csv(results: list[CalculationResult], names: dict, metrics: dict[str, MetricSummary]) -> str:
     buf = io.StringIO()
     w = csv.writer(buf)
@@ -103,23 +118,22 @@ def results_csv(results: list[CalculationResult], names: dict, metrics: dict[str
         ]
     )
     for r in results:
-        w.writerow(
-            [
-                names.get(r.issuer_id, ""),
-                next((i.fact.cik for i in r.trace.inputs if i.fact), ""),
-                r.metric_id,
-                metrics[r.metric_id].name if r.metric_id in metrics else "",
-                r.period_label,
-                r.trace.period_start or "",
-                r.trace.period_end,
-                "" if r.value is None else str(r.value),
-                r.trace.display_value or "",
-                r.unit or "",
-                r.status.value,
-                "; ".join(w_.code.value for w_ in r.warnings),
-                r.calc_key,
-            ]
-        )
+        row = [
+            names.get(r.issuer_id, ""),
+            next((i.fact.cik for i in r.trace.inputs if i.fact), ""),
+            r.metric_id,
+            metrics[r.metric_id].name if r.metric_id in metrics else "",
+            r.period_label,
+            r.trace.period_start or "",
+            r.trace.period_end,
+            "" if r.value is None else str(r.value),
+            r.trace.display_value or "",
+            r.unit or "",
+            r.status.value,
+            "; ".join(w_.code.value for w_ in r.warnings),
+            r.calc_key,
+        ]
+        w.writerow([csv_cell(v) for v in row])
     return buf.getvalue()
 
 
