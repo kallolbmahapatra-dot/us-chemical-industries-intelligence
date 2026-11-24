@@ -14,7 +14,7 @@ access control (D-22) and deployment are not approved or implemented.
 | Branch / HEAD | `claude/clever-noether-d0dzb6` at `accf63d` (parent `b199ec4` = `origin/main`) |
 | Upstream | `origin/claude/clever-noether-d0dzb6` at `accf63d`; 0 ahead / 0 behind; working tree clean |
 | Existing UI | present (`app/`, `cii/app_services/`, `cii/contracts/`, tests, docs) |
-| Baseline tests | app suite **219 passed**; ruff clean (69 files); `uv lock --check` OK; architecture-package suite **847 passed, 130 skipped** (DB tests need `CII_TEST_PG`) |
+| Baseline tests | app suite **219 passed**; ruff clean (format check: 69 Python + Markdown files); `uv lock --check` OK; architecture-package suite **847 passed, 130 skipped** (DB tests need `CII_TEST_PG`) |
 | Other remote branches | 16 other branches exist (not modified). `feat/pr5-integration-persistence-foundation` and `feat/m8-agent-skeleton-json-extraction` each define their own `cii/contracts/` (`base.py`, `enums.py`, `errors.py`, `ids.py`, …) and `pyproject.toml`/`uv.lock` — see §7 |
 | Read-only UI architecture audit | No other session was reachable, so its baseline could not be confirmed. Shared contracts (`cii/contracts/`), the service protocols (`cii/app_services/api.py`), the composition root (`bundle.py`), `pyproject.toml`, `uv.lock` and `.streamlit/config.toml` were therefore **left untouched** in this pass (verified with `git diff`) |
 
@@ -111,7 +111,7 @@ The UI-01 report now carries an errata section with these corrections.
 |---|---|
 | `uv run pytest` | **258 passed** (220 unit, 38 AppTest E2E) — baseline 219 |
 | `uv run ruff check .` | All checks passed |
-| `uv run ruff format --check .` | 74 files already formatted |
+| `uv run ruff format --check .` | 75 files already formatted (Ruff 0.17 counts Python and Markdown files) |
 | `uv lock --check` | Resolved 46 packages (unchanged lockfile) |
 | `cd architecture-design/v0.9.3 && uv run --project ../.. python -m pytest -q tests` | 847 passed, 130 skipped (PostgreSQL-dependent tests; `CII_TEST_PG` unavailable) |
 | Browser audit (Playwright + axe-core, 27 states) | results in §4 |
