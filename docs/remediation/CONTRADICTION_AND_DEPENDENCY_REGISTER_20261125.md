@@ -2,6 +2,7 @@
 
 **Date:** 2026-11-25  
 **Branch:** `remediation/consolidated-audit-20261125`  
+**Consolidated remediation commit:** `e11d353aa1ededc5ce62d28a8406ec2e20821b9f`  
 **Owner decisions:** [ADR-0017](../decisions/ADR-0017-owner-directed-remediation-decisions.md)  
 **AMB-08 technical decisions:** [Current Decision Register](../architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CURRENT_DECISION_REGISTER.md)  
 **Implementation PR:** [PR #20](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/20)
