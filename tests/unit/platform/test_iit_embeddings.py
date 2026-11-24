@@ -272,7 +272,7 @@ def test_rejects_vector_norm_overflow(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_rejects_nul_and_blank_inputs() -> None:
     with pytest.raises(ValidationError):
-        request(["contains\\x00nul"])
+        request(["contains\x00nul"])
     with pytest.raises(ValidationError):
         request(["   "])
 
