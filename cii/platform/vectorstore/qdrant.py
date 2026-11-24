@@ -1,4 +1,4 @@
-"""Read-only Qdrant Cloud adapter (ADR-0004; Qdrant dev collection spec v1.0.1).
+"""Read-only Qdrant Cloud adapter (ADR-0004; proposed Qdrant collection specification v2.0.0).
 
 The adapter issues HTTPS ``GET`` requests only (``/`` and ``/collections/{name}``). It has no
 method that creates, modifies or deletes a collection, index or point, and an httpx request hook
@@ -51,8 +51,8 @@ from cii.platform.vectorstore.qdrant_schema import (
 
 _PROVIDER = "qdrant"
 _MAX_RESPONSE_BYTES = 2 * 1024 * 1024  # a collection description is a few kilobytes
-# The dense model named by Qdrant dev collection spec v1.0.1 §2 (and PR #4's ADR-0004 decision 2).
-# Used only to refuse settings that deviate from spec v1.0.1. This adapter generates no embeddings
+# The dense model named by proposed Qdrant collection specification v2.0.0 §2 (and PR #4's ADR-0004 decision 2).
+# Used only to refuse settings that deviate from proposed spec v2.0.0. This adapter generates no embeddings
 # and this constant does not select the embedding provider: the IIT-embeddings references of the
 # sealed baseline (ADR-0010, ADR-0013, F §3, H §3) and the Qdrant Cloud Inference direction of
 # ADR-0004 conflict, and the owner record of 2026-11-24 leaves that conflict unresolved (AMB-05).
@@ -176,9 +176,9 @@ def inspect_collection(
 
 
 def require_ready(inspection: CollectionInspection) -> CollectionInspection:
-    """Raise ``INDEX_NOT_READY`` unless the inspection conforms to Qdrant dev collection spec v1.0.1.
+    """Raise ``INDEX_NOT_READY`` unless the inspection conforms to proposed Qdrant collection specification v2.0.0.
 
-    This is a temporary conformance check against spec v1.0.1 only. That spec conflicts with the
+    This is a configuration check against the proposed spec v2.0.0 only. That spec conflicts with the
     architecture's index and payload contracts (AMB-08, unresolved), so passing it does not mean
     the collection satisfies the M6 retrieval contract, and it must not be used as the M6 gate.
     """
@@ -188,7 +188,7 @@ def require_ready(inspection: CollectionInspection) -> CollectionInspection:
         ErrorCode.INDEX_NOT_READY,
         retryable=False,
         message=(
-            "The Qdrant collection does not conform to Qdrant dev collection spec v1.0.1 "
+            "The Qdrant collection does not conform to proposed Qdrant collection specification v2.0.0 "
             "(temporary check; AMB-08)."
         ),
         failure="schema_mismatch",
