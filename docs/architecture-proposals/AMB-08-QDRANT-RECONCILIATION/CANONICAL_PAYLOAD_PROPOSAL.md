@@ -51,9 +51,11 @@ collection contract.
 
 ## 2. Point structure
 
-One point per chunk per collection: `id` = `point_id` (D04), vector `dense` supplied as a text
-Document to Cloud Inference (D06/D12), payload as in §3. `index_id` is *not* repeated in the payload
-(it is the collection).
+Canonical chunks remain the citation/evaluation unit and D04-A selects `point_id = chunk_id`.
+D06 derives one or more dense units from each canonical chunk; unit hits roll up to the canonical
+chunk before chunk-level fusion/deduplication. The physical carrier for those units is unselected.
+The earlier one-point/one-dense-input and Cloud-Inference Document assumptions are not current
+requirements. `index_id` is *not* repeated in the payload (it is the collection).
 
 ## 3. Canonical payload table
 
