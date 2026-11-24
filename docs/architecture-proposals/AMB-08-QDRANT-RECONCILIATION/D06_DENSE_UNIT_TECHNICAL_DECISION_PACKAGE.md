@@ -406,7 +406,13 @@ The next work is a **local/offline evidence phase** aligned to the owner directi
 
 After that report, the owner can select the physical layout, serialization, unit planner, tokenizer/provider fit, overflow and table policy, roll-up semantics and readiness contract as one coherent D06 detailed decision.
 
-## 15. Sources
+## 15. Evidence availability check — 2026-11-24
+
+A recursive inventory of the current `feat/amb08-qdrant-reconciliation` Git tree (247 tracked blob entries) found the chunking/corpus-selection specifications and evaluation datasets, but no committed M3-generated canonical chunk export or representative stored-chunk corpus suitable for the requested corpus-distribution measurement. This is a finding about the reviewed Git branch snapshot only; it does not establish that no local or external M3 artifacts exist.
+
+**Consequence:** the synthetic offline multivector/MaxSim conformance work can proceed independently, but real M3 measurements for minimum-split unit counts, complete serialized token lengths, table/header overhead and over-limit frequency cannot be honestly reported from the repository snapshot alone. Do not substitute evaluation questions, gold answers, raw SEC filings or historical E5 measurements for the M3 chunk set. When the M3 chunk export is available in the authorized local workspace, measure it read-only and record its source revision/hash, chunk count, content-type strata and exclusion counts.
+
+## 16. Sources
 
 ### Repository sources inspected
 
@@ -421,6 +427,7 @@ After that report, the owner can select the physical layout, serialization, unit
 
 - Cloud Inference model catalogue and Document inference: https://qdrant.tech/documentation/embeddings/qdrant-cloud-inference/
 - Vector types, named vectors, multivectors, MaxSim and subvector limit: https://qdrant.tech/documentation/manage-data/vectors/
+- Qdrant Query API and multivector query shape: https://qdrant.tech/documentation/search/
 - Point and named-vector behaviour: https://qdrant.tech/documentation/manage-data/points/
 - Managed Cloud inference regions and model catalogue: https://qdrant.tech/documentation/cloud/inference/
 
