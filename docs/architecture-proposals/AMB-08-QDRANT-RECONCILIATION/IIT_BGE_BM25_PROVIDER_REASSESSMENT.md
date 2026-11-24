@@ -8,7 +8,7 @@ The owner has selected IIT BAAI bge-small-en-v1.5 as the dense embedding provide
 Use these current documents:
 - [ADR-0004 — IIT Inference and Qdrant Retrieval](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/blob/docs%2Fiit-inference-authoritative-cleanup-20261125/docs/decisions/ADR-0004-iit-inference-and-qdrant-retrieval.md)
 - [Qdrant Collection Specification v2.0.0](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/blob/docs%2Fiit-inference-authoritative-cleanup-20261125/docs/infrastructure/qdrant-collection-spec.v2.0.0.md)
-- [AMB-08 Current Decision Register](CURRENT_DECISION_REGISTER.md)
+- [AMB-08 Current Decision Register](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/blob/docs%2Fiit-inference-cleanup-amb08-20261125/docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CURRENT_DECISION_REGISTER.md)
 
 D06 remains open for tokenizer/checkpoint pinning, serialization, accepted budget, table handling, physical layout, completeness/readiness, overflow handling and score aggregation. The owner-directed investigation is multivector/MaxSim first, minimum splitting and explicit reason-coded over-limit handling. These are not final layout approval.
 
