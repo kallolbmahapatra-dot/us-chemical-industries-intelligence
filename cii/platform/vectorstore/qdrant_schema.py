@@ -1,9 +1,9 @@
-"""Pure validation of a Qdrant collection read-back against Qdrant dev collection spec v1.0.1.
+"""Legacy-only validation of a Qdrant collection read-back against superseded spec v1.0.1.
 
-Source of truth: ``docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md`` §2 and §5 and
+Historical source: the superseded ``docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md`` §2 and §5 and
 ADR-0004. This is the single implementation of the schema rules; ``cii.preflight`` uses it too.
 
-This is a temporary conformance check against spec v1.0.1 only. That spec conflicts with the
+This is a legacy conformance check only, not an M6 readiness gate. The superseded spec conflicts with the
 architecture's index and payload contracts (AMB-08, unresolved; see
 ``docs/implementation/qdrant-schema-reconciliation-proposal.md``), so passing it does not mean the
 collection satisfies the M6 retrieval contract, and it must not be used as the M6 gate.
@@ -43,7 +43,7 @@ _VERSION = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)")
 
 @dataclass(frozen=True, slots=True)
 class ExpectedCollectionSchema:
-    """Expected read-back schema. Defaults are the approved values of spec v1.0.1 §2 and §5."""
+    """Legacy expected read-back schema; not the approved v2.0.0 collection acceptance contract."""
 
     dense_vector_name: str = "dense"
     dense_dimensions: int = 384
