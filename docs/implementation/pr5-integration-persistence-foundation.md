@@ -1,6 +1,8 @@
 # PR #5 — Integration and Persistence Foundation
 
 **Status:** implementation ready for review (draft PR). Not merged. No live service was contacted.
+**Review round 4 (2026-11-24):** independent re-review; dispositions in §7.2, owner decisions of
+2026-11-24 in §6.1, evidence in the verification report §11.
 **Branch:** `feat/pr5-integration-persistence-foundation`, based on PR #4 head
 `47e765825ac221908fbcca6b86c3d37f1fa25f18` (`feat/d39-qdrant-cloud-retrieval-decision`).
 PR #4 itself was not modified, retargeted, merged or closed. `main` was not changed.
@@ -11,7 +13,9 @@ milestone and does not claim any M1 gate (N §7).
 This document separates three kinds of basis for every element:
 
 * **Approved** — an owner decision recorded in the decision register or an accepted ADR
-  (D-14, D-15, D-29, D-30, D-32, ADR-0004 / Qdrant spec v1.0.1 design).
+  (D-14, D-15, D-29, D-30, D-32, Qdrant spec v1.0.1 design; ADR-0004 (Qdrant) is "accepted for
+  implementation on the feature branch", PR #4, merge still subject to review). Owner selections
+  recorded on 2026-11-24 are listed in §6.1; none of them changes PR #5 code.
 * **Specified (proposed)** — normative text of the owner-adopted *proposed* baseline v0.9.3
   (D-01), e.g. F, E, K, ADR-0005, ADR-0013. Followed as written unless a conflict is listed.
 * **Implementation choice** — not settled by any document. Each one is listed in §6 for review.
@@ -62,7 +66,7 @@ This document separates three kinds of basis for every element:
 | `tests/fakes/` | `FakeChatModel`, `InMemoryObjectStore`, `FakeDatabase`, `FakeVectorStoreInspector`, SQLAlchemy stub, Qdrant HTTP double |
 | `tests/fixtures/qdrant/` | Synthetic Qdrant 1.20.x REST payloads (labelled synthetic, see its README) |
 | `tests/fixtures/postgres/` | Connect-time driver errors **recorded** from the real libpq/psycopg/SQLAlchemy stack (see its README) |
-| `tests/tools/` | Hand-run, loopback-only tools: the recorder for the fixture above and the HTTP deadline measurement. Never run by pytest or CI |
+| `tests/tools/` | Hand-run, loopback-only tools: the recorder for the fixture above, the HTTP deadline measurement, and the health-check verification against a throwaway local PostgreSQL server (round 4). Never run by pytest or CI |
 | `tests/conftest.py` | Blocks sockets, DNS and psycopg connections in every test |
 
 Layering follows M §3: `cii.contracts` imports only pydantic and the standard library (asserted by
@@ -161,7 +165,9 @@ only and contains no domain logic.
 ### 4.2 Qdrant (`QdrantReadOnlyClient`)
 
 * `QdrantConfig.from_settings` refuses settings that deviate from spec v1.0.1 (dense vector name,
-  384 dimensions, `intfloat/multilingual-e5-small`, `qdrant_fulltext_bm25`).
+  384 dimensions, `intfloat/multilingual-e5-small`, `qdrant_fulltext_bm25`). This is settings
+  conformance with spec v1.0.1 only: the adapter generates no embeddings, and the dense-model value
+  does not select the embedding provider, which remains an unresolved conflict (AMB-05, §6.1).
 * Only `GET /` and `GET /collections/{name}` are issued; an httpx request hook raises
   `ReadOnlyViolation` for any other method before the transport is reached.
 * `inspect()` returns server version support, schema failures and warnings; `require_ready()`
@@ -176,8 +182,9 @@ only and contains no domain logic.
   and `..` survives percent-encoding. The URL rules and the response limits are the same as for
   IIT (§4.1); `trust_env=False` applies here too.
 * Errors: 401/403 → `QDRANT_UNAVAILABLE` (not retryable, `authentication`); 404 on the collection
-  → `INDEX_NOT_READY` (`collection_missing`); 429 and ≥ 500, timeouts (including the total
-  deadline) and connection failures → `QDRANT_UNAVAILABLE` (retryable); TLS, malformed or
+  → `INDEX_NOT_READY` (`collection_missing`); 429 and ≥ 500, timeouts (including the deadline
+  check after the headers and between body chunks, which is not a strict total deadline, §4.5)
+  and connection failures → `QDRANT_UNAVAILABLE` (retryable); TLS, malformed or
   undecodable responses (including excessively nested JSON) → `QDRANT_UNAVAILABLE` (not
   retryable); a body over 2 MiB or a compressed one → `QDRANT_UNAVAILABLE` (not retryable,
   `response_too_large` / `content_encoding_refused`); any other client-side exception →
@@ -294,7 +301,13 @@ Consequences, stated without softening:
   may contain request objects, headers, bodies, host names or SQL parameters) is chained.
 * **Logs:** the adapters log only code, retryable flag and failure category. A test captures all
   log records at DEBUG (including SDK and httpx loggers) and asserts the key and upstream body
-  are absent.
+  are absent. A second test asserts that at INFO no prompt or completion text appears in any
+  record (K §7: "model prompts and completions are not logged at INFO"). **Known limit (AMB-21):**
+  at DEBUG the OpenAI SDK's own logger (`openai._base_client`, "Request options") records the
+  request body, including message content, if the process enables DEBUG for it. K §7 also
+  requires DEBUG prompt logging to be disabled in `prod` by configuration validation; CII has no
+  logging configuration yet (`CII_LOG_LEVEL` is validated but applied nowhere), so that control
+  is not implemented by PR #5.
 * **TLS:** `CERT_REQUIRED`, hostname checking, TLS ≥ 1.2; the IIT CA bundle is added to a
   dedicated context only; there is no configuration switch that disables verification.
 * **Network in tests:** sockets, DNS and psycopg connections are blocked for every test.
@@ -320,10 +333,10 @@ and a proposed resolution for the owner. Nothing here is presented as approved.
 | AMB-02 | Conventions §3.7 has no LLM connection-failure code (SEC has `SEC_CONNECTION`). `LLM_MALFORMED_JSON`/`LLM_SCHEMA_INVALID` are also used here for malformed transport responses. | `iit_chat.py`, `00_CONVENTIONS_AND_GLOSSARY.md` §3.7 | Connection failures → `LLM_HTTP_5XX`, retryable, `details.failure="connection"`. | Add `LLM_CONNECTION` in a conventions amendment (major `CONTRACT_VERSION` bump per F §7), or confirm the interim mapping. |
 | AMB-03 | Conventions §3.7 and F §6 define no database error codes or error class. | `cii/platform/db.py` | Database failures → `StorageError` `STORE_READ_FAILED` / `STORE_WRITE_FAILED`, `details.component="postgres"`. | Confirm, or add `DB_*` codes (and optionally a `DatabaseError` subclass) by conventions/F amendment. |
 | AMB-04 | F §3 references `TokenUsage`, `PutResult`, `ObjectMeta` without fields. | `contracts/model_gateway.py`, `contracts/storage.py` | Minimal fields derived from E (`model_usage_ledger`, `storage_location`) and ADR-0013 §6 / G §8; `ObjectKey` type mirrors the E §3.4 CHECK. | Record the field lists in F §3 (additive). |
-| AMB-05 | ADR-0013 and F §3 assume an IIT embeddings endpoint (`EmbeddingModel`); ADR-0004 found none and moved dense embeddings to Qdrant Cloud Inference (server-side embedding at upsert/query). | `contracts/model_gateway.py` | `EmbeddingModel`/`EmbeddingRequest`/`EmbeddingResponse` not implemented. | Decide at M6 whether the port remains (e.g. for preflight canaries) or is replaced by Qdrant `Document` inference; amend F §3 and ADR-0013. |
+| AMB-05 | **Embedding-provider conflict, unresolved.** The sealed baseline (ADR-0010, ADR-0013, F §3 `EmbeddingModel`, H §3) assumes IIT embeddings. PR #4's ADR-0004 (accepted on the feature branch) reports that the tested IIT host returned 404 for `/v1/embeddings` and selects Qdrant Cloud Inference (`intfloat/multilingual-e5-small`); it supersedes only the non-sealed baseline documents and leaves the sealed package unchanged. The owner record of 2026-11-24 calls this a material cross-artifact conflict to be resolved from the controlling approved decision and makes **no provider selection**. | `contracts/model_gateway.py`, `vectorstore/qdrant.py` | `EmbeddingModel`/`EmbeddingRequest`/`EmbeddingResponse` not implemented; no embedding is generated; `QdrantConfig` only checks that settings match spec v1.0.1's named model. PR #5 selects no provider. | Resolve the provider from the controlling approved decision (owner record §7 step 1) before any provider-specific unit design (`AMB08-D06`) or embedding preflight; then amend F §3 / ADR-0013 (and ADR-0010) accordingly. |
 | AMB-06 | F §3 `VectorStore` includes create/upsert/delete/drop; this PR is prohibited from them. | `vectorstore/base.py` | Read-only `VectorStoreInspector` (F's `server_version` + raw collection read-back). | Implement the full port at M6 behind separately reviewed setup steps. |
 | AMB-07 | F §3 names `qdrant-client` for the Qdrant adapter. | `vectorstore/qdrant.py` | Plain REST over `httpx` for the read-only adapter (validator needs the raw REST read-back; PR #4 preflight already uses REST; avoids grpc/numpy dependencies and client/server model skew). | Confirm for read-only inspection; decide the M6 write-path client separately. |
-| AMB-08 (analysed in `qdrant-schema-reconciliation-proposal.md`; **unresolved**) | Qdrant spec v1.0.1 payload/point rules differ from H §4.2 `payload.v1` and conventions §2.2: `accession_number` vs `accession`; `section` vs `section_code`; `document_status` (`staged/indexable/superseded/quarantined`) vs `doc_status` (`active/withdrawn/superseded`); `filing_date` datetime vs `filing_date_int`; `issuer_id` vs `issuer_ids`; point ID = UUIDv5(namespace, chunk_id) vs point ID = `chunk_id`. H §4.1 also lists `scoring: true`, English stemmer and stopwords, which spec v1.0.1 does not. | spec v1.0.1, H §4.1–4.2, conventions §2.2 | Validator follows spec v1.0.1 as instructed (ADR-0004); `PayloadV1` and point-ID mapping are **not** implemented; stemmer/stopwords not validated. | Reconcile in spec v1.0.2 or an H amendment before any indexing (M6). |
+| AMB-08 (analysed in `qdrant-schema-reconciliation-proposal.md`; **unresolved**) | Qdrant spec v1.0.1 payload/point rules differ from H §4.2 `payload.v1` and conventions §2.2: `accession_number` vs `accession`; `section` vs `section_code`; `document_status` (`staged/indexable/superseded/quarantined`) vs `doc_status` (`active/withdrawn/superseded`); `filing_date` datetime vs `filing_date_int`; `issuer_id` vs `issuer_ids`; point ID = UUIDv5(namespace, chunk_id) vs point ID = `chunk_id`. H §4.1 also lists `scoring: true`, English stemmer and stopwords, which spec v1.0.1 does not. | spec v1.0.1, H §4.1–4.2, conventions §2.2 | Validator follows spec v1.0.1 as instructed (ADR-0004); `PayloadV1` and point-ID mapping are **not** implemented; stemmer/stopwords not validated. | Owner decision package: PR #7, `AMB08-D01 … D12` (D06 and D07 have owner-selected directions, §6.1; the rest are open; the vehicle, e.g. a spec v2.0.0 draft, is `AMB08-D08`). Reconcile before any collection creation or indexing (M6). |
 | AMB-09 | Collection name `cii_dev_v1` (spec v1.0.1) vs conventions §6 `cii_{env}_{index_id}` with a three-segment `index_id`. | spec v1.0.1, conventions §6 | Collection name stays configurable, default `cii_dev_v1`; it must satisfy the conventions §6 slug rule (`cii_` + lower-case slug, ≤ 64), which `cii_dev_v1` and `cii_prod_c2_v1_e1` both do. | Align naming when the index manifest is implemented. |
 | AMB-10 | Implemented settings (PR #4) use `CII_`-prefixed credential names (`CII_IIT_API_KEY`), `CII_ENVIRONMENT` with `local/test/staging/production`, and `CII_SEC_USER_AGENT_*`; conventions §6 / K §4 / preflight spec name `IIT_LLM_API_KEY`, `DATABASE_URL`, `QDRANT_API_KEY`, `CII_ENV` with `dev/ci/prod`, and `CII_SEC_UA_*`. | `cii/config.py`, `.env.example` | Follows the existing implemented convention (`CII_DATABASE_URL`, etc.); renames nothing. | Owner chooses one convention; apply it in one dedicated rename PR. |
 | AMB-11 | M §1 places settings in `cii/platform/config.py` on pydantic-settings with `SecretStr` (K §4); PR #4 implemented `cii/config.py` as a frozen dataclass with `repr=False`. | `cii/config.py` | Extends the existing dataclass; does not move it. | Migrate with AMB-10 if the owner wants the specified mechanism. |
@@ -335,7 +348,27 @@ and a proposed resolution for the owner. Nothing here is presented as approved.
 | AMB-17 | The exact Qdrant 1.20.2 REST serialization of text-index `scoring` was not captured from the live cluster (spec v1.0.1 §5 requires it). | `tests/fixtures/qdrant/` | Fixtures are synthetic and labelled; validator accepts `true`, `"bm25"`, `{"type": "bm25"}`. | Owner captures one read-only `GET /collections/cii_dev_v1` locally and adds it as a fixture. |
 | AMB-18 | Preflight spec P-QD-02 creates and deletes a temporary collection; this PR must not change any collection. | `specs/integration_preflight.v1.1.yaml` | Not implemented. | Run P-QD-02 only in the separately authorized setup step. |
 | AMB-19 | No strict total request deadline: nothing bounds the response-header phase (measured, §4.5). Earlier PR #5 text (the PR description, the round-1 report row, code docstrings) described a "total deadline". | `httpx_guards.py`, both adapters | Per-operation timeouts plus a deadline checked after the headers and between body chunks; the observed bounds are documented and no stronger claim is made. | Choose: accept the documented bound; a custom httpcore network layer with remaining-budget reads (about 60 lines, couples to httpcore internals); or an async client with `asyncio.timeout`. Needs an ADR-0013 note either way. |
+| AMB-21 | K §7: prompts and completions must not be logged at INFO, and DEBUG prompt logging must be disabled in `prod` by configuration validation. The OpenAI SDK logs its request options (including message content) at DEBUG on the `openai` logger. CII has no logging configuration yet. | `iit_chat.py` (third-party logger), `cii/config.py` (`CII_LOG_LEVEL` unused) | INFO behaviour tested (no prompt or completion text at INFO); DEBUG behaviour documented, not prevented. | When logging is configured (`cii.observability`): cap the `openai` and `httpx` loggers below DEBUG in `prod`, or drop SDK "Request options" records in the redaction filter, and reject a `prod` configuration that enables DEBUG prompt logging (K §7). |
 | AMB-20 | Provider calls carry an API key; the default `httpx` behaviour (`trust_env=True`) silently routes them through `HTTP(S)_PROXY`/`ALL_PROXY` and honours `NO_PROXY`. | both httpx clients | `trust_env=False`: no ambient proxy. **Behind a mandatory proxy the live checks now fail as `connection` until an explicit proxy setting exists.** The change is one line per client to revert. | Confirm no ambient proxy; if the owner's network needs one, add an explicit, validated `CII_*_PROXY` setting (and a test) rather than relying on the environment. |
+
+### 6.1 Owner decisions of 2026-11-24 and their effect on PR #5
+
+Source: `docs/decision-records/OWNER_DECISIONS_M6_M8_20261124.md` (PR #8, documentation record;
+it amends no sealed artifact and approves no live operation). Recorded here so that PR #5's
+documents do not misstate them. No recommendation is turned into a decision by this table.
+
+| Owner-selected outcome | Identifier | Effect on PR #5 |
+|---|---|---|
+| Dense embedding units derived from canonical chunks; canonical chunks stay the citation and evaluation unit; dense-unit hits roll up to the chunk before chunk-level fusion and deduplication | `AMB08-D06` | None in code (PR #5 has no indexing, chunking or embedding). The reconciliation proposal's per-chunk `embed_text` assumption is marked superseded |
+| Qdrant physical layout conditional; no carrier-point or multivector preference; select only after capability, retrieval-equivalence, completeness, capacity and determinism tests | AMB-08 layout follow-up | None. PR #5 creates no collection and implements no layout |
+| No BM25 phrase matching, as an amendment direction | `AMB08-D07` (option B) | **Spec v1.0.1 still governs**; the validator still requires `phrase_matching: true` and is deliberately unchanged. The proposal's "phrase matching if compatible" recommendation is marked superseded |
+| Bounded conversational context behind a feature flag, default OFF | `QU-D-02` | None (M8; no agent code in PR #5) |
+| Industry research capped at 12 research-ready issuers with per-issuer quotas | `D-37` (sealed register) | None (M8) |
+| 220-case robustness suite (proposed 28 dev-seeded / 60 seedless development / 132 seedless final), partition isolation preserved, 80-case core M8 evaluation unchanged | `QU-D-11` | None (M8 evaluation) |
+
+The owner record also states that the **embedding provider is not decided** (IIT references in the
+sealed baseline versus PR #4's Qdrant Cloud Inference direction); PR #5 records this as AMB-05 and
+makes no provider selection. No `D-42 …` identifiers are used.
 
 ---
 
@@ -355,7 +388,7 @@ regression test; a mutation check confirmed those tests fail against the pre-fix
 | Unescaped `@` in the password exposed part of it in `repr` | Low | Fixed by host-syntax validation |
 | `CIIError` not picklable | Low | Fixed: `__reduce__` |
 | Test gaps (relative imports, `gethostbyname`, async psycopg, own-client TLS, host/port override) | — | Fixed: tests extended |
-| Stub-engine health test cannot prove ordering inside a real PostgreSQL transaction | — | Accepted limitation; covered by owner-run P-PG-02 (§8) |
+| Stub-engine health test cannot prove ordering inside a real PostgreSQL transaction | — | Accepted limitation; covered by owner-run P-PG-02 (§8). Round 4: verified against a genuine loopback PostgreSQL 16 server (§7.2, R4-05); Supabase itself still live-only |
 | Blank new settings made the unrelated preflight exit 2 | — | Fixed: blank means default for the PR #5 settings; invalid values still fail fast |
 
 ### 7.1 Independent review, round 3: dispositions
@@ -378,6 +411,23 @@ numbering for F-04…F-14 was not available in the repository, so those items ar
 | CT-01 JSON Schema snapshot deferred | Low | **Done** rather than deferred: `schemas/contracts.json`, `python -m cii.contracts.export`, `test_schema_snapshot.py`. The `cii contracts export` sub-command of F §7 is not added (no `cii` CLI exists yet) |
 | libpq `connect_timeout` floor | Info | Documented: a configured 1 s waits 2 s (observed) |
 
+### 7.2 Independent review, round 4 (2026-11-24): dispositions
+
+Full re-review of the code at `660f08f` against F §3/§4.1/§6/§7, conventions §2–§3.7, E §3.4,
+G §8, K §4/§7, ADR-0005, ADR-0013, spec v1.0.1 and the owner record of 2026-11-24. Evidence is in
+the verification report §11.
+
+| Finding | Severity | Disposition |
+|---|---|---|
+| R4-01 PR #5 documents misstated owner-selected outcomes of 2026-11-24: the reconciliation proposal recommended phrase matching (owner direction `AMB08-D07` B: none), assumed one embedding per chunk (`AMB08-D06`: dense units) and treated ADR-0004's Cloud Inference provider as superseding the sealed IIT-embeddings references (owner: unresolved, no provider selected) | Medium (governance accuracy) | **Fixed** in documents only: status block and inline `[superseded 2026-11-24]` / `[corrected 2026-11-24]` notes in the proposal; AMB-05 and AMB-08 rewritten; §6.1 added. No sealed artifact, spec or validator changed |
+| R4-02 Residual "total deadline" wording: §4.2 ("timeouts (including the total deadline)"), the internal request-extension key `cii.total_deadline`, a comment in the measurement tool and the PR description | Low (claim accuracy) | **Fixed**: wording; key renamed `cii.deadline_check` (private; no behaviour change); the PR description is rewritten after the final head is known |
+| R4-03 Logging: no test covered K §7's "prompts and completions are not logged at INFO"; at DEBUG the OpenAI SDK logs request bodies, including prompt text, which the documents did not say | Medium (K §7, T-17) | **Test added** (`test_prompts_and_completions_are_not_logged_at_info`; a mutation that logs the request body at INFO makes it fail). DEBUG behaviour **documented** as AMB-21; the `prod` configuration control needs the logging setup, which is not in PR #5 |
+| R4-04 `APPROVED_DENSE_MODEL` was annotated "ADR-0004 decision 2", which reads as a provider decision | Low | **Fixed**: the comment and §4.2 state it is spec v1.0.1 settings conformance and selects no provider |
+| R4-05 Read-only ordering, rollback, client-side TLS detection, applied statement timeout and `verify-full` host-name checking were evidenced only by a stub engine and source reading | Evidence gap | **Closed at loopback level**: `tests/tools/check_db_health_local_postgres.py` runs the real adapter against a genuine PostgreSQL 16 server on 127.0.0.1 with a throwaway CA; all ten expectations held (report §11.4). Supabase behaviour remains live-only (L) |
+| R4-06 Verification metadata stale: PR description head `84b9cc7`, run #20 and 355 tests; report §10.7 said the `security-scans` job had never run (run #22 ran it successfully on `660f08f`) | Low (metadata) | **Fixed** in report §11 and the PR description |
+| Validator optional-index warnings cover `report_period_end` only, not `issuer_id`/`artifact_id` | Info | **Not changed**: inherited byte-for-byte from PR #4's owner-reviewed preflight, warning-only, and already explained in the proposal §6 |
+| GitHub Actions referenced by tag (`@v4`, `@v5`), not by commit SHA; `uv`/`pip-audit` installed by version without hashes | Info (supply chain) | **Deferred** (hardening, not a defect): pinning actions by SHA and hash-pinning the CI tool installs is recommended before M9 |
+
 ## 8. Verifying against the live services (owner, local, read-only)
 
 Not run in this PR. The evidence level of every IIT and PostgreSQL behaviour (unit test, library
@@ -397,6 +447,7 @@ the owner's local environment, and prints a JSON report without secrets.
 * Live preflight execution and capability-flag generation (M1 gate, ADR-0013).
 * A `cii contracts export` sub-command (F §7); the exporter and snapshot test exist (`python -m cii.contracts.export`).
 * A strict total request deadline (AMB-19) and an explicit proxy setting if the owner's network needs one (AMB-20).
+* K §7 logging controls: redaction filter, `openai`/`httpx` logger levels and the `prod` validation that disables DEBUG prompt logging (AMB-21; `cii.observability`).
 * Deterministic UUIDv5 helpers (conventions §2.2, CT-03) and point-ID mapping (blocked by AMB-08).
 * Model usage ledger and quota guard (needs migrations; ADR-0013 decision 5).
 * Alembic migrations 0001–0004 against a scratch database (P-PG-05), never against a live project

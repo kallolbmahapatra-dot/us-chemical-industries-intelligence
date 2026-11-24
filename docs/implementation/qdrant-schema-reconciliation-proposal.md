@@ -7,6 +7,27 @@ embedded in Qdrant to prepare it.
 **Date:** 2026-11-23 · **Raised in:** PR #5 (integration foundation) · **Needed before:** any
 collection creation and the M6 indexing work.
 
+> **Status update, 2026-11-24 (PR #5 review round 4).** This document is the first, PR #5-internal
+> analysis of AMB-08. It is **superseded as the decision vehicle** by the AMB-08 owner decision
+> package in PR #7 (`docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/`), which numbers the
+> decisions `AMB08-D01 … AMB08-D12` and classifies this document as a proposal without authority.
+> The owner decision record `docs/decision-records/OWNER_DECISIONS_M6_M8_20261124.md` (PR #8, a
+> documentation record that amends nothing) records owner-selected outcomes that change several
+> recommendations below. They are marked inline as **[superseded 2026-11-24]**; the original text is
+> kept for audit. In summary:
+>
+> | Topic in this document | Owner-selected outcome (2026-11-24) | Effect here |
+> |---|---|---|
+> | Embedding input (§2.5, §4 item 1) | `AMB08-D06`: **dense embedding units derived from canonical chunks**. Canonical chunks stay the citation and evaluation unit; dense-unit hits roll up to their canonical chunk before chunk-level fusion and deduplication | The "one `embed_text` per chunk" assumption below is superseded as a direction. Unit planning, identity, tokenizer and overflow contracts are not yet drafted or approved |
+> | Qdrant physical layout | **Conditional; no layout selected**, no preference between carrier points and multivectors; select only after capability, retrieval-equivalence, completeness, capacity and determinism tests | Not addressed by this document; nothing here selects a layout |
+> | Phrase matching (§2.4, §3) | `AMB08-D07` option B: **no phrase matching** (word, lowercase, Snowball English, English stopwords, BM25) as the **amendment direction** | The recommendation "+ S phrase matching if compatible" is superseded as a direction. **Spec v1.0.1, which requires phrase matching, still governs** until a separately approved, versioned replacement exists; the PR #4/#5 validator keeps enforcing it |
+> | Embedding provider (§2.5, §3) | **No provider selected.** The owner record calls the IIT-embeddings references of the sealed baseline versus the Qdrant Cloud Inference direction of PR #4's ADR-0004 a material, unresolved cross-artifact conflict | Statements below that treat Cloud Inference as settled are corrected inline. PR #5 implements no embeddings and selects no provider |
+> | "Three owner decisions" (§4 item 3) | These correspond to `AMB08-D01` (status enum), `AMB08-D02` (date encoding) and `AMB08-D03` (payload schema version), all **still open**, as are `AMB08-D04/D05/D08–D12` (D12-R, data handling, was decided on 2026-11-23) | Use the `AMB08-` identifiers; no `D-42 …` numbers are created |
+>
+> The owner's M8 selections of the same date (`QU-D-02` bounded context behind a flag, default OFF;
+> `D-37` 12 research-ready issuers with per-issuer quotas; `QU-D-11` 220-case robustness suite) do
+> not concern this document or any PR #5 code.
+
 ## 1. Sources compared
 
 | Ref | Document | Status |
@@ -78,7 +99,7 @@ identity rule needs no new constant because `chunk_id` is already a deterministi
 | Lowercase | `true` | lowercase | Compatible |
 | Stemmer | not specified | **English Snowball stemmer** (H §4.1; A10 "configured identically for all indexes") | Gap: S omits a requirement H makes |
 | Stopwords | not specified | **English stopwords** | Gap |
-| Phrase matching | `true` | not specified | S-only; its compatibility with stemming and stopwords in Qdrant 1.20 must be confirmed on the live read-back, not assumed |
+| Phrase matching | `true` | not specified | S-only; its compatibility with stemming and stopwords in Qdrant 1.20 must be confirmed on the live read-back, not assumed. **[superseded 2026-11-24]** owner-selected amendment direction `AMB08-D07` B: no phrase matching; S v1.0.1 governs until replaced |
 | Scoring | `scoring: { type: bm25 }` | `scoring: true`; BM25 `k = 1.2`, `b = 0.75` per query | Serialization conflict; the actual Qdrant 1.20.2 REST read-back has not been captured (AMB-17) |
 | Recorded configuration | — | E `index_manifest.lexical_config` (tokenizer, stemmer, stopwords, k, b, term hash) and `lexical_config_hash` frozen for evaluation | S provides no recorded configuration object |
 
@@ -86,9 +107,9 @@ identity rule needs no new constant because `chunk_id` is already a deterministi
 
 | Aspect | S / A4 | H / A10 / E | Assessment |
 |---|---|---|---|
-| Provider | Qdrant Cloud Inference, `intfloat/multilingual-e5-small` (A4 decision 2) | IIT embeddings through `EmbeddingModel` (H §3, A10, ADR-0013) | A4 supersedes the IIT-embeddings assumption for the baseline docs but does not mention H/A10 (AMB-05) |
+| Provider | Qdrant Cloud Inference, `intfloat/multilingual-e5-small` (A4 decision 2) | IIT embeddings through `EmbeddingModel` (H §3, A10, ADR-0013) | **Conflict, unresolved.** A4 states that it supersedes the IIT-embeddings assumptions of `docs/PROJECT_SPECIFICATION.md`, `docs/architecture/TARGET_ARCHITECTURE.md` and `docs/REQUIREMENTS_TRACEABILITY.md`, and leaves the sealed package (H, A10, ADR-0013, F §3) unchanged. ~~A4 supersedes the IIT-embeddings assumption for the baseline docs~~ **[corrected 2026-11-24]**: the owner record treats this as a material conflict to be resolved from the controlling approved decision; no provider is selected (AMB-05) |
 | Dimension | fixed 384 | "measured dimension"; E `embedding_dim` measured at preflight | Compatible if preflight measures 384 and records it |
-| Embedded text | not stated; E5 `passage: ` prefix added by Cloud Inference (S §6) | `Chunk.embed_text`; queries embedded raw | Gap: S must state that `embed_text` is sent without a manual prefix |
+| Embedded text | not stated; E5 `passage: ` prefix added by Cloud Inference (S §6) | `Chunk.embed_text`; queries embedded raw | Gap: S must state that `embed_text` is sent without a manual prefix. **[superseded 2026-11-24]** owner-selected direction `AMB08-D06`: dense embedding units derived from canonical chunks, rolled up to the chunk before fusion; the embedded-input contract is still to be drafted |
 | Canary | "non-secret canary result" (S §6) | `index_manifest.embedding_canary_hash char(64) NOT NULL` (five canary texts) | Compatible in intent; S should say how a hash is produced from Cloud Inference vectors |
 
 ## 3. Proposed canonical sources
@@ -115,8 +136,8 @@ The smallest change is to align **S** with the architecture, not the other way r
 | Dates | **H** integer `YYYYMMDD` (no time zone), unless the owner prefers S's UTC-midnight datetime | Owner decision; either works if used consistently |
 | Status | **Owner decision**: one payload status enumeration added to the conventions register (H's `active`/`withdrawn`/`superseded` or S's lifecycle) | Neither current value set is canonical |
 | Collection name | **H / E**: `cii_{env}_{index_id}` | Needed for one collection per chunker at M6 |
-| Dense model and dimension | **A4 / S**: Cloud Inference `intfloat/multilingual-e5-small`, 384, Cosine | Also needs the H/A10 embedding text amended (AMB-05) |
-| Lexical configuration | **H / A10** (word, lowercase, English Snowball stemmer, English stopwords, BM25) + **S** phrase matching **if** the live read-back shows it is compatible; scoring serialization from the captured 1.20.2 read-back | Recorded in `index_manifest.lexical_config` |
+| Dense model and dimension | ~~**A4 / S**: Cloud Inference `intfloat/multilingual-e5-small`, 384, Cosine~~ **[corrected 2026-11-24]** S v1.0.1 names Cloud Inference `intfloat/multilingual-e5-small`, 384, Cosine; the provider itself conflicts with H/A10/ADR-0013 and is **not selected** (owner record 2026-11-24) | Resolve the provider conflict from the controlling approved decision first (AMB-05); the embedding granularity follows `AMB08-D06` (units) |
+| Lexical configuration | **H / A10** (word, lowercase, English Snowball stemmer, English stopwords, BM25) ~~+ **S** phrase matching **if** the live read-back shows it is compatible~~; scoring serialization from the captured 1.20.2 read-back. **[superseded 2026-11-24]** owner-selected amendment direction `AMB08-D07` B: no phrase matching. Spec v1.0.1 (phrase matching required) governs until a separately approved replacement | Recorded in `index_manifest.lexical_config` |
 | Provenance additions | **S**: `source_sha256`, `artifact_id` (or F's `source_artifact_id`), `parser_version`, `embedding_model` | Additive and compatible |
 
 ## 4. Smallest versioned amendment before M6
@@ -135,14 +156,20 @@ The smallest change is to align **S** with the architecture, not the other way r
      the status field, `chunk_id`, `filing_id`, and `lexical_text` (text, BM25). Optional: `form`,
      `chunker_id` (needed only if a collection ever mixes chunkers, which A10 forbids);
    * full lexical configuration, including stemmer and stopwords, and the exact scoring
-     serialization taken from a captured live read-back;
-   * explicit dense-embedding input (`embed_text`, no manual prefix) and canary-hash procedure.
+     serialization taken from a captured live read-back (**[superseded 2026-11-24]** phrase
+     matching off per the owner-selected direction `AMB08-D07` B);
+   * explicit dense-embedding input (`embed_text`, no manual prefix) and canary-hash procedure
+     (**[superseded 2026-11-24]** by the owner-selected units direction `AMB08-D06`; the unit
+     contract is still to be drafted).
 2. **An ADR-0004 amendment note** (short) recording that the architecture's identity and payload
-   rules are canonical for the collection, and that H §3 / A10's IIT-embedding text is superseded
-   by Cloud Inference. The sealed package is not edited; the next architecture revision folds the
-   amendment in.
+   rules are canonical for the collection. ~~and that H §3 / A10's IIT-embedding text is superseded
+   by Cloud Inference~~ **[corrected 2026-11-24]**: the embedding-provider conflict is unresolved and
+   must be settled from the controlling approved decision before it is written into any amendment.
+   The sealed package is not edited; the next architecture revision folds the amendment in. (The
+   amendment vehicle itself is open decision `AMB08-D08`.)
 3. **Three owner decisions** recorded with the amendment: status-field value set; date
-   representation; whether `payload_schema_version` changes.
+   representation; whether `payload_schema_version` changes. These are `AMB08-D01`, `AMB08-D02` and
+   `AMB08-D03` in PR #7 and remain open.
 4. **Code follow-up in the M6 indexing PR (not PR #5):** replace the validator's required-index
    list and fixtures with v2.0.0's, add stemmer/stopword checks, and capture the live 1.20.2
    read-back as a fixture.
@@ -185,3 +212,6 @@ Limits:
   live read-back is captured (AMB-17).
 
 The validator is left unchanged in PR #5: no demonstrable defect against v1.0.1 was found.
+Re-checked in review round 4 (2026-11-24): still unchanged, and deliberately **not** changed to the
+owner-selected no-phrase direction (`AMB08-D07`), which takes effect only through a separately
+approved, versioned replacement of spec v1.0.1.
