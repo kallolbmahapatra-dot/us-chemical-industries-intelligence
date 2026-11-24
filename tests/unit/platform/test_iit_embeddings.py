@@ -10,7 +10,7 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from cii.config import ConfigurationError
+from cii.config import ConfigurationError, Settings
 from cii.contracts.enums import ErrorCode
 from cii.contracts.errors import IndexingError
 from cii.contracts.model_gateway import EmbeddingRequest
@@ -256,3 +256,37 @@ def test_endpoint_path_is_appended_once() -> None:
     assert config(base_url="https://iit.example.test/v1/").endpoint_url == (
         "https://iit.example.test/v1/embeddings"
     )
+
+
+
+def test_settings_route_embedding_service_separately_from_chat() -> None:
+    from tests.helpers import BASE_ENV
+
+    settings = Settings.from_env(
+        {
+            **BASE_ENV,
+            "CII_IIT_API_KEY": IIT_TEST_KEY,
+            "CII_IIT_CA_BUNDLE_PATH": TEST_CA_BUNDLE,
+        }
+    )
+    model_config = IITEmbeddingConfig.from_settings(settings)
+    assert settings.iit_base_url.endswith(":1034/v1")
+    assert model_config.base_url == "https://103.42.50.41:1035/v1"
+    assert model_config.model == MODEL
+    assert model_config.dimensions == DIMENSIONS
+    assert model_config.endpoint_url.endswith(":1035/v1/embeddings")
+
+
+def test_settings_refuse_embedding_and_qdrant_model_mismatch() -> None:
+    from tests.helpers import BASE_ENV
+
+    settings = Settings.from_env(
+        {
+            **BASE_ENV,
+            "CII_IIT_API_KEY": IIT_TEST_KEY,
+            "CII_IIT_CA_BUNDLE_PATH": TEST_CA_BUNDLE,
+            "CII_QDRANT_DENSE_MODEL": "some-other-model",
+        }
+    )
+    with pytest.raises(ConfigurationError):
+        IITEmbeddingConfig.from_settings(settings)
