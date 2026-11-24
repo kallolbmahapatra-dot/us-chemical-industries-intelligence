@@ -130,7 +130,8 @@ with main:
         if mode != "catalogue":
             for e in entries:
                 st.markdown(
-                    f":violet-badge[{plain(e.tickers[0] if e.tickers else e.issuer.name[:18])}]", help=e.issuer.name
+                    f":violet-badge[{plain(e.tickers[0] if e.tickers else e.issuer.name[:18])}]",
+                    help=plain(e.issuer.name),
                 )
         st.caption(scope_explanation(entries, idx))
 

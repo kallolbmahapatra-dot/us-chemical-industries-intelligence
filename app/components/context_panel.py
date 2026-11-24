@@ -40,7 +40,7 @@ def remove_issuer(issuer_id: UUID) -> None:
     ids = [i for i in state.selection_ids() if i != issuer_id]
     msg = state.update_scope(ids=ids)
     if msg:
-        state.flash(msg, kind="warning")
+        state.flash(md_escape(msg), kind="warning")
 
 
 def open_issuer(issuer_id: UUID) -> None:
@@ -69,7 +69,7 @@ def _on_filters_change() -> None:
     )
     msg = state.update_scope(flt=flt)
     if msg:
-        state.flash(msg, kind="warning")
+        state.flash(md_escape(msg), kind="warning")
 
 
 def render_selected_cards(entries: list[CatalogueEntry], key: str) -> None:
@@ -85,7 +85,7 @@ def render_selected_cards(entries: list[CatalogueEntry], key: str) -> None:
                     f"Remove {plain(e.issuer.name)} from the selection",
                     type="tertiary",
                     key=f"cii-iconbtn-close-{key}-{e.issuer.issuer_id.hex}",
-                    help=f"Remove {e.issuer.name} from the selection",
+                    help=f"Remove {plain(e.issuer.name)} from the selection",
                     on_click=remove_issuer,
                     args=(e.issuer.issuer_id,),
                 )

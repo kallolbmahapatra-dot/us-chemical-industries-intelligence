@@ -110,7 +110,7 @@ def render_citation(c: Citation, *, demo: bool, key: str) -> None:
                 badges.CITATION[c.validation.status],
                 help="Checks: "
                 + (
-                    ", ".join(f"{k}={'pass' if v else 'fail'}" for k, v in c.validation.checks.items())
+                    ", ".join(f"{md_escape(k)}={'pass' if v else 'fail'}" for k, v in c.validation.checks.items())
                     or "none recorded"
                 ),
             )

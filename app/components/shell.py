@@ -13,7 +13,7 @@ from . import state
 from .badges import TIER_TEXT
 from .format import fmt_et
 from .nav import PAGES, path
-from .safe import plain
+from .safe import md_escape, plain
 
 # Static brand mark (code-owned constant; contains no data).
 BRAND_HTML = """
@@ -63,7 +63,7 @@ def _rail_selection() -> None:
         if entries:
             st.markdown(
                 " ".join(f":violet-badge[{plain(e.tickers[0] if e.tickers else e.issuer.name[:12])}]" for e in entries),
-                help="; ".join(f"{e.issuer.name} — {TIER_TEXT[e.published_tier]}" for e in entries),
+                help="; ".join(f"{plain(e.issuer.name)} — {TIER_TEXT[e.published_tier]}" for e in entries),
             )
         if state.is_demo():
             st.markdown(":violet-badge[:material/science: Demo · synthetic data]")
@@ -77,7 +77,7 @@ def demo_banner() -> None:
         st.markdown(
             ":material/science: **Demo mode** · Synthetic data — all companies, filings and figures are fictional. "
             "No SEC, database, vector-store or model connections are made.",
-            help=notice.detail,
+            help=md_escape(notice.detail),
         )
 
 

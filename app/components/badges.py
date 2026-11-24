@@ -1,9 +1,12 @@
 """Status badges as Streamlit Markdown directives. Every badge carries text — colour is never the only
-signal (J §1 principle 4). Labels are code constants, never data-derived."""
+signal (J §1 principle 4). Labels are code constants; the one data-derived label (the SEC form type in
+`form_badge`) is Markdown-escaped so it cannot add directives, icons or nested badges."""
 
 from __future__ import annotations
 
 from cii.contracts.enums import CalcStatus, CitationValidationStatus, PublishedTier, RunStatus, StageStatus
+
+from .safe import plain
 
 TIER: dict[PublishedTier | None, str] = {
     PublishedTier.A: ":green-badge[A · Ready]",
@@ -62,6 +65,5 @@ def form_badge(form: str | None) -> str:
     if not form:
         return ":gray-badge[Catalogue]"
     if form.endswith("/A"):
-        base = form.removesuffix("/A").replace("[", "").replace("]", "")
-        return f":orange-badge[{base}/A · amended]"
-    return f":blue-badge[{form.replace('[', '').replace(']', '')}]"
+        return f":orange-badge[{plain(form.removesuffix('/A'), 20)}/A · amended]"
+    return f":blue-badge[{plain(form, 20)}]"
