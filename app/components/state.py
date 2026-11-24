@@ -9,7 +9,7 @@ preferences.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Literal
 from uuid import UUID, uuid4
 
@@ -17,9 +17,19 @@ import streamlit as st
 
 from cii.app_services.bundle import ServiceBundle, ServiceModeError, build_services
 from cii.contracts.answers import AnswerEnvelope
-from cii.contracts.app_views import ProgressEvent, QueryFilters, ServiceMode, SessionState, SystemStatus
+from cii.contracts.app_views import (
+    DemoNotice,
+    ProgressEvent,
+    QueryFilters,
+    ServiceMode,
+    SessionState,
+    SystemStatus,
+)
 from cii.contracts.errors import CIIError
 from cii.contracts.issuer import CatalogueEntry
+
+from .guard import service_call
+from .safe import md_escape
 
 ScopeMode = Literal["companies", "industry", "catalogue"]
 
@@ -35,6 +45,7 @@ class Turn:
     envelope: AnswerEnvelope | None = None
     restored: bool = False  # reopened from session history (progress events not available)
     progress_reported: bool = True
+    error: str | None = None  # user-safe message when the service raised instead of answering
 
 
 def _get(key: str, default):  # type: ignore[no-untyped-def]
@@ -65,26 +76,58 @@ def is_demo() -> bool:
 
 
 def system_status() -> SystemStatus | None:
+    """Non-privileged status (proposed P-UI-05); None when unavailable or not provided."""
     svc = services().status
-    return svc.system_status() if svc is not None else None
+    if svc is None:
+        return None
+    return service_call(svc.system_status, fallback=None, what="System status", quiet=True)
+
+
+def catalogue_date() -> date | None:
+    """Calendar date of the catalogue's availability snapshot, as reported by the services (None if unknown)."""
+    status = system_status()
+    return status.catalogue_as_of.date() if status and status.catalogue_as_of else None
+
+
+def demo_notice() -> DemoNotice | None:
+    svc = services().status
+    if svc is None:
+        return None
+    return service_call(svc.demo_notice, fallback=None, what="Demo notice", quiet=True)
+
+
+def _remember(session: SessionState) -> SessionState:
+    _set("session_id", session.session_id)
+    _set("session_state", session)
+    return session
 
 
 def research_session() -> SessionState:
-    sid: UUID | None = st.session_state.get(_K + "session_id")
+    """The current research session.
+
+    Uses the proposed history extension (P-UI-02) as the source of truth when available; otherwise the last
+    ``SessionState`` returned by the F §2.10 calls (``open_session`` / ``update_selection``) is reused, so a
+    service without the extension does not get a new session on every call.
+    """
     research = services().research
-    if sid is None:
-        state = research.open_session("anon:streamlit")
-        _set("session_id", state.session_id)
-        return state
     history = services().research_history
-    if history is not None:
-        try:
-            return history.get_session(sid)
-        except CIIError:
-            state = research.open_session("anon:streamlit")
-            _set("session_id", state.session_id)
-            return state
-    return research.open_session("anon:streamlit")
+    sid: UUID | None = st.session_state.get(_K + "session_id")
+    if sid is not None:
+        if history is not None:
+            try:
+                return _remember(history.get_session(sid))
+            except CIIError:
+                pass  # expired or unknown: open a new session below
+        else:
+            cached: SessionState | None = st.session_state.get(_K + "session_state")
+            if cached is not None and cached.session_id == sid:
+                return cached
+    try:
+        return _remember(research.open_session("anon:streamlit"))
+    except CIIError as exc:
+        st.error(f"**The research service is unavailable.** {md_escape(exc.user_message)}", icon=":material/cloud_off:")
+        st.stop()
+        raise  # pragma: no cover - st.stop() raises
 
 
 def session_id() -> UUID:
@@ -104,13 +147,14 @@ def update_scope(ids: list[UUID] | None = None, flt: QueryFilters | None = None)
     """Persist selection and/or filters through ResearchAppService. Returns a user message on failure."""
     current = research_session()
     try:
-        services().research.update_selection(
+        updated = services().research.update_selection(
             current.session_id,
             ids if ids is not None else list(current.selected_issuer_ids),
             flt if flt is not None else current.filters,
         )
     except CIIError as exc:
         return exc.user_message
+    _remember(updated)
     return None
 
 
@@ -121,14 +165,15 @@ def catalogue_index() -> dict[UUID, CatalogueEntry]:
 
     cached = st.session_state.get(_K + "catalogue_index")
     if cached is None:
-        page = services().catalogue.search(
-            CatalogueSearch(
-                include_foreign_domiciled=True,
-                include_inactive=True,
-                tiers=[PublishedTier.A, PublishedTier.B, PublishedTier.C],
-                page_size=200,
-            )
+        query = CatalogueSearch(
+            include_foreign_domiciled=True,
+            include_inactive=True,
+            tiers=[PublishedTier.A, PublishedTier.B, PublishedTier.C],
+            page_size=200,
         )
+        page = service_call(lambda: services().catalogue.search(query), fallback=None, what="The company catalogue")
+        if page is None:
+            return {}  # not cached: retried on the next run
         cached = {e.issuer.issuer_id: e for e in page.items}
         _set("catalogue_index", cached)
     return cached

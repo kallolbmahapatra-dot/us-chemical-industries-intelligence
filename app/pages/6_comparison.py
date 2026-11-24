@@ -7,6 +7,7 @@ import streamlit as st
 from app.components import state
 from app.components.evidence import render_calculation, render_warnings
 from app.components.finance_ui import issuer_choices, metric_picker, period_controls, results_csv, traces_json
+from app.components.guard import service_call
 from app.components.nav import path
 from app.components.safe import md_escape, plain
 from app.components.shell import footer, page_header
@@ -21,7 +22,9 @@ page_header(
 )
 
 bundle = state.services()
-metrics_list = bundle.metrics.list_metrics() if bundle.metrics else []
+metrics_list = (
+    service_call(bundle.metrics.list_metrics, fallback=[], what="The metric catalogue") if bundle.metrics else []
+)
 metrics = {m.metric_id: m for m in metrics_list}
 idx = state.catalogue_index()
 names = {i: e.issuer.name for i, e in idx.items()}
@@ -51,7 +54,7 @@ with st.container(key="cii-filter-comparison"):
             default=["revenue_growth_yoy_fy", "operating_margin_fy", "debt_to_equity_v1"],
             help_text="Up to six metrics.",
         )
-    period = period_controls("cmp", allow_quarter=True)
+    period = period_controls("cmp", allow_quarter=True, as_of_limit=state.catalogue_date())
     alignment = st.radio(
         "Alignment",
         ["same_fiscal_year_label", "latest_each"],
@@ -71,19 +74,27 @@ with st.container(key="cii-filter-comparison"):
         disabled=len(chosen) < 2 or not picked,
     )
 
+inputs_signature = (tuple(chosen), tuple(picked), period.model_dump_json(), alignment)
 if run:
     try:
-        st.session_state["cii.cmp_result"] = bundle.finance.compare(
-            ComparisonRequest(metric_ids=picked, issuer_ids=chosen, period=period, alignment=alignment)
-        )
+        with st.spinner("Comparing…"):
+            st.session_state["cii.cmp_result"] = bundle.finance.compare(
+                ComparisonRequest(metric_ids=picked, issuer_ids=chosen, period=period, alignment=alignment)
+            )
         st.session_state["cii.cmp_error"] = None
     except CIIError as exc:
+        st.session_state["cii.cmp_result"] = None  # never leave an earlier comparison on screen after a failure
         st.session_state["cii.cmp_error"] = exc.user_message
+    st.session_state["cii.cmp_inputs"] = inputs_signature
 
 if err := st.session_state.get("cii.cmp_error"):
     st.error(md_escape(err), icon=":material/error:")
 
 res = st.session_state.get("cii.cmp_result")
+if res is not None and st.session_state.get("cii.cmp_inputs") != inputs_signature:
+    st.info(
+        "The inputs changed since this comparison was run. Select **Compare** to update it.", icon=":material/info:"
+    )
 if res is not None:
     issuers = list(dict.fromkeys(c.issuer_id for c in res.cells))
     metric_ids = list(dict.fromkeys(c.metric_id for c in res.cells))

@@ -7,22 +7,15 @@ html, body { background: var(--cii-canvas); }
   color: var(--cii-ink);
   font-family: var(--cii-font-body);
   font-feature-settings: "cv11" 1, "ss01" 1;
+  /* Top layer: very fine static grain (3.5 % opacity, baked into the SVG) to keep large gradients from banding.
+     It is a background layer rather than an overlay so no element needs extra positioning or z-index. */
   background:
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.13 0 0 0 0 0.12 0 0 0 0 0.2 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E"),
     radial-gradient(1100px 620px at 8% -12%, rgba(165, 180, 252, 0.42), transparent 62%),
     radial-gradient(900px 520px at 100% 0%, rgba(128, 101, 232, 0.17), transparent 60%),
     radial-gradient(1000px 700px at 55% 115%, rgba(81, 69, 205, 0.10), transparent 62%),
     linear-gradient(180deg, #F8F6FB 0%, var(--cii-canvas) 45%, #F4F2F9 100%);
   background-attachment: fixed;
-}
-/* Very fine grain (static SVG noise, 3.5 % opacity) to keep large gradients from banding. */
-.stApp::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.13 0 0 0 0 0.12 0 0 0 0 0.2 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 [data-testid="stAppViewContainer"] { background: transparent; }
 /* Vertical stacks never shrink their children: in height-constrained columns (sidebar, sticky inspector)
@@ -45,7 +38,6 @@ header[data-testid="stHeader"] {
   container-type: inline-size;   /* layout responds to the content width, with or without the sidebar */
   container-name: cii-main;
 }
-[data-testid="stMain"] { position: relative; z-index: 1; }
 
 /* ---------- Sidebar = left navigation rail ------------------------------------------------- */
 section[data-testid="stSidebar"] {
@@ -97,7 +89,9 @@ h1, h2, h3, h4, h5, h6,
 [data-testid="stMarkdownContainer"] ul { padding-left: 1.15rem; }
 [data-testid="stMarkdownContainer"] li { margin: 0.2rem 0 0.35rem; }
 [data-testid="stMarkdownContainer"] li::marker { color: var(--cii-violet); }
-[data-testid="stMarkdownContainer"] code {
+[data-testid="stMarkdownContainer"] code,
+[data-testid="stCaptionContainer"] code {
+  color: var(--cii-indigo-ink) !important;  /* Streamlit's caption-code green is ~2.3:1 on the canvas */
   font-family: var(--cii-font-mono);
   font-size: 0.82em;
   color: var(--cii-indigo-ink);
@@ -142,6 +136,10 @@ h1, h2, h3, h4, h5, h6,
   color: var(--cii-ink);
 }
 [data-testid="stMarkdownContainer"] tr:last-child td { border-bottom: none; }
+/* Long tokens (accession numbers, XBRL tags, date ranges) may break inside cells, so tables shrink to the column
+   instead of overflowing it; no horizontal scroll region is needed (keyboard users cannot focus those). */
+[data-testid="stMarkdownContainer"] th,
+[data-testid="stMarkdownContainer"] td { overflow-wrap: anywhere; }
 [data-testid="stCaptionContainer"] { color: var(--cii-muted); }
 .stMarkdownBadge {
   border-radius: var(--cii-r-pill) !important;
@@ -245,8 +243,15 @@ button[data-testid="stBaseButton-tertiary"]:hover:not(:disabled) { color: var(--
   box-shadow: var(--cii-accent-glow);
 }
 .stButton > button:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+/* Streamlit's scrollable main region is focusable (keyboard scrolling); give it a visible, inset indicator. */
+[data-testid="stMain"]:focus-visible,
+[data-testid="stAppScrollToBottomContainer"]:focus-visible {
+  outline: 2px solid var(--cii-indigo);
+  outline-offset: -3px;
+}
 
-/* Segmented control & pills */
+/* Segmented control & pills: wrap onto a second row instead of clipping options on narrow widths */
+[data-testid="stButtonGroup"] > div:not([data-testid]) { flex-wrap: wrap; row-gap: 0.4rem; overflow: visible; }
 [data-testid="stButtonGroup"] button {
   border-radius: var(--cii-r-pill) !important;
   font-family: var(--cii-font-display);

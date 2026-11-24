@@ -116,7 +116,7 @@ with right:
                 "financial analysis and comparison pages keep working."
             )
 
-    notice = state.services().status.demo_notice() if state.services().status else None
+    notice = state.demo_notice()
     if notice is not None:
         with st.container(key="cii-glass-secondary-about-demo"):
             st.markdown(f"**{md_escape(notice.headline)}**")

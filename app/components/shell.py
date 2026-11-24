@@ -66,11 +66,11 @@ def _rail_selection() -> None:
                 help="; ".join(f"{e.issuer.name} — {TIER_TEXT[e.published_tier]}" for e in entries),
             )
         if state.is_demo():
-            st.markdown(":violet-badge[:material/science: Demo mode · synthetic data]")
+            st.markdown(":violet-badge[:material/science: Demo · synthetic data]")
 
 
 def demo_banner() -> None:
-    notice = state.services().status.demo_notice() if state.services().status else None
+    notice = state.demo_notice()
     if notice is None:
         return
     with st.container(key="cii-demo-banner"):

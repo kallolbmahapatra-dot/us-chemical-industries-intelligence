@@ -7,6 +7,7 @@ import streamlit as st
 from app.components import state
 from app.components.answer import render_assistant, render_user, run_live
 from app.components.context_panel import SCOPE_LABELS, render_inspector, scope_explanation
+from app.components.guard import service_call
 from app.components.safe import plain
 from app.components.shell import footer, page_header
 from cii.contracts.agent import QUESTION_MAX_CHARS
@@ -111,7 +112,10 @@ page_header(
 idx = state.catalogue_index()
 names = {i: e.issuer.name for i, e in idx.items()}
 metrics_svc = state.services().metrics
-metrics = {m.metric_id: m for m in metrics_svc.list_metrics()} if metrics_svc else {}
+metric_list = (
+    service_call(metrics_svc.list_metrics, fallback=[], what="Metric definitions", quiet=True) if metrics_svc else []
+)
+metrics = {m.metric_id: m for m in metric_list}
 
 if state.inspector_open():
     main, side = st.columns([2.85, 1.05], gap="large")

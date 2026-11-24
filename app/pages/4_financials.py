@@ -15,6 +15,7 @@ from app.components.finance_ui import (
     summary_rows,
     traces_json,
 )
+from app.components.guard import service_call
 from app.components.nav import path
 from app.components.safe import code, md_escape, plain
 from app.components.shell import footer, page_header
@@ -29,7 +30,9 @@ page_header(
 )
 
 bundle = state.services()
-metrics_list = bundle.metrics.list_metrics() if bundle.metrics else []
+metrics_list = (
+    service_call(bundle.metrics.list_metrics, fallback=[], what="The metric catalogue") if bundle.metrics else []
+)
 metrics = {m.metric_id: m for m in metrics_list}
 idx = state.catalogue_index()
 names = {i: e.issuer.name for i, e in idx.items()}
@@ -61,24 +64,27 @@ with st.container(key="cii-filter-financials"):
             default=["gross_margin_fy", "operating_margin_fy", "current_ratio"],
             help_text="Definitions are listed below. Ratios use exact decimal arithmetic.",
         )
-    period = period_controls("fin")
+    period = period_controls("fin", as_of_limit=state.catalogue_date())
     policy = policy_control("fin-policy")
     run = st.button(
         "Calculate", type="primary", icon=":material/calculate:", key="fin-run", disabled=not (chosen and picked)
     )
 
+inputs_signature = (tuple(chosen), tuple(picked), period.model_dump_json(), policy)
 if run:
+    st.session_state["cii.fin_inputs"] = inputs_signature
     results, errors = [], []
-    for iid in chosen:
-        for mid in picked:
-            try:
-                results.append(
-                    bundle.finance.calculate(
-                        CalculationRequest(metric_id=mid, issuer_id=iid, period=period, selection_policy=policy)
+    with st.spinner("Calculating…"):
+        for iid in chosen:
+            for mid in picked:
+                try:
+                    results.append(
+                        bundle.finance.calculate(
+                            CalculationRequest(metric_id=mid, issuer_id=iid, period=period, selection_policy=policy)
+                        )
                     )
-                )
-            except CIIError as exc:
-                errors.append(exc.user_message)
+                except CIIError as exc:
+                    errors.append(exc.user_message)
     st.session_state["cii.fin_results"] = results
     st.session_state["cii.fin_errors"] = errors
 
@@ -86,6 +92,11 @@ results = st.session_state.get("cii.fin_results") or []
 for msg in st.session_state.get("cii.fin_errors") or []:
     st.error(md_escape(msg), icon=":material/error:")
 
+if results and st.session_state.get("cii.fin_inputs") != inputs_signature:
+    st.info(
+        "The inputs changed since these results were calculated. Select **Calculate** to update them.",
+        icon=":material/info:",
+    )
 if results:
     st.markdown(f"### Results · {len(results)}")
     st.dataframe(

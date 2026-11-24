@@ -38,27 +38,31 @@ def metric_picker(
     )
 
 
-def period_controls(key: str, *, allow_quarter: bool = True) -> PeriodSpec:
+def period_controls(key: str, *, allow_quarter: bool = True, as_of_limit: date | None = None) -> PeriodSpec:
+    """Period picker (J §7). Stacked rather than in columns so every option stays visible on narrow widths.
+
+    ``as_of_limit`` is the catalogue date reported by the services; fiscal-year choices and the as-of default are
+    derived from it instead of being hard-coded.
+    """
+    today = as_of_limit or date.today()
     kinds = [k for k in PERIOD_LABELS if allow_quarter or k != "latest_quarter"]
-    c1, c2 = st.columns([1.6, 1])
-    with c1:
-        kind = st.segmented_control(
-            "Period", kinds, format_func=PERIOD_LABELS.get, default="latest_fy", required=True, key=f"{key}-kind"
+    kind = st.segmented_control(
+        "Period", kinds, format_func=PERIOD_LABELS.get, default="latest_fy", required=True, key=f"{key}-kind"
+    )
+    if kind == "fiscal_year":
+        years = [today.year - n for n in range(4)]
+        fy = st.selectbox("Fiscal year", years, index=1, format_func=lambda y: f"FY{y}", key=f"{key}-fy")
+        return PeriodSpec(kind="fiscal_year", fiscal_year=fy)
+    if kind == "as_of":
+        d = st.date_input(
+            "Balance sheet on or before", value=today, max_value=today, format="YYYY-MM-DD", key=f"{key}-asof"
         )
-    with c2:
-        if kind == "fiscal_year":
-            fy = st.selectbox(
-                "Fiscal year", [2026, 2025, 2024], index=1, format_func=lambda y: f"FY{y}", key=f"{key}-fy"
-            )
-            return PeriodSpec(kind="fiscal_year", fiscal_year=fy)
-        if kind == "as_of":
-            d = st.date_input("Balance sheet on or before", value=date(2026, 6, 30), key=f"{key}-asof")
-            return PeriodSpec(kind="as_of", as_of=d)
-        st.caption(
-            "Fiscal-year metrics use each issuer's latest 10-K; balance-sheet metrics its latest balance sheet."
-            if kind == "latest_fy"
-            else "Quarterly metrics use the latest 10-Q; balance-sheet metrics the latest balance sheet."
-        )
+        return PeriodSpec(kind="as_of", as_of=d)
+    st.caption(
+        "Fiscal-year metrics use each issuer's latest 10-K; balance-sheet metrics its latest balance sheet."
+        if kind == "latest_fy"
+        else "Quarterly metrics use the latest 10-Q; balance-sheet metrics the latest balance sheet."
+    )
     return PeriodSpec(kind=kind)  # type: ignore[arg-type]
 
 

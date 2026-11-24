@@ -7,15 +7,19 @@
   --cii-canvas-deep: #EFECF7;
   --cii-ink: #202033;
   --cii-ink-2: #3E4057;
-  --cii-muted: #72758A;
-  --cii-faint: #A2A4B8;
+  /* Secondary text tones meet WCAG 2.1 AA (≥ 4.5:1) on every light surface used (canvas, glass, accent glass,
+     warning/error/info tints): muted ≥ 5.2:1, faint ≥ 4.5:1. The brief's #72758A (4.0–4.2:1) and the
+     original faint #A2A4B8 (2.3:1) were too light for small text. */
+  --cii-muted: #5F6277;
+  --cii-faint: #696C81;
   --cii-hairline: rgba(81, 69, 205, 0.10);
   --cii-hairline-strong: rgba(81, 69, 205, 0.18);
 
   /* Accents */
   --cii-indigo: #5145CD;
   --cii-indigo-ink: #3F35AE;
-  --cii-violet: #8065E8;
+  --cii-violet: #8065E8;            /* decorative: gradients, borders, markers */
+  --cii-violet-text: #6A4FD8;       /* small violet text (eyebrows): ≥ 4.9:1 */
   --cii-blue: #A5B4FC;
   --cii-accent-grad: linear-gradient(135deg, #5145CD 0%, #8065E8 100%);
   --cii-accent-soft: rgba(81, 69, 205, 0.07);
@@ -24,9 +28,9 @@
   --cii-accent-glow: 0 0 0 4px rgba(128, 101, 232, 0.14), 0 8px 28px -10px rgba(81, 69, 205, 0.45);
 
   /* Semantic */
-  --cii-success: #2C7A5B;
+  --cii-success: #276E52;
   --cii-success-bg: rgba(44, 122, 91, 0.09);
-  --cii-warning: #9A6412;
+  --cii-warning: #8A5A10;
   --cii-warning-bg: rgba(214, 150, 40, 0.11);
   --cii-error: #B4403F;
   --cii-error-bg: rgba(180, 64, 63, 0.09);

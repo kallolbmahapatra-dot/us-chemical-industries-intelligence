@@ -6,6 +6,7 @@ import streamlit as st
 
 from app.components import badges, state
 from app.components.format import fmt_date, fmt_et
+from app.components.guard import service_call
 from app.components.nav import path
 from app.components.safe import code, md_escape, plain
 from app.components.shell import footer, page_header
@@ -21,7 +22,13 @@ if issuer_id is None or issuer_id not in idx:
     footer()
     st.stop()
 
-prof = state.services().catalogue.profile(issuer_id)
+with st.spinner("Loading issuer details…"):
+    prof = service_call(lambda: state.services().catalogue.profile(issuer_id), fallback=None, what="Issuer details")
+if prof is None:
+    page_header("Data", "Issuer details")
+    st.page_link(path("catalogue"), label="Back to the Company catalogue", icon=":material/arrow_back:")
+    footer()
+    st.stop()
 e = prof.entry
 
 

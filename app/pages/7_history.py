@@ -6,6 +6,7 @@ import streamlit as st
 
 from app.components import badges, state
 from app.components.format import fmt_et
+from app.components.guard import service_call
 from app.components.nav import path
 from app.components.safe import code, plain
 from app.components.shell import footer, page_header
@@ -23,11 +24,13 @@ if hist_svc is None:
     footer()
     st.stop()
 
-runs = hist_svc.history(state.session_id())
+runs = service_call(lambda: hist_svc.history(state.session_id()), fallback=[], what="Session history")
 
 
 def reopen(query_run_id) -> None:  # type: ignore[no-untyped-def]
-    env = hist_svc.answer(state.session_id(), query_run_id)
+    env = service_call(
+        lambda: hist_svc.answer(state.session_id(), query_run_id), fallback=None, what="This answer", quiet=True
+    )
     run = next((r for r in runs if r.query_run_id == query_run_id), None)
     if env is None or run is None:
         return

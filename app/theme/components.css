@@ -171,7 +171,7 @@
   font-weight: 750 !important;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--cii-violet) !important;
+  color: var(--cii-violet-text) !important;
   margin: 0 !important;
 }
 [class*="st-key-cii-subtitle"] p { color: var(--cii-muted) !important; font-size: var(--cii-fs-md); margin: 0 !important; max-width: 70ch; }
@@ -261,7 +261,7 @@
 [class*="st-key-cii-step-"] [data-testid="stMarkdownContainer"] p { font-size: 0.72rem; margin: 0; font-weight: 600; color: var(--cii-muted); white-space: nowrap; }
 [class*="st-key-cii-step-done"] { border-color: rgba(44, 122, 91, 0.22); background: rgba(44, 122, 91, 0.06); }
 [class*="st-key-cii-step-done"] [data-testid="stMarkdownContainer"] p { color: var(--cii-success); }
-[class*="st-key-cii-step-skip"] { opacity: 0.72; }
+[class*="st-key-cii-step-skip"] { border-style: dashed; background: rgba(255, 255, 255, 0.45); }
 [class*="st-key-cii-step-fail"] { border-color: rgba(180, 64, 63, 0.3); background: var(--cii-error-bg); }
 [class*="st-key-cii-step-fail"] [data-testid="stMarkdownContainer"] p { color: var(--cii-error); }
 
@@ -381,6 +381,31 @@
   line-height: 1.5;
 }
 [class*="st-key-cii-sec-title"] { border-top: 1px solid var(--cii-hairline); padding-top: 0.75rem; margin-top: 0.35rem; }
+/* Icon buttons: the descriptive label stays in the DOM (accessible name) but is visually hidden; the icon is
+   CSS generated content with empty alternative text, so it is not added to the name. */
+[class*="st-key-cii-iconbtn-"] button { min-width: 2rem; min-height: 2rem; padding: 0.15rem 0.35rem; }
+[class*="st-key-cii-iconbtn-"] button [data-testid="stMarkdownContainer"] {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+[class*="st-key-cii-iconbtn-"] button::before {
+  font-family: 'Material Symbols Rounded';
+  font-size: 1.2rem;
+  line-height: 1;
+  font-weight: 400;
+  -webkit-font-feature-settings: "liga";
+  font-feature-settings: "liga";
+}
+[class*="st-key-cii-iconbtn-close"] button::before { content: "close"; content: "close" / ""; }
+[class*="st-key-cii-iconbtn-panel"] button::before { content: "right_panel_close"; content: "right_panel_close" / ""; }
+
 /* The inspector picker is a search box; the selected companies are shown as cards below it. */
 .st-key-cii-ctx-picker [data-testid="stMultiSelectTagsContainer"] > span[role="group"] { display: none; }
 [class*="st-key-cii-sel-card-"] {
@@ -456,6 +481,6 @@
   [class*="st-key-cii-inspector"] { padding: 0.9rem 0.9rem; border-radius: var(--cii-r-md); }
   [class*="st-key-cii-hero"] { padding: 1.2rem 1rem 1rem; }
   [class*="st-key-cii-demo-banner"] { border-radius: var(--cii-r-md); }
-  [data-testid="stMarkdownContainer"] table { display: block; overflow-x: auto; }
+  [data-testid="stMarkdownContainer"] th, [data-testid="stMarkdownContainer"] td { padding: 0.45rem 0.5rem; }
   [class*="st-key-cii-trail"] [class*="st-key-cii-step-"] [data-testid="stMarkdownContainer"] p { font-size: 0.68rem; }
 }

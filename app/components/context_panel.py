@@ -48,8 +48,7 @@ def open_issuer(issuer_id: UUID) -> None:
 
 
 def corpus_window() -> tuple[date, date]:
-    status = state.system_status()
-    end = status.catalogue_as_of.date() if status and status.catalogue_as_of else date.today()
+    end = state.catalogue_date() or date.today()
     return end - timedelta(days=CORPUS_DAYS - 1), end
 
 
@@ -80,11 +79,12 @@ def render_selected_cards(entries: list[CatalogueEntry], key: str) -> None:
             with top_l:
                 st.markdown(f"**{plain(e.issuer.name, 48)}**")
             with top_r:
+                # Icon-only visually; the label stays in the DOM as the button's accessible name (see
+                # components.css "icon buttons"), so screen readers announce which company is removed.
                 st.button(
-                    "",
-                    icon=":material/close:",
+                    f"Remove {plain(e.issuer.name)} from the selection",
                     type="tertiary",
-                    key=f"cii-rm-{key}-{e.issuer.issuer_id.hex}",
+                    key=f"cii-iconbtn-close-{key}-{e.issuer.issuer_id.hex}",
                     help=f"Remove {e.issuer.name} from the selection",
                     on_click=remove_issuer,
                     args=(e.issuer.issuer_id,),
@@ -117,10 +117,9 @@ def render_inspector(*, last_citations: list | None = None) -> None:
             st.markdown("**Research context**")
         with head_r:
             st.button(
-                "",
-                icon=":material/right_panel_close:",
+                "Hide the research context panel",
                 type="tertiary",
-                key="cii-ctx-close",
+                key="cii-iconbtn-panel-ctx-close",
                 help="Hide the context panel",
                 on_click=state.set_inspector_open,
                 args=(False,),
@@ -144,6 +143,10 @@ def render_inspector(*, last_citations: list | None = None) -> None:
             help="Only selectable issuers are listed (Tier A or B, active). Former names are searchable in the "
             "Company catalogue.",
         )
+        if 0 < len(entries) < SELECTION_MAX_ISSUERS:
+            st.caption("Type a name, ticker or CIK above to add another company.")
+        elif len(entries) >= SELECTION_MAX_ISSUERS:
+            st.caption(f"Maximum of {SELECTION_MAX_ISSUERS} companies selected. Remove one to add another.")
         render_selected_cards(entries, key="ctx")
         if not entries:
             st.caption("No company selected. Pick up to five, or switch the scope to industry-wide.")
@@ -273,7 +276,7 @@ def _system_rows() -> None:
             + (":green-badge[Chat available]" if status.chat_available else ":red-badge[Chat disabled]")
         )
         for comp in status.components:
-            st.markdown(f":{colour[comp.state]}[●] {plain(comp.label)} — {text[comp.state]}", help=comp.detail)
+            st.markdown(f":{colour[comp.state]}[●] {plain(comp.label)} — {text[comp.state]}")
         if status.catalogue_as_of:
             st.caption(f"Catalogue as of {fmt_et(status.catalogue_as_of)}")
     st.page_link(path("settings"), label="System status & settings", icon=":material/tune:")

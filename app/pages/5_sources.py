@@ -7,6 +7,7 @@ import streamlit as st
 from app.components import badges, state
 from app.components.evidence import sec_links
 from app.components.format import fmt_bytes, fmt_date
+from app.components.guard import service_call
 from app.components.safe import code, plain
 from app.components.shell import footer, page_header
 from cii.contracts.app_views import FilingSearch
@@ -58,9 +59,12 @@ with st.container(key="cii-filter-sources"):
         acc = st.text_input("Accession", placeholder="0000000000-00-000000", key="src-acc", max_chars=20)
 
 acc_value = acc.strip() if acc and len(acc.strip()) == 20 else None
-page = lineage.list_filings(
-    FilingSearch(issuer_ids=issuers, form_families=forms, fiscal_years=years, accession=acc_value, page_size=200)
-)
+search = FilingSearch(issuer_ids=issuers, form_families=forms, fiscal_years=years, accession=acc_value, page_size=200)
+with st.spinner("Loading filings…"):
+    page = service_call(lambda: lineage.list_filings(search), fallback=None, what="The filing registry")
+if page is None:
+    footer()
+    st.stop()
 rows = page.items
 st.markdown(f"### Filings · {page.total}")
 if not rows:

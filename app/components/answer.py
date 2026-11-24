@@ -10,10 +10,12 @@ import streamlit as st
 from cii.contracts.answers import AnswerEnvelope
 from cii.contracts.app_views import PROGRESS_LABELS, MetricSummary, ProgressEvent, ProgressStage
 from cii.contracts.enums import RunStatus
+from cii.contracts.errors import CIIError
 
 from . import badges, state
 from .evidence import render_calculation, render_citations, render_freshness, render_warnings
 from .format import fmt_time
+from .guard import error_message, log
 from .safe import code, md_escape, sanitize_answer_markdown, to_plain_text
 
 STAGE_ICON = {
@@ -69,24 +71,30 @@ def render_trail(turn: state.Turn) -> None:
 def run_live(turn: state.Turn, ask_stream: Callable[[], object] | None, ask: Callable[[], AnswerEnvelope]) -> None:
     """Execute a question, showing each stage as the service reports it (never simulated)."""
     with st.status("Checking scope…", expanded=True) as status:
-        if ask_stream is None:
-            turn.progress_reported = False
-            st.write("Waiting for the research service (stage-level progress is not reported).")
-            turn.envelope = ask()
-        else:
-            for item in ask_stream():  # type: ignore[attr-defined]
-                if isinstance(item, ProgressEvent):
-                    turn.events.append(item)
-                    label = PROGRESS_LABELS[item.stage]
-                    if item.state == "started":
-                        status.update(label=f"{label}…")
-                    elif item.state in ("completed", "failed"):
-                        st.markdown(
-                            f"{STAGE_ICON[item.state]} **{label}**"
-                            + (f" — {md_escape(item.detail)}" if item.detail else "")
-                        )
-                elif isinstance(item, AnswerEnvelope):
-                    turn.envelope = item
+        try:
+            if ask_stream is None:
+                turn.progress_reported = False
+                st.write("Waiting for the research service (stage-level progress is not reported).")
+                turn.envelope = ask()
+            else:
+                for item in ask_stream():  # type: ignore[attr-defined]
+                    if isinstance(item, ProgressEvent):
+                        turn.events.append(item)
+                        label = PROGRESS_LABELS[item.stage]
+                        if item.state == "started":
+                            status.update(label=f"{label}…")
+                        elif item.state in ("completed", "failed"):
+                            st.markdown(
+                                f"{STAGE_ICON[item.state]} **{label}**"
+                                + (f" — {md_escape(item.detail)}" if item.detail else "")
+                            )
+                    elif isinstance(item, AnswerEnvelope):
+                        turn.envelope = item
+        except Exception as exc:  # a failing service must not take the whole page down (F §6 rule 5)
+            if not isinstance(exc, CIIError):
+                log.exception("research run failed unexpectedly")
+            turn.error = error_message(exc)
+            st.markdown(f":material/error: {md_escape(turn.error)}")
         env = turn.envelope
         failed = env is None or env.status in (RunStatus.FAILED, RunStatus.TIMED_OUT)
         status.update(
@@ -120,7 +128,12 @@ def render_assistant(
                 )
         render_trail(turn)
         if env is None:
-            st.error("The research service returned no answer.", icon=":material/error:")
+            with st.container(key=f"cii-glass-secondary-error-{turn.turn_id}"):
+                st.markdown(
+                    f":material/error: **The research run did not complete.** "
+                    f"{md_escape(turn.error or 'The research service returned no answer.')}"
+                )
+                st.caption("Nothing was answered for this question. Use Retry to ask it again.")
         elif env.refusal is not None:
             _refusal(env)
         elif env.status != RunStatus.COMPLETED:

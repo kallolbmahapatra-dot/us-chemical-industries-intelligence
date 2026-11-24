@@ -7,6 +7,7 @@ import streamlit as st
 from app.components import badges, state
 from app.components.context_panel import render_selected_cards
 from app.components.format import fmt_date, fmt_et
+from app.components.guard import service_call
 from app.components.nav import path
 from app.components.safe import md_escape, plain
 from app.components.shell import footer, page_header
@@ -82,7 +83,11 @@ query = CatalogueSearch(
     readiness=readiness,
     page_size=200,
 )
-page = state.services().catalogue.search(query)
+with st.spinner("Searching the catalogue…"):
+    page = service_call(lambda: state.services().catalogue.search(query), fallback=None, what="The company catalogue")
+if page is None:
+    footer()
+    st.stop()
 rows = page.items
 
 k1, k2, k3, k4 = st.columns(4)
