@@ -67,7 +67,7 @@ this matrix.
 | ID | Decision | Recommended default (open) | Alternatives | Consequences of the default | M2 | M3 | M6 | M8 | Live / external dependency | Gate |
 |---|---|---|---|---|---|---|---|---|---|---|
 | AMB08-D01 | **OWNER-SELECTED A (2026-11-24)**: `doc_status` ∈ `{active, withdrawn, superseded}`, retrieval allow-list `== active` | A selected; B `DerivedRowStatus` + delete on withdrawal · C S's `staged/indexable/superseded/quarantined` · D A + `quarantined` | Cheap status flips; unknown/missing values fail closed; quarantine reason remains in PostgreSQL; needs C §3 enum registration and S v2.0.0 amendment | none | none | status field, keyword index, filter, G §9.2 withdrawal path | relies on the filter | L-10 | B-CREATE |
-| AMB08-D02 | **OWNER-SELECTED A (2026-11-24):** integer `YYYYMMDD` (`filing_date_int`, `report_period_end_int`) with integer range indexes | A selected; B datetime · C both · D keyword (not viable) | Dates stay calendar dates; avoids timezone pseudo-instants; replaces S's datetime index through the separately approved v2.0.0 amendment; validator/fixtures must change only after approval | none | none | filter translator, index type, validator lists | `filing_date_range` translated | L-05, L-10 | B-CREATE |
+| AMB08-D02 | **OWNER-SELECTED A (2026-11-24):** integer `YYYYMMDD` (`filing_date_int`, `report_period_end_int`) with integer range indexes | A selected; B datetime · C both · D keyword (not viable) | Preserve calendar-date semantics; format as human-readable date only at display boundary; replaces S's datetime index through separately approved v2.0.0 amendment; validator/fixtures change only after approval | none | none | filter translator, index type, validator lists | `filing_date_range` translated | L-05, L-10 | B-CREATE |
 | AMB08-D03 | Payload schema version | **A** `payload.v1` + statement that the proposed table supersedes H §4.2 | B `payload.v2` · C semver | Keeps E/F/`PayloadV1` names; replaces S's `1.0.1` value (S amendment) | none | none | manifest row, `PayloadV1`, JSON Schema snapshot | none | none | B-CREATE |
 | AMB08-D04 | Point ID | **A** `point_id = chunk_id` | B S's `UUIDv5(NS_POINT, chunk_id)` + E column · C mixed | No new constant; no `chunk_id` index; departs from S §4 (S amendment) | none | none (`chunk_id` identical) | upsert mapper, index list, `CT-03` vectors | none | L-07 (minor) | B-CREATE, B-BUILD |
 | AMB08-D05 | Collection naming | **A** `cii_{env}_{index_id}`, reserved canary prefix, segment definitions | B single `cii_dev_v1` · C `cii_dev_v1` for canary + A | One collection per chunker and index; passes PR #5's name allowlist; replaces S's `cii_dev_v1` (S amendment); owner maps `{env}` | none | none | names, manifest rows, config default | none | L-09 | B-CREATE |
@@ -80,6 +80,8 @@ this matrix.
 | AMB08-D12 | Embedding port, canary, residency mode, IIT text | **A** dual-mode Document-aware `VectorStore`; canary-collection read-back · residency **decided by the owner (D12-R, 2026-11-23)**: Seoul storage and US Cloud Inference accepted | B embed-only (not documented) · C local FastEmbed · residency R-b, R-c, R-d not required (§D12) | CI offline; M1 wording changes; no residency gate on visitor queries; the interface advises visitors not to submit sensitive information | none | none (fakes) | port, canary, usage ledger | executor's query-embedding call disappears | L-06 | B-BUILD, B-M1 |
 
 **Changes in revision 6 (documentation only):** AMB08-D02 Option A was owner-selected on 2026-11-24 and recorded in the matrix and decision block. L-05/L-10 remain live evidence gates; no validator or implementation change was made.
+
+**Changes in revision 6 (documentation only):** AMB08-D02 Option A was owner-selected on 2026-11-24. The integer is retained in storage/indexes and formatted only at the presentation boundary; L-05/L-10 remain live evidence gates.
 
 **Changes in revision 5 (documentation only):** D01 Option A and the additional visitor-data retention direction were recorded as owner decisions on 2026-11-24. L-10 remains an evidence gate; no retention duration or M8 persistence decision is set here.
 
@@ -218,7 +220,20 @@ change.
 
 **Gate:** B-CREATE. **Related:** AMB-08, A-18, D06 (header dates are ISO text and unaffected).
 
-Owner: ☐ A ☐ B ☐ C ☐ D ☐ other: ________
+**Owner decision recorded — Option A (2026-11-24).** The owner selected integer
+`YYYYMMDD` encoding for both SEC filing date and report-period end: `filing_date_int` and
+`report_period_end_int`, each with an integer range index. This keeps calendar dates as dates and
+avoids encoding a date as a UTC-midnight instant. The application/UI converts the integer into a
+human-readable date only when presenting it (for example, `20260331` → `31 Mar 2026`); the
+stored/indexed value remains the integer. A null report-period end remains an absent key and must
+not match a range filter. This decision concerns SEC `filingDate` and `reportDate`; it does not
+define an ingestion `updated_at` timestamp or any separate “last updated” metadata field.
+
+**Implementation boundary.** Documentation decision only. PR #4/#5 validator and fixtures will
+require corresponding changes as part of the separately reviewed v2.0.0 amendment. Spec v1.0.1
+remains governing until that complete amendment is separately approved. L-05 (index read-back
+shape) and L-10 (absent-key range behaviour) remain evidence gates; neither is waived or claimed
+verified by this decision.
 
 ---
 
