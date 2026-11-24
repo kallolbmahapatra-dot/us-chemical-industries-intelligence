@@ -5,12 +5,15 @@ from __future__ import annotations
 
 import logging
 from dataclasses import replace
+from datetime import UTC, datetime
+from uuid import uuid4
 
 import pytest
 from streamlit.testing.v1 import AppTest
 
 from cii.app_services.bundle import build_services
-from cii.contracts.enums import ErrorCode, RunStatus
+from cii.contracts.app_views import JobRef
+from cii.contracts.enums import ErrorCode, JobStatus, JobType, RunStatus
 from cii.contracts.errors import CIIError, ModelError, ToolInputError
 from cii.contracts.ids import issuer_id_for
 from tests.conftest import REPO_ROOT
@@ -175,3 +178,38 @@ def test_valid_accession_filters_the_registry(no_network):
     text = texts(at)
     assert "accession filter is not applied" not in text
     assert "Filings · 1" in text
+
+
+# ------------------------------------------------------------------------------- UI-DEF-14 refresh outcomes
+def _job(status: JobStatus, deduplicated: bool) -> JobRef:
+    return JobRef(
+        job_id=uuid4(),
+        job_type=JobType.AVAILABILITY_REFRESH,
+        status=status,
+        enqueued_at=datetime(2026, 11, 24, 12, 0, tzinfo=UTC),
+        deduplicated=deduplicated,
+    )
+
+
+def _refresh(job_or_error) -> str:
+    base = build_services()
+    fn = _raise(job_or_error) if isinstance(job_or_error, Exception) else (lambda *_a, **_k: job_or_error)
+    at = _app(replace(base, catalogue=Wrap(base.catalogue, request_refresh=fn)))
+    at.session_state["cii.issuer_detail"] = MERIDIAN
+    at.switch_page("pages/2_issuer.py").run()
+    at.button(key="iss-refresh").click().run()
+    assert not at.exception, at.exception
+    return _all_text(at)
+
+
+def test_refresh_outcomes_are_distinguished(no_network):
+    queued = _refresh(_job(JobStatus.QUEUED, False))
+    dedup = _refresh(_job(JobStatus.QUEUED, True))
+    running = _refresh(_job(JobStatus.RUNNING, False))
+    failed = _refresh(_job(JobStatus.DEAD_LETTER, False))
+    assert "Refresh queued" in queued
+    assert "already requested" in dedup and "No new job was created" in dedup and "Refresh queued" not in dedup
+    assert "already running" in running and "Refresh queued" not in running
+    assert "did not run" in failed and "dead letter" in failed
+    cooldown = _refresh(CIIError(ErrorCode.TOOL_FAILED, "Refresh is cooling down; try again in 12 minutes."))
+    assert "cooling down" in cooldown and "Refresh queued" not in cooldown

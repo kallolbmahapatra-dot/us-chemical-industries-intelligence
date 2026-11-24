@@ -6,13 +6,33 @@ import streamlit as st
 
 from app.components import badges, state
 from app.components.format import fmt_date, fmt_et
-from app.components.guard import service_call
+from app.components.guard import describe, service_call
 from app.components.nav import path
 from app.components.safe import code, md_escape, plain
 from app.components.shell import footer, page_header
 from cii.contracts.agent import SELECTION_MAX_ISSUERS
-from cii.contracts.errors import CIIError
+from cii.contracts.app_views import JobRef
+from cii.contracts.enums import JobStatus
 from cii.contracts.warning_texts import reason_text
+
+
+def refresh_outcome(job: JobRef) -> tuple[str, str]:
+    """(kind, message) for the job returned by `request_refresh`. `JobQueue.enqueue` is idempotent (F §3), so the job
+    may be one that already existed (UI-DEF-14)."""
+    ref = job.job_id.hex[:8]
+    if job.deduplicated:
+        return (
+            "info",
+            f"A refresh for this issuer was already requested (job {ref}, {job.status.value}). No new job was created.",
+        )
+    if job.status == JobStatus.QUEUED:
+        return "success", f"Refresh queued (job {ref})."
+    if job.status == JobStatus.RUNNING:
+        return "info", f"A refresh for this issuer is already running (job {ref})."
+    if job.status == JobStatus.SUCCEEDED:
+        return "info", f"The refresh job has already finished (job {ref})."
+    return "warning", f"The refresh job did not run (job {ref}, {job.status.value.replace('_', ' ')})."
+
 
 idx = state.catalogue_index()
 issuer_id = st.session_state.get("cii.issuer_detail")
@@ -163,11 +183,16 @@ with right:
             key="iss-refresh",
             help="Queues an availability refresh job (15-minute cool-down).",
         ):
+            job = None
             try:
                 job = state.services().catalogue.request_refresh(issuer_id, requested_by="ui")
-                st.success(f"Refresh queued (job {job.job_id.hex[:8]}).")
-            except CIIError as exc:
-                st.info(exc.user_message, icon=":material/info:")
+            except Exception as exc:
+                # A CIIError (e.g. the 15-minute cool-down) is an expected outcome: shown as information.
+                failure = describe(exc, what="Availability refresh")
+                (st.info if failure.code else st.error)(failure.markdown(), icon=":material/sync:")
+            if job is not None:
+                kind, message = refresh_outcome(job)
+                {"success": st.success, "info": st.info, "warning": st.warning}[kind](message, icon=":material/sync:")
     with st.container(key="cii-glass-primary-corpus"):
         st.markdown("### Corpus")
         if prof.indexed_filings:
