@@ -27,7 +27,7 @@ The supplied quickstart states:
 - Chat model: `Qwen/Qwen3-8B`
 - Embedding base URL: `https://103.42.50.41:1035/v1`
 - Embedding model identifier: `bge-small-en-v1.5`
-- Embedding API: OpenAI-compatible `POST /embeddings`
+- Embedding API: OpenAI-compatible `POST /v1/embeddings` (the supplied base URL already ends in `/v1`; configure the SDK/base URL and request path without duplicating the version prefix)
 - Embedding dimensions: 384
 - Embedding input limit: 512 model tokens per text
 - Batch limit: up to 16 texts per request
@@ -48,6 +48,19 @@ The package was inspected locally. No request was sent to either IIT endpoint as
 - that the deployed checkpoint and tokenizer exactly match a public model-card revision;
 - actual normalization, prefix, truncation or batching behaviour;
 - throughput, rate limits, concurrency, availability, retention or data-access policy.
+
+### 1.3 Supplied archive inventory and integrity
+
+The uploaded archive was re-opened for this review. Its inventory is:
+- `Embedding_API_Quickstart.md` — 1,556 bytes; SHA-256 `a395fa6ec4f3b18fe223d378f1da3c694fd7f7d5694d1e925f8b5cfac57d8068`.
+- `vm02-ca.crt` — 631 bytes; SHA-256 `99211b0655eebad16f589a348289cadfba3b0191298908613d76a3746a33bb77`.
+- `shared-embedding-key.txt` — present; its contents were not read, copied, hashed or reproduced.
+
+Archive SHA-256: `cb40b87848b94df559dcf40c924b372cfe8b2d91cdc7fa449c3adab176d03f2d` (1,716 bytes).
+
+The quickstart's example request body contains the model identifier and an array of input strings. It explicitly states that each response item has an `index` and a 384-number `embedding`, allows up to 16 texts per request, requires each chunk to remain within 512 model tokens, and says to use the same model for indexing and search. It does **not** specify a tokenizer revision, query instruction handling, normalization, exact overlength behaviour, rate/concurrency limits, service location or retention.
+
+The credential file is deliberately excluded from all integrity details and repository content. The archive itself must not be committed or attached to a public issue/PR.
 
 The earlier successful Qwen3-8B chat test remains separate historical evidence. It does not validate the new port-1035 embedding service.
 
