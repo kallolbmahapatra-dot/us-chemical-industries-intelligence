@@ -1,4 +1,4 @@
-# AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 11)
+# AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 12)
 
 **Status:** Proposal package; AMB-08 is not fully resolved or approved as a whole. Owner-selected
 outcomes are D01-A through D05-A, the high-level D06 dense-unit direction plus D06 investigation
