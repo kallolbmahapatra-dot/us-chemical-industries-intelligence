@@ -1,10 +1,10 @@
-# AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 7)
+# AMB-08 — Qdrant Reconciliation: Owner Decision Brief (revision 8)
 
 **Status:** PROPOSAL. **AMB-08 is not resolved.** D04–D07, D09–D11 and D12's port, canary and
 M1-wording choices are open. **AMB08-D03 Option A was owner-selected on 2026-11-24.** **AMB08-D08 Option A was owner-selected on 2026-11-24:** draft a
 separately versioned spec v2.0.0 and ADR-0004 amendment note for later approval. Drafting only;
-v1.0.1 remains governing until the complete replacement text is separately approved. **Four AMB-08 decisions/directions are recorded:** AMB08-D01 Option A and its scoped visitor-data
-retention direction, AMB08-D02 and AMB08-D03 Option A (2026-11-24; below), and the CII data-handling scope
+v1.0.1 remains governing until the complete replacement text is separately approved. **Five AMB-08 decisions/directions are recorded:** AMB08-D01 Option A and its scoped visitor-data
+retention direction, AMB08-D02, AMB08-D03 and AMB08-D04 Option A (2026-11-24; below), and the CII data-handling scope
 (D12-R, 2026-11-23; next section).
 Nothing else here is approved. Spec
 `docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md` is the only owner-approved Qdrant
@@ -118,6 +118,19 @@ No payload model or materialized point currently creates a compatibility migrati
 This is documentation-only. The v1.0.1 specification remains governing until the complete v2.0.0
 amendment is separately approved. No payload model, JSON Schema snapshot, manifest writer,
 validator or collection is changed by this decision.
+
+## Owner decision on record: AMB08-D04 Option A (2026-11-24)
+
+**Decided by the owner; not a recommendation.** Use the canonical `chunk_id` directly as the
+Qdrant `point_id` (`point_id = chunk_id`). The existing deterministic UUIDv5 `chunk_id` remains
+unchanged and is shared across PostgreSQL, Qdrant, `chunk_index_entry` and `RetrievedChunk`.
+Do not introduce a second `NS_POINT` namespace, manifest column or `chunk_id` payload index.
+This follows C §2.2, H §4.1, A10 decision 3 and E's data-model intent; the conflicting S §4
+mapping is to be reconciled only in the separately reviewed collection-spec amendment.
+
+This is documentation-only. Spec v1.0.1 remains governing until the complete v2.0.0 amendment is
+separately approved. No upsert mapper, index, schema or test vector was changed. L-07 remains a
+minor live evidence check for the canonical UUID representation returned by Qdrant.
 
 ## 1. Bottom line
 
@@ -248,7 +261,7 @@ the default. No new canonical source is created.
 | D01 | Status enum | **A** `active/withdrawn/superseded`, `doc_status`, allow-list | L-10 | One enum registration; cheap status flips; renames S's field (amendment) | B-CREATE |
 | D02 | Date encoding | **A** integer `YYYYMMDD` | L-05, L-10 | No time-zone pseudo-instants; replaces S's datetime index (amendment) | B-CREATE |
 | D03 | Schema version | **OWNER-SELECTED A:** `payload.v1`; canonical payload table supersedes H §4.2 | none | First materialized schema; keep collection-spec and application-package versions separate | B-CREATE |
-| D04 | Point ID | **A** `point_id = chunk_id` | L-07 (minor) | No new constant or index; departs from S §4 (amendment) | B-CREATE, B-BUILD |
+| D04 | Point ID | **OWNER-SELECTED A:** `point_id = chunk_id` | L-07 (minor) | One canonical identity; no second namespace or payload index; S §4 mapping reconciled in amendment | B-CREATE, B-BUILD |
 | D05 | Collection naming | **A** `cii_{env}_{index_id}` + canary prefix | L-09; `{env}` mapping (your input) | Passes PR #5's allowlist; replaces `cii_dev_v1` (amendment) | B-CREATE |
 | D06 | Embedding input and size | **a-A** fixed serialization · **b-T1** 500-token cap · **c-Z1** keep targets, report effective sizes | L-06; M3 distributions | No silent truncation; tokenizer pinned at M3; C1/C2 effective sizes converge | B-M3, B-BUILD |
 | D07 | BM25 index | **B** stemmer + stopwords + BM25, no phrase matching | L-01, L-02, L-04, L-11 | **Departs from approved spec §2 L31: explicit amendment required**; adding phrase matching later rebuilds the index | B-CREATE, B-FREEZE |
