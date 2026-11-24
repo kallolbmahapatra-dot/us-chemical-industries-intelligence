@@ -486,7 +486,13 @@ named `k` (QD-4); BM25 statistics are per shard and drift after deletes until op
 re-creating the index with other parameters rebuilds it from stored payload, without re-upload
 (QD-7). No CII filter or query uses Phrase Match (`RetrievalFilters`, F L770–777; I L155) (R).
 
-**Options requiring approval.**
+**Owner-selected direction (2026-11-24): Option B — no phrase matching.** The selected target
+configuration is word tokenization, lowercase, Snowball English stemming, English stopwords and BM25,
+with phrase matching disabled. This is an amendment direction only. The current owner-approved
+specification v1.0.1 still requires phrase matching; therefore no phrase-disabled collection may be
+created or indexed under v1.0.1, and the PR #4/#5 validator must continue enforcing the current
+specification until a separately approved replacement is effective. The option comparison below is
+retained as historical rationale; it is not an open owner ballot.
 
 | Option | Configuration | Consequences |
 |---|---|---|
