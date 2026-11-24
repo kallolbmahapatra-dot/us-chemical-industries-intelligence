@@ -1,4 +1,4 @@
-# AMB-08 — Traceability Matrix (revision 6)
+# AMB-08 — Traceability Matrix (revision 7)
 
 **Status:** Historical traceability/evidence record, not an approved implementation contract.
 D01–D05, the high-level D06 dense-unit direction and D06 investigation directions (Option B first,
