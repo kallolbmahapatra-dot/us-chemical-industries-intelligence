@@ -36,7 +36,6 @@ class ChatRequest(ContractModel):
     eval_run_id: UUID | None = None
 
 
-
 class EmbeddingRequest(ContractModel):
     """Preprocessed document or query texts for the IIT BGE embedding service."""
 
@@ -49,7 +48,7 @@ class EmbeddingRequest(ContractModel):
     @field_validator("texts")
     @classmethod
     def validate_texts(cls, values: list[str]) -> list[str]:
-        if any(not value.strip() or "\\x00" in value for value in values):
+        if any(not value.strip() or "\x00" in value for value in values):
             raise ValueError("embedding texts must be non-empty and contain no NUL")
         return values
 
