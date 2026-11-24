@@ -11,6 +11,7 @@ Usage (any shell)::
     python -m cii.live_checks postgres              # read-only health transaction, rolled back
     python -m cii.live_checks all                   # the three checks above
     python -m cii.live_checks iit-chat --allow-iit-quota   # ONE short chat completion (uses quota)
+    python -m cii.live_checks iit-embeddings --allow-iit-embedding-quota  # one synthetic embedding
 
 The report is JSON with statuses, versions, booleans, counts and error codes only. It never
 contains API keys, connection strings, request headers, prompts or response bodies.
@@ -43,7 +44,7 @@ iit_embedding_factory: Callable[[IITEmbeddingConfig], Any] = IITEmbeddingModel
 qdrant_client_factory: Callable[[QdrantConfig], Any] = QdrantReadOnlyClient
 database_factory: Callable[[DatabaseConfig], Any] = SqlAlchemyDatabase
 
-READ_ONLY_CHECKS = ("iit-models", "qdrant", "postgres")
+READ_ONLY_CHECKS = ("iit-models", "qdrant", "postgres")  # embedding POST is opt-in, not read-only
 _CANARY_REQUEST = {
     "purpose": "preflight",
     "messages": [
