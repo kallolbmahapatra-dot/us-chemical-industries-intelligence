@@ -248,7 +248,7 @@ class IITEmbeddingModel:
                     connect=min(self._config.connect_timeout_s, timeout_s),
                 ),
             )
-            if response.status_code >= 400:
+            if response.status_code >= 300:
                 error = _status_failure(response.status_code)
             else:
                 response_body = response.content
@@ -379,7 +379,15 @@ class IITEmbeddingModel:
                         failure="non_numeric_vector",
                         message="The IIT embedding service returned a non-numeric vector value.",
                     )
-                number = float(value)
+                try:
+                    number = float(value)
+                except (OverflowError, ValueError):
+                    raise _failure(
+                        ErrorCode.EMBED_FAILED,
+                        retryable=False,
+                        failure="non_finite_vector",
+                        message="The IIT embedding service returned an invalid numeric value.",
+                    ) from None
                 if not math.isfinite(number):
                     raise _failure(
                         ErrorCode.EMBED_FAILED,
@@ -388,6 +396,14 @@ class IITEmbeddingModel:
                         message="The IIT embedding service returned a non-finite vector value.",
                     )
                 converted.append(number)
+            squared_norm = math.fsum(value * value for value in converted)
+            if not math.isfinite(squared_norm) or squared_norm <= 0.0:
+                raise _failure(
+                    ErrorCode.EMBED_FAILED,
+                    retryable=False,
+                    failure="invalid_vector_norm",
+                    message="The IIT embedding service returned a zero or invalid vector.",
+                )
             vectors[index] = converted
 
         if any(vector is None for vector in vectors):
