@@ -1,4 +1,4 @@
-# AMB-08 — Traceability Matrix (revision 5)
+# AMB-08 — Traceability Matrix (revision 6)
 
 **Status:** Historical traceability/evidence record, not an approved implementation contract.
 D01–D05, high-level D06 dense-unit direction, D07 no-phrase direction, D08-A drafting authority,
@@ -7,7 +7,7 @@ contract and D07's formal amendment remain open; D12's port, canary and M1 wordi
 D09–D11's evidence gates remain open, and these selections do not approve spec v2.0.0 or authorize
 implementation. This matrix preserves the source audit and separates provider-specific evidence
 from selected architecture.
-**Date:** 2026-11-24 (revision 5) · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18` ·
+**Date:** 2026-11-24 (revision 6) · **Base:** PR #4 head `47e765825ac221908fbcca6b86c3d37f1fa25f18` ·
 **Implementation reviewed:** PR #5 head `660f08f91a007cb23ac5d695b2fe1fdca17030e3` (read only).
 Line numbers (`Lnnn`) refer to the files as they stand at that commit unless a PR #5 file is named.
 
