@@ -90,7 +90,9 @@ _PAGE_NUMBER = re.compile(
     r"^(?:page\s+)?[-–—]?\s*([0-9]{1,4}|[ivxlcdm]{1,8}|[A-Z]{1,2}-[0-9]{1,3})\s*[-–—]?$",
     re.IGNORECASE,
 )
-_AMOUNT = re.compile(r"^[(\-–—]?\s*(?:US)?[$€£]?\s*[0-9][0-9,]*(?:\.[0-9]+)?\s*\)?\s*%?\)?$")
+_AMOUNT = re.compile(
+    r"^[(\-–—]?\s*(?:US)?[$€£]?\s*[(\-–—]?\s*[0-9][0-9,]*(?:\.[0-9]+)?\s*\)?\s*%?\)?$"
+)
 _DASH_ONLY = re.compile(r"^[-–—]+$")
 _YEAR = re.compile(r"^(?:19|20)[0-9]{2}$")
 _PREFIX_CELLS = frozenset({"$", "€", "£", "US$"})
@@ -683,6 +685,15 @@ def _html_blocks(text: str) -> list[_RawBlock]:
         root = etree.fromstring(text.encode("utf-8"), parser)
     except (etree.LxmlError, ValueError):
         failed = True
+    # huge_tree=False keeps libxml2's depth/size limits; with recover=True it would silently
+    # drop what lies beyond them, so a resource-limit error refuses the document instead.
+    limited = any(entry.type_name == "ERR_RESOURCE_LIMIT" for entry in parser.error_log)
+    if limited:
+        raise parse_error(
+            ErrorCode.PARSE_UNSUPPORTED_FORMAT,
+            "The document exceeds the parser's structural limits.",
+            reason="resource_limit",
+        )
     if failed:
         raise parse_error(
             ErrorCode.PARSE_UNSUPPORTED_FORMAT,

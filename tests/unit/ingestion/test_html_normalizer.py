@@ -187,14 +187,21 @@ def test_size_bound_and_binary_formats_are_refused() -> None:
     assert excinfo.value.details["reason"] == "binary_format"
 
 
-def test_declared_entities_are_not_expanded_and_deep_trees_do_not_crash() -> None:
+def test_declared_entities_are_not_expanded() -> None:
     doc = normalize(
         b'<!DOCTYPE html [<!ENTITY xx SYSTEM "file:///etc/hostname"><!ENTITY yy "EXPANDED">]>'
         b"<html><body><p>a &xx; b &yy; c</p></body></html>"
     )
     assert "EXPANDED" not in doc.text and "&xx;" in doc.text
+
+
+def test_trees_beyond_the_parser_limits_are_refused_not_silently_truncated() -> None:
+    nested = b"<html><body>" + b"<div>" * 200 + b"nested text" + b"</div>" * 200 + b"</body></html>"
+    assert normalize(nested).text == "nested text"  # iterative walk: no recursion limit
     deep = b"<html><body>" + b"<div>" * 5000 + b"deep text" + b"</div>" * 5000 + b"</body></html>"
-    assert normalize(deep).text == "deep text"
+    with pytest.raises(ParseError) as excinfo:
+        normalize(deep)
+    assert excinfo.value.details["reason"] == "resource_limit"
 
 
 def test_jsonl_round_trip_header_and_tamper_detection() -> None:
@@ -207,7 +214,8 @@ def test_jsonl_round_trip_header_and_tamper_detection() -> None:
     assert header["text_sha256"] == sha256_hex(doc.text)
     again = NormalizedDocument.from_jsonl(jsonl)
     assert again.text == doc.text and again.blocks == doc.blocks and again.decode == doc.decode
-    tampered = jsonl.replace(b"Risk Factors", b"Risk Factorz", 1)
+    assert jsonl.count(b"Commission file number") == 1  # block text only, not a link
+    tampered = jsonl.replace(b"Commission file number", b"Commission file numbex")
     with pytest.raises(ParseError):
         NormalizedDocument.from_jsonl(tampered)
 
