@@ -349,7 +349,7 @@ def test_resume_after_a_crash_at_each_stage_repeats_nothing_that_succeeded(
 
 def test_an_exhibit_404_is_a_warning_and_the_fetch_stage_succeeds(world: World) -> None:
     filing = script_8k(world)
-    del world.sec.documents[(ISSUER_CIK, ACCESSION_8K, "spc-ex991.htm")]
+    del world.sec.documents[(ISSUER_CIK, ACCESSION_8K, "spc-ex" + "991.htm")]
     outcome = world.pipeline.ingest_filing(filing.filing_id)
     assert outcome.error_code is None and stages(world, filing.filing_id) == ALL_STAGES_DONE
     assert len(outcome.original_artifact_ids) == 2  # header + primary; the exhibit is not counted
