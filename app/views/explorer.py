@@ -6,9 +6,9 @@ from datetime import UTC, datetime
 
 import streamlit as st
 
+from api_contract.models import AvailabilityTier, Classification, FormCode, IssuerFilters
 from app import state
 from app.api.errors import ApiError
-from app.api.models import AvailabilityTier, Classification, FormCode, IssuerFilters
 from app.components import selection
 from app.components.chips import banner, show_provenance
 from app.components.format import fmt_utc
@@ -19,7 +19,8 @@ from app.components.tables import ISSUER_COLUMN_CONFIG, issuer_frame
 from app.domain.ordering import not_selectable_reason, order_by_recency, plan_research_context
 
 client = state.client()
-cap = state.cap()
+cap = state.cap()  # explicit selection cap
+context_cap = state.context_cap()  # D-04 research-context cap
 page_header("Issuer explorer", "Search the US chemical-issuer catalogue and choose companies for research. CIK is the identity; tickers are dated aliases.")
 
 facets = call(lambda: client.get_facets(), what="Catalogue filters", quiet=True)
@@ -134,20 +135,20 @@ with right:
     )
 
 if len(selected) >= cap:
-    banner("info", f"<b>Selection limit reached.</b> A research context holds at most {cap} issuers. Remove one to add another.")
+    banner("info", f"<b>Selection limit reached.</b> You can select at most {cap} issuers. Remove one to add another.")
 
 with st.expander("How the research order is decided", icon=":material/low_priority:"):
     st.markdown(
-        f"""When more than {cap} research-ready issuers could qualify, a question uses them in this order (ADR-0017 D-04):
+        f"""When more than {context_cap} research-ready issuers could qualify, a question uses them in this order (ADR-0017 D-04):
 
 1. Issuers **you selected**, in the order you selected them.
 2. Remaining eligible issuers by **most recent qualifying filing date**, newest first.
 3. Ties broken by **CIK ascending**.
 
-At most **{cap}** research-ready issuers are used. Selected issuers that are not research-ready are kept for financial
+At most **{context_cap}** research-ready issuers are used. Selected issuers that are not research-ready are kept for financial
 pages but left out of research questions."""
     )
-    plan = plan_research_context(selected, index.values(), scope=state.scope(), cap=cap)
+    plan = plan_research_context(selected, index.values(), scope=state.scope(), cap=context_cap)
     if plan.effective:
         names = [index[c].name.split(" (")[0] for c in plan.effective if c in index]
         st.caption("Current research order: " + " → ".join(plain(n) for n in names))

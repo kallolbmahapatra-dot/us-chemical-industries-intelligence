@@ -1,7 +1,8 @@
-"""The API v1 route table — the single source of truth for the client, the mock backend and the OpenAPI file.
+"""The API v1 route table — the single source of truth for the client, the mock, the backend router and the OpenAPI file.
 
 ``tools/export_openapi.py`` renders this table plus the pydantic models into ``docs/api/cii-api-v1.yaml``;
-``tests/unit/test_openapi_contract.py`` fails if the committed YAML drifts from it. The HTTP client builds every
+``tests/unit/test_ui_openapi_contract.py`` fails if the committed YAML drifts from it, and
+``tests/unit/api/test_public_v1_contract.py`` fails if the backend router serves a different route set. The HTTP client builds every
 request from the same ``Operation`` objects, so the UI cannot call a route the documentation does not list.
 """
 
@@ -47,7 +48,7 @@ from .models.system import (
     SystemStatusResponse,
 )
 
-API_VERSION = "1.0.0"
+API_VERSION = "1.1.0"  # 1.1.0: ADR-0018 session amendment, documented 422s, Capabilities.max_selected_issuers
 BASE_PATH = "/api/v1"
 SESSION_HEADER = "X-CII-Session"
 REQUEST_ID_HEADER = "X-Request-ID"
@@ -151,25 +152,27 @@ OPERATIONS: tuple[Operation, ...] = (
         path="/sessions",
         tag="Session",
         summary="Start an anonymous session",
-        description="Creates an opaque anonymous session. No login, no personal data. The returned id is sent as "
-        "X-CII-Session on research requests and is used for rate limiting and isolation.",
+        description="Creates an opaque anonymous session. No login, no personal data. The returned opaque bearer "
+        "token is sent only as X-CII-Session on research requests and is used for rate limiting and isolation.",
         response=SessionResponse,
         response_status=201,
         body=SessionCreateRequest,
         idempotent=False,
-        errors=(400, 429, 500, 503),
+        errors=(400, 422, 429, 500, 503),
     ),
     _op(
         operation_id="acceptAdvisory",
         method="POST",
-        path="/sessions/{session_id}/advisory-acceptance",
+        path="/sessions/current/advisory-acceptance",
         tag="Session",
         summary="Record explicit acceptance of the advisory",
-        description="Records that this anonymous session accepted the named advisory version. Research "
-        "submissions without a recorded acceptance are refused with ADVISORY_REQUIRED.",
+        description="Records acceptance for the session identified by the X-CII-Session bearer header. The bearer "
+        "token is never placed in a URL, query string or path (ADR-0018). Research submissions without recorded "
+        "acceptance are refused with ADVISORY_REQUIRED.",
         response=AdvisoryAcceptanceResponse,
         body=AdvisoryAcceptanceRequest,
-        errors=(400, 404, 410, 429, 500, 503),
+        needs_session=True,
+        errors=(400, 410, 422, 429, 500, 503),
     ),
     _op(
         operation_id="listIssuers",
@@ -182,7 +185,7 @@ OPERATIONS: tuple[Operation, ...] = (
         response=IssuerPageResponse,
         query=IssuerFilters,
         cacheable=True,
-        errors=(400, 500, 503),
+        errors=(400, 422, 500, 503),
     ),
     _op(
         operation_id="getCatalogueFacets",
@@ -205,7 +208,7 @@ OPERATIONS: tuple[Operation, ...] = (
         "and source references for one issuer (CIK is canonical; tickers are dated aliases).",
         response=IssuerDetailResponse,
         cacheable=True,
-        errors=(400, 404, 500, 503),
+        errors=(400, 404, 422, 500, 503),
     ),
     _op(
         operation_id="listFilings",
@@ -217,7 +220,7 @@ OPERATIONS: tuple[Operation, ...] = (
         response=FilingPageResponse,
         query=FilingFilters,
         cacheable=True,
-        errors=(400, 500, 503),
+        errors=(400, 422, 500, 503),
     ),
     _op(
         operation_id="getFiling",
@@ -229,7 +232,7 @@ OPERATIONS: tuple[Operation, ...] = (
         "filing (accession number + CIK identify a filing record).",
         response=FilingDetailResponse,
         cacheable=True,
-        errors=(400, 404, 500, 503),
+        errors=(400, 404, 422, 500, 503),
     ),
     _op(
         operation_id="getSectionExcerpt",
@@ -239,7 +242,7 @@ OPERATIONS: tuple[Operation, ...] = (
         summary="Bounded text of one parsed section",
         description="Plain-text excerpt of a parsed section for source preview. Never HTML; bounded in size.",
         response=SectionExcerptResponse,
-        errors=(400, 404, 500, 503),
+        errors=(400, 404, 422, 500, 503),
     ),
     _op(
         operation_id="listMetrics",
@@ -304,7 +307,7 @@ OPERATIONS: tuple[Operation, ...] = (
         "poll_after_ms and stop at deadline_seconds.",
         response=QueryStateResponse,
         needs_session=True,
-        errors=(400, 403, 404, 410, 429, 500, 503),
+        errors=(400, 403, 404, 410, 422, 429, 500, 503),
     ),
 )
 

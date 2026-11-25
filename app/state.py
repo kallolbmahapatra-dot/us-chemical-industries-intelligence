@@ -12,9 +12,7 @@ from typing import Any
 
 import streamlit as st
 
-from app.api.client import CiiApiClient, Fetched, VisitorSession
-from app.api.errors import ApiError
-from app.api.models import (
+from api_contract.models import (
     Capabilities,
     IssuerFilters,
     IssuerSummary,
@@ -22,6 +20,8 @@ from app.api.models import (
     ResearchAnswer,
     ResearchRequest,
 )
+from app.api.client import CiiApiClient, Fetched, VisitorSession
+from app.api.errors import ApiError
 from app.config import UiSettings
 from app.domain.ordering import DEFAULT_CAP, Scope
 from app.runtime import shared_client, shared_settings
@@ -60,6 +60,19 @@ def capabilities() -> Fetched[Capabilities] | None:
 
 
 def cap() -> int:
+    """How many issuers a visitor may select explicitly (selection panel, explorer picker, comparison).
+
+    The backend reports it as ``max_selected_issuers`` (contract 1.1.0); without it the research-context cap applies.
+    """
+    caps = capabilities()
+    if caps is None:
+        return DEFAULT_CAP
+    selected = caps.data.max_selected_issuers
+    return min(selected, caps.data.max_research_ready_issuers) if selected else caps.data.max_research_ready_issuers
+
+
+def context_cap() -> int:
+    """The D-04 research-context cap (ADR-0017): selected issuers first, then filled by recency, at most this many."""
     caps = capabilities()
     return caps.data.max_research_ready_issuers if caps else DEFAULT_CAP
 

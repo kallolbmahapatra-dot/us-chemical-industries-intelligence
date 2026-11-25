@@ -6,6 +6,13 @@ from __future__ import annotations
 import httpx
 import pytest
 
+from api_contract.models import (
+    ComparisonRequest,
+    FilingFilters,
+    IssuerFilters,
+    ResearchRequest,
+    SeriesRequest,
+)
 from app.api.client import CiiApiClient, VisitorSession
 from app.api.errors import (
     ApiAdvisoryRequiredError,
@@ -16,13 +23,6 @@ from app.api.errors import (
 from app.api.http_backend import HttpBackend
 from app.api.mock import MockBackend
 from app.api.mock.http_adapter import handle_request
-from app.api.models import (
-    ComparisonRequest,
-    FilingFilters,
-    IssuerFilters,
-    ResearchRequest,
-    SeriesRequest,
-)
 from tests.ui_support import FakeClock, make_settings
 
 C1, C2 = "0099000101", "0099000102"

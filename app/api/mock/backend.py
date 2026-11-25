@@ -21,15 +21,7 @@ from typing import Any
 
 from pydantic import BaseModel
 
-from app.api.errors import (
-    ApiAdvisoryRequiredError,
-    ApiError,
-    ApiNotFoundError,
-    ApiRateLimitedError,
-    ApiSessionExpiredError,
-    ApiValidationError,
-)
-from app.api.models import (
+from api_contract.models import (
     Advisory,
     AdvisoryAcceptance,
     Capabilities,
@@ -61,9 +53,9 @@ from app.api.models import (
     SourceReference,
     SystemStatus,
 )
-from app.api.models.analysis import ComparisonRequest, SeriesRequest
-from app.api.models.common import available, unavailable
-from app.api.models.filings import (
+from api_contract.models.analysis import ComparisonRequest, SeriesRequest
+from api_contract.models.common import available, unavailable
+from api_contract.models.filings import (
     ArtifactView,
     FilingDetail,
     FilingFilters,
@@ -75,7 +67,7 @@ from app.api.models.filings import (
     StageState,
     XbrlSummary,
 )
-from app.api.models.issuers import (
+from api_contract.models.issuers import (
     CompanyFactsCoverage,
     ConceptCoverage,
     DataQuality,
@@ -83,7 +75,7 @@ from app.api.models.issuers import (
     QualityIssue,
     SicObservation,
 )
-from app.api.models.research import (
+from api_contract.models.research import (
     FormOption,
     ProgressStep,
     QueryAccepted,
@@ -94,7 +86,7 @@ from app.api.models.research import (
     ServiceLimits,
     SuggestedQuestion,
 )
-from app.api.models.system import (
+from api_contract.models.system import (
     AdvisorySection,
     CatalogueCounts,
     ComponentReadiness,
@@ -109,7 +101,15 @@ from app.api.models.system import (
     RefreshTimes,
     ResearchActivity,
 )
-from app.api.routes import API_VERSION, Operation
+from api_contract.routes import API_VERSION, Operation
+from app.api.errors import (
+    ApiAdvisoryRequiredError,
+    ApiError,
+    ApiNotFoundError,
+    ApiRateLimitedError,
+    ApiSessionExpiredError,
+    ApiValidationError,
+)
 
 from . import data as d
 from . import finance as fin
@@ -332,7 +332,7 @@ class MockBackend:
         return sess
 
     def _h_acceptAdvisory(self, p, q, b, s):  # type: ignore[no-untyped-def]
-        sess = self._session(p["session_id"])
+        sess = self._session(s)  # the X-CII-Session header (ADR-0018), never a path parameter
         if b.advisory_version != ADVISORY_VERSION:
             raise ApiValidationError("That advisory version is no longer current.", code="ADVISORY_VERSION_MISMATCH", status=400)
         sess["accepted"] = b.advisory_version

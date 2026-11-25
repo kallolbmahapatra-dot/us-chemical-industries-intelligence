@@ -6,6 +6,7 @@ import itertools
 
 import pytest
 
+from api_contract.models import IssuerFilters, QueryStatus, ResearchRequest
 from app.api.client import VisitorSession, error_from_state
 from app.api.errors import (
     ApiAdvisoryRequiredError,
@@ -16,7 +17,6 @@ from app.api.errors import (
     ApiSessionExpiredError,
     ApiValidationError,
 )
-from app.api.models import IssuerFilters, QueryStatus, ResearchRequest
 from tests.ui_support import ScriptedBackend, make_client
 
 CIK = "0099000101"
@@ -207,8 +207,8 @@ def test_sessions_are_isolated_one_visitor_cannot_poll_anothers_query():
     a, b = _ready(client), _ready(client)
     assert a.session_id != b.session_id
     accepted = client._submit(a, ResearchRequest(question="raw material cost risks", selected_ciks=[CIK]))
+    from api_contract.routes import BY_ID
     from app.api.errors import ApiNotFoundError
-    from app.api.routes import BY_ID
 
     with pytest.raises(ApiNotFoundError):
         mock.execute(BY_ID["getResearchQuery"], path_params={"query_id": accepted.data.query_id}, session_id=b.session_id)

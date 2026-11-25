@@ -18,6 +18,9 @@ from urllib.parse import parse_qs, urlsplit
 
 from pydantic import BaseModel, ValidationError
 
+from api_contract.models import ErrorBody, ErrorEnvelope
+from api_contract.models.research import QueryStateResponse
+from api_contract.routes import BASE_PATH, OPERATIONS, SESSION_HEADER, Operation
 from app.api.errors import (
     ApiAdvisoryRequiredError,
     ApiError,
@@ -26,9 +29,6 @@ from app.api.errors import (
     ApiSessionExpiredError,
     ApiValidationError,
 )
-from app.api.models import ErrorBody, ErrorEnvelope
-from app.api.models.research import QueryStateResponse
-from app.api.routes import BASE_PATH, OPERATIONS, SESSION_HEADER, Operation
 
 from .backend import MockBackend
 

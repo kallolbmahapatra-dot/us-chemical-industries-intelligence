@@ -7,8 +7,8 @@ from datetime import date
 
 import pytest
 
+from api_contract.models import IssuerSummary
 from app.api.mock import data
-from app.api.models import IssuerSummary
 from app.domain.ordering import (
     DEFAULT_CAP,
     apply_selection,

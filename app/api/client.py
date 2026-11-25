@@ -20,19 +20,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from ..config import UiSettings
-from .backend import Backend
-from .cache import TtlCache
-from .errors import (
-    GENERIC_MESSAGES,
-    ApiConnectionError,
-    ApiDeadlineError,
-    ApiError,
-    ApiServerError,
-    ApiSessionExpiredError,
-    ApiTimeoutError,
-)
-from .models import (
+from api_contract.models import (
     Advisory,
     AdvisoryAcceptanceRequest,
     Capabilities,
@@ -56,14 +44,27 @@ from .models import (
     SessionCreateRequest,
     SystemStatus,
 )
-from .models.research import (
+from api_contract.models.research import (
     QueryAcceptedResponse,
     QueryState,
     QueryStateResponse,
     QueryStatus,
     ResearchRequest,
 )
-from .routes import BY_ID, Operation
+from api_contract.routes import BY_ID, Operation
+
+from ..config import UiSettings
+from .backend import Backend
+from .cache import TtlCache
+from .errors import (
+    GENERIC_MESSAGES,
+    ApiConnectionError,
+    ApiDeadlineError,
+    ApiError,
+    ApiServerError,
+    ApiSessionExpiredError,
+    ApiTimeoutError,
+)
 
 log = logging.getLogger("cii.ui.client")
 
@@ -284,9 +285,9 @@ class CiiApiClient:
     def accept_advisory(self, visitor: VisitorSession, advisory_version: str) -> VisitorSession:
         self.ensure_session(visitor)
         assert visitor.session_id is not None
+        # ADR-0018: the session token is a bearer credential, sent only in the X-CII-Session header.
         self._fetch(
             "acceptAdvisory",
-            path_params={"session_id": visitor.session_id},
             body=AdvisoryAcceptanceRequest(advisory_version=advisory_version, accepted=True),
             session_id=visitor.session_id,
         )

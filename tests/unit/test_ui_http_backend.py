@@ -8,6 +8,8 @@ import json
 import httpx
 import pytest
 
+from api_contract.models import ComparisonRequest, IssuerFilters, ResearchRequest
+from api_contract.routes import BY_ID
 from app.api.errors import (
     ApiAdvisoryRequiredError,
     ApiConnectionError,
@@ -21,8 +23,6 @@ from app.api.errors import (
 )
 from app.api.http_backend import MAX_RESPONSE_BYTES, HttpBackend
 from app.api.mock import MockBackend
-from app.api.models import ComparisonRequest, IssuerFilters, ResearchRequest
-from app.api.routes import BY_ID
 from tests.ui_support import FakeClock
 
 SECRET = "sk-test-DO-NOT-LEAK-12345"
@@ -230,11 +230,11 @@ def test_redirects_are_not_followed():
 
 def test_synchronous_completion_of_a_submit_is_accepted_as_a_query_state():
     mock = MockBackend(clock=FakeClock(), progress_polls=0)
-    sess = mock.execute(BY_ID["createSession"], body=__import__("app.api.models", fromlist=["x"]).SessionCreateRequest())
+    sess = mock.execute(BY_ID["createSession"], body=__import__("api_contract.models", fromlist=["x"]).SessionCreateRequest())
     sid = sess.data.session_id
-    from app.api.models import AdvisoryAcceptanceRequest
+    from api_contract.models import AdvisoryAcceptanceRequest
 
-    mock.execute(BY_ID["acceptAdvisory"], path_params={"session_id": sid}, body=AdvisoryAcceptanceRequest(advisory_version=sess.data.advisory_version, accepted=True))
+    mock.execute(BY_ID["acceptAdvisory"], session_id=sid, body=AdvisoryAcceptanceRequest(advisory_version=sess.data.advisory_version, accepted=True))
     accepted = mock.execute(BY_ID["submitResearchQuery"], body=ResearchRequest(question="raw material cost risks", selected_ciks=["0099000101"]), session_id=sid)
     state = mock.execute(BY_ID["getResearchQuery"], path_params={"query_id": accepted.data.query_id}, session_id=sid)
     assert state.data.status.value == "completed"

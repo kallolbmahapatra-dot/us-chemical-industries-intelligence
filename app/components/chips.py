@@ -11,14 +11,14 @@ from html import escape
 
 import streamlit as st
 
-from app.api.client import Fetched
-from app.api.models import (
+from api_contract.models import (
     AvailabilityTier,
     Classification,
     Provenance,
     Readiness,
 )
-from app.api.models.common import Availability, Measure
+from api_contract.models.common import Availability, Measure
+from app.api.client import Fetched
 
 from .format import age_label, fmt_utc
 

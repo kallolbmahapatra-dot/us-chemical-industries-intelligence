@@ -207,7 +207,9 @@ class SessionCreateRequest(RequestModel):
 
 
 class Session(ApiModel):
-    session_id: OpaqueId
+    session_id: OpaqueId = Field(
+        description="Opaque bearer token. Send only in X-CII-Session; never include in URLs, query strings or logs."
+    )
     created_at: datetime
     expires_at: datetime
     advisory_version: str = Field(max_length=40)

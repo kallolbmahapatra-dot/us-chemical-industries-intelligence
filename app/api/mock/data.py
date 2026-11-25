@@ -18,7 +18,7 @@ from datetime import UTC, date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from functools import cache, lru_cache
 
-from app.api.models import (
+from api_contract.models import (
     AvailabilityTier,
     Classification,
     DataWarning,

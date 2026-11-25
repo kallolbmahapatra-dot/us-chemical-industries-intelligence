@@ -11,7 +11,7 @@ import re
 from collections.abc import Sequence
 from datetime import datetime, timedelta
 
-from app.api.models import (
+from api_contract.models import (
     Abstention,
     AnswerBlock,
     CalcInput,

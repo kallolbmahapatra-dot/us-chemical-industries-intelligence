@@ -21,7 +21,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal
 
-from app.api.models import AnswerBlock, CalculationResult, Citation, ResearchAnswer
+from api_contract.models import AnswerBlock, CalculationResult, Citation, ResearchAnswer
 
 Effective = Literal["fact", "calculation", "interpretation", "missing_evidence", "contradiction", "unverified"]
 

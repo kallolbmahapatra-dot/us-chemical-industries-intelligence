@@ -11,8 +11,8 @@ from html import escape
 
 import streamlit as st
 
+from api_contract.models import IssuerSummary
 from app import state
-from app.api.models import IssuerSummary
 from app.domain.ordering import apply_selection, plan_research_context
 
 PICKER_KEY = "cii-picker"
@@ -75,7 +75,7 @@ def render_panel(index: dict[str, IssuerSummary]) -> None:
         )
         right.button(f"Remove {name} from the selection", key=f"cii-remove-{cik}", on_click=remove, args=(cik,), icon=":material/close:")
     st.button("Clear selection", key="cii-clear-selection", on_click=clear, width="stretch")
-    plan = plan_research_context(sel, index.values(), scope=state.scope(), cap=cap)
+    plan = plan_research_context(sel, index.values(), scope=state.scope(), cap=state.context_cap())
     st.caption(
         f"A question would cover {len(plan.effective)} research-ready issuer(s)"
         + (f"; {len(plan.not_research_ready)} selected not research-ready are left out." if plan.not_research_ready else ".")

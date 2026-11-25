@@ -14,8 +14,8 @@ from html import escape
 
 import streamlit as st
 
+from api_contract.models import CalculationResult, Citation, ResearchAnswer
 from app import state
-from app.api.models import CalculationResult, Citation, ResearchAnswer
 from app.domain.answer_audit import AuditedBlock, audit_answer
 
 from .chips import chip, render_chips

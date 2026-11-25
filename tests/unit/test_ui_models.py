@@ -7,7 +7,7 @@ from datetime import UTC, date, datetime
 import pytest
 from pydantic import ValidationError
 
-from app.api.models import (
+from api_contract.models import (
     Abstention,
     AnswerBlock,
     CalculationResult,
@@ -24,7 +24,7 @@ from app.api.models import (
     ResponseMeta,
     SeriesPoint,
 )
-from app.api.models.common import available, unavailable
+from api_contract.models.common import available, unavailable
 
 PERIOD = PeriodRef(end=date(2025, 12, 31), label="FY2025")
 SRC = FactSource(cik="0099000101", accession="0099000101-26-000001", form="10-K", filing_date=date(2026, 2, 1), concept="us-gaap:Revenues")

@@ -11,9 +11,9 @@ from html import escape
 
 import streamlit as st
 
+from api_contract.models import Advisory
 from app import state
 from app.api.errors import ApiError
-from app.api.models import Advisory
 
 from .chips import banner, chip, render_chips
 from .guard import show_error

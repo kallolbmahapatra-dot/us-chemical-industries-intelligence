@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime
 
-from app.api.models import (
+from api_contract.models import (
     AnswerBlock,
     CalcInput,
     CalculationResult,

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
-from app.api.models import (
+from api_contract.models import (
     DataWarning,
     FactSource,
     FormCode,

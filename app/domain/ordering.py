@@ -21,7 +21,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Literal
 
-from app.api.models import AvailabilityTier, Classification, IssuerSummary
+from api_contract.models import AvailabilityTier, Classification, IssuerSummary
 
 DEFAULT_CAP = 12
 Scope = Literal["selected", "industry"]

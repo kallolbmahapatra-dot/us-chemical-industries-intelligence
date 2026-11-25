@@ -8,8 +8,8 @@ from html import escape
 import pandas as pd
 import streamlit as st
 
+from api_contract.models import FilingFilters
 from app import state
-from app.api.models import FilingFilters
 from app.components import selection
 from app.components.chips import (
     banner,

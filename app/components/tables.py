@@ -8,7 +8,7 @@ from datetime import datetime
 import pandas as pd
 import streamlit as st
 
-from app.api.models import FilingSummary, IssuerSummary
+from api_contract.models import FilingSummary, IssuerSummary
 from app.domain.ordering import not_selectable_reason
 
 from .chips import CLASS_LABEL, READINESS_LABEL, TIER_LABEL

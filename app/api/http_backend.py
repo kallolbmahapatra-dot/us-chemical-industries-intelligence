@@ -24,6 +24,10 @@ from typing import Any
 import httpx
 from pydantic import BaseModel, ValidationError
 
+from api_contract.models import ErrorEnvelope
+from api_contract.models.research import QueryStateResponse
+from api_contract.routes import REQUEST_ID_HEADER, SESSION_HEADER, Operation
+
 from .errors import (
     GENERIC_MESSAGES,
     ApiAdvisoryRequiredError,
@@ -37,9 +41,6 @@ from .errors import (
     ApiTimeoutError,
     ApiValidationError,
 )
-from .models import ErrorEnvelope
-from .models.research import QueryStateResponse
-from .routes import REQUEST_ID_HEADER, SESSION_HEADER, Operation
 
 log = logging.getLogger("cii.ui.api")
 

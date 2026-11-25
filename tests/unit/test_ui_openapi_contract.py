@@ -10,16 +10,16 @@ import jsonschema
 import pytest
 import yaml
 
-from app.api.client import VisitorSession
-from app.api.models import (
+from api_contract.models import (
     ComparisonRequest,
     FilingFilters,
     IssuerFilters,
     ResearchRequest,
     SeriesRequest,
 )
-from app.api.openapi import build_document
-from app.api.routes import BASE_PATH, OPERATIONS
+from api_contract.openapi import build_document
+from api_contract.routes import API_VERSION, BASE_PATH, OPERATIONS
+from app.api.client import VisitorSession
 from tests.ui_support import REPO_ROOT, make_client
 
 YAML_PATH = REPO_ROOT / "docs" / "api" / "cii-api-v1.yaml"
@@ -41,7 +41,7 @@ def test_committed_yaml_matches_the_generator(doc):
 
 
 def test_document_is_a_valid_openapi_31_structure(doc):
-    assert doc["openapi"].startswith("3.1") and doc["info"]["version"] == "1.0.0" and doc["servers"][0]["url"] == BASE_PATH
+    assert doc["openapi"].startswith("3.1") and doc["info"]["version"] == API_VERSION == "1.1.0" and doc["servers"][0]["url"] == BASE_PATH
     seen_ids = set()
     for item in doc["paths"].values():
         for method, op in item.items():
@@ -97,7 +97,7 @@ def test_mock_responses_satisfy_the_documented_response_schemas(doc):
     client, mock, _ = make_client(progress_polls=0)
     visitor = VisitorSession()
     client.accept_advisory(visitor, client.get_advisory().data.version)
-    from app.api.routes import BY_ID
+    from api_contract.routes import BY_ID
 
     def call(op_id, **kw):
         return mock.execute(BY_ID[op_id], **kw)
@@ -117,11 +117,11 @@ def test_mock_responses_satisfy_the_documented_response_schemas(doc):
     responses["getResearchQuery"] = call("getResearchQuery", path_params={"query_id": run.state.query_id}, session_id=visitor.session_id)
     accepted = mock.execute(BY_ID["submitResearchQuery"], body=ResearchRequest(question="x", selected_ciks=["0099000101"]), session_id=visitor.session_id)
     responses["submitResearchQuery"] = accepted
-    sess = mock.execute(BY_ID["createSession"], body=__import__("app.api.models", fromlist=["x"]).SessionCreateRequest())
+    sess = mock.execute(BY_ID["createSession"], body=__import__("api_contract.models", fromlist=["x"]).SessionCreateRequest())
     responses["createSession"] = sess
     responses["acceptAdvisory"] = mock.execute(
-        BY_ID["acceptAdvisory"], path_params={"session_id": sess.data.session_id},
-        body=__import__("app.api.models", fromlist=["x"]).AdvisoryAcceptanceRequest(advisory_version=sess.data.advisory_version, accepted=True),
+        BY_ID["acceptAdvisory"], session_id=sess.data.session_id,
+        body=__import__("api_contract.models", fromlist=["x"]).AdvisoryAcceptanceRequest(advisory_version=sess.data.advisory_version, accepted=True),
     )
     assert set(responses) == {op.operation_id for op in OPERATIONS}, "every operation is conformance-checked"
     for op in OPERATIONS:
@@ -132,7 +132,7 @@ def test_mock_responses_satisfy_the_documented_response_schemas(doc):
 def test_requests_the_ui_builds_satisfy_the_documented_request_schemas(doc):
     from datetime import date
 
-    from app.api.models import ResearchFilters
+    from api_contract.models import ResearchFilters
 
     req = ResearchRequest(
         question="q", selected_ciks=["0099000101"], scope="industry",
@@ -167,3 +167,18 @@ def test_session_header_is_declared_exactly_on_session_operations(doc):
         if any(p.get("$ref") == "#/components/parameters/SessionHeader" for p in op.get("parameters", []))
     }
     assert flagged == {op.operation_id for op in OPERATIONS if op.needs_session}
+
+
+def test_no_path_query_or_url_carries_the_session_token(doc):
+    """ADR-0018: the bearer session token travels only in the X-CII-Session header."""
+    for path, item in doc["paths"].items():
+        assert "session_id" not in path and "{session" not in path, path
+        for op in item.values():
+            for param in op.get("parameters", []):
+                if "$ref" in param:
+                    continue
+                assert param["in"] in ("path", "query"), param
+                assert "session" not in param["name"].lower(), (path, param["name"])
+    accept = doc["paths"]["/sessions/current/advisory-acceptance"]["post"]
+    assert {"$ref": "#/components/parameters/SessionHeader"} in accept["parameters"]
+

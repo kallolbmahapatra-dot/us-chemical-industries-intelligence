@@ -7,8 +7,8 @@ from html import escape
 import pandas as pd
 import streamlit as st
 
+from api_contract.models import SeriesRequest
 from app import state
-from app.api.models import SeriesRequest
 from app.components import charts, selection
 from app.components.chips import banner, chip, render_chips, show_provenance
 from app.components.format import EM_DASH, fmt_date, fmt_metric

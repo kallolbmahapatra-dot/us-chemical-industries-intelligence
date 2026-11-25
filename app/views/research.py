@@ -7,6 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 import streamlit as st
 from pydantic import ValidationError
 
+from api_contract.models import FormCode, QueryState, QueryStatus, ResearchFilters, ResearchRequest
 from app import state
 from app.api.client import error_from_state
 from app.api.errors import (
@@ -15,7 +16,6 @@ from app.api.errors import (
     ApiError,
     ApiRateLimitedError,
 )
-from app.api.models import FormCode, QueryState, QueryStatus, ResearchFilters, ResearchRequest
 from app.components.advisory import render_gate
 from app.components.answer import render_answer, render_evidence_panel
 from app.components.chips import banner, chip, render_chips

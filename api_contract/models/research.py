@@ -62,6 +62,13 @@ class Capabilities(ApiModel):
     api_version: str
     service_mode: Literal["live", "demo_fixture"]
     max_research_ready_issuers: int = Field(ge=1, le=50, description="Cap on the research context (ADR-0017 D-04).")
+    max_selected_issuers: int | None = Field(
+        default=None,
+        ge=1,
+        le=50,
+        description="Cap on the issuers a visitor may select explicitly (for a research question or a comparison). "
+        "None means the research-context cap applies. Added in 1.1.0; older backends omit it.",
+    )
     question_max_chars: int = Field(ge=100, le=10_000)
     filing_forms: list[FormOption]
     research_modes: list[ResearchMode]

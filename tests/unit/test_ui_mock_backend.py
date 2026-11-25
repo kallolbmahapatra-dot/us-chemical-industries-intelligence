@@ -4,11 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.api.client import VisitorSession
-from app.api.errors import ApiNotFoundError, ApiValidationError
-from app.api.mock import data
-from app.api.mock.finance import CATALOGUE
-from app.api.models import (
+from api_contract.models import (
     ComparisonRequest,
     FilingFilters,
     IssuerFilters,
@@ -17,7 +13,11 @@ from app.api.models import (
     ResearchRequest,
     SeriesRequest,
 )
-from app.api.routes import OPERATIONS
+from api_contract.routes import OPERATIONS
+from app.api.client import VisitorSession
+from app.api.errors import ApiNotFoundError, ApiValidationError
+from app.api.mock import data
+from app.api.mock.finance import CATALOGUE
 from tests.ui_support import make_client
 
 C1, C2, C9 = "0099000101", "0099000102", "0099000109"

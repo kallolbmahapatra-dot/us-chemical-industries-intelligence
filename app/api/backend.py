@@ -12,7 +12,7 @@ from typing import Protocol
 
 from pydantic import BaseModel
 
-from .routes import Operation
+from api_contract.routes import Operation
 
 
 class Backend(Protocol):
