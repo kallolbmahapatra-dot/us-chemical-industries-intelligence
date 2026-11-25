@@ -4453,6 +4453,7 @@ components:
     Session:
       properties:
         session_id:
+          description: Opaque bearer token. Send only in X-CII-Session; never include in URLs, query strings or logs.
           pattern: ^[A-Za-z0-9_\-]{8,64}$
           title: Session Id
           type: string
