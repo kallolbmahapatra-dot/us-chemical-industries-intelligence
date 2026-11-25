@@ -60,7 +60,7 @@ Nothing in this phase contacted SEC, Supabase, Qdrant or the IIT services from c
 
 ## E. Engineering items
 
-**CI remediation update (2026-11-25):** `tokenizers==0.23.3` is installed in CI via `--extra tokenizer`. Latest successful PR #22 CI run: 4,956 passed, 155 PostgreSQL-dependent tests skipped (no `CII_TEST_DATABASE_URL`), Ruff passed, pip-audit passed, and Gitleaks history + working-tree scans passed. Run: `45670512590`, commit `648f9c1e8b499306e287b7da73edf7e85a300fea`.
+**CI remediation update (2026-11-25):** `tokenizers==0.23.3` is installed in CI via `--extra tokenizer`. Latest successful full PR #22 CI run: 4,956 passed, 155 PostgreSQL-dependent tests skipped (no `CII_TEST_DATABASE_URL`), Ruff passed, pip-audit passed, and Gitleaks history + working-tree scans passed. Run: `45670759839`, code/docs commit `4acfa1b6b61881e452053417c665055988ecb370`. Subsequent contract wording-only update does not change runtime code.
 
 **CI remediation update (2026-11-25):** CI installs the pinned tokenizer extra. The latest PR #22 unit-test and lint job passed; the latest security job failed on seven historical test-only findings. Narrow per-commit/path/rule allowlists were added afterward and await a fresh CI result.
 
