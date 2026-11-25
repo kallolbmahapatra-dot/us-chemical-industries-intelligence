@@ -92,3 +92,27 @@ Format: **ID — decision** · context · options considered · choice and reaso
   certificates were available (no chat key, no Qdrant key).
 - **Consequence.** No live IIT, Qdrant, SEC or Supabase request was made in this phase. Owner-run commands are in
   the phase report.
+
+## BE-D-10 — Contracts kernel: where the sources disagreed
+
+CONTRACT_VERSION 2.1.0 (additive). Choices made where the sealed F text, the DDL, the AMB-08 register and the UI
+branch disagreed (full list in the contracts module docstrings and `tests/unit/contracts/spec_readers.py`):
+
+- **Qdrant payload:** AMB-08 `payload.v1` wins over H §4.2 (`accession_number`, required `normalized_artifact_id`,
+  `section_title`/`heading_path` only inside `locator`, absent keys instead of nulls, `doc_status` enum). `issuer_ids`
+  must equal `issuer_id_for(cik)` of the aligned `ciks`; both SEC URLs must lie in the `archive_cik` directory.
+- **Timestamps:** conventions §4 wins over F's `datetime`: every timestamp is timezone-aware.
+- **Verbatim text:** `ChunkText`, `DenseUnit`, `PayloadV1`, `RetrievedChunk` and `EmbeddingRequest` do not strip
+  whitespace (F §4.1 strips every string), because stripping breaks `text_sha256`, character offsets and the
+  dense-unit input hash. Deliberate, limited deviation (`VerbatimContractModel`).
+- **DDL CHECKs as validators:** row models reject what the database would reject (`ck_archive_*`, artifact provenance
+  by class, fact period shape, calculation value ⇔ status, 365-date availability window, frozen manifests).
+- **Citations** are stricter than the UI branch demo: a chunk citation needs both SEC URLs; a fact/calculation citation
+  without a verified filing carries `CITATION_URL_UNVERIFIED` (H §8.2 V4a).
+- **Enum member names** equal values except where the value is not an identifier (`FormFamily.form_10k`,
+  `ConsistencyStatus.passed`, `CriticVerdict.passed`, `JobSubjectType.global_`, …). The UI branch uses upper-case
+  member names; JSON values are identical (41 shared models and 39 enums diffed equal except the `ErrorCode` superset).
+- **Availability reason texts:** ported from the UI branch; the sealed `availability_rules.v1.1.yaml` has different
+  templates with placeholders — an owner/UI decision which wins (open issue).
+- **`form_family_of`:** also maps `20-F/A`, `40-F/A`, `6-K/A` and `DEF 14A` (EDGAR spelling) to their families.
+- **No `Environment` enum:** its mapping to the settings environment names is open owner item O-06/O-11.
