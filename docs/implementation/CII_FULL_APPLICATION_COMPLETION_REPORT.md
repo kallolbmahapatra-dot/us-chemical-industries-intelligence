@@ -5,11 +5,11 @@
 | **Repository** | `kallolbmahapatra-dot/us-chemical-industries-intelligence` |
 | **Integrated branch** | `integration/full-application-20261125` — draft PR [#23](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/23) into `remediation/consolidated-audit-20261125` |
 | **Date** | 2026-11-25 |
-| **Overall status** | One coherent application (UI + backend) verified **offline** with fakes and synthetic data, in CI and in a real browser. **Not deployed. No live provider contacted. Not production-ready.** Live operation awaits the owner decisions in §18. |
+| **Overall status** | One coherent application (UI + backend) verified **offline** with fakes and synthetic data, in CI and in a real browser. **Not deployed. No live provider contacted. Not production-ready.** Hosting preparation (Phase 4) is on `deployment/production-hosting-20261125` (draft PR #24): a production image, start-up guard, validator and deployment documents, verified in local containers; **nothing is deployed and no cost was incurred.** Live operation awaits the owner decisions in §18. |
 
-This report closes the implementation pack. The phases delivered so far are the UI (Phase 1), the backend (Phase 2) and
-the integration (Phase 3). The pack's fourth phase (final system testing) has not started; §19 lists exactly what it
-needs.
+This report closes the implementation pack. The phases delivered so far are the UI (Phase 1), the backend (Phase 2), the
+integration (Phase 3) and hosting preparation (Phase 4, `docs/deployment/`). Final system testing has not started; §19 lists
+exactly what it needs.
 
 ## 1. Architecture as implemented
 
@@ -41,11 +41,12 @@ canonical chunk → retrieval evidence → validated citation (proved by `test_w
 | 1 — UI | `feat/ui-full-application-20261125` / [#21](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/21) | Nine Streamlit pages; typed API client; mock backend; generated OpenAPI contract; reference server; accessibility work. | 927 tests; Chromium 1440/820 px; axe-core 0 violations (10 states). |
 | 2 — Backend | `feat/backend-full-application-20261125` / [#22](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/22) | All backend modules, migrations 0001–0017, adapters, agent, API, worker, composition root. | 5,111 tests with PostgreSQL; offline end-to-end pipeline. |
 | 3 — Integration | `integration/full-application-20261125` / [#23](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/23) | Canonical API router; shared contract package; two-step session; UI aligned to ADR-0018; full-application and failure suites; local stack with TLS PostgreSQL and a synthetic demo backend; CI extended; UI crash fixed. | See §13–§14. |
-| 4 — Final system testing | not started | — | — |
+| 4 — Hosting | `deployment/production-hosting-20261125` / [#24](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/24) | Production image (non-root, locked, no secrets), start-up guard, supervised web container (UI public, API loopback only), worker heartbeat, per-visitor address forwarding, UI security headers, non-destructive deployment validator, local production-image stack, Render Blueprint, nine deployment documents. | 5,652 tests with PostgreSQL (133 new); real containers (guard, smoke, clean stop, child failure, migrations to 0017 under a read-only runtime); real browser; `pip-audit` and `gitleaks` clean. **Not deployed; platform prices unverified.** |
+| Next — Final system testing | not started | — | — |
 
 ## 3. Repository, branch and PR references
 
-* Phase PRs #21, #22 (drafts, untouched by this phase) and the integration PR #23 (draft).
+* Phase PRs #21, #22 (drafts, untouched by this phase) and the integration PR #23 (draft); the hosting PR [#24](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/24) (draft, stacked on #23).
 * Baseline remediation PR [#20](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/20) (`remediation/consolidated-audit-20261125` @ `4f90563`).
 * Decisions: ADR-0017 (owner remediation decisions), ADR-0018 (HTTP boundary, accepted), A1–A7 register,
   AMB-08 current decision register.
@@ -158,8 +159,12 @@ real backend with synthetic providers; that is a local smoke test, not a live on
 
 ## 15. Deployment status
 
-Not deployed. Only local development images and a local compose stack exist (`docker/Dockerfile` is explicitly not a
-production image). No hosting, TLS termination, domain, backup, monitoring or alerting has been set up.
+**Not deployed.** Phase 4 prepared everything needed to deploy and verified it locally: `docker/Dockerfile.production`,
+`compose.production.yaml` (the production image on a hardened runtime), `deploy/render.yaml`, the start-up guard, supervisor,
+probes and `python -m cii.deploy.validate`, with documents in `docs/deployment/`. **No platform is selected** (Render is
+recommended, prices unverified), and no hosting account, TLS termination, domain, backup, monitoring or alerting exists. Public
+launch is blocked by owner decisions, above all that data retention is not enforced (`retention_gc` has no handler). See
+[PHASE_HOSTING_OPEN_ISSUES_AND_OWNER_DECISIONS.md](PHASE_HOSTING_OPEN_ISSUES_AND_OWNER_DECISIONS.md).
 
 ## 16. Security assessment
 
@@ -171,6 +176,7 @@ production image). No hosting, TLS termination, domain, backup, monitoring or al
 | Error safety | One envelope, allowlisted details, no input echo, no stack traces, no upstream bodies. |
 | Data minimization toward providers | Input guard redacts PII; prompts carry the question, sanitized evidence and catalogue data only; model never writes URLs. |
 | Live operations | All gates off by default and tested to refuse before any request. |
+| Hosting (Phase 4) | Production image non-root with locked dependencies and no secrets or certificates; start-up guard refuses unsafe production configuration; the UI process receives no provider credential; API reachable only on loopback inside the container; UI security headers; per-visitor rate limits through validated address forwarding; non-destructive validator. Residual: no UI script/style CSP, no image scan, edge rate limit and provider log retention are owner actions (`docs/deployment/SECURITY_CHECKLIST.md`). |
 | Open items | Advisory not verified for public release (A5); provider log retention unverified; rate limits are in-process (use edge limits in production); OD-INT-2 (full SHA-256 public) awaits confirmation. |
 
 No external penetration test or threat review beyond the architecture's K-section controls has been performed.
@@ -178,7 +184,7 @@ No external penetration test or threat review beyond the architecture's K-sectio
 ## 17. Known limitations
 
 The complete list is §E of [FULL_APPLICATION_OPEN_ISSUES_AND_OWNER_DECISIONS.md](FULL_APPLICATION_OPEN_ISSUES_AND_OWNER_DECISIONS.md),
-plus each phase register. Headline: offline-only verification; not production-ready; research unavailable until the
+plus each phase register (the hosting register is [PHASE_HOSTING_OPEN_ISSUES_AND_OWNER_DECISIONS.md](PHASE_HOSTING_OPEN_ISSUES_AND_OWNER_DECISIONS.md)). Headline: offline-only verification; not production-ready; research unavailable until the
 D06 and context-window values are set; dashboard research activity not reported; answer `context` selection kept in
 process memory; in-process rate limits; synthetic ingestion goldens; no evaluation run.
 
@@ -192,6 +198,7 @@ process memory; in-process rate limits; synthetic ingestion goldens; no evaluati
 6. **D06** token budget (480 suggested), pinned tokenizer and hash, physical layout; measured chat context window.
 7. Live-operation authorizations: SEC egress (with the real fair-access contact), Supabase migrations, bucket and uploads, Qdrant collection writes.
 8. Approval of the new UI dependencies and fonts; archival of the earlier UI branch.
+9. **Hosting (Phase 4):** platform and cost approval (Render about US$7 per month, unverified); the IIT coordinator's answer on public cloud addresses; **retention enforcement** (blocks launch); provider logging terms; how the pinned tokenizer reaches the container; edge rate limit and abuse contact; backup objectives. Each live gate (account, Supabase, migrations, SEC egress, object writes, Qdrant writes) needs its own approval.
 
 ## 19. Exact next steps for final system testing
 
@@ -207,6 +214,7 @@ process memory; in-process rate limits; synthetic ingestion goldens; no evaluati
    workflows of `tests/integration_app` manually in the UI against that deployment, plus the browser journey with
    `journey.js` pointed at it.
 6. Record real-filing ingestion goldens and run the evaluation harness before any answer-quality claim.
-7. Stand up a staging deployment: https in front of API and UI, internal routes off, `CII_API_TRUSTED_PROXY_HOPS`
-   matched to the proxy, edge rate limits, log retention configured and verified, then approve the advisory (A5)
-   before any public access.
+7. Stand up the first deployment by following `docs/deployment/DEPLOYMENT_GUIDE.md` gates G0 to G8 (platform approval, IIT
+   reachability, Supabase provisioning, migrations, secrets, first deploy, measuring `CII_UI_TRUSTED_PROXY_HOPS`, validation),
+   with internal routes off, edge rate limits, retention enforced and verified, and then approve the advisory (A5) before any
+   public access. Run `docs/deployment/POST_DEPLOYMENT_VALIDATION.md` after each release.
