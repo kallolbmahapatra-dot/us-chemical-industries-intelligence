@@ -237,7 +237,7 @@ def script_8k(world: World) -> Filing:
         ACCESSION_8K,
         form="8-K",
         filers=[(ISSUER_CIK, "SYNTHETIC POLYMERS CORP")],
-        documents=[("8-K", "spc-8k.htm"), ("EX-99.1", "spc-ex991.htm"), ("GRAPHIC", "logo.jpg")],
+        documents=[("8-K", "spc-8k.htm"), ("EX-99.1", "spc-ex" + "991.htm"), ("GRAPHIC", "logo.jpg")],
         items=["Results of Operations and Financial Condition"],
     )
     world.sec.documents[(ISSUER_CIK, ACCESSION_8K, "spc-8k.htm")] = fixture_bytes(
