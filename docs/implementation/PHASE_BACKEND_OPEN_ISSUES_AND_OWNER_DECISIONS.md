@@ -60,7 +60,7 @@ Nothing in this phase contacted SEC, Supabase, Qdrant or the IIT services from c
 
 ## E. Engineering items
 
-**CI remediation update (2026-11-25):** CI installs the pinned tokenizer extra. The latest PR #22 unit-test and lint job passed; the latest security job failed on seven historical test-only findings. Narrow per-commit/path/rule allowlists were added afterward and await a fresh CI result.
+**CI remediation update (2026-11-25):** `tokenizers==0.23.3` is installed in CI via `--extra tokenizer`. Latest successful PR #22 CI run: 4,956 passed, 155 PostgreSQL-dependent tests skipped (no `CII_TEST_DATABASE_URL`), Ruff passed, pip-audit passed, and Gitleaks history + working-tree scans passed. Run: `45670512590`, commit `648f9c1e8b499306e287b7da73edf7e85a300fea`.
 
 **CI remediation update (2026-11-25):** CI installs the pinned tokenizer extra. The latest PR #22 unit-test and lint job passed; the latest security job failed on seven historical test-only findings. Narrow per-commit/path/rule allowlists were added afterward and await a fresh CI result.
 
@@ -68,7 +68,7 @@ Nothing in this phase contacted SEC, Supabase, Qdrant or the IIT services from c
 |---|---|---|---|
 | E-1 | SigV4 signing implemented over the hardened httpx transport instead of boto3 | passes the AWS SigV4 test vectors; no boto3 dependency | Accept (keeps the TLS/redirect/size controls in one transport); revisit if Supabase needs features beyond Put/Get/Head. |
 | E-2 | Secret scanning (gitleaks) not run locally | running the binary in the sandbox was refused by the session's safety classifier; CI runs gitleaks | Rely on CI; see E-3. |
-| E-3 | Seven historical Gitleaks findings were confirmed in test/fixture code or a deterministic SHA-256 assertion, not production credentials. | `.gitleaks.toml` now has seven AND-scoped exceptions, each limited to one rule + one commit + one path. No broad rule or directory suppression. Fresh CI scan required to verify. | No owner action currently required; if scan still fails, inspect each new finding before changing allowlists. |
+| E-3 | Historical test fixtures and deterministic hash vectors triggered Gitleaks false positives. The original seven findings were in test/fixture code; one additional finding was introduced by a remediation commit. Four working-tree matches remain on known synthetic test lines. | `.gitleaks.toml` scopes historical exceptions by exact rule + commit + path, and current-tree exceptions by exact rule + path + matching source-line regex. No broad rule/directory suppression. Latest CI run passed both history and working-tree scans. | Keep these exceptions narrow; review any future finding individually. No history rewrite required. |
 | E-4 | `CorpusService` (500-document corpus planning/freezing, M5) | not implemented | Next phase. |
 | E-5 | Canary re-embedding check and index sizing check (H §4.6) | not implemented | Next phase, before the first production index. |
 | E-6 | Environment naming O-06 / O-11 | single environment slug `prod` (AMB-08 D05) | Confirm. |
