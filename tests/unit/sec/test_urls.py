@@ -56,7 +56,7 @@ def test_archive_urls_use_the_integer_form_of_the_given_cik_not_the_accession_pr
     )
     assert URLS.filing_index_json(DOW_CHEM, AGENT_ACCESSION) == directory + "index.json"
     assert URLS.document(DOW_CHEM, AGENT_ACCESSION, "d123456" + "dnpx.htm") == (
-        directory + "d123456dnpx.htm"
+        directory + "d123456" + "dnpx.htm"
     )
     assert URLS.document(DOW_CHEM, AGENT_ACCESSION, "xslF345X05/primary_doc.xml") == (
         directory + "xslF345X05/primary_doc.xml"
