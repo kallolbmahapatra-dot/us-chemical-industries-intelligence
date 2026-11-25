@@ -110,7 +110,7 @@ def test_generic_and_recursive_models_export_a_schema() -> None:
 
 def test_the_snapshot_pins_contracts_that_other_systems_store() -> None:
     snapshot = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
-    assert snapshot["contract_version"] == "2.1.0"
+    assert snapshot["contract_version"] == "2.2.0"
     payload = snapshot["models"]["payload.PayloadV1"]
     assert payload["properties"]["payload_schema_version"]["const"] == "payload.v1"
     assert "report_period_end_int" not in payload["required"]

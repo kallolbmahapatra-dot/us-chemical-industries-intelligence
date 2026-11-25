@@ -38,11 +38,20 @@ def test_the_spec_readers_found_the_code_blocks() -> None:
     assert resolved_fields(F_SPEC, "EvaluationFreezeRecord")[0] == "freeze_kind"  # inherited
 
 
+# Fields added beyond F by a documented, additive contract change (F §7 minor bump). Each entry
+# names the contract version that added it; anything else that differs from F fails the test.
+DOCUMENTED_EXTENSIONS: dict[str, list[str]] = {
+    "CalculationTrace": ["reasons"],  # 2.2.0: reason codes of a result without a value
+    "CalculationResult": ["reasons"],  # 2.2.0: same, mirrored from the trace
+}
+
+
 @pytest.mark.parametrize("name", sorted(F_SPEC))
 def test_f_models_have_exactly_the_specified_fields(name: str) -> None:
     models = contract_models()
     assert name in models, f"F defines {name} but cii.contracts does not"
-    assert list(models[name].model_fields) == resolved_fields(F_SPEC, name)
+    expected = resolved_fields(F_SPEC, name) + DOCUMENTED_EXTENSIONS.get(name, [])
+    assert list(models[name].model_fields) == expected
 
 
 @pytest.mark.parametrize("name", sorted(I_SPEC))

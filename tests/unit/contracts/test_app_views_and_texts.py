@@ -129,7 +129,7 @@ UI_FIELDS: dict[str, list[str]] = {
     "CalculationRequest": ["metric_id", "issuer_id", "period", "selection_policy", "params"],
     "CalculationResult": [
         "calc_id", "calc_key", "metric_id", "issuer_id", "period_basis", "period_label", "value",
-        "unit", "status", "warnings", "trace", "citations",
+        "unit", "status", "warnings", "trace", "citations", "reasons",  # reasons: 2.2.0
     ],
     "ComparisonRequest": ["metric_ids", "issuer_ids", "period", "alignment"],
     "ComparisonResult": ["cells", "alignment_notes", "non_comparability"],

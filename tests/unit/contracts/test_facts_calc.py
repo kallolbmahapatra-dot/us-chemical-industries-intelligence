@@ -370,9 +370,38 @@ def test_a_computed_result_has_a_value(status: str) -> None:
 
 @pytest.mark.parametrize("status", ["not_computable", "not_meaningful", "conflict"])
 def test_a_result_that_was_not_computed_has_no_value(status: str) -> None:
-    assert calculation(status=status, value=None).value is None
+    reasons = ["CALC_MISSING_INPUT"]
+    without_value = calculation(
+        status=status, value=None, reasons=reasons, trace=trace_kwargs(reasons=reasons)
+    )
+    assert without_value.value is None
     with pytest.raises(ValidationError, match="value is set exactly when"):
-        calculation(status=status)  # the builder supplies a value
+        calculation(status=status, reasons=reasons, trace=trace_kwargs(reasons=reasons))
+
+
+@pytest.mark.parametrize("status", ["not_computable", "not_meaningful", "conflict"])
+def test_a_result_without_a_value_must_state_its_reason(status: str) -> None:
+    with pytest.raises(ValidationError, match="at least one reason"):
+        calculation(status=status, value=None)
+
+
+def test_reasons_are_calculation_codes_mirrored_from_the_trace() -> None:
+    ok = calculation()
+    assert ok.reasons == [] and ok.trace.reasons == []
+    with pytest.raises(ValidationError, match="status ok has no reasons"):
+        calculation(reasons=["CALC_MISSING_INPUT"], trace=trace_kwargs(reasons=["CALC_MISSING_INPUT"]))
+    with pytest.raises(ValidationError, match="equal the reasons recorded in the trace"):
+        calculation(status="not_computable", value=None, reasons=["CALC_MISSING_INPUT"])
+    with pytest.raises(ValidationError, match="CALC_\\* or FACTS_\\*"):
+        trace_kwargs_model = CalculationTrace(**trace_kwargs(reasons=["LLM_TIMEOUT"]))
+        assert trace_kwargs_model is None
+    with pytest.raises(ValidationError, match="must not repeat"):
+        CalculationTrace(**trace_kwargs(reasons=["FACTS_CONFLICT", "FACTS_CONFLICT"]))
+    with_warnings = calculation(
+        status="ok_with_warnings", reasons=["CALC_PERIOD_MISMATCH"],
+        trace=trace_kwargs(reasons=["CALC_PERIOD_MISMATCH"]),
+    )
+    assert with_warnings.reasons[0].value == "CALC_PERIOD_MISMATCH"
 
 
 def test_calculation_trace_and_result_use_decimals_and_aware_timestamps() -> None:

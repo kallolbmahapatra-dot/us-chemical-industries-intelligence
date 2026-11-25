@@ -16,7 +16,7 @@ from pydantic import AwareDatetime, Field, model_validator
 
 from cii.contracts.base import ContractModel
 from cii.contracts.data_warning import DataWarning
-from cii.contracts.enums import CalcStatus, FactSelectionPolicy, PeriodBasis, WarningCode
+from cii.contracts.enums import CalcStatus, ErrorCode, FactSelectionPolicy, PeriodBasis, WarningCode
 from cii.contracts.facts import FinancialFact, PeriodSpec
 from cii.contracts.filing import FilingRef
 from cii.contracts.ids import ArchiveUrl, Sha256
@@ -84,6 +84,27 @@ class CalculationTrace(ContractModel):
     display_value: str | None
     warnings: list[DataWarning]
     computed_at: AwareDatetime
+    # Contract 2.2.0: why a result has no value (conventions §3.7 CALC_* / FACTS_* codes).
+    # Stored with the trace so that persisted rows keep their reasons (H §11.3).
+    reasons: list[ErrorCode] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _reasons_are_calculation_codes(self) -> CalculationTrace:
+        _check_reason_codes(self.reasons)
+        return self
+
+
+_REASON_PREFIXES = ("CALC_", "FACTS_")
+_REASON_REQUIRED = frozenset(
+    {CalcStatus.not_computable, CalcStatus.not_meaningful, CalcStatus.conflict}
+)
+
+
+def _check_reason_codes(reasons: list[ErrorCode]) -> None:
+    if any(not reason.value.startswith(_REASON_PREFIXES) for reason in reasons):
+        raise ValueError("calculation reasons must be CALC_* or FACTS_* error codes")
+    if len(set(reasons)) != len(reasons):
+        raise ValueError("calculation reasons must not repeat")
 
 
 class CalculationResult(ContractModel):
@@ -101,12 +122,22 @@ class CalculationResult(ContractModel):
     warnings: list[DataWarning]
     trace: CalculationTrace
     citations: list[FilingRef]
+    # Contract 2.2.0: the reason codes of a result without a value. A metric that cannot be
+    # computed is reported with its reasons and never with an estimated value (H §11.3).
+    reasons: list[ErrorCode] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _value_only_when_computed(self) -> CalculationResult:
         # DDL: CHECK ((status IN ('ok','ok_with_warnings')) = (value IS NOT NULL)).
         if (self.status in _VALUE_STATUSES) != (self.value is not None):
             raise ValueError("value is set exactly when status is ok or ok_with_warnings")
+        _check_reason_codes(self.reasons)
+        if self.reasons != self.trace.reasons:
+            raise ValueError("reasons must equal the reasons recorded in the trace")
+        if self.status is CalcStatus.ok and self.reasons:
+            raise ValueError("a result with status ok has no reasons")
+        if self.status in _REASON_REQUIRED and not self.reasons:
+            raise ValueError("a result without a value must state at least one reason")
         return self
 
 

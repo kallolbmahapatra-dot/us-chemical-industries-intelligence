@@ -71,4 +71,4 @@ def test_identifier_regexes(annotated: object, valid: list[str], invalid: list[s
 
 def test_contract_version_is_the_additive_minor_over_package_0_9_3() -> None:
     # F §7: 2.0.0 was the package 0.9.3 major; the domain contracts are additive -> minor bump.
-    assert CONTRACT_VERSION == "2.1.0"
+    assert CONTRACT_VERSION == "2.2.0"

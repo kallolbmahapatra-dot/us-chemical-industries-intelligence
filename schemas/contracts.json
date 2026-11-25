@@ -1,5 +1,5 @@
 {
-  "contract_version": "2.1.0",
+  "contract_version": "2.2.0",
   "enums": {
     "app_views.ProgressStage": [
       "checking_scope",
@@ -1173,6 +1173,13 @@
               "title": "Period Label",
               "type": "string"
             },
+            "reasons": {
+              "items": {
+                "$ref": "#/$defs/ErrorCode"
+              },
+              "title": "Reasons",
+              "type": "array"
+            },
             "status": {
               "$ref": "#/$defs/CalcStatus"
             },
@@ -1307,6 +1314,13 @@
                 }
               ],
               "title": "Raw Value"
+            },
+            "reasons": {
+              "items": {
+                "$ref": "#/$defs/ErrorCode"
+              },
+              "title": "Reasons",
+              "type": "array"
             },
             "rounding": {
               "$ref": "#/$defs/RoundingRule"
@@ -4755,6 +4769,13 @@
               "title": "Period Label",
               "type": "string"
             },
+            "reasons": {
+              "items": {
+                "$ref": "#/$defs/ErrorCode"
+              },
+              "title": "Reasons",
+              "type": "array"
+            },
             "status": {
               "$ref": "#/$defs/CalcStatus"
             },
@@ -4889,6 +4910,13 @@
                 }
               ],
               "title": "Raw Value"
+            },
+            "reasons": {
+              "items": {
+                "$ref": "#/$defs/ErrorCode"
+              },
+              "title": "Reasons",
+              "type": "array"
             },
             "rounding": {
               "$ref": "#/$defs/RoundingRule"
@@ -15935,6 +15963,13 @@
               ],
               "title": "Raw Value"
             },
+            "reasons": {
+              "items": {
+                "$ref": "#/$defs/ErrorCode"
+              },
+              "title": "Reasons",
+              "type": "array"
+            },
             "rounding": {
               "$ref": "#/$defs/RoundingRule"
             },
@@ -16030,6 +16065,88 @@
           ],
           "title": "DataWarning",
           "type": "object"
+        },
+        "ErrorCode": {
+          "description": "Conventions §3.7, complete value set (format ``DOMAIN_REASON``).",
+          "enum": [
+            "SEC_HTTP_403",
+            "SEC_HTTP_404",
+            "SEC_HTTP_429",
+            "SEC_HTTP_5XX",
+            "SEC_TIMEOUT",
+            "SEC_CONNECTION",
+            "SEC_TOO_LARGE",
+            "SEC_BAD_CONTENT_TYPE",
+            "SEC_SCHEMA_MISMATCH",
+            "SEC_CIRCUIT_OPEN",
+            "SEC_EGRESS_LOCK_HELD",
+            "SEC_USER_AGENT_MISSING",
+            "SEC_ARCHIVE_PATH_UNRESOLVED",
+            "SEC_ARCHIVE_HEADER_MISMATCH",
+            "SEC_FILER_SET_MISMATCH",
+            "STORE_WRITE_FAILED",
+            "STORE_READ_FAILED",
+            "STORE_HASH_MISMATCH",
+            "STORE_NOT_FOUND",
+            "PARSE_DECODE_FAILED",
+            "PARSE_EMPTY_DOCUMENT",
+            "PARSE_SECTION_LOW_CONFIDENCE",
+            "PARSE_UNSUPPORTED_FORMAT",
+            "PARSE_INCORPORATED_BY_REFERENCE",
+            "FACTS_NOT_AVAILABLE",
+            "FACTS_CONFLICT",
+            "CALC_MISSING_INPUT",
+            "CALC_PERIOD_MISMATCH",
+            "CALC_UNIT_MISMATCH",
+            "CALC_DIVISION_BY_ZERO",
+            "CALC_NOT_MEANINGFUL",
+            "CALC_UNKNOWN_METRIC",
+            "EMBED_FAILED",
+            "EMBED_DIM_MISMATCH",
+            "INDEX_NOT_READY",
+            "QDRANT_UNAVAILABLE",
+            "RETRIEVAL_EMPTY",
+            "RETRIEVAL_INSUFFICIENT",
+            "LLM_TIMEOUT",
+            "LLM_HTTP_4XX",
+            "LLM_HTTP_5XX",
+            "LLM_RATE_LIMITED",
+            "LLM_QUOTA_EXCEEDED",
+            "LLM_MALFORMED_JSON",
+            "LLM_SCHEMA_INVALID",
+            "LLM_CONTEXT_OVERFLOW",
+            "LLM_TLS_ERROR",
+            "TOOL_INPUT_INVALID",
+            "TOOL_TIMEOUT",
+            "TOOL_FAILED",
+            "PLAN_INVALID",
+            "GRAPH_STEP_LIMIT",
+            "GRAPH_LOOP_DETECTED",
+            "GRAPH_DEADLINE_EXCEEDED",
+            "TOKEN_BUDGET_EXCEEDED",
+            "POLICY_REFUSED",
+            "CITATION_LABEL_UNKNOWN",
+            "CITATION_OUT_OF_SCOPE",
+            "CITATION_REGISTRY_MISMATCH",
+            "CITATION_URL_INVALID",
+            "CITATION_URL_UNVERIFIED",
+            "CITATION_TEXT_HASH_MISMATCH",
+            "CITATION_UNSUPPORTED_NUMBER",
+            "CITATION_MISSING",
+            "INPUT_TOO_LONG",
+            "INPUT_EMPTY",
+            "INPUT_INVALID_ISSUER",
+            "INPUT_TOO_MANY_ISSUERS",
+            "SESSION_RATE_LIMITED",
+            "EVAL_HELDOUT_LOCKED",
+            "EVAL_FREEZE_MISMATCH",
+            "EVAL_IMMUTABLE",
+            "EVAL_CASES_SEALED",
+            "EVAL_FREEZE_TAMPERED",
+            "EVAL_SELECTION_INVALID"
+          ],
+          "title": "ErrorCode",
+          "type": "string"
         },
         "FactSelectionPolicy": {
           "description": "Conventions §3.4; ``calculation_result.selection_policy`` (H §10.6).",
@@ -16499,6 +16616,13 @@
           "title": "Period Label",
           "type": "string"
         },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
         "status": {
           "$ref": "#/$defs/CalcStatus"
         },
@@ -16756,6 +16880,88 @@
           ],
           "title": "DataWarning",
           "type": "object"
+        },
+        "ErrorCode": {
+          "description": "Conventions §3.7, complete value set (format ``DOMAIN_REASON``).",
+          "enum": [
+            "SEC_HTTP_403",
+            "SEC_HTTP_404",
+            "SEC_HTTP_429",
+            "SEC_HTTP_5XX",
+            "SEC_TIMEOUT",
+            "SEC_CONNECTION",
+            "SEC_TOO_LARGE",
+            "SEC_BAD_CONTENT_TYPE",
+            "SEC_SCHEMA_MISMATCH",
+            "SEC_CIRCUIT_OPEN",
+            "SEC_EGRESS_LOCK_HELD",
+            "SEC_USER_AGENT_MISSING",
+            "SEC_ARCHIVE_PATH_UNRESOLVED",
+            "SEC_ARCHIVE_HEADER_MISMATCH",
+            "SEC_FILER_SET_MISMATCH",
+            "STORE_WRITE_FAILED",
+            "STORE_READ_FAILED",
+            "STORE_HASH_MISMATCH",
+            "STORE_NOT_FOUND",
+            "PARSE_DECODE_FAILED",
+            "PARSE_EMPTY_DOCUMENT",
+            "PARSE_SECTION_LOW_CONFIDENCE",
+            "PARSE_UNSUPPORTED_FORMAT",
+            "PARSE_INCORPORATED_BY_REFERENCE",
+            "FACTS_NOT_AVAILABLE",
+            "FACTS_CONFLICT",
+            "CALC_MISSING_INPUT",
+            "CALC_PERIOD_MISMATCH",
+            "CALC_UNIT_MISMATCH",
+            "CALC_DIVISION_BY_ZERO",
+            "CALC_NOT_MEANINGFUL",
+            "CALC_UNKNOWN_METRIC",
+            "EMBED_FAILED",
+            "EMBED_DIM_MISMATCH",
+            "INDEX_NOT_READY",
+            "QDRANT_UNAVAILABLE",
+            "RETRIEVAL_EMPTY",
+            "RETRIEVAL_INSUFFICIENT",
+            "LLM_TIMEOUT",
+            "LLM_HTTP_4XX",
+            "LLM_HTTP_5XX",
+            "LLM_RATE_LIMITED",
+            "LLM_QUOTA_EXCEEDED",
+            "LLM_MALFORMED_JSON",
+            "LLM_SCHEMA_INVALID",
+            "LLM_CONTEXT_OVERFLOW",
+            "LLM_TLS_ERROR",
+            "TOOL_INPUT_INVALID",
+            "TOOL_TIMEOUT",
+            "TOOL_FAILED",
+            "PLAN_INVALID",
+            "GRAPH_STEP_LIMIT",
+            "GRAPH_LOOP_DETECTED",
+            "GRAPH_DEADLINE_EXCEEDED",
+            "TOKEN_BUDGET_EXCEEDED",
+            "POLICY_REFUSED",
+            "CITATION_LABEL_UNKNOWN",
+            "CITATION_OUT_OF_SCOPE",
+            "CITATION_REGISTRY_MISMATCH",
+            "CITATION_URL_INVALID",
+            "CITATION_URL_UNVERIFIED",
+            "CITATION_TEXT_HASH_MISMATCH",
+            "CITATION_UNSUPPORTED_NUMBER",
+            "CITATION_MISSING",
+            "INPUT_TOO_LONG",
+            "INPUT_EMPTY",
+            "INPUT_INVALID_ISSUER",
+            "INPUT_TOO_MANY_ISSUERS",
+            "SESSION_RATE_LIMITED",
+            "EVAL_HELDOUT_LOCKED",
+            "EVAL_FREEZE_MISMATCH",
+            "EVAL_IMMUTABLE",
+            "EVAL_CASES_SEALED",
+            "EVAL_FREEZE_TAMPERED",
+            "EVAL_SELECTION_INVALID"
+          ],
+          "title": "ErrorCode",
+          "type": "string"
         },
         "FactSelectionPolicy": {
           "description": "Conventions §3.4; ``calculation_result.selection_policy`` (H §10.6).",
@@ -17139,6 +17345,13 @@
           ],
           "title": "Raw Value"
         },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/ErrorCode"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
         "rounding": {
           "$ref": "#/$defs/RoundingRule"
         },
@@ -17485,6 +17698,13 @@
               "title": "Period Label",
               "type": "string"
             },
+            "reasons": {
+              "items": {
+                "$ref": "#/$defs/ErrorCode"
+              },
+              "title": "Reasons",
+              "type": "array"
+            },
             "status": {
               "$ref": "#/$defs/CalcStatus"
             },
@@ -17620,6 +17840,13 @@
               ],
               "title": "Raw Value"
             },
+            "reasons": {
+              "items": {
+                "$ref": "#/$defs/ErrorCode"
+              },
+              "title": "Reasons",
+              "type": "array"
+            },
             "rounding": {
               "$ref": "#/$defs/RoundingRule"
             },
@@ -17715,6 +17942,88 @@
           ],
           "title": "DataWarning",
           "type": "object"
+        },
+        "ErrorCode": {
+          "description": "Conventions §3.7, complete value set (format ``DOMAIN_REASON``).",
+          "enum": [
+            "SEC_HTTP_403",
+            "SEC_HTTP_404",
+            "SEC_HTTP_429",
+            "SEC_HTTP_5XX",
+            "SEC_TIMEOUT",
+            "SEC_CONNECTION",
+            "SEC_TOO_LARGE",
+            "SEC_BAD_CONTENT_TYPE",
+            "SEC_SCHEMA_MISMATCH",
+            "SEC_CIRCUIT_OPEN",
+            "SEC_EGRESS_LOCK_HELD",
+            "SEC_USER_AGENT_MISSING",
+            "SEC_ARCHIVE_PATH_UNRESOLVED",
+            "SEC_ARCHIVE_HEADER_MISMATCH",
+            "SEC_FILER_SET_MISMATCH",
+            "STORE_WRITE_FAILED",
+            "STORE_READ_FAILED",
+            "STORE_HASH_MISMATCH",
+            "STORE_NOT_FOUND",
+            "PARSE_DECODE_FAILED",
+            "PARSE_EMPTY_DOCUMENT",
+            "PARSE_SECTION_LOW_CONFIDENCE",
+            "PARSE_UNSUPPORTED_FORMAT",
+            "PARSE_INCORPORATED_BY_REFERENCE",
+            "FACTS_NOT_AVAILABLE",
+            "FACTS_CONFLICT",
+            "CALC_MISSING_INPUT",
+            "CALC_PERIOD_MISMATCH",
+            "CALC_UNIT_MISMATCH",
+            "CALC_DIVISION_BY_ZERO",
+            "CALC_NOT_MEANINGFUL",
+            "CALC_UNKNOWN_METRIC",
+            "EMBED_FAILED",
+            "EMBED_DIM_MISMATCH",
+            "INDEX_NOT_READY",
+            "QDRANT_UNAVAILABLE",
+            "RETRIEVAL_EMPTY",
+            "RETRIEVAL_INSUFFICIENT",
+            "LLM_TIMEOUT",
+            "LLM_HTTP_4XX",
+            "LLM_HTTP_5XX",
+            "LLM_RATE_LIMITED",
+            "LLM_QUOTA_EXCEEDED",
+            "LLM_MALFORMED_JSON",
+            "LLM_SCHEMA_INVALID",
+            "LLM_CONTEXT_OVERFLOW",
+            "LLM_TLS_ERROR",
+            "TOOL_INPUT_INVALID",
+            "TOOL_TIMEOUT",
+            "TOOL_FAILED",
+            "PLAN_INVALID",
+            "GRAPH_STEP_LIMIT",
+            "GRAPH_LOOP_DETECTED",
+            "GRAPH_DEADLINE_EXCEEDED",
+            "TOKEN_BUDGET_EXCEEDED",
+            "POLICY_REFUSED",
+            "CITATION_LABEL_UNKNOWN",
+            "CITATION_OUT_OF_SCOPE",
+            "CITATION_REGISTRY_MISMATCH",
+            "CITATION_URL_INVALID",
+            "CITATION_URL_UNVERIFIED",
+            "CITATION_TEXT_HASH_MISMATCH",
+            "CITATION_UNSUPPORTED_NUMBER",
+            "CITATION_MISSING",
+            "INPUT_TOO_LONG",
+            "INPUT_EMPTY",
+            "INPUT_INVALID_ISSUER",
+            "INPUT_TOO_MANY_ISSUERS",
+            "SESSION_RATE_LIMITED",
+            "EVAL_HELDOUT_LOCKED",
+            "EVAL_FREEZE_MISMATCH",
+            "EVAL_IMMUTABLE",
+            "EVAL_CASES_SEALED",
+            "EVAL_FREEZE_TAMPERED",
+            "EVAL_SELECTION_INVALID"
+          ],
+          "title": "ErrorCode",
+          "type": "string"
         },
         "FactSelectionPolicy": {
           "description": "Conventions §3.4; ``calculation_result.selection_policy`` (H §10.6).",
@@ -35346,6 +35655,13 @@
               "title": "Period Label",
               "type": "string"
             },
+            "reasons": {
+              "items": {
+                "$ref": "#/$defs/ErrorCode"
+              },
+              "title": "Reasons",
+              "type": "array"
+            },
             "status": {
               "$ref": "#/$defs/CalcStatus"
             },
@@ -35480,6 +35796,13 @@
                 }
               ],
               "title": "Raw Value"
+            },
+            "reasons": {
+              "items": {
+                "$ref": "#/$defs/ErrorCode"
+              },
+              "title": "Reasons",
+              "type": "array"
             },
             "rounding": {
               "$ref": "#/$defs/RoundingRule"
@@ -35962,6 +36285,88 @@
           ],
           "title": "DataWarning",
           "type": "object"
+        },
+        "ErrorCode": {
+          "description": "Conventions §3.7, complete value set (format ``DOMAIN_REASON``).",
+          "enum": [
+            "SEC_HTTP_403",
+            "SEC_HTTP_404",
+            "SEC_HTTP_429",
+            "SEC_HTTP_5XX",
+            "SEC_TIMEOUT",
+            "SEC_CONNECTION",
+            "SEC_TOO_LARGE",
+            "SEC_BAD_CONTENT_TYPE",
+            "SEC_SCHEMA_MISMATCH",
+            "SEC_CIRCUIT_OPEN",
+            "SEC_EGRESS_LOCK_HELD",
+            "SEC_USER_AGENT_MISSING",
+            "SEC_ARCHIVE_PATH_UNRESOLVED",
+            "SEC_ARCHIVE_HEADER_MISMATCH",
+            "SEC_FILER_SET_MISMATCH",
+            "STORE_WRITE_FAILED",
+            "STORE_READ_FAILED",
+            "STORE_HASH_MISMATCH",
+            "STORE_NOT_FOUND",
+            "PARSE_DECODE_FAILED",
+            "PARSE_EMPTY_DOCUMENT",
+            "PARSE_SECTION_LOW_CONFIDENCE",
+            "PARSE_UNSUPPORTED_FORMAT",
+            "PARSE_INCORPORATED_BY_REFERENCE",
+            "FACTS_NOT_AVAILABLE",
+            "FACTS_CONFLICT",
+            "CALC_MISSING_INPUT",
+            "CALC_PERIOD_MISMATCH",
+            "CALC_UNIT_MISMATCH",
+            "CALC_DIVISION_BY_ZERO",
+            "CALC_NOT_MEANINGFUL",
+            "CALC_UNKNOWN_METRIC",
+            "EMBED_FAILED",
+            "EMBED_DIM_MISMATCH",
+            "INDEX_NOT_READY",
+            "QDRANT_UNAVAILABLE",
+            "RETRIEVAL_EMPTY",
+            "RETRIEVAL_INSUFFICIENT",
+            "LLM_TIMEOUT",
+            "LLM_HTTP_4XX",
+            "LLM_HTTP_5XX",
+            "LLM_RATE_LIMITED",
+            "LLM_QUOTA_EXCEEDED",
+            "LLM_MALFORMED_JSON",
+            "LLM_SCHEMA_INVALID",
+            "LLM_CONTEXT_OVERFLOW",
+            "LLM_TLS_ERROR",
+            "TOOL_INPUT_INVALID",
+            "TOOL_TIMEOUT",
+            "TOOL_FAILED",
+            "PLAN_INVALID",
+            "GRAPH_STEP_LIMIT",
+            "GRAPH_LOOP_DETECTED",
+            "GRAPH_DEADLINE_EXCEEDED",
+            "TOKEN_BUDGET_EXCEEDED",
+            "POLICY_REFUSED",
+            "CITATION_LABEL_UNKNOWN",
+            "CITATION_OUT_OF_SCOPE",
+            "CITATION_REGISTRY_MISMATCH",
+            "CITATION_URL_INVALID",
+            "CITATION_URL_UNVERIFIED",
+            "CITATION_TEXT_HASH_MISMATCH",
+            "CITATION_UNSUPPORTED_NUMBER",
+            "CITATION_MISSING",
+            "INPUT_TOO_LONG",
+            "INPUT_EMPTY",
+            "INPUT_INVALID_ISSUER",
+            "INPUT_TOO_MANY_ISSUERS",
+            "SESSION_RATE_LIMITED",
+            "EVAL_HELDOUT_LOCKED",
+            "EVAL_FREEZE_MISMATCH",
+            "EVAL_IMMUTABLE",
+            "EVAL_CASES_SEALED",
+            "EVAL_FREEZE_TAMPERED",
+            "EVAL_SELECTION_INVALID"
+          ],
+          "title": "ErrorCode",
+          "type": "string"
         },
         "EvidenceKind": {
           "description": "Conventions §3.6; ``answer_evidence.evidence_kind``.",
@@ -42760,6 +43165,13 @@
               "title": "Period Label",
               "type": "string"
             },
+            "reasons": {
+              "items": {
+                "$ref": "#/$defs/ErrorCode"
+              },
+              "title": "Reasons",
+              "type": "array"
+            },
             "status": {
               "$ref": "#/$defs/CalcStatus"
             },
@@ -42894,6 +43306,13 @@
                 }
               ],
               "title": "Raw Value"
+            },
+            "reasons": {
+              "items": {
+                "$ref": "#/$defs/ErrorCode"
+              },
+              "title": "Reasons",
+              "type": "array"
             },
             "rounding": {
               "$ref": "#/$defs/RoundingRule"
@@ -43439,6 +43858,88 @@
           ],
           "title": "DraftSentence",
           "type": "object"
+        },
+        "ErrorCode": {
+          "description": "Conventions §3.7, complete value set (format ``DOMAIN_REASON``).",
+          "enum": [
+            "SEC_HTTP_403",
+            "SEC_HTTP_404",
+            "SEC_HTTP_429",
+            "SEC_HTTP_5XX",
+            "SEC_TIMEOUT",
+            "SEC_CONNECTION",
+            "SEC_TOO_LARGE",
+            "SEC_BAD_CONTENT_TYPE",
+            "SEC_SCHEMA_MISMATCH",
+            "SEC_CIRCUIT_OPEN",
+            "SEC_EGRESS_LOCK_HELD",
+            "SEC_USER_AGENT_MISSING",
+            "SEC_ARCHIVE_PATH_UNRESOLVED",
+            "SEC_ARCHIVE_HEADER_MISMATCH",
+            "SEC_FILER_SET_MISMATCH",
+            "STORE_WRITE_FAILED",
+            "STORE_READ_FAILED",
+            "STORE_HASH_MISMATCH",
+            "STORE_NOT_FOUND",
+            "PARSE_DECODE_FAILED",
+            "PARSE_EMPTY_DOCUMENT",
+            "PARSE_SECTION_LOW_CONFIDENCE",
+            "PARSE_UNSUPPORTED_FORMAT",
+            "PARSE_INCORPORATED_BY_REFERENCE",
+            "FACTS_NOT_AVAILABLE",
+            "FACTS_CONFLICT",
+            "CALC_MISSING_INPUT",
+            "CALC_PERIOD_MISMATCH",
+            "CALC_UNIT_MISMATCH",
+            "CALC_DIVISION_BY_ZERO",
+            "CALC_NOT_MEANINGFUL",
+            "CALC_UNKNOWN_METRIC",
+            "EMBED_FAILED",
+            "EMBED_DIM_MISMATCH",
+            "INDEX_NOT_READY",
+            "QDRANT_UNAVAILABLE",
+            "RETRIEVAL_EMPTY",
+            "RETRIEVAL_INSUFFICIENT",
+            "LLM_TIMEOUT",
+            "LLM_HTTP_4XX",
+            "LLM_HTTP_5XX",
+            "LLM_RATE_LIMITED",
+            "LLM_QUOTA_EXCEEDED",
+            "LLM_MALFORMED_JSON",
+            "LLM_SCHEMA_INVALID",
+            "LLM_CONTEXT_OVERFLOW",
+            "LLM_TLS_ERROR",
+            "TOOL_INPUT_INVALID",
+            "TOOL_TIMEOUT",
+            "TOOL_FAILED",
+            "PLAN_INVALID",
+            "GRAPH_STEP_LIMIT",
+            "GRAPH_LOOP_DETECTED",
+            "GRAPH_DEADLINE_EXCEEDED",
+            "TOKEN_BUDGET_EXCEEDED",
+            "POLICY_REFUSED",
+            "CITATION_LABEL_UNKNOWN",
+            "CITATION_OUT_OF_SCOPE",
+            "CITATION_REGISTRY_MISMATCH",
+            "CITATION_URL_INVALID",
+            "CITATION_URL_UNVERIFIED",
+            "CITATION_TEXT_HASH_MISMATCH",
+            "CITATION_UNSUPPORTED_NUMBER",
+            "CITATION_MISSING",
+            "INPUT_TOO_LONG",
+            "INPUT_EMPTY",
+            "INPUT_INVALID_ISSUER",
+            "INPUT_TOO_MANY_ISSUERS",
+            "SESSION_RATE_LIMITED",
+            "EVAL_HELDOUT_LOCKED",
+            "EVAL_FREEZE_MISMATCH",
+            "EVAL_IMMUTABLE",
+            "EVAL_CASES_SEALED",
+            "EVAL_FREEZE_TAMPERED",
+            "EVAL_SELECTION_INVALID"
+          ],
+          "title": "ErrorCode",
+          "type": "string"
         },
         "EvidenceItem": {
           "additionalProperties": false,

@@ -826,6 +826,13 @@
             "title": "Period Label",
             "type": "string"
           },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorCode"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
           "status": {
             "$ref": "#/components/schemas/CalcStatus"
           },
@@ -954,6 +961,13 @@
               }
             ],
             "title": "Raw Value"
+          },
+          "reasons": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorCode"
+            },
+            "title": "Reasons",
+            "type": "array"
           },
           "rounding": {
             "$ref": "#/components/schemas/RoundingRule"
