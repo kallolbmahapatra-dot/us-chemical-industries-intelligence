@@ -242,7 +242,7 @@ def test_sha256_hex_and_dims_hash() -> None:
 
 def test_calc_key_hashes_the_canonical_json_of_what_determines_the_value() -> None:
     fact_id = uuid.uuid5(NS, "fact:x")
-    key = ids.calc_key(
+    digest = ids.calc_key(
         metric_id="operating_margin_fy",
         formula_version="1",
         engine_version="cii.finance.engine/1",
@@ -255,8 +255,8 @@ def test_calc_key_hashes_the_canonical_json_of_what_determines_the_value() -> No
         '"metric_id":"operating_margin_fy","params":{},'
         '"selection_policy":"latest_annual_report_basis"}'
     )
-    assert key == hashlib.sha256(text.encode()).hexdigest()
-    assert key == "86c48622ea26d4f9fe9c9206aa3ab1a990a5fd2c318b901063811b500348e16a"
+    assert digest == hashlib.sha256(text.encode()).hexdigest()
+    assert digest == "86c48622ea26d4f9fe9c9206aa3ab1a990a5fd2c318b901063811b500348e16a"
 
     base = {
         "metric_id": "m",
