@@ -43,7 +43,7 @@ jobs:
       - name: Verify dependency lock is current
         run: uv lock --check
       - name: Install locked package and development dependencies
-        run: uv sync --locked --extra dev --python 3.12
+        run: uv sync --locked --extra dev --extra tokenizer --python 3.12
       - name: Run unit tests (warnings are errors)
         run: uv run --locked python -W error -m pytest -W error
       - name: Lint
@@ -68,7 +68,7 @@ jobs:
         # The hash-locked runtime and development set, exactly as uv.lock resolves it. Fails on any
         # known vulnerability, and on a requirement without a hash.
         run: |
-          uv export --locked --extra dev --no-emit-project --format requirements-txt \
+          uv export --locked --extra dev --extra tokenizer --no-emit-project --format requirements-txt \
             -o "$RUNNER_TEMP/locked-requirements.txt"
           pip-audit --require-hashes --disable-pip -r "$RUNNER_TEMP/locked-requirements.txt"
       - name: Install gitleaks (pinned release, checksum verified)
