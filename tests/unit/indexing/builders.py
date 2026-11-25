@@ -24,6 +24,7 @@ from cii.contracts.enums import (
     FormFamily,
     IndexPurpose,
     LastSuccessfulStage,
+    PipelineStage,
     SecPresence,
     StageStatus,
 )
@@ -288,6 +289,9 @@ def _missing(kind: str) -> StorageError:
 class FakeFilingRegistry:
     filings: dict[UUID, Filing] = field(default_factory=dict)
     calls: int = 0
+    stage_calls: list[tuple[UUID, PipelineStage, StageStatus, ProcessingVersions | None]] = field(
+        default_factory=list
+    )
 
     def add(self, filing: Filing) -> Filing:
         self.filings[filing.filing_id] = filing
@@ -299,6 +303,20 @@ class FakeFilingRegistry:
             if ref in (filing.filing_id, filing.accession_number):
                 return filing
         raise _missing("filing")
+
+    def set_stage_status(
+        self,
+        filing_id: UUID,
+        stage: PipelineStage,
+        status: StageStatus,
+        *,
+        error: CIIError | None = None,
+        versions: ProcessingVersions | None = None,
+    ) -> None:
+        self.stage_calls.append((filing_id, stage, status, versions))
+        filing = self.filings[filing_id]
+        stages = filing.stage_status.model_copy(update={stage.value: status})
+        self.filings[filing_id] = filing.model_copy(update={"stage_status": stages})
 
 
 @dataclass

@@ -15,7 +15,12 @@ pages):
 | `companyfacts_CIK0009990001.json` | an excerpt of `.../api/xbrl/companyfacts/CIK##########.json` |
 | `0009990099-26-000040-index-headers.html` | an index-headers page with one FILER (agent-filed: the accession prefix is not a filer) |
 | `0009990001-26-000050-index-headers.html` | an index-headers page with two FILER sections (co-registrant submission) |
+| `0009990001-26-000010-index-headers.html` | the index-headers page of the 10-K (one FILER; primary document `syn-20251231.htm`) |
+| `0009990001-26-000030-index-headers.html` | the index-headers page of the 10-Q (one FILER; primary document `syn-20260331.htm`) |
 | `syn-20251231.htm` | a primary document stub |
+
+`tests/e2e_offline` serves the synthetic 10-K and 10-Q of `tests/fixtures/ingestion` as the
+primary documents named in the two header pages above (the stub is too short for the quality gates).
 
 The tests that port the architecture reference model (`tests/acceptance/`) use the real CIKs that
 the reference tests use (E-30, E-31) with simulated probe responses, exactly as the reference does.

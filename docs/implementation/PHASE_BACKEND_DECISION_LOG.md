@@ -260,3 +260,21 @@ Verified by the lead: 329 unit and resilience tests and 9 PostgreSQL tests (writ
 - The worker registers a handler only for job types whose services exist (index jobs need the indexing service), so
   it never leases a job it cannot run. `availability_refresh` with named issuers refreshes the submissions snapshot
   first, then evaluates (the availability service does not fetch submissions itself).
+
+## BE-D-19 — Defects found by the offline end-to-end test
+
+`tests/e2e_offline/test_offline_pipeline.py` drives one synthetic issuer through the composed application (fake SEC
+transport, local object store, fake Qdrant, fake embeddings and chat): discovery → availability → 10-K ingestion →
+index build/verify/activate → API research answer with valid citations and deterministic calculations; a PostgreSQL
+variant runs the pipeline as `cii_worker` and the API as `cii_app`. It exposed two defects that no module test
+could see, both fixed with regression tests:
+
+1. **Company Facts were never projected into `financial_fact`** (no caller of `load_companyfacts`), so every metric
+   was `FACTS_MISSING`. `RuleBasedAvailabilityService` now takes an optional `fact_projection` (the composition root
+   passes `default_projection`) and loads the registered snapshot during evaluation; a failed load is logged and
+   changes neither the result nor the tier. A constructor argument keeps catalogue depending on `cii.xbrl.api`
+   only. Placement versus a `companyfacts_refresh` handler: open issue E-15.
+2. **Nothing wrote `filing.index_status`**, so no issuer became research-ready and every question was answered with
+   a clarification. Builds and activation of the active serving index now set `succeeded` (with
+   `processing_versions.serving_index`) when every chunk of the serving chunker is upserted and `failed` when an
+   entry failed (D.7.1); builds of other indexes change nothing. Reset on a serving-index switch: open issue E-14.

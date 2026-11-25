@@ -15,7 +15,11 @@ Guarantees:
   / ``evidence_undetermined`` and reason ``NT_EXTENSION_NOT_APPLIED``);
 * download test (G §5.4) through ``IngestionPipeline.fetch_and_smoke_test`` for the latest 10-K
   and 10-Q in the window (``download_test=False`` records ``not_tested``);
-* Company Facts coverage and consistency (G §5.5) through ``FactService``;
+* Company Facts coverage and consistency (G §5.5) through ``FactService``; when the composition
+  root passes a ``fact_projection``, the registered snapshot is also projected into
+  ``financial_fact`` (``FactService.load_companyfacts``): the availability refresh covers the
+  ``companyfacts_refresh`` job, which has no handler in this phase (open issue E-12). A failed
+  load is logged and changes neither the result nor the tier;
 * tiers exactly as G §5.6; every failing condition appends its ``AvailabilityReason``;
 * every evaluation is stored as one ``availability_run``; staleness after 48 hours (G §5.8).
 
@@ -26,6 +30,7 @@ Guarantees:
 from __future__ import annotations
 
 import calendar
+import logging
 from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
@@ -73,7 +78,7 @@ from cii.contracts.enums import (
     SecReportingStatus,
 )
 from cii.contracts.errors import CIIError, ToolInputError
-from cii.contracts.facts import ConceptCoverage, ConceptGroups, FiscalPeriodRef
+from cii.contracts.facts import ConceptCoverage, ConceptGroups, ConceptProjection, FiscalPeriodRef
 from cii.contracts.filing import Filing, FilingQuery, FilingRef
 from cii.contracts.issuer import IssuerRef, ReviewImportSummary
 from cii.contracts.sec_payloads import CompanyFactsDoc, SecJson
@@ -83,6 +88,7 @@ from cii.registry.api import ArtifactRegistry, FilingRegistry
 from cii.sec.api import SecClient
 from cii.xbrl.api import FactService
 
+_log = logging.getLogger(__name__)
 _RATIO_QUANTUM = Decimal("0.0001")  # numeric(5,4)
 _IDENTITY_REVIEW_TYPES = (RelationshipType.duplicate_of, RelationshipType.merged_into)
 _PERIODIC_FOR_DELIST = frozenset({"10-K", "10-KT", "10-K405", "10-Q", "10-QT", "20-F", "40-F"})
@@ -651,9 +657,11 @@ class RuleBasedAvailabilityService:
         calendar: BusinessCalendar | None = None,
         clock: Clock | None = None,
         id_factory: Callable[[], UUID] = uuid4,
+        fact_projection: ConceptProjection | None = None,
     ) -> None:
         self._repo = repo
         self._rules = rules
+        self._projection = fact_projection
         self._filings = filings
         self._sec = sec
         self._facts = facts
@@ -953,6 +961,7 @@ class RuleBasedAvailabilityService:
                 artifact_id=None,
             )
         artifact_id = doc.snapshot_artifact_id or self._register_companyfacts(doc, issuer)
+        self._load_companyfacts(doc, issuer, artifact_id)
         groups = self._facts.concept_groups()
         names = [*self._rules.required_groups, *self._rules.optional_groups]
         selected = ConceptGroups(
@@ -1057,6 +1066,18 @@ class RuleBasedAvailabilityService:
         except CIIError:
             artifact_id = None  # coverage is still valid; only the audit link is missing
         return artifact_id
+
+    def _load_companyfacts(
+        self, doc: SecJson[CompanyFactsDoc], issuer: IssuerRecord, artifact_id: UUID | None
+    ) -> None:
+        """Project the snapshot into ``financial_fact`` (only a registered snapshot loads)."""
+        if self._projection is None or artifact_id is None:
+            return
+        registered = doc.model_copy(update={"snapshot_artifact_id": artifact_id})
+        try:
+            self._facts.load_companyfacts(issuer.issuer_id, registered, self._projection)
+        except CIIError as exc:  # coverage is still valid; the facts keep their previous load
+            _log.warning("company facts not loaded code=%s", exc.code.value)
 
     def _identity_review(self, issuer: IssuerRecord, filings: Sequence[Filing]) -> bool:
         for rel in self._repo.list_relationships(issuer.issuer_id):

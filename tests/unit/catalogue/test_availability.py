@@ -5,11 +5,13 @@ from __future__ import annotations
 
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+from typing import Any
 from uuid import UUID
 
 import pytest
 
 from cii.catalogue.availability import (
+    RuleBasedAvailabilityService,
     add_months,
     availability_window,
     deadline_class,
@@ -34,12 +36,17 @@ from cii.contracts.enums import (
     RelationshipStatus,
     RelationshipType,
 )
-from cii.contracts.errors import ParseError, SecError, ToolInputError
+from cii.contracts.errors import FactsError, ParseError, SecError, ToolInputError
+from cii.contracts.facts import FactLoadSummary, FactQuery
 from cii.contracts.ids import filing_id_for
+from cii.xbrl.concept_groups import default_projection
+from cii.xbrl.service import CompanyFactsService
 from tests.fakes.catalogue import FilingSpec, accession_for, sec_unavailable, submissions_doc
 from tests.fakes.xbrl import CompanyFactsBuilder, FactItem
 from tests.unit.catalogue.support import (
     AVAILABILITY_RULES,
+    CALENDAR,
+    GROUPS,
     NOW,
     World,
     cik,
@@ -547,3 +554,83 @@ def test_sec_errors_are_not_raised_by_evaluate() -> None:
         ErrorCode.SEC_TIMEOUT, retryable=True, user_message="x"
     )
     assert world.availability.evaluate(issuer_id).companyfacts_status is CompanyFactsStatus.error
+
+
+# --- Company Facts projection (open issue E-12: the refresh covers companyfacts_refresh) -------
+
+
+class _FailingLoads:
+    """``FactService`` whose ``load_companyfacts`` fails; everything else is the real service."""
+
+    def __init__(self, inner: CompanyFactsService) -> None:
+        self._inner = inner
+
+    def load_companyfacts(self, *_args: object, **_kwargs: object) -> FactLoadSummary:
+        raise FactsError(
+            ErrorCode.FACTS_NOT_AVAILABLE, retryable=True, user_message="Synthetic load failure."
+        )
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._inner, name)
+
+
+def _loading(world: World, facts: Any = None) -> RuleBasedAvailabilityService:
+    """The service as the composition root builds it: with the H §10.3 projection."""
+    return RuleBasedAvailabilityService(
+        repo=world.repo,
+        rules=RULES,
+        filings=world.filings,
+        sec=world.sec,
+        facts=facts if facts is not None else world.facts,
+        artifacts=world.artifacts,
+        ingestion=world.ingestion,
+        calendar=CALENDAR,
+        clock=world.clock,
+        id_factory=world.ids,
+        fact_projection=default_projection(GROUPS),
+    )
+
+
+def test_evaluation_loads_the_registered_company_facts_snapshot() -> None:
+    world = make_world()
+    issuer_id = ready_issuer(world)
+    assert world.facts.query(FactQuery(issuer_id=issuer_id)) == []
+    result = _loading(world).evaluate(issuer_id)
+    loaded = world.facts.query(FactQuery(issuer_id=issuer_id))
+    stored = world.repo.latest_availability(issuer_id)
+    assert stored is not None and stored.companyfacts_artifact_id is not None
+    assert {fact.tag for fact in loaded} == {
+        "Revenues",
+        "NetIncomeLoss",
+        "NetCashProvidedByUsedInOperatingActivities",
+        "Assets",
+        "StockholdersEquity",
+        "GrossProfit",
+    }
+    assert {fact.source_artifact_id for fact in loaded} == {stored.companyfacts_artifact_id}
+    assert (result.data_tier, result.failure_reasons) == (DataTier.A, [])
+    assert world.query.get_entry(issuer_id).calc_enabled  # metrics need loaded facts
+
+
+def test_nothing_is_loaded_without_a_projection_or_a_registered_snapshot() -> None:
+    world = make_world()
+    issuer_id = ready_issuer(world)
+    world.availability.evaluate(issuer_id)  # built without a projection
+    assert world.facts.query(FactQuery(issuer_id=issuer_id)) == []
+    world.artifacts.fail = True  # load_companyfacts refuses an unregistered snapshot
+    result = _loading(world).evaluate(issuer_id)
+    assert result.companyfacts_status is CompanyFactsStatus.ok
+    assert world.facts.query(FactQuery(issuer_id=issuer_id)) == []
+
+
+def test_a_failed_load_is_logged_and_changes_neither_the_result_nor_the_tier(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    world = make_world()
+    issuer_id = ready_issuer(world)
+    expected = world.availability.evaluate(issuer_id)
+    with caplog.at_level("WARNING", logger="cii.catalogue.availability"):
+        result = _loading(world, _FailingLoads(world.facts)).evaluate(issuer_id)
+    assert result.model_dump(exclude={"run_id"}) == expected.model_dump(exclude={"run_id"})
+    assert "company facts not loaded code=FACTS_NOT_AVAILABLE" in caplog.text
+    assert world.facts.query(FactQuery(issuer_id=issuer_id)) == []

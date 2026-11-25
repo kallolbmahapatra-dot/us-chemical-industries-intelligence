@@ -27,6 +27,10 @@ Guarantees
     * ``verify`` compares the point count with the upserted entries, re-derives a deterministic
       sample of payloads from the registry (metadata and ``text_sha256``) and measures corpus
       retrieval readiness (G §6.5); only a fully consistent index becomes ``ready``.
+    * ``filing.index_status`` follows the SERVING index only (D.7.1): ``activate`` and every
+      ``build`` of the active serving index set ``succeeded`` for a filing once every chunk of
+      the serving chunker has an ``upserted`` entry (``processing_versions.serving_index`` names
+      the index) and ``failed`` when an entry failed; builds of other indexes change nothing.
 
 Not done here
     The H §3 canary re-embedding check (the canary-hash procedure is not specified for the IIT
@@ -38,7 +42,7 @@ from __future__ import annotations
 import logging
 import math
 import random
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol, runtime_checkable
 from uuid import UUID
@@ -46,9 +50,15 @@ from uuid import UUID
 from pydantic import ValidationError
 
 from cii.contracts.documents import Chunk, ChunkText, DenseUnitPlan
-from cii.contracts.enums import ChunkIndexStatus, ErrorCode, IndexStatus
+from cii.contracts.enums import (
+    ChunkIndexStatus,
+    ErrorCode,
+    IndexStatus,
+    PipelineStage,
+    StageStatus,
+)
 from cii.contracts.errors import CIIError, IndexingError
-from cii.contracts.filing import CorpusReadiness, Filing
+from cii.contracts.filing import CorpusReadiness, Filing, ProcessingVersions
 from cii.contracts.ids import IndexId, dense_unit_id_for, sha256_hex
 from cii.contracts.indexing import (
     IndexBuildSummary,
@@ -344,6 +354,7 @@ class IndexServiceImpl:
         filings: set[UUID] = set(scope.filing_ids)
         for batch in _batches(todo, self._config.build_batch_chunks):
             filings |= self._build_batch(manifest, batch)
+        self._record_filing_index_status(index_id, filings)
         counts = self._repo.status_counts(index_id, chunk_ids=scope_ids)
         return IndexBuildSummary(
             index_id=index_id,
@@ -659,6 +670,29 @@ class IndexServiceImpl:
     def activate(self, index_id: IndexId) -> None:
         self._manifest(index_id)
         self._repo.activate(index_id)
+        chunk_ids = [entry.chunk_id for entry in self._repo.entries(index_id)]
+        chunks = self._chunks.get_chunks(chunk_ids) if chunk_ids else []
+        self._record_filing_index_status(index_id, {chunk.filing_id for chunk in chunks})
+
+    def _record_filing_index_status(self, index_id: IndexId, filing_ids: Iterable[UUID]) -> None:
+        """D.7.1 ``Indexing -> Indexed | IndexFailed``, for the active serving index only."""
+        manifest = self._repo.get_manifest(index_id)
+        if manifest is None or not manifest.record.is_serving_active:
+            return
+        for filing_id in sorted(set(filing_ids), key=str):
+            chunk_ids = self._scope_chunks(manifest, [filing_id])
+            if not chunk_ids:
+                continue
+            counts = self._repo.status_counts(index_id, chunk_ids=chunk_ids)
+            if counts[ChunkIndexStatus.upserted] == len(chunk_ids):
+                self._filings.set_stage_status(
+                    filing_id,
+                    PipelineStage.index,
+                    StageStatus.succeeded,
+                    versions=ProcessingVersions(serving_index=index_id),
+                )
+            elif counts[ChunkIndexStatus.failed]:
+                self._filings.set_stage_status(filing_id, PipelineStage.index, StageStatus.failed)
 
     def retire(self, index_id: IndexId, *, drop_collection: bool) -> None:
         manifest = self._manifest(index_id)

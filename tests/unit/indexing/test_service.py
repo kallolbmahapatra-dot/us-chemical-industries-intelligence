@@ -18,8 +18,11 @@ from cii.contracts.enums import (
     ErrorCode,
     IndexPurpose,
     IndexStatus,
+    PipelineStage,
+    StageStatus,
 )
 from cii.contracts.errors import IndexingError
+from cii.contracts.filing import ProcessingVersions
 from cii.contracts.ids import issuer_id_for
 from cii.contracts.indexing import IndexScope
 from cii.indexing.api import IndexService
@@ -448,6 +451,45 @@ def test_activation_needs_a_verified_ready_serving_index() -> None:
     h.service.verify("c2_v1_e1")
     h.service.activate("c2_v1_e1")
     assert h.service.serving_index().index_id == "c2_v1_e1"
+
+
+def test_activation_marks_the_fully_upserted_filings_of_the_serving_index_indexed() -> None:
+    # D.7.1: index_status follows the serving index only; without it no issuer is research-ready
+    h, fixtures = built()
+    filing_id = fixtures[0].chunk.filing_id
+    h.service.verify("c2_v1_e1")
+    assert h.registry.stage_calls == []  # building a not-yet-serving index changes no filing
+    h.service.activate("c2_v1_e1")
+    assert h.registry.stage_calls == [
+        (
+            filing_id,
+            PipelineStage.index,
+            StageStatus.succeeded,
+            ProcessingVersions(serving_index="c2_v1_e1"),
+        )
+    ]
+    assert h.registry.filings[filing_id].stage_status.index is StageStatus.succeeded
+
+
+def test_builds_of_the_serving_index_record_indexed_and_failed_filings() -> None:
+    h, _ = built()
+    h.service.verify("c2_v1_e1")
+    h.service.activate("c2_v1_e1")
+    h.registry.stage_calls.clear()
+    good = make_filing(accession="0000012345-25-000002")
+    h.add(good, ["A later annual report chunk."])
+    partial = make_filing(accession="0000067890-25-000003", ciks=(BETA,))
+    ok_chunk, bad_chunk = h.add(partial, ["Good chunk.", "Over-limit chunk."])
+    h.planner.plans[bad_chunk.chunk.chunk_id] = make_plan(
+        bad_chunk, unprocessable=DenseUnitReason.token_budget_not_approved
+    )
+    h.service.build("c2_v1_e1", IndexScope(filing_ids=[good.filing_id, partial.filing_id]))
+    recorded = {filing_id: status for filing_id, _stage, status, _v in h.registry.stage_calls}
+    assert recorded == {
+        good.filing_id: StageStatus.succeeded,
+        partial.filing_id: StageStatus.failed,
+    }
+    assert str(ok_chunk.chunk.chunk_id) in h.points()  # the other chunk is still searchable
 
 
 def test_an_experiment_index_cannot_serve() -> None:

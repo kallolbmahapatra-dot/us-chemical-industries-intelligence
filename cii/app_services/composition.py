@@ -130,6 +130,7 @@ from cii.sec.cache import InMemorySecCache, JsonFileSecCache, SecCache
 from cii.sec.client import HttpSecClient
 from cii.sec.log import InMemorySecRequestLog, PostgresSecRequestLog, SecRequestLog
 from cii.sec.urls import EdgarUrls
+from cii.xbrl.concept_groups import default_projection
 from cii.xbrl.concept_groups import load_concept_groups as load_xbrl_concept_groups
 from cii.xbrl.repo import InMemoryFactRepository, PostgresFactRepository
 from cii.xbrl.selector import DeterministicFactSelector
@@ -195,7 +196,6 @@ class Overrides:
     token_counter: TokenCounter | None = None
     clock: Clock | None = None
     candidate_ciks: Sequence[str] = ()
-    research_workers: int = 2
 
 
 class _CatalogueDirectory:
@@ -443,6 +443,7 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
         artifacts=artifacts,
         ingestion=ingestion,
         clock=clock,
+        fact_projection=default_projection(xbrl_groups),  # E-12: covers companyfacts_refresh
     )
     discovery = RuleBasedDiscoveryService(
         repo=catalogue_repo,
