@@ -189,3 +189,74 @@ Verified by the lead: 305 unit tests, 16 PostgreSQL tests, ruff and mypy clean.
 - Citation builder/validator implement H §8.1–8.2 (V1–V8); V8 compares with the best-matching chunk sentence.
 - **Not done:** canary re-embedding check (procedure unspecified), sizing check (H §4.6), the LangChain retriever
   adapter (F §2.8). Fiscal-year derivation is implemented; the M3 header-semantics tests are still owed.
+
+## BE-D-15 — Catalogue, eligibility, availability and XBRL facts; migration 0017
+
+Verified by the lead: 212 unit/acceptance tests and 18 PostgreSQL tests, ruff and mypy clean.
+
+- CIK is the identity everywhere; tickers are dated aliases. Eligibility applies the SIC 2800–2899 range with the
+  2833–2836 exclusion and the hard rules of `eligibility_rules`; a missing `entityType` sends the issuer to
+  `review_required` (`ENTITY_TYPE_UNKNOWN`) rather than excluding it. A material change to a sticky manual decision
+  returns it to review (`MATERIAL_CHANGE`); hard rules still apply.
+- D-04 ordering in `research_ready_scope` uses `latest_tracked_filing_date` (issuers without one last) and the
+  12-issuer cap. Company facts are read as exact `Decimal`s; a conflicting fact is stored once and marked
+  `conflicted` (the natural key is unique).
+- **Migration 0017 (additive).** Migration 0013 granted privileges per table only, so no service role could read the
+  read-model views (`cii_app` got SQLSTATE 42501 on `v_catalogue`). 0017 sets `security_invoker` on every `cii` view
+  — a view then never widens what a role may see, because each role reads through it exactly the rows its own table
+  privileges and 0013 policies allow — and grants SELECT per view: catalogue, availability and lineage to
+  app/worker/eval; review queue, model usage and corpus views to worker/eval only. Alternative rejected: granting
+  on owner-rights views (would bypass RLS for the caller). Tested: privileges per role, `security_invoker` on every
+  view, read model as `cii_app`, downgrade.
+- **Not implemented in this phase:** bulk submissions ZIP discovery, Rule 12b-25 (NT) assessment (a notice never
+  extends a deadline; `NT_EXTENSION_NOT_APPLIED`), Item 1 keyword excerpts, automatic co-registrant detection.
+
+## BE-D-16 — Ingestion pipeline, chunking and D06 dense units
+
+Verified by the lead: 125 unit tests and 11 PostgreSQL tests, ruff and mypy clean.
+
+- Stage-resumable and idempotent per filing; a retryable failure resets the stage to `pending` and re-raises for the
+  job queue; a terminal failure marks the stage `failed`; the same terminal code twice quarantines the filing.
+- Chunk `text` is always a verbatim slice of the normalized document (its hash re-verifies); contextual headers and
+  repeated table headers live only in `embed_text`. The normalizer refuses input that reaches lxml's depth limit
+  instead of silently dropping text.
+- `TokenBudgetDenseUnitPlanner` (`dense_serializer_v1`): no budget or no pinned tokenizer ⇒ planning reports the gap;
+  a unit that cannot fit is refused, never truncated. The database stores no input text: stored plans are rebuilt
+  from the chunk-set artifact and checked against `input_sha256`.
+- **Contract candidates** (optional ports, not yet in the registry API): `FilingQuarantine`,
+  `StoredArchiveResolutionReader`. The composition root passes neither, so quarantine and stored-probe reuse are
+  inactive until the registry exposes them (open issue).
+- Synthetic fixtures only; ING-G-02 goldens on recorded real filings are owed.
+
+## BE-D-17 — Guardrails and the bounded LangGraph research agent
+
+Verified by the lead: 329 unit and resilience tests and 9 PostgreSQL tests (writes as `cii_app`; RLS blocks
+`cii_app` from writing evaluation-linked runs), ruff and mypy clean.
+
+- Planner → executor → critic graph with a 90 s run deadline, per-call timeouts with a 5 s margin, a total token
+  budget of 3 × the measured context window (I §10), one repair at most, and loop detection (an identical repaired
+  draft abstains). Tools are typed adapters over catalogue, registry, retrieval and the finance engine.
+- Evidence is sanitized (instruction-like spans neutralized) before it reaches a prompt; the model never writes URLs
+  (citations come from registry data and are validated, V1–V8); a metric that cannot be computed is stated as
+  unavailable with its reasons, never as a value.
+- The output guard blocks the canary token and every configured secret value; the composition root passes a
+  per-process random canary and the configured API keys, object-store keys and session HMAC key (memory only).
+- Stored answers are rebuilt from `query_run` + `answer_evidence`; calculations and freshness of a stored answer
+  come back empty (no column holds them) — a known limitation for history views.
+- **Not done:** tracer integration (`trace_id` is `None`), the optional semantic LLM critic (off by default in the
+  spec), a LangGraph checkpointer.
+
+## BE-D-18 — Composition root, entry points and honest unavailability
+
+- `build_application(settings)` is the only place that turns `Settings` into objects and reads the live-operation
+  gates; `cii.api.main` (uvicorn factory) and `cii.cli.worker` never pass test overrides.
+- Optional capabilities are built only when complete: retrieval needs the Qdrant store, the embedding service and
+  `CII_DENSE_LAYOUT` (no default; open gate B-4); research chat additionally needs the chat service and
+  `CII_IIT_CHAT_MAX_CONTEXT_TOKENS` (measured by preflight; no default). Otherwise the reason is recorded, `/status`
+  shows it, and `POST /research` answers `503 SERVICE_UNAVAILABLE` before accepting the question. Alternative
+  rejected: accepting the question and failing the run in the background (the visitor would wait for nothing).
+- An unconfigured object store is replaced by a store that refuses every byte operation; registry metadata stays
+  readable.
+- The worker registers a handler only for job types whose services exist (index jobs need the indexing service), so
+  it never leases a job it cannot run. `availability_refresh` with named issuers refreshes the submissions snapshot
+  first, then evaluates (the availability service does not fetch submissions itself).

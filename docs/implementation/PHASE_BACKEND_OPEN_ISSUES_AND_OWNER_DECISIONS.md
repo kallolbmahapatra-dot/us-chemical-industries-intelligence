@@ -33,6 +33,7 @@ Nothing in this phase contacted SEC, Supabase, Qdrant or the IIT services from c
 | B-4 | Physical dense layout: `multivector_maxsim` or `single_vector` | **no default**; `IndexingConfig.layout` is required | index build | `single_vector` (one point per dense unit, roll-up in the application) — simpler, works with every Qdrant version and is what the retrieval roll-up already assumes; revisit if recall suffers. |
 | B-5 | Score aggregation for dense roll-up (D06 item 6) | `max_score` | — | Keep max until the dev-subset evaluation compares max vs. top-2 mean. |
 | B-6 | Relevance threshold τ (H §6) | disabled | abstention quality | Calibrate on the dev subset (M6). |
+| B-7 | Measured chat context window (`CII_IIT_CHAT_MAX_CONTEXT_TOKENS`) | no default; research chat stays unavailable (`/status` says why, `/research` answers 503) | research chat | Run the preflight against the IIT chat service from an allowed network and set the measured value. |
 
 ## C. Product, privacy and content
 
@@ -68,4 +69,8 @@ Nothing in this phase contacted SEC, Supabase, Qdrant or the IIT services from c
 | E-5 | Canary re-embedding check and index sizing check (H §4.6) | not implemented | Next phase, before the first production index. |
 | E-6 | Environment naming O-06 / O-11 | single environment slug `prod` (AMB-08 D05) | Confirm. |
 | E-7 | Python enum member names differ from the UI branch's (values identical) | documented | UI compares values, not names. |
+| E-9 | Registry ports for ingestion: `FilingQuarantine` and `StoredArchiveResolutionReader` (contract candidates) | not wired: quarantine after repeated terminal failures and stored-probe reuse are inactive | Add both to `FilingRegistry` (registry owner) and pass them in the composition root. |
+| E-10 | Tracing | `trace_id` is always `None`; local tracer exists but the agent does not emit spans | Wire `TracerFacade` into the agent before evaluation runs (M8). |
+| E-11 | Stored answers in history | calculations and freshness of a stored answer come back empty (no column holds them) | Add an answer snapshot column or rebuild from `calculation_result` by `calc_id`. |
+| E-12 | Job types without handlers | `companyfacts_refresh` (covered by availability refresh), `integrity_check`, `retention_gc`, `eval_run`, `preflight` stay queued | Implement `retention_gc` before launch (C-3); the rest in later phases. |
 | E-8 | Live smoke checks (`python -m cii.live_checks`) | not run: sandbox egress blocked SEC, Qdrant, Hugging Face and the IIT ports | Owner runs them from an allowed network (`docs/implementation/pr5-live-verification-procedure.md`). |

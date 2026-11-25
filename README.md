@@ -15,16 +15,18 @@ CII is a research and financial-analysis assistant for publicly reporting US che
 
 ## Implementation status
 
-The M1 platform foundation is under active review on feature branches and stacked draft PRs (#19 and #20). The offline foundation currently includes:
-- typed configuration and domain contracts;
-- separate IIT chat and BGE embedding adapters using the official OpenAI SDK with hardened HTTPX transport;
-- Qdrant read-only inspection/schema-validation foundations;
-- PostgreSQL connection and health-check foundations;
-- provider-neutral object-store contracts and a content-address-validating in-memory fake;
-- bounded, redirect/proxy-restricted provider preflight;
-- unit, contract, security and CI checks.
+**Backend (Phase 2), branch `feat/backend-full-application-20261125`, draft PR against `remediation/consolidated-audit-20261125`: implemented and tested offline, not deployed.**
+- SEC connector (egress gate, 5/s shared limiter with a 9/s ceiling, circuit breaker, cache, bounded retries), filing and artifact registry (content-addressed, immutable), issuer discovery, eligibility, availability and the catalogue read model;
+- resumable filing ingestion (normalizer, form sectioners, chunking v1.0) and the D06 dense-unit planner, which refuses to run without the owner-approved token budget and pinned tokenizer;
+- XBRL company facts and a deterministic `Decimal` financial engine with full provenance traces;
+- Qdrant search/index adapter that enforces the AMB-08 payload and scope rules and refuses writes without a per-collection authorization; hybrid dense + BM25 retrieval with roll-up before RRF and abstention;
+- guardrails and a bounded LangGraph planner/executor/critic research agent with validated citations;
+- PostgreSQL migrations (sealed 0001–0014 verbatim plus additive 0015–0017), Supabase Storage S3 adapter, separate IIT chat and embedding adapters with the single-request queue;
+- anonymous public HTTP API v1 with visitor advisory acceptance, sessions, rate and size limits ([API contract](docs/implementation/API_CONTRACT_V1.md)), a job worker, and the composition root.
 
-This is not an end-to-end CII product. SEC issuer discovery and filing ingestion, XBRL financial analysis, the complete dense-unit/hybrid retrieval pipeline, Supabase Storage provider adapter, LangGraph orchestration, integrated Streamlit application and deployment remain incomplete. No live SEC ingestion, IIT embedding generation, Qdrant collection write, Supabase bucket operation, database migration or production deployment is claimed.
+Reports: [implementation](docs/implementation/PHASE_BACKEND_IMPLEMENTATION_REPORT.md) · [test evidence](docs/implementation/PHASE_BACKEND_TEST_EVIDENCE.md) · [file changes](docs/implementation/PHASE_BACKEND_FILE_CHANGE_REGISTER.md) · [open issues and owner decisions](docs/implementation/PHASE_BACKEND_OPEN_ISSUES_AND_OWNER_DECISIONS.md) · [decision log](docs/implementation/PHASE_BACKEND_DECISION_LOG.md).
+
+Not claimed: no live SEC request, IIT chat or embedding call, Qdrant write, Supabase bucket operation, database migration on Supabase or deployment has been made. Research chat and index builds stay disabled until the owner decisions in the register (D06 budget, tokenizer and layout; measured chat context window; live-operation authorizations) are made. The Streamlit UI lives on a separate branch.
 
 ## Owner-selected product and provider direction
 
@@ -35,13 +37,9 @@ This is not an end-to-end CII product. SEC issuer discovery and filing ingestion
 
 ## Latest offline validation
 
-GitHub Actions run [45513276249](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/45513276249) succeeded for the remediation code commit:
-- 573 tests passed;
-- Ruff lint passed;
-- pip-audit found no known dependency vulnerabilities;
-- Gitleaks found no leaks in scanned history or working tree.
+On the backend branch, run locally (see the [test evidence](docs/implementation/PHASE_BACKEND_TEST_EVIDENCE.md) for commands and output): the full suite passed with a disposable PostgreSQL 16 (no test skipped), Ruff and mypy were clean, the contracts and OpenAPI snapshots matched, and pip-audit found no known vulnerabilities. Gitleaks runs in CI only (open issue E-2). Live provider availability, Qdrant schema read-back, SEC ingestion, Supabase Storage behaviour, capacity/latency and retrieval quality remain unverified.
 
-The only subsequent changes to that tested code are documentation updates. Live provider availability, Qdrant schema read-back, SEC ingestion, Supabase Storage behavior, capacity/latency and retrieval quality remain unverified.
+The last CI run of the parent remediation branch: GitHub Actions run [45513276249](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/45513276249) (573 tests, Ruff, pip-audit and Gitleaks passed).
 
 ## Development checks
 
@@ -52,6 +50,13 @@ python -m pip install -e ".[dev]"
 python -m pytest
 python -m ruff check cii tests
 python -m cii.preflight
+```
+
+Run the API locally (in-memory storage when no database URL is set; `CII_SESSION_HMAC_KEY` is required) and the job worker:
+
+```powershell
+uvicorn --factory cii.api.main:create_app_from_environment --host 127.0.0.1 --port 8000
+python -m cii.cli.worker --once
 ```
 
 The read-only provider preflight performs bounded HTTPS checks for configured IIT, Qdrant and SEC endpoints. It refuses redirects, disables ambient proxy use, bounds response bodies, reports missing optional provider credentials as skipped, and never prints response bodies or secret values. A missing Qdrant collection is a warning rather than an automatic create operation. Preflight can contact live providers; run it only after separately authorizing the check and supplying local environment variables and the IIT CA bundle.
