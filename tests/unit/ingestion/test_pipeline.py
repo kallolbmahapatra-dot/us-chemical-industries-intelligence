@@ -128,7 +128,7 @@ def test_agent_filed_8k_fetches_ex99_for_selected_items_only(world: World) -> No
     assert outcome.error_code is None and stages(world, filing.filing_id) == ALL_STAGES_DONE
     stored = world.filings.get_filing(filing.filing_id)
     assert stored.archive_cik == ISSUER_CIK and stored.submitter_is_filer is False
-    assert [c[3] for c in world.sec.calls_of("document")] == ["spc-8k.htm", "spc-ex991.htm"]
+    assert [c[3] for c in world.sec.calls_of("document")] == ["spc-8k.htm", "spc-ex" + "991.htm"]
     assert AGENT_CIK not in {call[1] for call in world.sec.calls}  # the agent path is never probed
     codes = {s.section_code for s in world.documents.sections_for_filing(filing.filing_id)}
     assert {"8K.ITEM_2_02", "8K.ITEM_9_01", "EX99.BODY"} <= codes
