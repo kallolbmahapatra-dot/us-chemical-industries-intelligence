@@ -15,30 +15,6 @@ info:
     A3 capex formula, A4 comparison thresholds and FX policy, and A6 session TTL
     and rate-limit values remain separate owner decisions. The visitor advisory
     remains draft until provider logging and retention are verified.
-    \ UI phase).** Written by the UI phase from the owner's product definition and the\ndocumented architecture.\
-    \ The backend implementers must confirm or amend it; the UI has a typed client and a\ncomplete mock backend\
-    \ for every operation, so contract changes are one-file changes on the UI side\n(`app/api/models`, `app/api/routes.py`)\
-    \ and regenerate this file with `python tools/export_openapi.py`.\n\nRules the contract encodes:\n\n* **Envelope.**\
-    \ Every success is `{\"meta\": ResponseMeta, \"data\": ...}`. `meta.provenance` is `live`, `cached`\n  or `demo_fixture`;\
-    \ the UI shows it on every page. A value that is unknown is `unavailable`, never zero.\n* **No UI arithmetic.**\
-    \ Money, ratios, growth and margins are computed by the backend's deterministic finance\n  engine and sent as\
-    \ decimal *strings*. Percent values are percentage points (\"24.31\" = 24.31 %). Every computed\n  value carries\
-    \ the filing it came from; a value that cannot be computed is `null` with a reason.\n* **Evidence classes.**\
-    \ A research answer is a list of typed blocks: `fact` (supported by cited filing text),\n  `calculation` (a\
-    \ deterministic result), `interpretation` (model-generated), `missing_evidence` and\n  `contradiction`. A `fact`\
-    \ block without a resolvable citation is displayed as unverified.\n* **Anonymous access (ADRs 0017 D-01).**\
-    \ No login. A visitor creates an anonymous session, accepts the current\n  advisory version, and sends `X-CII-Session`\
-    \ on research calls. Rate-limit refusals are HTTP 429 with\n  `Retry-After` and `error.retry_after_seconds`.\n\
-    * **Errors.** `{\"error\": {code, message, retryable, retry_after_seconds, request_id}}`. `message` is safe\
-    \ to show\n  verbatim: it never contains credentials, hosts, stack traces or upstream response bodies. `code`\
-    \ is an open\n  vocabulary (baseline `ErrorCode` values such as `LLM_TIMEOUT`, `INDEX_NOT_READY`, `SESSION_RATE_LIMITED`,\
-    \ plus\n  the API-level codes `NOT_FOUND`, `VALIDATION_ERROR`, `ADVISORY_REQUIRED`, `SESSION_EXPIRED`).\n* **Research\
-    \ is asynchronous.** `POST /research/queries` returns 202 with a query id; the UI polls\n  `GET /research/queries/{query_id}`\
-    \ no faster than `poll_after_ms` and stops at `deadline_seconds`. A backend\n  that finishes synchronously may\
-    \ return 200 with a completed `QueryState`.\n* **No secrets or provider details.** Nothing in this API exposes\
-    \ API keys, provider URLs, certificates,\n  connection strings or administrative configuration. Route order:\
-    \ `/issuers/facets` is a literal and must be\n  matched before `/issuers/{cik}`.\n* **Identifiers.** CIK is\
-    \ the canonical issuer key (10 digits); tickers are dated aliases.\n"
 servers:
 - url: /api/v1
   description: Relative to the backend origin (CII_API_BASE_URL).
