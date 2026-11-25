@@ -1,7 +1,9 @@
-"""ObjectStore port conformance (F §3; G §8 immutability). Every future adapter must pass this.
+"""ObjectStore port conformance (F §3; G §8 immutability). Every adapter must pass this.
 
-Only the in-memory fake exists in PR #5 (D-34 is open). S3/local adapters join ``FACTORIES``
-when they are implemented; they must never be exercised against a real bucket in unit tests.
+The same rules run against the in-memory reference, ``LocalObjectStore`` on a temporary directory
+and ``S3ObjectStore`` (Supabase Storage through its S3-compatible API, ADR-0017 D-07) against the
+offline, SigV4-verifying S3 double in ``tests/fakes/s3_http.py``. No adapter is ever exercised
+against a real bucket.
 """
 
 from __future__ import annotations
@@ -9,7 +11,9 @@ from __future__ import annotations
 import gzip
 import hashlib
 import io
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager, contextmanager
+from pathlib import Path
 
 import pytest
 
@@ -17,9 +21,39 @@ from cii.contracts.enums import ErrorCode, StorageCodec
 from cii.contracts.errors import StorageError
 from cii.platform.objectstore.base import ObjectStore
 from cii.platform.objectstore.keys import content_address_key
+from cii.platform.objectstore.local import LocalObjectStore
+from cii.platform.objectstore.s3 import S3ObjectStore
 from tests.fakes.objectstore import InMemoryObjectStore
+from tests.fakes.s3_http import FakeS3Service, fixed_clock, s3_config
 
-FACTORIES: list[tuple[str, Callable[[], ObjectStore]]] = [("in_memory", InMemoryObjectStore)]
+
+@contextmanager
+def _in_memory(_tmp_path: Path) -> Iterator[ObjectStore]:
+    yield InMemoryObjectStore()
+
+
+@contextmanager
+def _local(tmp_path: Path) -> Iterator[ObjectStore]:
+    yield LocalObjectStore(tmp_path / "artifacts")
+
+
+@contextmanager
+def _s3(_tmp_path: Path) -> Iterator[ObjectStore]:
+    service = FakeS3Service(page_size=2)  # small pages: listings paginate
+    with S3ObjectStore(s3_config(), transport=service.transport(), clock=fixed_clock) as store:
+        yield store
+    # What only the service can observe: every request was correctly signed, no PUT was
+    # unconditional, nothing was overwritten and no bucket-level call was attempted.
+    assert service.rejected_signatures == 0
+    assert service.unconditional_puts == 0 and service.overwrites == 0
+    assert service.unsupported_calls == []
+
+
+FACTORIES: list[tuple[str, Callable[[Path], AbstractContextManager[ObjectStore]]]] = [
+    ("in_memory", _in_memory),
+    ("local", _local),
+    ("s3", _s3),
+]
 
 ORIGINAL = b"<html>synthetic filing text, not SEC data</html>"
 SHA = hashlib.sha256(ORIGINAL).hexdigest()
@@ -29,8 +63,9 @@ ID_KEY = content_address_key(SHA, StorageCodec.identity)
 
 
 @pytest.fixture(params=FACTORIES, ids=[name for name, _ in FACTORIES])
-def store(request: pytest.FixtureRequest) -> ObjectStore:
-    return request.param[1]()
+def store(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[ObjectStore]:
+    with request.param[1](tmp_path) as adapter:
+        yield adapter
 
 
 def _put(store: ObjectStore, key: str, data: bytes, codec: StorageCodec):
