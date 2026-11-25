@@ -1,0 +1,191 @@
+"""PostgreSQL conformance of the catalogue and fact repositories and of the catalogue read model.
+
+Runs only when ``CII_TEST_DATABASE_URL`` names a disposable loopback PostgreSQL (see
+``tests/integration/pg.py``). Writes connect as ``cii_worker`` (the production writer of these
+pipeline tables), the read side as ``cii_app`` (E §3.13), so privileges and row-level security are
+exercised. Rows of tables owned by other modules (``source_artifact``, ``filing``) that the foreign
+keys require are inserted as the superuser by the fixtures only.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from datetime import date, timedelta
+from uuid import UUID
+
+import pytest
+from sqlalchemy import text
+
+from cii.catalogue.models import DecisionWrite, StoredAvailabilityRun
+from cii.catalogue.pg_repo import PostgresCatalogueReadModel, PostgresCatalogueRepository
+from cii.catalogue.query import RepositoryCatalogueQuery
+from cii.catalogue.repo import CatalogueRepository
+from cii.contracts.app_views import CatalogueSearch
+from cii.contracts.enums import (
+    IndustryClassification,
+    PublishedTier,
+    SecReportingStatus,
+)
+from cii.contracts.errors import StorageError
+from cii.contracts.ids import original_artifact_id, sha256_hex
+from cii.platform.clock import FixedClock
+from cii.platform.db import SqlAlchemyDatabase
+from cii.xbrl.repo import PostgresFactRepository
+from tests.integration.pg import PgDatabase
+from tests.unit.catalogue.repo_conformance import CatalogueRepositoryConformance, decision
+from tests.unit.catalogue.support import NOW, availability_result, cik, issuer_record
+from tests.unit.xbrl.fact_repo_conformance import FactEnv, FactRepositoryConformance
+
+
+@pytest.fixture
+def worker_db(pg_db: PgDatabase) -> Iterator[SqlAlchemyDatabase]:
+    database = pg_db.database("cii_worker")
+    try:
+        yield database
+    finally:
+        database.dispose()
+
+
+def grant_view_read(pg_db: PgDatabase) -> None:
+    """Test-only stand-in for a missing migration grant (reported to the lead).
+
+    Migration 0013 grants privileges per table (``pg_tables``) and no migration grants SELECT on
+    the read-model views, so ``cii_app`` cannot read ``v_catalogue`` in a freshly migrated database.
+    The grant below is what an additive migration must provide; it is applied as the superuser
+    only inside this disposable test database.
+    """
+    engine = pg_db.engine()
+    try:
+        with engine.begin() as conn:
+            conn.execute(
+                text(
+                    "GRANT SELECT ON cii.v_catalogue, cii.v_issuer_availability_current "
+                    "TO cii_app, cii_worker"
+                )
+            )
+    finally:
+        engine.dispose()
+
+
+@pytest.fixture
+def app_db(pg_db: PgDatabase) -> Iterator[SqlAlchemyDatabase]:
+    database = pg_db.database("cii_app")
+    try:
+        yield database
+    finally:
+        database.dispose()
+
+
+def insert_source_artifact(pg_db: PgDatabase, n: int, issuer_id: UUID | None = None) -> UUID:
+    url = f"https://data.sec.gov/api/xbrl/companyfacts/CIK{n:010d}.json"
+    digest = sha256_hex(f"synthetic-{n}")
+    artifact_id = original_artifact_id(url, digest)
+    engine = pg_db.engine()
+    try:
+        with engine.begin() as conn:
+            conn.execute(
+                text(
+                    "INSERT INTO cii.source_artifact (artifact_id, artifact_class, artifact_type, "
+                    "issuer_id, sec_source_url, retrieved_at, http_status, mime_type, byte_size, "
+                    "sha256, status) VALUES (:id, 'original', 'companyfacts_json', :issuer, :url, "
+                    ":at, 200, 'application/json', 10, :sha, 'stored')"
+                ),
+                {"id": artifact_id, "issuer": issuer_id, "url": url, "at": NOW, "sha": digest},
+            )
+    finally:
+        engine.dispose()
+    return artifact_id
+
+
+class TestPostgresCatalogueRepository(CatalogueRepositoryConformance):
+    @pytest.fixture
+    def repo(self, worker_db: SqlAlchemyDatabase) -> CatalogueRepository:
+        return PostgresCatalogueRepository(worker_db)
+
+
+class TestPostgresFactRepository(FactRepositoryConformance):
+    @pytest.fixture
+    def env(
+        self, pg_db: PgDatabase, worker_db: SqlAlchemyDatabase, app_db: SqlAlchemyDatabase
+    ) -> FactEnv:
+        issuer = issuer_record(cik(4242), "Facts Test Co")
+        PostgresCatalogueRepository(worker_db).save_issuer(issuer)
+        first = insert_source_artifact(pg_db, 1, issuer.issuer_id)
+        second = insert_source_artifact(pg_db, 2, issuer.issuer_id)
+        return FactEnv(
+            repo=PostgresFactRepository(worker_db),
+            reader=PostgresFactRepository(app_db),
+            issuer_id=issuer.issuer_id,
+            cik=issuer.cik,
+            artifacts=(first, second),
+        )
+
+
+def test_the_app_role_cannot_read_the_catalogue_views_without_an_explicit_grant(
+    app_db: SqlAlchemyDatabase,
+) -> None:
+    # Documents the migration gap that ``grant_view_read`` works around (see its docstring).
+    with pytest.raises(StorageError) as caught:
+        PostgresCatalogueReadModel(app_db).rows()
+    assert caught.value.details.get("sqlstate") == "42501"
+
+
+def test_read_model_over_v_catalogue_as_the_app_role(
+    pg_db: PgDatabase, worker_db: SqlAlchemyDatabase, app_db: SqlAlchemyDatabase
+) -> None:
+    grant_view_read(pg_db)
+    writer = PostgresCatalogueRepository(worker_db)
+    ready = issuer_record(
+        cik(5001),
+        "Beta Resins Inc",
+        us_domiciled=True,
+        sec_reporting_status=SecReportingStatus.active,
+    )
+    pending = issuer_record(cik(5002), "Gamma Holdings", us_domiciled=True)
+    writer.save_issuer(ready)
+    writer.save_issuer(pending)
+    writer.append_decisions([DecisionWrite(decision=decision(ready.issuer_id, 1))])
+    writer.save_availability(
+        StoredAvailabilityRun(
+            result=availability_result(
+                ready.issuer_id,
+                ready.cik,
+                run_id=UUID(int=9001),
+                check_time=NOW - timedelta(hours=1),
+            )
+        )
+    )
+    writer.save_availability(
+        StoredAvailabilityRun(
+            result=availability_result(
+                pending.issuer_id,
+                pending.cik,
+                run_id=UUID(int=9002),
+                run_status="failed",
+                tier=PublishedTier.C,
+            )
+        )
+    )
+    reader = PostgresCatalogueReadModel(app_db)
+    rows = {row.cik: row for row in reader.rows()}
+    assert set(rows) == {ready.cik, pending.cik}
+    beta = rows[ready.cik]
+    assert beta.classification is IndustryClassification.core
+    assert beta.published_tier is PublishedTier.A
+    assert beta.tenq_filing_dates == (date(2026, 5, 1), date(2026, 8, 1), date(2026, 11, 1))
+    assert beta.research_readiness == "metadata_only"
+    gamma = rows[pending.cik]
+    assert gamma.published_tier is None and gamma.last_attempt_status == "failed"
+    assert reader.row(ready.issuer_id) == beta
+
+    query = RepositoryCatalogueQuery(
+        read_model=reader,
+        repo=PostgresCatalogueRepository(app_db),
+        clock=FixedClock(NOW),
+    )
+    page = query.search(CatalogueSearch())
+    assert [e.issuer.cik for e in page.items] == [ready.cik]
+    entry = page.items[0]
+    assert entry.selectable and not entry.chat_enabled and not entry.calc_enabled
+    assert not entry.is_stale
+    assert query.get_entry(ready.cik) == entry

@@ -1,0 +1,392 @@
+"""``executor`` (I §4.4, §6; F §5; H §5-§6; K §5.2): deterministic tool dispatch.
+
+* Steps run sequentially in topological order (``depends_on``; ties in plan order).
+* Planner args become tool requests (CIK -> issuer, session filters, ``final_k`` and per-issuer
+  settings); a step whose args cannot become a valid request is recorded as an error without a
+  dispatch.
+* Every dispatch uses the tool's timeout; a retryable error is retried once (``s{n}r``); an
+  insufficient retrieval is retried once with broadened filters (``b1``, ``EVIDENCE_BROADENED``).
+  At most ``max_tool_calls = 8`` dispatches (``s*``, ``s*r``, ``b1``); excess steps are ``skipped``.
+  The executor stops dispatching when its 45 s budget or the run deadline is spent.
+* Evidence labels ``E1…En`` follow plan step order, then result order. Evidence is sanitized
+  (``EvidenceSanitizer``) before it enters the state; the unsanitized items are kept in the run
+  context for citation validation only.
+* Outcome: at least one usable evidence item or calculation → ``synthesizer``; a ``help`` plan →
+  ``finalize`` (``completed``, deterministic help text); otherwise → ``finalize`` (``abstained``)
+  with the collected reasons. The executor never raises for a tool failure (F §6 rule 3).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
+from uuid import UUID
+
+from pydantic import ValidationError
+
+from cii.agents.evidence import question_is_about_embedded_text
+from cii.agents.nodes.common import AgentServices, error_record, remember_entries, terminal
+from cii.agents.runtime import RunContext
+from cii.agents.tools import (
+    calculate_metric,
+    catalogue_lookup,
+    compare_metrics,
+    filing_registry_lookup,
+    financial_fact_lookup,
+    hybrid_retrieve,
+)
+from cii.agents.tools.base import model_warnings
+from cii.agents.tools.context import ToolScope
+from cii.contracts.agent import AgentState, ErrorRecord, PlanStep, ToolCallRecord
+from cii.contracts.app_views import ProgressStage
+from cii.contracts.calc import CalculationResult, ComparisonResult
+from cii.contracts.data_warning import DataWarning
+from cii.contracts.enums import ErrorCode, EvidenceKind, Intent, RunStatus, ToolName, WarningCode
+from cii.contracts.errors import CIIError
+from cii.contracts.facts import FactSelection
+from cii.contracts.filing import Filing
+from cii.contracts.retrieval import EvidenceItem, RetrievalRequest, RetrievalResult
+from cii.contracts.tools import CatalogueLookupResult, FilingLookupResult, ToolResponse
+
+_MODULES: dict[ToolName, Any] = {
+    ToolName.catalogue_lookup: catalogue_lookup,
+    ToolName.filing_registry_lookup: filing_registry_lookup,
+    ToolName.hybrid_retrieve: hybrid_retrieve,
+    ToolName.financial_fact_lookup: financial_fact_lookup,
+    ToolName.calculate_metric: calculate_metric,
+    ToolName.compare_metrics: compare_metrics,
+}
+_CALC_TOOLS = (ToolName.calculate_metric, ToolName.compare_metrics)
+_BROADEN_CODES = (ErrorCode.RETRIEVAL_INSUFFICIENT, ErrorCode.RETRIEVAL_EMPTY)
+_PLACEHOLDER = "E0"
+
+
+def topological(steps: list[PlanStep]) -> list[PlanStep]:
+    done: set[str] = set()
+    ordered: list[PlanStep] = []
+    pending = list(steps)
+    while pending:
+        progressed = False
+        for step in list(pending):
+            if all(dep in done for dep in step.depends_on):
+                ordered.append(step)
+                done.add(step.step_id)
+                pending.remove(step)
+                progressed = True
+        if not progressed:  # validated plans cannot cycle; keep plan order defensively
+            ordered.extend(pending)
+            break
+    return ordered
+
+
+def _record(response: ToolResponse[Any], call_id: str) -> ToolCallRecord:
+    code = response.error.code if response.error is not None else None
+    status = "timeout" if code is ErrorCode.TOOL_TIMEOUT else response.status
+    return ToolCallRecord(
+        call_id=call_id,
+        tool=response.tool,
+        status=status,  # type: ignore[arg-type]
+        duration_ms=response.duration_ms,
+        error_code=code,
+        result_ref=None,
+    )
+
+
+class _Run:
+    """Bookkeeping of one executor pass."""
+
+    def __init__(self, state: AgentState, services: AgentServices, run: RunContext) -> None:
+        self.state = state
+        self.services = services
+        self.run = run
+        self.used = state.tool_calls_used
+        self.records: list[tuple[ToolCallRecord, str | None]] = []  # (record, step that owns items)
+        self.items: dict[str, list[EvidenceItem]] = {}
+        self.calculations: list[CalculationResult] = []
+        self.warnings: list[DataWarning] = list(state.warnings)
+        self.errors: list[ErrorRecord] = list(state.errors)
+        self.broadened = False
+        self.calc_started = False
+        self.filings: dict[str, list[Filing]] = {}
+        self.started = services.clock.now()
+
+    def warn(self, code: WarningCode, message: str, issuer_id: UUID | None = None) -> None:
+        warning = DataWarning(code=code, message=message[:300], issuer_id=issuer_id)
+        if warning not in self.warnings:
+            self.warnings.append(warning)
+
+    def fail(self, code: ErrorCode, message: str, *, retryable: bool = False) -> None:
+        self.errors.append(
+            error_record(self.services, "executor", code, message, retryable=retryable)
+        )
+        if code not in self.run.abstain_reasons:
+            self.run.abstain_reasons.append(code)
+
+    def can_dispatch(self) -> bool:
+        if self.used >= self.state.max_tool_calls:
+            return False
+        if self.run.remaining_s(self.services.clock) <= 0:
+            return False
+        elapsed = (self.services.clock.now() - self.started).total_seconds()
+        return elapsed < self.services.config.executor_budget_s
+
+    def dispatch(
+        self, tool: ToolName, call_id: str, args: Any, owner: str | None,
+        *, partial: Callable[[Any], bool] | None = None,
+    ) -> ToolResponse[Any]:
+        module = _MODULES[tool]
+        timeout = float(self.services.config.tool_timeout_s[tool])
+        response = self.services.dispatcher.dispatch(
+            tool,
+            call_id,
+            timeout,
+            lambda: module.run(args, self.services.tools),
+            warnings=model_warnings,
+            partial=partial,
+        )
+        self.used += 1
+        record = _record(response, call_id)
+        self.records.append((record, owner))
+        self.run.node.tool_calls.append(record)
+        for warning in response.warnings:
+            if warning not in self.warnings:
+                self.warnings.append(warning)
+        return response
+
+
+def _retrieval_partial(data: Any) -> bool:
+    return isinstance(data, RetrievalResult) and hybrid_retrieve.insufficient(data) and bool(data.items)
+
+
+def _execute_step(ex: _Run, step: PlanStep, scope: ToolScope) -> None:
+    tool = ToolName(step.tool)
+    module = _MODULES[tool]
+    if not ex.can_dispatch():
+        record = ToolCallRecord(
+            call_id=step.step_id, tool=tool, status="skipped", duration_ms=0, error_code=None,
+            result_ref=None,
+        )
+        ex.records.append((record, None))
+        ex.run.node.tool_calls.append(record)
+        return
+    if tool in _CALC_TOOLS and not ex.calc_started:
+        ex.calc_started = True
+        ex.run.progress.emit(ProgressStage.calculating, "started")
+    args: Any = None
+    build_error: tuple[ErrorCode, str] | None = None
+    try:
+        if tool is ToolName.hybrid_retrieve:
+            args = module.build(step.args, scope, depends_on=step.depends_on)
+        else:
+            args = module.build(step.args, scope)
+    except CIIError as exc:
+        build_error = (exc.code, exc.user_message)
+        if exc.details.get("reason") == "not_indexed":
+            for cik in step.args.get("issuer_ciks", []) or []:  # type: ignore[union-attr]
+                ref = scope.by_cik.get(str(cik))
+                if ref is not None:
+                    ex.warn(WarningCode.NOT_INDEXED, "This issuer has no indexed filings.", ref.issuer_id)
+    except ValidationError:
+        build_error = (ErrorCode.TOOL_INPUT_INVALID, "The step arguments are invalid.")
+    if build_error is not None:
+        record = ToolCallRecord(
+            call_id=step.step_id, tool=tool, status="error", duration_ms=0,
+            error_code=build_error[0], result_ref=None,
+        )
+        ex.records.append((record, None))
+        ex.run.node.tool_calls.append(record)
+        ex.fail(build_error[0], build_error[1])
+        return
+    if tool is ToolName.hybrid_retrieve:
+        for cik in step.args.get("issuer_ciks", []) or []:  # type: ignore[union-attr]
+            ref = scope.by_cik.get(str(cik))
+            if ref is not None and not scope.ready(ref.issuer_id, "indexed"):
+                ex.warn(WarningCode.NOT_INDEXED, "This issuer has no indexed filings.", ref.issuer_id)
+
+    partial = _retrieval_partial if tool is ToolName.hybrid_retrieve else None
+    response = ex.dispatch(tool, step.step_id, args, step.step_id, partial=partial)
+    if response.error is not None and response.error.retryable and ex.can_dispatch():
+        response = ex.dispatch(tool, f"{step.step_id}r", args, step.step_id, partial=partial)
+
+    if tool is ToolName.hybrid_retrieve:
+        response = _maybe_broaden(ex, step, args, response)
+    if response.error is not None:
+        ex.fail(response.error.code, response.error.message, retryable=response.error.retryable)
+        return
+    _collect(ex, step, tool, response.data)
+
+
+def _maybe_broaden(
+    ex: _Run, step: PlanStep, args: RetrievalRequest, response: ToolResponse[Any]
+) -> ToolResponse[Any]:
+    data = response.data
+    insufficient = (response.error is not None and response.error.code in _BROADEN_CODES) or (
+        isinstance(data, RetrievalResult)
+        and hybrid_retrieve.insufficient(data)
+        and not data.diagnostics.broadened
+    )
+    if not insufficient or ex.broadened or not ex.can_dispatch():
+        return response
+    ex.broadened = True
+    broader = ex.dispatch(
+        ToolName.hybrid_retrieve, "b1", hybrid_retrieve.broaden(args), step.step_id,
+        partial=_retrieval_partial,
+    )
+    ex.warn(WarningCode.EVIDENCE_BROADENED, "Retrieval filters were broadened to find evidence.")
+    if broader.error is None and isinstance(broader.data, RetrievalResult) and broader.data.items:
+        return broader
+    if response.error is not None and broader.error is not None:
+        ex.fail(response.error.code, response.error.message, retryable=response.error.retryable)
+        return broader
+    return response
+
+
+def _collect(ex: _Run, step: PlanStep, tool: ToolName, data: Any) -> None:
+    items = ex.items.setdefault(step.step_id, [])
+    if isinstance(data, RetrievalResult):
+        ex.run.index_id = data.index_id
+        for chunk in data.items:
+            items.append(EvidenceItem(label=_PLACEHOLDER, kind=EvidenceKind.chunk, chunk=chunk))
+        if not data.sufficiency.sufficient:
+            if ErrorCode.RETRIEVAL_INSUFFICIENT not in ex.run.abstain_reasons:
+                ex.run.abstain_reasons.append(ErrorCode.RETRIEVAL_INSUFFICIENT)
+            for issuer_id, covered in data.sufficiency.per_issuer.items():
+                if not covered:
+                    ex.warn(
+                        WarningCode.NOT_INDEXED,
+                        "No sufficient indexed evidence was found for this issuer.",
+                        issuer_id,
+                    )
+        if not data.items and ErrorCode.RETRIEVAL_EMPTY not in ex.run.abstain_reasons:
+            ex.run.abstain_reasons.append(ErrorCode.RETRIEVAL_EMPTY)
+    elif isinstance(data, CalculationResult):
+        _add_calculation(ex, items, data)
+    elif isinstance(data, ComparisonResult):
+        for cell in data.cells:
+            _add_calculation(ex, items, cell)
+        for warning in data.non_comparability:
+            if warning not in ex.warnings:
+                ex.warnings.append(warning)
+    elif isinstance(data, FactSelection):
+        if data.selected is not None:
+            items.append(EvidenceItem(label=_PLACEHOLDER, kind=EvidenceKind.fact, fact=data.selected))
+        else:
+            ex.warn(WarningCode.FACTS_MISSING, "No reported fact matched the requested period.")
+            ex.run.abstain_reasons.append(ErrorCode.FACTS_NOT_AVAILABLE)
+    elif isinstance(data, CatalogueLookupResult):
+        remember_entries(ex.run, data.entries)
+        for entry in data.entries[: ex.services.config.max_catalogue_evidence]:
+            items.append(EvidenceItem(label=_PLACEHOLDER, kind=EvidenceKind.catalogue, catalogue=entry))
+    elif isinstance(data, FilingLookupResult):
+        ex.filings[step.step_id] = list(data.filings)
+
+
+def _add_calculation(ex: _Run, items: list[EvidenceItem], calc: CalculationResult) -> None:
+    ex.calculations.append(calc)
+    items.append(EvidenceItem(label=_PLACEHOLDER, kind=EvidenceKind.calculation, calculation=calc))
+    if calc.value is None:
+        for code in calc.reasons or [ErrorCode.CALC_MISSING_INPUT]:
+            if code not in ex.run.abstain_reasons:
+                ex.run.abstain_reasons.append(code)
+
+
+def _labelled(
+    ex: _Run, plan_steps: list[PlanStep]
+) -> tuple[list[EvidenceItem], dict[str, list[str]]]:
+    ordered: list[EvidenceItem] = []
+    owners: dict[str, list[str]] = {}
+    for step in plan_steps:
+        for item in ex.items.get(step.step_id, []):
+            label = f"E{len(ordered) + 1}"
+            ordered.append(item.model_copy(update={"label": label}))
+            owners.setdefault(step.step_id, []).append(label)
+    return ordered, owners
+
+
+def executor(state: AgentState, services: AgentServices, run: RunContext) -> dict[str, Any]:
+    plan = state.plan
+    assert plan is not None
+    run.progress.emit(ProgressStage.retrieving_evidence, "started")
+    ex = _Run(state, services, run)
+    by_cik = {ref.cik: ref for ref in state.scope}
+    if plan.intent is Intent.catalogue_question:
+        for mention in run.mentions:
+            by_cik.setdefault(mention.issuer.cik, mention.issuer)
+    readiness = {issuer_id: entry.research_readiness for issuer_id, entry in run.entries.items()}
+    scope = ToolScope(
+        by_cik=by_cik,
+        readiness=readiness,
+        filters=state.filters,
+        intent=plan.intent,
+        dependency_filings=ex.filings,
+    )
+    for step in topological(list(plan.steps)):
+        _execute_step(ex, step, scope)
+
+    for ref in state.scope:
+        entry = run.entries.get(ref.issuer_id)
+        if entry is not None and entry.is_stale:
+            ex.warn(
+                WarningCode.STALE_AVAILABILITY,
+                "The availability data for this issuer is stale.",
+                ref.issuer_id,
+            )
+
+    labelled, owners = _labelled(ex, list(plan.steps))
+    sanitized = services.sanitizer.sanitize(labelled)
+    if [item.label for item in sanitized] != [item.label for item in labelled]:
+        sanitized = [item for item in labelled if item.kind is not EvidenceKind.chunk]  # fail closed
+    run.raw_evidence = {item.label: item for item in labelled}
+    records: list[ToolCallRecord] = []
+    for record, owner in ex.records:
+        labels = owners.get(owner or "", []) if record.status in ("ok", "partial") else []
+        ref = f"{labels[0]}-{labels[-1]}" if len(labels) > 1 else (labels[0] if labels else None)
+        records.append(record.model_copy(update={"result_ref": ref}))
+
+    usable = [
+        item
+        for item in sanitized
+        if not (item.chunk is not None and item.chunk.injection_risk == "high")
+    ]
+    result: dict[str, Any] = {
+        "tool_calls": [*state.tool_calls, *records],
+        "tool_calls_used": ex.used,
+        "evidence": sanitized,
+        "calculations": ex.calculations,
+        "warnings": ex.warnings,
+        "errors": ex.errors,
+    }
+    retrieval_failed = any(
+        record.status in ("error", "timeout") and record.tool is not ToolName.validate_citations
+        for record, _owner in ex.records
+    )
+    run.progress.emit(
+        ProgressStage.retrieving_evidence,
+        "failed" if retrieval_failed and not sanitized else "completed",
+        f"{len(sanitized)} evidence items",
+    )
+    if ex.calc_started:
+        run.progress.emit(
+            ProgressStage.calculating, "completed", f"{len(ex.calculations)} calculations"
+        )
+    else:
+        run.progress.emit(ProgressStage.calculating, "skipped")
+
+    if plan.intent is Intent.help:
+        terminal(run, "help")
+        result["status"] = RunStatus.completed
+        return result
+    if not usable and not ex.calculations and not sanitized:
+        terminal(run, "abstain_no_evidence")
+        if not run.abstain_reasons:
+            run.abstain_reasons.append(ErrorCode.RETRIEVAL_EMPTY)
+        result["status"] = RunStatus.abstained
+    elif not usable and not ex.calculations:
+        if not question_is_about_embedded_text(state.user_text):
+            terminal(run, "abstain_no_evidence")
+            run.abstain_reasons.append(ErrorCode.RETRIEVAL_INSUFFICIENT)
+            result["status"] = RunStatus.abstained
+    return result
+
+
+__all__ = ["executor", "topological"]

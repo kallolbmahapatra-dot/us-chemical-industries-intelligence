@@ -1,0 +1,97 @@
+# CII supplementary metric catalogue -- IMPLEMENTATION ADDITION, PENDING OWNER APPROVAL (D-19).
+# NOT part of the normative catalogue (config/metric_catalogue.v1.0.yaml, which is unchanged).
+# Purpose: reported values (no arithmetic, `identity` op, exactly like capex_fy in v1.0) for the issuer
+# financials endpoint, so that reported line items travel through the same selection, provenance, trace,
+# calc_key and persistence path as calculated metrics. Each entry is a reported value, never a derived one:
+# revenue_fy is reported revenue, operating_income_fy is OperatingIncomeLoss (not EBIT), total_liabilities is
+# us-gaap:Liabilities (not debt), operating_cash_flow_fy is operating cash flow (not free cash flow).
+# Not included: cash -- concept_groups.v1.0.yaml has no cash group (e.g. CashAndCashEquivalentsAtCarryingValue);
+# adding one is a concept-group change for the D-19 owner, not an engine change.
+version: "1.0.0"
+status: implementation_addition_pending_owner_approval
+engine_contract: "cii.finance.engine/1"
+defaults:
+  fy_policy: latest_annual_report_basis
+  q_policy: latest_quarterly_report_basis
+  instant_policy: latest_quarterly_report_basis
+  missing_data: not_computable
+
+metrics:
+  - id: revenue_fy
+    name: Revenue (reported), fiscal year
+    formula_version: "1"
+    basis: FY
+    definition: "Revenue as reported for fiscal year t (first tag present in the revenue concept group; no arithmetic)"
+    inputs: [{role: revenue, group: revenue, period: "fy(t)"}]
+    expression: {op: identity, args: [revenue]}
+    output: {unit: USD, display: currency_millions, decimals: 1}
+
+  - id: cost_of_revenue_fy
+    name: Cost of revenue (reported), fiscal year
+    formula_version: "1"
+    basis: FY
+    definition: "Cost of revenue as reported for fiscal year t (cost_of_revenue concept group; no arithmetic)"
+    inputs: [{role: cost, group: cost_of_revenue, period: "fy(t)"}]
+    expression: {op: identity, args: [cost]}
+    output: {unit: USD, display: currency_millions, decimals: 1}
+
+  - id: gross_profit_fy
+    name: Gross profit (reported), fiscal year
+    formula_version: "1"
+    basis: FY
+    definition: "GrossProfit as reported for fiscal year t (no arithmetic; not revenue minus cost of revenue)"
+    inputs: [{role: gross_profit, group: gross_profit, period: "fy(t)"}]
+    expression: {op: identity, args: [gross_profit]}
+    output: {unit: USD, display: currency_millions, decimals: 1}
+    not_equivalent_to: ["revenue minus cost of revenue (see gross_margin_fy)"]
+
+  - id: operating_income_fy
+    name: Operating income (reported), fiscal year
+    formula_version: "1"
+    basis: FY
+    definition: "OperatingIncomeLoss as reported for fiscal year t (no arithmetic)"
+    inputs: [{role: op_income, group: operating_income, period: "fy(t)"}]
+    expression: {op: identity, args: [op_income]}
+    output: {unit: USD, display: currency_millions, decimals: 1}
+    not_equivalent_to: ["EBIT -- CII does not define EBIT as operating income"]
+
+  - id: net_income_fy
+    name: Net income attributable to parent (reported), fiscal year
+    formula_version: "1"
+    basis: FY
+    definition: "NetIncomeLoss (attributable to parent) as reported for fiscal year t (no arithmetic)"
+    inputs: [{role: ni, group: net_income, period: "fy(t)"}]
+    expression: {op: identity, args: [ni]}
+    output: {unit: USD, display: currency_millions, decimals: 1}
+    not_equivalent_to: ["ProfitLoss including non-controlling interests (variant, warned)"]
+
+  - id: operating_cash_flow_fy
+    name: Operating cash flow (reported), fiscal year
+    formula_version: "1"
+    basis: FY
+    definition: "NetCashProvidedByUsedInOperatingActivities as reported for fiscal year t (no arithmetic)"
+    inputs: [{role: ocf, group: operating_cash_flow, period: "fy(t)"}]
+    expression: {op: identity, args: [ocf]}
+    output: {unit: USD, display: currency_millions, decimals: 1}
+    not_equivalent_to: ["free cash flow (see free_cash_flow_v1)"]
+
+  - id: total_assets
+    name: Total assets (reported)
+    formula_version: "1"
+    basis: INSTANT
+    definition: "Assets as reported at the balance-sheet date of the requested period (no arithmetic)"
+    inputs: [{role: assets, group: total_assets, period: "inst(latest)"}]
+    expression: {op: identity, args: [assets]}
+    output: {unit: USD, display: currency_millions, decimals: 1}
+
+  - id: total_liabilities
+    name: Total liabilities (reported)
+    formula_version: "1"
+    basis: INSTANT
+    definition: "Liabilities as reported at the balance-sheet date of the requested period (no arithmetic)"
+    inputs: [{role: liabilities, group: total_liabilities, period: "inst(latest)"}]
+    expression: {op: identity, args: [liabilities]}
+    output: {unit: USD, display: currency_millions, decimals: 1}
+    not_equivalent_to: ["total debt (see total_debt_v1)"]
+
+# No keyword_map: the planner's fast path stays exactly the normative one.

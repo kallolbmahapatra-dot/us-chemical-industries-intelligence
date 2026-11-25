@@ -1,0 +1,32 @@
+{
+  "cik": "9990002",
+  "entityType": "operating",
+  "sic": "2821",
+  "sicDescription": "Plastic Materials, Synth Resins & Nonvulcan Elastomers",
+  "name": "SYNTHETIC POLYMERS OPERATING CO",
+  "tickers": [],
+  "exchanges": [],
+  "category": "Non-accelerated filer",
+  "fiscalYearEnd": "1231",
+  "stateOfIncorporation": "DE",
+  "formerNames": [],
+  "filings": {
+    "recent": {
+      "accessionNumber": ["0009990001-26-000050"],
+      "filingDate": ["2026-06-02"],
+      "reportDate": ["2026-06-01"],
+      "acceptanceDateTime": ["2026-06-02T16:05:11.000Z"],
+      "act": ["34"],
+      "form": ["8-K"],
+      "fileNumber": ["001-99002"],
+      "filmNumber": ["26900051"],
+      "items": ["8.01,9.01"],
+      "size": [123456],
+      "isXBRL": [1],
+      "isInlineXBRL": [1],
+      "primaryDocument": ["syn-8k-20260601.htm"],
+      "primaryDocDescription": ["8-K"]
+    },
+    "files": []
+  }
+}

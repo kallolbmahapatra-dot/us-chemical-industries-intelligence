@@ -19,6 +19,7 @@ from cii.contracts.indexing import (
     IndexSpec,
     IndexVerification,
 )
+from cii.indexing.models import DenseConfig
 
 
 @runtime_checkable
@@ -45,5 +46,11 @@ class IndexService(Protocol):
         """Create ``pending`` index entries for the filings' chunks (no provider is contacted)."""
         ...
 
+    def dense_config(self, index_id: IndexId) -> DenseConfig:
+        """Added by the indexing implementation: the index-generation identity (spec v2.0.0 §7,
+        ``index_manifest.dense_config``), including the physical layout the index was built
+        with (an open owner gate). Retrieval needs it to query the right vector layout."""
+        ...
 
-__all__ = ["IndexService"]
+
+__all__ = ["DenseConfig", "IndexService"]

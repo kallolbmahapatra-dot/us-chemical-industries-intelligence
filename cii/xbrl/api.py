@@ -6,6 +6,7 @@ metric arithmetic. It owns ``financial_fact``.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Protocol, runtime_checkable
 from uuid import UUID
 
@@ -21,6 +22,7 @@ from cii.contracts.facts import (
     FiscalPeriodRef,
 )
 from cii.contracts.sec_payloads import CompanyFactsDoc, SecJson
+from cii.xbrl.models import FactsConsistency  # contract candidate (see models.py)
 
 
 @runtime_checkable
@@ -32,6 +34,16 @@ class FactService(Protocol):
     def coverage(
         self, doc: CompanyFactsDoc, groups: ConceptGroups, period: FiscalPeriodRef
     ) -> list[ConceptCoverage]: ...
+
+    def consistency(
+        self,
+        doc: CompanyFactsDoc,
+        groups: ConceptGroups,
+        period: FiscalPeriodRef,
+        required_groups: Sequence[str],
+    ) -> FactsConsistency:
+        """G §5.5 period and unit consistency of ``required_groups`` (added; not in F §2.5)."""
+        ...
 
     def query(self, q: FactQuery) -> list[FinancialFact]: ...
 
@@ -45,4 +57,4 @@ class FactSelector(Protocol):
     def select(self, req: FactSelectionRequest) -> FactSelection: ...
 
 
-__all__ = ["FactSelector", "FactService"]
+__all__ = ["FactSelector", "FactService", "FactsConsistency"]

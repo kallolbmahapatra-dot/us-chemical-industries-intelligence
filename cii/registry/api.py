@@ -34,6 +34,17 @@ from cii.contracts.filing import (
 from cii.contracts.ids import CIK, Accession
 from cii.contracts.sec_payloads import FilingDocumentList, SecDownload, SubmissionsDoc
 
+# Additive (backend phase): the pure G §2.1 selection, re-exported so that ``cii.ingestion`` can
+# run the archive-CIK contract through this public interface. ``ArchiveProbeResult`` and
+# ``ArchiveSelection`` are contract candidates for ``cii.contracts.filing``.
+from cii.registry.archive import (
+    ArchiveProbeResult,
+    ArchiveSelection,
+    normalize_candidate_cik,
+    plan_archive_candidates,
+    select_archive_cik,
+)
+
 
 @runtime_checkable
 class FilingRegistry(Protocol):
@@ -148,4 +159,14 @@ class FilingIssuerLinks(Protocol):
     def issuer_ids_for(self, filing_ids: Sequence[UUID]) -> dict[UUID, list[UUID]]: ...
 
 
-__all__ = ["ArtifactRegistry", "CorpusService", "FilingIssuerLinks", "FilingRegistry"]
+__all__ = [
+    "ArchiveProbeResult",
+    "ArchiveSelection",
+    "ArtifactRegistry",
+    "CorpusService",
+    "FilingIssuerLinks",
+    "FilingRegistry",
+    "normalize_candidate_cik",
+    "plan_archive_candidates",
+    "select_archive_cik",
+]
