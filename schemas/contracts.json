@@ -33836,7 +33836,7 @@
     },
     "model_gateway.EmbeddingRequest": {
       "additionalProperties": false,
-      "description": "Final-preprocessed document or query inputs for the IIT BGE embedding service.",
+      "description": "Final-preprocessed document or query inputs for the IIT BGE embedding service.\n\nVerbatim: inputs are sent exactly as given. Stripping whitespace on construction would make\nthe embedded text differ from the serialized input whose SHA-256 a dense unit records\n(ADR-0017 D-02: no silent modification of embedding inputs).",
       "properties": {
         "inputs": {
           "items": {

@@ -108,3 +108,11 @@ def test_put_result_and_object_meta_validate_keys() -> None:
         PutResult(key="raw/0000029915/file.htm", existed=False, stored_byte_size=1, codec="gzip")
     with pytest.raises(ValidationError):
         ObjectMeta(key=KEY, stored_byte_size=-1, content_type="text/html")
+
+
+def test_embedding_inputs_are_kept_verbatim() -> None:
+    """The text sent must be byte-identical to the text whose hash a dense unit records."""
+    from cii.contracts.model_gateway import EmbeddingRequest
+
+    request = EmbeddingRequest(purpose="embedding_index", inputs=["  leading and trailing  \n"])
+    assert request.inputs == ["  leading and trailing  \n"]
