@@ -1,0 +1,89 @@
+# syntax=docker/dockerfile:1.7
+#
+# CII PRODUCTION image: one image, several roles (docs/deployment/DEPLOYMENT_ARCHITECTURE.md).
+#
+#   web      Streamlit UI on $PORT + API on 127.0.0.1 (the default role)
+#   api      the API alone            worker   the job worker (no port)
+#   ui       the UI alone             check    configuration review, contacts nothing
+#   alembic  an operator-run migration command (never automatic)
+#
+# What is in it: the locked runtime dependencies (no dev tools, no uv, no compiler) and the runtime
+# sources only (cii, app, api_contract, config, prompts, db, .streamlit). What is NOT in it: tests,
+# fixtures, architecture-design, docs, reports, .git, .env files, certificates, keys. Nothing secret
+# is baked in: configuration and credentials arrive as environment variables at run time, and PEM
+# certificates are written to private files by the entrypoint (cii/deploy/pem.py).
+#
+# The code tree is owned by root and read-only to the service user (uid 10001).
+#
+# Build (behind a TLS-intercepting proxy, pass its CA for the build only; it is not kept):
+#   docker build -f docker/Dockerfile.production -t cii:production .
+#   docker build -f docker/Dockerfile.production --secret id=build_ca,src=/path/to/proxy-ca.pem \
+#       --network host --build-arg HTTPS_PROXY=... -t cii:production .
+
+ARG PYTHON_IMAGE=python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
+
+# --------------------------------------------------------------------------- builder: dependencies
+FROM ${PYTHON_IMAGE} AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_COMPILE_BYTECODE=1 \
+    UV_PROJECT_ENVIRONMENT=/opt/venv
+
+RUN --mount=type=secret,id=build_ca,required=false \
+    if [ -s /run/secrets/build_ca ]; then export PIP_CERT=/run/secrets/build_ca; fi; \
+    pip install --no-cache-dir "uv==0.11.32"
+
+WORKDIR /srv/cii
+# The lock file is the source of truth: exact versions with hashes. The project itself is not
+# installed (its sources are copied as a tree below), so only dependencies enter the virtualenv.
+COPY pyproject.toml uv.lock README.md ./
+RUN --mount=type=secret,id=build_ca,required=false \
+    if [ -s /run/secrets/build_ca ]; then export SSL_CERT_FILE=/run/secrets/build_ca UV_NATIVE_TLS=1; fi; \
+    uv sync --locked --no-install-project --no-dev --extra ui --extra tokenizer
+
+# ------------------------------------------------------------------------------------- runtime
+FROM ${PYTHON_IMAGE} AS runtime
+
+ARG VCS_REF=unknown
+LABEL org.opencontainers.image.title="CII production image" \
+      org.opencontainers.image.source="https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence" \
+      org.opencontainers.image.revision="${VCS_REF}"
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PATH="/opt/venv/bin:${PATH}" \
+    PYTHONPATH=/srv/cii \
+    HOME=/home/cii \
+    CII_ENVIRONMENT=production \
+    CII_WORK_DIR=/tmp/cii-work \
+    CII_RUNTIME_SECRETS_DIR=/run/cii \
+    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+
+RUN groupadd --system --gid 10001 cii \
+ && useradd --system --uid 10001 --gid 10001 --home-dir /home/cii --create-home \
+        --shell /usr/sbin/nologin cii \
+ && install -d -m 0700 -o cii -g cii /run/cii
+
+COPY --from=builder /opt/venv /opt/venv
+
+WORKDIR /srv/cii
+COPY alembic.ini ./
+COPY .streamlit ./.streamlit
+COPY config ./config
+COPY prompts ./prompts
+COPY db ./db
+COPY api_contract ./api_contract
+COPY app ./app
+COPY cii ./cii
+
+USER 10001:10001
+EXPOSE 8501
+
+STOPSIGNAL SIGTERM
+# Liveness of the web role (UI and loopback API). The worker role overrides this (see compose.production.yaml).
+HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \
+    CMD ["python", "-m", "cii.deploy.healthcheck", "web"]
+
+ENTRYPOINT ["python", "-m", "cii.deploy.entrypoint"]
+CMD ["web"]

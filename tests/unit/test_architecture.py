@@ -27,6 +27,9 @@ PACKAGE_ROOT = Path(cii.__file__).parent
 
 # Top to bottom. A module may import modules that appear in a LATER group only.
 LAYERS: tuple[frozenset[str], ...] = (
+    # Operator tooling for hosting (start-up guard, supervisor, validator). It sits on top so that
+    # the validator can reuse the API's header list and the owner-run live checks; nothing imports it.
+    frozenset({"deploy"}),
     frozenset({"api"}),
     frozenset({"cli", "live_checks", "preflight"}),
     frozenset({"app_services"}),
@@ -43,7 +46,9 @@ LAYERS: tuple[frozenset[str], ...] = (
 )
 LEVEL = {name: index for index, group in enumerate(LAYERS) for name in group}
 SHARED = frozenset({"contracts", "platform", "observability", "config"})
-COMPOSITION_ROOTS = frozenset({"api", "cli", "app_services", "live_checks", "preflight"})
+COMPOSITION_ROOTS = frozenset(
+    {"api", "deploy", "cli", "app_services", "live_checks", "preflight"}
+)
 # The HTTP layer talks to the facades only (plus the shared modules).
 API_MAY_IMPORT = SHARED | {"app_services"}
 NO_SEC_IMPORT = frozenset({"agents", "retrieval", "api"})

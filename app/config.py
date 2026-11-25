@@ -8,6 +8,8 @@ Variable                  Default                    Meaning
 ``CII_UI_API_TIMEOUT_S``  ``20``                     Read timeout per request, 1-120 s.
 ``CII_UI_CA_BUNDLE_PATH`` unset                      Optional private CA bundle for an https backend.
 ``CII_ENVIRONMENT``       ``local``                  ``production`` refuses to start in mock mode.
+``CII_UI_TRUSTED_PROXY_HOPS``  ``0``                 Proxies in front of the UI whose ``X-Forwarded-For`` entry is trusted (0-5);
+                                                     0 forwards no visitor address (see ``app.api.visitor_address``).
 ========================  =========================  ===============================================
 
 The UI never reads an IIT, Qdrant, Supabase or SEC credential: those belong to the backend. TLS verification
@@ -37,6 +39,10 @@ class UiSettings:
     api_timeout_seconds: float = 20.0
     ca_bundle_path: str | None = None
     environment: str = "local"
+    # Proxies in front of the UI that the deployment controls. 0 = forward no visitor address.
+    trusted_proxy_hops: int = 0
+    # Opt-in measurement aid: log how many X-Forwarded-For entries a visit carries (a count, never an address).
+    diagnose_forwarded_for: bool = False
     # Freshness policy (seconds). Explicit and visible: pages show the age of what they display.
     ttl_status_seconds: int = 30
     ttl_catalogue_seconds: int = 300
@@ -92,10 +98,18 @@ def load_settings(env: Mapping[str, str] | None = None) -> UiSettings:
     if not 1 <= timeout <= 120:
         raise UiConfigError("CII_UI_API_TIMEOUT_S must be between 1 and 120.")
     ca = env.get("CII_UI_CA_BUNDLE_PATH", "").strip() or None
+    raw_hops = env.get("CII_UI_TRUSTED_PROXY_HOPS", "0").strip() or "0"
+    if not raw_hops.isdigit() or not 0 <= int(raw_hops) <= 5:
+        raise UiConfigError("CII_UI_TRUSTED_PROXY_HOPS must be a whole number from 0 to 5.")
+    raw_diag = env.get("CII_UI_DIAGNOSE_FORWARDED_FOR", "false").strip().lower() or "false"
+    if raw_diag not in ("true", "false"):
+        raise UiConfigError("CII_UI_DIAGNOSE_FORWARDED_FOR must be true or false.")
     return UiSettings(
         api_mode=mode,  # type: ignore[arg-type]
         api_base_url=base_url,
         api_timeout_seconds=timeout,
         ca_bundle_path=ca,
         environment=environment,
+        trusted_proxy_hops=int(raw_hops),
+        diagnose_forwarded_for=raw_diag == "true",
     )

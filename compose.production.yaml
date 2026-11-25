@@ -1,0 +1,138 @@
+# CII production-image VALIDATION stack. See docs/deployment/DEPLOYMENT_GUIDE.md ("Validate locally").
+#
+#   export CII_SESSION_HMAC_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
+#   docker compose -f compose.production.yaml up --build -d
+#   docker compose -f compose.production.yaml exec web python -m cii.deploy.validate internal
+#   docker compose -f compose.production.yaml down -v
+#
+# Purpose: run the SAME image that is deployed (docker/Dockerfile.production) with the production
+# runtime restrictions (read-only root filesystem, no Linux capabilities, no privilege escalation,
+# non-root user, scratch space on tmpfs) against a PostgreSQL that requires verified TLS, and prove
+# that it starts, answers its probes and stops cleanly.
+#
+# What this is not: a production deployment. It runs as CII_ENVIRONMENT=staging because the
+# production start-up guard (rightly) refuses a container-disk object store and placeholder
+# contact data. The database trusts connections inside the compose network (its port is not
+# published), TLS uses a throwaway local CA, and no provider (IIT, Qdrant, Supabase, SEC) is
+# contacted: none is configured here. Host ports bind to 127.0.0.1 only.
+
+name: cii-prodcheck
+
+x-hardened: &hardened
+  image: cii:production
+  build:
+    context: .
+    dockerfile: docker/Dockerfile.production
+  restart: "no"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 256
+  tmpfs:
+    - /tmp:mode=1777,size=128m
+    - /run/cii:mode=0700,uid=10001,gid=10001,size=1m
+    - /home/cii:mode=0700,uid=10001,gid=10001,size=64m
+    - /data/objects:mode=0700,uid=10001,gid=10001,size=64m
+
+x-runtime-env: &runtime-env
+  CII_ENVIRONMENT: staging
+  CII_LOG_LEVEL: INFO
+  # Placeholders on a reserved domain; before any owner-authorized SEC access set the real contact.
+  CII_SEC_USER_AGENT_ORG: ${CII_SEC_USER_AGENT_ORG:-CII production-image validation}
+  CII_SEC_USER_AGENT_EMAIL: ${CII_SEC_USER_AGENT_EMAIL:-cii-validation@example.invalid}
+  CII_DATABASE_SSL_ROOT_CERT: /certs/ca.crt
+  CII_OBJECT_STORE_PROVIDER: local
+  CII_OBJECT_STORE_LOCAL_ROOT: /data/objects
+  CII_API_INTERNAL_ROUTES_ENABLED: "false"
+
+services:
+  certs:
+    image: cii:production
+    user: "0:0"
+    entrypoint: ["sh", "/work/make-local-certs.sh", "/certs"]
+    volumes:
+      - certs:/certs
+      - ./docker:/work:ro
+
+  postgres:
+    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust # validation only; the port is not published to the host
+    command:
+      - postgres
+      - -c
+      - ssl=on
+      - -c
+      - ssl_cert_file=/certs/server.crt
+      - -c
+      - ssl_key_file=/certs/server.key
+    volumes:
+      - certs:/certs:ro
+      - pgdata:/var/lib/postgresql/data
+    depends_on:
+      certs:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Roles, database and the reviewed migrations. The local bootstrap is mounted read-only because
+  # it is a local convenience that must not ship in the production image; production migrations
+  # are an owner-authorized operator action (docs/deployment/DEPLOYMENT_GUIDE.md, "Migrations").
+  migrate:
+    <<: *hardened
+    entrypoint: ["python", "tools/local_db_bootstrap.py"]
+    environment:
+      CII_ENVIRONMENT: local # required by the bootstrap, which refuses to touch anything else
+      CII_SEC_USER_AGENT_ORG: CII production-image validation
+      CII_SEC_USER_AGENT_EMAIL: cii-validation@example.invalid
+      CII_DATABASE_SSL_ROOT_CERT: /certs/ca.crt
+      CII_LOCAL_DB_ADMIN_URL: postgresql://postgres@postgres:5432/postgres
+    volumes:
+      - certs:/certs:ro
+      - ./tools/local_db_bootstrap.py:/srv/cii/tools/local_db_bootstrap.py:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  web:
+    <<: *hardened
+    command: ["web"]
+    environment:
+      <<: *runtime-env
+      PORT: "8501"
+      CII_UI_TRUSTED_PROXY_HOPS: "1"
+      # Required: there is deliberately no default. Generate one (see the header of this file).
+      CII_SESSION_HMAC_KEY: ${CII_SESSION_HMAC_KEY:?set CII_SESSION_HMAC_KEY to a random value of at least 32 characters}
+      CII_DATABASE_URL: postgresql://cii_app@postgres:5432/cii
+    volumes:
+      - certs:/certs:ro
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    <<: *hardened
+    command: ["worker"]
+    environment:
+      <<: *runtime-env
+      CII_DATABASE_URL: postgresql://cii_worker@postgres:5432/cii
+    volumes:
+      - certs:/certs:ro
+    healthcheck:
+      test: ["CMD", "python", "-m", "cii.deploy.healthcheck", "worker"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  certs:
+  pgdata:

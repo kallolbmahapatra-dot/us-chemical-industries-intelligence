@@ -28,6 +28,7 @@ from api_contract.models import ErrorEnvelope
 from api_contract.models.research import QueryStateResponse
 from api_contract.routes import REQUEST_ID_HEADER, SESSION_HEADER, Operation
 
+from . import visitor_address
 from .errors import (
     GENERIC_MESSAGES,
     ApiAdvisoryRequiredError,
@@ -114,6 +115,9 @@ class HttpBackend:
         headers: dict[str, str] = {}
         if op.needs_session and session_id:
             headers[SESSION_HEADER] = session_id
+        visitor = visitor_address.current()
+        if visitor:  # set per script run only when CII_UI_TRUSTED_PROXY_HOPS > 0
+            headers[visitor_address.FORWARDED_FOR] = visitor
         content = body.model_dump_json(exclude_none=True).encode() if body is not None else None
         if content is not None:
             headers["Content-Type"] = "application/json"

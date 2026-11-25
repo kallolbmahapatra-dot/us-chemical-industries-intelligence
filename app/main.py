@@ -9,9 +9,12 @@ Boundary: ``app/`` talks to the backend only through ``app.api.client.CiiApiClie
 
 from __future__ import annotations
 
+import logging
+
 import streamlit as st
 
-from app import state
+from app import runtime, state
+from app.api import visitor_address
 from app.components import selection
 from app.components.chips import chip as chip_html
 from app.components.layout import inject_theme
@@ -49,6 +52,24 @@ PAGES = {
         st.Page("views/advisory.py", title="Visitor advisory", icon=":material/gavel:", url_path="advisory"),
     ],
 }
+
+# Per script run: remember this visitor's address (from the proxy chain) so the backend can rate-limit visitors
+# individually. Off unless CII_UI_TRUSTED_PROXY_HOPS > 0; see app/api/visitor_address.py.
+_ui = runtime.shared_settings()
+if _ui.trusted_proxy_hops > 0 or _ui.diagnose_forwarded_for:
+    try:
+        _headers = st.context.headers
+        if _ui.trusted_proxy_hops > 0:
+            visitor_address.bind_from_headers(_headers, _ui.trusted_proxy_hops)
+        if _ui.diagnose_forwarded_for and not st.session_state.get("_xff_diagnosed"):
+            st.session_state["_xff_diagnosed"] = True  # once per browser session; logs a number, never an address
+            logging.getLogger("cii.ui.diagnostics").warning(
+                "diagnostic: this visit carried %d X-Forwarded-For entries; "
+                "set CII_UI_TRUSTED_PROXY_HOPS to this value for an ordinary visit",
+                visitor_address.forwarded_entry_count(_headers),
+            )
+    except Exception:  # noqa: BLE001 - no connection context: forward no address rather than fail the page
+        visitor_address.bind(None)
 
 # Navigation is declared once here and drawn by hand below so the brand and the selection panel can sit around it.
 current = st.navigation(PAGES, position="hidden")

@@ -11,6 +11,7 @@ on:
       - "feat/**"
       - "docs/**"
       - "remediation/**"
+      - "integration/**" # stacked PRs that target the integration branch
   push:
     branches:
       - implementation/m1-foundation
@@ -90,6 +91,58 @@ jobs:
         env:
           CII_TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:54329/postgres
         run: uv run --locked python -W error -m pytest -W error
+
+  # The production image (docker/Dockerfile.production): builds, refuses an unsafe production
+  # configuration, starts the web role with no provider configured, answers its probes and stops
+  # cleanly on SIGTERM. No secret is referenced and no provider, database or registry other than the
+  # base-image and PyPI downloads of the build is contacted.
+  production-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate the production compose file
+        run: |
+          export CII_SESSION_HMAC_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          docker compose -f compose.production.yaml config --quiet
+      - name: Build the production image
+        run: docker build -f docker/Dockerfile.production --build-arg VCS_REF="${GITHUB_SHA}" -t cii:production .
+      - name: The image runs as a non-root user without test or secret files
+        run: |
+          test "$(docker run --rm --entrypoint id cii:production -u)" = "10001"
+          docker run --rm --entrypoint sh cii:production -c \
+            '! find /srv/cii -name ".env*" -o -name "*.pem" -o -name "*.key" -o -path "*/tests*" | grep -q .'
+      - name: The start-up guard refuses an unsafe production configuration
+        run: |
+          set +e
+          docker run --rm \
+            -e CII_SEC_USER_AGENT_ORG="CII CI" -e CII_SEC_USER_AGENT_EMAIL="ci@cii-test.dev" \
+            -e CII_API_INTERNAL_ROUTES_ENABLED=true cii:production check > guard.json
+          code=$?
+          cat guard.json
+          test "$code" = "78"
+      - name: The web role starts, answers its probes and stops cleanly
+        run: |
+          set -e
+          key="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          docker run -d --name cii-smoke -e PORT=8501 -e CII_ENVIRONMENT=staging \
+            -e CII_SEC_USER_AGENT_ORG="CII CI" -e CII_SEC_USER_AGENT_EMAIL="ci@cii-test.dev" \
+            -e CII_OBJECT_STORE_PROVIDER=local -e CII_OBJECT_STORE_LOCAL_ROOT=/tmp/objects \
+            -e CII_API_INTERNAL_ROUTES_ENABLED=false -e CII_UI_TRUSTED_PROXY_HOPS=1 \
+            -e CII_SESSION_HMAC_KEY="$key" cii:production web
+          for i in $(seq 1 60); do
+            if docker exec cii-smoke python -m cii.deploy.healthcheck web; then ok=1; break; fi
+            sleep 2
+          done
+          test "${ok:-0}" = "1" || { docker logs cii-smoke; exit 1; }
+          docker exec cii-smoke python -m cii.deploy.validate public --url http://127.0.0.1:8501 \
+            | python3 -c 'import json,sys; r=json.load(sys.stdin); bad=[c for c in r["checks"] if c["status"]=="fail" and c["check"] not in ("https_certificate",)]; print(bad); sys.exit(1 if bad else 0)'
+          docker stop -t 30 cii-smoke
+          test "$(docker inspect cii-smoke --format '{{.State.ExitCode}}')" = "0"
+      - name: Show the container log on failure
+        if: failure()
+        run: docker logs cii-smoke || true
 
   # N §2: "Security: pytest, gitleaks, pip-audit" on every merge.
   security-scans:
