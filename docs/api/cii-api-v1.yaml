@@ -1,0 +1,4724 @@
+# Canonical public CII API v1 contract. Derived from the approved UI v1 models and route table;
+# the session-acceptance path includes the security amendment recorded in ADR-0018.
+openapi: 3.1.0
+info:
+  title: CII API
+  version: 1.0.0
+  summary: Chemical Industries Intelligence — canonical public UI/backend contract
+  description: "HTTP/JSON contract between the CII Streamlit UI and the CII backend.\n\n**Status: APPROVED BASELINE (v1.0.0). Adopted as the canonical public API contract by ADR-0018. The backend implements these operations through thin HTTP adapters over application services. The session-acceptance route is amended to use the X-CII-Session header and never expose the bearer token in a URL.\n\n\
+    \ UI phase).** Written by the UI phase from the owner's product definition and the\ndocumented architecture.\
+    \ The backend implementers must confirm or amend it; the UI has a typed client and a\ncomplete mock backend\
+    \ for every operation, so contract changes are one-file changes on the UI side\n(`app/api/models`, `app/api/routes.py`)\
+    \ and regenerate this file with `python tools/export_openapi.py`.\n\nRules the contract encodes:\n\n* **Envelope.**\
+    \ Every success is `{\"meta\": ResponseMeta, \"data\": ...}`. `meta.provenance` is `live`, `cached`\n  or `demo_fixture`;\
+    \ the UI shows it on every page. A value that is unknown is `unavailable`, never zero.\n* **No UI arithmetic.**\
+    \ Money, ratios, growth and margins are computed by the backend's deterministic finance\n  engine and sent as\
+    \ decimal *strings*. Percent values are percentage points (\"24.31\" = 24.31 %). Every computed\n  value carries\
+    \ the filing it came from; a value that cannot be computed is `null` with a reason.\n* **Evidence classes.**\
+    \ A research answer is a list of typed blocks: `fact` (supported by cited filing text),\n  `calculation` (a\
+    \ deterministic result), `interpretation` (model-generated), `missing_evidence` and\n  `contradiction`. A `fact`\
+    \ block without a resolvable citation is displayed as unverified.\n* **Anonymous access (ADRs 0017 D-01).**\
+    \ No login. A visitor creates an anonymous session, accepts the current\n  advisory version, and sends `X-CII-Session`\
+    \ on research calls. Rate-limit refusals are HTTP 429 with\n  `Retry-After` and `error.retry_after_seconds`.\n\
+    * **Errors.** `{\"error\": {code, message, retryable, retry_after_seconds, request_id}}`. `message` is safe\
+    \ to show\n  verbatim: it never contains credentials, hosts, stack traces or upstream response bodies. `code`\
+    \ is an open\n  vocabulary (baseline `ErrorCode` values such as `LLM_TIMEOUT`, `INDEX_NOT_READY`, `SESSION_RATE_LIMITED`,\
+    \ plus\n  the API-level codes `NOT_FOUND`, `VALIDATION_ERROR`, `ADVISORY_REQUIRED`, `SESSION_EXPIRED`).\n* **Research\
+    \ is asynchronous.** `POST /research/queries` returns 202 with a query id; the UI polls\n  `GET /research/queries/{query_id}`\
+    \ no faster than `poll_after_ms` and stops at `deadline_seconds`. A backend\n  that finishes synchronously may\
+    \ return 200 with a completed `QueryState`.\n* **No secrets or provider details.** Nothing in this API exposes\
+    \ API keys, provider URLs, certificates,\n  connection strings or administrative configuration. Route order:\
+    \ `/issuers/facets` is a literal and must be\n  matched before `/issuers/{cik}`.\n* **Identifiers.** CIK is\
+    \ the canonical issuer key (10 digits); tickers are dated aliases.\n"
+servers:
+- url: /api/v1
+  description: Relative to the backend origin (CII_API_BASE_URL).
+tags:
+- name: System
+- name: Dashboard
+- name: Session
+- name: Catalogue
+- name: Filings
+- name: Analysis
+- name: Research
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      tags:
+      - System
+      summary: Liveness check
+      description: Cheap check that the API process is up. Used by the UI to distinguish 'backend unreachable' from
+        'backend degraded'. Performs no provider calls.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: true
+      x-client-cacheable: false
+  /capabilities:
+    get:
+      operationId: getCapabilities
+      tags:
+      - System
+      summary: Service capabilities and limits
+      description: Research modes, filing forms, suggested questions, the research-context cap (12) and service
+        limits. The UI renders its controls from this document instead of hard-coding them.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CapabilitiesResponse'
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: true
+      x-client-cacheable: true
+  /system/status:
+    get:
+      operationId: getSystemStatus
+      tags:
+      - System
+      summary: Public system and data status
+      description: Component health, refresh times, ingestion jobs, failures and embedding/index/retrieval readiness.
+        Contains no credentials, hosts or configuration.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemStatusResponse'
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: true
+      x-client-cacheable: true
+  /dashboard:
+    get:
+      operationId: getDashboard
+      tags:
+      - Dashboard
+      summary: Research dashboard summary
+      description: Catalogue counts, filing coverage, latest filings, ingestion and aggregate research activity.
+        Every count is a Measure that may be 'unavailable'; unavailable is never reported as zero.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardResponse'
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: true
+      x-client-cacheable: true
+  /advisory:
+    get:
+      operationId: getAdvisory
+      tags:
+      - Session
+      summary: Visitor advisory and data-handling notice
+      description: The notice shown before the first research submission. Owned by the backend because only the
+        backend knows what is logged, retained and shared with inference providers (ADR-0017 D-01).
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdvisoryResponse'
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: true
+      x-client-cacheable: true
+  /sessions:
+    post:
+      operationId: createSession
+      tags:
+      - Session
+      summary: Start an anonymous session
+      description: Creates an opaque anonymous session. No login, no personal data. The returned opaque bearer token is sent only as X-CII-Session
+        on research requests and is used for rate limiting and isolation.
+      responses:
+        '201':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+        '400':
+          description: Malformed request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limited. Honour `Retry-After`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: false
+      x-client-cacheable: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SessionCreateRequest'
+  /sessions/current/advisory-acceptance:
+
+    post:
+      operationId: acceptAdvisory
+      tags:
+      - Session
+      summary: Record explicit acceptance of the advisory
+      description: Records acceptance for the session identified by the X-CII-Session bearer header. The bearer
+        token is never placed in a URL, query string or path. Research submissions without recorded acceptance
+        are refused with ADVISORY_REQUIRED.
+      parameters:
+      - $ref: '#/components/parameters/SessionHeader'
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdvisoryAcceptanceResponse'
+        '400':
+          description: Malformed request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: 'Not found (also returned for another visitor''s query: runs are isolated by session).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '410':
+          description: Anonymous session expired (`SESSION_EXPIRED`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limited. Honour `Retry-After`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: true
+      x-client-cacheable: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdvisoryAcceptanceRequest'
+  /issuers:
+    get:
+      operationId: listIssuers
+      tags:
+      - Catalogue
+      summary: Search the issuer catalogue
+      description: Filtered, cursor-paged issuer list. Ordering is by name; the D-04 research-context ordering is
+        applied by the research endpoint and reported back in the answer's context.
+      parameters:
+      - name: q
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - maxLength: 100
+            type: string
+          - type: 'null'
+          default: null
+        description: Name, former name, ticker or CIK.
+      - name: classification
+        in: query
+        required: false
+        schema:
+          items:
+            $ref: '#/components/schemas/Classification'
+          type: array
+        style: form
+        explode: true
+      - name: domicile
+        in: query
+        required: false
+        schema:
+          default: all
+          enum:
+          - us
+          - foreign
+          - all
+          type: string
+      - name: research_ready
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          default: null
+      - name: availability_tier
+        in: query
+        required: false
+        schema:
+          items:
+            $ref: '#/components/schemas/AvailabilityTier'
+          type: array
+        style: form
+        explode: true
+      - name: business_category
+        in: query
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+        explode: true
+      - name: sic
+        in: query
+        required: false
+        schema:
+          items:
+            pattern: ^[0-9]{4}$
+            type: string
+          type: array
+        style: form
+        explode: true
+      - name: has_form
+        in: query
+        required: false
+        schema:
+          items:
+            $ref: '#/components/schemas/FormCode'
+          type: array
+        style: form
+        explode: true
+        description: Only issuers with a filing of every listed form in the last 365 days.
+      - name: limit
+        in: query
+        required: false
+        schema:
+          default: 50
+          maximum: 200
+          minimum: 1
+          type: integer
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - maxLength: 200
+            type: string
+          - type: 'null'
+          default: null
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssuerPageResponse'
+        '400':
+          description: Malformed request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: true
+      x-client-cacheable: true
+  /issuers/facets:
+    get:
+      operationId: getCatalogueFacets
+      tags:
+      - Catalogue
+      summary: Facet values and counts for the catalogue filters
+      description: Business categories, SIC codes, classifications and tiers actually present, with counts.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FacetsResponse'
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: true
+      x-client-cacheable: true
+  /issuers/{cik}:
+    get:
+      operationId: getIssuer
+      tags:
+      - Catalogue
+      summary: Issuer detail
+      description: Identity, eligibility rationale, form availability, Company Facts coverage, data quality and
+        source references for one issuer (CIK is canonical; tickers are dated aliases).
+      parameters:
+      - name: cik
+        in: path
+        required: true
+        schema: &id001
+          type: string
+          pattern: ^[0-9]{10}$
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IssuerDetailResponse'
+        '400':
+          description: Malformed request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: 'Not found (also returned for another visitor''s query: runs are isolated by session).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: true
+      x-client-cacheable: true
+  /filings:
+    get:
+      operationId: listFilings
+      tags:
+      - Filings
+      summary: List filings
+      description: Filings across issuers, filterable by issuer, form, filing date and processing state.
+      parameters:
+      - name: cik
+        in: query
+        required: false
+        schema:
+          items:
+            pattern: ^[0-9]{10}$
+            type: string
+          type: array
+        style: form
+        explode: true
+      - name: form
+        in: query
+        required: false
+        schema:
+          items:
+            $ref: '#/components/schemas/FormCode'
+          type: array
+        style: form
+        explode: true
+      - name: filed_from
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+      - name: filed_to
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+      - name: processing
+        in: query
+        required: false
+        schema:
+          items:
+            enum:
+            - complete
+            - partial
+            - in_progress
+            - failed
+            - not_started
+            type: string
+          type: array
+        style: form
+        explode: true
+      - name: limit
+        in: query
+        required: false
+        schema:
+          default: 50
+          maximum: 200
+          minimum: 1
+          type: integer
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - maxLength: 200
+            type: string
+          - type: 'null'
+          default: null
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilingPageResponse'
+        '400':
+          description: Malformed request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: true
+      x-client-cacheable: true
+  /filings/{cik}/{accession}:
+    get:
+      operationId: getFiling
+      tags:
+      - Filings
+      summary: Filing lineage
+      description: Original artifacts with SHA-256, processing stages, parsed sections and index state for one filing
+        (accession number + CIK identify a filing record).
+      parameters:
+      - name: cik
+        in: path
+        required: true
+        schema: *id001
+      - name: accession
+        in: path
+        required: true
+        schema: &id002
+          type: string
+          pattern: ^[0-9]{10}-[0-9]{2}-[0-9]{6}$
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FilingDetailResponse'
+        '400':
+          description: Malformed request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: 'Not found (also returned for another visitor''s query: runs are isolated by session).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: true
+      x-client-cacheable: true
+  /filings/{cik}/{accession}/sections/{section_id}:
+    get:
+      operationId: getSectionExcerpt
+      tags:
+      - Filings
+      summary: Bounded text of one parsed section
+      description: Plain-text excerpt of a parsed section for source preview. Never HTML; bounded in size.
+      parameters:
+      - name: cik
+        in: path
+        required: true
+        schema: *id001
+      - name: accession
+        in: path
+        required: true
+        schema: *id002
+      - name: section_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9_.\-]{1,80}$
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SectionExcerptResponse'
+        '400':
+          description: Malformed request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: 'Not found (also returned for another visitor''s query: runs are isolated by session).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: true
+      x-client-cacheable: false
+  /metrics:
+    get:
+      operationId: listMetrics
+      tags:
+      - Analysis
+      summary: Metric catalogue
+      description: Definitions and formulas of every deterministic metric the finance engine can compute.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MetricCatalogueResponse'
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: true
+      x-client-cacheable: true
+  /analysis/comparison:
+    post:
+      operationId: compareIssuers
+      tags:
+      - Analysis
+      summary: Compare issuers on deterministic metrics
+      description: Side-by-side metrics for 2-12 issuers with per-cell sources and explicit period, unit and currency
+        consistency. Read-only; POST only because of the request body size.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComparisonResponse'
+        '400':
+          description: Malformed request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: 'Not found (also returned for another visitor''s query: runs are isolated by session).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Request understood but invalid (for example an unknown metric id).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: true
+      x-client-cacheable: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ComparisonRequest'
+  /analysis/series:
+    post:
+      operationId: getFinancialSeries
+      tags:
+      - Analysis
+      summary: Historical metric series for one issuer
+      description: Multi-period series (growth, margins, leverage, liquidity, cash flow, capital intensity). Read-only;
+        POST only because of the request body size.
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinancialSeriesResponse'
+        '400':
+          description: Malformed request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: 'Not found (also returned for another visitor''s query: runs are isolated by session).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Request understood but invalid (for example an unknown metric id).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: true
+      x-client-cacheable: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SeriesRequest'
+  /research/queries:
+    post:
+      operationId: submitResearchQuery
+      tags:
+      - Research
+      summary: Submit a research question
+      description: Starts a research run. Requires an anonymous session that accepted the current advisory. Returns
+        202 with a query id; poll getResearchQuery within deadline_seconds. A backend that finishes synchronously
+        may answer 200 with a completed QueryState instead (clients must handle both).
+      parameters:
+      - $ref: '#/components/parameters/SessionHeader'
+      responses:
+        '202':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueryAcceptedResponse'
+        '400':
+          description: Malformed request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Advisory not accepted for this session (`ADVISORY_REQUIRED`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '410':
+          description: Anonymous session expired (`SESSION_EXPIRED`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '413':
+          description: Request too large.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Request understood but invalid (for example an unknown metric id).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limited. Honour `Retry-After`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: false
+      x-client-cacheable: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResearchRequest'
+  /research/queries/{query_id}:
+    get:
+      operationId: getResearchQuery
+      tags:
+      - Research
+      summary: Poll a research run
+      description: Progress steps and, when finished, the structured answer or an error. Poll no faster than poll_after_ms
+        and stop at deadline_seconds.
+      parameters:
+      - name: query_id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[A-Za-z0-9_\-]{8,64}$
+      - $ref: '#/components/parameters/SessionHeader'
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QueryStateResponse'
+        '400':
+          description: Malformed request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Advisory not accepted for this session (`ADVISORY_REQUIRED`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: 'Not found (also returned for another visitor''s query: runs are isolated by session).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '410':
+          description: Anonymous session expired (`SESSION_EXPIRED`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limited. Honour `Retry-After`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: true
+      x-client-cacheable: false
+components:
+  parameters:
+    SessionHeader:
+      name: X-CII-Session
+      in: header
+      required: true
+      description: Opaque bearer token returned by POST /sessions. Send only in this header; never place it in a URL, query string or path.
+      schema:
+        type: string
+        pattern: ^[A-Za-z0-9_\-]{8,64}$
+  schemas:
+    Abstention:
+      properties:
+        reason:
+          enum:
+          - insufficient_evidence
+          - no_research_ready_issuer
+          - policy_refusal
+          - out_of_scope
+          title: Reason
+          type: string
+        message:
+          maxLength: 500
+          title: Message
+          type: string
+        suggestions:
+          items:
+            type: string
+          maxItems: 5
+          title: Suggestions
+          type: array
+      required:
+      - reason
+      - message
+      title: Abstention
+      type: object
+    Advisory:
+      description: Visitor advisory and data-handling notice. Owned by the backend, which knows what is logged (D-01).
+      properties:
+        version:
+          maxLength: 40
+          title: Version
+          type: string
+        status:
+          description: '''draft'' until logging and retention behaviour is verified (ADR-0017 D-01).'
+          enum:
+          - draft
+          - final
+          title: Status
+          type: string
+        title:
+          maxLength: 120
+          title: Title
+          type: string
+        summary:
+          maxLength: 500
+          title: Summary
+          type: string
+        sections:
+          items:
+            $ref: '#/components/schemas/AdvisorySection'
+          title: Sections
+          type: array
+        processors:
+          items:
+            $ref: '#/components/schemas/DataProcessor'
+          title: Processors
+          type: array
+        collected_data:
+          description: What the service itself processes about a visit.
+          items:
+            type: string
+          title: Collected Data
+          type: array
+        retention:
+          anyOf:
+          - maxLength: 400
+            type: string
+          - type: 'null'
+          default: null
+          description: None when not yet documented.
+          title: Retention
+        retention_verified:
+          default: false
+          title: Retention Verified
+          type: boolean
+        acceptance_label:
+          maxLength: 200
+          title: Acceptance Label
+          type: string
+      required:
+      - version
+      - status
+      - title
+      - summary
+      - sections
+      - processors
+      - collected_data
+      - acceptance_label
+      title: Advisory
+      type: object
+    AdvisoryAcceptance:
+      properties:
+        accepted_at:
+          format: date-time
+          title: Accepted At
+          type: string
+        advisory_version:
+          maxLength: 40
+          title: Advisory Version
+          type: string
+      required:
+      - accepted_at
+      - advisory_version
+      title: AdvisoryAcceptance
+      type: object
+    AdvisoryAcceptanceRequest:
+      additionalProperties: false
+      properties:
+        advisory_version:
+          maxLength: 40
+          title: Advisory Version
+          type: string
+        accepted:
+          const: true
+          title: Accepted
+          type: boolean
+      required:
+      - advisory_version
+      - accepted
+      title: AdvisoryAcceptanceRequest
+      type: object
+    AdvisoryAcceptanceResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/AdvisoryAcceptance'
+      required:
+      - meta
+      - data
+      title: AdvisoryAcceptanceResponse
+      type: object
+    AdvisoryResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/Advisory'
+      required:
+      - meta
+      - data
+      title: AdvisoryResponse
+      type: object
+    AdvisorySection:
+      properties:
+        heading:
+          maxLength: 100
+          title: Heading
+          type: string
+        body:
+          maxLength: 1200
+          title: Body
+          type: string
+        bullets:
+          items:
+            type: string
+          maxItems: 12
+          title: Bullets
+          type: array
+      required:
+      - heading
+      - body
+      title: AdvisorySection
+      type: object
+    AnswerBlock:
+      description: One statement of the answer. ``kind`` is the evidence class the UI renders and labels.
+      properties:
+        kind:
+          enum:
+          - fact
+          - calculation
+          - interpretation
+          - missing_evidence
+          - contradiction
+          title: Kind
+          type: string
+        text:
+          description: Plain text; the UI escapes it and never renders HTML.
+          maxLength: 2000
+          title: Text
+          type: string
+        citation_labels:
+          items:
+            pattern: ^E[0-9]{1,3}$
+            type: string
+          title: Citation Labels
+          type: array
+        calculation_id:
+          anyOf:
+          - maxLength: 64
+            type: string
+          - type: 'null'
+          default: null
+          title: Calculation Id
+        cik:
+          anyOf:
+          - pattern: ^[0-9]{10}$
+            type: string
+          - type: 'null'
+          default: null
+          title: Cik
+      required:
+      - kind
+      - text
+      title: AnswerBlock
+      type: object
+    ArtifactView:
+      description: An original artifact preserved byte-for-byte. The digest is over the original uncompressed bytes.
+      properties:
+        artifact_id:
+          pattern: ^[A-Za-z0-9_\-]{6,64}$
+          title: Artifact Id
+          type: string
+        kind:
+          enum:
+          - primary_document
+          - exhibit
+          - xbrl_instance
+          - financial_report
+          - index
+          - other
+          title: Kind
+          type: string
+        document_name:
+          maxLength: 200
+          title: Document Name
+          type: string
+        content_type:
+          maxLength: 80
+          title: Content Type
+          type: string
+        size_bytes:
+          minimum: 0
+          title: Size Bytes
+          type: integer
+        sha256:
+          pattern: ^[0-9a-f]{64}$
+          title: Sha256
+          type: string
+        preserved:
+          description: True when the original bytes are archived in object storage.
+          title: Preserved
+          type: boolean
+        retrieved_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Retrieved At
+        sec_url:
+          anyOf:
+          - maxLength: 500
+            type: string
+          - type: 'null'
+          default: null
+          title: Sec Url
+      required:
+      - artifact_id
+      - kind
+      - document_name
+      - content_type
+      - size_bytes
+      - sha256
+      - preserved
+      title: ArtifactView
+      type: object
+    Availability:
+      description: Whether a single value is known. ``unavailable`` is shown as such, never as zero.
+      enum:
+      - available
+      - unavailable
+      title: Availability
+      type: string
+    AvailabilityTier:
+      description: 'Data availability tier (spec §5.1): A Ready, B Partial, C Unavailable.'
+      enum:
+      - A
+      - B
+      - C
+      title: AvailabilityTier
+      type: string
+    CalcInput:
+      properties:
+        label:
+          maxLength: 120
+          title: Label
+          type: string
+        concept:
+          description: XBRL element, e.g. 'us-gaap:Revenues'.
+          maxLength: 120
+          title: Concept
+          type: string
+        value:
+          maxLength: 40
+          pattern: ^-?[0-9]+(\.[0-9]+)?$
+          title: Value
+          type: string
+        unit:
+          maxLength: 24
+          title: Unit
+          type: string
+        period:
+          $ref: '#/components/schemas/PeriodRef'
+        accession:
+          pattern: ^[0-9]{10}-[0-9]{2}-[0-9]{6}$
+          title: Accession
+          type: string
+        cik:
+          pattern: ^[0-9]{10}$
+          title: Cik
+          type: string
+        sec_document_url:
+          anyOf:
+          - maxLength: 500
+            type: string
+          - type: 'null'
+          default: null
+          title: Sec Document Url
+      required:
+      - label
+      - concept
+      - value
+      - unit
+      - period
+      - accession
+      - cik
+      title: CalcInput
+      type: object
+    CalculationResult:
+      properties:
+        calculation_id:
+          pattern: ^[A-Za-z0-9_\-]{4,64}$
+          title: Calculation Id
+          type: string
+        metric_id:
+          pattern: ^[a-z][a-z0-9_]{1,60}$
+          title: Metric Id
+          type: string
+        label:
+          maxLength: 120
+          title: Label
+          type: string
+        cik:
+          pattern: ^[0-9]{10}$
+          title: Cik
+          type: string
+        issuer_name:
+          maxLength: 200
+          title: Issuer Name
+          type: string
+        status:
+          enum:
+          - ok
+          - ok_with_warnings
+          - not_computable
+          - not_meaningful
+          - conflict
+          title: Status
+          type: string
+        value:
+          anyOf:
+          - maxLength: 40
+            pattern: ^-?[0-9]+(\.[0-9]+)?$
+            type: string
+          - type: 'null'
+          default: null
+          title: Value
+        unit:
+          anyOf:
+          - enum:
+            - usd
+            - percent
+            - ratio
+            - multiple
+            - days
+            - shares
+            - pure
+            type: string
+          - type: 'null'
+          default: null
+          title: Unit
+        currency:
+          anyOf:
+          - pattern: ^[A-Z]{3}$
+            type: string
+          - type: 'null'
+          default: null
+          description: ISO 4217, for 'usd' values.
+          title: Currency
+        period:
+          anyOf:
+          - $ref: '#/components/schemas/PeriodRef'
+          - type: 'null'
+          default: null
+        formula:
+          maxLength: 300
+          title: Formula
+          type: string
+        inputs:
+          items:
+            $ref: '#/components/schemas/CalcInput'
+          title: Inputs
+          type: array
+        warnings:
+          items:
+            $ref: '#/components/schemas/DataWarning'
+          title: Warnings
+          type: array
+        citation_labels:
+          items:
+            pattern: ^E[0-9]{1,3}$
+            type: string
+          title: Citation Labels
+          type: array
+      required:
+      - calculation_id
+      - metric_id
+      - label
+      - cik
+      - issuer_name
+      - status
+      - formula
+      title: CalculationResult
+      type: object
+    Capabilities:
+      properties:
+        api_version:
+          title: Api Version
+          type: string
+        service_mode:
+          enum:
+          - live
+          - demo_fixture
+          title: Service Mode
+          type: string
+        max_research_ready_issuers:
+          description: Cap on the research context (ADR-0017 D-04).
+          maximum: 50
+          minimum: 1
+          title: Max Research Ready Issuers
+          type: integer
+        question_max_chars:
+          maximum: 10000
+          minimum: 100
+          title: Question Max Chars
+          type: integer
+        filing_forms:
+          items:
+            $ref: '#/components/schemas/FormOption'
+          title: Filing Forms
+          type: array
+        research_modes:
+          items:
+            $ref: '#/components/schemas/ResearchMode'
+          title: Research Modes
+          type: array
+        suggested_questions:
+          items:
+            $ref: '#/components/schemas/SuggestedQuestion'
+          title: Suggested Questions
+          type: array
+        limits:
+          $ref: '#/components/schemas/ServiceLimits'
+        advisory_version:
+          maxLength: 40
+          title: Advisory Version
+          type: string
+        comparison_enabled:
+          default: true
+          title: Comparison Enabled
+          type: boolean
+        financial_analysis_enabled:
+          default: true
+          title: Financial Analysis Enabled
+          type: boolean
+      required:
+      - api_version
+      - service_mode
+      - max_research_ready_issuers
+      - question_max_chars
+      - filing_forms
+      - research_modes
+      - suggested_questions
+      - limits
+      - advisory_version
+      title: Capabilities
+      type: object
+    CapabilitiesResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/Capabilities'
+      required:
+      - meta
+      - data
+      title: CapabilitiesResponse
+      type: object
+    CatalogueCounts:
+      properties:
+        total_discovered:
+          $ref: '#/components/schemas/Measure'
+        research_ready:
+          $ref: '#/components/schemas/Measure'
+        partial:
+          $ref: '#/components/schemas/Measure'
+        unavailable:
+          $ref: '#/components/schemas/Measure'
+        review_required:
+          $ref: '#/components/schemas/Measure'
+        last_refresh_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Last Refresh At
+      required:
+      - total_discovered
+      - research_ready
+      - partial
+      - unavailable
+      - review_required
+      title: CatalogueCounts
+      type: object
+    CatalogueFacets:
+      properties:
+        business_categories:
+          items:
+            $ref: '#/components/schemas/FacetValue'
+          title: Business Categories
+          type: array
+        sic_codes:
+          items:
+            $ref: '#/components/schemas/FacetValue'
+          title: Sic Codes
+          type: array
+        classifications:
+          items:
+            $ref: '#/components/schemas/FacetValue'
+          title: Classifications
+          type: array
+        availability_tiers:
+          items:
+            $ref: '#/components/schemas/FacetValue'
+          title: Availability Tiers
+          type: array
+      required:
+      - business_categories
+      - sic_codes
+      - classifications
+      - availability_tiers
+      title: CatalogueFacets
+      type: object
+    Citation:
+      properties:
+        label:
+          pattern: ^E[0-9]{1,3}$
+          title: Label
+          type: string
+        kind:
+          enum:
+          - filing_text
+          - xbrl_fact
+          - calculation_input
+          title: Kind
+          type: string
+        cik:
+          pattern: ^[0-9]{10}$
+          title: Cik
+          type: string
+        issuer_name:
+          maxLength: 200
+          title: Issuer Name
+          type: string
+        form:
+          $ref: '#/components/schemas/FormCode'
+        accession:
+          pattern: ^[0-9]{10}-[0-9]{2}-[0-9]{6}$
+          title: Accession
+          type: string
+        filing_date:
+          format: date
+          title: Filing Date
+          type: string
+        period_end:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: Period End
+        locator:
+          $ref: '#/components/schemas/CitationLocator'
+        excerpt:
+          anyOf:
+          - maxLength: 1500
+            type: string
+          - type: 'null'
+          default: null
+          description: Quoted evidence; plain text.
+          title: Excerpt
+        artifact_sha256:
+          anyOf:
+          - pattern: ^[0-9a-f]{64}$
+            type: string
+          - type: 'null'
+          default: null
+          title: Artifact Sha256
+        sec_document_url:
+          anyOf:
+          - maxLength: 500
+            type: string
+          - type: 'null'
+          default: null
+          title: Sec Document Url
+        sec_index_url:
+          anyOf:
+          - maxLength: 500
+            type: string
+          - type: 'null'
+          default: null
+          title: Sec Index Url
+        validation:
+          description: 'Backend validation of the excerpt against the cited chunk. Link validity is a separate matter:
+            a null or unverifiable URL simply means no link is shown.'
+          enum:
+          - verified
+          - weak_support
+          - failed
+          title: Validation
+          type: string
+        co_registrants:
+          description: '''Filed jointly with …'' names.'
+          items:
+            type: string
+          title: Co Registrants
+          type: array
+      required:
+      - label
+      - kind
+      - cik
+      - issuer_name
+      - form
+      - accession
+      - filing_date
+      - locator
+      - validation
+      title: Citation
+      type: object
+    CitationLocator:
+      properties:
+        section_id:
+          anyOf:
+          - maxLength: 80
+            type: string
+          - type: 'null'
+          default: null
+          title: Section Id
+        chunk_id:
+          anyOf:
+          - maxLength: 80
+            type: string
+          - type: 'null'
+          default: null
+          title: Chunk Id
+        page_hint:
+          anyOf:
+          - minimum: 1
+            type: integer
+          - type: 'null'
+          default: null
+          description: Approximate page; labelled 'approx.'.
+          title: Page Hint
+        label:
+          description: Human-readable locator, e.g. 'Item 1A, Risk Factors'.
+          maxLength: 200
+          title: Label
+          type: string
+      required:
+      - label
+      title: CitationLocator
+      type: object
+    Classification:
+      description: Eligibility classification (spec §3.2). ``excluded`` issuers are never returned to the public
+        UI.
+      enum:
+      - core
+      - adjacent
+      - review_required
+      title: Classification
+      type: string
+    CompanyFactsCoverage:
+      properties:
+        status:
+          enum:
+          - available
+          - partial
+          - missing
+          - not_checked
+          title: Status
+          type: string
+        concepts_required:
+          minimum: 0
+          title: Concepts Required
+          type: integer
+        concepts_present:
+          minimum: 0
+          title: Concepts Present
+          type: integer
+        last_fetched_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Last Fetched At
+        concepts:
+          items:
+            $ref: '#/components/schemas/ConceptCoverage'
+          title: Concepts
+          type: array
+      required:
+      - status
+      - concepts_required
+      - concepts_present
+      title: CompanyFactsCoverage
+      type: object
+    ComparisonColumn:
+      properties:
+        cik:
+          pattern: ^[0-9]{10}$
+          title: Cik
+          type: string
+        name:
+          maxLength: 200
+          title: Name
+          type: string
+        ticker:
+          anyOf:
+          - type: string
+          - type: 'null'
+          default: null
+          title: Ticker
+        fiscal_year_end:
+          anyOf:
+          - pattern: ^[0-9]{4}$
+            type: string
+          - type: 'null'
+          default: null
+          title: Fiscal Year End
+        period_end:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          description: Period end the backend resolved for this issuer.
+          title: Period End
+      required:
+      - cik
+      - name
+      title: ComparisonColumn
+      type: object
+    ComparisonRequest:
+      additionalProperties: false
+      properties:
+        ciks:
+          items:
+            pattern: ^[0-9]{10}$
+            type: string
+          maxItems: 12
+          minItems: 2
+          title: Ciks
+          type: array
+        metric_ids:
+          items:
+            type: string
+          maxItems: 30
+          minItems: 1
+          title: Metric Ids
+          type: array
+        period:
+          $ref: '#/components/schemas/PeriodSelector'
+      required:
+      - ciks
+      - metric_ids
+      title: ComparisonRequest
+      type: object
+    ComparisonResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/ComparisonResult'
+      required:
+      - meta
+      - data
+      title: ComparisonResponse
+      type: object
+    ComparisonResult:
+      properties:
+        metrics:
+          items:
+            $ref: '#/components/schemas/MetricDef'
+          title: Metrics
+          type: array
+        columns:
+          items:
+            $ref: '#/components/schemas/ComparisonColumn'
+          title: Columns
+          type: array
+        cells:
+          items:
+            $ref: '#/components/schemas/MetricCell'
+          title: Cells
+          type: array
+        consistency:
+          $ref: '#/components/schemas/Consistency'
+      required:
+      - metrics
+      - columns
+      - cells
+      - consistency
+      title: ComparisonResult
+      type: object
+    ComponentHealth:
+      properties:
+        id:
+          enum:
+          - sec_edgar
+          - iit_chat
+          - iit_embeddings
+          - qdrant
+          - postgres
+          - object_storage
+          - api
+          title: Id
+          type: string
+        label:
+          maxLength: 80
+          title: Label
+          type: string
+        state:
+          enum:
+          - ok
+          - degraded
+          - down
+          - unknown
+          title: State
+          type: string
+        checked_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Checked At
+        latency_ms:
+          anyOf:
+          - minimum: 0
+            type: integer
+          - type: 'null'
+          default: null
+          title: Latency Ms
+        detail:
+          anyOf:
+          - maxLength: 200
+            type: string
+          - type: 'null'
+          default: null
+          description: Safe, non-sensitive summary.
+          title: Detail
+      required:
+      - id
+      - label
+      - state
+      title: ComponentHealth
+      type: object
+    ComponentReadiness:
+      properties:
+        ready:
+          title: Ready
+          type: boolean
+        detail:
+          anyOf:
+          - maxLength: 200
+            type: string
+          - type: 'null'
+          default: null
+          title: Detail
+      required:
+      - ready
+      title: ComponentReadiness
+      type: object
+    ConceptCoverage:
+      properties:
+        concept:
+          description: Standard concept group, e.g. 'Revenue'.
+          maxLength: 80
+          title: Concept
+          type: string
+        present:
+          title: Present
+          type: boolean
+        tag_used:
+          anyOf:
+          - maxLength: 120
+            type: string
+          - type: 'null'
+          default: null
+          description: XBRL element used.
+          title: Tag Used
+        latest_period_end:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: Latest Period End
+      required:
+      - concept
+      - present
+      title: ConceptCoverage
+      type: object
+    Consistency:
+      properties:
+        periods_aligned:
+          title: Periods Aligned
+          type: boolean
+        units_consistent:
+          title: Units Consistent
+          type: boolean
+        currency_consistent:
+          title: Currency Consistent
+          type: boolean
+        comparable:
+          description: False when periods, units or currencies differ enough that a side-by-side reading misleads.
+          title: Comparable
+          type: boolean
+        notes:
+          items:
+            $ref: '#/components/schemas/DataWarning'
+          title: Notes
+          type: array
+      required:
+      - periods_aligned
+      - units_consistent
+      - currency_consistent
+      - comparable
+      title: Consistency
+      type: object
+    ContextExclusion:
+      properties:
+        cik:
+          pattern: ^[0-9]{10}$
+          title: Cik
+          type: string
+        name:
+          maxLength: 200
+          title: Name
+          type: string
+        reason:
+          enum:
+          - not_research_ready
+          - cap_reached
+          - not_found
+          - outside_scope
+          title: Reason
+          type: string
+      required:
+      - cik
+      - name
+      - reason
+      title: ContextExclusion
+      type: object
+    DailyCount:
+      properties:
+        day:
+          format: date
+          title: Day
+          type: string
+        count:
+          minimum: 0
+          title: Count
+          type: integer
+      required:
+      - day
+      - count
+      title: DailyCount
+      type: object
+    DashboardResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/DashboardSummary'
+      required:
+      - meta
+      - data
+      title: DashboardResponse
+      type: object
+    DashboardSummary:
+      properties:
+        catalogue:
+          $ref: '#/components/schemas/CatalogueCounts'
+        coverage:
+          items:
+            $ref: '#/components/schemas/FormCoverage'
+          title: Coverage
+          type: array
+        ingestion:
+          $ref: '#/components/schemas/IngestionActivity'
+        latest_filings:
+          items:
+            $ref: '#/components/schemas/FilingSummary'
+          title: Latest Filings
+          type: array
+        research_activity:
+          $ref: '#/components/schemas/ResearchActivity'
+        health:
+          items:
+            $ref: '#/components/schemas/ComponentHealth'
+          title: Health
+          type: array
+      required:
+      - catalogue
+      - coverage
+      - ingestion
+      - latest_filings
+      - research_activity
+      - health
+      title: DashboardSummary
+      type: object
+    DataProcessor:
+      properties:
+        name:
+          maxLength: 100
+          title: Name
+          type: string
+        role:
+          maxLength: 200
+          title: Role
+          type: string
+        receives:
+          description: What data this processor can receive.
+          maxLength: 300
+          title: Receives
+          type: string
+      required:
+      - name
+      - role
+      - receives
+      title: DataProcessor
+      type: object
+    DataQuality:
+      properties:
+        ingestion_status:
+          enum:
+          - complete
+          - partial
+          - in_progress
+          - failed
+          - not_started
+          title: Ingestion Status
+          type: string
+        last_ingestion_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Last Ingestion At
+        indexed_filings:
+          minimum: 0
+          title: Indexed Filings
+          type: integer
+        total_tracked_filings:
+          minimum: 0
+          title: Total Tracked Filings
+          type: integer
+        issues:
+          items:
+            $ref: '#/components/schemas/QualityIssue'
+          title: Issues
+          type: array
+      required:
+      - ingestion_status
+      - indexed_filings
+      - total_tracked_filings
+      title: DataQuality
+      type: object
+    DataWarning:
+      description: A user-facing data warning from the warning catalogue (J §6). ``message`` is final display text.
+      properties:
+        code:
+          maxLength: 64
+          pattern: ^[A-Z][A-Z0-9_]*$
+          title: Code
+          type: string
+        message:
+          maxLength: 400
+          title: Message
+          type: string
+        severity:
+          default: caution
+          enum:
+          - info
+          - caution
+          - critical
+          title: Severity
+          type: string
+        cik:
+          anyOf:
+          - pattern: ^[0-9]{10}$
+            type: string
+          - type: 'null'
+          default: null
+          title: Cik
+      required:
+      - code
+      - message
+      title: DataWarning
+      type: object
+    Domicile:
+      properties:
+        us_domiciled:
+          title: Us Domiciled
+          type: boolean
+        jurisdiction:
+          description: State or country of incorporation, e.g. 'Delaware'.
+          maxLength: 80
+          title: Jurisdiction
+          type: string
+        label:
+          description: Display text, e.g. 'Incorporated in Ireland · US-listed'.
+          maxLength: 120
+          title: Label
+          type: string
+      required:
+      - us_domiciled
+      - jurisdiction
+      - label
+      title: Domicile
+      type: object
+    EligibilityDecision:
+      properties:
+        classification:
+          $ref: '#/components/schemas/Classification'
+        basis:
+          enum:
+          - rule
+          - manual
+          title: Basis
+          type: string
+        rules_version:
+          maxLength: 40
+          title: Rules Version
+          type: string
+        rationale:
+          description: Why the issuer is in (or out of) the core universe.
+          maxLength: 800
+          title: Rationale
+          type: string
+        reason_codes:
+          items:
+            type: string
+          title: Reason Codes
+          type: array
+        reviewer:
+          anyOf:
+          - maxLength: 80
+            type: string
+          - type: 'null'
+          default: null
+          title: Reviewer
+        decided_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Decided At
+      required:
+      - classification
+      - basis
+      - rules_version
+      - rationale
+      title: EligibilityDecision
+      type: object
+    EmbeddingReadiness:
+      properties:
+        ready:
+          title: Ready
+          type: boolean
+        detail:
+          anyOf:
+          - maxLength: 200
+            type: string
+          - type: 'null'
+          default: null
+          title: Detail
+        model:
+          maxLength: 80
+          title: Model
+          type: string
+        dimensions:
+          minimum: 1
+          title: Dimensions
+          type: integer
+        chunks_embedded:
+          $ref: '#/components/schemas/Measure'
+        chunks_total:
+          $ref: '#/components/schemas/Measure'
+      required:
+      - ready
+      - model
+      - dimensions
+      - chunks_embedded
+      - chunks_total
+      title: EmbeddingReadiness
+      type: object
+    ErrorBody:
+      description: Error detail. ``code`` is an open vocabulary; unknown codes are shown with their ``message``.
+      properties:
+        code:
+          maxLength: 64
+          pattern: ^[A-Z][A-Z0-9_]*$
+          title: Code
+          type: string
+        message:
+          description: Safe to show verbatim. Never contains secrets.
+          maxLength: 300
+          title: Message
+          type: string
+        retryable:
+          default: false
+          title: Retryable
+          type: boolean
+        retry_after_seconds:
+          anyOf:
+          - maximum: 86400
+            minimum: 0
+            type: integer
+          - type: 'null'
+          default: null
+          title: Retry After Seconds
+        request_id:
+          anyOf:
+          - pattern: ^[A-Za-z0-9_\-]{8,64}$
+            type: string
+          - type: 'null'
+          default: null
+          title: Request Id
+        details:
+          additionalProperties:
+            anyOf:
+            - type: string
+            - type: integer
+            - type: number
+            - type: boolean
+            - type: 'null'
+          title: Details
+          type: object
+      required:
+      - code
+      - message
+      title: ErrorBody
+      type: object
+    ErrorEnvelope:
+      properties:
+        error:
+          $ref: '#/components/schemas/ErrorBody'
+      required:
+      - error
+      title: ErrorEnvelope
+      type: object
+    FacetValue:
+      properties:
+        value:
+          maxLength: 80
+          title: Value
+          type: string
+        label:
+          maxLength: 120
+          title: Label
+          type: string
+        count:
+          minimum: 0
+          title: Count
+          type: integer
+      required:
+      - value
+      - label
+      - count
+      title: FacetValue
+      type: object
+    FacetsResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/CatalogueFacets'
+      required:
+      - meta
+      - data
+      title: FacetsResponse
+      type: object
+    FactSource:
+      description: The filing a figure came from — every metric cell cites at least one (or says why it cannot).
+      properties:
+        cik:
+          pattern: ^[0-9]{10}$
+          title: Cik
+          type: string
+        accession:
+          pattern: ^[0-9]{10}-[0-9]{2}-[0-9]{6}$
+          title: Accession
+          type: string
+        form:
+          $ref: '#/components/schemas/FormCode'
+        filing_date:
+          format: date
+          title: Filing Date
+          type: string
+        concept:
+          description: XBRL element or 'derived'.
+          maxLength: 120
+          title: Concept
+          type: string
+        sec_document_url:
+          anyOf:
+          - maxLength: 500
+            type: string
+          - type: 'null'
+          default: null
+          title: Sec Document Url
+        sec_index_url:
+          anyOf:
+          - maxLength: 500
+            type: string
+          - type: 'null'
+          default: null
+          title: Sec Index Url
+      required:
+      - cik
+      - accession
+      - form
+      - filing_date
+      - concept
+      title: FactSource
+      type: object
+    FailureSummary:
+      properties:
+        occurred_at:
+          format: date-time
+          title: Occurred At
+          type: string
+        stage:
+          enum:
+          - retrieve
+          - archive
+          - parse
+          - xbrl
+          - chunk
+          - embed
+          - index
+          - other
+          title: Stage
+          type: string
+        cik:
+          anyOf:
+          - pattern: ^[0-9]{10}$
+            type: string
+          - type: 'null'
+          default: null
+          title: Cik
+        accession:
+          anyOf:
+          - pattern: ^[0-9]{10}-[0-9]{2}-[0-9]{6}$
+            type: string
+          - type: 'null'
+          default: null
+          title: Accession
+        error_code:
+          maxLength: 64
+          title: Error Code
+          type: string
+        message:
+          maxLength: 200
+          title: Message
+          type: string
+      required:
+      - occurred_at
+      - stage
+      - error_code
+      - message
+      title: FailureSummary
+      type: object
+    FilingDetail:
+      properties:
+        cik:
+          pattern: ^[0-9]{10}$
+          title: Cik
+          type: string
+        issuer_name:
+          maxLength: 200
+          title: Issuer Name
+          type: string
+        accession:
+          pattern: ^[0-9]{10}-[0-9]{2}-[0-9]{6}$
+          title: Accession
+          type: string
+        form:
+          $ref: '#/components/schemas/FormCode'
+        filing_date:
+          format: date
+          title: Filing Date
+          type: string
+        period_of_report:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: Period Of Report
+        primary_document:
+          maxLength: 200
+          title: Primary Document
+          type: string
+        is_amendment:
+          default: false
+          title: Is Amendment
+          type: boolean
+        items:
+          description: 8-K item numbers, e.g. ['2.02', '9.01'].
+          items:
+            type: string
+          title: Items
+          type: array
+        sec_document_url:
+          anyOf:
+          - maxLength: 500
+            type: string
+          - type: 'null'
+          default: null
+          description: https://www.sec.gov/Archives/... URL of the primary document; None when not verified.
+          title: Sec Document Url
+        sec_index_url:
+          anyOf:
+          - maxLength: 500
+            type: string
+          - type: 'null'
+          default: null
+          title: Sec Index Url
+        processing:
+          enum:
+          - complete
+          - partial
+          - in_progress
+          - failed
+          - not_started
+          title: Processing
+          type: string
+        stages:
+          items:
+            $ref: '#/components/schemas/ProcessingStage'
+          title: Stages
+          type: array
+        artifacts:
+          items:
+            $ref: '#/components/schemas/ArtifactView'
+          title: Artifacts
+          type: array
+        sections:
+          items:
+            $ref: '#/components/schemas/SectionView'
+          title: Sections
+          type: array
+        xbrl:
+          $ref: '#/components/schemas/XbrlSummary'
+        chunk_count:
+          minimum: 0
+          title: Chunk Count
+          type: integer
+        index_ready:
+          title: Index Ready
+          type: boolean
+      required:
+      - cik
+      - issuer_name
+      - accession
+      - form
+      - filing_date
+      - primary_document
+      - processing
+      - stages
+      - artifacts
+      - sections
+      - xbrl
+      - chunk_count
+      - index_ready
+      title: FilingDetail
+      type: object
+    FilingDetailResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/FilingDetail'
+      required:
+      - meta
+      - data
+      title: FilingDetailResponse
+      type: object
+    FilingPageData:
+      properties:
+        total:
+          anyOf:
+          - minimum: 0
+            type: integer
+          - type: 'null'
+          default: null
+          description: Total matches when cheap to compute.
+          title: Total
+        next_cursor:
+          anyOf:
+          - maxLength: 200
+            type: string
+          - type: 'null'
+          default: null
+          title: Next Cursor
+        items:
+          items:
+            $ref: '#/components/schemas/FilingSummary'
+          title: Items
+          type: array
+      required:
+      - items
+      title: FilingPageData
+      type: object
+    FilingPageResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/FilingPageData'
+      required:
+      - meta
+      - data
+      title: FilingPageResponse
+      type: object
+    FilingSummary:
+      properties:
+        cik:
+          pattern: ^[0-9]{10}$
+          title: Cik
+          type: string
+        issuer_name:
+          maxLength: 200
+          title: Issuer Name
+          type: string
+        accession:
+          pattern: ^[0-9]{10}-[0-9]{2}-[0-9]{6}$
+          title: Accession
+          type: string
+        form:
+          $ref: '#/components/schemas/FormCode'
+        filing_date:
+          format: date
+          title: Filing Date
+          type: string
+        period_of_report:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: Period Of Report
+        primary_document:
+          maxLength: 200
+          title: Primary Document
+          type: string
+        is_amendment:
+          default: false
+          title: Is Amendment
+          type: boolean
+        items:
+          description: 8-K item numbers, e.g. ['2.02', '9.01'].
+          items:
+            type: string
+          title: Items
+          type: array
+        sec_document_url:
+          anyOf:
+          - maxLength: 500
+            type: string
+          - type: 'null'
+          default: null
+          description: https://www.sec.gov/Archives/... URL of the primary document; None when not verified.
+          title: Sec Document Url
+        sec_index_url:
+          anyOf:
+          - maxLength: 500
+            type: string
+          - type: 'null'
+          default: null
+          title: Sec Index Url
+        processing:
+          enum:
+          - complete
+          - partial
+          - in_progress
+          - failed
+          - not_started
+          title: Processing
+          type: string
+      required:
+      - cik
+      - issuer_name
+      - accession
+      - form
+      - filing_date
+      - primary_document
+      - processing
+      title: FilingSummary
+      type: object
+    FinancialSeries:
+      properties:
+        cik:
+          pattern: ^[0-9]{10}$
+          title: Cik
+          type: string
+        issuer_name:
+          maxLength: 200
+          title: Issuer Name
+          type: string
+        frequency:
+          enum:
+          - annual
+          - quarterly
+          title: Frequency
+          type: string
+        series:
+          items:
+            $ref: '#/components/schemas/MetricSeries'
+          title: Series
+          type: array
+        notes:
+          items:
+            $ref: '#/components/schemas/DataWarning'
+          title: Notes
+          type: array
+      required:
+      - cik
+      - issuer_name
+      - frequency
+      - series
+      title: FinancialSeries
+      type: object
+    FinancialSeriesResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/FinancialSeries'
+      required:
+      - meta
+      - data
+      title: FinancialSeriesResponse
+      type: object
+    FormAvailability:
+      properties:
+        form:
+          $ref: '#/components/schemas/FormCode'
+        count_365d:
+          minimum: 0
+          title: Count 365D
+          type: integer
+        latest_filing_date:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: Latest Filing Date
+        latest_accession:
+          anyOf:
+          - pattern: ^[0-9]{10}-[0-9]{2}-[0-9]{6}$
+            type: string
+          - type: 'null'
+          default: null
+          title: Latest Accession
+        next_expected_due:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: Next Expected Due
+        status:
+          default: unknown
+          enum:
+          - current
+          - overdue
+          - none_expected
+          - unknown
+          title: Status
+          type: string
+      required:
+      - form
+      - count_365d
+      title: FormAvailability
+      type: object
+    FormCode:
+      description: SEC form types in scope for the research corpus (10-K, 10-Q and selected 8-K; amendments as /A).
+      enum:
+      - 10-K
+      - 10-K/A
+      - 10-Q
+      - 10-Q/A
+      - 8-K
+      - 8-K/A
+      title: FormCode
+      type: string
+    FormCoverage:
+      properties:
+        form:
+          $ref: '#/components/schemas/FormCode'
+        filings_tracked:
+          $ref: '#/components/schemas/Measure'
+        filings_indexed:
+          $ref: '#/components/schemas/Measure'
+        issuers_with_filing:
+          $ref: '#/components/schemas/Measure'
+      required:
+      - form
+      - filings_tracked
+      - filings_indexed
+      - issuers_with_filing
+      title: FormCoverage
+      type: object
+    FormOption:
+      properties:
+        code:
+          $ref: '#/components/schemas/FormCode'
+        label:
+          maxLength: 60
+          title: Label
+          type: string
+      required:
+      - code
+      - label
+      title: FormOption
+      type: object
+    FormerName:
+      properties:
+        name:
+          maxLength: 200
+          title: Name
+          type: string
+        from_date:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: From Date
+        to_date:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: To Date
+      required:
+      - name
+      title: FormerName
+      type: object
+    Health:
+      properties:
+        status:
+          const: ok
+          title: Status
+          type: string
+        api_version:
+          title: Api Version
+          type: string
+        server_time:
+          format: date-time
+          title: Server Time
+          type: string
+      required:
+      - status
+      - api_version
+      - server_time
+      title: Health
+      type: object
+    HealthResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/Health'
+      required:
+      - meta
+      - data
+      title: HealthResponse
+      type: object
+    IndexReadiness:
+      properties:
+        ready:
+          title: Ready
+          type: boolean
+        detail:
+          anyOf:
+          - maxLength: 200
+            type: string
+          - type: 'null'
+          default: null
+          title: Detail
+        schema_version:
+          anyOf:
+          - maxLength: 40
+            type: string
+          - type: 'null'
+          default: null
+          title: Schema Version
+        points:
+          $ref: '#/components/schemas/Measure'
+      required:
+      - ready
+      - points
+      title: IndexReadiness
+      type: object
+    IngestionActivity:
+      properties:
+        last_activity_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Last Activity At
+        running:
+          $ref: '#/components/schemas/Measure'
+        queued:
+          $ref: '#/components/schemas/Measure'
+        failed_24h:
+          $ref: '#/components/schemas/Measure'
+        recent:
+          items:
+            $ref: '#/components/schemas/JobSummary'
+          title: Recent
+          type: array
+      required:
+      - running
+      - queued
+      - failed_24h
+      title: IngestionActivity
+      type: object
+    IssuerDetail:
+      properties:
+        cik:
+          pattern: ^[0-9]{10}$
+          title: Cik
+          type: string
+        name:
+          maxLength: 200
+          title: Name
+          type: string
+        tickers:
+          items:
+            $ref: '#/components/schemas/TickerAlias'
+          title: Tickers
+          type: array
+        business_category:
+          maxLength: 80
+          title: Business Category
+          type: string
+        sic:
+          pattern: ^[0-9]{4}$
+          title: Sic
+          type: string
+        sic_description:
+          maxLength: 120
+          title: Sic Description
+          type: string
+        domicile:
+          $ref: '#/components/schemas/Domicile'
+        classification:
+          $ref: '#/components/schemas/Classification'
+        availability_tier:
+          $ref: '#/components/schemas/AvailabilityTier'
+        readiness:
+          $ref: '#/components/schemas/Readiness'
+        research_ready:
+          description: Authoritative flag computed by the backend. The UI never derives readiness itself.
+          title: Research Ready
+          type: boolean
+        last_availability_check_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Last Availability Check At
+        latest_filing:
+          anyOf:
+          - $ref: '#/components/schemas/LatestFiling'
+          - type: 'null'
+          default: null
+        latest_qualifying_filing_date:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          description: Most recent qualifying filing date used by the D-04 issuer ordering (ADR-0017).
+          title: Latest Qualifying Filing Date
+        filing_counts_365d:
+          additionalProperties:
+            type: integer
+          description: Count of filings by form in the trailing 365 days.
+          title: Filing Counts 365D
+          type: object
+        warnings:
+          items:
+            $ref: '#/components/schemas/DataWarning'
+          title: Warnings
+          type: array
+        former_names:
+          items:
+            $ref: '#/components/schemas/FormerName'
+          title: Former Names
+          type: array
+        business_description:
+          anyOf:
+          - maxLength: 2000
+            type: string
+          - type: 'null'
+          default: null
+          title: Business Description
+        business_description_source:
+          anyOf:
+          - maxLength: 200
+            type: string
+          - type: 'null'
+          default: null
+          description: Filing the description was taken from.
+          title: Business Description Source
+        sic_observations:
+          items:
+            $ref: '#/components/schemas/SicObservation'
+          title: Sic Observations
+          type: array
+        eligibility:
+          $ref: '#/components/schemas/EligibilityDecision'
+        filer_category:
+          anyOf:
+          - maxLength: 60
+            type: string
+          - type: 'null'
+          default: null
+          title: Filer Category
+        fiscal_year_end:
+          anyOf:
+          - pattern: ^[0-9]{4}$
+            type: string
+          - type: 'null'
+          default: null
+          description: MMDD.
+          title: Fiscal Year End
+        form_availability:
+          items:
+            $ref: '#/components/schemas/FormAvailability'
+          title: Form Availability
+          type: array
+        latest_reporting_period:
+          anyOf:
+          - $ref: '#/components/schemas/PeriodRef'
+          - type: 'null'
+          default: null
+        company_facts:
+          $ref: '#/components/schemas/CompanyFactsCoverage'
+        data_quality:
+          $ref: '#/components/schemas/DataQuality'
+        source_references:
+          items:
+            $ref: '#/components/schemas/SourceReference'
+          title: Source References
+          type: array
+      required:
+      - cik
+      - name
+      - business_category
+      - sic
+      - sic_description
+      - domicile
+      - classification
+      - availability_tier
+      - readiness
+      - research_ready
+      - eligibility
+      - company_facts
+      - data_quality
+      title: IssuerDetail
+      type: object
+    IssuerDetailResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/IssuerDetail'
+      required:
+      - meta
+      - data
+      title: IssuerDetailResponse
+      type: object
+    IssuerFreshness:
+      properties:
+        cik:
+          pattern: ^[0-9]{10}$
+          title: Cik
+          type: string
+        issuer_name:
+          maxLength: 200
+          title: Issuer Name
+          type: string
+        availability_checked_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Availability Checked At
+        latest_filing_date:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: Latest Filing Date
+        stale:
+          default: false
+          title: Stale
+          type: boolean
+      required:
+      - cik
+      - issuer_name
+      title: IssuerFreshness
+      type: object
+    IssuerPageData:
+      properties:
+        total:
+          anyOf:
+          - minimum: 0
+            type: integer
+          - type: 'null'
+          default: null
+          description: Total matches when cheap to compute.
+          title: Total
+        next_cursor:
+          anyOf:
+          - maxLength: 200
+            type: string
+          - type: 'null'
+          default: null
+          title: Next Cursor
+        items:
+          items:
+            $ref: '#/components/schemas/IssuerSummary'
+          title: Items
+          type: array
+        snapshot_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          description: When availability was last computed.
+          title: Snapshot At
+      required:
+      - items
+      title: IssuerPageData
+      type: object
+    IssuerPageResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/IssuerPageData'
+      required:
+      - meta
+      - data
+      title: IssuerPageResponse
+      type: object
+    IssuerSummary:
+      properties:
+        cik:
+          pattern: ^[0-9]{10}$
+          title: Cik
+          type: string
+        name:
+          maxLength: 200
+          title: Name
+          type: string
+        tickers:
+          items:
+            $ref: '#/components/schemas/TickerAlias'
+          title: Tickers
+          type: array
+        business_category:
+          maxLength: 80
+          title: Business Category
+          type: string
+        sic:
+          pattern: ^[0-9]{4}$
+          title: Sic
+          type: string
+        sic_description:
+          maxLength: 120
+          title: Sic Description
+          type: string
+        domicile:
+          $ref: '#/components/schemas/Domicile'
+        classification:
+          $ref: '#/components/schemas/Classification'
+        availability_tier:
+          $ref: '#/components/schemas/AvailabilityTier'
+        readiness:
+          $ref: '#/components/schemas/Readiness'
+        research_ready:
+          description: Authoritative flag computed by the backend. The UI never derives readiness itself.
+          title: Research Ready
+          type: boolean
+        last_availability_check_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Last Availability Check At
+        latest_filing:
+          anyOf:
+          - $ref: '#/components/schemas/LatestFiling'
+          - type: 'null'
+          default: null
+        latest_qualifying_filing_date:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          description: Most recent qualifying filing date used by the D-04 issuer ordering (ADR-0017).
+          title: Latest Qualifying Filing Date
+        filing_counts_365d:
+          additionalProperties:
+            type: integer
+          description: Count of filings by form in the trailing 365 days.
+          title: Filing Counts 365D
+          type: object
+        warnings:
+          items:
+            $ref: '#/components/schemas/DataWarning'
+          title: Warnings
+          type: array
+      required:
+      - cik
+      - name
+      - business_category
+      - sic
+      - sic_description
+      - domicile
+      - classification
+      - availability_tier
+      - readiness
+      - research_ready
+      title: IssuerSummary
+      type: object
+    JobSummary:
+      properties:
+        job_id:
+          pattern: ^[A-Za-z0-9_\-]{8,64}$
+          title: Job Id
+          type: string
+        kind:
+          enum:
+          - catalogue_refresh
+          - availability_check
+          - filing_ingest
+          - xbrl_extract
+          - index_build
+          title: Kind
+          type: string
+        status:
+          enum:
+          - queued
+          - running
+          - succeeded
+          - failed
+          title: Status
+          type: string
+        cik:
+          anyOf:
+          - pattern: ^[0-9]{10}$
+            type: string
+          - type: 'null'
+          default: null
+          title: Cik
+        accession:
+          anyOf:
+          - pattern: ^[0-9]{10}-[0-9]{2}-[0-9]{6}$
+            type: string
+          - type: 'null'
+          default: null
+          title: Accession
+        started_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Started At
+        finished_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Finished At
+        error_code:
+          anyOf:
+          - maxLength: 64
+            type: string
+          - type: 'null'
+          default: null
+          title: Error Code
+        message:
+          anyOf:
+          - maxLength: 200
+            type: string
+          - type: 'null'
+          default: null
+          title: Message
+      required:
+      - job_id
+      - kind
+      - status
+      title: JobSummary
+      type: object
+    LatestFiling:
+      properties:
+        form:
+          $ref: '#/components/schemas/FormCode'
+        filing_date:
+          format: date
+          title: Filing Date
+          type: string
+        accession:
+          pattern: ^[0-9]{10}-[0-9]{2}-[0-9]{6}$
+          title: Accession
+          type: string
+      required:
+      - form
+      - filing_date
+      - accession
+      title: LatestFiling
+      type: object
+    Measure:
+      description: An integer KPI that may be unknown. ``value`` is None exactly when ``availability`` is unavailable.
+      properties:
+        value:
+          anyOf:
+          - minimum: 0
+            type: integer
+          - type: 'null'
+          default: null
+          title: Value
+        availability:
+          $ref: '#/components/schemas/Availability'
+          default: available
+        reason:
+          anyOf:
+          - maxLength: 200
+            type: string
+          - type: 'null'
+          default: null
+          title: Reason
+      title: Measure
+      type: object
+    MetricCatalogue:
+      properties:
+        metrics:
+          items:
+            $ref: '#/components/schemas/MetricDef'
+          title: Metrics
+          type: array
+      required:
+      - metrics
+      title: MetricCatalogue
+      type: object
+    MetricCatalogueResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/MetricCatalogue'
+      required:
+      - meta
+      - data
+      title: MetricCatalogueResponse
+      type: object
+    MetricCell:
+      properties:
+        cik:
+          pattern: ^[0-9]{10}$
+          title: Cik
+          type: string
+        metric_id:
+          title: Metric Id
+          type: string
+        status:
+          enum:
+          - ok
+          - ok_with_warnings
+          - not_computable
+          - not_meaningful
+          - conflict
+          title: Status
+          type: string
+        value:
+          anyOf:
+          - maxLength: 40
+            pattern: ^-?[0-9]+(\.[0-9]+)?$
+            type: string
+          - type: 'null'
+          default: null
+          title: Value
+        unit:
+          anyOf:
+          - enum:
+            - usd
+            - percent
+            - ratio
+            - multiple
+            - days
+            - shares
+            - pure
+            type: string
+          - type: 'null'
+          default: null
+          title: Unit
+        currency:
+          anyOf:
+          - pattern: ^[A-Z]{3}$
+            type: string
+          - type: 'null'
+          default: null
+          description: ISO 4217, for 'usd' values.
+          title: Currency
+        period:
+          anyOf:
+          - $ref: '#/components/schemas/PeriodRef'
+          - type: 'null'
+          default: null
+        sources:
+          items:
+            $ref: '#/components/schemas/FactSource'
+          title: Sources
+          type: array
+        warnings:
+          items:
+            $ref: '#/components/schemas/DataWarning'
+          title: Warnings
+          type: array
+        reason:
+          anyOf:
+          - maxLength: 300
+            type: string
+          - type: 'null'
+          default: null
+          description: Why a cell is empty.
+          title: Reason
+        calculation_id:
+          anyOf:
+          - maxLength: 64
+            type: string
+          - type: 'null'
+          default: null
+          title: Calculation Id
+      required:
+      - cik
+      - metric_id
+      - status
+      title: MetricCell
+      type: object
+    MetricDef:
+      properties:
+        id:
+          pattern: ^[a-z][a-z0-9_]{1,60}$
+          title: Id
+          type: string
+        label:
+          maxLength: 80
+          title: Label
+          type: string
+        category:
+          enum:
+          - size
+          - growth
+          - profitability
+          - margins
+          - leverage
+          - liquidity
+          - cash_flow
+          - capital_intensity
+          - returns
+          title: Category
+          type: string
+        unit:
+          enum:
+          - usd
+          - percent
+          - ratio
+          - multiple
+          - days
+          - shares
+          - pure
+          title: Unit
+          type: string
+        definition:
+          maxLength: 400
+          title: Definition
+          type: string
+        formula:
+          maxLength: 300
+          title: Formula
+          type: string
+        non_equivalence_note:
+          anyOf:
+          - maxLength: 300
+            type: string
+          - type: 'null'
+          default: null
+          description: Why this figure differs from an issuer's own non-GAAP figure.
+          title: Non Equivalence Note
+      required:
+      - id
+      - label
+      - category
+      - unit
+      - definition
+      - formula
+      title: MetricDef
+      type: object
+    MetricSeries:
+      properties:
+        metric:
+          $ref: '#/components/schemas/MetricDef'
+        points:
+          items:
+            $ref: '#/components/schemas/SeriesPoint'
+          title: Points
+          type: array
+      required:
+      - metric
+      - points
+      title: MetricSeries
+      type: object
+    PeriodRef:
+      description: A reporting period. Instants (balance sheet) have ``start`` None.
+      properties:
+        start:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: Start
+        end:
+          format: date
+          title: End
+          type: string
+        fiscal_year:
+          anyOf:
+          - maximum: 2100
+            minimum: 1990
+            type: integer
+          - type: 'null'
+          default: null
+          title: Fiscal Year
+        fiscal_period:
+          anyOf:
+          - enum:
+            - FY
+            - Q1
+            - Q2
+            - Q3
+            - Q4
+            - H1
+            - H2
+            type: string
+          - type: 'null'
+          default: null
+          title: Fiscal Period
+        label:
+          description: Display label such as 'FY2025' or 'Q3 2026'.
+          maxLength: 40
+          title: Label
+          type: string
+      required:
+      - end
+      - label
+      title: PeriodRef
+      type: object
+    PeriodSelector:
+      additionalProperties: false
+      properties:
+        basis:
+          default: latest_fy
+          enum:
+          - latest_fy
+          - fiscal_year
+          - latest_quarter
+          - as_of
+          title: Basis
+          type: string
+        fiscal_year:
+          anyOf:
+          - maximum: 2100
+            minimum: 1990
+            type: integer
+          - type: 'null'
+          default: null
+          title: Fiscal Year
+        as_of:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: As Of
+      title: PeriodSelector
+      type: object
+    ProcessingStage:
+      description: 'One step of the chain: retrieved -> archived -> parsed -> xbrl -> chunked -> embedded -> indexed.'
+      properties:
+        stage:
+          enum:
+          - retrieved
+          - archived
+          - parsed
+          - xbrl_extracted
+          - chunked
+          - embedded
+          - indexed
+          title: Stage
+          type: string
+        state:
+          $ref: '#/components/schemas/StageState'
+        completed_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Completed At
+        message:
+          anyOf:
+          - maxLength: 200
+            type: string
+          - type: 'null'
+          default: null
+          title: Message
+      required:
+      - stage
+      - state
+      title: ProcessingStage
+      type: object
+    ProgressStep:
+      properties:
+        id:
+          enum:
+          - scope
+          - plan
+          - retrieve
+          - calculate
+          - write
+          - verify
+          title: Id
+          type: string
+        label:
+          maxLength: 60
+          title: Label
+          type: string
+        state:
+          enum:
+          - pending
+          - running
+          - done
+          - skipped
+          title: State
+          type: string
+      required:
+      - id
+      - label
+      - state
+      title: ProgressStep
+      type: object
+    Provenance:
+      description: Where the numbers in a response came from. The UI labels every page with this (never hides it).
+      enum:
+      - live
+      - cached
+      - demo_fixture
+      title: Provenance
+      type: string
+    QualityIssue:
+      properties:
+        code:
+          maxLength: 64
+          title: Code
+          type: string
+        severity:
+          enum:
+          - info
+          - caution
+          - critical
+          title: Severity
+          type: string
+        message:
+          maxLength: 300
+          title: Message
+          type: string
+      required:
+      - code
+      - severity
+      - message
+      title: QualityIssue
+      type: object
+    QueryAccepted:
+      properties:
+        query_id:
+          pattern: ^[A-Za-z0-9_\-]{8,64}$
+          title: Query Id
+          type: string
+        status:
+          $ref: '#/components/schemas/QueryStatus'
+        poll_after_ms:
+          default: 1000
+          maximum: 30000
+          minimum: 100
+          title: Poll After Ms
+          type: integer
+        deadline_seconds:
+          default: 120
+          description: After this the UI stops polling.
+          maximum: 600
+          minimum: 5
+          title: Deadline Seconds
+          type: integer
+        queue_position:
+          anyOf:
+          - minimum: 0
+            type: integer
+          - type: 'null'
+          default: null
+          title: Queue Position
+      required:
+      - query_id
+      - status
+      title: QueryAccepted
+      type: object
+    QueryAcceptedResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/QueryAccepted'
+      required:
+      - meta
+      - data
+      title: QueryAcceptedResponse
+      type: object
+    QueryState:
+      properties:
+        query_id:
+          pattern: ^[A-Za-z0-9_\-]{8,64}$
+          title: Query Id
+          type: string
+        status:
+          $ref: '#/components/schemas/QueryStatus'
+        steps:
+          items:
+            $ref: '#/components/schemas/ProgressStep'
+          title: Steps
+          type: array
+        queue_position:
+          anyOf:
+          - minimum: 0
+            type: integer
+          - type: 'null'
+          default: null
+          title: Queue Position
+        started_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Started At
+        updated_at:
+          format: date-time
+          title: Updated At
+          type: string
+        result:
+          anyOf:
+          - $ref: '#/components/schemas/ResearchAnswer'
+          - type: 'null'
+          default: null
+        error:
+          anyOf:
+          - $ref: '#/components/schemas/ErrorBody'
+          - type: 'null'
+          default: null
+      required:
+      - query_id
+      - status
+      - updated_at
+      title: QueryState
+      type: object
+    QueryStateResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/QueryState'
+      required:
+      - meta
+      - data
+      title: QueryStateResponse
+      type: object
+    QueryStatus:
+      enum:
+      - queued
+      - running
+      - completed
+      - failed
+      title: QueryStatus
+      type: string
+    RateLimit:
+      properties:
+        limit:
+          description: Requests allowed per window.
+          minimum: 0
+          title: Limit
+          type: integer
+        remaining:
+          minimum: 0
+          title: Remaining
+          type: integer
+        resets_at:
+          description: When the window resets (UTC).
+          format: date-time
+          title: Resets At
+          type: string
+      required:
+      - limit
+      - remaining
+      - resets_at
+      title: RateLimit
+      type: object
+    Readiness:
+      enum:
+      - indexed
+      - facts_only
+      - metadata_only
+      - not_available
+      title: Readiness
+      type: string
+    RefreshTimes:
+      properties:
+        catalogue_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Catalogue At
+        availability_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Availability At
+        ingestion_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Ingestion At
+        sec_probe_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Sec Probe At
+      title: RefreshTimes
+      type: object
+    ResearchActivity:
+      description: 'Aggregate, privacy-safe usage: counts only — no questions, no visitor identifiers.'
+      properties:
+        window_days:
+          maximum: 90
+          minimum: 1
+          title: Window Days
+          type: integer
+        queries:
+          $ref: '#/components/schemas/Measure'
+        answered:
+          $ref: '#/components/schemas/Measure'
+        abstained:
+          $ref: '#/components/schemas/Measure'
+        refused:
+          $ref: '#/components/schemas/Measure'
+        failed:
+          $ref: '#/components/schemas/Measure'
+        by_day:
+          items:
+            $ref: '#/components/schemas/DailyCount'
+          title: By Day
+          type: array
+      required:
+      - window_days
+      - queries
+      - answered
+      - abstained
+      - refused
+      - failed
+      title: ResearchActivity
+      type: object
+    ResearchAnswer:
+      properties:
+        query_id:
+          pattern: ^[A-Za-z0-9_\-]{8,64}$
+          title: Query Id
+          type: string
+        outcome:
+          enum:
+          - answered
+          - partial
+          - abstained
+          - refused
+          title: Outcome
+          type: string
+        headline:
+          anyOf:
+          - maxLength: 300
+            type: string
+          - type: 'null'
+          default: null
+          title: Headline
+        blocks:
+          items:
+            $ref: '#/components/schemas/AnswerBlock'
+          title: Blocks
+          type: array
+        citations:
+          items:
+            $ref: '#/components/schemas/Citation'
+          title: Citations
+          type: array
+        calculations:
+          items:
+            $ref: '#/components/schemas/CalculationResult'
+          title: Calculations
+          type: array
+        warnings:
+          items:
+            $ref: '#/components/schemas/DataWarning'
+          title: Warnings
+          type: array
+        context:
+          $ref: '#/components/schemas/ResearchContext'
+        freshness:
+          items:
+            $ref: '#/components/schemas/IssuerFreshness'
+          title: Freshness
+          type: array
+        abstention:
+          anyOf:
+          - $ref: '#/components/schemas/Abstention'
+          - type: 'null'
+          default: null
+        follow_ups:
+          items:
+            type: string
+          maxItems: 5
+          title: Follow Ups
+          type: array
+        generated_at:
+          format: date-time
+          title: Generated At
+          type: string
+        trace_id:
+          description: Quote to support; identifies this run in server traces.
+          pattern: ^[A-Za-z0-9_\-]{8,64}$
+          title: Trace Id
+          type: string
+        disclaimer:
+          maxLength: 200
+          title: Disclaimer
+          type: string
+        interpretation_notice:
+          anyOf:
+          - maxLength: 300
+            type: string
+          - type: 'null'
+          default: null
+          description: Names the model that wrote interpretive text, when used.
+          title: Interpretation Notice
+      required:
+      - query_id
+      - outcome
+      - context
+      - generated_at
+      - trace_id
+      - disclaimer
+      title: ResearchAnswer
+      type: object
+    ResearchContext:
+      description: The issuers the answer actually covered, after the D-04 ordering and the 12-issuer cap.
+      properties:
+        cap:
+          minimum: 1
+          title: Cap
+          type: integer
+        effective:
+          description: Issuers used, in the order applied.
+          items:
+            pattern: ^[0-9]{10}$
+            type: string
+          title: Effective
+          type: array
+        user_selected:
+          items:
+            pattern: ^[0-9]{10}$
+            type: string
+          title: User Selected
+          type: array
+        added_by_recency:
+          items:
+            pattern: ^[0-9]{10}$
+            type: string
+          title: Added By Recency
+          type: array
+        excluded:
+          items:
+            $ref: '#/components/schemas/ContextExclusion'
+          title: Excluded
+          type: array
+      required:
+      - cap
+      - effective
+      title: ResearchContext
+      type: object
+    ResearchFilters:
+      additionalProperties: false
+      properties:
+        filed_from:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: Filed From
+        filed_to:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: Filed To
+        fiscal_years:
+          items:
+            type: integer
+          maxItems: 15
+          title: Fiscal Years
+          type: array
+        forms:
+          items:
+            $ref: '#/components/schemas/FormCode'
+          title: Forms
+          type: array
+        include_amendments:
+          default: true
+          title: Include Amendments
+          type: boolean
+      title: ResearchFilters
+      type: object
+    ResearchMode:
+      properties:
+        id:
+          pattern: ^[a-z][a-z0-9_]{1,30}$
+          title: Id
+          type: string
+        label:
+          maxLength: 60
+          title: Label
+          type: string
+        description:
+          maxLength: 240
+          title: Description
+          type: string
+        available:
+          default: true
+          title: Available
+          type: boolean
+        unavailable_reason:
+          anyOf:
+          - maxLength: 200
+            type: string
+          - type: 'null'
+          default: null
+          title: Unavailable Reason
+      required:
+      - id
+      - label
+      - description
+      title: ResearchMode
+      type: object
+    ResearchRequest:
+      additionalProperties: false
+      properties:
+        question:
+          maxLength: 2000
+          minLength: 1
+          title: Question
+          type: string
+        selected_ciks:
+          description: User-selected issuers in the order the user selected them (D-04 keeps this order).
+          items:
+            pattern: ^[0-9]{10}$
+            type: string
+          maxItems: 50
+          title: Selected Ciks
+          type: array
+        scope:
+          default: selected
+          description: '''selected'': only the listed issuers. ''industry'': selected first, then fill to the cap
+            from the remaining research-ready issuers by latest qualifying filing date, CIK ascending.'
+          enum:
+          - selected
+          - industry
+          title: Scope
+          type: string
+        filters:
+          $ref: '#/components/schemas/ResearchFilters'
+        mode:
+          anyOf:
+          - pattern: ^[a-z][a-z0-9_]{1,30}$
+            type: string
+          - type: 'null'
+          default: null
+          title: Mode
+        conversation_id:
+          anyOf:
+          - pattern: ^[A-Za-z0-9_\-]{8,64}$
+            type: string
+          - type: 'null'
+          default: null
+          title: Conversation Id
+        follow_up_of:
+          anyOf:
+          - pattern: ^[A-Za-z0-9_\-]{8,64}$
+            type: string
+          - type: 'null'
+          default: null
+          description: query_id of the question being followed up.
+          title: Follow Up Of
+      required:
+      - question
+      title: ResearchRequest
+      type: object
+    ResponseMeta:
+      properties:
+        api_version:
+          description: Contract version served, e.g. '1.0.0'.
+          title: Api Version
+          type: string
+        request_id:
+          description: Correlation id quoted in support requests; never a secret.
+          pattern: ^[A-Za-z0-9_\-]{8,64}$
+          title: Request Id
+          type: string
+        provenance:
+          $ref: '#/components/schemas/Provenance'
+        generated_at:
+          description: When the server produced this response (UTC).
+          format: date-time
+          title: Generated At
+          type: string
+        as_of:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          description: Snapshot time of the underlying data; absent when not applicable.
+          title: As Of
+        notice:
+          anyOf:
+          - maxLength: 300
+            type: string
+          - type: 'null'
+          default: null
+          description: Human-readable provenance notice, e.g. why the data is synthetic.
+          title: Notice
+        rate_limit:
+          anyOf:
+          - $ref: '#/components/schemas/RateLimit'
+          - type: 'null'
+          default: null
+      required:
+      - api_version
+      - request_id
+      - provenance
+      - generated_at
+      title: ResponseMeta
+      type: object
+    SectionExcerpt:
+      properties:
+        section_id:
+          title: Section Id
+          type: string
+        label:
+          maxLength: 160
+          title: Label
+          type: string
+        text:
+          description: Plain text, bounded; never HTML.
+          maxLength: 6000
+          title: Text
+          type: string
+        truncated:
+          title: Truncated
+          type: boolean
+        locator:
+          maxLength: 200
+          title: Locator
+          type: string
+        chunk_ids:
+          items:
+            type: string
+          title: Chunk Ids
+          type: array
+      required:
+      - section_id
+      - label
+      - text
+      - truncated
+      - locator
+      title: SectionExcerpt
+      type: object
+    SectionExcerptResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/SectionExcerpt'
+      required:
+      - meta
+      - data
+      title: SectionExcerptResponse
+      type: object
+    SectionView:
+      properties:
+        section_id:
+          pattern: ^[A-Za-z0-9_.\-]{1,80}$
+          title: Section Id
+          type: string
+        label:
+          description: e.g. 'Item 1A — Risk Factors'.
+          maxLength: 160
+          title: Label
+          type: string
+        item:
+          anyOf:
+          - maxLength: 20
+            type: string
+          - type: 'null'
+          default: null
+          title: Item
+        chunk_count:
+          minimum: 0
+          title: Chunk Count
+          type: integer
+        parse_confidence:
+          anyOf:
+          - enum:
+            - high
+            - medium
+            - low
+            type: string
+          - type: 'null'
+          default: null
+          title: Parse Confidence
+        locator:
+          description: Stable citation locator for the section.
+          maxLength: 200
+          title: Locator
+          type: string
+      required:
+      - section_id
+      - label
+      - chunk_count
+      - locator
+      title: SectionView
+      type: object
+    SeriesPoint:
+      properties:
+        period:
+          $ref: '#/components/schemas/PeriodRef'
+        status:
+          enum:
+          - ok
+          - ok_with_warnings
+          - not_computable
+          - not_meaningful
+          - conflict
+          title: Status
+          type: string
+        value:
+          anyOf:
+          - maxLength: 40
+            pattern: ^-?[0-9]+(\.[0-9]+)?$
+            type: string
+          - type: 'null'
+          default: null
+          title: Value
+        unit:
+          anyOf:
+          - enum:
+            - usd
+            - percent
+            - ratio
+            - multiple
+            - days
+            - shares
+            - pure
+            type: string
+          - type: 'null'
+          default: null
+          title: Unit
+        sources:
+          items:
+            $ref: '#/components/schemas/FactSource'
+          title: Sources
+          type: array
+        warnings:
+          items:
+            $ref: '#/components/schemas/DataWarning'
+          title: Warnings
+          type: array
+        reason:
+          anyOf:
+          - maxLength: 300
+            type: string
+          - type: 'null'
+          default: null
+          title: Reason
+      required:
+      - period
+      - status
+      title: SeriesPoint
+      type: object
+    SeriesRequest:
+      additionalProperties: false
+      properties:
+        cik:
+          pattern: ^[0-9]{10}$
+          title: Cik
+          type: string
+        metric_ids:
+          items:
+            type: string
+          maxItems: 30
+          minItems: 1
+          title: Metric Ids
+          type: array
+        frequency:
+          default: annual
+          enum:
+          - annual
+          - quarterly
+          title: Frequency
+          type: string
+        periods:
+          default: 5
+          maximum: 12
+          minimum: 2
+          title: Periods
+          type: integer
+      required:
+      - cik
+      - metric_ids
+      title: SeriesRequest
+      type: object
+    ServiceLimits:
+      properties:
+        queries_per_minute:
+          minimum: 1
+          title: Queries Per Minute
+          type: integer
+        concurrent_queries:
+          minimum: 1
+          title: Concurrent Queries
+          type: integer
+        queries_per_day:
+          anyOf:
+          - minimum: 1
+            type: integer
+          - type: 'null'
+          default: null
+          title: Queries Per Day
+      required:
+      - queries_per_minute
+      - concurrent_queries
+      title: ServiceLimits
+      type: object
+    Session:
+      properties:
+        session_id:
+          pattern: ^[A-Za-z0-9_\-]{8,64}$
+          title: Session Id
+          type: string
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+        expires_at:
+          format: date-time
+          title: Expires At
+          type: string
+        advisory_version:
+          maxLength: 40
+          title: Advisory Version
+          type: string
+        advisory_accepted:
+          default: false
+          title: Advisory Accepted
+          type: boolean
+        limits:
+          $ref: '#/components/schemas/ServiceLimits'
+      required:
+      - session_id
+      - created_at
+      - expires_at
+      - advisory_version
+      - limits
+      title: Session
+      type: object
+    SessionCreateRequest:
+      additionalProperties: false
+      properties:
+        client_name:
+          const: cii-streamlit-ui
+          default: cii-streamlit-ui
+          title: Client Name
+          type: string
+      title: SessionCreateRequest
+      type: object
+    SessionResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/Session'
+      required:
+      - meta
+      - data
+      title: SessionResponse
+      type: object
+    SicObservation:
+      properties:
+        sic:
+          pattern: ^[0-9]{4}$
+          title: Sic
+          type: string
+        description:
+          maxLength: 120
+          title: Description
+          type: string
+        source:
+          maxLength: 80
+          title: Source
+          type: string
+        observed_on:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: Observed On
+      required:
+      - sic
+      - description
+      - source
+      title: SicObservation
+      type: object
+    SourceReference:
+      properties:
+        label:
+          maxLength: 120
+          title: Label
+          type: string
+        kind:
+          enum:
+          - submissions
+          - company_facts
+          - filing_index
+          - company_page
+          - other
+          title: Kind
+          type: string
+        url:
+          anyOf:
+          - maxLength: 500
+            type: string
+          - type: 'null'
+          default: null
+          description: https://www.sec.gov or data.sec.gov only.
+          title: Url
+      required:
+      - label
+      - kind
+      title: SourceReference
+      type: object
+    StageState:
+      enum:
+      - pending
+      - running
+      - succeeded
+      - failed
+      - skipped
+      title: StageState
+      type: string
+    SuggestedQuestion:
+      properties:
+        id:
+          pattern: ^[a-z][a-z0-9_]{1,40}$
+          title: Id
+          type: string
+        text:
+          maxLength: 300
+          title: Text
+          type: string
+        category:
+          maxLength: 40
+          title: Category
+          type: string
+        needs_selection:
+          default: true
+          description: False for industry-wide questions.
+          title: Needs Selection
+          type: boolean
+      required:
+      - id
+      - text
+      - category
+      title: SuggestedQuestion
+      type: object
+    SystemStatus:
+      properties:
+        overall:
+          enum:
+          - ok
+          - degraded
+          - down
+          - unknown
+          title: Overall
+          type: string
+        checked_at:
+          format: date-time
+          title: Checked At
+          type: string
+        refresh:
+          $ref: '#/components/schemas/RefreshTimes'
+        components:
+          items:
+            $ref: '#/components/schemas/ComponentHealth'
+          title: Components
+          type: array
+        ingestion:
+          $ref: '#/components/schemas/IngestionActivity'
+        failures:
+          items:
+            $ref: '#/components/schemas/FailureSummary'
+          title: Failures
+          type: array
+        embeddings:
+          $ref: '#/components/schemas/EmbeddingReadiness'
+        index:
+          $ref: '#/components/schemas/IndexReadiness'
+        retrieval:
+          $ref: '#/components/schemas/ComponentReadiness'
+        limits:
+          anyOf:
+          - $ref: '#/components/schemas/ServiceLimits'
+          - type: 'null'
+          default: null
+      required:
+      - overall
+      - checked_at
+      - refresh
+      - components
+      - ingestion
+      - embeddings
+      - index
+      - retrieval
+      title: SystemStatus
+      type: object
+    SystemStatusResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/SystemStatus'
+      required:
+      - meta
+      - data
+      title: SystemStatusResponse
+      type: object
+    TickerAlias:
+      description: 'A dated alias: the ticker is observed, never the issuer''s identity (CIK is canonical).'
+      properties:
+        ticker:
+          pattern: ^[A-Z0-9.\-]{1,12}$
+          title: Ticker
+          type: string
+        exchange:
+          anyOf:
+          - maxLength: 24
+            type: string
+          - type: 'null'
+          default: null
+          title: Exchange
+        observed_from:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: Observed From
+        observed_to:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          description: None means current.
+          title: Observed To
+      required:
+      - ticker
+      title: TickerAlias
+      type: object
+    XbrlSummary:
+      properties:
+        available:
+          title: Available
+          type: boolean
+        fact_count:
+          minimum: 0
+          title: Fact Count
+          type: integer
+        taxonomy:
+          anyOf:
+          - maxLength: 40
+            type: string
+          - type: 'null'
+          default: null
+          title: Taxonomy
+      required:
+      - available
+      - fact_count
+      title: XbrlSummary
+      type: object
