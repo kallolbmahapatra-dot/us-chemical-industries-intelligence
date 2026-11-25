@@ -30,6 +30,53 @@ The API direction is settled; these values are not silently inferred:
 - **A5:** visitor advisory remains draft until provider logging, retention and processor-sharing details are verified.
 - **A7:** section excerpts must use a real section identifier and be bounded; never fabricate identifiers.
 
-## Implementation status
+## Source of truth and generation (integration phase)
 
-The backend's existing API routes are an internal implementation surface during the transition. The canonical UI contract compatibility router, missing dashboard/facets/filing views and section-excerpt/series endpoints remain implementation work. PR #21 must update its route source, generated OpenAPI snapshot and tests to the accepted session security amendment.
+The contract is now one shared package, `api_contract/`, imported by both sides (ADR-0018):
+
+| File | Role |
+|---|---|
+| `api_contract/models/` | The wire models (pydantic). Source of every schema in the YAML. |
+| `api_contract/routes.py` | The route table (operation id, method, path, request/response models, session need). |
+| `api_contract/openapi.py` | Renders the table and models into OpenAPI 3.1. |
+| `docs/api/cii-api-v1.yaml` | **Generated** by `python tools/export_openapi.py`; `--check` (CI) fails if it drifts. Do not edit by hand. |
+| `app/api/` | The UI's typed client (`HttpBackend`, `CiiApiClient`) and mock backend, over the shared models. |
+| `cii/api/public_v1/` | The backend router serving every operation under `/api/v1` with the same models, over `cii.app_services`. |
+
+Conformance is tested on both sides: `tests/unit/test_ui_openapi_contract.py` validates every mock response against the
+YAML; `tests/integration_app/test_full_application.py` validates every **backend** response the real UI client receives
+against the YAML and checks that the backend serves exactly the route table.
+
+## Operations (18) and backend implementation status
+
+| Operation | Method and path | Backend source | Notes |
+|---|---|---|---|
+| `getHealth` | `GET /health` | process | Exempt from the rate limit. |
+| `getCapabilities` | `GET /capabilities` | status, sessions, limits | `max_research_ready_issuers` 12 (D-04); `max_selected_issuers` 5 (D-35, owner decision pending). |
+| `getSystemStatus` | `GET /system/status` | status service, job queue | "Configured, not probed" is `unknown`; "not configured" is `down`. |
+| `getDashboard` | `GET /dashboard` | catalogue, registry, jobs | Aggregate research activity is `unavailable` (not yet reported by the backend). |
+| `getAdvisory` | `GET /advisory` | `config/visitor_advisory.v1.yaml` | Draft until A5 is verified. |
+| `createSession` | `POST /sessions` | `VisitorSessionService.create_pending` | Token returned once; only its keyed hash is stored. |
+| `acceptAdvisory` | `POST /sessions/current/advisory-acceptance` | `VisitorSessionService.accept` | Token only in `X-CII-Session`. |
+| `listIssuers` | `GET /issuers` | catalogue (whole public catalogue, filtered in memory) | Cursor `o<offset>`; excluded issuers never listed. |
+| `getCatalogueFacets` | `GET /issuers/facets` | catalogue | |
+| `getIssuer` | `GET /issuers/{cik}` | catalogue profile, availability, registry | Unknown or excluded CIK: 404. |
+| `listFilings` | `GET /filings` | filing registry | |
+| `getFiling` | `GET /filings/{cik}/{accession}` | registry, artifacts, parsed sections, Company Facts | Original artifacts with full SHA-256 (see owner decision OD-INT-2). |
+| `getSectionExcerpt` | `GET /filings/{cik}/{accession}/sections/{section_id}` | stored chunk texts of a stored section | A7: real section ids only; ≤ 6,000 characters. |
+| `listMetrics` | `GET /metrics` | metric catalogue | Percent metrics in percentage points; `capex_to_revenue_fy` absent (A3). |
+| `compareIssuers` | `POST /analysis/comparison` | finance engine `compare` (metrics batched by 6) | 2–5 issuers; comparability flags without numeric thresholds (A4). |
+| `getFinancialSeries` | `POST /analysis/series` | finance engine, one period at a time | Unknowable periods reported in `notes`, never invented. |
+| `submitResearchQuery` | `POST /research/queries` | research runner (202) | Needs an accepted session. Non-research-ready selections are left out and reported. |
+| `getResearchQuery` | `GET /research/queries/{query_id}` | runner + persisted run | Evidence classes from the agent's labelled answer sections. |
+
+The backend's original routes remain under `/api/internal/v1` during the transition (off in production by default:
+`CII_API_INTERNAL_ROUTES_ENABLED`). They are not part of this contract.
+
+## Changelog
+
+* **1.1.0** (integration phase, additive): ADR-0018 session amendment (`POST /sessions/current/advisory-acceptance`,
+  bearer token only in `X-CII-Session`); HTTP 422 `VALIDATION_ERROR` documented on every operation that takes input;
+  optional `Capabilities.max_selected_issuers`. A 1.0.0 client keeps working except for the session-acceptance path,
+  which ADR-0018 changed deliberately.
+* **1.0.0**: the UI-proposed contract accepted as canonical by ADR-0018.

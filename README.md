@@ -28,7 +28,7 @@ Reports: [implementation](docs/implementation/PHASE_BACKEND_IMPLEMENTATION_REPOR
 
 **UI (Phase 1), branch `feat/ui-full-application-20261125`:** the **Streamlit research workspace** (`app/`) talks to the backend only through the canonical HTTP API contract ([`docs/api/cii-api-v1.yaml`](docs/api/cii-api-v1.yaml), accepted by [ADR-0018](docs/decisions/ADR-0018-ui-backend-http-boundary.md)) with a typed client, a complete synthetic mock backend and a reference HTTP server. See [Streamlit research workspace](#streamlit-research-workspace) and `docs/implementation/PHASE_UI_IMPLEMENTATION_REPORT.md`.
 
-**Integration (Phase 3), branch `integration/full-application-20261125`:** see [Full application integration](#full-application-integration) and `docs/implementation/FULL_APPLICATION_INTEGRATION_REPORT.md`.
+**Integration (Phase 3), branch `integration/full-application-20261125`, draft PR [#23](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/23):** the UI and the backend run as one application. The backend serves the canonical public API v1 under `/api/v1` (router `cii/api/public_v1` over the app services); both sides share the wire models in `api_contract/`. Verified offline and in Chromium; see [Full application integration](#full-application-integration).
 
 Not claimed: no live SEC request, IIT chat or embedding call, Qdrant write, Supabase bucket operation, database migration on Supabase or deployment has been made. Research chat and index builds stay disabled until the owner decisions in the register (D06 budget, tokenizer and layout; measured chat context window; live-operation authorizations) are made. This is not a production-ready product.
 
@@ -85,4 +85,24 @@ CII_UI_API_MODE=live CII_API_BASE_URL=http://127.0.0.1:8000 uv run streamlit run
 
 PowerShell: `$env:CII_UI_API_MODE="live"; $env:CII_API_BASE_URL="http://127.0.0.1:8000"`. `CII_ENVIRONMENT=production` refuses mock mode. Every page labels its data as live, cached or demo fixture and shows its age; mock data is fictional (CIKs 0099000101+, tickers ending `-DEMO`, no SEC links).
 
-After changing `app/api/models` or `app/api/routes.py`, regenerate the contract with `uv run python tools/export_openapi.py` (a test and CI fail if it is stale).
+After changing `api_contract/models` or `api_contract/routes.py` (the shared contract package), regenerate the contract with `uv run python tools/export_openapi.py` (a test and CI fail if it is stale).
+
+## Full application integration
+
+```bash
+docker compose up --build                                    # UI :8501, API :8000, PostgreSQL (TLS), migrations, worker
+docker compose --profile demo up --build demo-api demo-ui    # real backend over synthetic offline providers: UI :8601
+```
+
+* **One application.** The Streamlit UI calls the FastAPI backend over the canonical public API v1
+  ([`docs/api/cii-api-v1.yaml`](docs/api/cii-api-v1.yaml), contract 1.1.0, ADR-0018). The backend's original routes
+  remain under `/api/internal/v1` (off in production).
+* **No credentials needed locally.** Without providers the full stack shows honest "not configured" states; the `demo`
+  profile exercises every workflow with two synthetic issuers and a deterministic stand-in for the chat model.
+* **Verified:** 5,500+ tests with PostgreSQL, a full-application suite that drives the UI client against the composed
+  backend through all seven workflows (including IIT 401/429/503 and certificate failures through the real adapter),
+  CI (unit, PostgreSQL, security) and a Chromium journey.
+* **Open owner decisions:** explicit selection cap 5 vs 12, full SHA-256 in public, the fate of the internal routes, and
+  the carried A3/A4/A5/A6, D06 and live-operation approvals.
+
+Reports: [integration](docs/implementation/FULL_APPLICATION_INTEGRATION_REPORT.md) · [test evidence](docs/implementation/FULL_APPLICATION_TEST_EVIDENCE.md) · [file changes](docs/implementation/FULL_APPLICATION_FILE_CHANGE_REGISTER.md) · [open issues and owner decisions](docs/implementation/FULL_APPLICATION_OPEN_ISSUES_AND_OWNER_DECISIONS.md) · [completion report](docs/implementation/CII_FULL_APPLICATION_COMPLETION_REPORT.md). Runbooks: [local development](docs/runbooks/LOCAL_DEVELOPMENT.md) · [provider configuration and environment matrix](docs/runbooks/PROVIDER_CONFIGURATION.md) · [troubleshooting](docs/runbooks/TROUBLESHOOTING.md).
