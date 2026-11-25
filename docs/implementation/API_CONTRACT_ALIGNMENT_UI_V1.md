@@ -1,6 +1,6 @@
 # Backend API v1 vs. the UI-proposed contract `cii-api-v1.yaml` — alignment analysis
 
-**Status:** analysis only; nothing below changes the implemented API. **Date:** 2026-11-25.
+**Status:** direction accepted by ADR-0018; implementation adapter still pending. **Date:** 2026-11-25.
 **Inputs:** ADR-0018 (proposed, owner approval pending) and `docs/api/BACKEND_CONTRACT_DECISIONS_A1_A7_20261125.md`
 on the parent branch; the UI contract `docs/api/cii-api-v1.yaml` v1.0.0 on `feat/ui-full-application-20261125`
 (PR #21: 18 operations, 113 schemas); the backend contract `schemas/openapi.v1.json` and `API_CONTRACT_V1.md` on
@@ -38,7 +38,7 @@ compatibility layer is **not** built yet (see §5).
 | `GET /system/status` | `GET /api/v1/status` | envelope and field names |
 | `GET /dashboard` | — | new aggregate view (catalogue counts, research activity) |
 | `GET /advisory` | `GET /api/v1/advisory` | envelope |
-| `POST /sessions` + `POST /sessions/{session_id}/advisory-acceptance` | `POST /api/v1/sessions` with `accept_data_handling: true` (one step) | two-step flow; see §3 on the token in the path |
+| `POST /sessions` + `POST /sessions/current/advisory-acceptance` | `POST /api/v1/sessions` with `accept_data_handling: true` (one step) | two-step flow; see §3 on the token in the path |
 | `GET /issuers`, `GET /issuers/{cik}` | `GET /api/v1/issuers`, `GET /api/v1/issuers/{cik}` | envelope, filter names, view fields |
 | `GET /issuers/facets` | — | new (counts per classification, category, tier) |
 | `GET /filings`, `GET /filings/{cik}/{accession}` | `GET /api/v1/issuers/{cik}/filings` | path; accession-addressed filing view |
@@ -55,7 +55,7 @@ compatibility layer is **not** built yet (see §5).
 | Topic | UI contract | Backend | Backend proposal |
 |---|---|---|---|
 | Success envelope | `{meta: {api_version, request_id, provenance, generated_at, as_of, notice, rate_limit}, data}` | bare domain model; request id in the `X-Request-ID` header | Adopt the UI envelope in the compatibility layer; `meta.provenance` from registry data. |
-| Session secret | `session_id` is the header value and appears in the path `/sessions/{session_id}/advisory-acceptance` | token returned once; the server stores only an HMAC; never in a URL | **Amend:** accept the advisory with `POST /sessions/current/advisory-acceptance` plus the header, so the bearer value never appears in a path (paths reach access logs and proxies). |
+| Session secret | `session_id` is the header value and appears in the path `/sessions/{session_id}/advisory-acceptance` | token returned once; the server stores only an HMAC; never in a URL | **Amend:** accept the advisory with `POST /sessions/current/advisory-acceptance` plus the `X-CII-Session` header, so the bearer value never appears in a path (paths reach access logs and proxies). |
 | Answer shape | `ResearchAnswer` with `blocks`, `headline`, `context` (effective selection, added by recency, exclusions), `abstention`, `follow_ups` | `AnswerEnvelope` (markdown, numbered citations, calculations, warnings, freshness, refusal) | Map in the adapter; `context` needs the agent to return the effective scope it already computes (small agent change). |
 | Citation locator | `section_id`, `chunk_id`, `page_hint`, bounded `excerpt`, `artifact_sha256` | registry citation with section code, chunk id and validated URLs | Map; never synthesize a `section_id` (A7). The full artifact hash stays admin-only (J §8), so send a prefix or `null`. |
 | Errors | `retry_after_seconds` top-level; 400/410/413 statuses | `422` for validation, `Retry-After` header | Add `retry_after_seconds`; keep `422` for validation (FastAPI default) or map to `400` in the adapter. |
