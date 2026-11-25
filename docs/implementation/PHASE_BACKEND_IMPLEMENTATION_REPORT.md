@@ -4,7 +4,7 @@
 |---|---|
 | **Branch** | `feat/backend-full-application-20261125` |
 | **Parent** | `remediation/consolidated-audit-20261125` @ `7b33303` |
-| **Head at time of writing** | see the pull request (the SHA of the commit that adds this report is listed in `PHASE_BACKEND_TEST_EVIDENCE.md` §1) |
+| **Code commit tested** | `a321f81` (later commits add documentation only) |
 | **Date** | 2026-11-25 |
 | **Status** | Implemented and tested offline. **Not deployed.** No live provider was contacted from code. |
 | **Companion documents** | [Test evidence](PHASE_BACKEND_TEST_EVIDENCE.md) · [File change register](PHASE_BACKEND_FILE_CHANGE_REGISTER.md) · [Open issues and owner decisions](PHASE_BACKEND_OPEN_ISSUES_AND_OWNER_DECISIONS.md) · [Decision log](PHASE_BACKEND_DECISION_LOG.md) · [HTTP API v1](API_CONTRACT_V1.md) · [Engineering conventions](BACKEND_ENGINEERING_CONVENTIONS.md) |
@@ -24,8 +24,9 @@ same conformance suite; the composition root (`cii.app_services.composition`) is
 configuration into objects and reads the live-operation gates. A public, anonymous HTTP API v1 (FastAPI, versioned
 OpenAPI snapshot) and a job worker are the two process entry points.
 
-What runs today without any external service: the full test suite (5,104 tests with a disposable PostgreSQL 16; see
-the evidence report), the API over in-memory storage, and the worker. What needs owner authorization or owner
+What runs today without any external service: the full test suite (5,111 tests with a disposable PostgreSQL 16,
+including an end-to-end run of one synthetic issuer from discovery to a cited research answer through the HTTP API;
+see the evidence report), the API over in-memory storage, and the worker. What needs owner authorization or owner
 input before it can run live: SEC egress, Supabase migrations and uploads, Qdrant writes, the D06 token budget,
 tokenizer and physical layout, the measured chat context window, and the visitor advisory text (open-issues
 register, sections A–C).
@@ -46,7 +47,7 @@ register, sections A–C).
 | Deterministic XBRL finance with provenance | `cii/xbrl` (exact `Decimal` facts, coverage, deterministic selector), `cii/finance` (17 normative + 8 supplementary metrics, full traces, `calc_key`, insert-once, contract 2.2.0 `reasons`) | `tests/unit/xbrl`, `tests/unit/finance`, PG suites |
 | LangGraph planner/executor/critic | `cii/agents` (bounded graph, typed tools, versioned prompts, persistence), `cii/guardrails` | `tests/unit/agents`, `tests/unit/guardrails`, `tests/resilience` |
 | Security controls | Section 4 below | `tests/security`, `tests/unit/api/test_security_middleware.py`, guardrail tests |
-| Tests | ~5,100 tests; PG integration against a disposable database; contract and OpenAPI snapshots | Evidence report |
+| Tests | 5,111 tests incl. an offline end-to-end pipeline test (in memory and on PostgreSQL); PG integration against a disposable database; contract and OpenAPI snapshots | Evidence report |
 
 ## 3. How the pieces fit
 
