@@ -26,7 +26,11 @@ CII is a research and financial-analysis assistant for publicly reporting US che
 
 Reports: [implementation](docs/implementation/PHASE_BACKEND_IMPLEMENTATION_REPORT.md) · [test evidence](docs/implementation/PHASE_BACKEND_TEST_EVIDENCE.md) · [file changes](docs/implementation/PHASE_BACKEND_FILE_CHANGE_REGISTER.md) · [open issues and owner decisions](docs/implementation/PHASE_BACKEND_OPEN_ISSUES_AND_OWNER_DECISIONS.md) · [decision log](docs/implementation/PHASE_BACKEND_DECISION_LOG.md).
 
-Not claimed: no live SEC request, IIT chat or embedding call, Qdrant write, Supabase bucket operation, database migration on Supabase or deployment has been made. Research chat and index builds stay disabled until the owner decisions in the register (D06 budget, tokenizer and layout; measured chat context window; live-operation authorizations) are made. The Streamlit UI lives on a separate branch.
+**UI (Phase 1), branch `feat/ui-full-application-20261125`:** the **Streamlit research workspace** (`app/`) talks to the backend only through the canonical HTTP API contract ([`docs/api/cii-api-v1.yaml`](docs/api/cii-api-v1.yaml), accepted by [ADR-0018](docs/decisions/ADR-0018-ui-backend-http-boundary.md)) with a typed client, a complete synthetic mock backend and a reference HTTP server. See [Streamlit research workspace](#streamlit-research-workspace) and `docs/implementation/PHASE_UI_IMPLEMENTATION_REPORT.md`.
+
+**Integration (Phase 3), branch `integration/full-application-20261125`:** see [Full application integration](#full-application-integration) and `docs/implementation/FULL_APPLICATION_INTEGRATION_REPORT.md`.
+
+Not claimed: no live SEC request, IIT chat or embedding call, Qdrant write, Supabase bucket operation, database migration on Supabase or deployment has been made. Research chat and index builds stay disabled until the owner decisions in the register (D06 budget, tokenizer and layout; measured chat context window; live-operation authorizations) are made. This is not a production-ready product.
 
 ## Owner-selected product and provider direction
 
@@ -62,3 +66,23 @@ python -m cii.cli.worker --once
 The read-only provider preflight performs bounded HTTPS checks for configured IIT, Qdrant and SEC endpoints. It refuses redirects, disables ambient proxy use, bounds response bodies, reports missing optional provider credentials as skipped, and never prints response bodies or secret values. A missing Qdrant collection is a warning rather than an automatic create operation. Preflight can contact live providers; run it only after separately authorizing the check and supplying local environment variables and the IIT CA bundle.
 
 Configuration is read from process environment variables. The repository's `.env.example` documents variable names and safe placeholders; the current settings module does not automatically load a local `.env` file. Never commit real credentials, API keys, CA certificates, raw filings or production data.
+
+## Streamlit research workspace
+
+Nine pages — research dashboard, issuer explorer, issuer detail, research workspace, company comparison, financial analysis, filings & evidence, system & data status, visitor advisory — in a self-hosted-font, institutional terminal theme. The UI never computes a financial value, never holds a provider credential, and makes only HTTP calls to the CII backend API through one client (`app/api/client.py`).
+
+```bash
+uv sync --locked --extra dev --extra ui
+uv run streamlit run app/main.py                      # mock mode: synthetic demo data, in-process
+```
+
+Run from the repository root (Streamlit reads `.streamlit/config.toml` from the working directory). To exercise the real HTTP client before a product backend exists, start the reference server and switch modes by configuration only:
+
+```bash
+uv run python tools/mock_api_server.py --port 8000    # loopback, synthetic data, implements cii-api-v1.yaml
+CII_UI_API_MODE=live CII_API_BASE_URL=http://127.0.0.1:8000 uv run streamlit run app/main.py
+```
+
+PowerShell: `$env:CII_UI_API_MODE="live"; $env:CII_API_BASE_URL="http://127.0.0.1:8000"`. `CII_ENVIRONMENT=production` refuses mock mode. Every page labels its data as live, cached or demo fixture and shows its age; mock data is fictional (CIKs 0099000101+, tickers ending `-DEMO`, no SEC links).
+
+After changing `app/api/models` or `app/api/routes.py`, regenerate the contract with `uv run python tools/export_openapi.py` (a test and CI fail if it is stale).
