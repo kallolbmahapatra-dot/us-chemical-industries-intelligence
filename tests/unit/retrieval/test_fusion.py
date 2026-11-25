@@ -20,7 +20,7 @@ from cii.retrieval.fusion import (
 from tests.unit.retrieval.support import ACME, BETA, payload
 
 
-def scored(p, score: float, point_id=None) -> ScoredPoint:  # noqa: ANN001
+def scored(p, score: float, point_id=None) -> ScoredPoint:
     return ScoredPoint(point_id=point_id or p.chunk_id, score=score, payload=p)
 
 
@@ -84,7 +84,7 @@ def test_rrf_ties_then_prefer_the_latest_filing_then_chunk_id() -> None:
 
     old = payload("Same rank old.", char_start=0, filing_date_int=20240101)
     new = payload("Same rank new.", char_start=50, filing_date_int=20250101)
-    first, second = sorted(
+    first, _ = sorted(
         [FusedHit(old.chunk_id, old, 0.5), FusedHit(new.chunk_id, new, 0.5)], key=fusion_key
     )
     assert first.chunk_id == new.chunk_id

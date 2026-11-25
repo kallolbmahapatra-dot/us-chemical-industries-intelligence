@@ -428,7 +428,9 @@ class PostgresIndexRepository:
             "retired_at": manifest.record.retired_at,
             "coverage_measured_at": manifest.record.coverage_measured_at,
             "lexical_config": json.dumps(record["lexical_config"], sort_keys=True),
-            "dense_config": json.dumps(manifest.dense_config.model_dump(mode="json"), sort_keys=True),
+            "dense_config": json.dumps(
+                manifest.dense_config.model_dump(mode="json"), sort_keys=True
+            ),
         }
         with self._db.transaction() as connection:
             owner = connection.execute(
@@ -508,7 +510,9 @@ class PostgresIndexRepository:
         with self._db.transaction() as connection:
             exists = connection.execute(_SELECT_MANIFEST, {"index_id": index_id}).first()
             if exists is None:
-                refused = _not_ready("index_unknown", "The index does not exist.", index_id=index_id)
+                refused = _not_ready(
+                    "index_unknown", "The index does not exist.", index_id=index_id
+                )
             else:
                 connection.execute(_DEACTIVATE_OTHERS, {"index_id": index_id})
                 if connection.execute(_ACTIVATE, {"index_id": index_id}).rowcount != 1:

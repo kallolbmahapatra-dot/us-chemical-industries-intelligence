@@ -15,11 +15,11 @@ from tests.unit.indexing.builders import FakeSecUrls, make_chunk, make_filing
 ACME, BETA = "0000012345", "0000067890"
 
 
-def url(filing, name: str = "main.htm") -> str:  # noqa: ANN001 - test helper
+def url(filing, name: str = "main.htm") -> str:
     return FakeSecUrls().document(filing.archive_cik, filing.accession_number, name)
 
 
-def build(filing, fixture, *, issuer_ids=None, document_url=None):  # noqa: ANN001, ANN202
+def build(filing, fixture, *, issuer_ids=None, document_url=None):
     ids = issuer_ids if issuer_ids is not None else [l.issuer_id for l in filing.linked_issuers]
     return build_payload(
         chunk=fixture.chunk,

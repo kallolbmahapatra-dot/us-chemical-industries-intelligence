@@ -95,7 +95,12 @@ def heading_blocks(doc: NormalizedDocument) -> list[NormalizedBlock]:
 
 
 def detect_toc(candidates: Sequence[Candidate], doc_chars: int) -> set[int]:
-    """Block indexes of candidate runs that form a table of contents (H §1.3 step 2)."""
+    """Block indexes of candidate runs that form a table of contents (H §1.3 step 2).
+
+    A run is consecutive candidates in strictly increasing ``order`` (a TOC lists the items in
+    form order), so the body heading that restarts the sequence right after the TOC (e.g. the
+    real "Item 1" following the TOC's last entry) is never absorbed into the run.
+    """
     if doc_chars <= 0:
         return set()
     by_block: dict[int, Candidate] = {}
@@ -108,6 +113,7 @@ def detect_toc(candidates: Sequence[Candidate], doc_chars: int) -> set[int]:
         last = first
         while (
             last + 1 < len(eligible)
+            and eligible[last + 1].order > eligible[last].order
             and (eligible[last + 1].char_end - eligible[first].char_start) * 100
             < TOC_SPAN_PERCENT * doc_chars
         ):

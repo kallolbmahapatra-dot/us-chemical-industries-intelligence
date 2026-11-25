@@ -146,7 +146,7 @@ def _not_ready(failure: str, message: str, **details: Any) -> IndexingError:
 
 
 class HybridRetrieverImpl:
-    """``HybridRetriever``: writes nothing (except an in-process URL index) and never follows text."""
+    """``HybridRetriever``: writes no table (only an in-process URL index); never follows text."""
 
     def __init__(
         self,
@@ -283,7 +283,9 @@ class HybridRetrieverImpl:
                 b=float(b) if isinstance(b, int | float) else DEFAULT_BM25.b,
             )
         except ValueError:
-            error = _not_ready("lexical_config_invalid", "The index lexical configuration is invalid.")
+            error = _not_ready(
+                "lexical_config_invalid", "The index lexical configuration is invalid."
+            )
         if error is not None:
             raise error
         return params
@@ -306,7 +308,9 @@ class HybridRetrieverImpl:
                     collection, [list(vector)], req.filters, req.dense_k
                 )
             else:
-                dense_out = self._store.query_dense(collection, list(vector), req.filters, req.dense_k)
+                dense_out = self._store.query_dense(
+                    collection, list(vector), req.filters, req.dense_k
+                )
         if req.mode in ("hybrid", "lexical"):
             lexical_out = self._store.query_lexical(
                 collection,
@@ -342,7 +346,10 @@ class HybridRetrieverImpl:
         return cache[filing_id]
 
     def _consistent(
-        self, payload: PayloadV1, scope: Sequence[UUID], cache: dict[UUID, Filing | None],
+        self,
+        payload: PayloadV1,
+        scope: Sequence[UUID],
+        cache: dict[UUID, Filing | None],
         counters: _Counters,
     ) -> bool:
         if not any(issuer in payload.issuer_ids for issuer in scope):
@@ -455,9 +462,11 @@ class HybridRetrieverImpl:
                 refs[issuer_id] = IssuerRef(issuer_id=issuer_id, cik=cik, name=name)
             else:
                 missing.append((issuer_id, cik))
-        found = self._directory.refs([issuer for issuer, _ in missing]) if (
-            missing and self._directory is not None
-        ) else {}
+        found = (
+            self._directory.refs([issuer for issuer, _ in missing])
+            if (missing and self._directory is not None)
+            else {}
+        )
         for issuer_id, cik in missing:
             ref = found.get(issuer_id)
             if ref is not None and ref.cik == cik:
@@ -549,7 +558,9 @@ class HybridRetrieverImpl:
         reasons: list[str] = []
         if not items:
             reasons.append(ErrorCode.RETRIEVAL_EMPTY.value)
-        reasons.extend(f"issuer_not_covered:{issuer}" for issuer, ok in per_issuer.items() if not ok)
+        reasons.extend(
+            f"issuer_not_covered:{issuer}" for issuer, ok in per_issuer.items() if not ok
+        )
         irrelevant = counters.values.get("irrelevant", 0)
         if irrelevant:
             reasons.append(f"irrelevant_dropped:{irrelevant}")

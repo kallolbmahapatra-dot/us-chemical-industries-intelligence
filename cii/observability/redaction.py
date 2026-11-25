@@ -1,4 +1,4 @@
-"""Redaction of secrets and personal data (K §4, §7; L §7.2; ``trace_schema.v1.0`` ``redaction``).
+"""Redaction of secrets and personal data (K §4, §7; L §7.2; trace schema ``redaction``).
 
 One ``Redactor`` serves the log filter, the tracing facade and the output guard, so a value is
 masked the same way wherever it would be written (K §7). Replacement tokens follow the trace
@@ -310,7 +310,7 @@ def _looks_like_token(value: str) -> bool:
 
 
 def _is_opaque(token: str) -> bool:
-    """True for generated-looking strings, false for paths and words such as ``config/x.v1.yaml``."""
+    """True for generated-looking strings, false for paths and words (``config/x.v1.yaml``)."""
     for segment in _SEGMENT_SPLIT.split(token):
         if not segment:
             continue
@@ -648,8 +648,9 @@ class DefaultRedactor:
     * ``None``, ``bool``, ``int`` and ``float`` are returned unchanged; an ``Enum`` member is
       redacted as its value; pydantic ``SecretStr``/``SecretBytes`` become ``[REDACTED:SECRET]``.
     * ``Mapping`` -> ``dict``; ``list`` -> ``list``; ``tuple`` -> ``tuple``; ``set`` and
-      ``frozenset`` -> a sorted ``list``; pydantic models -> the redacted ``model_dump(mode="json")``;
-      dataclasses -> a redacted ``dict`` of their fields; any other object -> its redacted ``str``.
+      ``frozenset`` -> a sorted ``list``; pydantic models -> the redacted
+      ``model_dump(mode="json")``; dataclasses -> a redacted ``dict`` of their fields; any other
+      object -> its redacted ``str``.
     * A mapping key that names a secret (``authorization``, ``api_key``, ``password``, ``secret``,
       ``token``, ``access_key``, ``secret_access_key``, ``database_url``, ``dsn``, ``cookie``,
       ``set-cookie``, or any key ending in ``_key``, ``_secret``, ``_password``, ``_token``;
@@ -975,7 +976,7 @@ def _safe_str(value: object) -> str:
 
 
 def _free_key(existing: Mapping[Any, Any], collisions: dict[Any, int], key: Any) -> Any:
-    """Two keys that redact to the same text (two e-mail addresses) must not overwrite each other."""
+    """Two keys that redact to the same text (two addresses) must not overwrite each other."""
     if key not in existing:
         return key
     suffix = collisions.get(key, 1) + 1

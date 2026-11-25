@@ -206,7 +206,7 @@ def test_a_registry_outage_is_an_error_not_missing_evidence() -> None:
     w = world()
     w.add(payload(REVENUE), unit(1))
 
-    def down(_ref):  # noqa: ANN001, ANN202
+    def down(_ref):
         raise StorageError(ErrorCode.STORE_READ_FAILED, retryable=True, user_message="Down.")
 
     w.registry.get_filing = down  # type: ignore[method-assign]

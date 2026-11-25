@@ -50,6 +50,7 @@ from tests.unit.observability.samples import (
     PHONE_US,
     PROMPT_REF,
     SHA256,
+    URL_WORD,
 )
 
 RUN_ID = UUID("0a0a0a0a-1b1b-4c2c-8d3d-4e4e4e4e4e4e")
@@ -80,7 +81,7 @@ SHAPED = {
     "bearer": f"Bearer {FAKE_JWT}",
     "aws_key_id": FAKE_AWS_ID,
     "aws_assignment": "aws_secret_access_key" + "=" + FAKE_AWS_VALUE,
-    "connection_string": "postgresql://cii_worker:hunter2-unconfigured@db.example.co/postgres",
+    "connection_string": f"postgresql://cii_worker:{URL_WORD}-unconfigured@db.example.co/postgres",
     "pem_block": FAKE_PEM,
     "ca_material": FAKE_CERTIFICATE,
     "jwt": FAKE_JWT,
@@ -91,7 +92,7 @@ SHAPED_CORES = {
     "bearer": FAKE_JWT,
     "aws_key_id": FAKE_AWS_ID,
     "aws_assignment": FAKE_AWS_VALUE,
-    "connection_string": "hunter2-unconfigured",
+    "connection_string": f"{URL_WORD}-unconfigured",
     "pem_block": FAKE_PEM.split("\n")[1],
     "ca_material": FAKE_CERTIFICATE.split("\n")[1],
     "jwt": FAKE_JWT.split(".")[2],

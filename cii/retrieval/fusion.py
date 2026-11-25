@@ -42,7 +42,9 @@ class RankedHit:
     point: ScoredPoint
 
 
-def roll_up(hits: Sequence[ScoredPoint], *, aggregate: ScoreAggregator = max_score) -> list[RankedHit]:
+def roll_up(
+    hits: Sequence[ScoredPoint], *, aggregate: ScoreAggregator = max_score
+) -> list[RankedHit]:
     """One ranked hit per canonical chunk (``payload.chunk_id``), scores aggregated."""
     groups: dict[UUID, list[ScoredPoint]] = {}
     for hit in hits:
@@ -118,7 +120,7 @@ def rrf_fuse(dense: Sequence[RankedHit], lexical: Sequence[RankedHit], *, k: int
 def collapse_duplicates(
     fused: Sequence[FusedHit], *, period_filter: bool
 ) -> tuple[list[FusedHit], int]:
-    """Keep one item per ``text_sha256``; return the kept items (fused order) and the count removed."""
+    """One item per ``text_sha256``: the kept items (fused order) and the number removed."""
     groups: dict[str, list[tuple[int, FusedHit]]] = {}
     for position, hit in enumerate(fused):
         groups.setdefault(hit.payload.text_sha256, []).append((position, hit))

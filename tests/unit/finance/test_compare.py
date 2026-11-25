@@ -184,8 +184,24 @@ def test_an_issuer_without_reports_is_noted_not_invented() -> None:
     assert [c.issuer_id for c in result.cells] == [ISSUER_A]
     missing = [w for w in result.non_comparability if w.issuer_id == ISSUER_C]
     assert missing[0].code is WarningCode.FACTS_MISSING
-    assert missing[0].details["reason_code"] == ErrorCode.CALC_MISSING_INPUT.value
-    assert any(str(ISSUER_C) in note and "no result" in note for note in result.alignment_notes)
+    assert missing[0].details["reason"] == "no_annual_report"
+    assert "reason_code" not in missing[0].details
+    assert any(
+        str(ISSUER_C) in note and "no result" in note and ErrorCode.CALC_MISSING_INPUT.value in note
+        for note in result.alignment_notes
+    )
+
+
+def test_a_period_kind_the_metric_cannot_use_is_noted_without_a_missing_data_flag() -> None:
+    world = standard_world()
+    add_issuer_b(world)
+    result = compare(world, ["revenue_growth_yoy_quarter"], [ISSUER_A, ISSUER_B])
+    assert result.cells == []
+    assert result.non_comparability == []  # a period mismatch is not missing data
+    assert all(
+        "CALC_PERIOD_MISMATCH, q4_not_supported" in note for note in result.alignment_notes[1:]
+    )
+    assert len(result.alignment_notes) == 3
 
 
 def test_unknown_metrics_fail_the_whole_comparison() -> None:

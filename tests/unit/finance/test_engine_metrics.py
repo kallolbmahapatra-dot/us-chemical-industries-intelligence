@@ -104,6 +104,7 @@ def test_every_v1_metric_matches_the_hand_computed_value(
     always = {WarningCode.CALCULATED_NOT_ADJUSTED} if metric_id == "ebitda_oi_plus_da_v1" else set()
     assert {w.code for w in result.warnings} == always
     assert result.status is (CalcStatus.ok_with_warnings if always else CalcStatus.ok)
+    assert result.reasons == [] and result.trace.reasons == []
 
 
 def test_every_v1_catalogue_metric_has_a_happy_path_case() -> None:

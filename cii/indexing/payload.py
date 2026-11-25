@@ -95,7 +95,9 @@ def build_payload(
     ):
         raise PayloadBuildError("archive_cik_unverified")
     ids, ciks = ordered_issuers(filing, issuer_ids)
-    names = [filer.conformed_name for filer in sorted(filing.header_filers, key=lambda f: f.ordinal)]
+    names = [
+        filer.conformed_name for filer in sorted(filing.header_filers, key=lambda f: f.ordinal)
+    ]
     try:
         return PayloadV1(
             chunk_id=chunk.chunk_id,

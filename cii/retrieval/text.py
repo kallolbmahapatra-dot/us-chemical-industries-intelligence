@@ -19,15 +19,14 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Final
 
-_STOPWORD_TEXT: Final = (
-    """a about above after again against all am an and any are as at be because been before being
+_STOPWORD_TEXT: Final = """
+    a about above after again against all am an and any are as at be because been before being
     below between both but by can could did do does doing down during each few for from further
     had has have having he her here hers herself him himself his how i if in into is it its itself
     just me more most my myself no nor not now of off on once only or other our ours ourselves out
     over own same she should so some such than that the their theirs them themselves then there
     these they this those through to too under until up very was we were what when where which
     while who whom why will with would you your yours yourself yourselves"""
-)
 STOPWORDS: Final = frozenset(_STOPWORD_TEXT.split())
 _WORD = re.compile(r"[a-z0-9]+")
 # A boundary needs the next sentence to start like one, so "U.S. sales" or "Inc. reported" stay.
@@ -97,7 +96,7 @@ def _labels_in(token_body: str) -> list[str]:
 
 
 def split_draft(text: str) -> list[SplitSentence]:
-    """H §8.1 step 2: sentences with their labels; labels before a sentence go to the previous one."""
+    """H §8.1 step 2: sentences and their labels (a leading label belongs to the previous one)."""
     pieces: list[tuple[str, list[str]]] = []
     for raw in sentence_spans(text):
         leading: list[str] = []
@@ -134,7 +133,7 @@ _MULTIPLIERS: Final = {
     "trillion": Decimal(10) ** 12,
 }
 _NUMBER = re.compile(
-    r"(?P<cur>[$€£])?\s?(?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
+    r"(?:(?P<cur>[$€£])\s?)?(?P<num>\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
     r"(?:\s?(?P<pct>%|percent\b|per cent\b))?"
     r"(?:\s?(?P<mult>thousand|million|billion|trillion|mn\b|bn\b))?"
     r"(?P<times>\s?[x×](?![A-Za-z]))?",

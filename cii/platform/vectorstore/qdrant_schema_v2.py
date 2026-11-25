@@ -106,8 +106,8 @@ def _stemmer_ok(value: Any) -> bool:
     if not isinstance(value, dict):
         return False
     kind = value.get("type")
-    return isinstance(kind, str) and kind.lower() == "snowball" and _is_english(
-        value.get("language")
+    return (
+        isinstance(kind, str) and kind.lower() == "snowball" and _is_english(value.get("language"))
     )
 
 

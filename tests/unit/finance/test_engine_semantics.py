@@ -22,11 +22,11 @@ from cii.contracts.enums import (
     FactStatus,
     WarningCode,
 )
-from cii.contracts.errors import CalculationError, StorageError
+from cii.contracts.errors import CalculationError, FactsError, StorageError
 from cii.contracts.facts import FactSelection, FactSelectionRequest, PeriodSpec
 from cii.contracts.ids import calc_key
 from cii.finance.engine import SCOPE_PARAM_PREFIX
-from cii.finance.models import ENGINE_VERSION, CalcReason, reasons_of
+from cii.finance.models import ENGINE_VERSION
 from cii.finance.repo import InMemoryCalculationRepository
 from tests.fakes.finance import FakeFactSelector, make_fact, make_filing
 from tests.unit.finance.world import (
@@ -55,15 +55,20 @@ def codes(result: CalculationResult) -> set[WarningCode]:
     return {item.code for item in result.warnings}
 
 
-def reason(result: CalculationResult) -> list[CalcReason]:
-    return reasons_of(result)
+def missing_roles(result: CalculationResult) -> list[str]:
+    return [str(w.details["role"]) for w in result.warnings if w.code is WarningCode.FACTS_MISSING]
 
 
-def assert_no_value(result: CalculationResult, status: CalcStatus) -> None:
+def assert_no_value(
+    result: CalculationResult, status: CalcStatus, reasons: list[ErrorCode]
+) -> None:
+    """No value, the expected status and exactly these reasons in the result and the trace."""
     assert result.status is status
     assert result.value is None
     assert result.trace.raw_value is None
     assert result.trace.display_value is None
+    assert result.reasons == reasons
+    assert result.trace.reasons == reasons
 
 
 # --- H §11.3 row 1: required input absent -------------------------------------------------------
@@ -73,8 +78,8 @@ def test_a_required_input_absent_in_every_tag_is_not_computable_per_role() -> No
     world = standard_world()
     world.remove("InterestExpense")
     result = world.calc("interest_coverage_oi_v1")
-    assert_no_value(result, CalcStatus.not_computable)
-    assert reason(result) == [CalcReason(code=ErrorCode.CALC_MISSING_INPUT, role="interest")]
+    assert_no_value(result, CalcStatus.not_computable, [ErrorCode.CALC_MISSING_INPUT])
+    assert missing_roles(result) == ["interest"]
     missing = next(w for w in result.warnings if w.details.get("role") == "interest")
     assert missing.code is WarningCode.FACTS_MISSING
     assert missing.details["concept_group"] == "interest_expense"
@@ -85,23 +90,20 @@ def test_a_required_input_absent_in_every_tag_is_not_computable_per_role() -> No
     assert result.trace.steps == []  # nothing evaluated, nothing defaulted to zero
 
 
-def test_every_missing_role_gets_its_own_reason() -> None:
+def test_every_missing_role_gets_its_own_warning_and_the_reason_is_listed_once() -> None:
     world = standard_world()
     world.remove("Revenues")
     result = world.calc("revenue_growth_yoy_fy")
-    assert_no_value(result, CalcStatus.not_computable)
-    assert reason(result) == [
-        CalcReason(code=ErrorCode.CALC_MISSING_INPUT, role="rev_t"),
-        CalcReason(code=ErrorCode.CALC_MISSING_INPUT, role="rev_prev"),
-    ]
+    assert_no_value(result, CalcStatus.not_computable, [ErrorCode.CALC_MISSING_INPUT])
+    assert missing_roles(result) == ["rev_t", "rev_prev"]
 
 
 def test_a_missing_input_is_never_substituted_by_another_concept() -> None:
     world = standard_world()
     world.remove("NetIncomeLoss")  # ProfitLoss is absent too; nothing else may stand in
     result = world.calc("net_profit_margin_fy")
-    assert_no_value(result, CalcStatus.not_computable)
-    assert [r.role for r in reason(result)] == ["ni"]
+    assert_no_value(result, CalcStatus.not_computable, [ErrorCode.CALC_MISSING_INPUT])
+    assert missing_roles(result) == ["ni"]
 
 
 # --- row 2: only a variant tag -------------------------------------------------------------------
@@ -146,20 +148,20 @@ def test_a_zero_denominator_is_not_meaningful_with_division_by_zero() -> None:
     world = standard_world()
     world.replace("Revenues", 0, end=FY25[1])
     result = world.calc("net_profit_margin_fy")
-    assert_no_value(result, CalcStatus.not_meaningful)
-    assert reason(result) == [CalcReason(code=ErrorCode.CALC_DIVISION_BY_ZERO)]
-    zero = result.warnings[0]
-    assert zero.details["denominator"] == "revenue"
-    assert "zero" in zero.message
-    assert result.trace.steps[-1].op == "div" and result.trace.steps[-1].result is None
+    assert_no_value(result, CalcStatus.not_meaningful, [ErrorCode.CALC_DIVISION_BY_ZERO])
+    assert result.warnings == []  # never NEGATIVE_DENOMINATOR for a zero denominator
+    last = result.trace.steps[-1]
+    assert last.op == "div" and last.operands == ["ni", "revenue"] and last.result is None
+    revenue = next(i for i in result.trace.inputs if i.role == "revenue")
+    assert revenue.fact is not None and revenue.fact.value_numeric == 0
 
 
 def test_zero_denominator_is_not_meaningful_even_without_the_positive_constraint() -> None:
     world = standard_world()
     world.replace("StockholdersEquity", 0, end=FY25[1])
     result = world.calc("debt_to_equity_v1", LATEST_FY)
-    assert_no_value(result, CalcStatus.not_meaningful)
-    assert reason(result)[0].code is ErrorCode.CALC_DIVISION_BY_ZERO
+    assert_no_value(result, CalcStatus.not_meaningful, [ErrorCode.CALC_DIVISION_BY_ZERO])
+    assert WarningCode.NEGATIVE_DENOMINATOR not in codes(result)
 
 
 @pytest.mark.parametrize(
@@ -177,10 +179,9 @@ def test_a_negative_denominator_is_not_meaningful_with_negative_denominator(
     world = standard_world()
     world.replace(tag, value, end=end)
     result = world.calc(metric_id, LATEST_FY)
-    assert_no_value(result, CalcStatus.not_meaningful)
+    assert_no_value(result, CalcStatus.not_meaningful, [ErrorCode.CALC_NOT_MEANINGFUL])
     negative = [w for w in result.warnings if w.code is WarningCode.NEGATIVE_DENOMINATOR]
     assert len(negative) == 1
-    assert negative[0].details["reason_code"] == "CALC_NOT_MEANINGFUL"
     assert negative[0].details["denominator"] == denominator
 
 
@@ -202,10 +203,10 @@ def test_a_non_usd_input_is_not_computable_with_unit_mismatch_and_no_fx() -> Non
         CIK_A, "Revenues", 900_000_000, FY25, A_10K_2025, K25, fy=2025, fp="FY", unit="EUR"
     )
     result = world.calc("net_profit_margin_fy")
-    assert_no_value(result, CalcStatus.not_computable)
-    assert reason(result) == [CalcReason(code=ErrorCode.CALC_UNIT_MISMATCH, role="revenue")]
+    assert_no_value(result, CalcStatus.not_computable, [ErrorCode.CALC_UNIT_MISMATCH])
+    assert [w.code for w in result.warnings] == [WarningCode.NON_USD_UNITS]  # not FACTS_MISSING
     mismatch = result.warnings[0]
-    assert mismatch.code is WarningCode.NON_USD_UNITS and mismatch.details["unit"] == "EUR"
+    assert mismatch.details["unit"] == "EUR" and mismatch.details["role"] == "revenue"
 
 
 class _OverridingSelector:
@@ -244,8 +245,8 @@ def test_a_selected_fact_in_another_unit_is_rejected_by_the_engine_itself() -> N
         FactSelection(selected=eur, candidates=[eur], reason="basis_filing", warnings=[]),
     )
     result = world.calc("net_profit_margin_fy", engine=engine)
-    assert_no_value(result, CalcStatus.not_computable)
-    assert reason(result)[0].code is ErrorCode.CALC_UNIT_MISMATCH
+    assert_no_value(result, CalcStatus.not_computable, [ErrorCode.CALC_UNIT_MISMATCH])
+    assert codes(result) == {WarningCode.NON_USD_UNITS}
 
 
 # --- row 6: periods -----------------------------------------------------------------------------
@@ -268,10 +269,11 @@ def test_a_fact_for_another_period_is_not_computable_with_period_mismatch() -> N
         FactSelection(selected=ytd, candidates=[ytd], reason="basis_filing", warnings=[]),
     )
     result = world.calc("net_profit_margin_fy", engine=engine)
-    assert_no_value(result, CalcStatus.not_computable)
-    assert reason(result) == [CalcReason(code=ErrorCode.CALC_PERIOD_MISMATCH, role="revenue")]
-    assert result.warnings[0].details["fact_period"] == "2025-01-01..2025-09-30"
-    assert result.warnings[0].details["requested_period"] == "2025-01-01..2025-12-31"
+    assert_no_value(result, CalcStatus.not_computable, [ErrorCode.CALC_PERIOD_MISMATCH])
+    assert result.warnings == []  # never FACTS_MISSING for a period mismatch
+    revenue = next(i for i in result.trace.inputs if i.role == "revenue")
+    assert revenue.fact is not None and revenue.fact.duration_days == 273  # shown in the trace
+    assert (result.trace.period_start, result.trace.period_end) == FY25
 
 
 def test_inputs_of_the_same_period_must_align_with_each_other() -> None:
@@ -286,8 +288,8 @@ def test_inputs_of_the_same_period_must_align_with_each_other() -> None:
         CIK_A, "NetIncomeLoss", 90_000_000, (date(2025, 1, 10), date(2026, 1, 9)), A_10K_2025, K25
     )
     result = world.calc("net_profit_margin_fy")
-    assert_no_value(result, CalcStatus.not_computable)
-    assert [r.code for r in reason(result)] == [ErrorCode.CALC_PERIOD_MISMATCH]
+    assert_no_value(result, CalcStatus.not_computable, [ErrorCode.CALC_PERIOD_MISMATCH])
+    assert result.warnings == []
 
 
 # --- row 7: conflicts -----------------------------------------------------------------------------
@@ -300,8 +302,8 @@ def test_conflicting_values_for_the_chosen_key_give_status_conflict() -> None:
         update={"fact_id": world.facts.facts[-1].fact_id.__class__(int=99)}
     )
     result = world.calc("operating_margin_fy")
-    assert_no_value(result, CalcStatus.conflict)
-    assert reason(result) == [CalcReason(code=ErrorCode.FACTS_CONFLICT, role="op_income")]
+    assert_no_value(result, CalcStatus.conflict, [ErrorCode.FACTS_CONFLICT])
+    assert result.warnings == []  # never FACTS_MISSING for a conflict
     assert next(i for i in result.trace.inputs if i.role == "op_income").selection_reason == (
         "conflict"
     )
@@ -314,8 +316,78 @@ def test_facts_marked_conflicted_by_xbrl_give_conflict_not_missing() -> None:
         CIK_A, "InterestExpense", 30_000_000, FY25, A_10K_2025, K25, status=FactStatus.conflicted
     )
     result = world.calc("interest_coverage_oi_v1")
-    assert_no_value(result, CalcStatus.conflict)
-    assert reason(result) == [CalcReason(code=ErrorCode.FACTS_CONFLICT, role="interest")]
+    assert_no_value(result, CalcStatus.conflict, [ErrorCode.FACTS_CONFLICT])
+    assert WarningCode.FACTS_MISSING not in codes(result)
+
+
+def test_every_reason_is_listed_and_the_strongest_status_wins() -> None:
+    world = standard_world()
+    world.duration(CIK_A, "OperatingIncomeLoss", 155_000_000, FY25, A_10K_2025, K25)
+    world.facts.facts[-1] = world.facts.facts[-1].model_copy(
+        update={"fact_id": world.facts.facts[-1].fact_id.__class__(int=99)}
+    )
+    world.remove("Revenues", end=FY25[1])
+    result = world.calc("operating_margin_fy")
+    assert_no_value(
+        result, CalcStatus.conflict, [ErrorCode.FACTS_CONFLICT, ErrorCode.CALC_MISSING_INPUT]
+    )
+    assert missing_roles(result) == ["revenue"]
+
+
+class _FailingSelector:
+    """A fact selector that reports an error for one concept group."""
+
+    def __init__(self, inner: FakeFactSelector, group: str, error: Exception) -> None:
+        self._inner, self._group, self._error = inner, group, error
+
+    def select(self, req: FactSelectionRequest) -> FactSelection:
+        if req.concept_group == self._group:
+            raise self._error
+        return self._inner.select(req)
+
+
+def _engine_failing(world: World, group: str, error: Exception) -> Any:
+    engine = world.engine()
+    engine._selector = _FailingSelector(world.selector, group, error)  # test seam
+    return engine
+
+
+def test_facts_not_available_from_the_selector_is_a_reason_with_facts_missing() -> None:
+    world = standard_world()
+    error = FactsError(
+        ErrorCode.FACTS_NOT_AVAILABLE, retryable=False, user_message="No facts loaded."
+    )
+    result = world.calc("net_profit_margin_fy", engine=_engine_failing(world, "revenue", error))
+    assert_no_value(result, CalcStatus.not_computable, [ErrorCode.FACTS_NOT_AVAILABLE])
+    assert missing_roles(result) == ["revenue"]
+    revenue = next(i for i in result.trace.inputs if i.role == "revenue")
+    assert revenue.fact is None and revenue.selection_reason == "missing"
+
+
+def test_a_conflict_reported_by_the_selector_gives_status_conflict() -> None:
+    world = standard_world()
+    error = FactsError(ErrorCode.FACTS_CONFLICT, retryable=False, user_message="Conflict.")
+    result = world.calc("net_profit_margin_fy", engine=_engine_failing(world, "net_income", error))
+    assert_no_value(result, CalcStatus.conflict, [ErrorCode.FACTS_CONFLICT])
+    assert result.warnings == []
+
+
+def test_retryable_or_other_selector_errors_are_not_turned_into_reasons() -> None:
+    world = standard_world()
+    for error in (
+        FactsError(ErrorCode.FACTS_NOT_AVAILABLE, retryable=True, user_message="Try again."),
+        StorageError(ErrorCode.STORE_READ_FAILED, retryable=False, user_message="Broken."),
+    ):
+        with pytest.raises(type(error)):
+            world.calc("net_profit_margin_fy", engine=_engine_failing(world, "revenue", error))
+
+
+def test_values_have_no_reasons_and_warnings_never_borrow_reason_codes() -> None:
+    world = standard_world()
+    for metric_id in ("gross_margin_fy", "ebitda_oi_plus_da_v1", "capex_fy"):
+        result = world.calc(metric_id)
+        assert result.reasons == [] and result.trace.reasons == []
+        assert all("reason_code" not in w.details for w in result.warnings)
 
 
 # --- row 8: recast ---------------------------------------------------------------------------
@@ -419,12 +491,11 @@ def test_no_debt_component_at_all_is_not_computable_never_zero_debt() -> None:
     for tag in ("LongTermDebt", "ShortTermBorrowings"):
         world.remove(tag)
     debt = world.calc("total_debt_v1", LATEST_FY)
-    assert_no_value(debt, CalcStatus.not_computable)
-    assert {r.role for r in reason(debt)} == {"ltd_total", "ltd_noncurrent", "ltd_current"}
+    assert_no_value(debt, CalcStatus.not_computable, [ErrorCode.CALC_MISSING_INPUT])
+    assert missing_roles(debt) == ["ltd_total", "ltd_noncurrent", "ltd_current"]
     ratio = world.calc("debt_to_equity_v1", LATEST_FY)
-    assert_no_value(ratio, CalcStatus.not_computable)
-    assert CalcReason(code=ErrorCode.CALC_MISSING_INPUT, role="debt") in reason(ratio)
-    assert CalcReason(code=ErrorCode.CALC_MISSING_INPUT, role="debt.ltd_total") in reason(ratio)
+    assert_no_value(ratio, CalcStatus.not_computable, [ErrorCode.CALC_MISSING_INPUT])
+    assert "debt.ltd_total" in missing_roles(ratio)  # the input metric's warnings travel along
 
 
 # --- rounding --------------------------------------------------------------------------------

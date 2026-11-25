@@ -8,7 +8,9 @@ per input bound to a fact or to another calculation (DDL ``ck_one_input``; an ab
 row -- it stays visible in the trace).
 
 ``citations`` have no column (E §3.7): a stored result is returned with ``citations = []`` and the
-engine derives the citations again from the trace inputs through the filing registry.
+engine derives the citations again from the trace inputs through the filing registry. Status
+``reasons`` have no column either: they are stored in ``trace`` and ``result.reasons`` is rebuilt
+from ``trace.reasons`` on read.
 
 Two implementations pass the same conformance suite: ``InMemoryCalculationRepository`` (plain
 Python) and ``PostgresCalculationRepository`` (SQLAlchemy Core ``text()`` with bound parameters
@@ -135,8 +137,9 @@ def _json(value: Any) -> str:
 
 
 def _from_row(row: Any) -> CalculationResult:
-    trace = row.trace if isinstance(row.trace, dict) else json.loads(row.trace)
+    raw_trace = row.trace if isinstance(row.trace, dict) else json.loads(row.trace)
     warnings = row.warnings if isinstance(row.warnings, list) else json.loads(row.warnings)
+    trace = CalculationTrace.model_validate(raw_trace)
     return CalculationResult(
         calc_id=row.calc_id,
         calc_key=row.calc_key,
@@ -148,8 +151,10 @@ def _from_row(row: Any) -> CalculationResult:
         unit=row.unit,
         status=CalcStatus(row.status),
         warnings=[DataWarning.model_validate(item) for item in warnings],
-        trace=CalculationTrace.model_validate(trace),
+        trace=trace,
         citations=[],
+        # No column of its own: the reasons are stored inside the trace JSONB (contract 2.2.0).
+        reasons=list(trace.reasons),
     )
 
 

@@ -142,3 +142,50 @@ Verified by the lead: 244 unit + acceptance tests (incl. the 26 ported sealed ar
   deletion detection after two missed refreshes (no column holds the miss count); bulk submissions ZIP download.
 - **Contract candidates:** `SecUrls` belongs in contracts (registry and sec share a layer, so the registry carries a
   local `ArchiveUrlBuilder` protocol); `FilingProcessingState`; `ArchiveProbeResult`/`ArchiveSelection`.
+
+## BE-D-12 — Deterministic financial engine
+
+Verified by the lead: 189 unit tests, 10 PostgreSQL tests (repository as the UI role `cii_app`), ruff and mypy clean.
+
+- Metric catalogue from the normative `config/metric_catalogue.v1.0.yaml` (17 metrics) plus a separate
+  `cii/finance/supplementary_metrics.v1.yaml` of reported-value metrics (`revenue_fy`, `cost_of_revenue_fy`,
+  `gross_profit_fy`, `operating_income_fy`, `net_income_fy`, `operating_cash_flow_fy`, `total_assets`,
+  `total_liabilities`), status `implementation_addition_pending_owner_approval` under D-19. **Cash is not offered:**
+  `concept_groups.v1.0.yaml` has no cash group; adding one is an owner decision (D-19).
+- `Decimal` arithmetic (precision 34), unrounded stored values, ROUND_HALF_UP display only, `calc_key` per conventions
+  §2.2, full trace with every input's provenance, insert-once by `calc_key`.
+- **Reasons (contract 2.2.0):** a result without a value states its exact CALC_*/FACTS_* codes; warnings are attached
+  only when their `WarningCode` genuinely applies. The first implementation borrowed unrelated warning codes for
+  period mismatches, conflicts and division by zero; that was rejected and replaced (BE-D-13).
+- `calc_key` adds issuer and period scope entries only when no input is bound to any fact (otherwise every issuer
+  would collide on one row); `definition_hash` covers H §11.1's fields (not `cross_checks`, `always_warn`,
+  `warnings_on`, `sign_convention`, which H does not list — review under D-19).
+- `debt_v1_rule`: no long-term debt component ⇒ not computable (never zero); one of noncurrent/current ⇒ value with
+  `DEBT_COMPONENTS_PARTIAL`. Q4 is not derived (`q4_not_supported`).
+
+## BE-D-13 — `CalculationResult.reasons` (contract 2.2.0)
+
+`DataWarning.code` admits only `WarningCode` values, so the result had no place for the conventions §3.7 reason of a
+missing value. Added `CalculationTrace.reasons` / `CalculationResult.reasons` (CALC_*/FACTS_* only), stored with the
+trace, required for not_computable/not_meaningful/conflict, empty for ok. **UI impact:** the UI branch's
+`CalculationResult` forbids unknown fields and must add `reasons` before it can parse API responses (open issue).
+
+## BE-D-14 — Qdrant adapter, indexing and hybrid retrieval
+
+Verified by the lead: 305 unit tests, 16 PostgreSQL tests, ruff and mypy clean.
+
+- REST adapter on the hardened transport; every query carries the mandatory `issuer_ids` MatchAny scope and
+  `doc_status == active`; returned points failing `PayloadV1` validation, with a non-active status or with
+  `point_id != chunk_id` are dropped and counted. Writes are refused before any request unless
+  `Settings.qdrant_writes_authorized_for(collection)`.
+- Proposed v2.0.0 read-back validator (11 indexes, lexical parameters, phrase matching must be off), labelled
+  non-normative.
+- Index builds are resumable; a chunk is dense-ready only when every unit of a `planned` dense-unit plan has a
+  validated vector; vectors of another model are refused; physical layout has **no default** and is recorded as an
+  open owner gate (`multivector_maxsim` or `single_vector`).
+- Hybrid retrieval rolls dense-unit hits up to canonical chunks (max-score, pluggable) **before** RRF (k = 60, H §5
+  tie-breaks) and `text_sha256` deduplication; re-checks every chunk's text hash; abstains (no evidence) instead of
+  inventing; a registry outage is raised, never reported as "no evidence". Relevance τ stays off until calibrated.
+- Citation builder/validator implement H §8.1–8.2 (V1–V8); V8 compares with the best-matching chunk sentence.
+- **Not done:** canary re-embedding check (procedure unspecified), sizing check (H §4.6), the LangChain retriever
+  adapter (F §2.8). Fiscal-year derivation is implemented; the M3 header-semantics tests are still owed.

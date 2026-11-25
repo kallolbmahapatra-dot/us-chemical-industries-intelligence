@@ -46,6 +46,9 @@ def fake_pem(label: str) -> str:
 
 FAKE_PEM = fake_pem("PRIVATE" + " KEY")
 FAKE_CERTIFICATE = fake_pem("CERTIFICATE")
+# Passwords for URL userinfo. They are not configured anywhere: only the URL shape gives them away.
+URL_WORD = "hunter2"
+URL_WORD_UNENCODED = "p@ss/w0rd"
 
 # Personal data (RFC 2606 domains, RFC 5737 / 3849 addresses, 555 numbers, scheme test cards).
 EMAIL = "jane.doe+filings@example.co.uk"

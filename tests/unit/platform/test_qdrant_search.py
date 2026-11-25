@@ -228,7 +228,7 @@ def test_multivector_layout_creation_and_one_row_query() -> None:
 
 def test_payload_indexes_and_read_back_satisfy_the_proposed_v2_contract() -> None:
     server, store = ready_server(multivector=True)
-    text_index = [b for b in server.bodies("index") if b["field_name"] == "lexical_text"][0]
+    text_index = next(b for b in server.bodies("index") if b["field_name"] == "lexical_text")
     assert text_index["field_schema"] == TEXT_INDEX_SCHEMA
     assert TEXT_INDEX_SCHEMA["phrase_matching"] is False
     report = validate_collection_schema_v2(store.collection_info(COLLECTION))

@@ -75,17 +75,15 @@ WEAK_SUPPORT_MIN: Final = 0.15
 _FRAGMENT = re.compile(r"[A-Za-z0-9_\-.:]{1,100}")
 _LABEL_IN_TEXT = re.compile(r"\[[Ee][^\[\]\n]{0,40}\]")
 _SCALES: Final = (Decimal(1), Decimal(10) ** 3, Decimal(10) ** 6, Decimal(10) ** 9)
-_DISCLOSURE_TEXT: Final = (
-    """reported reports disclosed discloses stated states announced announces recorded records
+_DISCLOSURE_TEXT: Final = """
+    reported reports disclosed discloses stated states announced announces recorded records
     recognized recognised expects expected anticipates anticipated estimated estimates noted
     filed increased decreased rose fell declined grew totaled totalled amounted acquired divested
     agreed completed paid issued repurchased generated incurred"""
-)
 DISCLOSURE_VERBS: Final = frozenset(_DISCLOSURE_TEXT.split())
-_GENERIC_TEXT: Final = (
-    """the chemical chemicals company corp corporation inc incorporated international group
+_GENERIC_TEXT: Final = """
+    the chemical chemicals company corp corporation inc incorporated international group
     holdings industries limited ltd plc llc"""
-)
 _GENERIC_NAME_WORDS: Final = frozenset(_GENERIC_TEXT.split())
 _INVALID_CODES: Final = frozenset(
     {
@@ -296,7 +294,11 @@ class CitationBuilderImpl:
         basis = calc.citations[0]  # F §4.7: calculation filing fields describe the basis filing
         filing = self._names.filing(basis.filing_id)
         cik = next(
-            (link.cik for link in (filing.linked_issuers if filing else []) if link.issuer_id == calc.issuer_id),
+            (
+                link.cik
+                for link in (filing.linked_issuers if filing else [])
+                if link.issuer_id == calc.issuer_id
+            ),
             None,
         ) or next(
             (
@@ -465,9 +467,7 @@ class CitationValidatorImpl:
         assert item.catalogue is not None
         return candidate.issuer == item.catalogue.issuer
 
-    def _registry_ok(
-        self, candidate: CandidateCitation, cache: dict[str, Filing | None]
-    ) -> bool:
+    def _registry_ok(self, candidate: CandidateCitation, cache: dict[str, Filing | None]) -> bool:
         if candidate.kind is EvidenceKind.catalogue:
             return True
         filing = self._filing(candidate.accession_number, cache)
@@ -543,8 +543,9 @@ class CitationValidatorImpl:
             amounts, percents = _calc_evidence(calc)
         return _Evidence(frozenset(amounts), frozenset(percents))
 
-    def _weak(self, candidate: CandidateCitation, item: EvidenceItem | None,
-              texts: dict[int, str]) -> bool:
+    def _weak(
+        self, candidate: CandidateCitation, item: EvidenceItem | None, texts: dict[int, str]
+    ) -> bool:
         if candidate.kind is not EvidenceKind.chunk or item is None or item.chunk is None:
             return False
         for index in candidate.sentence_indexes:
@@ -572,7 +573,9 @@ class CitationValidatorImpl:
         invalid_labels: list[str] = []
         for sentence in sentences:
             for label in sentence.labels:
-                if (not is_valid_label(label) or label not in by_label) and label not in invalid_labels:
+                if (
+                    not is_valid_label(label) or label not in by_label
+                ) and label not in invalid_labels:
                     invalid_labels.append(label)
 
         ordered = sorted(
@@ -623,8 +626,7 @@ class CitationValidatorImpl:
             citing = [
                 position
                 for position, candidate in enumerate(ordered)
-                if sentence.index in candidate.sentence_indexes
-                and all(checks[position].values())
+                if sentence.index in candidate.sentence_indexes and all(checks[position].values())
             ]
             if not citing:
                 continue
@@ -639,7 +641,9 @@ class CitationValidatorImpl:
 
         citations: list[Citation] = []
         statuses: dict[str, CitationValidationStatus] = {}
-        for number, (candidate, check, found) in enumerate(zip(ordered, checks, errors, strict=True), 1):
+        for number, (candidate, check, found) in enumerate(
+            zip(ordered, checks, errors, strict=True), 1
+        ):
             item = by_label.get(candidate.evidence_label)
             check["V6"] = not failed_sentences.intersection(candidate.sentence_indexes)
             if not check["V6"]:
@@ -681,7 +685,8 @@ class CitationValidatorImpl:
                 or bool(words & DISCLOSURE_VERBS)
             )
             supported = any(
-                statuses.get(label) in (
+                statuses.get(label)
+                in (
                     CitationValidationStatus.valid,
                     CitationValidationStatus.weak_support,
                 )

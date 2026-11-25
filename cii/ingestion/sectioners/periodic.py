@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from cii.contracts.enums import Confidence, SectionExtractionMethod
 from cii.ingestion.models import (
     BlockType,
+    NormalizedBlock,
     NormalizedDocument,
     SectionDraft,
     SectioningResult,
@@ -116,14 +117,7 @@ def sectionize_periodic(doc: NormalizedDocument, *, quarterly: bool) -> Sectioni
         matches.append((block.index, item, section_title(doc, block, match.group(2)), method))
     blocks = {block.index: block for block in doc.content_blocks}
     # TOC suppression over item candidates and (10-Q) part headings.
-    probe = [
-        Candidate(index, blocks[index].char_start, blocks[index].char_end, "item", 0, "", method)
-        for index, _item, _title, method in matches
-    ] + [
-        Candidate(-1 - n, start, end, "part", 0, "", SectionExtractionMethod.item_heading_regex)
-        for n, (start, end, _p, _t) in enumerate(parts)
-    ]
-    toc = detect_toc(probe, total)
+    toc = detect_toc(_toc_probe(blocks, matches, parts, quarterly), total)
     toc_end = max(
         [blocks[index].char_end for index in toc if index >= 0]
         + [parts[-1 - index][1] for index in toc if index < 0],
@@ -237,6 +231,41 @@ def sectionize_periodic(doc: NormalizedDocument, *, quarterly: bool) -> Sectioni
         toc_blocks=toc_blocks,
         duplicate_codes=duplicates,
     )
+
+
+def _toc_probe(
+    blocks: dict[int, NormalizedBlock],
+    matches: list[tuple[int, str, str, SectionExtractionMethod]],
+    parts: list[tuple[int, int, str, str]],
+    quarterly: bool,
+) -> list[Candidate]:
+    """TOC-detection candidates ordered by form position; part headings get negative indexes.
+
+    10-K: the item's rank. 10-Q: ``part x 100 + rank``, with the part taken from the latest part
+    heading before the candidate (part headings themselves rank 0 within their part).
+    """
+    events: list[tuple[int, int, int, str, str | None]] = []  # start, end, index, kind, value
+    for index, item, _title, _method in matches:
+        events.append((blocks[index].char_start, blocks[index].char_end, index, "item", item))
+    for number, (start, end, name, _text) in enumerate(parts):
+        events.append((start, end, -1 - number, "part", name))
+    probe: list[Candidate] = []
+    part = 0
+    method = SectionExtractionMethod.item_heading_regex
+    for start, end, index, kind, value in sorted(events):
+        if kind == "part":
+            part = 1 if value == "i" else 2
+            probe.append(Candidate(index, start, end, "part", part * 100, "", method))
+            continue
+        assert value is not None
+        if quarterly:
+            items = TEN_Q_PART_ITEMS["ii" if part == 2 else "i"]
+            rank = items.index(value) + 1 if value in items else 99
+            order = part * 100 + rank
+        else:
+            order = TEN_K_ITEMS.index(value) if value in TEN_K_ITEMS else 99
+        probe.append(Candidate(index, start, end, "item", order, "", method))
+    return probe
 
 
 def _confidence(

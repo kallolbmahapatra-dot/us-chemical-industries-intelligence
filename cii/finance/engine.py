@@ -29,8 +29,14 @@
    row is returned, so repeated calls return the same ``calc_id``; ``citations`` are the
    ``FilingRef`` values of every input fact's filing.
 
-Reasons for a non-``ok`` status are ``DataWarning`` values whose ``details["reason_code"]`` is the
-H §11.3 ``ErrorCode`` (contract candidate ``CalcReason``, see ``cii.finance.models``).
+Every reason for a non-``ok`` status is recorded with its exact conventions §3.7 code in
+``reasons`` of both the trace and the result (contract 2.2.0): ``CALC_MISSING_INPUT``,
+``CALC_PERIOD_MISMATCH``, ``CALC_UNIT_MISMATCH``, ``CALC_DIVISION_BY_ZERO``,
+``CALC_NOT_MEANINGFUL``, ``FACTS_CONFLICT`` and ``FACTS_NOT_AVAILABLE`` (the fact selector reports
+that no facts are available). A ``DataWarning`` is attached only where its ``WarningCode``
+genuinely applies: ``FACTS_MISSING`` per missing input, ``NON_USD_UNITS`` for a non-USD unit,
+``NEGATIVE_DENOMINATOR`` for a negative denominator. A period mismatch, a conflict or a zero
+denominator has a reason and no warning; the trace shows the facts and steps involved.
 
 ``calc_key`` deviation (reported): when NO input of a calculation is bound to a fact or to another
 calculation, the conventions §2.2 key would be identical for every issuer and period (all input
@@ -89,14 +95,7 @@ from cii.contracts.issuer import IssuerRef
 from cii.contracts.warning_texts import warning
 from cii.finance.api import MetricCatalogue
 from cii.finance.catalogue import definition_hash, resolve_defaults
-from cii.finance.models import (
-    ENGINE_VERSION,
-    REASON_CODE_KEY,
-    REASON_WARNING_CODE,
-    ROLE_KEY,
-    CalcInputLink,
-    reasons_of,
-)
+from cii.finance.models import ENGINE_VERSION, ROLE_KEY, CalcInputLink
 from cii.finance.periods import (
     PERIOD_TOLERANCE_DAYS,
     PRIOR_OF,
@@ -118,18 +117,8 @@ _VALUE_STATUSES: Final = (CalcStatus.ok, CalcStatus.ok_with_warnings)
 _BLOCKING_ORDER: Final = (CalcStatus.conflict, CalcStatus.not_computable, CalcStatus.not_meaningful)
 _HUNDRED: Final = Decimal(100)
 
-# Messages for reasons that have no WarningCode of their own (contract candidates, models.py).
-_REASON_MESSAGES: Final[dict[ErrorCode, str]] = {
-    ErrorCode.CALC_PERIOD_MISMATCH: (
-        "Reported values for this input do not match the requested period; nothing is computed."
-    ),
-    ErrorCode.FACTS_CONFLICT: (
-        "The issuer reported conflicting values for this input; no value is shown."
-    ),
-    ErrorCode.CALC_DIVISION_BY_ZERO: (
-        "The ratio is not meaningful because the denominator is zero."
-    ),
-}
+# Non-retryable fact-selector errors that make one input unusable instead of failing the call.
+_SELECTOR_REASONS: Final = frozenset({ErrorCode.FACTS_NOT_AVAILABLE, ErrorCode.FACTS_CONFLICT})
 
 
 class _NotMeaningful(Exception):
@@ -159,7 +148,7 @@ class _Build:
     inputs: list[CalcInput] = field(default_factory=list)
     steps: list[CalcStep] = field(default_factory=list)
     warnings: list[DataWarning] = field(default_factory=list)
-    blocking: list[tuple[CalcStatus, DataWarning]] = field(default_factory=list)
+    blocking: list[tuple[CalcStatus, ErrorCode]] = field(default_factory=list)
     links: list[CalcInputLink] = field(default_factory=list)
     refs: list[tuple[str, UUID | str | None]] = field(default_factory=list)
     values: dict[str, Decimal] = field(default_factory=dict)
@@ -168,6 +157,15 @@ class _Build:
     def step(self, step: CalcStep) -> str:
         self.steps.append(step)
         return f"#{len(self.steps)}"
+
+    def block(self, status: CalcStatus, code: ErrorCode, note: DataWarning | None = None) -> None:
+        """Record a reason that prevents a value, with a warning only if one genuinely applies."""
+        self.blocking.append((status, code))
+        if note is not None:
+            self.warnings.append(note)
+
+    def reasons(self) -> list[ErrorCode]:
+        return list(dict.fromkeys(code for _, code in self.blocking))
 
 
 class DeterministicCalculationEngine:
@@ -244,22 +242,20 @@ class DeterministicCalculationEngine:
                         f"{metric.id}: issuer {issuer_id}: no result for this period "
                         f"({exc.code.value}{', ' + str(reason) if reason else ''})."
                     )
-                    non_comparability.append(
-                        DataWarning(
-                            code=WarningCode.FACTS_MISSING,
-                            message=exc.user_message,
-                            issuer_id=issuer_id,
-                            details={
-                                "metric_id": metric.id,
-                                REASON_CODE_KEY: exc.code.value,
-                                "reason": str(reason) if reason is not None else None,
-                            },
+                    if exc.code in (ErrorCode.CALC_MISSING_INPUT, ErrorCode.FACTS_NOT_AVAILABLE):
+                        # No report covers the period: the reported values are missing.
+                        non_comparability.append(
+                            warning(
+                                WarningCode.FACTS_MISSING,
+                                issuer_id=issuer_id,
+                                metric_id=metric.id,
+                                reason=str(reason) if reason is not None else None,
+                            )
                         )
-                    )
                     continue
                 metric_cells.append(cell)
                 if cell.status not in _VALUE_STATUSES:
-                    codes = ", ".join(sorted({r.code.value for r in reasons_of(cell)})) or "none"
+                    codes = ", ".join(code.value for code in cell.reasons)
                     notes.append(
                         f"{metric.id}: issuer {issuer_id} is {cell.status.value} "
                         f"(reasons: {codes}); shown as such, not filled in."
@@ -333,8 +329,7 @@ class DeterministicCalculationEngine:
         status = _status(build, value)
         if status not in _VALUE_STATUSES:
             value = None
-        warnings = _dedupe([w for _, w in build.blocking] + build.warnings)
-        return self._persist(metric, call, anchor, build, status, value, warnings)
+        return self._persist(metric, call, anchor, build, status, value, _dedupe(build.warnings))
 
     def _bind_metric(
         self, role: str, inner_metric: MetricDefinition, call: _Call, build: _Build, depth: int
@@ -366,23 +361,15 @@ class DeterministicCalculationEngine:
         )
         build.refs.append((role, inner.calc_key))
         build.links.append(CalcInputLink(role=role, input_calc_id=inner.calc_id))
-        valued = inner.status in _VALUE_STATUSES and inner.value is not None
         for inner_warning in inner.warnings:
-            # The inner metric's reasons travel only when it has no value (with prefixed roles).
-            if valued and inner_warning.details.get(REASON_CODE_KEY) is not None:
-                continue
             build.warnings.append(_prefixed(inner_warning, prefix))
-        if valued:
-            assert inner.value is not None
+        if inner.status in _VALUE_STATUSES and inner.value is not None:
             build.values[role] = inner.value
             return
-        code, status = {
-            CalcStatus.conflict: (ErrorCode.FACTS_CONFLICT, CalcStatus.conflict),
-            CalcStatus.not_meaningful: (ErrorCode.CALC_NOT_MEANINGFUL, CalcStatus.not_meaningful),
-        }.get(inner.status, (ErrorCode.CALC_MISSING_INPUT, CalcStatus.not_computable))
-        build.blocking.append(
-            (status, _reason(code, call.issuer_id, role, input_metric_id=inner.metric_id))
-        )
+        # The input metric has no value: its own reasons are the reasons of this metric too.
+        status = inner.status if inner.status in _BLOCKING_ORDER else CalcStatus.not_computable
+        for code in inner.reasons or [ErrorCode.CALC_MISSING_INPUT]:
+            build.block(status, code)
 
     def _bind_group(
         self,
@@ -404,15 +391,20 @@ class DeterministicCalculationEngine:
                 user_message="The metric definition references an unknown concept group.",
                 details={"reason": "unknown_concept_group", "concept_group": group_name},
             )
-        selection = self._selector.select(
-            FactSelectionRequest(
-                issuer_id=call.issuer_id,
-                concept_group=group_name,
-                period=period,
-                policy=call.policy,
-                basis_accession=period.basis_accession,
-            )
+        request = FactSelectionRequest(
+            issuer_id=call.issuer_id,
+            concept_group=group_name,
+            period=period,
+            policy=call.policy,
+            basis_accession=period.basis_accession,
         )
+        try:
+            selection = self._selector.select(request)
+        except CIIError as exc:
+            if exc.retryable or exc.code not in _SELECTOR_REASONS:
+                raise
+            self._selector_failure(build, call, role, group_name, exc.code, missing_status)
+            return None
         fact = selection.selected
         if fact is not None and fact.issuer_id != call.issuer_id:
             raise CalculationError(
@@ -434,76 +426,63 @@ class DeterministicCalculationEngine:
         if selection.reason == "conflict" or (
             fact is None and self._has_conflicted_facts(call, group, period)
         ):
-            build.blocking.append(
-                (
-                    CalcStatus.conflict,
-                    _reason(
-                        ErrorCode.FACTS_CONFLICT, call.issuer_id, role, concept_group=group_name
-                    ),
-                )
-            )
+            build.block(CalcStatus.conflict, ErrorCode.FACTS_CONFLICT)
             return None
         if fact is None:
             other_unit = self._other_unit(call, group, period)
             if other_unit is not None:
-                build.blocking.append(
-                    (
-                        CalcStatus.not_computable,
-                        _reason(
-                            ErrorCode.CALC_UNIT_MISMATCH,
-                            call.issuer_id,
-                            role,
-                            concept_group=group_name,
-                            unit=other_unit,
-                        ),
-                    )
+                build.block(
+                    CalcStatus.not_computable,
+                    ErrorCode.CALC_UNIT_MISMATCH,
+                    _unit_warning(call, role, group_name, group, other_unit),
                 )
             elif not optional:
-                build.blocking.append(
-                    (
-                        missing_status,
-                        _reason(
-                            ErrorCode.CALC_MISSING_INPUT,
-                            call.issuer_id,
-                            role,
-                            concept_group=group_name,
-                        ),
-                    )
+                build.block(
+                    missing_status,
+                    ErrorCode.CALC_MISSING_INPUT,
+                    _missing_warning(call, role, group_name),
                 )
             return None
         if fact.unit != group.unit:
-            build.blocking.append(
-                (
-                    CalcStatus.not_computable,
-                    _reason(
-                        ErrorCode.CALC_UNIT_MISMATCH,
-                        call.issuer_id,
-                        role,
-                        concept_group=group_name,
-                        unit=fact.unit,
-                    ),
-                )
+            build.block(
+                CalcStatus.not_computable,
+                ErrorCode.CALC_UNIT_MISMATCH,
+                _unit_warning(call, role, group_name, group, fact.unit),
             )
             return None
         if not _period_matches(fact, period, group):
-            build.blocking.append(
-                (
-                    CalcStatus.not_computable,
-                    _reason(
-                        ErrorCode.CALC_PERIOD_MISMATCH,
-                        call.issuer_id,
-                        role,
-                        concept_group=group_name,
-                        fact_period=_fact_period(fact),
-                        requested_period=_requested_period(period),
-                    ),
-                )
-            )
+            build.block(CalcStatus.not_computable, ErrorCode.CALC_PERIOD_MISMATCH)
             return None
         self._selection_warnings(build, call, role, group_name, group, selection, fact)
         build.values[role] = fact.value_numeric
         build.facts[role] = fact
         return fact
+
+    def _selector_failure(
+        self,
+        build: _Build,
+        call: _Call,
+        role: str,
+        group_name: str,
+        code: ErrorCode,
+        missing_status: CalcStatus,
+    ) -> None:
+        """``cii.xbrl`` reported no facts at all (``FACTS_NOT_AVAILABLE``) or a conflict."""
+        conflict = code is ErrorCode.FACTS_CONFLICT
+        build.inputs.append(
+            CalcInput(
+                role=role,
+                concept_group=group_name,
+                fact=None,
+                candidates_considered=0,
+                selection_reason="conflict" if conflict else "missing",
+                sec_filing_url=None,
+            )
+        )
+        if conflict:
+            build.block(CalcStatus.conflict, code)
+        else:  # even an optional input is unknown, not absent, when no facts are available
+            build.block(missing_status, code, _missing_warning(call, role, group_name))
 
     def _selection_warnings(
         self,
@@ -576,22 +555,10 @@ class DeterministicCalculationEngine:
             if fact is not None:
                 by_expression.setdefault(item.period, []).append((item.role, fact))
         for members in by_expression.values():
-            first_role, first = members[0]
-            for role, fact in members[1:]:
+            first = members[0][1]
+            for _role, fact in members[1:]:
                 if not _same_period(first, fact):
-                    build.blocking.append(
-                        (
-                            CalcStatus.not_computable,
-                            _reason(
-                                ErrorCode.CALC_PERIOD_MISMATCH,
-                                call.issuer_id,
-                                role,
-                                aligned_with=first_role,
-                                fact_period=_fact_period(fact),
-                                other_period=_fact_period(first),
-                            ),
-                        )
-                    )
+                    build.block(CalcStatus.not_computable, ErrorCode.CALC_PERIOD_MISMATCH)
 
     def _check_tag_switch(self, metric: MetricDefinition, build: _Build, call: _Call) -> None:
         by_group: dict[str, list[tuple[str, FinancialFact]]] = {}
@@ -627,8 +594,11 @@ class DeterministicCalculationEngine:
             for code, details in outcome.warnings:
                 build.warnings.append(warning(code, issuer_id=call.issuer_id, **details))
             for role in outcome.missing_roles:
-                build.blocking.append(
-                    (missing_status, _reason(ErrorCode.CALC_MISSING_INPUT, call.issuer_id, role))
+                group_name = next(i.group for i in metric.inputs if i.role == role)
+                build.block(
+                    missing_status,
+                    ErrorCode.CALC_MISSING_INPUT,
+                    _missing_warning(call, role, group_name),
                 )
             if outcome.value is None:
                 return None, None
@@ -637,16 +607,14 @@ class DeterministicCalculationEngine:
         try:
             return _Evaluator(build, positive).run(expression, build.values, lambda r: r)
         except _NotMeaningful as stop:
-            if stop.code is ErrorCode.CALC_DIVISION_BY_ZERO:
-                reason = _reason(stop.code, call.issuer_id, None, denominator=",".join(stop.roles))
-            else:
-                reason = warning(
+            note = None
+            if stop.code is ErrorCode.CALC_NOT_MEANINGFUL:  # negative, not zero
+                note = warning(
                     WarningCode.NEGATIVE_DENOMINATOR,
                     issuer_id=call.issuer_id,
-                    **{REASON_CODE_KEY: ErrorCode.CALC_NOT_MEANINGFUL.value},
                     denominator=",".join(stop.roles),
                 )
-            build.blocking.append((CalcStatus.not_meaningful, reason))
+            build.block(CalcStatus.not_meaningful, stop.code, note)
             return None, None
 
     def _cross_checks(
@@ -783,6 +751,9 @@ class DeterministicCalculationEngine:
             inputs=build.refs,
             params=params,
         )
+        reasons = build.reasons()
+        if status not in _VALUE_STATUSES and not reasons:  # defensive: never without a reason
+            reasons = [ErrorCode.CALC_MISSING_INPUT]
         trace = CalculationTrace(
             metric_id=metric.id,
             formula_version=metric.formula_version,
@@ -799,6 +770,7 @@ class DeterministicCalculationEngine:
             display_value=display_value(value, metric.output) if value is not None else None,
             warnings=warnings,
             computed_at=self._clock.now(),
+            reasons=reasons,
         )
         result = CalculationResult(
             calc_id=self._new_id(),
@@ -813,6 +785,7 @@ class DeterministicCalculationEngine:
             warnings=warnings,
             trace=trace,
             citations=[],
+            reasons=reasons,
         )
         stored = self._repository.insert_once(result, build.links)
         return stored.model_copy(update={"citations": self._citations(stored, call)})
@@ -1052,16 +1025,29 @@ def _prefixed(item: DataWarning, prefix: str) -> DataWarning:
     return item.model_copy(update={"details": {**item.details, ROLE_KEY: prefix + role}})
 
 
-def _reason(
-    code: ErrorCode, issuer_id: UUID, role: str | None, **details: str | None
-) -> DataWarning:
-    """A ``DataWarning`` carrying an H §11.3 reason (``details["reason_code"]``)."""
-    payload: dict[str, str | None] = {REASON_CODE_KEY: code.value, ROLE_KEY: role, **details}
-    warning_code = REASON_WARNING_CODE[code]
-    message = _REASON_MESSAGES.get(code)
-    if message is None:
-        return warning(warning_code, issuer_id=issuer_id, **payload)
-    return DataWarning(code=warning_code, message=message, issuer_id=issuer_id, details=payload)
+def _missing_warning(call: _Call, role: str, group_name: str | None) -> DataWarning:
+    """``FACTS_MISSING``: the reported values for this input are not available (J §6)."""
+    return warning(
+        WarningCode.FACTS_MISSING,
+        issuer_id=call.issuer_id,
+        **{ROLE_KEY: role},
+        concept_group=group_name,
+    )
+
+
+def _unit_warning(
+    call: _Call, role: str, group_name: str, group: ConceptGroup, unit: str
+) -> DataWarning | None:
+    """``NON_USD_UNITS`` only when a USD concept is reported in another unit."""
+    if group.unit != "USD" or unit == "USD":
+        return None
+    return warning(
+        WarningCode.NON_USD_UNITS,
+        issuer_id=call.issuer_id,
+        **{ROLE_KEY: role},
+        concept_group=group_name,
+        unit=unit,
+    )
 
 
 def _status(build: _Build, value: Decimal | None) -> CalcStatus:
@@ -1111,14 +1097,6 @@ def _same_period(a: FinancialFact, b: FinancialFact) -> bool:
     if a.period_start is None or b.period_start is None:
         return a.period_start is None and b.period_start is None
     return abs((a.period_start - b.period_start).days) <= tolerance
-
-
-def _fact_period(fact: FinancialFact) -> str:
-    return _span(fact.period_start, fact.period_end)
-
-
-def _requested_period(period: ResolvedPeriod) -> str:
-    return _span(period.period_start, period.period_end)
 
 
 def _span(start: date | None, end: date) -> str:

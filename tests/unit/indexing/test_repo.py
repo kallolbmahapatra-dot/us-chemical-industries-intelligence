@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from uuid import UUID, uuid4
 
-from cii.indexing.repo import InMemoryIndexRepository, IndexRepository
+from cii.indexing.repo import IndexRepository, InMemoryIndexRepository
 from tests.unit.indexing.repo_conformance import IndexRepositoryConformance
 
 

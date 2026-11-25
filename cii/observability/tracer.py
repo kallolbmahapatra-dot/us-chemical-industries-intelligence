@@ -509,7 +509,7 @@ class TracerFacade:
             _current_span.reset(token)
             try:
                 self._close_span(handle, allowed, started)
-            except Exception:  # noqa: BLE001 - closing a span must not replace the caller's exception
+            except Exception:  # noqa: BLE001 - must not replace the caller's exception
                 self._count("rejected")
 
     def _close_span(self, handle: _Span, allowed: frozenset[str], started: float) -> None:
@@ -561,7 +561,7 @@ class TracerFacade:
     ) -> None:
         try:
             self._close_run(run, started, updates, output)
-        except Exception:  # noqa: BLE001 - ending a run must not replace the caller's exception
+        except Exception:  # noqa: BLE001 - must not replace the caller's exception
             self._count("rejected")
 
     def _close_run(
@@ -646,7 +646,9 @@ class TracerFacade:
     def _store(self, target: dict[str, Any], name: str, value: Any) -> None:
         """Redact ``value`` (the mapping-key rule sees ``name``) and store it under the policy."""
         wrapped = self._redactor.redact({name: value})
-        redacted = next(iter(wrapped.values())) if isinstance(wrapped, Mapping) and wrapped else None
+        # A redactor that does not return the mapping it was given stores nothing for this name.
+        intact = isinstance(wrapped, Mapping) and bool(wrapped)
+        redacted = next(iter(wrapped.values())) if intact else None
         if redacted is None or isinstance(redacted, bool | int):
             target[name] = redacted
         elif isinstance(redacted, float):

@@ -111,7 +111,10 @@ def _lookup[T](table: Mapping[str, T], name: str) -> T | None:
     if name in table:
         return table[name]
     for pattern, value in table.items():
-        if pattern.endswith(".*") and name.startswith(pattern[:-1]) and len(name) > len(pattern) - 1:
+        if not pattern.endswith(".*"):
+            continue
+        prefix = pattern[:-1]  # ``tool.*`` matches ``tool.<something>``, not ``tool.`` itself
+        if name.startswith(prefix) and len(name) > len(prefix):
             return value
     return None
 

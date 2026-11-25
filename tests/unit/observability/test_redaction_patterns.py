@@ -36,6 +36,8 @@ from tests.unit.observability.samples import (
     PLANTED_VALUES,
     PROMPT_REF,
     SHA256,
+    URL_WORD,
+    URL_WORD_UNENCODED,
     UUID_TEXT,
     luhn_valid,
 )
@@ -84,15 +86,16 @@ PEM = [
 
 URLS = [
     (
-        "postgresql://cii_app:hunter2@db.example.supabase.co:5432/postgres",
+        f"postgresql://cii_app:{URL_WORD}@db.example.supabase.co:5432/postgres",
         f"postgresql://{S}@db.example.supabase.co:5432/postgres",
     ),
     (
-        "postgresql+psycopg://cii_app:p@ss/w0rd@db.example.co:5432/postgres?sslmode=require",
+        # A password with ``@`` and ``/`` pasted without percent-encoding.
+        f"postgresql+psycopg://cii_app:{URL_WORD_UNENCODED}@db.example.co:5432/postgres?sslmode=require",
         f"postgresql+psycopg://{S}@db.example.co:5432/postgres?sslmode=require",
     ),
-    ("https://user:pw@example.com/path?x=1", f"https://{S}@example.com/path?x=1"),
-    ("redis://:pw@cache.internal:6379/0", f"redis://{S}@cache.internal:6379/0"),
+    (f"https://user:{URL_WORD}@example.com/path?x=1", f"https://{S}@example.com/path?x=1"),
+    (f"redis://:{URL_WORD}@cache.internal:6379/0", f"redis://{S}@cache.internal:6379/0"),
     ("fetching https://deploy@example.org/repo.git now", f"fetching https://{S}@example.org/repo.git now"),
 ]
 

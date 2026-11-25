@@ -15,7 +15,7 @@ from collections.abc import Sequence
 from uuid import UUID
 
 from cii.contracts.calc import CalculationResult
-from cii.contracts.enums import CalcStatus
+from cii.contracts.enums import CalcStatus, ErrorCode
 from cii.finance.models import CalcInputLink
 from cii.finance.repo import CalculationRepository, InMemoryCalculationRepository
 from tests.unit.finance.world import LATEST_FY, LATEST_INSTANT, World, standard_world
@@ -98,6 +98,21 @@ class CalculationRepositoryConformance:
             assert loaded.value == result.value and str(loaded.value) == str(result.value)
             assert loaded.trace == result.trace
             assert loaded.warnings == result.warnings
+            assert loaded.reasons == result.reasons == loaded.trace.reasons
+
+    def test_reasons_round_trip_for_results_without_a_value(self) -> None:
+        repository, outputs = self._stored()
+        expected = {
+            "interest_coverage_oi_v1": [ErrorCode.CALC_MISSING_INPUT],
+            "net_profit_margin_fy": [ErrorCode.CALC_DIVISION_BY_ZERO],
+        }
+        for result, _ in outputs:
+            loaded = repository.get_by_key(result.calc_key)
+            assert loaded is not None
+            if result.metric_id in expected:
+                assert loaded.reasons == expected[result.metric_id]
+            elif result.value is not None:
+                assert loaded.reasons == []
             assert repository.get(result.calc_id) == loaded
 
     def test_insert_is_once_per_calc_key(self) -> None:

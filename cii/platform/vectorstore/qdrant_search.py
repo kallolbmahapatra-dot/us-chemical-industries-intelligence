@@ -473,7 +473,8 @@ class QdrantVectorStore:
                 ErrorCode.QDRANT_UNAVAILABLE,
                 retryable=False,
                 message="Qdrant returned a response that CII refuses to read.",
-                failure="response_too_large" if exc.reason == "too_large"
+                failure="response_too_large"
+                if exc.reason == "too_large"
                 else "content_encoding_refused",
             )
         except httpx.TransportError as exc:
@@ -594,9 +595,7 @@ class QdrantVectorStore:
 
     def collection_info(self, collection: str) -> Mapping[str, Any]:
         checked_collection(collection)
-        result = self._result(
-            self._request("GET", self._path(collection), collection=collection)
-        )
+        result = self._result(self._request("GET", self._path(collection), collection=collection))
         if not isinstance(result, dict):
             raise _malformed()
         return result
@@ -713,7 +712,9 @@ class QdrantVectorStore:
             return {}
         body = {"ids": [str(point) for point in point_ids], "with_payload": True}
         result = self._result(
-            self._request("POST", self._path(collection, "/points"), body=body, collection=collection)
+            self._request(
+                "POST", self._path(collection, "/points"), body=body, collection=collection
+            )
         )
         if not isinstance(result, list):
             raise _malformed()
@@ -782,9 +783,7 @@ class QdrantVectorStore:
                 collection=spec.collection,
             )
 
-    def create_payload_indexes(
-        self, collection: str, indexes: Sequence[PayloadIndexSpec]
-    ) -> None:
+    def create_payload_indexes(self, collection: str, indexes: Sequence[PayloadIndexSpec]) -> None:
         self._require_writes(collection)
         for index in indexes:
             body = {"field_name": index.field, "field_schema": _INDEX_SCHEMAS[index.kind]}

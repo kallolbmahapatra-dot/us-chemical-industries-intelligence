@@ -164,8 +164,7 @@ def calculation(filing: Any, *, value: str = "0.1234", display: str = "12.3%") -
         period_label="FY2024",
         period_start=date(2024, 1, 1),
         period_end=date(2024, 12, 31),
-        selection_policy=FactSelectionPolicy.report_basis if hasattr(
-            FactSelectionPolicy, "report_basis") else list(FactSelectionPolicy)[0],
+        selection_policy=FactSelectionPolicy.latest_annual_report_basis,
         inputs=[CalcInput(role="revenue", concept_group="revenue", fact=input_fact,
                           candidates_considered=1, selection_reason="basis_filing",
                           sec_filing_url=None)],
@@ -181,7 +180,7 @@ def calculation(filing: Any, *, value: str = "0.1234", display: str = "12.3%") -
         calc_key="d" * 64,
         metric_id="gross_margin_v1",
         issuer_id=ACME_ID,
-        period_basis=list(PeriodBasis)[0],
+        period_basis=PeriodBasis.FY,
         period_label="FY2024",
         value=Decimal(value),
         unit="ratio",

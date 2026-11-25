@@ -366,7 +366,9 @@ class IndexServiceImpl:
         if dense.layout is DenseLayout.single_vector and len(plan.units) != 1:
             return "layout_single_vector_multi_unit"
         for unit in plan.units:
-            if unit.dense_unit_id != dense_unit_id_for(plan.chunk_id, plan.planner_version, unit.ordinal):
+            if unit.dense_unit_id != dense_unit_id_for(
+                plan.chunk_id, plan.planner_version, unit.ordinal
+            ):
                 return "dense_unit_identity_mismatch"
             if sha256_hex(unit.input_text) != unit.input_sha256:
                 return "dense_unit_input_hash_mismatch"
@@ -516,7 +518,9 @@ class IndexServiceImpl:
         upserting: list[UUID] = []
         cursor = 0
         for item in prepared:
-            rows = [list(vector) for vector in embedded.vectors[cursor : cursor + len(item.plan.units)]]
+            rows = [
+                list(vector) for vector in embedded.vectors[cursor : cursor + len(item.plan.units)]
+            ]
             cursor += len(item.plan.units)
             if not all(_finite(row, record.embedding_dim) for row in rows):
                 results[item.chunk.chunk_id] = EntryResult(
@@ -589,7 +593,9 @@ class IndexServiceImpl:
         size = min(self._config.verify_sample_size, len(upserted))
         sample = sorted(random.Random(index_id).sample(upserted, size), key=str) if size else []
         payloads = self._store.retrieve_payloads(collection, sample)
-        chunks = {chunk.chunk_id: chunk for chunk in self._chunks.get_chunks(sample)} if sample else {}
+        chunks = (
+            {chunk.chunk_id: chunk for chunk in self._chunks.get_chunks(sample)} if sample else {}
+        )
         texts = {text.chunk_id: text for text in self._texts.read(list(chunks))} if chunks else {}
         filings = self._filing_map({chunk.filing_id for chunk in chunks.values()})
         payload_mismatches = text_mismatches = 0
@@ -605,7 +611,10 @@ class IndexServiceImpl:
             if stored is None or chunk is None or text is None:
                 payload_mismatches += 1
                 continue
-            if sha256_hex(stored.text) != chunk.text_sha256 or stored.text_sha256 != chunk.text_sha256:
+            if (
+                sha256_hex(stored.text) != chunk.text_sha256
+                or stored.text_sha256 != chunk.text_sha256
+            ):
                 text_mismatches += 1
             filing = filings.get(chunk.filing_id)
             expected = self._expected_payload(chunk, filing, text) if filing else None
@@ -670,9 +679,7 @@ class IndexServiceImpl:
         unique = list(dict.fromkeys(filing_ids))
         if not unique:
             return 0
-        manifests = [
-            m for m in self._repo.list_manifests() if m.record.status in _BUILDABLE
-        ]
+        manifests = [m for m in self._repo.list_manifests() if m.record.status in _BUILDABLE]
         for manifest in manifests:
             if not self._store.writes_authorized(manifest.collection):
                 raise _not_authorized(manifest.collection)

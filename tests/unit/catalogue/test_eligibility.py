@@ -44,8 +44,14 @@ B = BusinessCategory
 RULES = ELIGIBILITY_RULES
 
 
-def inputs(sic: str | None, *, name: str = "Synthetic Materials Inc", entity: str | None = "operating",
-           nominated: bool = False, excerpt: str | None = None) -> EligibilityInputs:
+def inputs(
+    sic: str | None,
+    *,
+    name: str = "Synthetic Materials Inc",
+    entity: str | None = "operating",
+    nominated: bool = False,
+    excerpt: str | None = None,
+) -> EligibilityInputs:
     return EligibilityInputs(
         issuer_id=UUID(int=1),
         cik="0000000001",
@@ -92,7 +98,8 @@ def test_sic_defaults(sic: str, classification: C, category: B, code: str) -> No
 
 def test_every_in_range_sic_is_never_research_eligible_by_itself() -> None:
     eligible = {
-        sic for sic in (str(n) for n in range(2800, 2900))
+        sic
+        for sic in (str(n) for n in range(2800, 2900))
         if run(sic).classification in (C.core, C.adjacent)
     }
     assert eligible == {"2810", "2820", "2821", "2851", "2860", "2870", "2890", "2891"}
@@ -111,7 +118,10 @@ def test_hr_sic_pharma_excludes_the_pharma_sics(sic: str) -> None:
 
 def test_hr_non_operating_excludes_a_reported_non_operating_entity() -> None:
     outcome = run("2821", entity="other")
-    assert (outcome.classification, outcome.business_category) == (C.excluded, B.non_operating_entity)
+    assert (outcome.classification, outcome.business_category) == (
+        C.excluded,
+        B.non_operating_entity,
+    )
     assert "HR_NON_OPERATING" in outcome.reason_codes
 
 
@@ -137,7 +147,12 @@ def test_sic_missing_or_outside_the_range_is_review_required() -> None:
 KEYWORD_TABLE = [
     ("Acme Pharmaceuticals Corp", "KW_PHARMA", C.review_required, None),
     ("Acme Biotechnology Inc", "KW_PHARMA", C.review_required, None),
-    ("Acme Chemical Distributors Inc", "KW_DISTRIBUTOR", C.review_required, B.chemical_distribution),
+    (
+        "Acme Chemical Distributors Inc",
+        "KW_DISTRIBUTOR",
+        C.review_required,
+        B.chemical_distribution,
+    ),
     ("Acme Fragrance Holdings", "KW_CONSUMER", C.review_required, B.personal_care_consumer),
     ("Acme Industrial Gases Inc", "KW_INDUSTRIAL_GAS", C.core, B.industrial_gases),
     ("Acme Coatings Corp", "KW_COATINGS", C.core, B.paints_coatings),
@@ -147,8 +162,9 @@ KEYWORD_TABLE = [
 
 
 @pytest.mark.parametrize(("name", "code", "classification", "suggested"), KEYWORD_TABLE)
-def test_keyword_signals_only_flag_or_suggest(name: str, code: str, classification: C,
-                                              suggested: B | None) -> None:
+def test_keyword_signals_only_flag_or_suggest(
+    name: str, code: str, classification: C, suggested: B | None
+) -> None:
     outcome = run("2821", name=name)
     assert code in outcome.reason_codes
     assert outcome.classification is classification  # never excluded by a keyword
@@ -170,7 +186,9 @@ def test_nomination_and_supplemental_reason_codes() -> None:
     assert "NOMINATED" in run("2821", nominated=True).reason_codes
     rules = replace(RULES, supplemental_sics=frozenset({"3089"}))
     outcome = evaluate_rules(inputs("3089"), rules, spot_check_seed="seed")
-    assert "SUPPLEMENTAL_SIC" in outcome.reason_codes and outcome.classification is C.review_required
+    assert (
+        "SUPPLEMENTAL_SIC" in outcome.reason_codes and outcome.classification is C.review_required
+    )
 
 
 # --- spot check ---------------------------------------------------------------------------------
@@ -216,7 +234,11 @@ def test_evaluate_appends_once_and_returns_none_when_nothing_changes() -> None:
     assert world.eligibility.evaluate(issuer_id) is None
     assert len(world.repo.list_decisions(issuer_id)) == 1
     rec = world.repo.get_issuer(issuer_id)
-    assert rec is not None and rec.classification is C.core and rec.current_decision_id == first.decision_id
+    assert (
+        rec is not None
+        and rec.classification is C.core
+        and rec.current_decision_id == first.decision_id
+    )
 
 
 def test_a_changed_outcome_supersedes_the_previous_decision() -> None:
@@ -230,7 +252,8 @@ def test_a_changed_outcome_supersedes_the_previous_decision() -> None:
     assert second is not None and second.classification is C.excluded
     assert second.supersedes_decision_id == first.decision_id
     assert [d.decision_id for d in world.repo.list_decisions(issuer_id)] == [
-        first.decision_id, second.decision_id,
+        first.decision_id,
+        second.decision_id,
     ]
 
 
@@ -266,7 +289,9 @@ def test_manual_decision_is_recorded_and_sticky() -> None:
     issuer_id = seeded(world)
     world.eligibility.evaluate(issuer_id)
     decision = world.eligibility.record_manual_decision(manual(issuer_id))
-    assert decision.decision_basis is DecisionBasis.manual and decision.decided_by == "reviewer:alice"
+    assert (
+        decision.decision_basis is DecisionBasis.manual and decision.decided_by == "reviewer:alice"
+    )
     assert world.eligibility.evaluate(issuer_id) is None  # sticky
     rec = world.repo.get_issuer(issuer_id)
     assert rec is not None and rec.classification is C.adjacent
@@ -287,7 +312,9 @@ def test_manual_decision_validation() -> None:
         world.eligibility.record_manual_decision(manual(UUID(int=99)))
 
 
-@pytest.mark.parametrize("trigger", ["sic", "entity_type", "merged_into", "duplicate_of", "nomination"])
+@pytest.mark.parametrize(
+    "trigger", ["sic", "entity_type", "merged_into", "duplicate_of", "nomination"]
+)
 def test_material_change_reopens_a_manual_decision(trigger: str) -> None:
     world = make_world()
     issuer_id = seeded(world)
@@ -377,7 +404,9 @@ def test_export_lists_review_required_and_spot_checked_issuers(tmp_path: Path) -
     rows = read_csv(out)
     assert list(rows[0]) == list(REVIEW_COLUMNS)
     assert [(r["cik"], r["spot_check"]) for r in rows] == [
-        (cik(1), "false"), (cik(2), "false"), (cik(3), "true"),
+        (cik(1), "false"),
+        (cik(2), "false"),
+        (cik(3), "true"),
     ]
     assert rows[1]["suggested_category"] == "personal_care_consumer"
     assert "CONSUMER_PRODUCTS_LIKELY" in rows[1]["reason_codes"]
@@ -389,10 +418,18 @@ def test_import_is_one_transaction_all_or_nothing_and_idempotent(tmp_path: Path)
     out = tmp_path / "review.csv"
     world.eligibility.export_review_queue(out)
     rows = read_csv(out)
-    rows[0].update(decision_classification="core", decision_business_category="specialty_chemicals",
-                   rationale="Specialty additives per 10-K Item 1 review.", evidence_note="10-K 2025")
-    rows[1].update(decision_classification="excluded", decision_business_category="retail",
-                   rationale="short", evidence_note="")  # invalid row
+    rows[0].update(
+        decision_classification="core",
+        decision_business_category="specialty_chemicals",
+        rationale="Specialty additives per 10-K Item 1 review.",
+        evidence_note="10-K 2025",
+    )
+    rows[1].update(
+        decision_classification="excluded",
+        decision_business_category="retail",
+        rationale="short",
+        evidence_note="",
+    )  # invalid row
     bad = write_csv(tmp_path / "bad.csv", rows)
     summary = world.eligibility.import_reviews(bad, "alice")
     assert summary.imported == 0 and len(summary.errors) == 1 and "row 3" in summary.errors[0]
@@ -403,7 +440,9 @@ def test_import_is_one_transaction_all_or_nothing_and_idempotent(tmp_path: Path)
     summary = world.eligibility.import_reviews(good, "alice")
     assert (summary.rows_read, summary.imported, summary.skipped, summary.errors) == (3, 2, 1, [])
     rec = world.repo.get_issuer(consumer)
-    assert rec is not None and rec.classification is C.excluded and rec.business_category is B.retail
+    assert (
+        rec is not None and rec.classification is C.excluded and rec.business_category is B.retail
+    )
     latest = world.repo.list_decisions(generic)[-1]
     assert latest.decision_basis is DecisionBasis.manual and latest.decided_by == "reviewer:alice"
 
@@ -416,18 +455,38 @@ def test_import_rejects_unknown_ciks_values_and_duplicates(tmp_path: Path) -> No
     world, *_ = review_world()
     base = dict.fromkeys(REVIEW_COLUMNS, "")
     rows = [
-        {**base, "cik": "999999", "decision_classification": "core",
-         "decision_business_category": "specialty_chemicals",
-         "rationale": "A rationale that is long enough.", "evidence_note": "note"},
-        {**base, "cik": cik(1), "decision_classification": "maybe",
-         "decision_business_category": "specialty_chemicals",
-         "rationale": "A rationale that is long enough.", "evidence_note": "note"},
-        {**base, "cik": cik(2), "decision_classification": "core",
-         "decision_business_category": "not_a_category",
-         "rationale": "A rationale that is long enough.", "evidence_note": "note"},
-        {**base, "cik": "abc", "decision_classification": "core",
-         "decision_business_category": "specialty_chemicals",
-         "rationale": "A rationale that is long enough.", "evidence_note": "note"},
+        {
+            **base,
+            "cik": "999999",
+            "decision_classification": "core",
+            "decision_business_category": "specialty_chemicals",
+            "rationale": "A rationale that is long enough.",
+            "evidence_note": "note",
+        },
+        {
+            **base,
+            "cik": cik(1),
+            "decision_classification": "maybe",
+            "decision_business_category": "specialty_chemicals",
+            "rationale": "A rationale that is long enough.",
+            "evidence_note": "note",
+        },
+        {
+            **base,
+            "cik": cik(2),
+            "decision_classification": "core",
+            "decision_business_category": "not_a_category",
+            "rationale": "A rationale that is long enough.",
+            "evidence_note": "note",
+        },
+        {
+            **base,
+            "cik": "abc",
+            "decision_classification": "core",
+            "decision_business_category": "specialty_chemicals",
+            "rationale": "A rationale that is long enough.",
+            "evidence_note": "note",
+        },
     ]
     summary = world.eligibility.import_reviews(write_csv(tmp_path / "x.csv", rows), "bob")
     assert summary.imported == 0 and len(summary.errors) == 4
