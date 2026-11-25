@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from datetime import datetime
+from typing import Protocol
 from uuid import UUID
 
 from cii.catalogue.api import AvailabilityService, CatalogueQuery
@@ -179,7 +180,9 @@ class CatalogueAppService:
             )
         )
 
-    def jobs_of(self, requested_by: str, *, limit: int = 50, offset: int = 0) -> list[JobStatusView]:
+    def jobs_of(
+        self, requested_by: str, *, limit: int = 50, offset: int = 0
+    ) -> list[JobStatusView]:
         return self._jobs.list_jobs(requested_by=requested_by, limit=limit, offset=offset)
 
     def job_of(self, requested_by: str, job_id: UUID) -> JobStatusView | None:
@@ -231,6 +234,12 @@ def metric_summary(definition: MetricDefinition) -> MetricSummary:
     )
 
 
+class FinancialSummarySource(Protocol):
+    """``cii.finance.StandardMetrics``: the summary metrics whose basis fits the period."""
+
+    def financial_summary(self, issuer_id: UUID, period: PeriodSpec) -> list[CalculationResult]: ...
+
+
 class FinanceAppService:
     """Deterministic calculations (F §2.10). No model call anywhere on this path."""
 
@@ -241,11 +250,13 @@ class FinanceAppService:
         catalogue: CatalogueQuery,
         *,
         summary_metric_ids: Sequence[str] = (),
+        summary: FinancialSummarySource | None = None,
     ) -> None:
         self._engine = engine
         self._metrics = metrics
         self._catalogue = catalogue
         self._summary_metric_ids = tuple(summary_metric_ids)
+        self._summary = summary
 
     def list_metrics(self) -> list[MetricSummary]:
         return [metric_summary(definition) for definition in self._metrics.list()]
@@ -292,6 +303,8 @@ class FinanceAppService:
     ) -> tuple[IssuerRef, list[CalculationResult]]:
         _canonical, issuer_id = issuer_id_of_cik(cik)
         entry = self._catalogue.get_entry(issuer_id)
+        if self._summary is not None:  # the metric list that fits the period kind (finance)
+            return entry.issuer, self._summary.financial_summary(issuer_id, period)
         results = [
             self._engine.calculate(
                 CalculationRequest(metric_id=metric_id, issuer_id=issuer_id, period=period)
@@ -305,6 +318,7 @@ __all__ = [
     "REFRESH_BUCKET_MINUTES",
     "CatalogueAppService",
     "FinanceAppService",
+    "FinancialSummarySource",
     "filing_ref",
     "issuer_id_of_cik",
     "metric_summary",

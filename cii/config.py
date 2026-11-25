@@ -205,6 +205,18 @@ def _hmac_key(env: Mapping[str, str], key: str) -> str | None:
     return value
 
 
+DENSE_LAYOUTS = ("multivector_maxsim", "single_vector")
+
+
+def _dense_layout(env: Mapping[str, str], key: str) -> str | None:
+    value = _optional(env, key)
+    if value is None:
+        return None
+    if value not in DENSE_LAYOUTS:
+        raise ConfigurationError(f"{key} must be one of: " + ", ".join(DENSE_LAYOUTS))
+    return value
+
+
 @dataclass(frozen=True, slots=True)
 class Settings:
     """Validated, immutable runtime configuration; secret values are never rendered."""
@@ -248,6 +260,9 @@ class Settings:
     iit_chat_max_retries: int = 3
     iit_chat_queue_wait_seconds: int = 120
     iit_chat_requests_per_minute: int = 60
+    # Measured context window of the chat model (preflight, H §7). No default: the research
+    # agent is not built until it is known.
+    iit_chat_max_context_tokens: int | None = None
     # Object storage (ADR-0017 D-07: Supabase Storage through its S3-compatible API).
     object_store_provider: str = "s3"
     object_store_endpoint_url: str | None = None
@@ -267,6 +282,11 @@ class Settings:
     dense_unit_token_budget: int | None = None
     bge_tokenizer_path: str | None = None
     bge_tokenizer_sha256: str | None = None
+    # D06 physical layout of dense units in Qdrant: no default (open owner gate, AMB-08).
+    dense_layout: str | None = None
+    # Process-local working directory (SEC staging and response cache); a private temporary
+    # directory is created when unset.
+    work_dir: str | None = None
     # Public API (ADR-0017 D-01: anonymous access with advisory, limits and abuse controls).
     session_hmac_key: str | None = field(default=None, repr=False)
     api_cors_origins: tuple[str, ...] = ()
@@ -426,6 +446,11 @@ class Settings:
             ),
             bge_tokenizer_path=_optional(source, "CII_BGE_TOKENIZER_PATH"),
             bge_tokenizer_sha256=_sha256(source, "CII_BGE_TOKENIZER_SHA256"),
+            dense_layout=_dense_layout(source, "CII_DENSE_LAYOUT"),
+            iit_chat_max_context_tokens=_optional_bounded_int(
+                source, "CII_IIT_CHAT_MAX_CONTEXT_TOKENS", minimum=1024, maximum=1_048_576
+            ),
+            work_dir=_optional(source, "CII_WORK_DIR"),
             session_hmac_key=_hmac_key(source, "CII_SESSION_HMAC_KEY"),
             api_cors_origins=_origins(source, "CII_API_CORS_ORIGINS"),
             api_max_request_bytes=_bounded_int(

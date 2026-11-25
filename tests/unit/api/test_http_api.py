@@ -47,20 +47,30 @@ UNAVAILABLE_CIK = "0000000042"
 
 
 class Harness:
-    def __init__(self, *, agent: FakeAgent | None = None, limits: ApiLimits | None = None,
-                 questions_per_hour: int = 20) -> None:
+    def __init__(
+        self,
+        *,
+        agent: FakeAgent | None = None,
+        limits: ApiLimits | None = None,
+        questions_per_hour: int = 20,
+    ) -> None:
         self.clock = FixedClock(NOW)
         self.session_repo = InMemorySessionRepository()
         self.advisory = VisitorAdvisory.load()
         self.sessions = VisitorSessionService(
-            self.session_repo, hmac_key=HMAC_KEY, advisory_version=self.advisory.version,
-            ttl=timedelta(hours=1), clock=self.clock,
+            self.session_repo,
+            hmac_key=HMAC_KEY,
+            advisory_version=self.advisory.version,
+            ttl=timedelta(hours=1),
+            clock=self.clock,
         )
-        catalogue = FakeCatalogueQuery([
-            catalogue_entry(DOW_CIK, "Dow Inc."),
-            catalogue_entry(LYB_CIK, "LyondellBasell Industries N.V."),
-            catalogue_entry(UNAVAILABLE_CIK, "Unavailable Chemicals", selectable=False),
-        ])
+        catalogue = FakeCatalogueQuery(
+            [
+                catalogue_entry(DOW_CIK, "Dow Inc."),
+                catalogue_entry(LYB_CIK, "LyondellBasell Industries N.V."),
+                catalogue_entry(UNAVAILABLE_CIK, "Unavailable Chemicals", selectable=False),
+            ]
+        )
         self.jobs = InMemoryJobQueue(self.clock)
         self.engine = FakeEngine()
         self.agent = agent or FakeAgent()
@@ -70,22 +80,33 @@ class Harness:
             sessions=self.sessions,
             advisory=self.advisory,
             catalogue=CatalogueAppService(
-                catalogue, FakeAvailability(), FakeFilingRegistry(), FakeArtifactRegistry(),
-                self.jobs, clock=self.clock,
+                catalogue,
+                FakeAvailability(),
+                FakeFilingRegistry(),
+                FakeArtifactRegistry(),
+                self.jobs,
+                clock=self.clock,
             ),
             finance=FinanceAppService(
-                self.engine, FakeMetrics(), catalogue,
+                self.engine,
+                FakeMetrics(),
+                catalogue,
                 summary_metric_ids=("gross_margin_fy", "operating_margin_fy"),
             ),
             research=ResearchAppService(self.sessions, catalogue, self.runner),
             status=SystemStatusService(
                 ProviderConfiguration(
-                    chat_configured=True, embeddings_configured=True,
-                    vector_store_configured=True, object_store_configured=False,
-                    object_store_writes_authorized=False, sec_egress_authorized=False,
+                    chat_configured=True,
+                    embeddings_configured=True,
+                    vector_store_configured=True,
+                    object_store_configured=False,
+                    object_store_writes_authorized=False,
+                    sec_egress_authorized=False,
                     serving_index_known=False,
                 ),
-                mode=ServiceMode.live, database=None, clock=self.clock,
+                mode=ServiceMode.live,
+                database=None,
+                clock=self.clock,
             ),
             limits=limits or ApiLimits(limiter_secret="limiter-secret-DO-NOT-LEAK-87654321"),
             on_shutdown=(self.runner.shutdown,),
@@ -175,12 +196,18 @@ def test_session_protected_routes_refuse_missing_or_unknown_tokens(
     for method, path, body in (
         ("get", "/api/v1/sessions/current", None),
         ("post", "/api/v1/research", {"question": "What are Dow's risk factors?"}),
-        ("post", "/api/v1/financial-analysis",
-         {"cik": DOW_CIK, "metric_ids": ["gross_margin_fy"], "period": {"kind": "latest_fy"}}),
+        (
+            "post",
+            "/api/v1/financial-analysis",
+            {"cik": DOW_CIK, "metric_ids": ["gross_margin_fy"], "period": {"kind": "latest_fy"}},
+        ),
         ("get", "/api/v1/jobs", None),
     ):
-        response = getattr(harness.client, method)(path, headers=headers, json=body) if body else \
-            getattr(harness.client, method)(path, headers=headers)
+        response = (
+            getattr(harness.client, method)(path, headers=headers, json=body)
+            if body
+            else getattr(harness.client, method)(path, headers=headers)
+        )
         assert response.status_code == 401, path
         assert response.json()["error"]["code"] == "SESSION_INVALID"
 
@@ -188,13 +215,21 @@ def test_session_protected_routes_refuse_missing_or_unknown_tokens(
 def test_an_expired_or_closed_session_is_refused(harness: Harness) -> None:
     token = harness.open_session()["session_token"]
     harness.clock.advance(timedelta(hours=2))
-    assert harness.client.get("/api/v1/sessions/current",
-                              headers=harness.headers(token)).status_code == 401
+    assert (
+        harness.client.get("/api/v1/sessions/current", headers=harness.headers(token)).status_code
+        == 401
+    )
     token = harness.open_session()["session_token"]
-    assert harness.client.delete("/api/v1/sessions/current",
-                                 headers=harness.headers(token)).status_code == 204
-    assert harness.client.get("/api/v1/sessions/current",
-                              headers=harness.headers(token)).status_code == 401
+    assert (
+        harness.client.delete(
+            "/api/v1/sessions/current", headers=harness.headers(token)
+        ).status_code
+        == 204
+    )
+    assert (
+        harness.client.get("/api/v1/sessions/current", headers=harness.headers(token)).status_code
+        == 401
+    )
 
 
 def test_catalogue_reads_are_public_and_paginated(harness: Harness) -> None:
@@ -214,8 +249,11 @@ def test_an_unknown_issuer_and_an_invalid_cik_are_reported_in_the_envelope(
     invalid = harness.client.get("/api/v1/issuers/not-a-cik")
     assert invalid.status_code == 422
     assert invalid.json()["error"] == {
-        "code": "REQUEST_INVALID", "message": "The request is not valid.", "retryable": False,
-        "details": {"field": "path.cik"}, "request_id": invalid.headers["x-request-id"],
+        "code": "REQUEST_INVALID",
+        "message": "The request is not valid.",
+        "retryable": False,
+        "details": {"field": "path.cik"},
+        "request_id": invalid.headers["x-request-id"],
     }
 
 
@@ -225,21 +263,32 @@ def test_availability_that_was_never_evaluated_is_not_found(harness: Harness) ->
 
 
 def test_financials_and_analysis_return_deterministic_results(harness: Harness) -> None:
-    summary = harness.client.get(f"/api/v1/issuers/{DOW_CIK}/financials",
-                                 params={"period": "fiscal_year", "fiscal_year": 2025}).json()
-    assert [m["metric_id"] for m in summary["metrics"]] == ["gross_margin_fy", "operating_margin_fy"]
+    summary = harness.client.get(
+        f"/api/v1/issuers/{DOW_CIK}/financials",
+        params={"period": "fiscal_year", "fiscal_year": 2025},
+    ).json()
+    assert [m["metric_id"] for m in summary["metrics"]] == [
+        "gross_margin_fy",
+        "operating_margin_fy",
+    ]
     assert summary["metrics"][0]["value"] == "0.25"  # Decimal as a string, never a float
     assert summary["period"]["fiscal_year"] == 2025
     token = harness.open_session()["session_token"]
     analysis = harness.client.post(
-        "/api/v1/financial-analysis", headers=harness.headers(token),
-        json={"cik": DOW_CIK, "metric_ids": ["gross_margin_fy"], "period": {"kind": "latest_fy"},
-              "selection_policy": "latest_filed"},
+        "/api/v1/financial-analysis",
+        headers=harness.headers(token),
+        json={
+            "cik": DOW_CIK,
+            "metric_ids": ["gross_margin_fy"],
+            "period": {"kind": "latest_fy"},
+            "selection_policy": "latest_filed",
+        },
     )
     assert analysis.status_code == 200
     assert harness.engine.requests[-1].selection_policy.value == "latest_filed"
     unknown = harness.client.post(
-        "/api/v1/financial-analysis", headers=harness.headers(token),
+        "/api/v1/financial-analysis",
+        headers=harness.headers(token),
         json={"cik": DOW_CIK, "metric_ids": ["ebit_magic"], "period": {"kind": "latest_fy"}},
     )
     assert unknown.status_code == 422
@@ -250,16 +299,24 @@ def test_financials_and_analysis_return_deterministic_results(harness: Harness) 
 def test_compare_validates_issuer_count_and_duplicates(harness: Harness) -> None:
     token = harness.open_session()["session_token"]
     ok = harness.client.post(
-        "/api/v1/compare", headers=harness.headers(token),
-        json={"issuer_ciks": [DOW_CIK, LYB_CIK], "metric_ids": ["gross_margin_fy"],
-              "period": {"kind": "latest_fy"}},
+        "/api/v1/compare",
+        headers=harness.headers(token),
+        json={
+            "issuer_ciks": [DOW_CIK, LYB_CIK],
+            "metric_ids": ["gross_margin_fy"],
+            "period": {"kind": "latest_fy"},
+        },
     )
     assert ok.status_code == 200 and len(ok.json()["cells"]) == 2
     for ciks in ([DOW_CIK], [DOW_CIK, DOW_CIK]):
         response = harness.client.post(
-            "/api/v1/compare", headers=harness.headers(token),
-            json={"issuer_ciks": ciks, "metric_ids": ["gross_margin_fy"],
-                  "period": {"kind": "latest_fy"}},
+            "/api/v1/compare",
+            headers=harness.headers(token),
+            json={
+                "issuer_ciks": ciks,
+                "metric_ids": ["gross_margin_fy"],
+                "period": {"kind": "latest_fy"},
+            },
         )
         assert response.status_code == 422
 
@@ -267,7 +324,8 @@ def test_compare_validates_issuer_count_and_duplicates(harness: Harness) -> None
 def test_unknown_request_fields_are_rejected(harness: Harness) -> None:
     token = harness.open_session()["session_token"]
     response = harness.client.post(
-        "/api/v1/research", headers=harness.headers(token),
+        "/api/v1/research",
+        headers=harness.headers(token),
         json={"question": "Risks?", "model": "gpt-other"},
     )
     assert response.status_code == 422 and response.json()["error"]["code"] == "REQUEST_INVALID"
@@ -275,28 +333,43 @@ def test_unknown_request_fields_are_rejected(harness: Harness) -> None:
 
 def test_selection_is_limited_and_validated(harness: Harness) -> None:
     token = harness.open_session()["session_token"]
-    ok = harness.client.put("/api/v1/sessions/current/selection", headers=harness.headers(token),
-                            json={"issuer_ciks": [LYB_CIK, DOW_CIK]})
+    ok = harness.client.put(
+        "/api/v1/sessions/current/selection",
+        headers=harness.headers(token),
+        json={"issuer_ciks": [LYB_CIK, DOW_CIK]},
+    )
     assert ok.status_code == 200
-    assert ok.json()["selected_issuer_ids"] == [str(issuer_id_for(LYB_CIK)),
-                                                str(issuer_id_for(DOW_CIK))]
-    too_many = harness.client.put("/api/v1/sessions/current/selection",
-                                  headers=harness.headers(token),
-                                  json={"issuer_ciks": [f"{n:010d}" for n in range(1, 7)]})
+    assert ok.json()["selected_issuer_ids"] == [
+        str(issuer_id_for(LYB_CIK)),
+        str(issuer_id_for(DOW_CIK)),
+    ]
+    too_many = harness.client.put(
+        "/api/v1/sessions/current/selection",
+        headers=harness.headers(token),
+        json={"issuer_ciks": [f"{n:010d}" for n in range(1, 7)]},
+    )
     assert too_many.status_code == 422
-    not_ready = harness.client.put("/api/v1/sessions/current/selection",
-                                   headers=harness.headers(token),
-                                   json={"issuer_ciks": [UNAVAILABLE_CIK]})
+    not_ready = harness.client.put(
+        "/api/v1/sessions/current/selection",
+        headers=harness.headers(token),
+        json={"issuer_ciks": [UNAVAILABLE_CIK]},
+    )
     assert not_ready.status_code == 422
     assert not_ready.json()["error"]["code"] == "INPUT_INVALID_ISSUER"
 
 
 def test_a_research_run_is_started_polled_and_answered(harness: Harness) -> None:
     token = harness.open_session()["session_token"]
-    harness.client.put("/api/v1/sessions/current/selection", headers=harness.headers(token),
-                       json={"issuer_ciks": [DOW_CIK]})
-    started = harness.client.post("/api/v1/research", headers=harness.headers(token),
-                                  json={"question": "  What   are Dow's\u0007 risk factors? "})
+    harness.client.put(
+        "/api/v1/sessions/current/selection",
+        headers=harness.headers(token),
+        json={"issuer_ciks": [DOW_CIK]},
+    )
+    started = harness.client.post(
+        "/api/v1/research",
+        headers=harness.headers(token),
+        json={"question": "  What   are Dow's\u0007 risk factors? "},
+    )
     assert started.status_code == 202
     accepted = started.json()
     body = _wait_finished(harness, token, accepted["query_run_id"])
@@ -313,15 +386,21 @@ def test_a_research_run_is_started_polled_and_answered(harness: Harness) -> None
 def test_research_runs_and_jobs_are_isolated_between_sessions(harness: Harness) -> None:
     owner = harness.open_session()["session_token"]
     other = harness.open_session()["session_token"]
-    run_id = harness.client.post("/api/v1/research", headers=harness.headers(owner),
-                                 json={"question": "Industry trends?"}).json()["query_run_id"]
+    run_id = harness.client.post(
+        "/api/v1/research", headers=harness.headers(owner), json={"question": "Industry trends?"}
+    ).json()["query_run_id"]
     _wait_finished(harness, owner, run_id)
     stolen = harness.client.get(f"/api/v1/research/{run_id}", headers=harness.headers(other))
     assert stolen.status_code == 404
-    job = harness.client.post(f"/api/v1/issuers/{DOW_CIK}/refresh",
-                              headers=harness.headers(owner)).json()
-    assert harness.client.get(f"/api/v1/jobs/{job['job_id']}",
-                              headers=harness.headers(other)).status_code == 404
+    job = harness.client.post(
+        f"/api/v1/issuers/{DOW_CIK}/refresh", headers=harness.headers(owner)
+    ).json()
+    assert (
+        harness.client.get(
+            f"/api/v1/jobs/{job['job_id']}", headers=harness.headers(other)
+        ).status_code
+        == 404
+    )
     assert harness.client.get("/api/v1/jobs", headers=harness.headers(other)).json() == []
     mine = harness.client.get("/api/v1/jobs", headers=harness.headers(owner)).json()
     assert [view["job_id"] for view in mine] == [job["job_id"]]
@@ -329,15 +408,21 @@ def test_research_runs_and_jobs_are_isolated_between_sessions(harness: Harness) 
 
 def test_a_refresh_is_queued_for_the_worker_and_deduplicated(harness: Harness) -> None:
     token = harness.open_session()["session_token"]
-    first = harness.client.post(f"/api/v1/issuers/{DOW_CIK}/refresh", headers=harness.headers(token))
-    again = harness.client.post(f"/api/v1/issuers/{DOW_CIK}/refresh", headers=harness.headers(token))
+    first = harness.client.post(
+        f"/api/v1/issuers/{DOW_CIK}/refresh", headers=harness.headers(token)
+    )
+    again = harness.client.post(
+        f"/api/v1/issuers/{DOW_CIK}/refresh", headers=harness.headers(token)
+    )
     assert first.status_code == 202 and first.json()["deduplicated"] is False
     assert again.json()["deduplicated"] is True and again.json()["job_id"] == first.json()["job_id"]
     view = harness.jobs.get(__import__("uuid").UUID(first.json()["job_id"]))
     assert view is not None and view.job_type.value == "availability_refresh"
     assert view.priority == 10 and view.requested_by.startswith("ui:")
     harness.clock.advance(timedelta(minutes=15))
-    later = harness.client.post(f"/api/v1/issuers/{DOW_CIK}/refresh", headers=harness.headers(token))
+    later = harness.client.post(
+        f"/api/v1/issuers/{DOW_CIK}/refresh", headers=harness.headers(token)
+    )
     assert later.json()["deduplicated"] is False
 
 
@@ -346,11 +431,13 @@ def test_one_active_question_per_session(harness: Harness) -> None:
     h = Harness(agent=FakeAgent(gate=gate))
     try:
         token = h.open_session()["session_token"]
-        first = h.client.post("/api/v1/research", headers=h.headers(token),
-                              json={"question": "First question?"})
+        first = h.client.post(
+            "/api/v1/research", headers=h.headers(token), json={"question": "First question?"}
+        )
         assert first.status_code == 202
-        second = h.client.post("/api/v1/research", headers=h.headers(token),
-                               json={"question": "Second question?"})
+        second = h.client.post(
+            "/api/v1/research", headers=h.headers(token), json={"question": "Second question?"}
+        )
         assert second.status_code == 429
         assert second.json()["error"]["code"] == "SESSION_RATE_LIMITED"
         assert second.json()["error"]["retryable"] is True
@@ -369,8 +456,9 @@ def test_the_per_session_question_limit_returns_retry_after() -> None:
         token = h.open_session()["session_token"]
         run = h.client.post("/api/v1/research", headers=h.headers(token), json={"question": "Q1?"})
         _wait_finished(h, token, run.json()["query_run_id"])
-        limited = h.client.post("/api/v1/research", headers=h.headers(token),
-                                json={"question": "Q2?"})
+        limited = h.client.post(
+            "/api/v1/research", headers=h.headers(token), json={"question": "Q2?"}
+        )
         assert limited.status_code == 429
         assert int(limited.headers["retry-after"]) > 0
         assert limited.json()["error"]["details"]["retry_after_s"] > 0
@@ -392,12 +480,15 @@ def test_an_agent_crash_becomes_a_failed_answer_not_a_500() -> None:
 
 def test_the_event_stream_delivers_progress_then_the_answer(harness: Harness) -> None:
     token = harness.open_session()["session_token"]
-    run = harness.client.post("/api/v1/research", headers=harness.headers(token),
-                              json={"question": "Risks?"}).json()
+    run = harness.client.post(
+        "/api/v1/research", headers=harness.headers(token), json={"question": "Risks?"}
+    ).json()
     with harness.client.stream("GET", run["events_url"], headers=harness.headers(token)) as stream:
         assert stream.headers["content-type"].startswith("text/event-stream")
         text = "".join(stream.iter_text())
-    events = [line.removeprefix("event: ") for line in text.splitlines() if line.startswith("event:")]
+    events = [
+        line.removeprefix("event: ") for line in text.splitlines() if line.startswith("event:")
+    ]
     assert events[-1] == "answer"
     assert events.count("progress") == 2
     missing = harness.client.get(
@@ -411,8 +502,11 @@ def test_history_lists_only_the_sessions_persisted_runs(harness: Harness) -> Non
     import uuid
 
     token = harness.open_session()["session_token"]
-    session_id = uuid.UUID(harness.client.get(
-        "/api/v1/sessions/current", headers=harness.headers(token)).json()["session_id"])
+    session_id = uuid.UUID(
+        harness.client.get("/api/v1/sessions/current", headers=harness.headers(token)).json()[
+            "session_id"
+        ]
+    )
     from tests.fakes.app_services import envelope
 
     run_id = uuid.uuid4()
@@ -428,8 +522,10 @@ def test_status_reports_configuration_without_contacting_providers(harness: Harn
     body = harness.client.get("/api/v1/status").json()
     components = {item["component"]: item["state"] for item in body["components"]}
     assert components == {
-        "database": "not_configured", "model_endpoint": "available",
-        "vector_store": "available", "object_store": "not_configured",
+        "database": "not_configured",
+        "model_endpoint": "available",
+        "vector_store": "available",
+        "object_store": "not_configured",
         "sec_worker": "not_configured",
     }
     assert body["chat_available"] is False
@@ -449,15 +545,19 @@ def test_unknown_routes_and_methods_use_the_envelope(harness: Harness) -> None:
 
 def test_oversized_bodies_are_refused(harness: Harness) -> None:
     token = harness.open_session()["session_token"]
-    response = harness.client.post("/api/v1/research", headers=harness.headers(token),
-                                   json={"question": "x" * 40000})
+    response = harness.client.post(
+        "/api/v1/research", headers=harness.headers(token), json={"question": "x" * 40000}
+    )
     assert response.status_code == 413
     assert response.json()["error"]["code"] == "PAYLOAD_TOO_LARGE"
 
 
 def test_rate_limit_applies_to_api_routes_but_not_health_probes() -> None:
-    h = Harness(limits=ApiLimits(requests_per_minute=2,
-                                 limiter_secret="limiter-secret-DO-NOT-LEAK-87654321"))
+    h = Harness(
+        limits=ApiLimits(
+            requests_per_minute=2, limiter_secret="limiter-secret-DO-NOT-LEAK-87654321"
+        )
+    )
     try:
         assert h.client.get("/api/v1/status").status_code == 200
         assert h.client.get("/api/v1/status").status_code == 200
@@ -468,8 +568,12 @@ def test_rate_limit_applies_to_api_routes_but_not_health_probes() -> None:
 
 
 def test_cors_allows_only_configured_origins() -> None:
-    h = Harness(limits=ApiLimits(cors_origins=("https://app.example.com",),
-                                 limiter_secret="limiter-secret-DO-NOT-LEAK-87654321"))
+    h = Harness(
+        limits=ApiLimits(
+            cors_origins=("https://app.example.com",),
+            limiter_secret="limiter-secret-DO-NOT-LEAK-87654321",
+        )
+    )
     try:
         allowed = h.client.options(
             "/api/v1/status",

@@ -85,7 +85,9 @@ class SystemStatusService:
         checked = self._clock.now()
         if self._database is None:
             return ComponentStatus(
-                component="database", label="Database", state="not_configured",
+                component="database",
+                label="Database",
+                state="not_configured",
                 detail="No database is configured; in-memory storage is in use.",
                 checked_at=checked,
             )
@@ -94,9 +96,11 @@ class SystemStatusService:
             health = self._database.health_check()
         except CIIError as exc:
             return ComponentStatus(
-                component="database", label="Database",
+                component="database",
+                label="Database",
                 state="degraded" if exc.retryable else "unavailable",
-                detail=exc.user_message, checked_at=checked,
+                detail=exc.user_message,
+                checked_at=checked,
             )
         state = "available" if health.ok else "degraded"
         detail = (
@@ -105,7 +109,10 @@ class SystemStatusService:
             else "The database is reachable but a safety check failed."
         )
         return ComponentStatus(
-            component="database", label="Database", state=state, detail=detail,
+            component="database",
+            label="Database",
+            state=state,
+            detail=detail,
             checked_at=checked,
         )
 
@@ -126,15 +133,21 @@ class SystemStatusService:
         components = [
             self._database_status(),
             self._configured(
-                "model_endpoint", "Model services", models,
+                "model_endpoint",
+                "Model services",
+                models,
                 "Chat and embedding services are configured (reachability is not probed).",
             ),
             self._configured(
-                "vector_store", "Retrieval index", providers.vector_store_configured,
+                "vector_store",
+                "Retrieval index",
+                providers.vector_store_configured,
                 "The retrieval index service is configured (reachability is not probed).",
             ),
             self._configured(
-                "object_store", "Artifact storage", providers.object_store_configured,
+                "object_store",
+                "Artifact storage",
+                providers.object_store_configured,
                 "Artifact storage is configured"
                 + ("." if providers.object_store_writes_authorized else "; writes are disabled."),
             ),

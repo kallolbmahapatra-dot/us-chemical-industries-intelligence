@@ -59,6 +59,7 @@ from cii.api.security import (
 )
 from cii.app_services.catalogue import issuer_id_of_cik
 from cii.app_services.container import ServiceContainer
+from cii.app_services.research import ResearchUnavailable
 from cii.app_services.sessions import SessionAccessError, SessionRecord
 from cii.contracts.app_views import (
     CatalogueSearch,
@@ -168,6 +169,15 @@ def _register_handlers(app: FastAPI) -> None:
         )
         return api_error_response(code, request_id=request_id_of(request.scope))
 
+    @app.exception_handler(ResearchUnavailable)
+    async def _research_unavailable(request: Request, exc: ResearchUnavailable) -> Response:
+        # The reason names configuration gaps; it is shown on /status, not echoed here.
+        return api_error_response(
+            ApiErrorCode.service_unavailable,
+            request_id=request_id_of(request.scope),
+            retryable=False,
+        )
+
     @app.exception_handler(RequestValidationError)
     async def _validation_error(request: Request, exc: RequestValidationError) -> Response:
         # Only the location of the first problem is returned; input values are never echoed.
@@ -196,7 +206,9 @@ def _register_handlers(app: FastAPI) -> None:
             request_id_of(request.scope),
             type(exc).__name__,
         )
-        return api_error_response(ApiErrorCode.internal_error, request_id=request_id_of(request.scope))
+        return api_error_response(
+            ApiErrorCode.internal_error, request_id=request_id_of(request.scope)
+        )
 
 
 def _register_routes(app: FastAPI) -> None:
@@ -207,8 +219,9 @@ def _register_routes(app: FastAPI) -> None:
         """Liveness: the process answers. Checks nothing else."""
         return LiveStatus()
 
-    @app.get("/health/ready", response_model=Readiness, tags=["health"],
-             responses=error_responses(503))
+    @app.get(
+        "/health/ready", response_model=Readiness, tags=["health"], responses=error_responses(503)
+    )
     def ready(container: Container) -> Response:
         """Readiness: the database (if configured) answers. Never spends provider quota."""
         ok, status = container.status.ready()
@@ -224,8 +237,13 @@ def _register_routes(app: FastAPI) -> None:
         """The visitor advisory and data-handling notice that must be accepted."""
         return AdvisoryDocument.model_validate(container.advisory.public_view())
 
-    @app.post(f"{api}/sessions", response_model=OpenedSession, status_code=201, tags=["session"],
-              responses={**common, **error_responses(403)})
+    @app.post(
+        f"{api}/sessions",
+        response_model=OpenedSession,
+        status_code=201,
+        tags=["session"],
+        responses={**common, **error_responses(403)},
+    )
     def open_session(body: OpenSessionRequest, container: Container) -> OpenedSession:
         """Open an anonymous session by accepting the current advisory (no account needed)."""
         opened = container.sessions.open(
@@ -237,20 +255,31 @@ def _register_routes(app: FastAPI) -> None:
             session=opened.record.state(),
         )
 
-    @app.get(f"{api}/sessions/current", response_model=SessionState, tags=["session"],
-             responses=error_responses(401))
+    @app.get(
+        f"{api}/sessions/current",
+        response_model=SessionState,
+        tags=["session"],
+        responses=error_responses(401),
+    )
     def current_session(session: Session) -> SessionState:
         return session.state()
 
-    @app.put(f"{api}/sessions/current/selection", response_model=SessionState, tags=["session"],
-             responses={**common, **error_responses(401)})
-    def update_selection(body: SelectionRequest, session: Session, container: Container) -> SessionState:
+    @app.put(
+        f"{api}/sessions/current/selection",
+        response_model=SessionState,
+        tags=["session"],
+        responses={**common, **error_responses(401)},
+    )
+    def update_selection(
+        body: SelectionRequest, session: Session, container: Container
+    ) -> SessionState:
         """Select up to five companies and default filters for research questions."""
         issuer_ids = _issuer_ids(body.issuer_ciks) or []
         return container.research.update_selection(session, issuer_ids, body.filters)
 
-    @app.delete(f"{api}/sessions/current", status_code=204, tags=["session"],
-                responses=error_responses(401))
+    @app.delete(
+        f"{api}/sessions/current", status_code=204, tags=["session"], responses=error_responses(401)
+    )
     def close_session(session: Session, container: Container) -> Response:
         container.sessions.close(session)
         return Response(status_code=204)
@@ -264,30 +293,42 @@ def _register_routes(app: FastAPI) -> None:
         """The deterministic metric catalogue (definitions and non-equivalences)."""
         return container.finance.list_metrics()
 
-    @app.get(f"{api}/issuers", response_model=Page[CatalogueEntry], tags=["issuers"],
-             responses=common)
+    @app.get(
+        f"{api}/issuers", response_model=Page[CatalogueEntry], tags=["issuers"], responses=common
+    )
     def list_issuers(
         container: Container, search: Annotated[CatalogueSearch, Depends(_catalogue_search)]
     ) -> Page[CatalogueEntry]:
         """Search the dynamically discovered issuer catalogue (CIK is the identity)."""
         return container.catalogue.search(search)
 
-    @app.get(f"{api}/issuers/{{cik}}", response_model=IssuerProfile, tags=["issuers"],
-             responses=common)
+    @app.get(
+        f"{api}/issuers/{{cik}}", response_model=IssuerProfile, tags=["issuers"], responses=common
+    )
     def get_issuer(cik: CikPath, container: Container) -> IssuerProfile:
         return container.catalogue.profile(cik)
 
-    @app.get(f"{api}/issuers/{{cik}}/availability", response_model=AvailabilityResult,
-             tags=["issuers"], responses={**common, **error_responses(404)})
+    @app.get(
+        f"{api}/issuers/{{cik}}/availability",
+        response_model=AvailabilityResult,
+        tags=["issuers"],
+        responses={**common, **error_responses(404)},
+    )
     def get_availability(cik: CikPath, container: Container, request: Request) -> Any:
         """The latest availability run (365-date filing window, tier and reasons)."""
         result = container.catalogue.availability(cik)
         if result is None:
-            return api_error_response(ApiErrorCode.not_found, request_id=request_id_of(request.scope))
+            return api_error_response(
+                ApiErrorCode.not_found, request_id=request_id_of(request.scope)
+            )
         return result
 
-    @app.get(f"{api}/issuers/{{cik}}/filings", response_model=Page[FilingLineageView],
-             tags=["issuers"], responses=common)
+    @app.get(
+        f"{api}/issuers/{{cik}}/filings",
+        response_model=Page[FilingLineageView],
+        tags=["issuers"],
+        responses=common,
+    )
     def get_filings(
         cik: CikPath,
         container: Container,
@@ -298,12 +339,19 @@ def _register_routes(app: FastAPI) -> None:
     ) -> Page[FilingLineageView]:
         """Registered filings with SEC source URLs, artifacts (hash prefixes) and stage status."""
         return container.catalogue.filings(
-            cik, form_families=form_family, fiscal_years=fiscal_year or (),
-            page=page, page_size=page_size,
+            cik,
+            form_families=form_family,
+            fiscal_years=fiscal_year or (),
+            page=page,
+            page_size=page_size,
         )
 
-    @app.get(f"{api}/issuers/{{cik}}/financials", response_model=FinancialSummary,
-             tags=["financials"], responses=common)
+    @app.get(
+        f"{api}/issuers/{{cik}}/financials",
+        response_model=FinancialSummary,
+        tags=["financials"],
+        responses=common,
+    )
     def get_financials(
         cik: CikPath, container: Container, period: Annotated[PeriodSpec, Depends(_period)]
     ) -> FinancialSummary:
@@ -311,14 +359,23 @@ def _register_routes(app: FastAPI) -> None:
         issuer, results = container.finance.financial_summary(cik, period)
         return FinancialSummary(issuer=issuer, period=period, metrics=results)
 
-    @app.post(f"{api}/issuers/{{cik}}/refresh", response_model=JobRef, status_code=202,
-              tags=["jobs"], responses={**common, **error_responses(401)})
+    @app.post(
+        f"{api}/issuers/{{cik}}/refresh",
+        response_model=JobRef,
+        status_code=202,
+        tags=["jobs"],
+        responses={**common, **error_responses(401)},
+    )
     def refresh_issuer(cik: CikPath, session: Session, container: Container) -> JobRef:
         """Queue an availability refresh for the worker (deduplicated per 15 minutes)."""
         return container.catalogue.request_refresh(cik, requested_by=session.requester)
 
-    @app.post(f"{api}/financial-analysis", response_model=FinancialAnalysisResponse,
-              tags=["financials"], responses={**common, **error_responses(401)})
+    @app.post(
+        f"{api}/financial-analysis",
+        response_model=FinancialAnalysisResponse,
+        tags=["financials"],
+        responses={**common, **error_responses(401)},
+    )
     def financial_analysis(
         body: FinancialAnalysisRequest, session: Session, container: Container
     ) -> FinancialAnalysisResponse:
@@ -327,16 +384,25 @@ def _register_routes(app: FastAPI) -> None:
         results = container.finance.calculate(body.cik, body.metric_ids, body.period, **extra)
         return FinancialAnalysisResponse(cik=body.cik, results=results)
 
-    @app.post(f"{api}/compare", response_model=ComparisonResult, tags=["financials"],
-              responses={**common, **error_responses(401)})
+    @app.post(
+        f"{api}/compare",
+        response_model=ComparisonResult,
+        tags=["financials"],
+        responses={**common, **error_responses(401)},
+    )
     def compare(body: CompareRequest, session: Session, container: Container) -> ComparisonResult:
         """Compare 2-5 issuers on 1-6 metrics with alignment and non-comparability notes."""
         return container.finance.compare(
             body.issuer_ciks, body.metric_ids, body.period, body.alignment
         )
 
-    @app.post(f"{api}/research", response_model=ResearchAccepted, status_code=202,
-              tags=["research"], responses={**common, **error_responses(401)})
+    @app.post(
+        f"{api}/research",
+        response_model=ResearchAccepted,
+        status_code=202,
+        tags=["research"],
+        responses={**common, **error_responses(401)},
+    )
     def start_research(
         body: ResearchRequestBody, session: Session, container: Container
     ) -> ResearchAccepted:
@@ -349,36 +415,53 @@ def _register_routes(app: FastAPI) -> None:
             query_run_id=run_id, status_url=base, events_url=base + _EVENTS_SUFFIX
         )
 
-    @app.get(f"{api}/research", response_model=list[QueryRunSummary], tags=["research"],
-             responses=error_responses(401))
+    @app.get(
+        f"{api}/research",
+        response_model=list[QueryRunSummary],
+        tags=["research"],
+        responses=error_responses(401),
+    )
     def research_history(
         session: Session, container: Container, limit: Annotated[int, Query(ge=1, le=100)] = 50
     ) -> list[QueryRunSummary]:
         return container.research.history(session, limit=limit)
 
-    @app.get(f"{api}/research/{{query_run_id}}", response_model=ResearchRun, tags=["research"],
-             responses={**common, **error_responses(401, 404)})
+    @app.get(
+        f"{api}/research/{{query_run_id}}",
+        response_model=ResearchRun,
+        tags=["research"],
+        responses={**common, **error_responses(401, 404)},
+    )
     def research_status(
         query_run_id: UUID, session: Session, container: Container, request: Request
     ) -> Any:
         view = container.research.view(session, query_run_id)
         if view is None:
-            return api_error_response(ApiErrorCode.not_found, request_id=request_id_of(request.scope))
+            return api_error_response(
+                ApiErrorCode.not_found, request_id=request_id_of(request.scope)
+            )
         return ResearchRun(
-            query_run_id=view.query_run_id, state=view.state,
-            progress=list(view.progress), answer=view.answer,
+            query_run_id=view.query_run_id,
+            state=view.state,
+            progress=list(view.progress),
+            answer=view.answer,
         )
 
-    @app.get(f"{api}/research/{{query_run_id}}/events", tags=["research"],
-             response_model=None,
-             responses={200: {"content": {"text/event-stream": {}}}, **error_responses(401, 404)})
+    @app.get(
+        f"{api}/research/{{query_run_id}}/events",
+        tags=["research"],
+        response_model=None,
+        responses={200: {"content": {"text/event-stream": {}}}, **error_responses(401, 404)},
+    )
     def research_events(
         query_run_id: UUID, session: Session, container: Container, request: Request
     ) -> Response:
         """Server-sent events: ``progress`` events, then one ``answer`` event, then the end."""
         first = container.research.view(session, query_run_id)
         if first is None:
-            return api_error_response(ApiErrorCode.not_found, request_id=request_id_of(request.scope))
+            return api_error_response(
+                ApiErrorCode.not_found, request_id=request_id_of(request.scope)
+            )
         deadline_s = container.limits.event_stream_max_s
 
         def stream() -> Iterator[bytes]:
@@ -409,8 +492,12 @@ def _register_routes(app: FastAPI) -> None:
             stream(), media_type="text/event-stream", headers={"X-Accel-Buffering": "no"}
         )
 
-    @app.get(f"{api}/jobs", response_model=list[JobStatusView], tags=["jobs"],
-             responses=error_responses(401))
+    @app.get(
+        f"{api}/jobs",
+        response_model=list[JobStatusView],
+        tags=["jobs"],
+        responses=error_responses(401),
+    )
     def list_jobs(
         session: Session,
         container: Container,
@@ -420,12 +507,18 @@ def _register_routes(app: FastAPI) -> None:
         """Background jobs requested by this session."""
         return container.catalogue.jobs_of(session.requester, limit=limit, offset=offset)
 
-    @app.get(f"{api}/jobs/{{job_id}}", response_model=JobStatusView, tags=["jobs"],
-             responses=error_responses(401, 404))
+    @app.get(
+        f"{api}/jobs/{{job_id}}",
+        response_model=JobStatusView,
+        tags=["jobs"],
+        responses=error_responses(401, 404),
+    )
     def get_job(job_id: UUID, session: Session, container: Container, request: Request) -> Any:
         view = container.catalogue.job_of(session.requester, job_id)
         if view is None:
-            return api_error_response(ApiErrorCode.not_found, request_id=request_id_of(request.scope))
+            return api_error_response(
+                ApiErrorCode.not_found, request_id=request_id_of(request.scope)
+            )
         return view
 
 
@@ -478,7 +571,12 @@ def create_app(container: ServiceContainer) -> FastAPI:
             allow_origins=list(limits.cors_origins),
             allow_methods=["GET", "POST", "PUT", "DELETE"],
             allow_headers=["Content-Type", SESSION_HEADER],
-            expose_headers=["X-Request-ID", "Retry-After", "RateLimit-Limit", "RateLimit-Remaining"],
+            expose_headers=[
+                "X-Request-ID",
+                "Retry-After",
+                "RateLimit-Limit",
+                "RateLimit-Remaining",
+            ],
             allow_credentials=False,
             max_age=600,
         )

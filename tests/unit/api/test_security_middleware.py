@@ -148,7 +148,10 @@ def test_a_malformed_content_length_is_rejected() -> None:
         messages.append(dict(message))
 
     scope = {
-        "type": "http", "method": "POST", "path": "/echo", "query_string": b"",
+        "type": "http",
+        "method": "POST",
+        "path": "/echo",
+        "query_string": b"",
         "headers": [(b"content-length", b"12abc"), (b"content-type", b"application/json")],
     }
     asyncio.run(wrapped(scope, receive, send))

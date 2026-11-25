@@ -196,8 +196,9 @@ class ResearchRunner:
                     "This session has reached its question limit. Please retry later.",
                     decision.retry_after_s,
                 )
-            run = _Run(query_run_id=uuid.uuid4(), session_id=session.session_id,
-                       started=self._clock())
+            run = _Run(
+                query_run_id=uuid.uuid4(), session_id=session.session_id, started=self._clock()
+            )
             self._runs[run.query_run_id] = run
             while len(self._runs) > self._retained:
                 oldest_id, oldest = next(iter(self._runs.items()))
@@ -263,6 +264,18 @@ class ResearchRunner:
         return self._runs_query.summaries(session_id, limit=limit)
 
 
+class ResearchUnavailable(Exception):
+    """Research chat is not available in this deployment (a provider or gate is missing).
+
+    Raised before any run starts, so no question is accepted that could only fail later. The
+    HTTP layer answers ``503 SERVICE_UNAVAILABLE``; ``reason`` is for the status page and logs.
+    """
+
+    def __init__(self, reason: str) -> None:
+        super().__init__(reason)
+        self.reason = reason
+
+
 class ResearchAppService:
     """Selection and research entry points used by the HTTP layer (F §2.10)."""
 
@@ -271,10 +284,18 @@ class ResearchAppService:
         sessions: VisitorSessionService,
         catalogue: CatalogueQuery,
         runner: ResearchRunner,
+        *,
+        unavailable_reason: str | None = None,
     ) -> None:
         self._sessions = sessions
         self._catalogue = catalogue
         self._runner = runner
+        self._unavailable_reason = unavailable_reason
+
+    @property
+    def unavailable_reason(self) -> str | None:
+        """Why research chat cannot run in this deployment (``None`` when it can)."""
+        return self._unavailable_reason
 
     def _validated_issuers(self, issuer_ids: list[UUID]) -> list[UUID]:
         unique = list(dict.fromkeys(issuer_ids))
@@ -309,6 +330,8 @@ class ResearchAppService:
         issuer_ids: list[UUID] | None = None,
         filters: QueryFilters | None = None,
     ) -> UUID:
+        if self._unavailable_reason is not None:
+            raise ResearchUnavailable(self._unavailable_reason)
         scope = (
             self._validated_issuers(issuer_ids)
             if issuer_ids is not None
@@ -334,5 +357,6 @@ __all__ = [
     "ResearchAppService",
     "ResearchRunView",
     "ResearchRunner",
+    "ResearchUnavailable",
     "normalize_question",
 ]

@@ -90,8 +90,11 @@ def test_a_domain_error_keeps_its_code_and_user_message_but_not_internal_details
         retryable=True,
         user_message="The database is unavailable.",
         details={
-            "component": "postgres", "failure": "unavailable", "sqlstate": "57P01",
-            "provider": SECRET, "limit": 5,
+            "component": "postgres",
+            "failure": "unavailable",
+            "sqlstate": "57P01",
+            "provider": SECRET,
+            "limit": 5,
         },
     )
     body = _body(cii_error_response(error, request_id="req-1"))
@@ -117,7 +120,9 @@ def test_only_allowlisted_short_details_are_public() -> None:
 
 def test_a_retry_after_detail_becomes_a_header() -> None:
     error = CIIError(
-        ErrorCode.SESSION_RATE_LIMITED, retryable=True, user_message="Slow down.",
+        ErrorCode.SESSION_RATE_LIMITED,
+        retryable=True,
+        user_message="Slow down.",
         details={"retry_after_s": 120},
     )
     response = cii_error_response(error, request_id=None)
