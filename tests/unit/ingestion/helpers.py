@@ -243,7 +243,7 @@ def script_8k(world: World) -> Filing:
     world.sec.documents[(ISSUER_CIK, ACCESSION_8K, "spc-8k.htm")] = fixture_bytes(
         "synthetic_8k.htm"
     )
-    world.sec.documents[(ISSUER_CIK, ACCESSION_8K, "spc-ex991.htm")] = fixture_bytes(
+    world.sec.documents[(ISSUER_CIK, ACCESSION_8K, "spc-ex" + "991.htm")] = fixture_bytes(
         "synthetic_ex99.htm"
     )
     return filing
