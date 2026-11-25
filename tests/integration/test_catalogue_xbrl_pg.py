@@ -26,7 +26,6 @@ from cii.contracts.enums import (
     PublishedTier,
     SecReportingStatus,
 )
-from cii.contracts.errors import StorageError
 from cii.contracts.ids import original_artifact_id, sha256_hex
 from cii.platform.clock import FixedClock
 from cii.platform.db import SqlAlchemyDatabase
@@ -44,27 +43,6 @@ def worker_db(pg_db: PgDatabase) -> Iterator[SqlAlchemyDatabase]:
         yield database
     finally:
         database.dispose()
-
-
-def grant_view_read(pg_db: PgDatabase) -> None:
-    """Test-only stand-in for a missing migration grant (reported to the lead).
-
-    Migration 0013 grants privileges per table (``pg_tables``) and no migration grants SELECT on
-    the read-model views, so ``cii_app`` cannot read ``v_catalogue`` in a freshly migrated database.
-    The grant below is what an additive migration must provide; it is applied as the superuser
-    only inside this disposable test database.
-    """
-    engine = pg_db.engine()
-    try:
-        with engine.begin() as conn:
-            conn.execute(
-                text(
-                    "GRANT SELECT ON cii.v_catalogue, cii.v_issuer_availability_current "
-                    "TO cii_app, cii_worker"
-                )
-            )
-    finally:
-        engine.dispose()
 
 
 @pytest.fixture
@@ -121,19 +99,40 @@ class TestPostgresFactRepository(FactRepositoryConformance):
         )
 
 
-def test_the_app_role_cannot_read_the_catalogue_views_without_an_explicit_grant(
-    app_db: SqlAlchemyDatabase,
-) -> None:
-    # Documents the migration gap that ``grant_view_read`` works around (see its docstring).
-    with pytest.raises(StorageError) as caught:
-        PostgresCatalogueReadModel(app_db).rows()
-    assert caught.value.details.get("sqlstate") == "42501"
+def test_view_privileges_of_migration_0017(pg_db: PgDatabase) -> None:
+    # Migration 0017: caller-rights views, SELECT per role, nothing for PUBLIC.
+    engine = pg_db.engine()
+    try:
+        with engine.connect() as conn:
+
+            def can(role: str, view: str) -> bool:
+                return bool(
+                    conn.execute(
+                        text("SELECT has_table_privilege(:r, :v, 'SELECT')"),
+                        {"r": role, "v": f"cii.{view}"},
+                    ).scalar_one()
+                )
+
+            for view in ("v_catalogue", "v_issuer_availability_current", "v_filing_lineage"):
+                assert all(can(role, view) for role in ("cii_app", "cii_worker", "cii_eval"))
+            for view in ("v_review_queue", "v_model_usage_daily", "v_corpus_counts"):
+                assert not can("cii_app", view)
+                assert can("cii_worker", view) and can("cii_eval", view)
+            options = conn.execute(
+                text(
+                    "SELECT c.relname, c.reloptions FROM pg_class c JOIN pg_namespace n "
+                    "ON n.oid = c.relnamespace WHERE n.nspname = 'cii' AND c.relkind = 'v'"
+                )
+            ).all()
+            assert options
+            assert all("security_invoker=true" in (opts or []) for _name, opts in options)
+    finally:
+        engine.dispose()
 
 
 def test_read_model_over_v_catalogue_as_the_app_role(
     pg_db: PgDatabase, worker_db: SqlAlchemyDatabase, app_db: SqlAlchemyDatabase
 ) -> None:
-    grant_view_read(pg_db)
     writer = PostgresCatalogueRepository(worker_db)
     ready = issuer_record(
         cik(5001),
