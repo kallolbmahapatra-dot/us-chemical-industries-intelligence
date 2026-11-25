@@ -62,6 +62,8 @@ Nothing in this phase contacted SEC, Supabase, Qdrant or the IIT services from c
 
 **CI remediation update (2026-11-25):** CI installs the pinned tokenizer extra. The latest PR #22 unit-test and lint job passed; the latest security job failed on seven historical test-only findings. Narrow per-commit/path/rule allowlists were added afterward and await a fresh CI result.
 
+**CI remediation update (2026-11-25):** CI installs the pinned tokenizer extra. The latest PR #22 unit-test and lint job passed; the latest security job failed on seven historical test-only findings. Narrow per-commit/path/rule allowlists were added afterward and await a fresh CI result.
+
 | # | Item | Status | Rec. |
 |---|---|---|---|
 | E-1 | SigV4 signing implemented over the hardened httpx transport instead of boto3 | passes the AWS SigV4 test vectors; no boto3 dependency | Accept (keeps the TLS/redirect/size controls in one transport); revisit if Supabase needs features beyond Put/Get/Head. |
