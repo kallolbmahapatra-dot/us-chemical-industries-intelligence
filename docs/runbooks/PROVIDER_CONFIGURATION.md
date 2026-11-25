@@ -138,8 +138,46 @@ Columns: **Who** reads it (API, worker, UI, tools); **Secret** (never commit); *
 | `CII_UI_API_TIMEOUT_S` | UI | | `20` | Read timeout per call. |
 | `CII_UI_CA_BUNDLE_PATH` | UI | | — | Private CA for an https backend. |
 
+## Provider-documented IIT limits
+
+Sources supplied by the owner: *Track B inference API guide* (IIT KGP Capstone, 5 November 2026) and the embedding
+access bundle's *Capstone embedding API* quickstart. CII's configuration was checked against them.
+
+| Limit | Chat — Qwen/Qwen3-8B | Embeddings — bge-small-en-v1.5 | CII |
+|---|---|---|---|
+| Endpoint | `https://103.42.50.41:1034/v1` for groups 046–065 (`vm04-ca.crt`); other groups use ports 1031–1033 with their own CA. A group key works only on its assigned URL. | `https://103.42.50.41:1035/v1` (`vm02-ca.crt`), `POST /v1/embeddings` | Defaults match the 1034/1035 rows. Separate keys and CAs. |
+| Concurrency | 1 active request per group key (a second concurrent request gets 429); shared VM04 capacity 20 active requests | "capacity error → wait briefly and retry the batch" | FIFO queue, one active request per service and key. |
+| Rate | 60 requests per minute per key | — | `CII_IIT_CHAT_REQUESTS_PER_MINUTE=60`. |
+| Retries | Temporary 429/503: 2, 4 and 8 s, then stop and report | retry the batch | Bounded 2/4/8 s, `CII_IIT_CHAT_MAX_RETRIES=3`; 401 and TLS failures are not retried. |
+| Context | 8,192 combined input and output tokens per call | ≤ 512 model tokens per input | `CII_IIT_CHAT_MAX_CONTEXT_TOKENS` has no default; **8192 is the provider-documented value** (owner to set; the preflight can confirm it). |
+| Output | 512 tokens by default; 1,024 maximum per call (400 above it) | 384 numbers per input | The agent asks for at most 700 (planner 400, synthesis 700); `tests/unit/agents/test_provider_limits.py` keeps every budget ≤ 1,024. |
+| Batch | — | ≤ 16 texts per request; same model for indexing and search | Batches of ≤ 16, order preserved, 384-d validated. |
+
 ## Live checks the owner may run (read-only, one at a time)
 
-`docs/implementation/pr5-live-verification-procedure.md` describes the owner-run checks: one small Qwen request, one
-small embedding request, a non-mutating Qdrant health and collection inspection, and read-only SEC metadata. None was
-run in the integration phase (no credentials were available to it, and the build sandbox blocks those hosts).
+These must run on a machine that can reach `103.42.50.41` directly. A Claude Code cloud session cannot: its direct
+egress is refused, and its proxy neither carries non-443 HTTPS nor preserves the IIT certificate chain (it re-terminates
+TLS, so the private CA could not be verified — and CII never disables verification). Each check uses the application's
+own adapters and prints a JSON report with statuses and error codes only, never a key, prompt or response body.
+
+Keep the key files outside the repository and read them into the variable, so no key appears in the shell history:
+
+```bash
+# from the repository root, after: uv sync --locked --extra dev --extra tokenizer --extra ui
+export CII_SEC_USER_AGENT_ORG="Chemical Industries Intelligence (CII)" CII_SEC_USER_AGENT_EMAIL="<approved contact>"
+export CII_IIT_EMBEDDING_CA_BUNDLE_PATH="$HOME/Downloads/vm02-ca.crt"
+export CII_IIT_EMBEDDING_API_KEY="$(cat "$HOME/Downloads/shared-embedding-key.txt")"
+uv run python -m cii.live_checks iit-embeddings --allow-iit-embedding-quota   # ONE synthetic embedding
+export CII_IIT_CA_BUNDLE_PATH="$HOME/Downloads/vm04-ca.crt"
+export CII_IIT_API_KEY="$(cat "$HOME/Downloads/<group-key-file>")"             # the chat (group) key
+uv run python -m cii.live_checks iit-models                                      # read-only GET /models
+uv run python -m cii.live_checks iit-chat --allow-iit-quota                      # ONE short completion (16 tokens)
+unset CII_IIT_API_KEY CII_IIT_EMBEDDING_API_KEY
+```
+
+PowerShell: `$env:CII_IIT_EMBEDDING_API_KEY = Get-Content "$env:USERPROFILE\Downloads\shared-embedding-key.txt" -Raw`
+(trim the trailing newline with `.Trim()`), and the same variable names as above.
+
+Qdrant (`qdrant`, read-only `GET /` and the collection), PostgreSQL (`postgres`, a rolled-back health transaction) and
+read-only SEC metadata follow `docs/implementation/pr5-live-verification-procedure.md`. Run one check at a time: the chat
+key serves one request at a time for everyone in the group.

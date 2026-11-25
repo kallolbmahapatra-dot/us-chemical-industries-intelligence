@@ -16,6 +16,7 @@ outputs are quoted, not paraphrased.
 | `CII_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:54329/postgres .venv/bin/python -W error -m pytest -W error` | **5,517 passed, 0 skipped, 0 failed** in 106 s |
 | `.venv/bin/python -W error -m pytest -W error tests/integration_app` | **25 passed** (10 workflow/contract tests + 15 failure-handling tests) |
 | `.venv/bin/python -W error -m pytest -W error tests/unit/api/test_public_v1.py` | **21 passed** |
+| `.venv/bin/python -W error -m pytest -W error tests/unit/agents/test_provider_limits.py` (added after the IIT guide was supplied) | **2 passed** |
 | `.venv/bin/ruff check cii app tests tools api_contract` | All checks passed |
 | `.venv/bin/python -m mypy cii` | Success: no issues found in 222 source files |
 | `.venv/bin/python tools/export_openapi.py --check` | `docs/api/cii-api-v1.yaml is up to date` |
@@ -107,7 +108,7 @@ mention liabilities (correct behaviour; the journey asks a question the syntheti
 
 | Not executed | Why |
 |---|---|
-| Any live SEC, IIT chat, IIT embedding, Qdrant or Supabase request | No credentials were available to this phase, and the build sandbox blocks those hosts. Owner-run live checks are documented in `pr5-live-verification-procedure.md`. |
+| Any live SEC, IIT chat, IIT embedding, Qdrant or Supabase request | The cloud session cannot reach them. After the owner supplied the IIT access material (embedding key and CAs; no chat key), a TLS handshake verified against `vm02-ca.crt` / `vm04-ca.crt` was attempted to `103.42.50.41:1035` and `:1034`: `ConnectionRefusedError` in 0.00 s on both, no request or key sent. `python -m cii.live_checks iit-embeddings --allow-iit-embedding-quota` with the supplied key: exit 1, `{"code": "EMBED_FAILED", "failure": "connection", "message": "The IIT embedding service is unreachable."}`; the key was checked absent from the output. Owner-run commands: `docs/runbooks/PROVIDER_CONFIGURATION.md`. |
 | Migrations on a shared or production database | Owner authorization required; only the local container database was migrated. |
 | Browser journey at tablet width, other browsers, screen reader, keyboard-only | Not repeated in this phase (the UI phase covered 820 px Chromium and axe-core); listed as a limitation. |
 | A deployment or load test | Out of scope for this phase; not production-ready. |

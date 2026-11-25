@@ -24,12 +24,19 @@ interim behaviour actually implemented, so nothing waits silently on an answer.
 | A5 | Visitor advisory wording; provider logging, retention and processor sharing | Draft notice; `retention_verified=false`; not for public release. |
 | A6 | Session TTL and rate-limit values and scope | Configurable defaults (24 h, 60 requests/min per client, 20 questions/h and 1 active per session). The contract has no per-hour field, so `ServiceLimits.queries_per_minute` reports 1. |
 | D06 | Dense-unit token budget, pinned tokenizer, physical layout | No defaults; index builds and research stay unavailable until set. |
-| — | Measured chat context window (`CII_IIT_CHAT_MAX_CONTEXT_TOKENS`) | No default; research unavailable until set. |
+| — | Chat context window (`CII_IIT_CHAT_MAX_CONTEXT_TOKENS`) | No default; research unavailable until set. The owner-supplied IIT guide documents **8,192 combined tokens** per call (and ≤ 1,024 output tokens, which CII respects); recommendation: set 8192, optionally confirmed by the preflight. |
 
-## C. Live-operation approvals (unchanged; none used)
+## C. Live-operation approvals and live checks
 
 SEC egress; migrations on Supabase; Supabase Storage bucket and uploads; writes to one named Qdrant collection. All
 gates are off by default; none was set in this phase.
+
+Live checks: the owner supplied the chat CA (`vm04-ca.crt`), the embedding access bundle (CA, quickstart, shared
+embedding key) and the IIT Track B guide. **The chat (group) API key was not included**, so a live chat check also needs
+it. The read-only checks cannot run from the Claude Code cloud session: a direct TLS handshake to `103.42.50.41:1034`
+and `:1035` was refused immediately (no key sent), and the session proxy does not carry non-443 HTTPS. The embedding
+live check was attempted once with the supplied key and reported `EMBED_FAILED / connection` without sending anything.
+The commands to run on the owner's machine are in `docs/runbooks/PROVIDER_CONFIGURATION.md`.
 
 ## D. Carried from the phase registers
 

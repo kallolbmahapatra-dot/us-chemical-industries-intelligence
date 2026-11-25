@@ -124,8 +124,12 @@ live index exists** and research is unavailable in a real deployment until they 
 Separate adapters, URLs, keys and CA files (no fallback between them). Chat: official OpenAI SDK over hardened httpx,
 one active request per shared key (FIFO queue), pacing, 2/4/8 s bounded retries for 429/503, no retry on 401 or TLS
 failure — proved end to end through the public API in Phase 3 with a mock transport. Embeddings: ≤ 16 inputs per batch,
-order-preserving, 384-dimension validation, 512-token limit, no silent truncation. **No live IIT request has been
-made**; the chat model's context window has not been measured.
+order-preserving, 384-dimension validation, 512-token limit, no silent truncation. Configuration matches the
+owner-supplied IIT guide and embedding quickstart (60 requests/min, one active request per key, 2/4/8 s retries; the
+agent's output budgets stay under the 1,024-token per-call cap, guarded by a test). The guide documents an 8,192-token
+context; `CII_IIT_CHAT_MAX_CONTEXT_TOKENS` awaits the owner's setting. **No live IIT request has been made**: the cloud
+session cannot reach the IIT host (direct connection refused; one attempted embedding check failed to connect without
+sending anything), and the chat group key has not been supplied.
 
 ## 12. Supabase Storage integration status
 
@@ -146,7 +150,9 @@ filesystem provider used by the compose stack and tests. **No bucket operation a
 
 ## 14. Live smoke-test results
 
-**None run.** No live request was made to SEC, IIT, Qdrant or Supabase in any phase from application code. The local
+**None succeeded.** No live request reached SEC, IIT, Qdrant or Supabase in any phase. With the owner-supplied
+embedding key, one embedding live check was attempted from the cloud session and failed to connect (the session cannot
+reach `103.42.50.41`; nothing was sent). The local
 compose stack and a Chromium journey (12/12 checks, no console errors, no external host contacted) ran against the
 real backend with synthetic providers; that is a local smoke test, not a live one.
 
@@ -190,10 +196,11 @@ process memory; in-process rate limits; synthetic ingestion goldens; no evaluati
 ## 19. Exact next steps for final system testing
 
 1. Decide OD-INT-1…6 and A3–A6; record them additively (ADR-0019 or ADR-0018 addenda).
-2. Supply the D06 values and measure the chat context window (`python -m cii.preflight`), then set
-   `CII_DENSE_UNIT_TOKEN_BUDGET`, `CII_BGE_TOKENIZER_PATH`/`_SHA256`, `CII_DENSE_LAYOUT`, `CII_IIT_CHAT_MAX_CONTEXT_TOKENS`.
-3. Run the owner-run read-only live checks one at a time (`pr5-live-verification-procedure.md`): one Qwen request,
-   one embedding request, Qdrant health and collection inspection (no writes), SEC metadata.
+2. Supply the D06 values and set `CII_IIT_CHAT_MAX_CONTEXT_TOKENS` (8192 per the IIT guide; `python -m cii.preflight`
+   can confirm), plus `CII_DENSE_UNIT_TOKEN_BUDGET`, `CII_BGE_TOKENIZER_PATH`/`_SHA256`, `CII_DENSE_LAYOUT`.
+3. On a machine that can reach the IIT host, run the read-only live checks one at a time with the exact commands in
+   `docs/runbooks/PROVIDER_CONFIGURATION.md`: one embedding request, `iit-models`, one short chat request (needs the
+   chat group key, not yet supplied), then Qdrant health and collection inspection (no writes) and SEC metadata.
 4. With authorization: apply migrations to the Supabase project (`alembic upgrade head` with confirmation); create and
    authorize the storage bucket; name the Qdrant collection to write; enable SEC egress with the real contact.
 5. Run discovery → availability → ingestion for a small issuer set → index build and verify → activate; then the seven
