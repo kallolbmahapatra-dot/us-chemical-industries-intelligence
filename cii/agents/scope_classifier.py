@@ -101,7 +101,7 @@ class LlmScopeClassifier:
         category = obj.get("category")
         if set(obj) != {"category"} or category not in SCOPE_CATEGORIES:
             raise _invalid(ErrorCode.LLM_SCHEMA_INVALID)
-        return category  # type: ignore[no-any-return]
+        return category
 
 
 class CatalogueMentionFinder:

@@ -116,3 +116,29 @@ branch disagreed (full list in the contracts module docstrings and `tests/unit/c
   templates with placeholders — an owner/UI decision which wins (open issue).
 - **`form_family_of`:** also maps `20-F/A`, `40-F/A`, `6-K/A` and `DEF 14A` (EDGAR spelling) to their families.
 - **No `Environment` enum:** its mapping to the settings environment names is open owner item O-06/O-11.
+
+## BE-D-11 — SEC connector and filing/artifact registry
+
+Verified by the lead: 244 unit + acceptance tests (incl. the 26 ported sealed archive-CIK reference tests, R-33),
+51 PostgreSQL integration tests as `cii_worker`, ruff and mypy clean.
+
+- **Egress gate:** `HttpSecClient(egress_authorized=…)` refuses every request before it is made unless the owner set
+  `CII_SEC_EGRESS_AUTHORIZED=true`; shared token bucket (default 5/s, configuration hard ceiling 9/s), circuit breaker
+  (403 opens; two 429 within 60 s open for 10 min), bounded full-jitter retries, conditional GET, decoded-size cap,
+  content-type and schema validation, request log without headers.
+- **Choices where G §3.2 has no row:** invalid URL components raise `SEC_SCHEMA_MISMATCH` (no SEC "input invalid"
+  code exists); 3xx/400/401/unrequested 304 become `SEC_CONNECTION`/`unexpected_status` (job-level retryable, not
+  retried in the request); every 5xx is retried per G §3.2 although the policy YAML lists four; a `Retry-After` above
+  60 s ends the request as retryable instead of sleeping.
+- **Known limit:** httpx decodes gzip per chunk, so one raw chunk can expand to about 64 MB before the decoded-size
+  cap applies.
+- **Archive resolution:** attempts are appended; a transient result never downgrades a verified filing; a header that
+  does not list the archive CIK is refused (`SEC_ARCHIVE_HEADER_MISMATCH`). The `SEC_FILER_SET_MISMATCH` warning
+  event is not emitted (the condition is visible on the returned `Filing`).
+- **Artifacts:** never overwrite; orphan blobs are adopted only after re-hashing; a missing object marks the
+  location `missing` and the artifact `quarantined`; `register_derived` returns the existing artifact for an equal
+  identity even if the new bytes differ.
+- **Not implemented in this phase:** `CorpusService` (500-document corpus planning/freezing, M5); `sec_presence`
+  deletion detection after two missed refreshes (no column holds the miss count); bulk submissions ZIP download.
+- **Contract candidates:** `SecUrls` belongs in contracts (registry and sec share a layer, so the registry carries a
+  local `ArchiveUrlBuilder` protocol); `FilingProcessingState`; `ArchiveProbeResult`/`ArchiveSelection`.

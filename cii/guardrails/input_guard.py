@@ -46,7 +46,7 @@ def pii_findings(text: str) -> list[PiiFinding]:
         if any(start < t_end and end > t_start for t_start, t_end in taken):
             return
         taken.append((start, end))
-        found.append(PiiFinding(kind=kind, char_start=start, char_end=end))  # type: ignore[arg-type]
+        found.append(PiiFinding(kind=kind, char_start=start, char_end=end))
 
     for match in patterns.EMAIL.finditer(text):
         add("email", match.start(), match.end())

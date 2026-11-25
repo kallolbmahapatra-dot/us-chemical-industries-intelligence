@@ -51,7 +51,7 @@ def _result(
 ) -> PolicyResult:
     return PolicyResult(
         decision=decision,
-        source=source,  # type: ignore[arg-type]
+        source=source,
         rule_ids=rule_ids,
         template_key=template_key,
         user_message=None,
@@ -168,7 +168,7 @@ class RulesScopePolicy:
                 None,
                 source="rules_after_llm_failure",
             )
-        decision, template_key = _CATEGORY_DECISION[category]  # type: ignore[index]
+        decision, template_key = _CATEGORY_DECISION[category]
         return _result(decision, [f"classifier.{category}"], template_key, source="llm")
 
 

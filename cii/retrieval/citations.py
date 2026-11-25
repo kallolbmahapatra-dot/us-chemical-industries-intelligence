@@ -359,7 +359,9 @@ def _token_evidence(tokens: Iterable[NumberToken]) -> tuple[set[Decimal], set[De
 def _calc_evidence(calc: CalculationResult) -> tuple[set[Decimal], set[Decimal]]:
     amounts: set[Decimal] = set()
     percents: set[Decimal] = set()
-    values = [calc.value, calc.trace.raw_value, *(step.result for step in calc.trace.steps)]
+    # Outputs (value, raw value, display value) and the selected input facts (H §8.2 V6:
+    # "a cited calculation's input/output"); never intermediate steps or reason codes.
+    values = [calc.value, calc.trace.raw_value]
     values += [entry.fact.value_numeric for entry in calc.trace.inputs if entry.fact is not None]
     for value in values:
         if value is None:

@@ -85,7 +85,7 @@ def _record(response: ToolResponse[Any], call_id: str) -> ToolCallRecord:
     return ToolCallRecord(
         call_id=call_id,
         tool=response.tool,
-        status=status,  # type: ignore[arg-type]
+        status=status,
         duration_ms=response.duration_ms,
         error_code=code,
         result_ref=None,
@@ -340,8 +340,8 @@ def executor(state: AgentState, services: AgentServices, run: RunContext) -> dic
     records: list[ToolCallRecord] = []
     for record, owner in ex.records:
         labels = owners.get(owner or "", []) if record.status in ("ok", "partial") else []
-        ref = f"{labels[0]}-{labels[-1]}" if len(labels) > 1 else (labels[0] if labels else None)
-        records.append(record.model_copy(update={"result_ref": ref}))
+        produced = f"{labels[0]}-{labels[-1]}" if len(labels) > 1 else (labels[0] if labels else None)
+        records.append(record.model_copy(update={"result_ref": produced}))
 
     usable = [
         item
@@ -381,11 +381,10 @@ def executor(state: AgentState, services: AgentServices, run: RunContext) -> dic
         if not run.abstain_reasons:
             run.abstain_reasons.append(ErrorCode.RETRIEVAL_EMPTY)
         result["status"] = RunStatus.abstained
-    elif not usable and not ex.calculations:
-        if not question_is_about_embedded_text(state.user_text):
-            terminal(run, "abstain_no_evidence")
-            run.abstain_reasons.append(ErrorCode.RETRIEVAL_INSUFFICIENT)
-            result["status"] = RunStatus.abstained
+    elif not usable and not ex.calculations and not question_is_about_embedded_text(state.user_text):
+        terminal(run, "abstain_no_evidence")
+        run.abstain_reasons.append(ErrorCode.RETRIEVAL_INSUFFICIENT)
+        result["status"] = RunStatus.abstained
     return result
 
 

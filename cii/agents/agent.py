@@ -265,7 +265,7 @@ class ResearchAgentImpl:
             query_sha256=sha256_hex(check.normalized_text),
             scope_issuer_ids=list(req.issuer_ids),
             filters=req.filters,
-            prompt_strategy=strategy,  # type: ignore[arg-type]
+            prompt_strategy=strategy,
             graph_version=self._config.graph_version,
             status="running",
             created_at=run.started_at,

@@ -52,7 +52,7 @@ def progress_from_steps(run: QueryRunRecord, steps: list[QueryStepRecord]) -> li
     events: list[ProgressEvent] = []
 
     def add(stage: ProgressStage, state: str, at: datetime) -> None:
-        events.append(ProgressEvent(stage=stage, state=state, elapsed_ms=_elapsed(run, at)))  # type: ignore[arg-type]
+        events.append(ProgressEvent(stage=stage, state=state, elapsed_ms=_elapsed(run, at)))
 
     for step in steps:
         end = step.started_at.timestamp() + step.duration_ms / 1000

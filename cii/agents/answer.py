@@ -325,26 +325,26 @@ def evidence_records(
     numbered = {citation.evidence_label: citation.citation_no for citation in citations}
     rows: list[AnswerEvidenceRecord] = []
     for item in evidence:
-        citation = validated.get(item.label)
+        found = validated.get(item.label)
         fields: dict[str, object] = {
             "query_run_id": query_run_id,
             "evidence_label": item.label,
             "evidence_kind": item.kind,
             "is_cited": item.label in numbered,
             "citation_no": numbered.get(item.label),
-            "validation_status": citation.validation.status.value if citation else None,
-            "validation_errors": [code.value for code in citation.validation.errors] if citation else [],
+            "validation_status": found.validation.status.value if found else None,
+            "validation_errors": [code.value for code in found.validation.errors] if found else [],
         }
-        if citation is not None:
+        if found is not None:
             fields.update(
-                accession_number=citation.accession_number,
-                form=citation.form,
-                filing_date=citation.filing_date,
-                report_period_end=citation.report_period_end,
-                section_code=citation.section_code,
-                sec_document_url=citation.sec_document_url,
-                sec_filing_index_url=citation.sec_filing_index_url,
-                quote_excerpt=citation.quote_excerpt,
+                accession_number=found.accession_number,
+                form=found.form,
+                filing_date=found.filing_date,
+                report_period_end=found.report_period_end,
+                section_code=found.section_code,
+                sec_document_url=found.sec_document_url,
+                sec_filing_index_url=found.sec_filing_index_url,
+                quote_excerpt=found.quote_excerpt,
             )
         if item.kind is EvidenceKind.chunk and item.chunk is not None:
             chunk = item.chunk

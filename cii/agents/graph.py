@@ -24,7 +24,7 @@ import logging
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Any
+from typing import Any, cast
 
 from langgraph.graph import END, START, StateGraph
 
@@ -241,7 +241,7 @@ def build_graph(nodes: Mapping[GraphNode, NodeFn]) -> Any:
     """The compiled I §2 ``StateGraph`` over ``AgentState`` with the given node callables."""
     graph = StateGraph(AgentState)
     for node in GraphNode:
-        graph.add_node(node.value, nodes[node])
+        graph.add_node(node.value, cast(Any, nodes[node]))
     graph.add_edge(START, ENTRY.value)
     for node in GraphNode:
         if node is GraphNode.finalize:

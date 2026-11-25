@@ -141,14 +141,14 @@ def detect_period(question: str, basis: PeriodBasis | None) -> PeriodSpec:
         q = int(quarter.group(1) or quarter.group(4))
         year = int(quarter.group(2) or quarter.group(3))
         if q in (1, 2, 3):
-            return PeriodSpec(kind="fiscal_quarter", fiscal_year=year, fiscal_quarter=q)  # type: ignore[arg-type]
+            return PeriodSpec(kind="fiscal_quarter", fiscal_year=year, fiscal_quarter=q)
         return PeriodSpec(kind="fiscal_year", fiscal_year=year)
     if _LATEST_QUARTER.search(question):
         return PeriodSpec(kind="latest_quarter")
     fiscal = _FISCAL_YEAR.search(question) or _YEAR.search(question)
     if fiscal is not None and basis is not PeriodBasis.INSTANT:
-        year = next(group for group in fiscal.groups() if group)
-        return PeriodSpec(kind="fiscal_year", fiscal_year=int(year))
+        year_text = next(group for group in fiscal.groups() if group)
+        return PeriodSpec(kind="fiscal_year", fiscal_year=int(year_text))
     if basis is PeriodBasis.INSTANT:
         return PeriodSpec(kind="latest_instant")
     if basis in (PeriodBasis.Q, PeriodBasis.YTD):
@@ -172,7 +172,7 @@ def detect_time_scope(question: str) -> TimeScope:
 def _step(n: int, tool: str, args: dict[str, Any], purpose: str, depends_on: list[str] | None = None) -> PlanStep:
     return PlanStep(
         step_id=f"s{n}",
-        tool=tool,  # type: ignore[arg-type]
+        tool=tool,
         args=args,
         depends_on=depends_on or [],
         purpose=purpose[:120],
@@ -186,7 +186,7 @@ def _plan(intent: Intent, targets: list[IssuerRef], question: str, steps: list[P
         target_ciks=[ref.cik for ref in targets][:12],
         time_scope=detect_time_scope(question),
         steps=steps[:MAX_STEPS],
-        answer_style=ANSWER_STYLE[intent],  # type: ignore[arg-type]
+        answer_style=ANSWER_STYLE[intent],
     )
 
 
