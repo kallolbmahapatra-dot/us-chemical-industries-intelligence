@@ -1,0 +1,55 @@
+"""Every page renders in mock mode, with provenance, the disclaimer and the global selection panel."""
+
+from __future__ import annotations
+
+import pytest
+
+from tests.ui_support import all_text, goto
+
+PAGES = {
+    "dashboard": "Research dashboard",
+    "research": "Research workspace",
+    "explorer": "Issuer explorer",
+    "issuer": "Issuer detail",
+    "comparison": "Company comparison",
+    "financials": "Financial analysis",
+    "filings": "Filings & evidence",
+    "status": "System & data status",
+    "advisory": "Visitor advisory",
+}
+
+
+def test_entry_point_opens_the_dashboard(app):
+    assert [t.value for t in app.title] == ["Research dashboard"]
+
+
+@pytest.mark.parametrize(("page", "title"), PAGES.items())
+def test_every_page_renders_with_title_provenance_and_disclaimer(app, page, title):
+    goto(app, page)
+    assert [t.value for t in app.title] == [title]
+    text = all_text(app)
+    sidebar = " ".join(str(h.value) for h in app.sidebar.get("html"))
+    assert "Demo mode" in sidebar  # the data mode is visible on every page, loaded data or not
+    if page != "issuer":  # the issuer page shows provenance once an issuer is chosen (tested separately)
+        assert "Demo fixture" in text and "Synthetic demonstration data" in text
+    assert "Factual analysis of SEC filings. Not investment advice." in text
+
+
+def test_sidebar_shows_the_global_selection_panel_on_every_page(app):
+    for page in PAGES:
+        goto(app, page)
+        assert "Selected companies" in " ".join(m.value for m in app.sidebar.markdown)
+
+
+def test_pages_register_every_documented_view():
+    from tests.ui_support import REPO_ROOT
+
+    registered = (REPO_ROOT / "app" / "main.py").read_text(encoding="utf-8")
+    for page in PAGES:
+        assert f'url_path="{page}"' in registered and (REPO_ROOT / "app" / "views" / f"{page}.py").exists()
+
+
+def test_no_exception_after_visiting_all_pages_in_one_session(app):
+    for page in PAGES:
+        goto(app, page)
+    goto(app, "dashboard")

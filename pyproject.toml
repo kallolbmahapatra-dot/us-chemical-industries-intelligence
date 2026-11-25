@@ -21,13 +21,24 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Streamlit research workspace (app/). Kept out of the core dependencies so backend-only installs stay small.
+# Exact pin: widget behaviour and the Chromium-verified safe-rendering rules were checked on this release.
+ui = [
+  "streamlit==1.66.1",
+  # Imported directly by app/ (tables and charts); also streamlit dependencies. Pinned to the locked versions.
+  "pandas==3.1.1",
+  "altair==6.3.0",
+]
 dev = [
   "pytest==9.2.0",
   "ruff==0.17.6",
+  # API contract tests: render and validate docs/api/cii-api-v1.yaml (OpenAPI 3.1 / JSON Schema 2020-12).
+  "jsonschema==4.26.0",
+  "pyyaml==6.0.4",
 ]
 
 [tool.setuptools.packages.find]
-include = ["cii*"]
+include = ["cii*", "app*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

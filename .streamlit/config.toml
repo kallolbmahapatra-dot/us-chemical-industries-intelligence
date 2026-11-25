@@ -1,0 +1,53 @@
+# CII Streamlit configuration. Run from the repository root:  uv run streamlit run app/main.py
+# Hardening: XSRF protection on, usage statistics off, no uploaders, headless, error details hidden from visitors.
+
+[server]
+headless = true
+enableXsrfProtection = true
+enableCORS = true
+maxUploadSize = 1
+# Serves ONLY app/static (self-hosted OFL fonts), so the browser never contacts a third-party font host.
+enableStaticServing = true
+runOnSave = false
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
+
+[runner]
+magicEnabled = false
+
+[theme]
+base = "light"
+primaryColor = "#1757ac"
+backgroundColor = "#f4f6f9"
+secondaryBackgroundColor = "#eef2f7"
+textColor = "#14202e"
+linkColor = "#1757ac"
+borderColor = "#d5dce6"
+baseRadius = "0.4rem"
+font = "Inter"
+codeFont = "JetBrains Mono"
+baseFontSize = 15
+showWidgetBorder = true
+
+[[theme.fontFaces]]
+family = "Inter"
+url = "app/static/fonts/Inter-latin-variable.woff2"
+weight = "100 900"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "JetBrains Mono"
+url = "app/static/fonts/JetBrainsMono-latin-400.woff2"
+weight = "400"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "JetBrains Mono"
+url = "app/static/fonts/JetBrainsMono-latin-500.woff2"
+weight = "500"
+style = "normal"

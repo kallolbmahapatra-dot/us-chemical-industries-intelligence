@@ -1,0 +1,95 @@
+/* Component styles. Streamlit renders a container's key as the class st-key-KEY; styles match by key prefix. */
+.cii-sidebar-mode { margin: 0 0 0.3rem 0.2rem; }
+.cii-nav-group { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #9fb2c9; margin: 0.85rem 0 0.15rem 0.3rem; }
+.cii-brand { display: flex; align-items: center; gap: 0.6rem; padding: 0.4rem 0.2rem 0.6rem; }
+.cii-brand-mark { width: 30px; height: 30px; border-radius: 6px; background: linear-gradient(135deg, #257de0, #0e3d7e); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 0.8rem; letter-spacing: 0.02em; }
+.cii-brand-name { font-weight: 700; font-size: 0.98rem; line-height: 1.1; color: #fff; }
+.cii-brand-sub { font-size: 0.72rem; color: #b4c2d4; letter-spacing: 0.04em; text-transform: uppercase; }
+
+/* Page header band */
+.cii-pagehead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem; border-bottom: 1px solid var(--cii-border); padding-bottom: 0.7rem; margin-bottom: 0.9rem; }
+.cii-pagehead h1 { margin: 0; }
+.cii-pagehead p { margin: 0.15rem 0 0; color: var(--cii-muted); max-width: 70ch; }
+.cii-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+
+/* Chips: text + icon glyph, never colour alone */
+.cii-chip { display: inline-flex; align-items: center; gap: 0.3rem; border-radius: 999px; padding: 0.12rem 0.6rem; font-size: 0.76rem; font-weight: 650; line-height: 1.5; border: 1px solid transparent; white-space: nowrap; }
+.cii-chip-demo { background: var(--cii-demo-tint); color: var(--cii-demo); border-color: #cdbff0; }
+.cii-chip-live { background: var(--cii-success-tint); color: var(--cii-success); border-color: #b5dcba; }
+.cii-chip-cached { background: var(--cii-cached-tint); color: var(--cii-cached); border-color: #ccd4de; }
+.cii-chip-stale { background: var(--cii-warning-tint); color: var(--cii-warning); border-color: #ecd49a; }
+.cii-chip-unavailable { background: var(--cii-surface-2); color: var(--cii-ink-2); border: 1px dashed var(--cii-border-strong); }
+.cii-chip-ok { background: var(--cii-success-tint); color: var(--cii-success); border-color: #b5dcba; }
+.cii-chip-warn { background: var(--cii-warning-tint); color: var(--cii-warning); border-color: #ecd49a; }
+.cii-chip-bad { background: var(--cii-error-tint); color: var(--cii-error); border-color: #efb9b6; }
+.cii-chip-info { background: var(--cii-info-tint); color: var(--cii-info); border-color: #bcd2ee; }
+.cii-chip-neutral { background: var(--cii-surface-2); color: var(--cii-ink-2); border-color: var(--cii-border); }
+
+/* Banners */
+.cii-banner { display: flex; gap: 0.7rem; border: 1px solid var(--cii-border); border-left-width: 4px; border-radius: var(--cii-radius); background: var(--cii-surface); padding: 0.6rem 0.85rem; margin: 0 0 0.75rem; font-size: 0.9rem; }
+.cii-banner b { font-weight: 700; }
+.cii-banner-demo { border-left-color: var(--cii-demo); background: var(--cii-demo-tint); }
+.cii-banner-warn { border-left-color: #c68a00; background: var(--cii-warning-tint); }
+.cii-banner-bad { border-left-color: var(--cii-error); background: var(--cii-error-tint); }
+.cii-banner-info { border-left-color: var(--cii-accent); background: var(--cii-info-tint); }
+
+/* KPI tiles (keyed containers) */
+[class*="st-key-cii-kpi-"] { background: var(--cii-surface); border: 1px solid var(--cii-border); border-radius: var(--cii-radius-lg); padding: 0.85rem 1rem; box-shadow: var(--cii-shadow); min-height: 112px; }
+.cii-kpi-label { font-size: 0.78rem; font-weight: 650; color: var(--cii-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.cii-kpi-value { font-size: 2rem; font-weight: 700; color: var(--cii-ink); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.cii-kpi-note { font-size: 0.8rem; color: var(--cii-muted); }
+.cii-kpi-na { font-size: 1.15rem; font-weight: 650; color: var(--cii-ink-2); }
+
+/* Panels (keyed containers) */
+[class*="st-key-cii-panel-"] { background: var(--cii-surface); border: 1px solid var(--cii-border); border-radius: var(--cii-radius-lg); padding: 1rem 1.1rem; box-shadow: var(--cii-shadow); }
+
+/* Answer blocks: the evidence class is shown in text and by a left rule, never by colour alone */
+.cii-block { border: 1px solid var(--cii-border); border-left-width: 4px; border-radius: var(--cii-radius); background: var(--cii-surface); padding: 0.55rem 0.85rem; margin: 0.35rem 0; }
+.cii-block-kind { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; display: flex; gap: 0.35rem; align-items: center; margin-bottom: 0.15rem; }
+.cii-block-fact { border-left-color: var(--cii-series); }
+.cii-block-fact .cii-block-kind { color: var(--cii-accent-ink); }
+.cii-block-calculation { border-left-color: #006c10; }
+.cii-block-calculation .cii-block-kind { color: var(--cii-success); }
+.cii-block-interpretation { border-left-color: #8a6bd1; border-left-style: dashed; background: #faf8fe; }
+.cii-block-interpretation .cii-block-kind { color: var(--cii-demo); }
+.cii-block-missing_evidence { border-left-color: #c68a00; background: var(--cii-warning-tint); }
+.cii-block-missing_evidence .cii-block-kind { color: var(--cii-warning); }
+.cii-block-contradiction { border-left-color: var(--cii-error); background: var(--cii-error-tint); }
+.cii-block-contradiction .cii-block-kind { color: var(--cii-error); }
+.cii-block-unverified { border-left-color: #c68a00; border-left-style: dotted; background: var(--cii-warning-tint); }
+.cii-block-unverified .cii-block-kind { color: var(--cii-warning); }
+.cii-cite { font-family: var(--cii-mono); font-size: 0.78rem; font-weight: 500; color: var(--cii-accent-ink); background: var(--cii-accent-tint); border-radius: 4px; padding: 0.02rem 0.32rem; margin-left: 0.2rem; }
+
+/* Compact definition list for identity facts */
+.cii-dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; font-size: 0.9rem; margin: 0; }
+.cii-dl dt { color: var(--cii-muted); font-weight: 600; }
+.cii-dl dd { margin: 0; color: var(--cii-ink); }
+
+.cii-footer { border-top: 1px solid var(--cii-border); margin-top: 2rem; padding-top: 0.7rem; font-size: 0.82rem; color: var(--cii-muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+
+/* Selection panel entries in the sidebar */
+.cii-sel-item { display: flex; align-items: baseline; gap: 0.45rem; font-size: 0.86rem; padding: 0.15rem 0; }
+.cii-sel-n { font-family: var(--cii-mono); font-size: 0.74rem; color: #9fb2c9; min-width: 1.4rem; }
+.cii-sel-tk { font-family: var(--cii-mono); font-size: 0.74rem; color: #b4c2d4; }
+
+/* Tablet and narrower: tighter gutters, KPI tiles shrink */
+@media (max-width: 1100px) {
+  [data-testid="stMainBlockContainer"] { padding-left: 1.1rem; padding-right: 1.1rem; }
+  .cii-kpi-value { font-size: 1.65rem; }
+  h1 { font-size: 1.4rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Icon-only remove buttons keep a screen-reader label: the text is visually hidden, not removed */
+[class*="st-key-cii-remove-"] button p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+[class*="st-key-cii-remove-"] button { min-height: 1.9rem; padding: 0.1rem 0.35rem; }
+
+/* Suggested questions wrap instead of truncating */
+[class*="st-key-cii-sugg-"] button, [class*="-sugg-"] button, [class*="-fu-"] button { height: auto; min-height: 2.4rem; white-space: normal; text-align: left; justify-content: flex-start; }
+[class*="st-key-cii-sugg-"] button p, [class*="-sugg-"] button p, [class*="-fu-"] button p { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* Chat avatars in the institutional palette instead of Streamlit's default red and orange */
+[data-testid="stChatMessageAvatarUser"], [data-testid="stChatMessageAvatarAssistant"] { background: var(--cii-navy) !important; color: #fff !important; }
+[data-testid="stChatMessageAvatarAssistant"] { background: var(--cii-accent) !important; }
