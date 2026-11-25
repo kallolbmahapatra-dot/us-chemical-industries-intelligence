@@ -162,11 +162,23 @@ def test_comparison_charts_come_with_a_table_view_and_a_text_summary(app):
 
 def test_period_basis_controls_enable_the_right_inputs(app):
     compare(app, MRDP, cik_of("HLCN"))
-    assert app.number_input(key="cii-cmp-fy").disabled
+    assert not app.number_input and not app.date_input  # the default basis needs neither input
     app.selectbox(key="cii-cmp-basis").set_value("fiscal_year").run()
-    assert not app.number_input(key="cii-cmp-fy").disabled
+    assert app.number_input(key="cii-cmp-fy") is not None and not app.date_input
     app.number_input(key="cii-cmp-fy").set_value(2024).run()
     assert "FY2024" in " ".join(" ".join(map(str, df.value.values.ravel())) for df in app.dataframe if "Period" in df.value.columns)
+
+
+def test_as_of_basis_resolves_each_issuer_to_the_latest_period_ending_by_that_date(app):
+    from datetime import date
+
+    compare(app, MRDP, PNCB)
+    app.selectbox(key="cii-cmp-basis").set_value("as_of").run()
+    assert not app.number_input
+    app.date_input(key="cii-cmp-asof").set_value(date(2025, 6, 30)).run()
+    assert not app.exception
+    periods = next(df.value for df in app.dataframe if "Period end used" in df.value.columns)
+    assert all(d <= "2025-06-30" for d in periods["Period end used"]) and set(periods["Period end used"]) == {"2024-12-31", "2025-06-30"}
 
 
 # ------------------------------------------------------------------------------------------ financial analysis

@@ -83,3 +83,16 @@ def test_every_evidence_class_has_a_distinct_text_label_style():
 
 def test_tablet_breakpoint_exists():
     assert "@media (max-width: 1100px)" in COMPONENTS
+
+
+def test_captions_are_forced_to_an_aa_ink_over_streamlits_dimmed_default():
+    # axe-core measured Streamlit's own caption colour at about 2.5:1; the stylesheet must override it, with !important
+    # because Streamlit sets the colour on the inner paragraph.
+    assert re.search(r'\[data-testid="stCaptionContainer"\] p \{ color: var\(--cii-muted\) !important; opacity: 1 !important', BASE)
+    assert re.search(r'stSidebar"\] \[data-testid="stCaptionContainer"\] p \{ color: #b4c2d4 !important', BASE)
+    assert contrast(token("cii-muted"), token("cii-surface")) >= 4.5 and contrast(token("cii-muted"), token("cii-page")) >= 4.5
+
+
+def test_native_alert_text_uses_the_aa_ink():
+    assert re.search(r'\[data-testid="stAlert"\] p[^{]*\{ color: var\(--cii-ink\) !important', BASE)
+    assert contrast(token("cii-ink"), "#dff1e9") >= 7 and contrast(token("cii-ink"), "#fff8e1") >= 7

@@ -46,8 +46,9 @@ with st.container(key="cii-panel-compare-controls"):
     ciks = st.multiselect(f"Companies to compare (2–{cap})", pickable, default=default, format_func=lambda c: selection.label_for(index[c]), max_selections=cap, key="cii-cmp-ciks")
     r = st.columns([2, 1, 1])
     basis = r[0].selectbox("Period", ["latest_fy", "fiscal_year", "latest_quarter", "as_of"], format_func=lambda b: {"latest_fy": "Each issuer's latest fiscal year", "fiscal_year": "A specific fiscal year", "latest_quarter": "Each issuer's latest quarter", "as_of": "As of a date"}[b], key="cii-cmp-basis")
-    fy = r[1].number_input("Fiscal year", min_value=2015, max_value=date.today().year, value=date.today().year - 1, step=1, key="cii-cmp-fy", disabled=basis != "fiscal_year")
-    as_of = r[2].date_input("As of", value=date.today(), key="cii-cmp-asof", disabled=basis != "as_of", format="YYYY-MM-DD")
+    # Only the input the chosen basis needs is shown (a dimmed, disabled control is both noise and low contrast).
+    fy = r[1].number_input("Fiscal year", min_value=2015, max_value=date.today().year, value=date.today().year - 1, step=1, key="cii-cmp-fy") if basis == "fiscal_year" else None
+    as_of = r[2].date_input("As of", value=date.today(), key="cii-cmp-asof", format="YYYY-MM-DD") if basis == "as_of" else None
     chosen = st.multiselect("Metrics", list(catalogue), default=[m for m in DEFAULT_METRICS if m in catalogue], format_func=lambda m: f"{catalogue[m].label} · {catalogue[m].category.replace('_', ' ')}", key="cii-cmp-metrics")
 
 if len(ciks) < 2 or not chosen:
@@ -57,7 +58,7 @@ if len(ciks) < 2 or not chosen:
     footer(metrics)
     st.stop()
 
-selector = PeriodSelector(basis=basis, fiscal_year=int(fy) if basis == "fiscal_year" else None, as_of=as_of if basis == "as_of" else None)  # type: ignore[arg-type]
+selector = PeriodSelector(basis=basis, fiscal_year=int(fy) if fy is not None else None, as_of=as_of)  # type: ignore[arg-type]
 with st.spinner("Comparing…"):
     result = call(lambda: client.compare(ComparisonRequest(ciks=ciks, metric_ids=chosen, period=selector)), what="The comparison")
 if result is None:

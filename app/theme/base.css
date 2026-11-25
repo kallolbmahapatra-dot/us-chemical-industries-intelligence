@@ -8,7 +8,8 @@ h1 { font-weight: 700; font-size: 1.65rem; margin: 0; padding: 0.15rem 0 0.1rem;
 h2 { font-weight: 650; font-size: 1.22rem; }
 h3 { font-weight: 650; font-size: 1.04rem; }
 p, li, label, [data-testid="stCaptionContainer"] { line-height: 1.5; }
-[data-testid="stCaptionContainer"] { color: var(--cii-muted); }
+/* Streamlit dims captions with its own colour and opacity (about 2.5:1); axe-core flagged it. Force an AA ink. */
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: var(--cii-muted) !important; opacity: 1 !important; }
 code, kbd, pre { font-family: var(--cii-mono) !important; font-size: 0.86em; }
 code { background: var(--cii-surface-2); color: var(--cii-ink-2); border-radius: 4px; padding: 0.05em 0.35em; }
 .cii-num, [data-testid="stMetricValue"], [data-testid="stDataFrame"] { font-variant-numeric: tabular-nums; }
@@ -23,7 +24,7 @@ code { background: var(--cii-surface-2); color: var(--cii-ink-2); border-radius:
 /* Sidebar: a navy rail with light text, like a terminal's watchlist panel. */
 [data-testid="stSidebar"] { background: var(--cii-navy); border-right: 1px solid var(--cii-navy-2); }
 [data-testid="stSidebar"] * { color: #e6edf6; }
-[data-testid="stSidebar"] [data-testid="stCaptionContainer"] { color: #b4c2d4; }
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"], [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: #b4c2d4 !important; }
 [data-testid="stSidebar"] a { color: #e6edf6; }
 /* Chips keep their own ink on their own tint, also inside the sidebar */
 [data-testid="stSidebar"] .cii-chip, [data-testid="stSidebar"] .cii-chip * { color: inherit; }
@@ -50,3 +51,9 @@ code { background: var(--cii-surface-2); color: var(--cii-ink-2); border-radius:
 
 /* Metric values never truncate ("Unavailable" must stay readable) */
 [data-testid="stMetricValue"] { font-size: 1.7rem; overflow: visible; text-overflow: clip; white-space: normal; line-height: 1.2; }
+
+/* Empty date-input placeholders (yyyy-mm-dd) are text too */
+[data-testid="stDateInput"] [role="spinbutton"] { color: var(--cii-muted); }
+
+/* Streamlit's success alert text measured 4.18:1 (axe-core); every alert keeps the icon colour but uses the AA ink for text */
+[data-testid="stAlert"] p, [data-testid="stAlert"] li { color: var(--cii-ink) !important; }
