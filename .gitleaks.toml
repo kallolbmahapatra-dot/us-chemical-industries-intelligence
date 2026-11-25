@@ -76,4 +76,4 @@ description = "Synthetic path-traversal input in the SEC client test was flagged
 condition = "AND"
 targetRules = ["generic-api-key"]
 commits = ["bb10599efb96f84a47bfefa83f454f617dc8918e"]
-paths = ['''^tests/unit/sec/test_client\\.py$''']
+paths = ['''^tests/unit/sec/test_client\.py$''']
