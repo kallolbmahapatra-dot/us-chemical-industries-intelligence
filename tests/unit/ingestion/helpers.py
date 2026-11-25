@@ -101,7 +101,10 @@ def section_rows(
 
 
 def sectioned(
-    name: str, family: FormFamily, role: DocumentRole = DocumentRole.primary, items: tuple[str, ...] = ()
+    name: str,
+    family: FormFamily,
+    role: DocumentRole = DocumentRole.primary,
+    items: tuple[str, ...] = (),
 ) -> tuple[NormalizedDocument, SectioningResult, list[DocumentSection]]:
     doc = normalize(fixture_bytes(name))
     result = sectionize(doc, form_family=family, role=role, expected_items=items)
@@ -155,7 +158,7 @@ def _pipeline(
 
 def make_world(tmp_path: Path, *, quarantine: bool = True) -> World:
     staging = tmp_path / "staging"
-    staging.mkdir(exist_ok=True)
+    staging.mkdir(parents=True, exist_ok=True)
     urls = FakeSecUrls()
     clock = FixedClock(NOW)
     world = World(
@@ -172,12 +175,20 @@ def make_world(tmp_path: Path, *, quarantine: bool = True) -> World:
     return world
 
 
-def script_10k(world: World, *, html: bytes | None = None, accession: str = ACCESSION_10K,
-               exhibits: list[tuple[str, str, bytes]] | None = None) -> Filing:
+def script_10k(
+    world: World,
+    *,
+    html: bytes | None = None,
+    accession: str = ACCESSION_10K,
+    exhibits: list[tuple[str, str, bytes]] | None = None,
+) -> Filing:
     filing = world.filings.add(make_filing(accession, form="10-K", primary_document="spc-10k.htm"))
     documents = [("10-K", "spc-10k.htm")] + [(t, n) for t, n, _ in exhibits or []]
     world.sec.headers[(ISSUER_CIK, accession)] = document_list(
-        accession, form="10-K", filers=[(ISSUER_CIK, "SYNTHETIC POLYMERS CORP")], documents=documents
+        accession,
+        form="10-K",
+        filers=[(ISSUER_CIK, "SYNTHETIC POLYMERS CORP")],
+        documents=documents,
     )
     world.sec.documents[(ISSUER_CIK, accession, "spc-10k.htm")] = html or fixture_bytes(
         "synthetic_10k.htm"
@@ -189,30 +200,49 @@ def script_10k(world: World, *, html: bytes | None = None, accession: str = ACCE
 
 def script_10q(world: World) -> Filing:
     filing = world.filings.add(
-        make_filing(ACCESSION_10Q, form="10-Q", primary_document="spc-10q.htm",
-                    filing_date=date(2025, 11, 5), report_date=date(2025, 9, 30))
+        make_filing(
+            ACCESSION_10Q,
+            form="10-Q",
+            primary_document="spc-10q.htm",
+            filing_date=date(2025, 11, 5),
+            report_date=date(2025, 9, 30),
+        )
     )
     world.sec.headers[(ISSUER_CIK, ACCESSION_10Q)] = document_list(
-        ACCESSION_10Q, form="10-Q", filers=[(ISSUER_CIK, "SYNTHETIC POLYMERS CORP")],
+        ACCESSION_10Q,
+        form="10-Q",
+        filers=[(ISSUER_CIK, "SYNTHETIC POLYMERS CORP")],
         documents=[("10-Q", "spc-10q.htm")],
     )
-    world.sec.documents[(ISSUER_CIK, ACCESSION_10Q, "spc-10q.htm")] = fixture_bytes("synthetic_10q.htm")
+    world.sec.documents[(ISSUER_CIK, ACCESSION_10Q, "spc-10q.htm")] = fixture_bytes(
+        "synthetic_10q.htm"
+    )
     return filing
 
 
 def script_8k(world: World) -> Filing:
     """An agent-filed 8-K: the submitter is a filing agent, the issuer is linked."""
     filing = world.filings.add(
-        make_filing(ACCESSION_8K, form="8-K", linked=[ISSUER_CIK], items=["2.02", "9.01"],
-                    primary_document="spc-8k.htm", filing_date=date(2025, 10, 30),
-                    report_date=date(2025, 10, 30))
+        make_filing(
+            ACCESSION_8K,
+            form="8-K",
+            linked=[ISSUER_CIK],
+            items=["2.02", "9.01"],
+            primary_document="spc-8k.htm",
+            filing_date=date(2025, 10, 30),
+            report_date=date(2025, 10, 30),
+        )
     )
     world.sec.headers[(ISSUER_CIK, ACCESSION_8K)] = document_list(
-        ACCESSION_8K, form="8-K", filers=[(ISSUER_CIK, "SYNTHETIC POLYMERS CORP")],
+        ACCESSION_8K,
+        form="8-K",
+        filers=[(ISSUER_CIK, "SYNTHETIC POLYMERS CORP")],
         documents=[("8-K", "spc-8k.htm"), ("EX-99.1", "spc-ex991.htm"), ("GRAPHIC", "logo.jpg")],
         items=["Results of Operations and Financial Condition"],
     )
-    world.sec.documents[(ISSUER_CIK, ACCESSION_8K, "spc-8k.htm")] = fixture_bytes("synthetic_8k.htm")
+    world.sec.documents[(ISSUER_CIK, ACCESSION_8K, "spc-8k.htm")] = fixture_bytes(
+        "synthetic_8k.htm"
+    )
     world.sec.documents[(ISSUER_CIK, ACCESSION_8K, "spc-ex991.htm")] = fixture_bytes(
         "synthetic_ex99.htm"
     )
@@ -220,9 +250,9 @@ def script_8k(world: World) -> Filing:
 
 
 __all__ = [
+    "ACCESSION_8K",
     "ACCESSION_10K",
     "ACCESSION_10Q",
-    "ACCESSION_8K",
     "AGENT_CIK",
     "CONTEXT",
     "CO_REGISTRANT_CIK",
@@ -234,9 +264,9 @@ __all__ = [
     "fixture_bytes",
     "make_world",
     "normalize",
+    "script_8k",
     "script_10k",
     "script_10q",
-    "script_8k",
     "section_rows",
     "sectioned",
 ]

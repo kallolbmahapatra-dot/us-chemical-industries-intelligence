@@ -24,7 +24,12 @@ def _texts(doc: NormalizedDocument) -> list[str]:
 
 
 def test_offsets_reproduce_the_concatenated_text_for_every_fixture() -> None:
-    for name in ("synthetic_10k.htm", "synthetic_10q.htm", "synthetic_8k.htm", "synthetic_ex99.htm"):
+    for name in (
+        "synthetic_10k.htm",
+        "synthetic_10q.htm",
+        "synthetic_8k.htm",
+        "synthetic_ex99.htm",
+    ):
         doc = normalize(fixture_bytes(name))
         assert doc.text == PARAGRAPH_SEPARATOR.join(_texts(doc))
         for block in doc.content_blocks:
@@ -35,7 +40,13 @@ def test_offsets_reproduce_the_concatenated_text_for_every_fixture() -> None:
 
 def test_hidden_content_scripts_styles_comments_and_the_ixbrl_header_are_dropped() -> None:
     doc = normalize(fixture_bytes("synthetic_10k.htm"))
-    for hidden in ("HIDDEN REGISTRANT", "never visible", "must not appear", "font-size", "SYNTHETIC 10-K"):
+    for hidden in (
+        "HIDDEN REGISTRANT",
+        "never visible",
+        "must not appear",
+        "font-size",
+        "SYNTHETIC 10-K",
+    ):
         assert hidden not in doc.text
     # ix:nonNumeric outside the hidden header is unwrapped and keeps its text.
     assert "Registrant name: Synthetic Polymers Corp.." in doc.text
@@ -43,8 +54,7 @@ def test_hidden_content_scripts_styles_comments_and_the_ixbrl_header_are_dropped
 
 def test_nbsp_becomes_space_and_whitespace_runs_collapse_without_case_folding() -> None:
     doc = normalize(
-        "<html><body><p>Net  sales&nbsp;&nbsp;rose\n\t in   FY2025 "
-        "ＡＢＣ</p></body></html>"
+        "<html><body><p>Net  sales&nbsp;&nbsp;rose\n\t in   FY2025 ＡＢＣ</p></body></html>"
     )
     assert doc.text == "Net sales rose in FY2025 ABC"  # NFKC maps full-width letters
 
@@ -57,7 +67,11 @@ def test_decoding_prefers_the_http_header_then_meta_then_fallbacks() -> None:
     assert "café “quoted”" in text
     meta = b'<html><head><meta charset="windows-1252"></head>' + cp1252
     _, decision = decode_document(meta, None)
-    assert (decision.source, decision.charset, decision.declared) == ("meta", "cp1252", "windows-1252")
+    assert (decision.source, decision.charset, decision.declared) == (
+        "meta",
+        "cp1252",
+        "windows-1252",
+    )
     # Undeclared bytes that are not UTF-8 fall back to Windows-1252.
     _, decision = decode_document(cp1252, None)
     assert (decision.source, decision.charset) == ("fallback", "cp1252")
@@ -112,7 +126,9 @@ def test_data_tables_render_pipe_rows_with_detected_headers_and_merged_cells() -
     )
     (table,) = doc.content_blocks
     assert table.block_type is BlockType.table and table.table is not None
-    assert table.text == "| 2025 | 2024 |\n| Net sales | $1,234 | $1,100 |\n| Net loss | $(12) | 10% |"
+    assert (
+        table.text == "| 2025 | 2024 |\n| Net sales | $1,234 | $1,100 |\n| Net loss | $(12) | 10% |"
+    )
     assert table.table.header_rows == 1
     assert table.table.cells[1] == ("Net sales", "$1,234", "$1,100")
 
@@ -161,8 +177,12 @@ def test_page_breaks_and_approximate_page_hints() -> None:
     )
     kinds = [b.block_type for b in doc.blocks]
     assert kinds == [
-        BlockType.paragraph, BlockType.paragraph, BlockType.page_break,
-        BlockType.paragraph, BlockType.page_break, BlockType.paragraph,
+        BlockType.paragraph,
+        BlockType.paragraph,
+        BlockType.page_break,
+        BlockType.paragraph,
+        BlockType.page_break,
+        BlockType.paragraph,
     ]
     assert doc.blocks[0].page_hint == "page 7 (approximate)"
     assert doc.blocks[3].page_hint is None  # no page number before the second break

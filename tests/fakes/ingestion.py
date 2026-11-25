@@ -116,8 +116,15 @@ def sec_error(code: ErrorCode, *, retryable: bool, http_status: int | None = Non
 
 def header_filer(ordinal: int, cik: str, name: str) -> HeaderFiler:
     return HeaderFiler(
-        ordinal=ordinal, cik=cik, conformed_name=name, sic="2821", state_of_incorporation="DE",
-        fiscal_year_end_mmdd="1231", form_type=None, file_number=None, film_number=None,
+        ordinal=ordinal,
+        cik=cik,
+        conformed_name=name,
+        sic="2821",
+        state_of_incorporation="DE",
+        fiscal_year_end_mmdd="1231",
+        form_type=None,
+        file_number=None,
+        film_number=None,
     )
 
 
@@ -160,8 +167,15 @@ class FakeSecClient:
         path = self.staging / f"{digest}-{len(self.calls)}"
         path.write_bytes(content)
         return SecDownload(
-            url=url, http_status=200, retrieved_at=NOW, etag=None, last_modified=None,
-            content_type=content_type, byte_size=len(content), sha256=digest, staging_path=path,
+            url=url,
+            http_status=200,
+            retrieved_at=NOW,
+            etag=None,
+            last_modified=None,
+            content_type=content_type,
+            byte_size=len(content),
+            sha256=digest,
+            staging_path=path,
         )
 
     def get_filing_document_list(self, cik: str, accession: str) -> SecParsed[FilingDocumentList]:
@@ -244,8 +258,10 @@ def make_filing(
         archive_cik_status=ArchiveCikStatus.unresolved,
         linked_issuers=[
             FilingIssuerLink(
-                issuer_id=issuer_id_for(cik), cik=cik,
-                evidence=FilingIssuerEvidence.submissions, header_filer_ordinal=None,
+                issuer_id=issuer_id_for(cik),
+                cik=cik,
+                evidence=FilingIssuerEvidence.submissions,
+                header_filer_ordinal=None,
             )
             for cik in linked
         ],
@@ -256,8 +272,10 @@ def make_filing(
         sec_presence=SecPresence.listed,
         amends_filing_id=None,
         stage_status=StageStatusSet(
-            fetch=StageStatus.not_requested, parse=StageStatus.not_requested,
-            validate=StageStatus.not_requested, index=StageStatus.not_requested,
+            fetch=StageStatus.not_requested,
+            parse=StageStatus.not_requested,
+            validate=StageStatus.not_requested,
+            index=StageStatus.not_requested,
         ),
         last_successful_stage=LastSuccessfulStage.none,
         last_error_code=None,
@@ -336,7 +354,9 @@ class FakeFilingRegistry:
         for link in filing.linked_issuers:
             cik = _normalize_cik(link.cik)
             if cik is None:
-                excluded.append({"value": str(link.cik), "reason": "invalid_cik", "role": "catalogued_link"})
+                excluded.append(
+                    {"value": str(link.cik), "reason": "invalid_cik", "role": "catalogued_link"}
+                )
             elif cik in linked:
                 excluded.append({"value": cik, "reason": "duplicate", "role": "catalogued_link"})
             else:
@@ -347,7 +367,9 @@ class FakeFilingRegistry:
         ordered += [(cik, "catalogued_link") for cik in sorted(linked - {submitter or ""}, key=int)]
         if submitter is not None and submitter not in linked:
             if filing_id in self.known_non_filer:
-                excluded.append({"value": submitter, "reason": "known_non_filer_submitter", "role": "submitter"})
+                excluded.append(
+                    {"value": submitter, "reason": "known_non_filer_submitter", "role": "submitter"}
+                )
             else:
                 ordered.append((submitter, "submitter_unlinked_probe"))
         return ArchiveCandidatePlan(
@@ -397,7 +419,9 @@ class FakeFilingRegistry:
         self.quarantined[filing_id] = error_code
 
     def stored_archive_resolution(self, filing_id: UUID) -> ArchiveCikResolution | None:
-        verified = [r for r in self.resolutions.get(filing_id, []) if r.status is ArchiveCikStatus.verified]
+        verified = [
+            r for r in self.resolutions.get(filing_id, []) if r.status is ArchiveCikStatus.verified
+        ]
         return verified[-1] if verified else None
 
 
@@ -448,8 +472,12 @@ class FakeArtifactRegistry:
             document_name=document_name,
             sec_document_type=sec_document_type,
             http=HttpProvenance(
-                sec_source_url=dl.url, retrieved_at=dl.retrieved_at, http_status=dl.http_status,
-                etag=dl.etag, last_modified=dl.last_modified, content_type=dl.content_type,
+                sec_source_url=dl.url,
+                retrieved_at=dl.retrieved_at,
+                http_status=dl.http_status,
+                etag=dl.etag,
+                last_modified=dl.last_modified,
+                content_type=dl.content_type,
             ),
             producer=None,
             derived_from_artifact_id=None,
@@ -481,7 +509,10 @@ class FakeArtifactRegistry:
         content = src.read_bytes() if isinstance(src, Path) else src
         assert derived_from is not None
         artifact_id = derived_artifact_id(
-            derived_from, artifact_type.value, producer.producer_name, producer.producer_version,
+            derived_from,
+            artifact_type.value,
+            producer.producer_name,
+            producer.producer_version,
             producer.producer_config_hash,
         )
         self.registrations.append(("derived", artifact_id))
@@ -516,8 +547,10 @@ class FakeArtifactRegistry:
         self, *, filing_id: UUID, artifact_type: ArtifactType | None = None
     ) -> list[SourceArtifact]:
         return [
-            a for a in self.artifacts.values()
-            if a.filing_id == filing_id and (artifact_type is None or a.artifact_type is artifact_type)
+            a
+            for a in self.artifacts.values()
+            if a.filing_id == filing_id
+            and (artifact_type is None or a.artifact_type is artifact_type)
         ]
 
     def open_bytes(self, artifact_id: UUID, *, verify: bool = False) -> BinaryIO:

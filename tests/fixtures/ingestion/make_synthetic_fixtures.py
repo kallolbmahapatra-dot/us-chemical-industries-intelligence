@@ -59,14 +59,11 @@ def sentences(seed: int, count: int) -> str:
 
 
 def para(seed: int, count: int = 6) -> str:
-    return f"<p style=\"margin:0\">{sentences(seed, count)}</p>\n"
+    return f'<p style="margin:0">{sentences(seed, count)}</p>\n'
 
 
 def page_break(number: int) -> str:
-    return (
-        f'<p style="text-align:center">{number}</p>\n'
-        '<hr style="page-break-after:always"/>\n'
-    )
+    return f'<p style="text-align:center">{number}</p>\n<hr style="page-break-after:always"/>\n'
 
 
 def data_table(caption_seed: int, rows: int) -> str:
@@ -77,8 +74,14 @@ def data_table(caption_seed: int, rows: int) -> str:
     for index in range(rows):
         value_a = 1000 + caption_seed * 37 + index * 113
         value_b = 900 + caption_seed * 29 + index * 97
-        label = ("Net sales", "Cost of sales", "Selling expenses", "Research costs",
-                 "Interest expense", "Income taxes")[index % 6]
+        label = (
+            "Net sales",
+            "Cost of sales",
+            "Selling expenses",
+            "Research costs",
+            "Interest expense",
+            "Income taxes",
+        )[index % 6]
         lines.append(
             f"<tr><td>{label} {index + 1}</td><td>$</td><td>{value_a:,}</td><td>$</td>"
             f"<td>({value_b:,}</td><td>)</td></tr>"
@@ -89,9 +92,12 @@ def data_table(caption_seed: int, rows: int) -> str:
 
 def ten_k() -> str:
     toc_items = [
-        ("item1", "Item 1.", "Business"), ("item1a", "Item 1A.", "Risk Factors"),
-        ("item1b", "Item 1B.", "Unresolved Staff Comments"), ("item1c", "Item 1C.", "Cybersecurity"),
-        ("item2", "Item 2.", "Properties"), ("item3", "Item 3.", "Legal Proceedings"),
+        ("item1", "Item 1.", "Business"),
+        ("item1a", "Item 1A.", "Risk Factors"),
+        ("item1b", "Item 1B.", "Unresolved Staff Comments"),
+        ("item1c", "Item 1C.", "Cybersecurity"),
+        ("item2", "Item 2.", "Properties"),
+        ("item3", "Item 3.", "Legal Proceedings"),
         ("item4", "Item 4.", "Mine Safety Disclosures"),
         ("item5", "Item 5.", "Market for Registrant's Common Equity"),
         ("item7", "Item 7.", "Management's Discussion and Analysis"),
@@ -105,17 +111,21 @@ def ten_k() -> str:
         '<html xmlns="http://www.w3.org/1999/xhtml" xmlns:ix="http://www.xbrl.org/2013/inlineXBRL">\n',
         "<head><title>SYNTHETIC 10-K</title><style>p { font-size: 10pt }</style>\n",
         '<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/></head>\n<body>\n',
-        '<div style="display:none"><ix:header><ix:hidden>'
-        '<ix:nonNumeric name="dei:EntityRegistrantName" contextRef="c1">HIDDEN REGISTRANT</ix:nonNumeric>'
-        "</ix:hidden></ix:header></div>\n",
+        (
+            '<div style="display:none"><ix:header><ix:hidden>'
+            '<ix:nonNumeric name="dei:EntityRegistrantName" contextRef="c1">'
+            "HIDDEN REGISTRANT</ix:nonNumeric></ix:hidden></ix:header></div>\n"
+        ),
         "<script>window.hidden = 'never visible';</script>\n",
         "<!-- a comment that must not appear -->\n",
-        "<p style=\"text-align:center\"><b>UNITED STATES SECURITIES AND EXCHANGE COMMISSION</b></p>\n",
-        "<p style=\"text-align:center\"><b>FORM 10-K</b></p>\n",
+        '<p style="text-align:center"><b>UNITED STATES SECURITIES AND EXCHANGE COMMISSION</b></p>\n',
+        '<p style="text-align:center"><b>FORM 10-K</b></p>\n',
         f"<p>{COMPANY} (SYNTHETIC FIXTURE)&#160;&#160;&#160;Commission file number 001-00000</p>\n",
-        "<p>Annual report for the fiscal year ended December&#160;31, 2025. Registrant name: "
-        '<ix:nonNumeric name="dei:EntityRegistrantName" contextRef="c1">'
-        f"{COMPANY}</ix:nonNumeric>.</p>\n",
+        (
+            "<p>Annual report for the fiscal year ended December&#160;31, 2025. Registrant name: "
+            '<ix:nonNumeric name="dei:EntityRegistrantName" contextRef="c1">'
+            f"{COMPANY}</ix:nonNumeric>.</p>\n"
+        ),
         '<p style="display:none">This paragraph is hidden and must not appear.</p>\n',
         para(1, 4),
         page_break(1),
@@ -195,9 +205,11 @@ def ten_k() -> str:
 def ten_q() -> str:
     out = [
         "<html><head><title>SYNTHETIC 10-Q</title></head><body>\n",
-        "<p style=\"text-align:center\"><b>FORM 10-Q</b></p>\n",
-        f"<p>{COMPANY} (SYNTHETIC FIXTURE) quarterly report for the period ended "
-        "September 30, 2025.</p>\n",
+        '<p style="text-align:center"><b>FORM 10-Q</b></p>\n',
+        (
+            f"<p>{COMPANY} (SYNTHETIC FIXTURE) quarterly report for the period ended "
+            "September 30, 2025.</p>\n"
+        ),
         para(100, 4),
         "<p><b>PART I — FINANCIAL INFORMATION</b></p>\n",
         "<p><b>Item 1. Financial Statements</b></p>\n",
@@ -231,8 +243,8 @@ def eight_k() -> str:
     return "".join(
         [
             "<html><head><title>SYNTHETIC 8-K</title></head><body>\n",
-            "<p style=\"text-align:center\"><b>FORM 8-K</b></p>\n",
-            "<p style=\"text-align:center\"><b>CURRENT REPORT</b></p>\n",
+            '<p style="text-align:center"><b>FORM 8-K</b></p>\n',
+            '<p style="text-align:center"><b>CURRENT REPORT</b></p>\n',
             f"<p>{COMPANY} (SYNTHETIC FIXTURE). Date of report: October 30, 2025.</p>\n",
             para(200, 3),
             "<p><b>Item 2.02 Results of Operations and Financial Condition.</b></p>\n",

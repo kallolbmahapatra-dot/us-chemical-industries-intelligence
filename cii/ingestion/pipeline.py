@@ -796,21 +796,13 @@ class IngestionPipelineService:
             expected_items=run.filing.items,
         )
         sections = self._section_rows(run, original, normalized_id, doc, result)
-        manifest = self._artifacts.register_derived(
-            _section_manifest(normalized_id, result, sections, self._parser_version),
-            artifact_type=ArtifactType.section_manifest,
-            derived_from=normalized_id,
-            producer=self._sectioner_producer(run, original.role),
-            mime_type=JSONL_MIME,
-            filing_id=run.filing_id,
-            issuer_id=issuer_for(run.filing, run.filing.archive_cik),
-        )
-        self._event(
+        self._register_derived_once(
             run,
-            EventStage.store,
-            EventType.succeeded,
+            _section_manifest(normalized_id, result, sections, self._parser_version),
+            ArtifactType.section_manifest,
+            normalized_id,
+            self._sectioner_producer(run, original.role),
             "The section manifest was stored.",
-            artifact_id=manifest.artifact_id,
         )
         self._documents.add_sections(sections)
         warning = result.confidence is Confidence.low or result.order_violation
@@ -1014,28 +1006,88 @@ class IngestionPipelineService:
                 chunker_id=chunker.chunker_id,
             )
             return
-        artifact = self._artifacts.register_derived(
+        artifact_id = self._register_derived_once(
+            run,
             chunk_set_bytes(chunks),
-            artifact_type=ArtifactType.chunk_set,
-            derived_from=parsed.normalized_artifact_id,
+            ArtifactType.chunk_set,
+            parsed.normalized_artifact_id,
+            producer,
+            "The chunk set was stored.",
+        )
+        rows = [chunk.to_chunk(artifact_id, None) for chunk in chunks]
+        self._documents.add_chunks(rows)
+        self._reconcile_duplicates(run, chunker.chunker_id, rows)
+        self._record_chunk_set(run, chunker.chunker_id, artifact_id, len(rows))
+        self._event(
+            run,
+            EventStage.chunk,
+            EventType.succeeded,
+            "The chunk rows were written.",
+            artifact_id=artifact_id,
+            chunker_id=chunker.chunker_id,
+            chunks=len(rows),
+        )
+
+    def _register_derived_once(
+        self,
+        run: _Run,
+        content: bytes,
+        artifact_type: ArtifactType,
+        parent: UUID,
+        producer: ProducerProvenance,
+        message: str,
+    ) -> UUID:
+        """Register a derived artifact unless a crash-interrupted run already did.
+
+        The id is deterministic (conventions §2.2), so an existing artifact is found by it and
+        reused after checking that its bytes are exactly the ones recomputed now.
+        """
+        expected = derived_artifact_id(
+            parent,
+            artifact_type.value,
+            producer.producer_name,
+            producer.producer_version,
+            producer.producer_config_hash,
+        )
+        existing = next(
+            (
+                artifact
+                for artifact in self._artifacts.find(
+                    filing_id=run.filing_id, artifact_type=artifact_type
+                )
+                if artifact.artifact_id == expected and artifact.status not in _UNUSABLE
+            ),
+            None,
+        )
+        if existing is not None:
+            if existing.sha256 != sha256_hex(content):
+                raise storage_error(
+                    ErrorCode.STORE_HASH_MISMATCH,
+                    "A stored derived artifact differs from its recomputation.",
+                    reason="derived_artifact_mismatch",
+                    artifact_type=artifact_type.value,
+                )
+            self._event(
+                run,
+                EventStage.store,
+                EventType.skipped,
+                "The derived artifact is already stored.",
+                artifact_id=expected,
+            )
+            return expected
+        artifact = self._artifacts.register_derived(
+            content,
+            artifact_type=artifact_type,
+            derived_from=parent,
             producer=producer,
             mime_type=JSONL_MIME,
             filing_id=run.filing_id,
             issuer_id=issuer_for(run.filing, run.filing.archive_cik),
         )
-        rows = [chunk.to_chunk(artifact.artifact_id, None) for chunk in chunks]
-        self._documents.add_chunks(rows)
-        self._reconcile_duplicates(run, chunker.chunker_id, rows)
-        self._record_chunk_set(run, chunker.chunker_id, artifact.artifact_id, len(rows))
         self._event(
-            run,
-            EventStage.chunk,
-            EventType.succeeded,
-            "The chunk set was stored.",
-            artifact_id=artifact.artifact_id,
-            chunker_id=chunker.chunker_id,
-            chunks=len(rows),
+            run, EventStage.store, EventType.succeeded, message, artifact_id=artifact.artifact_id
         )
+        return artifact.artifact_id
 
     def _record_chunk_set(self, run: _Run, chunker_id: str, artifact_id: UUID, count: int) -> None:
         ids = run.chunk_sets.setdefault(chunker_id, [])
