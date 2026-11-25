@@ -72,7 +72,12 @@ def _cii_imports(path: Path) -> list[tuple[str, int]]:
                 base = package_parts[: len(package_parts) - (node.level - 1)]
                 module = ".".join((*base, *(node.module.split(".") if node.module else ())))
             if module == "cii":
-                found.extend((f"cii.{alias.name}", node.lineno) for alias in node.names)
+                # ``from cii import __version__`` reads a package attribute, not a module.
+                found.extend(
+                    (f"cii.{alias.name}", node.lineno)
+                    for alias in node.names
+                    if not alias.name.startswith("__")
+                )
             elif module.startswith("cii."):
                 found.append((module, node.lineno))
     return found

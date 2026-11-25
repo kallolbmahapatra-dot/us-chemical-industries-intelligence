@@ -1,0 +1,6430 @@
+{
+  "components": {
+    "schemas": {
+      "AdvisoryDocument": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptance_label": {
+            "title": "Acceptance Label",
+            "type": "string"
+          },
+          "statements": {
+            "items": {
+              "$ref": "#/components/schemas/AdvisoryStatement"
+            },
+            "title": "Statements",
+            "type": "array"
+          },
+          "status": {
+            "description": "'draft' until the owner approves the text.",
+            "title": "Status",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "verification": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "description": "Facts the owner must verify before public release; all false while draft.",
+            "title": "Verification",
+            "type": "object"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "status",
+          "title",
+          "summary",
+          "statements",
+          "acceptance_label",
+          "verification"
+        ],
+        "title": "AdvisoryDocument",
+        "type": "object"
+      },
+      "AdvisoryStatement": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ],
+        "title": "AdvisoryStatement",
+        "type": "object"
+      },
+      "AnswerEnvelope": {
+        "additionalProperties": false,
+        "properties": {
+          "answer_markdown": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Markdown"
+          },
+          "calculations": {
+            "items": {
+              "$ref": "#/components/schemas/CalculationResult"
+            },
+            "title": "Calculations",
+            "type": "array"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "disclaimer": {
+            "title": "Disclaimer",
+            "type": "string"
+          },
+          "freshness": {
+            "items": {
+              "$ref": "#/components/schemas/IssuerFreshness"
+            },
+            "title": "Freshness",
+            "type": "array"
+          },
+          "query_run_id": {
+            "format": "uuid",
+            "title": "Query Run Id",
+            "type": "string"
+          },
+          "refusal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RefusalInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace Id"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/DataWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "query_run_id",
+          "status",
+          "answer_markdown",
+          "citations",
+          "calculations",
+          "warnings",
+          "freshness",
+          "refusal",
+          "disclaimer",
+          "trace_id"
+        ],
+        "title": "AnswerEnvelope",
+        "type": "object"
+      },
+      "ArtifactStatus": {
+        "description": "Conventions §3.3; ``source_artifact.status``.",
+        "enum": [
+          "registered",
+          "stored",
+          "verified",
+          "failed",
+          "quarantined",
+          "superseded",
+          "deleted"
+        ],
+        "title": "ArtifactStatus",
+        "type": "string"
+      },
+      "ArtifactType": {
+        "description": "Conventions §3.3; ``source_artifact.artifact_type``: nine original, then nine derived.",
+        "enum": [
+          "primary_document",
+          "exhibit",
+          "filing_index_json",
+          "filing_header",
+          "xbrl_instance",
+          "submissions_json",
+          "submissions_page_json",
+          "companyfacts_json",
+          "bulk_candidate_extract",
+          "normalized_document",
+          "section_manifest",
+          "chunk_set",
+          "xbrl_fact_extract",
+          "candidate_manifest",
+          "corpus_manifest",
+          "evidence_pack",
+          "eval_results",
+          "preflight_report"
+        ],
+        "title": "ArtifactType",
+        "type": "string"
+      },
+      "ArtifactView": {
+        "additionalProperties": false,
+        "properties": {
+          "artifact_type": {
+            "$ref": "#/components/schemas/ArtifactType"
+          },
+          "document_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Name"
+          },
+          "revision": {
+            "minimum": 1.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "sha256_prefix": {
+            "pattern": "^[0-9a-f]{12}$",
+            "title": "Sha256 Prefix",
+            "type": "string"
+          },
+          "size_bytes": {
+            "minimum": 0.0,
+            "title": "Size Bytes",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ArtifactStatus"
+          }
+        },
+        "required": [
+          "artifact_type",
+          "document_name",
+          "sha256_prefix",
+          "size_bytes",
+          "revision",
+          "status"
+        ],
+        "title": "ArtifactView",
+        "type": "object"
+      },
+      "AvailabilityReason": {
+        "description": "Conventions §3.2; ``availability_run.failure_reasons`` (E §3.5).",
+        "enum": [
+          "NO_PERIODIC_IN_WINDOW",
+          "ANNUAL_OVERDUE",
+          "QUARTERLY_OVERDUE",
+          "NT_FILED_PENDING",
+          "NT_EXTENSION_NOT_APPLIED",
+          "NT_PARTIAL_REPRESENTATION",
+          "SUBMISSIONS_FETCH_FAILED",
+          "PRIMARY_DOWNLOAD_FAILED",
+          "PARSE_SMOKE_FAILED",
+          "COMPANYFACTS_NOT_FOUND",
+          "COMPANYFACTS_ERROR",
+          "CORE_CONCEPT_MISSING",
+          "PERIOD_INCONSISTENT",
+          "UNIT_INCONSISTENT",
+          "UNSUPPORTED_FORM_FAMILY",
+          "REPORTING_INACTIVE",
+          "DEREGISTERED",
+          "CLASSIFICATION_REVIEW",
+          "IDENTITY_REVIEW"
+        ],
+        "title": "AvailabilityReason",
+        "type": "string"
+      },
+      "AvailabilityResult": {
+        "additionalProperties": false,
+        "description": "Row of ``availability_run`` (E §3.5).",
+        "properties": {
+          "check_time": {
+            "format": "date-time",
+            "title": "Check Time",
+            "type": "string"
+          },
+          "cik": {
+            "pattern": "^[0-9]{10}$",
+            "title": "Cik",
+            "type": "string"
+          },
+          "companyfacts_status": {
+            "$ref": "#/components/schemas/CompanyFactsStatus"
+          },
+          "core_concept_coverage": {
+            "items": {
+              "$ref": "#/components/schemas/ConceptCoverage"
+            },
+            "title": "Core Concept Coverage",
+            "type": "array"
+          },
+          "data_tier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DataTier"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "download_tests": {
+            "items": {
+              "$ref": "#/components/schemas/DownloadTest"
+            },
+            "title": "Download Tests",
+            "type": "array"
+          },
+          "eightk_filing_dates": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Eightk Filing Dates",
+            "type": "array"
+          },
+          "eightk_selected_count": {
+            "title": "Eightk Selected Count",
+            "type": "integer"
+          },
+          "expected_coverage": {
+            "$ref": "#/components/schemas/ExpectedCoverage"
+          },
+          "failure_reasons": {
+            "items": {
+              "$ref": "#/components/schemas/AvailabilityReason"
+            },
+            "title": "Failure Reasons",
+            "type": "array"
+          },
+          "is_stale": {
+            "title": "Is Stale",
+            "type": "boolean"
+          },
+          "issuer_id": {
+            "format": "uuid",
+            "title": "Issuer Id",
+            "type": "string"
+          },
+          "last_success_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Success At"
+          },
+          "latest_periodic": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FilingRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latest_tracked": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FilingRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period_consistency_status": {
+            "$ref": "#/components/schemas/ConsistencyStatus"
+          },
+          "primary_download_status": {
+            "$ref": "#/components/schemas/DownloadTestStatus"
+          },
+          "published_tier": {
+            "$ref": "#/components/schemas/PublishedTier"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          },
+          "run_id": {
+            "format": "uuid",
+            "title": "Run Id",
+            "type": "string"
+          },
+          "run_status": {
+            "enum": [
+              "succeeded",
+              "failed"
+            ],
+            "title": "Run Status",
+            "type": "string"
+          },
+          "tenk_amendment_count": {
+            "title": "Tenk Amendment Count",
+            "type": "integer"
+          },
+          "tenk_count": {
+            "title": "Tenk Count",
+            "type": "integer"
+          },
+          "tenk_filing_dates": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Tenk Filing Dates",
+            "type": "array"
+          },
+          "tenq_amendment_count": {
+            "title": "Tenq Amendment Count",
+            "type": "integer"
+          },
+          "tenq_count": {
+            "title": "Tenq Count",
+            "type": "integer"
+          },
+          "tenq_filing_dates": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Tenq Filing Dates",
+            "type": "array"
+          },
+          "unit_consistency_status": {
+            "$ref": "#/components/schemas/ConsistencyStatus"
+          },
+          "window_end_date": {
+            "format": "date",
+            "title": "Window End Date",
+            "type": "string"
+          },
+          "window_start_date": {
+            "format": "date",
+            "title": "Window Start Date",
+            "type": "string"
+          },
+          "xbrl_coverage_ratio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Xbrl Coverage Ratio"
+          }
+        },
+        "required": [
+          "run_id",
+          "issuer_id",
+          "cik",
+          "rules_version",
+          "check_time",
+          "window_start_date",
+          "window_end_date",
+          "tenk_count",
+          "tenk_amendment_count",
+          "tenq_count",
+          "tenq_amendment_count",
+          "eightk_selected_count",
+          "tenk_filing_dates",
+          "tenq_filing_dates",
+          "eightk_filing_dates",
+          "latest_tracked",
+          "latest_periodic",
+          "expected_coverage",
+          "primary_download_status",
+          "download_tests",
+          "companyfacts_status",
+          "core_concept_coverage",
+          "xbrl_coverage_ratio",
+          "period_consistency_status",
+          "unit_consistency_status",
+          "data_tier",
+          "published_tier",
+          "failure_reasons",
+          "run_status",
+          "last_success_at",
+          "is_stale"
+        ],
+        "title": "AvailabilityResult",
+        "type": "object"
+      },
+      "AvailabilitySummary": {
+        "additionalProperties": false,
+        "description": "Subset of ``AvailabilityResult`` shown on the issuer page (J §4 Availability panel).",
+        "properties": {
+          "adjusted_due": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjusted Due"
+          },
+          "check_time": {
+            "format": "date-time",
+            "title": "Check Time",
+            "type": "string"
+          },
+          "companyfacts_status": {
+            "$ref": "#/components/schemas/CompanyFactsStatus"
+          },
+          "expected_coverage_status": {
+            "$ref": "#/components/schemas/ExpectedCoverageStatus"
+          },
+          "expected_next_form": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Next Form"
+          },
+          "expected_period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Period End"
+          },
+          "operational_due": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operational Due"
+          },
+          "period_consistency_status": {
+            "$ref": "#/components/schemas/ConsistencyStatus"
+          },
+          "primary_download_status": {
+            "$ref": "#/components/schemas/DownloadTestStatus"
+          },
+          "statutory_due": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statutory Due"
+          },
+          "unit_consistency_status": {
+            "$ref": "#/components/schemas/ConsistencyStatus"
+          },
+          "window_end_date": {
+            "format": "date",
+            "title": "Window End Date",
+            "type": "string"
+          },
+          "window_start_date": {
+            "format": "date",
+            "title": "Window Start Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "check_time",
+          "window_start_date",
+          "window_end_date",
+          "expected_coverage_status",
+          "expected_next_form",
+          "expected_period_end",
+          "statutory_due",
+          "adjusted_due",
+          "operational_due",
+          "primary_download_status",
+          "companyfacts_status",
+          "period_consistency_status",
+          "unit_consistency_status"
+        ],
+        "title": "AvailabilitySummary",
+        "type": "object"
+      },
+      "BusinessCategory": {
+        "description": "Conventions §3.1; ``issuer.business_category`` (E §3.3).",
+        "enum": [
+          "industrial_inorganic",
+          "plastics_resins_elastomers",
+          "industrial_organic",
+          "agricultural_chemicals",
+          "specialty_chemicals",
+          "adhesives_sealants",
+          "paints_coatings",
+          "soaps_detergents_cleaning",
+          "surface_active_agents",
+          "industrial_gases",
+          "specialty_ingredients",
+          "personal_care_consumer",
+          "diversified_limited_chemical",
+          "chemical_distribution",
+          "pure_distribution",
+          "plastics_conversion",
+          "pharma_biotech_diagnostics",
+          "retail",
+          "services",
+          "non_operating_entity",
+          "unknown"
+        ],
+        "title": "BusinessCategory",
+        "type": "string"
+      },
+      "CalcInput": {
+        "additionalProperties": false,
+        "properties": {
+          "candidates_considered": {
+            "title": "Candidates Considered",
+            "type": "integer"
+          },
+          "concept_group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Concept Group"
+          },
+          "fact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FinancialFact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "input_calc_key": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Calc Key"
+          },
+          "input_metric_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Metric Id"
+          },
+          "role": {
+            "title": "Role",
+            "type": "string"
+          },
+          "sec_filing_url": {
+            "anyOf": [
+              {
+                "pattern": "^https://www\\.sec\\.gov/Archives/edgar/data/",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sec Filing Url"
+          },
+          "selection_reason": {
+            "title": "Selection Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "role",
+          "concept_group",
+          "fact",
+          "candidates_considered",
+          "selection_reason",
+          "sec_filing_url"
+        ],
+        "title": "CalcInput",
+        "type": "object"
+      },
+      "CalcStatus": {
+        "description": "Conventions §3.4; ``calculation_result.status`` (H §11.3).",
+        "enum": [
+          "ok",
+          "ok_with_warnings",
+          "not_computable",
+          "not_meaningful",
+          "conflict"
+        ],
+        "title": "CalcStatus",
+        "type": "string"
+      },
+      "CalcStep": {
+        "additionalProperties": false,
+        "properties": {
+          "op": {
+            "enum": [
+              "add",
+              "sub",
+              "mul",
+              "div",
+              "neg",
+              "avg",
+              "const",
+              "identity",
+              "rule"
+            ],
+            "title": "Op",
+            "type": "string"
+          },
+          "operands": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Operands",
+            "type": "array"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Result"
+          },
+          "rule_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rule Name"
+          }
+        },
+        "required": [
+          "op",
+          "operands",
+          "result"
+        ],
+        "title": "CalcStep",
+        "type": "object"
+      },
+      "CalculationResult": {
+        "additionalProperties": false,
+        "description": "Row of ``calculation_result`` (E §3.7).",
+        "properties": {
+          "calc_id": {
+            "format": "uuid",
+            "title": "Calc Id",
+            "type": "string"
+          },
+          "calc_key": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Calc Key",
+            "type": "string"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/FilingRef"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "issuer_id": {
+            "format": "uuid",
+            "title": "Issuer Id",
+            "type": "string"
+          },
+          "metric_id": {
+            "title": "Metric Id",
+            "type": "string"
+          },
+          "period_basis": {
+            "$ref": "#/components/schemas/PeriodBasis"
+          },
+          "period_label": {
+            "title": "Period Label",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CalcStatus"
+          },
+          "trace": {
+            "$ref": "#/components/schemas/CalculationTrace"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/DataWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "calc_id",
+          "calc_key",
+          "metric_id",
+          "issuer_id",
+          "period_basis",
+          "period_label",
+          "value",
+          "unit",
+          "status",
+          "warnings",
+          "trace",
+          "citations"
+        ],
+        "title": "CalculationResult",
+        "type": "object"
+      },
+      "CalculationTrace": {
+        "additionalProperties": false,
+        "description": "``calculation_result.trace`` (H §11.6).",
+        "properties": {
+          "computed_at": {
+            "format": "date-time",
+            "title": "Computed At",
+            "type": "string"
+          },
+          "definition_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Definition Hash",
+            "type": "string"
+          },
+          "display_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Value"
+          },
+          "engine_version": {
+            "title": "Engine Version",
+            "type": "string"
+          },
+          "formula_version": {
+            "title": "Formula Version",
+            "type": "string"
+          },
+          "inputs": {
+            "items": {
+              "$ref": "#/components/schemas/CalcInput"
+            },
+            "title": "Inputs",
+            "type": "array"
+          },
+          "metric_id": {
+            "title": "Metric Id",
+            "type": "string"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_label": {
+            "title": "Period Label",
+            "type": "string"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "raw_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raw Value"
+          },
+          "rounding": {
+            "$ref": "#/components/schemas/RoundingRule"
+          },
+          "selection_policy": {
+            "$ref": "#/components/schemas/FactSelectionPolicy"
+          },
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/CalcStep"
+            },
+            "title": "Steps",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/DataWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "metric_id",
+          "formula_version",
+          "definition_hash",
+          "engine_version",
+          "period_label",
+          "period_start",
+          "period_end",
+          "selection_policy",
+          "inputs",
+          "steps",
+          "raw_value",
+          "rounding",
+          "display_value",
+          "warnings",
+          "computed_at"
+        ],
+        "title": "CalculationTrace",
+        "type": "object"
+      },
+      "CatalogueEntry": {
+        "additionalProperties": false,
+        "description": "One row of ``v_catalogue`` plus computed flags (F §4.2).",
+        "properties": {
+          "business_category": {
+            "$ref": "#/components/schemas/BusinessCategory"
+          },
+          "calc_enabled": {
+            "title": "Calc Enabled",
+            "type": "boolean"
+          },
+          "chat_enabled": {
+            "title": "Chat Enabled",
+            "type": "boolean"
+          },
+          "classification": {
+            "$ref": "#/components/schemas/IndustryClassification"
+          },
+          "core_concept_coverage": {
+            "items": {
+              "$ref": "#/components/schemas/ConceptCoverage"
+            },
+            "title": "Core Concept Coverage",
+            "type": "array"
+          },
+          "data_tier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DataTier"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "eightk_filing_dates": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Eightk Filing Dates",
+            "type": "array"
+          },
+          "eightk_selected_count": {
+            "title": "Eightk Selected Count",
+            "type": "integer"
+          },
+          "exchange_listing_status": {
+            "$ref": "#/components/schemas/ExchangeListingStatus"
+          },
+          "exchanges": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Exchanges",
+            "type": "array"
+          },
+          "failure_reasons": {
+            "items": {
+              "$ref": "#/components/schemas/AvailabilityReason"
+            },
+            "title": "Failure Reasons",
+            "type": "array"
+          },
+          "incorporation_country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incorporation Country"
+          },
+          "incorporation_jurisdiction": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incorporation Jurisdiction"
+          },
+          "is_stale": {
+            "title": "Is Stale",
+            "type": "boolean"
+          },
+          "issuer": {
+            "$ref": "#/components/schemas/IssuerRef"
+          },
+          "last_attempt_status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "succeeded",
+                  "failed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Attempt Status"
+          },
+          "last_success_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Success At"
+          },
+          "latest_tracked_filing_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Tracked Filing Date"
+          },
+          "latest_tracked_form": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Tracked Form"
+          },
+          "published_tier": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublishedTier"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "research_readiness": {
+            "enum": [
+              "indexed",
+              "facts_only",
+              "metadata_only"
+            ],
+            "title": "Research Readiness",
+            "type": "string"
+          },
+          "sec_reporting_status": {
+            "$ref": "#/components/schemas/SecReportingStatus"
+          },
+          "selectable": {
+            "title": "Selectable",
+            "type": "boolean"
+          },
+          "tenk_amendment_count": {
+            "title": "Tenk Amendment Count",
+            "type": "integer"
+          },
+          "tenk_count": {
+            "title": "Tenk Count",
+            "type": "integer"
+          },
+          "tenk_filing_dates": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Tenk Filing Dates",
+            "type": "array"
+          },
+          "tenq_amendment_count": {
+            "title": "Tenq Amendment Count",
+            "type": "integer"
+          },
+          "tenq_count": {
+            "title": "Tenq Count",
+            "type": "integer"
+          },
+          "tenq_filing_dates": {
+            "items": {
+              "format": "date",
+              "type": "string"
+            },
+            "title": "Tenq Filing Dates",
+            "type": "array"
+          },
+          "tickers": {
+            "items": {
+              "pattern": "^[A-Z0-9.\\-]{1,12}$",
+              "type": "string"
+            },
+            "title": "Tickers",
+            "type": "array"
+          },
+          "us_domiciled": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Us Domiciled"
+          },
+          "xbrl_coverage_ratio": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Xbrl Coverage Ratio"
+          }
+        },
+        "required": [
+          "issuer",
+          "tickers",
+          "exchanges",
+          "classification",
+          "business_category",
+          "us_domiciled",
+          "incorporation_jurisdiction",
+          "incorporation_country",
+          "sec_reporting_status",
+          "exchange_listing_status",
+          "published_tier",
+          "data_tier",
+          "latest_tracked_form",
+          "latest_tracked_filing_date",
+          "tenk_count",
+          "tenk_amendment_count",
+          "tenq_count",
+          "tenq_amendment_count",
+          "eightk_selected_count",
+          "tenk_filing_dates",
+          "tenq_filing_dates",
+          "eightk_filing_dates",
+          "xbrl_coverage_ratio",
+          "core_concept_coverage",
+          "last_success_at",
+          "last_attempt_status",
+          "is_stale",
+          "research_readiness",
+          "selectable",
+          "chat_enabled",
+          "calc_enabled"
+        ],
+        "title": "CatalogueEntry",
+        "type": "object"
+      },
+      "ChatSessionStatus": {
+        "description": "Conventions §3.6b; ``chat_session.status``.",
+        "enum": [
+          "active",
+          "closed",
+          "expired"
+        ],
+        "title": "ChatSessionStatus",
+        "type": "string"
+      },
+      "Citation": {
+        "additionalProperties": false,
+        "description": "A validated, numbered citation (F §4.7), built from registry data, never from model text.",
+        "properties": {
+          "accession_number": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{10}-[0-9]{2}-[0-9]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accession Number"
+          },
+          "anchor_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor Id"
+          },
+          "calc_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calc Id"
+          },
+          "catalogue_checked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalogue Checked At"
+          },
+          "chunk_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chunk Id"
+          },
+          "citation_no": {
+            "minimum": 1.0,
+            "title": "Citation No",
+            "type": "integer"
+          },
+          "evidence_label": {
+            "pattern": "^E[0-9]{1,3}$",
+            "title": "Evidence Label",
+            "type": "string"
+          },
+          "fact_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fact Id"
+          },
+          "filing_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filing Date"
+          },
+          "form": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Form"
+          },
+          "issuer": {
+            "$ref": "#/components/schemas/IssuerRef"
+          },
+          "joint_filers": {
+            "items": {
+              "$ref": "#/components/schemas/IssuerRef"
+            },
+            "title": "Joint Filers",
+            "type": "array"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/EvidenceKind"
+          },
+          "page_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page Hint"
+          },
+          "quote_excerpt": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quote Excerpt"
+          },
+          "report_period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Period End"
+          },
+          "sec_document_url": {
+            "anyOf": [
+              {
+                "pattern": "^https://www\\.sec\\.gov/Archives/edgar/data/",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sec Document Url"
+          },
+          "sec_filing_index_url": {
+            "anyOf": [
+              {
+                "pattern": "^https://www\\.sec\\.gov/Archives/edgar/data/",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sec Filing Index Url"
+          },
+          "section_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Code"
+          },
+          "section_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Title"
+          },
+          "validation": {
+            "$ref": "#/components/schemas/CitationValidation"
+          }
+        },
+        "required": [
+          "citation_no",
+          "evidence_label",
+          "kind",
+          "issuer",
+          "accession_number",
+          "form",
+          "filing_date",
+          "report_period_end",
+          "section_code",
+          "section_title",
+          "sec_document_url",
+          "sec_filing_index_url",
+          "anchor_id",
+          "page_hint",
+          "chunk_id",
+          "fact_id",
+          "calc_id",
+          "validation"
+        ],
+        "title": "Citation",
+        "type": "object"
+      },
+      "CitationValidation": {
+        "additionalProperties": false,
+        "properties": {
+          "checks": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Checks",
+            "type": "object"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/ErrorCode"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CitationValidationStatus"
+          }
+        },
+        "required": [
+          "status",
+          "checks",
+          "errors"
+        ],
+        "title": "CitationValidation",
+        "type": "object"
+      },
+      "CitationValidationStatus": {
+        "description": "Conventions §3.6; ``answer_evidence.validation_status``.",
+        "enum": [
+          "valid",
+          "invalid",
+          "weak_support"
+        ],
+        "title": "CitationValidationStatus",
+        "type": "string"
+      },
+      "CompanyFactsStatus": {
+        "description": "Conventions §3.2; ``availability_run.companyfacts_status``.",
+        "enum": [
+          "ok",
+          "not_found",
+          "error",
+          "not_tested"
+        ],
+        "title": "CompanyFactsStatus",
+        "type": "string"
+      },
+      "CompareRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "alignment": {
+            "default": "same_fiscal_year_label",
+            "enum": [
+              "same_fiscal_year_label",
+              "latest_each"
+            ],
+            "title": "Alignment",
+            "type": "string"
+          },
+          "issuer_ciks": {
+            "items": {
+              "pattern": "^[0-9]{10}$",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 2,
+            "title": "Issuer Ciks",
+            "type": "array"
+          },
+          "metric_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Metric Ids",
+            "type": "array"
+          },
+          "period": {
+            "$ref": "#/components/schemas/PeriodSpec"
+          }
+        },
+        "required": [
+          "issuer_ciks",
+          "metric_ids",
+          "period"
+        ],
+        "title": "CompareRequest",
+        "type": "object"
+      },
+      "ComparisonResult": {
+        "additionalProperties": false,
+        "properties": {
+          "alignment_notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Alignment Notes",
+            "type": "array"
+          },
+          "cells": {
+            "items": {
+              "$ref": "#/components/schemas/CalculationResult"
+            },
+            "title": "Cells",
+            "type": "array"
+          },
+          "non_comparability": {
+            "items": {
+              "$ref": "#/components/schemas/DataWarning"
+            },
+            "title": "Non Comparability",
+            "type": "array"
+          }
+        },
+        "required": [
+          "cells",
+          "alignment_notes",
+          "non_comparability"
+        ],
+        "title": "ComparisonResult",
+        "type": "object"
+      },
+      "ComponentStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "checked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checked At"
+          },
+          "component": {
+            "enum": [
+              "database",
+              "vector_store",
+              "model_endpoint",
+              "sec_worker",
+              "object_store"
+            ],
+            "title": "Component",
+            "type": "string"
+          },
+          "detail": {
+            "maxLength": 300,
+            "title": "Detail",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "available",
+              "degraded",
+              "unavailable",
+              "not_configured"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "component",
+          "label",
+          "state",
+          "detail",
+          "checked_at"
+        ],
+        "title": "ComponentStatus",
+        "type": "object"
+      },
+      "ConceptCoverage": {
+        "additionalProperties": false,
+        "description": "F §4.4; one element of ``availability_run.core_concept_coverage``.",
+        "properties": {
+          "accession_number": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{10}-[0-9]{2}-[0-9]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accession Number"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "present": {
+            "title": "Present",
+            "type": "boolean"
+          },
+          "tag": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tag"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          }
+        },
+        "required": [
+          "group",
+          "present",
+          "tag",
+          "unit",
+          "period_start",
+          "period_end",
+          "accession_number",
+          "note"
+        ],
+        "title": "ConceptCoverage",
+        "type": "object"
+      },
+      "ConsistencyStatus": {
+        "description": "Conventions §3.2; ``availability_run.period_consistency_status`` / ``unit_...``.",
+        "enum": [
+          "pass",
+          "warn",
+          "fail",
+          "not_tested"
+        ],
+        "title": "ConsistencyStatus",
+        "type": "string"
+      },
+      "DataTier": {
+        "description": "Conventions §3.2; ``availability_run.data_tier``: A Ready, B Partial, C Unavailable.",
+        "enum": [
+          "A",
+          "B",
+          "C"
+        ],
+        "title": "DataTier",
+        "type": "string"
+      },
+      "DataWarning": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/WarningCode"
+          },
+          "details": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Details",
+            "type": "object"
+          },
+          "issuer_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issuer Id"
+          },
+          "message": {
+            "maxLength": 300,
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "DataWarning",
+        "type": "object"
+      },
+      "DecisionBasis": {
+        "description": "Conventions §3.1; ``issuer_eligibility_decision.decision_basis``.",
+        "enum": [
+          "rule",
+          "manual"
+        ],
+        "title": "DecisionBasis",
+        "type": "string"
+      },
+      "DownloadTest": {
+        "additionalProperties": false,
+        "properties": {
+          "accession_number": {
+            "pattern": "^[0-9]{10}-[0-9]{2}-[0-9]{6}$",
+            "title": "Accession Number",
+            "type": "string"
+          },
+          "artifact_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artifact Id"
+          },
+          "error_code": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorCode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "http_status": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Http Status"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/DownloadTestStatus"
+          },
+          "smoke_sections_found": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Smoke Sections Found"
+          },
+          "url": {
+            "pattern": "^https://www\\.sec\\.gov/Archives/edgar/data/",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accession_number",
+          "url",
+          "outcome",
+          "http_status",
+          "artifact_id",
+          "smoke_sections_found",
+          "error_code"
+        ],
+        "title": "DownloadTest",
+        "type": "object"
+      },
+      "DownloadTestStatus": {
+        "description": "Conventions §3.2; ``availability_run.primary_download_status``.",
+        "enum": [
+          "ok",
+          "partial",
+          "failed",
+          "not_tested"
+        ],
+        "title": "DownloadTestStatus",
+        "type": "string"
+      },
+      "EligibilitySummary": {
+        "additionalProperties": false,
+        "description": "Subset of ``EligibilityDecision`` shown on the issuer page (J §4 Eligibility panel).",
+        "properties": {
+          "business_category": {
+            "$ref": "#/components/schemas/BusinessCategory"
+          },
+          "classification": {
+            "$ref": "#/components/schemas/IndustryClassification"
+          },
+          "decided_at": {
+            "format": "date-time",
+            "title": "Decided At",
+            "type": "string"
+          },
+          "decided_by": {
+            "title": "Decided By",
+            "type": "string"
+          },
+          "decision_basis": {
+            "$ref": "#/components/schemas/DecisionBasis"
+          },
+          "rationale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rationale"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reason Codes",
+            "type": "array"
+          },
+          "rules_version": {
+            "title": "Rules Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "classification",
+          "business_category",
+          "decision_basis",
+          "rules_version",
+          "rationale",
+          "decided_by",
+          "decided_at",
+          "reason_codes"
+        ],
+        "title": "EligibilitySummary",
+        "type": "object"
+      },
+      "ErrorBody": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "description": "An ErrorCode value (domain) or an ApiErrorCode value (HTTP).",
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Details",
+            "type": "object"
+          },
+          "message": {
+            "description": "Safe to show to a visitor.",
+            "maxLength": 300,
+            "title": "Message",
+            "type": "string"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Id"
+          },
+          "retryable": {
+            "title": "Retryable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ],
+        "title": "ErrorBody",
+        "type": "object"
+      },
+      "ErrorCode": {
+        "description": "Conventions §3.7, complete value set (format ``DOMAIN_REASON``).",
+        "enum": [
+          "SEC_HTTP_403",
+          "SEC_HTTP_404",
+          "SEC_HTTP_429",
+          "SEC_HTTP_5XX",
+          "SEC_TIMEOUT",
+          "SEC_CONNECTION",
+          "SEC_TOO_LARGE",
+          "SEC_BAD_CONTENT_TYPE",
+          "SEC_SCHEMA_MISMATCH",
+          "SEC_CIRCUIT_OPEN",
+          "SEC_EGRESS_LOCK_HELD",
+          "SEC_USER_AGENT_MISSING",
+          "SEC_ARCHIVE_PATH_UNRESOLVED",
+          "SEC_ARCHIVE_HEADER_MISMATCH",
+          "SEC_FILER_SET_MISMATCH",
+          "STORE_WRITE_FAILED",
+          "STORE_READ_FAILED",
+          "STORE_HASH_MISMATCH",
+          "STORE_NOT_FOUND",
+          "PARSE_DECODE_FAILED",
+          "PARSE_EMPTY_DOCUMENT",
+          "PARSE_SECTION_LOW_CONFIDENCE",
+          "PARSE_UNSUPPORTED_FORMAT",
+          "PARSE_INCORPORATED_BY_REFERENCE",
+          "FACTS_NOT_AVAILABLE",
+          "FACTS_CONFLICT",
+          "CALC_MISSING_INPUT",
+          "CALC_PERIOD_MISMATCH",
+          "CALC_UNIT_MISMATCH",
+          "CALC_DIVISION_BY_ZERO",
+          "CALC_NOT_MEANINGFUL",
+          "CALC_UNKNOWN_METRIC",
+          "EMBED_FAILED",
+          "EMBED_DIM_MISMATCH",
+          "INDEX_NOT_READY",
+          "QDRANT_UNAVAILABLE",
+          "RETRIEVAL_EMPTY",
+          "RETRIEVAL_INSUFFICIENT",
+          "LLM_TIMEOUT",
+          "LLM_HTTP_4XX",
+          "LLM_HTTP_5XX",
+          "LLM_RATE_LIMITED",
+          "LLM_QUOTA_EXCEEDED",
+          "LLM_MALFORMED_JSON",
+          "LLM_SCHEMA_INVALID",
+          "LLM_CONTEXT_OVERFLOW",
+          "LLM_TLS_ERROR",
+          "TOOL_INPUT_INVALID",
+          "TOOL_TIMEOUT",
+          "TOOL_FAILED",
+          "PLAN_INVALID",
+          "GRAPH_STEP_LIMIT",
+          "GRAPH_LOOP_DETECTED",
+          "GRAPH_DEADLINE_EXCEEDED",
+          "TOKEN_BUDGET_EXCEEDED",
+          "POLICY_REFUSED",
+          "CITATION_LABEL_UNKNOWN",
+          "CITATION_OUT_OF_SCOPE",
+          "CITATION_REGISTRY_MISMATCH",
+          "CITATION_URL_INVALID",
+          "CITATION_URL_UNVERIFIED",
+          "CITATION_TEXT_HASH_MISMATCH",
+          "CITATION_UNSUPPORTED_NUMBER",
+          "CITATION_MISSING",
+          "INPUT_TOO_LONG",
+          "INPUT_EMPTY",
+          "INPUT_INVALID_ISSUER",
+          "INPUT_TOO_MANY_ISSUERS",
+          "SESSION_RATE_LIMITED",
+          "EVAL_HELDOUT_LOCKED",
+          "EVAL_FREEZE_MISMATCH",
+          "EVAL_IMMUTABLE",
+          "EVAL_CASES_SEALED",
+          "EVAL_FREEZE_TAMPERED",
+          "EVAL_SELECTION_INVALID"
+        ],
+        "title": "ErrorCode",
+        "type": "string"
+      },
+      "ErrorEnvelope": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorBody"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorEnvelope",
+        "type": "object"
+      },
+      "ErrorPayload": {
+        "additionalProperties": false,
+        "description": "Serialized form stored in JSONB columns and traces (F §6).",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "details": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Details",
+            "type": "object"
+          },
+          "retryable": {
+            "title": "Retryable",
+            "type": "boolean"
+          },
+          "user_message": {
+            "maxLength": 300,
+            "title": "User Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "retryable",
+          "user_message"
+        ],
+        "title": "ErrorPayload",
+        "type": "object"
+      },
+      "EvidenceKind": {
+        "description": "Conventions §3.6; ``answer_evidence.evidence_kind``.",
+        "enum": [
+          "chunk",
+          "fact",
+          "calculation",
+          "catalogue"
+        ],
+        "title": "EvidenceKind",
+        "type": "string"
+      },
+      "ExchangeListingStatus": {
+        "description": "Conventions §3.1; ``issuer.exchange_listing_status`` (an observation).",
+        "enum": [
+          "listed",
+          "not_listed",
+          "unknown"
+        ],
+        "title": "ExchangeListingStatus",
+        "type": "string"
+      },
+      "ExpectedCoverage": {
+        "additionalProperties": false,
+        "properties": {
+          "adjusted_due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Adjusted Due Date"
+          },
+          "calendar_coverage": {
+            "enum": [
+              "verified",
+              "rules_only"
+            ],
+            "title": "Calendar Coverage",
+            "type": "string"
+          },
+          "calendar_version": {
+            "title": "Calendar Version",
+            "type": "string"
+          },
+          "deadline_class": {
+            "enum": [
+              "large_accelerated",
+              "accelerated",
+              "other",
+              "unknown"
+            ],
+            "title": "Deadline Class",
+            "type": "string"
+          },
+          "explanation": {
+            "maxLength": 500,
+            "title": "Explanation",
+            "type": "string"
+          },
+          "grace_calendar_days": {
+            "title": "Grace Calendar Days",
+            "type": "integer"
+          },
+          "last_periodic": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FilingRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "late_notice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LateNoticeAssessment"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "next_expected_form": {
+            "anyOf": [
+              {
+                "enum": [
+                  "10-K",
+                  "10-Q"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Expected Form"
+          },
+          "next_expected_period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Expected Period End"
+          },
+          "operational_due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Operational Due Date"
+          },
+          "regulatory_due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regulatory Due Date"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ExpectedCoverageStatus"
+          },
+          "statutory_due_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Statutory Due Date"
+          }
+        },
+        "required": [
+          "status",
+          "deadline_class",
+          "last_periodic",
+          "next_expected_form",
+          "next_expected_period_end",
+          "statutory_due_date",
+          "adjusted_due_date",
+          "late_notice",
+          "regulatory_due_date",
+          "operational_due_date",
+          "grace_calendar_days",
+          "calendar_version",
+          "calendar_coverage",
+          "explanation"
+        ],
+        "title": "ExpectedCoverage",
+        "type": "object"
+      },
+      "ExpectedCoverageStatus": {
+        "description": "Conventions §3.2; ``availability_run.expected_coverage_status``.",
+        "enum": [
+          "current",
+          "overdue",
+          "insufficient_history",
+          "not_periodic_filer",
+          "unsupported_form_family"
+        ],
+        "title": "ExpectedCoverageStatus",
+        "type": "string"
+      },
+      "FactSelectionPolicy": {
+        "description": "Conventions §3.4; ``calculation_result.selection_policy`` (H §10.6).",
+        "enum": [
+          "latest_annual_report_basis",
+          "latest_quarterly_report_basis",
+          "latest_filed",
+          "as_originally_reported"
+        ],
+        "title": "FactSelectionPolicy",
+        "type": "string"
+      },
+      "FactSourceKind": {
+        "description": "Conventions §3.4; ``financial_fact.source_kind``.",
+        "enum": [
+          "companyfacts",
+          "filing_xbrl"
+        ],
+        "title": "FactSourceKind",
+        "type": "string"
+      },
+      "FactStatus": {
+        "description": "Conventions §3.4; ``financial_fact.status``.",
+        "enum": [
+          "active",
+          "conflicted",
+          "withdrawn"
+        ],
+        "title": "FactStatus",
+        "type": "string"
+      },
+      "FilingLineageView": {
+        "additionalProperties": false,
+        "description": "One filing in the read-only registry browser (J §8).",
+        "properties": {
+          "artifacts": {
+            "items": {
+              "$ref": "#/components/schemas/ArtifactView"
+            },
+            "title": "Artifacts",
+            "type": "array"
+          },
+          "chunk_count": {
+            "title": "Chunk Count",
+            "type": "integer"
+          },
+          "fetch_status": {
+            "$ref": "#/components/schemas/StageStatus"
+          },
+          "filing": {
+            "$ref": "#/components/schemas/FilingRef"
+          },
+          "fiscal_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiscal Year"
+          },
+          "form_family": {
+            "$ref": "#/components/schemas/FormFamily"
+          },
+          "in_serving_index": {
+            "title": "In Serving Index",
+            "type": "boolean"
+          },
+          "index_status": {
+            "$ref": "#/components/schemas/StageStatus"
+          },
+          "is_amendment": {
+            "title": "Is Amendment",
+            "type": "boolean"
+          },
+          "issuer": {
+            "$ref": "#/components/schemas/IssuerRef"
+          },
+          "parse_status": {
+            "$ref": "#/components/schemas/StageStatus"
+          },
+          "section_count": {
+            "title": "Section Count",
+            "type": "integer"
+          },
+          "validate_status": {
+            "$ref": "#/components/schemas/StageStatus"
+          }
+        },
+        "required": [
+          "filing",
+          "issuer",
+          "form_family",
+          "is_amendment",
+          "fiscal_year",
+          "fetch_status",
+          "parse_status",
+          "validate_status",
+          "index_status",
+          "artifacts",
+          "section_count",
+          "chunk_count",
+          "in_serving_index"
+        ],
+        "title": "FilingLineageView",
+        "type": "object"
+      },
+      "FilingRef": {
+        "additionalProperties": false,
+        "properties": {
+          "accession_number": {
+            "pattern": "^[0-9]{10}-[0-9]{2}-[0-9]{6}$",
+            "title": "Accession Number",
+            "type": "string"
+          },
+          "archive_cik": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{10}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archive Cik"
+          },
+          "filing_date": {
+            "format": "date",
+            "title": "Filing Date",
+            "type": "string"
+          },
+          "filing_id": {
+            "format": "uuid",
+            "title": "Filing Id",
+            "type": "string"
+          },
+          "form": {
+            "title": "Form",
+            "type": "string"
+          },
+          "joint_filers": {
+            "items": {
+              "$ref": "#/components/schemas/IssuerRef"
+            },
+            "title": "Joint Filers",
+            "type": "array"
+          },
+          "report_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Date"
+          },
+          "sec_filing_index_url": {
+            "anyOf": [
+              {
+                "pattern": "^https://www\\.sec\\.gov/Archives/edgar/data/",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sec Filing Index Url"
+          },
+          "sec_primary_document_url": {
+            "anyOf": [
+              {
+                "pattern": "^https://www\\.sec\\.gov/Archives/edgar/data/",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sec Primary Document Url"
+          }
+        },
+        "required": [
+          "filing_id",
+          "accession_number",
+          "form",
+          "filing_date",
+          "report_date",
+          "archive_cik",
+          "sec_primary_document_url",
+          "sec_filing_index_url"
+        ],
+        "title": "FilingRef",
+        "type": "object"
+      },
+      "FinancialAnalysisRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "cik": {
+            "pattern": "^[0-9]{10}$",
+            "title": "Cik",
+            "type": "string"
+          },
+          "metric_ids": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Metric Ids",
+            "type": "array"
+          },
+          "period": {
+            "$ref": "#/components/schemas/PeriodSpec"
+          },
+          "selection_policy": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FactSelectionPolicy"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "cik",
+          "metric_ids",
+          "period"
+        ],
+        "title": "FinancialAnalysisRequest",
+        "type": "object"
+      },
+      "FinancialAnalysisResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "cik": {
+            "pattern": "^[0-9]{10}$",
+            "title": "Cik",
+            "type": "string"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/CalculationResult"
+            },
+            "title": "Results",
+            "type": "array"
+          }
+        },
+        "required": [
+          "cik",
+          "results"
+        ],
+        "title": "FinancialAnalysisResponse",
+        "type": "object"
+      },
+      "FinancialFact": {
+        "additionalProperties": false,
+        "description": "Row of ``financial_fact`` (E §3.7).",
+        "properties": {
+          "accession_number": {
+            "pattern": "^[0-9]{10}-[0-9]{2}-[0-9]{6}$",
+            "title": "Accession Number",
+            "type": "string"
+          },
+          "cik": {
+            "pattern": "^[0-9]{10}$",
+            "title": "Cik",
+            "type": "string"
+          },
+          "decimals": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decimals"
+          },
+          "dimensions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Dimensions",
+            "type": "object"
+          },
+          "dims_hash": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Dims Hash",
+            "type": "string"
+          },
+          "duration_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Days"
+          },
+          "extraction_version": {
+            "title": "Extraction Version",
+            "type": "string"
+          },
+          "fact_id": {
+            "format": "uuid",
+            "title": "Fact Id",
+            "type": "string"
+          },
+          "filed_date": {
+            "format": "date",
+            "title": "Filed Date",
+            "type": "string"
+          },
+          "filing_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filing Id"
+          },
+          "form": {
+            "title": "Form",
+            "type": "string"
+          },
+          "frame": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Frame"
+          },
+          "is_custom_taxonomy": {
+            "title": "Is Custom Taxonomy",
+            "type": "boolean"
+          },
+          "issuer_id": {
+            "format": "uuid",
+            "title": "Issuer Id",
+            "type": "string"
+          },
+          "period_end": {
+            "format": "date",
+            "title": "Period End",
+            "type": "string"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "period_type": {
+            "$ref": "#/components/schemas/PeriodType"
+          },
+          "reported_fiscal_period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported Fiscal Period"
+          },
+          "reported_fiscal_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported Fiscal Year"
+          },
+          "source_artifact_id": {
+            "format": "uuid",
+            "title": "Source Artifact Id",
+            "type": "string"
+          },
+          "source_kind": {
+            "$ref": "#/components/schemas/FactSourceKind"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FactStatus"
+          },
+          "tag": {
+            "title": "Tag",
+            "type": "string"
+          },
+          "taxonomy": {
+            "title": "Taxonomy",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value_numeric": {
+            "title": "Value Numeric",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fact_id",
+          "issuer_id",
+          "cik",
+          "taxonomy",
+          "tag",
+          "is_custom_taxonomy",
+          "unit",
+          "value_numeric",
+          "decimals",
+          "period_type",
+          "period_start",
+          "period_end",
+          "duration_days",
+          "reported_fiscal_year",
+          "reported_fiscal_period",
+          "form",
+          "filed_date",
+          "accession_number",
+          "filing_id",
+          "frame",
+          "dimensions",
+          "dims_hash",
+          "source_kind",
+          "source_artifact_id",
+          "extraction_version",
+          "status"
+        ],
+        "title": "FinancialFact",
+        "type": "object"
+      },
+      "FinancialSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "issuer": {
+            "$ref": "#/components/schemas/IssuerRef"
+          },
+          "metrics": {
+            "description": "Reported values and deterministic calculations with full traces. A metric that cannot be computed is returned with status not_computable and its reasons; no value is ever estimated.",
+            "items": {
+              "$ref": "#/components/schemas/CalculationResult"
+            },
+            "title": "Metrics",
+            "type": "array"
+          },
+          "period": {
+            "$ref": "#/components/schemas/PeriodSpec"
+          }
+        },
+        "required": [
+          "issuer",
+          "period",
+          "metrics"
+        ],
+        "title": "FinancialSummary",
+        "type": "object"
+      },
+      "FormFamily": {
+        "description": "Conventions §3.3; ``filing.form_family``. Membership: ``filing.form_family_of``.",
+        "enum": [
+          "10-K",
+          "10-Q",
+          "8-K",
+          "NT",
+          "20-F",
+          "40-F",
+          "6-K",
+          "DEF14A",
+          "DEREG",
+          "DELIST",
+          "OTHER"
+        ],
+        "title": "FormFamily",
+        "type": "string"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "IndustryClassification": {
+        "description": "Conventions §3.1; ``issuer.classification``. ``core`` and ``adjacent`` are eligible.",
+        "enum": [
+          "core",
+          "adjacent",
+          "excluded",
+          "review_required"
+        ],
+        "title": "IndustryClassification",
+        "type": "string"
+      },
+      "IssuerFreshness": {
+        "additionalProperties": false,
+        "description": "Per-issuer freshness in an answer (I §4.7: latest filing, ``last_success_at``).",
+        "properties": {
+          "is_stale": {
+            "title": "Is Stale",
+            "type": "boolean"
+          },
+          "issuer": {
+            "$ref": "#/components/schemas/IssuerRef"
+          },
+          "last_success_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Success At"
+          },
+          "latest_filing_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Filing Date"
+          },
+          "latest_filing_form": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Filing Form"
+          }
+        },
+        "required": [
+          "issuer",
+          "latest_filing_form",
+          "latest_filing_date",
+          "last_success_at",
+          "is_stale"
+        ],
+        "title": "IssuerFreshness",
+        "type": "object"
+      },
+      "IssuerProfile": {
+        "additionalProperties": false,
+        "properties": {
+          "availability": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AvailabilitySummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "business_address_country": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Business Address Country"
+          },
+          "eligibility": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EligibilitySummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "entry": {
+            "$ref": "#/components/schemas/CatalogueEntry"
+          },
+          "filer_category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filer Category"
+          },
+          "fiscal_year_end_mmdd": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiscal Year End Mmdd"
+          },
+          "former_names": {
+            "items": {
+              "$ref": "#/components/schemas/NameAlias"
+            },
+            "title": "Former Names",
+            "type": "array"
+          },
+          "indexed_document_count": {
+            "title": "Indexed Document Count",
+            "type": "integer"
+          },
+          "indexed_filings": {
+            "items": {
+              "$ref": "#/components/schemas/FilingRef"
+            },
+            "title": "Indexed Filings",
+            "type": "array"
+          },
+          "sic_observations": {
+            "items": {
+              "$ref": "#/components/schemas/SicObservation"
+            },
+            "title": "Sic Observations",
+            "type": "array"
+          },
+          "ticker_observations": {
+            "items": {
+              "$ref": "#/components/schemas/TickerObservation"
+            },
+            "title": "Ticker Observations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "entry",
+          "former_names",
+          "ticker_observations",
+          "sic_observations",
+          "filer_category",
+          "fiscal_year_end_mmdd",
+          "business_address_country",
+          "eligibility",
+          "availability",
+          "indexed_filings",
+          "indexed_document_count"
+        ],
+        "title": "IssuerProfile",
+        "type": "object"
+      },
+      "IssuerRef": {
+        "additionalProperties": false,
+        "properties": {
+          "cik": {
+            "pattern": "^[0-9]{10}$",
+            "title": "Cik",
+            "type": "string"
+          },
+          "issuer_id": {
+            "format": "uuid",
+            "title": "Issuer Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issuer_id",
+          "cik",
+          "name"
+        ],
+        "title": "IssuerRef",
+        "type": "object"
+      },
+      "JobRef": {
+        "additionalProperties": false,
+        "description": "Result of ``JobQueue.enqueue`` and of UI refresh requests.",
+        "properties": {
+          "deduplicated": {
+            "title": "Deduplicated",
+            "type": "boolean"
+          },
+          "enqueued_at": {
+            "format": "date-time",
+            "title": "Enqueued At",
+            "type": "string"
+          },
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "job_type": {
+            "$ref": "#/components/schemas/JobType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          }
+        },
+        "required": [
+          "job_id",
+          "job_type",
+          "status",
+          "enqueued_at",
+          "deduplicated"
+        ],
+        "title": "JobRef",
+        "type": "object"
+      },
+      "JobStatus": {
+        "description": "Conventions §3.5; ``ingestion_job.status`` (``dead_letter`` = retries exhausted).",
+        "enum": [
+          "queued",
+          "running",
+          "succeeded",
+          "failed",
+          "dead_letter",
+          "cancelled"
+        ],
+        "title": "JobStatus",
+        "type": "string"
+      },
+      "JobStatusView": {
+        "additionalProperties": false,
+        "description": "One ``ingestion_job`` row as shown by ``AdminAppService.job_status``.",
+        "properties": {
+          "attempts": {
+            "title": "Attempts",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "job_id": {
+            "format": "uuid",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "job_type": {
+            "$ref": "#/components/schemas/JobType"
+          },
+          "last_error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorPayload"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "max_attempts": {
+            "title": "Max Attempts",
+            "type": "integer"
+          },
+          "priority": {
+            "title": "Priority",
+            "type": "integer"
+          },
+          "requested_by": {
+            "title": "Requested By",
+            "type": "string"
+          },
+          "scheduled_at": {
+            "format": "date-time",
+            "title": "Scheduled At",
+            "type": "string"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          },
+          "subject_key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Key"
+          },
+          "subject_type": {
+            "$ref": "#/components/schemas/JobSubjectType"
+          }
+        },
+        "required": [
+          "job_id",
+          "job_type",
+          "subject_type",
+          "subject_key",
+          "status",
+          "priority",
+          "attempts",
+          "max_attempts",
+          "requested_by",
+          "scheduled_at",
+          "started_at",
+          "finished_at",
+          "last_error",
+          "created_at"
+        ],
+        "title": "JobStatusView",
+        "type": "object"
+      },
+      "JobSubjectType": {
+        "description": "Conventions §3.5; ``ingestion_job.subject_type``.",
+        "enum": [
+          "global",
+          "issuer",
+          "filing",
+          "index",
+          "corpus",
+          "eval"
+        ],
+        "title": "JobSubjectType",
+        "type": "string"
+      },
+      "JobType": {
+        "description": "Conventions §3.5; ``ingestion_job.job_type`` (E §3.2).",
+        "enum": [
+          "discovery_run",
+          "availability_refresh",
+          "submissions_refresh",
+          "companyfacts_refresh",
+          "filing_ingest",
+          "filing_reparse",
+          "index_build",
+          "index_activate",
+          "integrity_check",
+          "retention_gc",
+          "eval_run",
+          "preflight"
+        ],
+        "title": "JobType",
+        "type": "string"
+      },
+      "LateNoticeAssessment": {
+        "additionalProperties": false,
+        "description": "G §5.3.1 (v3, C-05); stored inside ``ExpectedCoverage``; evidence classification only.",
+        "properties": {
+          "accession_number": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]{10}-[0-9]{2}-[0-9]{6}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accession Number"
+          },
+          "availability_reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AvailabilityReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence_completeness": {
+            "enum": [
+              "complete",
+              "incomplete"
+            ],
+            "title": "Evidence Completeness",
+            "type": "string"
+          },
+          "evidence_gaps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Evidence Gaps",
+            "type": "array"
+          },
+          "extended_due_date": {
+            "format": "date",
+            "title": "Extended Due Date",
+            "type": "string"
+          },
+          "extension_applied": {
+            "title": "Extension Applied",
+            "type": "boolean"
+          },
+          "filing_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filing Date"
+          },
+          "form": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Form"
+          },
+          "notice_deadline": {
+            "format": "date",
+            "title": "Notice Deadline",
+            "type": "string"
+          },
+          "notice_presence": {
+            "$ref": "#/components/schemas/NoticePresence"
+          },
+          "operational_anchor_date": {
+            "format": "date",
+            "title": "Operational Anchor Date",
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/LateNoticeOutcome"
+          },
+          "period_basis": {
+            "enum": [
+              "header",
+              "submissions_report_date",
+              "document_text",
+              "unknown"
+            ],
+            "title": "Period Basis",
+            "type": "string"
+          },
+          "period_of_report": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Of Report"
+          },
+          "regulatory_due_date": {
+            "format": "date",
+            "title": "Regulatory Due Date",
+            "type": "string"
+          },
+          "report_outcome": {
+            "$ref": "#/components/schemas/ReportFilingOutcome"
+          },
+          "representation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NtRepresentationStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "representation_detail": {
+            "items": {
+              "$ref": "#/components/schemas/RepresentationCheck"
+            },
+            "title": "Representation Detail",
+            "type": "array"
+          },
+          "representation_established": {
+            "title": "Representation Established",
+            "type": "boolean"
+          },
+          "timely": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Timely"
+          }
+        },
+        "required": [
+          "notice_presence",
+          "accession_number",
+          "form",
+          "filing_date",
+          "period_of_report",
+          "period_basis",
+          "notice_deadline",
+          "timely",
+          "representation",
+          "representation_detail",
+          "representation_established",
+          "evidence_completeness",
+          "evidence_gaps",
+          "report_outcome",
+          "outcome",
+          "extension_applied",
+          "extended_due_date",
+          "regulatory_due_date",
+          "operational_anchor_date",
+          "availability_reason"
+        ],
+        "title": "LateNoticeAssessment",
+        "type": "object"
+      },
+      "LateNoticeOutcome": {
+        "description": "Conventions §3.2; final evidence classification, not a legal determination.",
+        "enum": [
+          "extension_pending",
+          "extension_satisfied",
+          "extension_not_satisfied",
+          "not_needed_filed_on_time",
+          "notice_late",
+          "representations_not_made",
+          "representations_partial",
+          "evidence_undetermined",
+          "evidence_contradictory",
+          "period_unknown"
+        ],
+        "title": "LateNoticeOutcome",
+        "type": "string"
+      },
+      "LiveStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "const": "ok",
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "title": "LiveStatus",
+        "type": "object"
+      },
+      "MetricSummary": {
+        "additionalProperties": false,
+        "description": "Metric catalogue entry for the financial-analysis picker (J §7).",
+        "properties": {
+          "basis": {
+            "enum": [
+              "FY",
+              "Q",
+              "INSTANT"
+            ],
+            "title": "Basis",
+            "type": "string"
+          },
+          "definition": {
+            "title": "Definition",
+            "type": "string"
+          },
+          "display": {
+            "enum": [
+              "percent",
+              "currency_millions",
+              "ratio",
+              "currency"
+            ],
+            "title": "Display",
+            "type": "string"
+          },
+          "formula": {
+            "title": "Formula",
+            "type": "string"
+          },
+          "metric_id": {
+            "title": "Metric Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "not_equivalent_to": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Not Equivalent To",
+            "type": "array"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "metric_id",
+          "name",
+          "definition",
+          "formula",
+          "unit",
+          "display",
+          "basis",
+          "not_equivalent_to"
+        ],
+        "title": "MetricSummary",
+        "type": "object"
+      },
+      "NameAlias": {
+        "additionalProperties": false,
+        "properties": {
+          "alias_type": {
+            "enum": [
+              "current_name",
+              "former_name"
+            ],
+            "title": "Alias Type",
+            "type": "string"
+          },
+          "first_observed_at": {
+            "format": "date-time",
+            "title": "First Observed At",
+            "type": "string"
+          },
+          "last_observed_at": {
+            "format": "date-time",
+            "title": "Last Observed At",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "sec_valid_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sec Valid From"
+          },
+          "sec_valid_to": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sec Valid To"
+          }
+        },
+        "required": [
+          "alias_type",
+          "name",
+          "sec_valid_from",
+          "sec_valid_to",
+          "first_observed_at",
+          "last_observed_at"
+        ],
+        "title": "NameAlias",
+        "type": "object"
+      },
+      "NoticePresence": {
+        "description": "Conventions §3.2 (no relevant notice means no assessment).",
+        "enum": [
+          "same_report",
+          "period_unknown"
+        ],
+        "title": "NoticePresence",
+        "type": "string"
+      },
+      "NtRepresentationStatus": {
+        "description": "Conventions §3.2 (v3, C-05/C-06); ``late_filing_notice.representation_status``.",
+        "enum": [
+          "not_assessed",
+          "both_marked",
+          "group_marked",
+          "partial",
+          "neither",
+          "undetermined",
+          "contradictory",
+          "manual_both_made",
+          "manual_not_both_made"
+        ],
+        "title": "NtRepresentationStatus",
+        "type": "string"
+      },
+      "OpenSessionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "accept_data_handling": {
+            "description": "Must be true: explicit acceptance of the visitor advisory (ADR-0017 D-01).",
+            "title": "Accept Data Handling",
+            "type": "boolean"
+          },
+          "advisory_version": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Advisory Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "advisory_version",
+          "accept_data_handling"
+        ],
+        "title": "OpenSessionRequest",
+        "type": "object"
+      },
+      "OpenedSession": {
+        "additionalProperties": false,
+        "properties": {
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "session": {
+            "$ref": "#/components/schemas/SessionState"
+          },
+          "session_token": {
+            "description": "Send as the X-CII-Session header. Shown once; the server keeps only a keyed hash.",
+            "title": "Session Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_token",
+          "expires_at",
+          "session"
+        ],
+        "title": "OpenedSession",
+        "type": "object"
+      },
+      "Page_CatalogueEntry_": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CatalogueEntry"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "minimum": 1.0,
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "Page[CatalogueEntry]",
+        "type": "object"
+      },
+      "Page_FilingLineageView_": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FilingLineageView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "page": {
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "page_size": {
+            "minimum": 1.0,
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total": {
+            "minimum": 0.0,
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "page_size"
+        ],
+        "title": "Page[FilingLineageView]",
+        "type": "object"
+      },
+      "Part2Layout": {
+        "description": "Conventions §3.2; ``late_filing_notice.part2_layout``.",
+        "enum": [
+          "per_statement",
+          "single_box",
+          "unrecognized",
+          "scope_not_found"
+        ],
+        "title": "Part2Layout",
+        "type": "string"
+      },
+      "PeriodBasis": {
+        "description": "Conventions §3.4; ``calculation_result.period_basis`` (``TTM`` reserved, not in MVP).",
+        "enum": [
+          "FY",
+          "Q",
+          "YTD",
+          "INSTANT"
+        ],
+        "title": "PeriodBasis",
+        "type": "string"
+      },
+      "PeriodSpec": {
+        "additionalProperties": false,
+        "properties": {
+          "as_of": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "As Of"
+          },
+          "fiscal_quarter": {
+            "anyOf": [
+              {
+                "enum": [
+                  1,
+                  2,
+                  3
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiscal Quarter"
+          },
+          "fiscal_year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fiscal Year"
+          },
+          "kind": {
+            "enum": [
+              "latest_fy",
+              "fiscal_year",
+              "latest_quarter",
+              "fiscal_quarter",
+              "latest_instant",
+              "as_of"
+            ],
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind"
+        ],
+        "title": "PeriodSpec",
+        "type": "object"
+      },
+      "PeriodType": {
+        "description": "Conventions §3.4; ``financial_fact.period_type``.",
+        "enum": [
+          "instant",
+          "duration"
+        ],
+        "title": "PeriodType",
+        "type": "string"
+      },
+      "PolicyDecision": {
+        "description": "Conventions §3.6; ``query_run.policy_decision``.",
+        "enum": [
+          "allow",
+          "refuse_out_of_domain",
+          "refuse_investment_advice",
+          "refuse_prompt_injection",
+          "refuse_secrets_request",
+          "clarify"
+        ],
+        "title": "PolicyDecision",
+        "type": "string"
+      },
+      "ProgressEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "elapsed_ms": {
+            "minimum": 0.0,
+            "title": "Elapsed Ms",
+            "type": "integer"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/ProgressStage"
+          },
+          "state": {
+            "enum": [
+              "started",
+              "completed",
+              "skipped",
+              "failed"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stage",
+          "state",
+          "elapsed_ms"
+        ],
+        "title": "ProgressEvent",
+        "type": "object"
+      },
+      "ProgressStage": {
+        "description": "User-facing research progress stages (J §5), in order.",
+        "enum": [
+          "checking_scope",
+          "planning",
+          "retrieving_evidence",
+          "calculating",
+          "writing",
+          "verifying_citations"
+        ],
+        "title": "ProgressStage",
+        "type": "string"
+      },
+      "PublishedTier": {
+        "description": "Conventions §3.2; ``availability_run.published_tier``.",
+        "enum": [
+          "A",
+          "B",
+          "C",
+          "REVIEW_REQUIRED"
+        ],
+        "title": "PublishedTier",
+        "type": "string"
+      },
+      "QueryFilters": {
+        "additionalProperties": false,
+        "description": "Research scope controls (J §5 scope bar); ``chat_session.filters``, ``query_run.filters``.",
+        "properties": {
+          "filing_date_from": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filing Date From"
+          },
+          "filing_date_to": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Filing Date To"
+          },
+          "fiscal_years": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Fiscal Years",
+            "type": "array"
+          },
+          "form_families": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/FormFamily"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Form Families"
+          },
+          "include_amendments": {
+            "default": true,
+            "title": "Include Amendments",
+            "type": "boolean"
+          }
+        },
+        "title": "QueryFilters",
+        "type": "object"
+      },
+      "QueryRunSummary": {
+        "additionalProperties": false,
+        "description": "One entry of the session history (J §5: question, status, trace ID).",
+        "properties": {
+          "asked_at": {
+            "format": "date-time",
+            "title": "Asked At",
+            "type": "string"
+          },
+          "calculation_count": {
+            "title": "Calculation Count",
+            "type": "integer"
+          },
+          "citation_count": {
+            "title": "Citation Count",
+            "type": "integer"
+          },
+          "query_run_id": {
+            "format": "uuid",
+            "title": "Query Run Id",
+            "type": "string"
+          },
+          "question": {
+            "maxLength": 2000,
+            "title": "Question",
+            "type": "string"
+          },
+          "scope": {
+            "items": {
+              "$ref": "#/components/schemas/IssuerRef"
+            },
+            "title": "Scope",
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RunStatus"
+          },
+          "trace_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trace Id"
+          },
+          "warning_count": {
+            "title": "Warning Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "query_run_id",
+          "question",
+          "asked_at",
+          "status",
+          "trace_id",
+          "scope",
+          "citation_count",
+          "calculation_count",
+          "warning_count"
+        ],
+        "title": "QueryRunSummary",
+        "type": "object"
+      },
+      "Readiness": {
+        "additionalProperties": false,
+        "properties": {
+          "components": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Components",
+            "type": "array"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ready",
+          "components"
+        ],
+        "title": "Readiness",
+        "type": "object"
+      },
+      "RefusalInfo": {
+        "additionalProperties": false,
+        "description": "Why a run was refused; the text comes from the policy templates (I §12).",
+        "properties": {
+          "decision": {
+            "$ref": "#/components/schemas/PolicyDecision"
+          },
+          "message": {
+            "maxLength": 600,
+            "title": "Message",
+            "type": "string"
+          },
+          "suggestion": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Suggestion"
+          },
+          "template_key": {
+            "title": "Template Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "decision",
+          "template_key",
+          "message"
+        ],
+        "title": "RefusalInfo",
+        "type": "object"
+      },
+      "ReportFilingOutcome": {
+        "description": "Conventions §3.2; Rule 12b-25(b)(2)(iii): the report itself.",
+        "enum": [
+          "filed_by_adjusted_due",
+          "filed_within_extension",
+          "filed_after_extension",
+          "not_filed_extension_open",
+          "not_filed_extension_expired"
+        ],
+        "title": "ReportFilingOutcome",
+        "type": "string"
+      },
+      "RepresentationCheck": {
+        "additionalProperties": false,
+        "description": "C-06 v3: one per Rule 12b-25(b)(2) representation.\n\nOffsets are characters in the whitespace-collapsed normalized text (G §5.3.1).",
+        "properties": {
+          "label_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label Offset"
+          },
+          "layout": {
+            "$ref": "#/components/schemas/Part2Layout"
+          },
+          "marker_count": {
+            "title": "Marker Count",
+            "type": "integer"
+          },
+          "marker_glyph": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marker Glyph"
+          },
+          "marker_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marker Offset"
+          },
+          "rep_id": {
+            "enum": [
+              "REP_EFFORT",
+              "REP_FILING_WITHIN"
+            ],
+            "title": "Rep Id",
+            "type": "string"
+          },
+          "statement": {
+            "enum": [
+              "a",
+              "b"
+            ],
+            "title": "Statement",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/RepresentationEvidenceStatus"
+          }
+        },
+        "required": [
+          "rep_id",
+          "statement",
+          "status",
+          "layout",
+          "label_offset",
+          "marker_offset",
+          "marker_glyph",
+          "marker_count"
+        ],
+        "title": "RepresentationCheck",
+        "type": "object"
+      },
+      "RepresentationEvidenceStatus": {
+        "description": "Conventions §3.2; per statement, ``late_filing_notice.representation_detail[].status``.",
+        "enum": [
+          "marked",
+          "unmarked",
+          "group_marked",
+          "group_unmarked",
+          "marker_missing",
+          "ambiguous",
+          "contradictory",
+          "malformed_marker",
+          "statement_not_found"
+        ],
+        "title": "RepresentationEvidenceStatus",
+        "type": "string"
+      },
+      "ResearchAccepted": {
+        "additionalProperties": false,
+        "properties": {
+          "events_url": {
+            "title": "Events Url",
+            "type": "string"
+          },
+          "query_run_id": {
+            "format": "uuid",
+            "title": "Query Run Id",
+            "type": "string"
+          },
+          "status_url": {
+            "title": "Status Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query_run_id",
+          "status_url",
+          "events_url"
+        ],
+        "title": "ResearchAccepted",
+        "type": "object"
+      },
+      "ResearchRequestBody": {
+        "additionalProperties": false,
+        "properties": {
+          "filters": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QueryFilters"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issuer_ciks": {
+            "anyOf": [
+              {
+                "items": {
+                  "pattern": "^[0-9]{10}$",
+                  "type": "string"
+                },
+                "maxItems": 5,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Overrides the session selection for this question. Omit to use the selection; an empty selection asks an industry-wide question over research-ready issuers.",
+            "title": "Issuer Ciks"
+          },
+          "question": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Question",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question"
+        ],
+        "title": "ResearchRequestBody",
+        "type": "object"
+      },
+      "ResearchRun": {
+        "additionalProperties": false,
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnswerEnvelope"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "progress": {
+            "items": {
+              "$ref": "#/components/schemas/ProgressEvent"
+            },
+            "title": "Progress",
+            "type": "array"
+          },
+          "query_run_id": {
+            "format": "uuid",
+            "title": "Query Run Id",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "running",
+              "finished"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "query_run_id",
+          "state",
+          "progress",
+          "answer"
+        ],
+        "title": "ResearchRun",
+        "type": "object"
+      },
+      "RoundingRule": {
+        "additionalProperties": false,
+        "properties": {
+          "decimals": {
+            "title": "Decimals",
+            "type": "integer"
+          },
+          "display": {
+            "enum": [
+              "percent",
+              "currency_millions",
+              "ratio",
+              "currency"
+            ],
+            "title": "Display",
+            "type": "string"
+          },
+          "mode": {
+            "const": "ROUND_HALF_UP",
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "display",
+          "decimals",
+          "mode"
+        ],
+        "title": "RoundingRule",
+        "type": "object"
+      },
+      "RunStatus": {
+        "description": "Conventions §3.6 final outcomes; ``query_run.status`` also allows ``running`` (sql/0010).",
+        "enum": [
+          "completed",
+          "abstained",
+          "refused",
+          "needs_clarification",
+          "failed",
+          "timed_out",
+          "budget_exhausted"
+        ],
+        "title": "RunStatus",
+        "type": "string"
+      },
+      "SecReportingStatus": {
+        "description": "Conventions §3.1; ``issuer.sec_reporting_status`` (G §4.4).",
+        "enum": [
+          "active",
+          "inactive",
+          "deregistered",
+          "never_periodic",
+          "unknown"
+        ],
+        "title": "SecReportingStatus",
+        "type": "string"
+      },
+      "SelectionRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "filters": {
+            "$ref": "#/components/schemas/QueryFilters"
+          },
+          "issuer_ciks": {
+            "items": {
+              "pattern": "^[0-9]{10}$",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Issuer Ciks",
+            "type": "array"
+          }
+        },
+        "title": "SelectionRequest",
+        "type": "object"
+      },
+      "ServiceMode": {
+        "enum": [
+          "demo",
+          "live"
+        ],
+        "title": "ServiceMode",
+        "type": "string"
+      },
+      "SessionState": {
+        "additionalProperties": false,
+        "description": "Row of ``chat_session`` as the UI sees it (E §3.10).",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "filters": {
+            "$ref": "#/components/schemas/QueryFilters"
+          },
+          "last_active_at": {
+            "format": "date-time",
+            "title": "Last Active At",
+            "type": "string"
+          },
+          "selected_issuer_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Selected Issuer Ids",
+            "type": "array"
+          },
+          "session_id": {
+            "format": "uuid",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ChatSessionStatus"
+          }
+        },
+        "required": [
+          "session_id",
+          "status",
+          "selected_issuer_ids",
+          "filters",
+          "created_at",
+          "last_active_at"
+        ],
+        "title": "SessionState",
+        "type": "object"
+      },
+      "SicObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "first_observed_at": {
+            "format": "date-time",
+            "title": "First Observed At",
+            "type": "string"
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "last_observed_at": {
+            "format": "date-time",
+            "title": "Last Observed At",
+            "type": "string"
+          },
+          "sic": {
+            "pattern": "^[0-9]{4}$",
+            "title": "Sic",
+            "type": "string"
+          },
+          "sic_description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sic Description"
+          },
+          "source": {
+            "enum": [
+              "submissions_api",
+              "bulk_submissions_zip",
+              "filing_header"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sic",
+          "sic_description",
+          "source",
+          "first_observed_at",
+          "last_observed_at",
+          "is_current"
+        ],
+        "title": "SicObservation",
+        "type": "object"
+      },
+      "StageStatus": {
+        "description": "Conventions §3.3; the four ``filing.<stage>_status`` columns (E §3.4).",
+        "enum": [
+          "not_requested",
+          "pending",
+          "running",
+          "succeeded",
+          "failed",
+          "skipped"
+        ],
+        "title": "StageStatus",
+        "type": "string"
+      },
+      "SystemStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "calculations_available": {
+            "title": "Calculations Available",
+            "type": "boolean"
+          },
+          "catalogue_as_of": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Catalogue As Of"
+          },
+          "chat_available": {
+            "title": "Chat Available",
+            "type": "boolean"
+          },
+          "chat_unavailable_reason": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chat Unavailable Reason"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/components/schemas/ComponentStatus"
+            },
+            "title": "Components",
+            "type": "array"
+          },
+          "contract_version": {
+            "title": "Contract Version",
+            "type": "string"
+          },
+          "mode": {
+            "$ref": "#/components/schemas/ServiceMode"
+          }
+        },
+        "required": [
+          "mode",
+          "components",
+          "chat_available",
+          "calculations_available",
+          "catalogue_as_of",
+          "contract_version"
+        ],
+        "title": "SystemStatus",
+        "type": "object"
+      },
+      "TickerObservation": {
+        "additionalProperties": false,
+        "properties": {
+          "exchange": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exchange"
+          },
+          "first_observed_at": {
+            "format": "date-time",
+            "title": "First Observed At",
+            "type": "string"
+          },
+          "is_current": {
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "last_observed_at": {
+            "format": "date-time",
+            "title": "Last Observed At",
+            "type": "string"
+          },
+          "source": {
+            "enum": [
+              "submissions_api",
+              "bulk_submissions_zip",
+              "company_tickers_exchange",
+              "cover_page_xbrl"
+            ],
+            "title": "Source",
+            "type": "string"
+          },
+          "ticker": {
+            "pattern": "^[A-Z0-9.\\-]{1,12}$",
+            "title": "Ticker",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ticker",
+          "exchange",
+          "source",
+          "first_observed_at",
+          "last_observed_at",
+          "is_current"
+        ],
+        "title": "TickerObservation",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "WarningCode": {
+        "description": "Conventions §3.6a, complete value set; user-facing texts are in J §6.",
+        "enum": [
+          "STALE_AVAILABILITY",
+          "OVERDUE_FILING",
+          "PARTIAL_TIER",
+          "FACTS_MISSING",
+          "AMENDMENT_EVIDENCE",
+          "RECAST_VALUES",
+          "NON_ALIGNED_FISCAL_PERIODS",
+          "NON_USD_UNITS",
+          "PARSE_LOW_CONFIDENCE",
+          "NOT_INDEXED",
+          "FOREIGN_DOMICILE",
+          "TAG_SWITCH",
+          "CONCEPT_VARIANT_USED",
+          "NEGATIVE_DENOMINATOR",
+          "DEBT_COMPONENTS_PARTIAL",
+          "CALCULATED_NOT_ADJUSTED",
+          "GROSS_PROFIT_MISMATCH",
+          "INCORPORATED_BY_REFERENCE",
+          "EVIDENCE_BROADENED",
+          "REQUIRES_FILING_LEVEL_XBRL"
+        ],
+        "title": "WarningCode",
+        "type": "string"
+      }
+    },
+    "securitySchemes": {
+      "VisitorSession": {
+        "in": "header",
+        "name": "X-CII-Session",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "description": "Research and financial analysis of US chemical-industry issuers from public SEC filings. Factual analysis only; not investment, legal or compliance advice. Session-protected routes need the X-CII-Session header obtained from POST /api/v1/sessions after accepting the visitor advisory.",
+    "title": "Chemical Industries Intelligence API",
+    "version": "v1 (0.1.0)"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/advisory": {
+      "get": {
+        "description": "The visitor advisory and data-handling notice that must be accepted.",
+        "operationId": "advisory_api_v1_advisory_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdvisoryDocument"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Advisory",
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/api/v1/compare": {
+      "post": {
+        "description": "Compare 2-5 issuers on 1-6 metrics with alignment and non-comparability notes.",
+        "operationId": "compare_api_v1_compare_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompareRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComparisonResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "VisitorSession": []
+          }
+        ],
+        "summary": "Compare",
+        "tags": [
+          "financials"
+        ]
+      }
+    },
+    "/api/v1/financial-analysis": {
+      "post": {
+        "description": "Deterministic metric calculations with full traces (no model involved).",
+        "operationId": "financial_analysis_api_v1_financial_analysis_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinancialAnalysisRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialAnalysisResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "VisitorSession": []
+          }
+        ],
+        "summary": "Financial Analysis",
+        "tags": [
+          "financials"
+        ]
+      }
+    },
+    "/api/v1/issuers": {
+      "get": {
+        "description": "Search the dynamically discovered issuer catalogue (CIK is the identity).",
+        "operationId": "list_issuers_api_v1_issuers_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "text",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 100,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Text"
+            }
+          },
+          {
+            "in": "query",
+            "name": "classification",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/IndustryClassification"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Classification"
+            }
+          },
+          {
+            "in": "query",
+            "name": "business_category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/BusinessCategory"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Business Category"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_foreign_domiciled",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Foreign Domiciled",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "tier",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/PublishedTier"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Tier"
+            }
+          },
+          {
+            "in": "query",
+            "name": "include_inactive",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Include Inactive",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_CatalogueEntry_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "List Issuers",
+        "tags": [
+          "issuers"
+        ]
+      }
+    },
+    "/api/v1/issuers/{cik}": {
+      "get": {
+        "operationId": "get_issuer_api_v1_issuers__cik__get",
+        "parameters": [
+          {
+            "description": "SEC CIK (1-10 digits).",
+            "in": "path",
+            "name": "cik",
+            "required": true,
+            "schema": {
+              "description": "SEC CIK (1-10 digits).",
+              "pattern": "^[0-9]{1,10}$",
+              "title": "Cik",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuerProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Issuer",
+        "tags": [
+          "issuers"
+        ]
+      }
+    },
+    "/api/v1/issuers/{cik}/availability": {
+      "get": {
+        "description": "The latest availability run (365-date filing window, tier and reasons).",
+        "operationId": "get_availability_api_v1_issuers__cik__availability_get",
+        "parameters": [
+          {
+            "description": "SEC CIK (1-10 digits).",
+            "in": "path",
+            "name": "cik",
+            "required": true,
+            "schema": {
+              "description": "SEC CIK (1-10 digits).",
+              "pattern": "^[0-9]{1,10}$",
+              "title": "Cik",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailabilityResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Availability",
+        "tags": [
+          "issuers"
+        ]
+      }
+    },
+    "/api/v1/issuers/{cik}/filings": {
+      "get": {
+        "description": "Registered filings with SEC source URLs, artifacts (hash prefixes) and stage status.",
+        "operationId": "get_filings_api_v1_issuers__cik__filings_get",
+        "parameters": [
+          {
+            "description": "SEC CIK (1-10 digits).",
+            "in": "path",
+            "name": "cik",
+            "required": true,
+            "schema": {
+              "description": "SEC CIK (1-10 digits).",
+              "pattern": "^[0-9]{1,10}$",
+              "title": "Cik",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "form_family",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "$ref": "#/components/schemas/FormFamily"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Form Family"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fiscal_year",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fiscal Year"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Page",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_FilingLineageView_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Filings",
+        "tags": [
+          "issuers"
+        ]
+      }
+    },
+    "/api/v1/issuers/{cik}/financials": {
+      "get": {
+        "description": "Reported XBRL values and deterministic metrics for one period, with provenance.",
+        "operationId": "get_financials_api_v1_issuers__cik__financials_get",
+        "parameters": [
+          {
+            "description": "SEC CIK (1-10 digits).",
+            "in": "path",
+            "name": "cik",
+            "required": true,
+            "schema": {
+              "description": "SEC CIK (1-10 digits).",
+              "pattern": "^[0-9]{1,10}$",
+              "title": "Cik",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "period",
+            "required": false,
+            "schema": {
+              "default": "latest_fy",
+              "pattern": "^(latest_fy|fiscal_year|latest_quarter|fiscal_quarter|latest_instant)$",
+              "title": "Period",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fiscal_year",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2100,
+                  "minimum": 1990,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fiscal Year"
+            }
+          },
+          {
+            "in": "query",
+            "name": "fiscal_quarter",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 3,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Fiscal Quarter"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Financials",
+        "tags": [
+          "financials"
+        ]
+      }
+    },
+    "/api/v1/issuers/{cik}/refresh": {
+      "post": {
+        "description": "Queue an availability refresh for the worker (deduplicated per 15 minutes).",
+        "operationId": "refresh_issuer_api_v1_issuers__cik__refresh_post",
+        "parameters": [
+          {
+            "description": "SEC CIK (1-10 digits).",
+            "in": "path",
+            "name": "cik",
+            "required": true,
+            "schema": {
+              "description": "SEC CIK (1-10 digits).",
+              "pattern": "^[0-9]{1,10}$",
+              "title": "Cik",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobRef"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "VisitorSession": []
+          }
+        ],
+        "summary": "Refresh Issuer",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs": {
+      "get": {
+        "description": "Background jobs requested by this session.",
+        "operationId": "list_jobs_api_v1_jobs_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/JobStatusView"
+                  },
+                  "title": "Response List Jobs Api V1 Jobs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "VisitorSession": []
+          }
+        ],
+        "summary": "List Jobs",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{job_id}": {
+      "get": {
+        "operationId": "get_job_api_v1_jobs__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStatusView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "VisitorSession": []
+          }
+        ],
+        "summary": "Get Job",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/metrics": {
+      "get": {
+        "description": "The deterministic metric catalogue (definitions and non-equivalences).",
+        "operationId": "metrics_api_v1_metrics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MetricSummary"
+                  },
+                  "title": "Response Metrics Api V1 Metrics Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Metrics",
+        "tags": [
+          "financials"
+        ]
+      }
+    },
+    "/api/v1/research": {
+      "get": {
+        "operationId": "research_history_api_v1_research_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/QueryRunSummary"
+                  },
+                  "title": "Response Research History Api V1 Research Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "VisitorSession": []
+          }
+        ],
+        "summary": "Research History",
+        "tags": [
+          "research"
+        ]
+      },
+      "post": {
+        "description": "Start a cited research answer; poll the status URL or stream the events URL.",
+        "operationId": "start_research_api_v1_research_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResearchRequestBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchAccepted"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "VisitorSession": []
+          }
+        ],
+        "summary": "Start Research",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/research/{query_run_id}": {
+      "get": {
+        "operationId": "research_status_api_v1_research__query_run_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "query_run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Query Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResearchRun"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "VisitorSession": []
+          }
+        ],
+        "summary": "Research Status",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/research/{query_run_id}/events": {
+      "get": {
+        "description": "Server-sent events: ``progress`` events, then one ``answer`` event, then the end.",
+        "operationId": "research_events_api_v1_research__query_run_id__events_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "query_run_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Query Run Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "text/event-stream": {}
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "VisitorSession": []
+          }
+        ],
+        "summary": "Research Events",
+        "tags": [
+          "research"
+        ]
+      }
+    },
+    "/api/v1/sessions": {
+      "post": {
+        "description": "Open an anonymous session by accepting the current advisory (no account needed).",
+        "operationId": "open_session_api_v1_sessions_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenSessionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenedSession"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Open Session",
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/api/v1/sessions/current": {
+      "delete": {
+        "operationId": "close_session_api_v1_sessions_current_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "VisitorSession": []
+          }
+        ],
+        "summary": "Close Session",
+        "tags": [
+          "session"
+        ]
+      },
+      "get": {
+        "operationId": "current_session_api_v1_sessions_current_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "VisitorSession": []
+          }
+        ],
+        "summary": "Current Session",
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/api/v1/sessions/current/selection": {
+      "put": {
+        "description": "Select up to five companies and default filters for research questions.",
+        "operationId": "update_selection_api_v1_sessions_current_selection_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SelectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionState"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "security": [
+          {
+            "VisitorSession": []
+          }
+        ],
+        "summary": "Update Selection",
+        "tags": [
+          "session"
+        ]
+      }
+    },
+    "/api/v1/status": {
+      "get": {
+        "operationId": "status_api_v1_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Status",
+        "tags": [
+          "status"
+        ]
+      }
+    },
+    "/health/live": {
+      "get": {
+        "description": "Liveness: the process answers. Checks nothing else.",
+        "operationId": "live_health_live_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveStatus"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Live",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "description": "Readiness: the database (if configured) answers. Never spends provider quota.",
+        "operationId": "ready_health_ready_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Ready",
+        "tags": [
+          "health"
+        ]
+      }
+    }
+  }
+}
