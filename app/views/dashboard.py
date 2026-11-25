@@ -8,7 +8,7 @@ import streamlit as st
 from app import state
 from app.components import charts
 from app.components.chips import banner, chip, health_chip, measure_text, render_chips
-from app.components.format import fmt_et, relative
+from app.components.format import fmt_et, job_kind, relative
 from app.components.guard import call
 from app.components.layout import footer, page_header
 from app.components.safe import plain
@@ -85,7 +85,7 @@ with left:
     m[2].metric("Failed (24 h)", measure_text(ing.failed_24h))
     if ing.recent:
         jobs = pd.DataFrame(
-            [{"Job": j.kind.replace("_", " ").capitalize(), "Status": j.status.capitalize(), "Started": fmt_et(j.started_at), "Note": j.message or j.error_code or ""} for j in ing.recent]
+            [{"Job": job_kind(j.kind), "Status": j.status.capitalize(), "Started": fmt_et(j.started_at), "Note": j.message or j.error_code or ""} for j in ing.recent]
         )
         st.dataframe(jobs, hide_index=True, width="stretch", key="cii-dash-jobs")
 with right:

@@ -11,7 +11,15 @@ import streamlit as st
 from app import state
 from app.api.models import FilingFilters
 from app.components import selection
-from app.components.chips import banner, chip, class_chip, readiness_chip, render_chips, tier_chip
+from app.components.chips import (
+    banner,
+    chip,
+    class_chip,
+    readiness_chip,
+    render_chips,
+    show_provenance,
+    tier_chip,
+)
 from app.components.format import fmt_date, fmt_et, relative
 from app.components.guard import call
 from app.components.layout import footer, page_header
@@ -23,8 +31,8 @@ client = state.client()
 index = state.catalogue_index()
 cik = state.current_issuer() or st.query_params.get("cik")
 
+page_header("Issuer detail", "Identity, eligibility, availability and sources for one issuer.")
 if not index:
-    page_header("Issuer detail", "Identity, eligibility, availability and sources for one issuer.")
     banner("bad", "<b>The catalogue is unavailable.</b> Try again shortly.")
     footer()
     st.stop()
@@ -33,18 +41,18 @@ options = sorted(index.values(), key=lambda i: i.name.lower())
 default = next((n for n, i in enumerate(options) if i.cik == cik), None)
 chosen = st.selectbox("Issuer", [i.cik for i in options], index=default, format_func=lambda c: selection.label_for(index[c]), placeholder="Choose an issuer", key="cii-iss-pick")
 if chosen is None:
-    page_header("Issuer detail", "Identity, eligibility, availability and sources for one issuer.")
     st.info("Choose an issuer above, or open one from the Issuer explorer.", icon=":material/info:")
     footer()
     st.stop()
 state.open_issuer(chosen)
 fetched = call(lambda: client.get_issuer(chosen), what="The issuer record")
 if fetched is None:
-    page_header("Issuer detail", "Identity, eligibility, availability and sources for one issuer.")
     footer()
     st.stop()
 i = fetched.data
-page_header(i.name, f"CIK {i.cik} · {i.sic_description} (SIC {i.sic})", fetched=fetched)
+st.header(i.name)
+st.caption(f"CIK {i.cik} · {i.sic_description} (SIC {i.sic})")
+show_provenance(fetched)
 render_chips(tier_chip(i.availability_tier), class_chip(i.classification), readiness_chip(i.readiness, ready=i.research_ready), chip(i.domicile.label, "neutral"))
 for w in i.warnings:
     banner({"info": "info", "caution": "warn", "critical": "bad"}[w.severity], f"<b>{escape(w.code.replace('_', ' ').title())}.</b> {escape(w.message)}")
@@ -60,7 +68,7 @@ if c.button("Financial analysis", key="cii-iss-fin", icon=":material/query_stats
     st.session_state["cii.fin_cik"] = i.cik
     st.switch_page("views/financials.py")
 
-left, right = st.columns([3, 2], gap="large")
+left, right = st.columns([1, 1], gap="large")
 with left:
     with st.container(key="cii-panel-identity"):
         st.subheader("Identity")

@@ -118,3 +118,16 @@ def period_range(start: date | None, end: date | None) -> str:
     if start and end:
         return f"{start.isoformat()} → {end.isoformat()}"
     return f"as of {end.isoformat()}" if end else EM_DASH
+
+
+JOB_KINDS = {
+    "catalogue_refresh": "Catalogue refresh",
+    "availability_check": "Availability check",
+    "filing_ingest": "Filing ingest",
+    "xbrl_extract": "XBRL extract",
+    "index_build": "Index build",
+}
+
+
+def job_kind(kind: str) -> str:
+    return JOB_KINDS.get(kind, title_code(kind))

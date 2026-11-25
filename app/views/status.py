@@ -12,7 +12,7 @@ import streamlit as st
 
 from app import state
 from app.components.chips import banner, chip, health_chip, measure_text, render_chips
-from app.components.format import fmt_et, relative
+from app.components.format import fmt_et, job_kind, relative
 from app.components.guard import call
 from app.components.layout import footer, page_header
 from app.components.safe import code, plain
@@ -63,7 +63,7 @@ with left:
     k[1].metric("Queued", measure_text(ing.queued))
     k[2].metric("Failed (24 h)", measure_text(ing.failed_24h))
     if ing.recent:
-        st.dataframe(pd.DataFrame([{"Job": j.kind.replace("_", " ").capitalize(), "Status": j.status.capitalize(), "Started": fmt_et(j.started_at), "Finished": fmt_et(j.finished_at), "Error": j.error_code or "", "Note": j.message or ""} for j in ing.recent]), hide_index=True, width="stretch", key="cii-status-jobs")
+        st.dataframe(pd.DataFrame([{"Job": job_kind(j.kind), "Status": j.status.capitalize(), "Started": fmt_et(j.started_at), "Finished": fmt_et(j.finished_at), "Error": j.error_code or "", "Note": j.message or ""} for j in ing.recent]), hide_index=True, width="stretch", key="cii-status-jobs")
 with right:
     st.subheader("Processing failures")
     if not s.failures:

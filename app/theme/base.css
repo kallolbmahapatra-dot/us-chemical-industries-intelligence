@@ -47,3 +47,6 @@ code { background: var(--cii-surface-2); color: var(--cii-ink-2); border-radius:
 /* Multiselect tags: quiet tint instead of a solid primary block */
 [data-testid="stMultiSelectTagsContainer"] [data-tag] { background: var(--cii-accent-tint) !important; color: var(--cii-accent-ink) !important; border: 1px solid #bcd2ee; }
 [data-testid="stMultiSelectTagsContainer"] [data-tag] span, [data-testid="stMultiSelectTagsContainer"] [data-tag] svg { color: var(--cii-accent-ink) !important; fill: var(--cii-accent-ink) !important; }
+
+/* Metric values never truncate ("Unavailable" must stay readable) */
+[data-testid="stMetricValue"] { font-size: 1.7rem; overflow: visible; text-overflow: clip; white-space: normal; line-height: 1.2; }

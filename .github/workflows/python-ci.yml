@@ -42,12 +42,14 @@ jobs:
         run: python -m pip install --upgrade pip && python -m pip install "uv==0.11.32"
       - name: Verify dependency lock is current
         run: uv lock --check
-      - name: Install locked package and development dependencies
-        run: uv sync --locked --extra dev --python 3.12
+      - name: Install locked package, UI and development dependencies
+        run: uv sync --locked --extra dev --extra ui --python 3.12
       - name: Run unit tests (warnings are errors)
         run: uv run --locked python -W error -m pytest -W error
       - name: Lint
-        run: uv run --locked ruff check cii tests
+        run: uv run --locked ruff check cii app tests tools
+      - name: Verify the generated API contract is current
+        run: uv run --locked python tools/export_openapi.py --check
 
   # N §2: "Security: pytest, gitleaks, pip-audit" on every merge.
   security-scans:
@@ -68,7 +70,7 @@ jobs:
         # The hash-locked runtime and development set, exactly as uv.lock resolves it. Fails on any
         # known vulnerability, and on a requirement without a hash.
         run: |
-          uv export --locked --extra dev --no-emit-project --format requirements-txt \
+          uv export --locked --extra dev --extra ui --no-emit-project --format requirements-txt \
             -o "$RUNNER_TEMP/locked-requirements.txt"
           pip-audit --require-hashes --disable-pip -r "$RUNNER_TEMP/locked-requirements.txt"
       - name: Install gitleaks (pinned release, checksum verified)

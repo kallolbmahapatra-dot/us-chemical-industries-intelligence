@@ -22,7 +22,7 @@ def test_issuer_page_shows_identity_eligibility_availability_quality_and_sources
     open_issuer(app, MRDP)
     text = all_text(app)
     html = html_text(app)
-    assert [t.value for t in app.title] == ["Meridian Polymer Holdings (Demo)"]
+    assert [t.value for t in app.title] == ["Issuer detail"] and [h.value for h in app.header] == ["Meridian Polymer Holdings (Demo)"]
     for needle in ("0099000101", "MRDP-DEMO", "NYSE", "SIC 2821", "Delaware, US", "Large accelerated filer", "Fiscal year end", "Latest reporting period", "FY2025"):
         assert needle in html or needle in text, needle
     assert "Business description" in text and "Synthetic fixture (not a filing)" in text
@@ -38,6 +38,8 @@ def test_issuer_page_lists_filing_history_and_company_facts_coverage(app):
     open_issuer(app, MRDP)
     hist = next(df.value for df in app.dataframe if "Accession" in df.value.columns)
     assert len(hist) >= 8 and set(hist["Form"]) >= {"10-K", "10-Q", "8-K"}
+    assert "SEC link" not in hist.columns  # demo filings carry no verified link, so the column is not shown
+    assert not hist.isna().any().any() and "None" not in set(hist["Period"]) and "—" in set(hist["Period"])  # 8-Ks have no period
     cov = next(df.value for df in app.dataframe if "Concept" in df.value.columns)
     assert len(cov) == 10 and (cov["Present"] == "Yes").all()
 
@@ -80,7 +82,7 @@ def test_issuer_page_opens_a_filing_in_the_evidence_explorer(app):
 def test_issuer_page_deep_link_by_query_parameter(app):
     app.query_params["cik"] = PNCB
     goto(app, "issuer")
-    assert [t.value for t in app.title] == ["Pinnacle Cleaning Brands (Demo)"]
+    assert [h.value for h in app.header] == ["Pinnacle Cleaning Brands (Demo)"]
 
 
 # ------------------------------------------------------------------------------------------ comparison

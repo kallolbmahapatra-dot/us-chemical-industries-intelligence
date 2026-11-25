@@ -103,7 +103,8 @@ with st.expander("Period, filing and mode filters", icon=":material/tune:"):
 accepted = bool(adv and render_gate(adv.data, key="cii-adv-res"))
 
 # ------------------------------------------------------------------------------------------ layout
-main, side = st.columns([3, 2], gap="large")
+with st.container(key="cii-research-split"):  # stacks on tablets (see components.css)
+    main, side = st.columns([3, 2], gap="large")
 evidence_slot = side.container()
 
 now = datetime.now(UTC)

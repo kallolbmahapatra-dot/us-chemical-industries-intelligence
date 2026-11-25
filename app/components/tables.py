@@ -61,26 +61,31 @@ ISSUER_COLUMN_CONFIG = {
 
 
 def filing_frame(filings: Iterable[FilingSummary]) -> pd.DataFrame:
-    return pd.DataFrame(
-        [
-            {
-                "Filed": f.filing_date,
-                "Form": f.form.value,
-                "Issuer": f.issuer_name,
-                "CIK": f.cik,
-                "Accession": f.accession,
-                "Period": f.period_of_report,
-                "Processing": f.processing.replace("_", " ").capitalize(),
-                "SEC link": f.sec_document_url or None,
-            }
-            for f in filings
-        ]
-    )
+    """One row per filing. Dates are ISO text (sortable, and a missing value is an em dash, never "None"). The SEC
+    link column appears only when at least one verified link exists."""
+    items = list(filings)
+    rows = [
+        {
+            "Filed": fmt_date(f.filing_date),
+            "Form": f.form.value,
+            "Issuer": f.issuer_name,
+            "CIK": f.cik,
+            "Accession": f.accession,
+            "Period": fmt_date(f.period_of_report),
+            "Processing": f.processing.replace("_", " ").capitalize(),
+            "SEC link": f.sec_document_url,
+        }
+        for f in items
+    ]
+    frame = pd.DataFrame(rows)
+    if frame.empty or frame["SEC link"].isna().all():
+        frame = frame.drop(columns=["SEC link"], errors="ignore")
+    return frame
 
 
 FILING_COLUMN_CONFIG = {
-    "Filed": st.column_config.DateColumn("Filed", format="YYYY-MM-DD", width=105),
-    "Period": st.column_config.DateColumn("Period", format="YYYY-MM-DD", width=105),
+    "Filed": st.column_config.TextColumn("Filed", width=105),
+    "Period": st.column_config.TextColumn("Period", width=105),
     "Form": st.column_config.TextColumn("Form", width=70),
     "Issuer": st.column_config.TextColumn("Issuer", width=250),
     "CIK": st.column_config.TextColumn("CIK", width=105),
