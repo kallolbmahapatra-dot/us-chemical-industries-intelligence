@@ -48,6 +48,20 @@ GitHub Actions run [45513276249](https://github.com/kallolbmahapatra-dot/us-chem
 
 Only documentation changes followed that tested code commit. No live provider operation or deployment was performed.
 
+## 2A. UI phase completed — PR #21
+
+- UI implementation branch: `feat/ui-full-application-20261125`.
+- PR: [#21](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/21), draft, base is this remediation branch.
+- Branch head at review: `116bdd918429162360888f1443c998b41aad3818`.
+- UI report, file-change register and test evidence are in `docs/implementation/PHASE_UI_*`.
+- UI PR changes 110 paths and implements nine pages, typed HTTP client, mock backend, generated OpenAPI v1.0.0 and browser evidence.
+- UI test evidence: 927 tests and Ruff passed locally; browser journey/axe evidence recorded. Product backend/live integrations were not tested.
+- GitHub Actions: unit-tests job passed; security-scans job failed on one `generic-api-key` finding in inherited `tests/unit/contracts/test_deterministic_ids.py` line 259. The flagged value is a deterministic SHA-256 test assertion, not shown to be a credential. A narrowly scoped exact file/rule/value allowlist is recommended; do not suppress broader tests.
+- No reviews or review threads had been submitted at the time of review. PR remains draft; do not merge until Gitleaks and CI are green and contract coordination is complete.
+- API contract: `docs/api/cii-api-v1.yaml` is proposed, 18 operations; contract questions A1–A7 are captured in `docs/api/BACKEND_CONTRACT_DECISIONS_A1_A7_20261125.md`.
+- UI/backend HTTP boundary proposal: `docs/decisions/ADR-0018-ui-backend-http-boundary.md`; owner approval pending.
+- Visitor advisory is draft; do not launch publicly until operational logging, retention and processor-sharing facts are verified and the advisory is finalized.
+
 ## 3. Open implementation and approval gates
 
 | ID | Remaining work | Dependency / acceptance condition | Live operation? |
