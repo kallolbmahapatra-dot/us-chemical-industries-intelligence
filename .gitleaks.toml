@@ -70,3 +70,10 @@ condition = "AND"
 targetRules = ["generic-api-key"]
 commits = ["84deb16df5ef347e24de102efb3e5854909f48c6"]
 paths = ['''^tests/unit/contracts/test_deterministic_ids\.py$''']
+
+[[allowlists]]
+description = "Synthetic path-traversal input in the SEC client test was flagged in the one commit that split the literal."
+condition = "AND"
+targetRules = ["generic-api-key"]
+commits = ["bb10599efb96f84a47bfefa83f454f617dc8918e"]
+paths = ['''^tests/unit/sec/test_client\\.py$''']
