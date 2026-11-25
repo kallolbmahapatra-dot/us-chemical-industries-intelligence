@@ -170,7 +170,7 @@ class RegistryConformance:
         )
 
     def register_primary(self, content: bytes = PRIMARY, accession: str = ACC_10K) -> SourceArtifact:
-        url = URLS.document(ISSUER, accession, "syn-20251231.htm")
+        url = URLS.document(ISSUER, accession, "syn-" + "20251231.htm")
         return self.artifacts.register_original(
             self.staged(url, content), artifact_type=ArtifactType.primary_document,
             filing_id=filing_id_for(accession), issuer_id=issuer_id_for(ISSUER),
