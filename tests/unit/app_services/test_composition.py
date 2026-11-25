@@ -132,9 +132,9 @@ def client(app: Application) -> Iterator[TestClient]:
 
 
 def _session(client: TestClient) -> dict[str, str]:
-    advisory = client.get("/api/v1/advisory").json()
+    advisory = client.get("/api/internal/v1/advisory").json()
     opened = client.post(
-        "/api/v1/sessions",
+        "/api/internal/v1/sessions",
         json={"advisory_version": advisory["version"], "accept_data_handling": True},
     )
     assert opened.status_code == 201
@@ -145,20 +145,20 @@ def test_the_composed_api_serves_status_and_an_empty_catalogue(client: TestClien
     assert client.get("/health/live").json() == {"status": "ok"}
     ready = client.get("/health/ready")
     assert ready.status_code == 200
-    status = client.get("/api/v1/status").json()
+    status = client.get("/api/internal/v1/status").json()
     assert status["mode"] == "live"
     assert status["chat_available"] is False
     assert "not configured" in status["chat_unavailable_reason"]
-    page = client.get("/api/v1/issuers").json()
+    page = client.get("/api/internal/v1/issuers").json()
     assert page["items"] == [] and page["total"] == 0
-    metrics: list[dict[str, Any]] = client.get("/api/v1/metrics").json()
+    metrics: list[dict[str, Any]] = client.get("/api/internal/v1/metrics").json()
     assert {"gross_margin_fy", "revenue_fy"} <= {m["metric_id"] for m in metrics}
 
 
 def test_research_is_refused_up_front_when_chat_is_unavailable(client: TestClient) -> None:
     headers = _session(client)
     response = client.post(
-        "/api/v1/research", json={"question": "What drove margins?"}, headers=headers
+        "/api/internal/v1/research", json={"question": "What drove margins?"}, headers=headers
     )
     assert response.status_code == 503
     body = response.json()["error"]
@@ -167,6 +167,6 @@ def test_research_is_refused_up_front_when_chat_is_unavailable(client: TestClien
 
 
 def test_unknown_issuer_is_a_404_style_input_error(client: TestClient) -> None:
-    response = client.get("/api/v1/issuers/0000000001")
+    response = client.get("/api/internal/v1/issuers/0000000001")
     assert response.status_code in (404, 422)
     assert response.json()["error"]["code"] == "INPUT_INVALID_ISSUER"

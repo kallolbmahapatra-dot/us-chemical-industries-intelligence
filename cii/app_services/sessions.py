@@ -8,8 +8,13 @@ identifies the visitor.
 
 Rules implemented here:
 
-* A session is created only with ``accepted=True`` and the advisory version currently in force;
-  the accepted version and time are recorded (``advisory_version``, ``advisory_accepted_at``).
+* ``open`` creates a session only with ``accepted=True`` and the advisory version currently in
+  force; the accepted version and time are recorded (``advisory_version``, ``advisory_accepted_at``).
+* The canonical public API v1 (ADR-0018) uses two steps instead: ``create_pending`` issues a token
+  for a session that has not accepted anything yet (both advisory columns NULL, which migration
+  0015's ``ck_session_advisory_pair`` allows), and ``accept`` records the acceptance of the current
+  version for the session the bearer token identifies. ``resolve_accepted`` refuses a pending
+  session with ``advisory_not_accepted``, so no research runs before acceptance.
 * A session expires ``ttl`` after its last activity; an expired or closed session is refused.
 * The selection holds at most five issuers (D-35; DDL CHECK) and is validated by the caller.
 * Tokens are compared only through their keyed hash; a malformed token is refused without a
@@ -73,8 +78,8 @@ class SessionRecord:
     status: ChatSessionStatus
     selected_issuer_ids: tuple[UUID, ...]
     filters: QueryFilters
-    advisory_version: str
-    advisory_accepted_at: datetime
+    advisory_version: str | None  # None until the advisory is accepted (two-step flow)
+    advisory_accepted_at: datetime | None
     created_at: datetime
     last_active_at: datetime
     expires_at: datetime
@@ -88,6 +93,10 @@ class SessionRecord:
             created_at=self.created_at,
             last_active_at=self.last_active_at,
         )
+
+    @property
+    def advisory_accepted(self) -> bool:
+        return self.advisory_accepted_at is not None
 
     @property
     def requester(self) -> str:
@@ -181,7 +190,8 @@ class PostgresSessionRepository:
                     "UPDATE cii.chat_session SET status = :status, "
                     "selected_issuer_ids = CAST(:selected AS uuid[]), "
                     "filters = CAST(:filters AS jsonb), last_active_at = :last_active_at, "
-                    "expires_at = :expires_at WHERE session_id = :session_id"
+                    "expires_at = :expires_at, advisory_version = :advisory_version, "
+                    "advisory_accepted_at = :advisory_accepted_at WHERE session_id = :session_id"
                 ),
                 self._parameters(record),
             )
@@ -277,6 +287,54 @@ class VisitorSessionService:
         )
         self._repository.create(record)
         return OpenedSession(token=token, record=record)
+
+    def create_pending(self) -> OpenedSession:
+        """A session that has not accepted the advisory yet (canonical API v1, ADR-0018).
+
+        The token is returned once; only its keyed hash is stored. Research is refused until
+        ``accept`` records the acceptance of the advisory version in force.
+        """
+        now = self._clock.now()
+        token = secrets.token_urlsafe(SESSION_TOKEN_BYTES)
+        record = SessionRecord(
+            session_id=uuid.uuid4(),
+            user_ref=self.user_ref_for(token),
+            status=ChatSessionStatus.active,
+            selected_issuer_ids=(),
+            filters=QueryFilters(),
+            advisory_version=None,
+            advisory_accepted_at=None,
+            created_at=now,
+            last_active_at=now,
+            expires_at=now + self._ttl,
+        )
+        self._repository.create(record)
+        return OpenedSession(token=token, record=record)
+
+    def accept(self, record: SessionRecord, *, advisory_version: str) -> SessionRecord:
+        """Record explicit acceptance of the advisory version in force (idempotent per version).
+
+        A different version than the one in force is refused with ``advisory_not_accepted``.
+        Accepting again keeps the first acceptance time.
+        """
+        if advisory_version != self._advisory_version:
+            raise SessionAccessError("advisory_not_accepted")
+        if record.advisory_version == advisory_version and record.advisory_accepted_at is not None:
+            return record
+        updated = replace(
+            record,
+            advisory_version=advisory_version,
+            advisory_accepted_at=self._clock.now(),
+        )
+        self._repository.save(updated)
+        return updated
+
+    def resolve_accepted(self, token: str | None, *, touch: bool = True) -> SessionRecord:
+        """``resolve`` plus the advisory gate: the current version must have been accepted."""
+        record = self.resolve(token, touch=touch)
+        if record.advisory_version != self._advisory_version or record.advisory_accepted_at is None:
+            raise SessionAccessError("advisory_not_accepted")
+        return record
 
     def resolve(self, token: str | None, *, touch: bool = True) -> SessionRecord:
         """The active session of ``token``; raises ``session_invalid`` otherwise."""

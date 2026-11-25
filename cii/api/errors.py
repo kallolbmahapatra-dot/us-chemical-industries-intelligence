@@ -2,7 +2,11 @@
 
 Every error response of the API has one shape::
 
-    {"error": {"code": "...", "message": "...", "retryable": false, "details": {}, "request_id": "..."}}
+    {"error": {"code": "...", "message": "...", "retryable": false, "retry_after_seconds": null,
+               "details": {}, "request_id": "..."}}
+
+``retry_after_seconds`` repeats the ``Retry-After`` header in the body (canonical public API v1,
+ADR-0018); it is set exactly when the server knows how long to wait.
 
 * ``code`` is a conventions §3.7 ``ErrorCode`` value for a domain error, or an ``ApiErrorCode``
   value for a condition that exists only at the HTTP boundary (unknown route, oversized body,
@@ -45,6 +49,11 @@ class ApiErrorCode(StrEnum):
     request_timeout = "REQUEST_TIMEOUT"
     service_unavailable = "SERVICE_UNAVAILABLE"
     internal_error = "INTERNAL_ERROR"
+    # Codes of the canonical public API v1 (docs/api/cii-api-v1.yaml; ADR-0018).
+    validation_error = "VALIDATION_ERROR"
+    session_expired = "SESSION_EXPIRED"
+    advisory_required = "ADVISORY_REQUIRED"
+    advisory_version_mismatch = "ADVISORY_VERSION_MISMATCH"
 
 
 class ErrorBody(BaseModel):
@@ -53,6 +62,7 @@ class ErrorBody(BaseModel):
     code: str = Field(description="An ErrorCode value (domain) or an ApiErrorCode value (HTTP).")
     message: str = Field(max_length=300, description="Safe to show to a visitor.")
     retryable: bool
+    retry_after_seconds: int | None = Field(None, ge=0, le=86_400)
     details: dict[str, JsonScalar] = Field(default_factory=dict)
     request_id: str | None = None
 
@@ -93,6 +103,16 @@ _FIXED_MESSAGES: dict[ApiErrorCode, str] = {
     ApiErrorCode.request_timeout: "The request took too long and was stopped.",
     ApiErrorCode.service_unavailable: "The service is temporarily unavailable.",
     ApiErrorCode.internal_error: "The request could not be completed.",
+    ApiErrorCode.validation_error: "The request is not valid.",
+    ApiErrorCode.session_expired: (
+        "The anonymous session is missing or has expired. Please start a new session."
+    ),
+    ApiErrorCode.advisory_required: (
+        "Please read and accept the visitor advisory before asking a question."
+    ),
+    ApiErrorCode.advisory_version_mismatch: (
+        "That advisory version is no longer current. Please read the current advisory and accept it."
+    ),
 }
 
 _STATUS_BY_API_CODE: dict[ApiErrorCode, int] = {
@@ -108,6 +128,10 @@ _STATUS_BY_API_CODE: dict[ApiErrorCode, int] = {
     ApiErrorCode.request_timeout: 504,
     ApiErrorCode.service_unavailable: 503,
     ApiErrorCode.internal_error: 500,
+    ApiErrorCode.validation_error: 422,
+    ApiErrorCode.session_expired: 410,
+    ApiErrorCode.advisory_required: 403,
+    ApiErrorCode.advisory_version_mismatch: 400,
 }
 
 _INPUT_CODES = frozenset(
@@ -176,10 +200,19 @@ def envelope(
             code=code,
             message=message,
             retryable=retryable,
+            retry_after_seconds=retry_after_of(details),
             details=details or {},
             request_id=request_id,
         )
     )
+
+
+def retry_after_of(details: dict[str, JsonScalar] | None) -> int | None:
+    """The wait in seconds named by ``details["retry_after_s"]``, when it is a sane integer."""
+    value = (details or {}).get("retry_after_s")
+    if isinstance(value, int) and not isinstance(value, bool) and 0 < value <= 86_400:
+        return value
+    return None
 
 
 def api_error_response(
@@ -242,4 +275,5 @@ __all__ = [
     "error_responses",
     "http_status_for",
     "public_details",
+    "retry_after_of",
 ]

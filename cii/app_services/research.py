@@ -30,6 +30,7 @@ from collections import OrderedDict
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from typing import Literal
 from uuid import UUID
 
@@ -60,6 +61,10 @@ class ResearchRunView:
     state: RunState
     progress: tuple[ProgressEvent, ...]
     answer: AnswerEnvelope | None
+    # The issuers the visitor asked about, in their order (empty for a run read back from storage
+    # after a restart: the persisted scope is the effective one, see ``ResearchAppService.scope_of``).
+    requested_issuer_ids: tuple[UUID, ...] = ()
+    started_at: datetime | None = None
 
 
 @dataclass
@@ -67,6 +72,8 @@ class _Run:
     query_run_id: UUID
     session_id: UUID
     started: float
+    requested: tuple[UUID, ...] = ()
+    started_at: datetime | None = None
     events: list[ProgressEvent] = field(default_factory=list)
     answer: AnswerEnvelope | None = None
     condition: threading.Condition = field(default_factory=threading.Condition)
@@ -88,6 +95,8 @@ class _Run:
                 state="finished" if self.answer is not None else "running",
                 progress=tuple(self.events),
                 answer=self.answer,
+                requested_issuer_ids=self.requested,
+                started_at=self.started_at,
             )
 
 
@@ -146,6 +155,7 @@ class ResearchRunner:
         retained_runs: int = 1000,
         clock: Callable[[], float] = time.monotonic,
         executor: ThreadPoolExecutor | None = None,
+        wall_clock: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
         if max_active_runs < 1 or workers < 1 or retained_runs < max_active_runs:
             raise ValueError("invalid research runner limits")
@@ -155,6 +165,7 @@ class ResearchRunner:
         self._max_active = max_active_runs
         self._retained = retained_runs
         self._clock = clock
+        self._wall_clock = wall_clock
         self._executor = executor or ThreadPoolExecutor(
             max_workers=workers, thread_name_prefix="cii-research"
         )
@@ -197,7 +208,11 @@ class ResearchRunner:
                     decision.retry_after_s,
                 )
             run = _Run(
-                query_run_id=uuid.uuid4(), session_id=session.session_id, started=self._clock()
+                query_run_id=uuid.uuid4(),
+                session_id=session.session_id,
+                started=self._clock(),
+                requested=tuple(issuer_ids),
+                started_at=self._wall_clock(),
             )
             self._runs[run.query_run_id] = run
             while len(self._runs) > self._retained:
@@ -351,6 +366,23 @@ class ResearchAppService:
 
     def history(self, session: SessionRecord, *, limit: int = 50) -> list[QueryRunSummary]:
         return self._runner.history(session.session_id, limit=limit)
+
+    def scope_of(self, session: SessionRecord, query_run_id: UUID) -> QueryRunSummary | None:
+        """The persisted summary of one finished run of this session (its effective scope).
+
+        ``query_run.scope_issuer_ids`` holds the scope the agent actually used once a run finishes
+        (``cii.agents.agent``), which is what the public answer's ``context`` reports. Only the
+        session's most recent runs are searched; an older run reports an unknown scope.
+        """
+        for summary in self._runner.history(session.session_id, limit=100):
+            if summary.query_run_id == query_run_id:
+                return summary
+        return None
+
+    @property
+    def selection_max_issuers(self) -> int:
+        """How many issuers a visitor may name explicitly for one question (D-35)."""
+        return SELECTION_MAX_ISSUERS
 
 
 __all__ = [

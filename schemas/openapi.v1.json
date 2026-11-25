@@ -2068,6 +2068,19 @@
             ],
             "title": "Request Id"
           },
+          "retry_after_seconds": {
+            "anyOf": [
+              {
+                "maximum": 86400.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retry After Seconds"
+          },
           "retryable": {
             "title": "Retryable",
             "type": "boolean"
@@ -4753,16 +4766,16 @@
     }
   },
   "info": {
-    "description": "Research and financial analysis of US chemical-industry issuers from public SEC filings. Factual analysis only; not investment, legal or compliance advice. Session-protected routes need the X-CII-Session header obtained from POST /api/v1/sessions after accepting the visitor advisory.",
+    "description": "Research and financial analysis of US chemical-industry issuers from public SEC filings. Factual analysis only; not investment, legal or compliance advice. This document describes the internal routes under /api/internal/v1. The public contract the UI uses is docs/api/cii-api-v1.yaml, served under /api/v1 (ADR-0018). Session-protected internal routes need the X-CII-Session header obtained from POST /api/internal/v1/sessions after accepting the visitor advisory.",
     "title": "Chemical Industries Intelligence API",
     "version": "v1 (0.1.0)"
   },
   "openapi": "3.1.0",
   "paths": {
-    "/api/v1/advisory": {
+    "/api/internal/v1/advisory": {
       "get": {
         "description": "The visitor advisory and data-handling notice that must be accepted.",
-        "operationId": "advisory_api_v1_advisory_get",
+        "operationId": "advisory_api_internal_v1_advisory_get",
         "responses": {
           "200": {
             "content": {
@@ -4781,10 +4794,10 @@
         ]
       }
     },
-    "/api/v1/compare": {
+    "/api/internal/v1/compare": {
       "post": {
         "description": "Compare 2-5 issuers on 1-6 metrics with alignment and non-comparability notes.",
-        "operationId": "compare_api_v1_compare_post",
+        "operationId": "compare_api_internal_v1_compare_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -4868,10 +4881,10 @@
         ]
       }
     },
-    "/api/v1/financial-analysis": {
+    "/api/internal/v1/financial-analysis": {
       "post": {
         "description": "Deterministic metric calculations with full traces (no model involved).",
-        "operationId": "financial_analysis_api_v1_financial_analysis_post",
+        "operationId": "financial_analysis_api_internal_v1_financial_analysis_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -4955,10 +4968,10 @@
         ]
       }
     },
-    "/api/v1/issuers": {
+    "/api/internal/v1/issuers": {
       "get": {
         "description": "Search the dynamically discovered issuer catalogue (CIK is the identity).",
-        "operationId": "list_issuers_api_v1_issuers_get",
+        "operationId": "list_issuers_api_internal_v1_issuers_get",
         "parameters": [
           {
             "in": "query",
@@ -5136,9 +5149,9 @@
         ]
       }
     },
-    "/api/v1/issuers/{cik}": {
+    "/api/internal/v1/issuers/{cik}": {
       "get": {
-        "operationId": "get_issuer_api_v1_issuers__cik__get",
+        "operationId": "get_issuer_api_internal_v1_issuers__cik__get",
         "parameters": [
           {
             "description": "SEC CIK (1-10 digits).",
@@ -5211,10 +5224,10 @@
         ]
       }
     },
-    "/api/v1/issuers/{cik}/availability": {
+    "/api/internal/v1/issuers/{cik}/availability": {
       "get": {
         "description": "The latest availability run (365-date filing window, tier and reasons).",
-        "operationId": "get_availability_api_v1_issuers__cik__availability_get",
+        "operationId": "get_availability_api_internal_v1_issuers__cik__availability_get",
         "parameters": [
           {
             "description": "SEC CIK (1-10 digits).",
@@ -5297,10 +5310,10 @@
         ]
       }
     },
-    "/api/v1/issuers/{cik}/filings": {
+    "/api/internal/v1/issuers/{cik}/filings": {
       "get": {
         "description": "Registered filings with SEC source URLs, artifacts (hash prefixes) and stage status.",
-        "operationId": "get_filings_api_v1_issuers__cik__filings_get",
+        "operationId": "get_filings_api_internal_v1_issuers__cik__filings_get",
         "parameters": [
           {
             "description": "SEC CIK (1-10 digits).",
@@ -5434,10 +5447,10 @@
         ]
       }
     },
-    "/api/v1/issuers/{cik}/financials": {
+    "/api/internal/v1/issuers/{cik}/financials": {
       "get": {
         "description": "Reported XBRL values and deterministic metrics for one period, with provenance.",
-        "operationId": "get_financials_api_v1_issuers__cik__financials_get",
+        "operationId": "get_financials_api_internal_v1_issuers__cik__financials_get",
         "parameters": [
           {
             "description": "SEC CIK (1-10 digits).",
@@ -5557,10 +5570,10 @@
         ]
       }
     },
-    "/api/v1/issuers/{cik}/refresh": {
+    "/api/internal/v1/issuers/{cik}/refresh": {
       "post": {
         "description": "Queue an availability refresh for the worker (deduplicated per 15 minutes).",
-        "operationId": "refresh_issuer_api_v1_issuers__cik__refresh_post",
+        "operationId": "refresh_issuer_api_internal_v1_issuers__cik__refresh_post",
         "parameters": [
           {
             "description": "SEC CIK (1-10 digits).",
@@ -5648,10 +5661,10 @@
         ]
       }
     },
-    "/api/v1/jobs": {
+    "/api/internal/v1/jobs": {
       "get": {
         "description": "Background jobs requested by this session.",
-        "operationId": "list_jobs_api_v1_jobs_get",
+        "operationId": "list_jobs_api_internal_v1_jobs_get",
         "parameters": [
           {
             "in": "query",
@@ -5685,7 +5698,7 @@
                   "items": {
                     "$ref": "#/components/schemas/JobStatusView"
                   },
-                  "title": "Response List Jobs Api V1 Jobs Get",
+                  "title": "Response List Jobs Api Internal V1 Jobs Get",
                   "type": "array"
                 }
               }
@@ -5724,9 +5737,9 @@
         ]
       }
     },
-    "/api/v1/jobs/{job_id}": {
+    "/api/internal/v1/jobs/{job_id}": {
       "get": {
-        "operationId": "get_job_api_v1_jobs__job_id__get",
+        "operationId": "get_job_api_internal_v1_jobs__job_id__get",
         "parameters": [
           {
             "in": "path",
@@ -5792,10 +5805,10 @@
         ]
       }
     },
-    "/api/v1/metrics": {
+    "/api/internal/v1/metrics": {
       "get": {
         "description": "The deterministic metric catalogue (definitions and non-equivalences).",
-        "operationId": "metrics_api_v1_metrics_get",
+        "operationId": "metrics_api_internal_v1_metrics_get",
         "responses": {
           "200": {
             "content": {
@@ -5804,7 +5817,7 @@
                   "items": {
                     "$ref": "#/components/schemas/MetricSummary"
                   },
-                  "title": "Response Metrics Api V1 Metrics Get",
+                  "title": "Response Metrics Api Internal V1 Metrics Get",
                   "type": "array"
                 }
               }
@@ -5818,9 +5831,9 @@
         ]
       }
     },
-    "/api/v1/research": {
+    "/api/internal/v1/research": {
       "get": {
-        "operationId": "research_history_api_v1_research_get",
+        "operationId": "research_history_api_internal_v1_research_get",
         "parameters": [
           {
             "in": "query",
@@ -5843,7 +5856,7 @@
                   "items": {
                     "$ref": "#/components/schemas/QueryRunSummary"
                   },
-                  "title": "Response Research History Api V1 Research Get",
+                  "title": "Response Research History Api Internal V1 Research Get",
                   "type": "array"
                 }
               }
@@ -5883,7 +5896,7 @@
       },
       "post": {
         "description": "Start a cited research answer; poll the status URL or stream the events URL.",
-        "operationId": "start_research_api_v1_research_post",
+        "operationId": "start_research_api_internal_v1_research_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -5967,9 +5980,9 @@
         ]
       }
     },
-    "/api/v1/research/{query_run_id}": {
+    "/api/internal/v1/research/{query_run_id}": {
       "get": {
-        "operationId": "research_status_api_v1_research__query_run_id__get",
+        "operationId": "research_status_api_internal_v1_research__query_run_id__get",
         "parameters": [
           {
             "in": "path",
@@ -6065,10 +6078,10 @@
         ]
       }
     },
-    "/api/v1/research/{query_run_id}/events": {
+    "/api/internal/v1/research/{query_run_id}/events": {
       "get": {
         "description": "Server-sent events: ``progress`` events, then one ``answer`` event, then the end.",
-        "operationId": "research_events_api_v1_research__query_run_id__events_get",
+        "operationId": "research_events_api_internal_v1_research__query_run_id__events_get",
         "parameters": [
           {
             "in": "path",
@@ -6133,10 +6146,10 @@
         ]
       }
     },
-    "/api/v1/sessions": {
+    "/api/internal/v1/sessions": {
       "post": {
         "description": "Open an anonymous session by accepting the current advisory (no account needed).",
-        "operationId": "open_session_api_v1_sessions_post",
+        "operationId": "open_session_api_internal_v1_sessions_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -6215,9 +6228,9 @@
         ]
       }
     },
-    "/api/v1/sessions/current": {
+    "/api/internal/v1/sessions/current": {
       "delete": {
-        "operationId": "close_session_api_v1_sessions_current_delete",
+        "operationId": "close_session_api_internal_v1_sessions_current_delete",
         "responses": {
           "204": {
             "description": "Successful Response"
@@ -6244,7 +6257,7 @@
         ]
       },
       "get": {
-        "operationId": "current_session_api_v1_sessions_current_get",
+        "operationId": "current_session_api_internal_v1_sessions_current_get",
         "responses": {
           "200": {
             "content": {
@@ -6278,10 +6291,10 @@
         ]
       }
     },
-    "/api/v1/sessions/current/selection": {
+    "/api/internal/v1/sessions/current/selection": {
       "put": {
         "description": "Select up to five companies and default filters for research questions.",
-        "operationId": "update_selection_api_v1_sessions_current_selection_put",
+        "operationId": "update_selection_api_internal_v1_sessions_current_selection_put",
         "requestBody": {
           "content": {
             "application/json": {
@@ -6365,9 +6378,9 @@
         ]
       }
     },
-    "/api/v1/status": {
+    "/api/internal/v1/status": {
       "get": {
-        "operationId": "status_api_v1_status_get",
+        "operationId": "status_api_internal_v1_status_get",
         "responses": {
           "200": {
             "content": {

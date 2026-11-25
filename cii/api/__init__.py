@@ -10,6 +10,11 @@ modules, nothing else (``tests/unit/test_architecture.py``).
 """
 
 API_VERSION = "v1"
-API_PREFIX = f"/api/{API_VERSION}"
+# The canonical public API v1 (ADR-0018; docs/api/cii-api-v1.yaml) is served under /api/v1 by
+# cii.api.public_v1. The backend's original routes, an internal implementation surface during the
+# ADR-0018 transition, moved under /api/internal/v1.
+PUBLIC_API_PREFIX = f"/api/{API_VERSION}"
+INTERNAL_API_PREFIX = f"/api/internal/{API_VERSION}"
+API_PREFIX = INTERNAL_API_PREFIX  # prefix of the routes registered by cii.api.app
 
-__all__ = ["API_PREFIX", "API_VERSION"]
+__all__ = ["API_PREFIX", "API_VERSION", "INTERNAL_API_PREFIX", "PUBLIC_API_PREFIX"]

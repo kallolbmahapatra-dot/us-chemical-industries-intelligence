@@ -14,43 +14,43 @@ CONTRACT = REPO_ROOT / DEFAULT_PATH
 REQUIRED = {
     ("get", "/health/live"),
     ("get", "/health/ready"),
-    ("get", "/api/v1/issuers"),
-    ("get", "/api/v1/issuers/{cik}"),
-    ("get", "/api/v1/issuers/{cik}/availability"),
-    ("get", "/api/v1/issuers/{cik}/filings"),
-    ("get", "/api/v1/issuers/{cik}/financials"),
-    ("post", "/api/v1/research"),
-    ("get", "/api/v1/research/{query_run_id}"),
-    ("get", "/api/v1/research/{query_run_id}/events"),
-    ("post", "/api/v1/financial-analysis"),
-    ("post", "/api/v1/compare"),
-    ("get", "/api/v1/jobs"),
-    ("get", "/api/v1/jobs/{job_id}"),
+    ("get", "/api/internal/v1/issuers"),
+    ("get", "/api/internal/v1/issuers/{cik}"),
+    ("get", "/api/internal/v1/issuers/{cik}/availability"),
+    ("get", "/api/internal/v1/issuers/{cik}/filings"),
+    ("get", "/api/internal/v1/issuers/{cik}/financials"),
+    ("post", "/api/internal/v1/research"),
+    ("get", "/api/internal/v1/research/{query_run_id}"),
+    ("get", "/api/internal/v1/research/{query_run_id}/events"),
+    ("post", "/api/internal/v1/financial-analysis"),
+    ("post", "/api/internal/v1/compare"),
+    ("get", "/api/internal/v1/jobs"),
+    ("get", "/api/internal/v1/jobs/{job_id}"),
 }
 ADDED = {
-    ("get", "/api/v1/advisory"),
-    ("post", "/api/v1/sessions"),
-    ("get", "/api/v1/sessions/current"),
-    ("delete", "/api/v1/sessions/current"),
-    ("put", "/api/v1/sessions/current/selection"),
-    ("get", "/api/v1/status"),
-    ("get", "/api/v1/metrics"),
-    ("post", "/api/v1/issuers/{cik}/refresh"),
-    ("get", "/api/v1/research"),
+    ("get", "/api/internal/v1/advisory"),
+    ("post", "/api/internal/v1/sessions"),
+    ("get", "/api/internal/v1/sessions/current"),
+    ("delete", "/api/internal/v1/sessions/current"),
+    ("put", "/api/internal/v1/sessions/current/selection"),
+    ("get", "/api/internal/v1/status"),
+    ("get", "/api/internal/v1/metrics"),
+    ("post", "/api/internal/v1/issuers/{cik}/refresh"),
+    ("get", "/api/internal/v1/research"),
 }
 SESSION_PROTECTED = {
-    ("post", "/api/v1/research"),
-    ("get", "/api/v1/research"),
-    ("get", "/api/v1/research/{query_run_id}"),
-    ("get", "/api/v1/research/{query_run_id}/events"),
-    ("post", "/api/v1/financial-analysis"),
-    ("post", "/api/v1/compare"),
-    ("get", "/api/v1/jobs"),
-    ("get", "/api/v1/jobs/{job_id}"),
-    ("post", "/api/v1/issuers/{cik}/refresh"),
-    ("get", "/api/v1/sessions/current"),
-    ("delete", "/api/v1/sessions/current"),
-    ("put", "/api/v1/sessions/current/selection"),
+    ("post", "/api/internal/v1/research"),
+    ("get", "/api/internal/v1/research"),
+    ("get", "/api/internal/v1/research/{query_run_id}"),
+    ("get", "/api/internal/v1/research/{query_run_id}/events"),
+    ("post", "/api/internal/v1/financial-analysis"),
+    ("post", "/api/internal/v1/compare"),
+    ("get", "/api/internal/v1/jobs"),
+    ("get", "/api/internal/v1/jobs/{job_id}"),
+    ("post", "/api/internal/v1/issuers/{cik}/refresh"),
+    ("get", "/api/internal/v1/sessions/current"),
+    ("delete", "/api/internal/v1/sessions/current"),
+    ("put", "/api/internal/v1/sessions/current/selection"),
 }
 
 HOW_TO_FIX = (
@@ -84,7 +84,7 @@ def test_error_responses_document_the_single_envelope() -> None:
     document = json.loads(CONTRACT.read_text(encoding="utf-8"))
     envelope = document["components"]["schemas"]["ErrorEnvelope"]
     assert envelope["required"] == ["error"]
-    research = document["paths"]["/api/v1/research"]["post"]["responses"]
+    research = document["paths"]["/api/internal/v1/research"]["post"]["responses"]
     assert research["429"]["content"]["application/json"]["schema"]["$ref"].endswith(
         "/ErrorEnvelope"
     )

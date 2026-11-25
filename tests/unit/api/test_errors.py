@@ -103,6 +103,7 @@ def test_a_domain_error_keeps_its_code_and_user_message_but_not_internal_details
             "code": "STORE_READ_FAILED",
             "message": "The database is unavailable.",
             "retryable": True,
+            "retry_after_seconds": None,
             "details": {"limit": 5},
             "request_id": "req-1",
         }
@@ -135,3 +136,14 @@ def test_error_responses_helper_documents_the_envelope() -> None:
     documented = error_responses(404, 422)
     assert set(documented) == {404, 422}
     assert all(entry["model"] is ErrorEnvelope for entry in documented.values())
+
+
+def test_retry_after_from_details_is_repeated_in_the_body() -> None:
+    body = _body(
+        api_error_response(
+            ApiErrorCode.rate_limited, request_id="req-2", details={"retry_after_s": 17}
+        )
+    )
+    assert body["error"]["retry_after_seconds"] == 17
+    assert body["error"]["details"] == {"retry_after_s": 17}
+

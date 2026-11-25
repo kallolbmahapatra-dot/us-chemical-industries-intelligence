@@ -7,6 +7,15 @@
 Middleware order (outermost first): request id → security headers → CORS (exact origins only) →
 per-client rate limit → request timeout → body size limit → routes. Health probes are exempt from
 the rate limit. Every error leaves through the single envelope of ``cii.api.errors``.
+
+Two route sets (ADR-0018):
+
+* ``/api/v1`` — the canonical public API v1 of ``docs/api/cii-api-v1.yaml``, served by
+  ``cii.api.public_v1`` with the contract's own wire models. This is what the UI calls.
+* ``/api/internal/v1`` — the backend's original routes (one-step session, SSE progress, jobs),
+  kept as an internal implementation surface during the transition. They pass the same
+  middleware and session controls; ``ServiceContainer.internal_routes_enabled`` (off in production
+  by default) decides whether they are mounted at all.
 """
 
 from __future__ import annotations
@@ -32,6 +41,12 @@ from cii.api.errors import (
     api_error_response,
     cii_error_response,
     error_responses,
+)
+from cii.api.public_v1.router import (
+    HEALTH_PATH,
+    is_public_path,
+    public_session_error,
+    register_public_routes,
 )
 from cii.api.schemas import (
     AdvisoryDocument,
@@ -88,7 +103,7 @@ from cii.platform.ratelimit import FixedWindowLimiter
 _log = logging.getLogger(__name__)
 
 SESSION_HEADER = "X-CII-Session"
-HEALTH_PATHS = frozenset({"/health/live", "/health/ready"})
+HEALTH_PATHS = frozenset({"/health/live", "/health/ready", HEALTH_PATH})
 _EVENTS_SUFFIX = "/events"
 _session_header = APIKeyHeader(name=SESSION_HEADER, auto_error=False, scheme_name="VisitorSession")
 
@@ -106,7 +121,9 @@ Container = Annotated[ServiceContainer, Depends(_container)]
 def _session(
     request: Request, token: Annotated[str | None, Depends(_session_header)]
 ) -> SessionRecord:
-    return _container(request).sessions.resolve(token)
+    # A session opened through the public API's two-step flow may not have accepted the advisory
+    # yet; the internal routes never serve such a session.
+    return _container(request).sessions.resolve_accepted(token)
 
 
 Session = Annotated[SessionRecord, Depends(_session)]
@@ -162,6 +179,8 @@ def _register_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(SessionAccessError)
     async def _session_error(request: Request, exc: SessionAccessError) -> Response:
+        if is_public_path(request.url.path):
+            return public_session_error(request, exc)
         code = (
             ApiErrorCode.advisory_not_accepted
             if exc.reason == "advisory_not_accepted"
@@ -183,8 +202,9 @@ def _register_handlers(app: FastAPI) -> None:
         # Only the location of the first problem is returned; input values are never echoed.
         errors = exc.errors()
         location = ".".join(str(part) for part in errors[0]["loc"]) if errors else ""
+        public = is_public_path(request.url.path)
         return api_error_response(
-            ApiErrorCode.request_invalid,
+            ApiErrorCode.validation_error if public else ApiErrorCode.request_invalid,
             request_id=request_id_of(request.scope),
             details={"field": location[:120]} if location else None,
         )
@@ -211,8 +231,8 @@ def _register_handlers(app: FastAPI) -> None:
         )
 
 
-def _register_routes(app: FastAPI) -> None:
-    common = error_responses(422, 429, 500, 503)
+def _register_health(app: FastAPI) -> None:
+    """Process probes for orchestrators; always mounted, exempt from the rate limit."""
 
     @app.get("/health/live", response_model=LiveStatus, tags=["health"])
     def live() -> LiveStatus:
@@ -230,6 +250,9 @@ def _register_routes(app: FastAPI) -> None:
         )
         return JSONResponse(body.model_dump(mode="json"), status_code=200 if ok else 503)
 
+
+def _register_routes(app: FastAPI) -> None:
+    common = error_responses(422, 429, 500, 503)
     api = API_PREFIX
 
     @app.get(f"{api}/advisory", response_model=AdvisoryDocument, tags=["session"])
@@ -522,15 +545,19 @@ def _register_routes(app: FastAPI) -> None:
         return view
 
 
-def _base_app(*, expose_docs: bool, lifespan: Any = None) -> FastAPI:
+def _base_app(
+    *, expose_docs: bool, lifespan: Any = None, internal_routes: bool = True
+) -> FastAPI:
     app = FastAPI(
         title="Chemical Industries Intelligence API",
         version=f"{API_VERSION} ({__version__})",
         description=(
             "Research and financial analysis of US chemical-industry issuers from public SEC "
             "filings. Factual analysis only; not investment, legal or compliance advice. "
-            "Session-protected routes need the X-CII-Session header obtained from POST "
-            "/api/v1/sessions after accepting the visitor advisory."
+            "This document describes the internal routes under /api/internal/v1. The public "
+            "contract the UI uses is docs/api/cii-api-v1.yaml, served under /api/v1 "
+            "(ADR-0018). Session-protected internal routes need the X-CII-Session header "
+            "obtained from POST /api/internal/v1/sessions after accepting the visitor advisory."
         ),
         openapi_url="/api/openapi.json" if expose_docs else None,
         docs_url="/api/docs" if expose_docs else None,
@@ -538,7 +565,9 @@ def _base_app(*, expose_docs: bool, lifespan: Any = None) -> FastAPI:
         lifespan=lifespan,
     )
     _register_handlers(app)
-    _register_routes(app)
+    _register_health(app)
+    if internal_routes:
+        _register_routes(app)
     return app
 
 
@@ -549,8 +578,13 @@ def create_app(container: ServiceContainer) -> FastAPI:
         for hook in container.on_shutdown:
             hook()
 
-    app = _base_app(expose_docs=container.expose_docs, lifespan=lifespan)
+    app = _base_app(
+        expose_docs=container.expose_docs,
+        lifespan=lifespan,
+        internal_routes=container.internal_routes_enabled,
+    )
     app.state.container = container
+    register_public_routes(app, container)
 
     limits = container.limits
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=limits.max_request_bytes)

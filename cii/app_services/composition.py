@@ -56,6 +56,7 @@ from cii.app_services.providers import (
     build_object_store,
     build_token_counter,
 )
+from cii.app_services.public_views import PublicReadService
 from cii.app_services.research import ResearchAppService, ResearchRunner
 from cii.app_services.sessions import (
     InMemorySessionRepository,
@@ -721,6 +722,15 @@ def build_container(app: Application, *, expose_docs: bool = True) -> ServiceCon
         database=app.database if isinstance(app.database, SqlAlchemyDatabase) else None,
         clock=app.clock,
     )
+    public = PublicReadService(
+        app.catalogue,
+        app.filings,
+        app.artifacts,
+        app.documents,
+        app.chunk_texts,
+        app.jobs,
+        facts=app.facts,
+    )
     return ServiceContainer(
         sessions=sessions,
         advisory=advisory,
@@ -734,9 +744,12 @@ def build_container(app: Application, *, expose_docs: bool = True) -> ServiceCon
             trusted_proxy_hops=settings.api_trusted_proxy_hops,
             cors_origins=settings.api_cors_origins,
             limiter_secret=settings.session_hmac_key,
+            questions_per_hour=settings.api_session_questions_per_hour,
         ),
         expose_docs=expose_docs,
         on_shutdown=(runner.shutdown, app.close),
+        public=public,
+        internal_routes_enabled=settings.api_internal_routes_enabled,
     )
 
 

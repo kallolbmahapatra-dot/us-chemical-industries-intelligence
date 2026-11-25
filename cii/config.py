@@ -296,6 +296,9 @@ class Settings:
     api_trusted_proxy_hops: int = 0
     api_advisory_version: str = "advisory.v1"
     api_session_ttl_hours: int = 24
+    # The backend's original HTTP routes, kept under /api/internal/v1 during the ADR-0018 transition.
+    # Default: on outside production, off in production.
+    api_internal_routes_enabled: bool = True
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:
@@ -468,6 +471,9 @@ class Settings:
             api_advisory_version=_optional(source, "CII_API_ADVISORY_VERSION") or "advisory.v1",
             api_session_ttl_hours=_bounded_int(
                 source, "CII_API_SESSION_TTL_HOURS", default=24, minimum=1, maximum=720
+            ),
+            api_internal_routes_enabled=_flag(
+                source, "CII_API_INTERNAL_ROUTES_ENABLED", default=environment != "production"
             ),
         )
 

@@ -218,6 +218,23 @@ class VisitorAdvisory:
     def version(self) -> str:
         return str(self._document["version"])
 
+    def structured_view(self) -> dict[str, Any]:
+        """``public_view`` plus statement headings, processors and collected data (public API v1)."""
+        document = self._document
+        view = self.public_view()
+        view["statements"] = [
+            {"id": item.get("id"), "heading": item.get("heading"), "text": item.get("text")}
+            for item in document["statements"]
+            if isinstance(item, dict)
+        ]
+        view["processors"] = [
+            {"name": item.get("name"), "role": item.get("role"), "receives": item.get("receives")}
+            for item in document.get("processors") or []
+            if isinstance(item, dict)
+        ]
+        view["collected_data"] = [str(item) for item in document.get("collected_data") or []]
+        return view
+
     def public_view(self) -> dict[str, Any]:
         """What visitors see: text and verification flags, not the internal code references."""
         document = self._document

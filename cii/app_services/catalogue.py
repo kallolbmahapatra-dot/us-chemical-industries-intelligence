@@ -261,6 +261,10 @@ class FinanceAppService:
     def list_metrics(self) -> list[MetricSummary]:
         return [metric_summary(definition) for definition in self._metrics.list()]
 
+    def definitions(self) -> list[MetricDefinition]:
+        """The full metric definitions (expression, inputs, output form) of the catalogue."""
+        return list(self._metrics.list())
+
     def calculate(
         self, cik: str, metric_ids: Sequence[str], period: PeriodSpec, **request: object
     ) -> list[CalculationResult]:
