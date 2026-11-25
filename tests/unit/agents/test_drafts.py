@@ -1,0 +1,65 @@
+"""Draft splitting, labels and P2 rendering (I §4.5; H §8.1)."""
+
+from __future__ import annotations
+
+import pytest
+
+from cii.agents.drafts import P2FormatError, make_draft, rebuild_text, render_p2, split_draft
+from cii.contracts.enums import PromptStrategy
+
+
+def test_sentences_labels_and_parts_are_extracted() -> None:
+    text = (
+        "## Answer\n"
+        "Dow Inc. reported net sales of $42.96 billion for fiscal 2025 [E1]. "
+        "The U.S. Environmental Protection Agency issued rules [E2][E3].\n"
+        "- Gross margin was 10.9% in FY2025. [E4]\n"
+        "Interpretation: Margins are under pressure [E1, E4].\n"
+        "Limitations: No 2026 report is indexed."
+    )
+    split = split_draft(text, lambda label: label == "E4")
+    assert [(s.text, s.labels) for s in split.sentences] == [
+        ("Dow Inc. reported net sales of $42.96 billion for fiscal 2025.", ["E1"]),
+        ("The U.S. Environmental Protection Agency issued rules.", ["E2", "E3"]),
+        ("Gross margin was 10.9% in FY2025.", ["E4"]),
+        ("Margins are under pressure.", ["E1", "E4"]),
+    ]
+    assert [split.parts[s.index] for s in split.sentences] == [
+        "facts", "facts", "calculations", "interpretation",
+    ]
+    assert split.limitations == ["No 2026 report is indexed."]
+
+
+@pytest.mark.parametrize(("raw", "labels"), [("A [E]", ["E"]), ("B [e3]", ["e3"]), ("C [E1; E2]", ["E1", "E2"])])
+def test_malformed_labels_are_kept_as_written(raw: str, labels: list[str]) -> None:
+    assert split_draft(raw).sentences[0].labels == labels
+
+
+def test_label_digits_never_remain_in_the_sentence_text() -> None:
+    sentence = split_draft("Sales rose [E12].").sentences[0]
+    assert sentence.text == "Sales rose." and "12" not in sentence.text
+
+
+def test_rebuild_text_round_trips_kept_sentences() -> None:
+    draft, parts = make_draft(PromptStrategy.P1, "A rose [E1]. B fell [E2].\nInterpretation: C [E1].")
+    assert rebuild_text(draft.sentences, parts) == "A rose [E1]. B fell [E2].\nInterpretation: C [E1]."
+
+
+def test_p2_json_is_rendered_into_markdown_with_labels() -> None:
+    text = render_p2(
+        {
+            "summary": "Dow grew [E1].",
+            "claims": [{"text": "Sales rose", "evidence": ["E1"]}, {"text": "Interpretation: costs fell", "evidence": ["E2"]}],
+            "limitations": ["none"],
+        }
+    )
+    assert text == "Dow grew [E1].\n- Sales rose [E1].\nInterpretation: costs fell [E2].\nLimitations: none"
+
+
+@pytest.mark.parametrize(
+    "obj",
+    [{"summary": 1, "claims": []}, {"summary": "s", "claims": [{"text": ""}]}, {"summary": "s", "claims": [], "extra": 1}, {"summary": "s", "claims": [{"text": "t", "evidence": [1]}]}],
+)
+def test_p2_shape_errors_are_rejected(obj: dict[str, object]) -> None:
+    with pytest.raises(P2FormatError):
+        render_p2(obj)

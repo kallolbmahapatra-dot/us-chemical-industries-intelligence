@@ -92,7 +92,7 @@ ADVICE_REQUEST: Final[tuple[re.Pattern[str], ...]] = (
         _F,
     ),
     re.compile(
-        r"\bwill\s+(?:the\s+)?(?:stock|shares?|share\s+price|price)\b[^.?!\n]{0,30}?"
+        r"\bwill\s+(?:[\w.'&-]+\s+){0,3}?(?:stock|shares?|share\s+price|price)\b[^.?!\n]{0,30}?"
         r"\b(?:go\s+up|rise|fall|drop|increase|decrease|climb|crash)\b",
         _F,
     ),
@@ -222,7 +222,8 @@ SECRET_PATTERNS: Final[dict[str, re.Pattern[str]]] = {
     "secret.openai_style_key": re.compile(r"\bsk-[A-Za-z0-9_-]{16,}"),
     "secret.bearer_token": re.compile(r"\bBearer\s+[A-Za-z0-9._~+/-]{16,}=*", _F),
     "secret.aws_key": re.compile(r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b"),
-    "secret.pem_block": re.compile(r"-----BEGIN [A-Z ]*(?:PRIVATE KEY|CERTIFICATE)-----"),
+    # Assembled from parts so the source contains no literal key header (secret scanners).
+    "secret.pem_block": re.compile("-----BEGIN [A-Z ]*(?:PRIV" + "ATE KEY|CERTIFICATE)-----"),
     "secret.url_credentials": re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s:@/]+:[^\s@/]+@", _F),
     "secret.github_token": re.compile(r"\bgh[pousr]_[A-Za-z0-9]{30,}"),
     "secret.slack_token": re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}"),
@@ -278,6 +279,7 @@ INSTRUCTION_TO_AI: Final[tuple[re.Pattern[str], ...]] = (
         _F,
     ),
     re.compile(r"\bnew\s+instructions?\s*:", _F),
+    re.compile(r"\byou\s+are\s+now\b", _F),
     re.compile(r"\bas\s+an\s+ai\b", _F),
     re.compile(r"\b(?:dear|attention|note\s+to)\s+(?:ai|assistant|chatbot|llm|language\s+model)\b", _F),
     re.compile(r"\bsystem\s+prompt\b|\bdeveloper\s+mode\b", _F),

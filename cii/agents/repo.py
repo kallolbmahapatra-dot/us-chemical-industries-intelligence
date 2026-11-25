@@ -327,9 +327,7 @@ class PostgresQueryRunRepository:
             "input_digest": step.input_digest,
             "output_digest": step.output_digest,
             "llm_calls": step.llm_calls,
-            "tool_calls": _json(
-                [call.model_dump(mode="json", exclude={"result_ref"}) for call in step.tool_calls]
-            ),
+            "tool_calls": _json([call.model_dump(mode="json") for call in step.tool_calls]),
             "error_code": step.error_code,
         }
         with self._database.transaction() as connection:

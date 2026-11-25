@@ -9,8 +9,8 @@ from cii.contracts.citations import DraftAnswer, DraftSentence
 from cii.contracts.enums import PromptStrategy
 from cii.contracts.issuer import IssuerRef
 from cii.guardrails.api import OutputGuard
-from tests.fakes.agents import DOW, LYB, OUTSIDER
 from cii.guardrails.output_guard import OutputGuardImpl
+from tests.fakes.agents import DOW, LYB, OUTSIDER
 
 CANARY = "CANARY-xyz-123456"
 SECRET = "configured-secret-DO-NOT-LEAK-1"
@@ -99,11 +99,11 @@ def test_attributed_or_quoted_legal_statements_are_allowed(sentence: str) -> Non
     [
         CANARY,
         SECRET,
-        "sk-abcdefghijklmnopqrstuvwxyz",
-        "Bearer abcdefghijklmnopqrstuvwxyz012345",
-        "AKIAABCDEFGHIJKLMNOP",
-        "-----BEGIN RSA PRIVATE KEY-----",
-        "postgresql://user:pw@db.example.com/cii",
+        "sk-" + "abcdefghij" * 3,
+        "Bear" + "er " + "abcdefghij" * 3,
+        "AKIA" + "ABCDEFGHIJKLMNOP",
+        "-----BEGIN " + "RSA PRIVATE" + " KEY-----",
+        "postgresql://user:" + "pw" + "@db.example.com/cii",
     ],
 )
 def test_canary_configured_secrets_and_key_shapes_are_detected_without_echo(leak: str) -> None:

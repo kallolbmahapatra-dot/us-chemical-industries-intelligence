@@ -483,6 +483,7 @@ class FakeMetrics:
 
 _NUMBER = re.compile(r"\$?\d[\d,]*(?:\.\d+)?%?")
 _YEAR = re.compile(r"^(?:19|20)\d{2}$")
+_FORMS = re.compile(r"\b(?:10-K|10-Q|8-K)\b")
 _DISCLOSURE = re.compile(r"\b(?:reported|disclos\w+|describ\w+|states?|recorded)\b", re.IGNORECASE)
 
 
@@ -597,7 +598,7 @@ class FakeCitationValidator:
                     violations.append(ErrorCode.CITATION_LABEL_UNKNOWN)
             valid = [l for l in known if statuses.get(l, (None,))[0] is CitationValidationStatus.valid]
             cited_text = " ".join(_norm_text(_evidence_text(by_label[l])) for l in valid)
-            for number in _NUMBER.findall(sentence.text):
+            for number in _NUMBER.findall(_FORMS.sub(" ", sentence.text)):
                 n = _norm(number)
                 if not n or _YEAR.match(n):
                     continue

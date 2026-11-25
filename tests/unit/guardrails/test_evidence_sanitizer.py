@@ -26,7 +26,7 @@ def test_implements_the_protocol() -> None:
 
 
 def test_zero_width_and_bidi_characters_are_removed() -> None:
-    out = SANITIZER.sanitize([item("Net​ sales‮ rose⁦ 3%.")])[0]
+    out = SANITIZER.sanitize([item("Net\u200b sales\u202e rose\u2066 3%.")])[0]
     assert out.chunk is not None
     assert out.chunk.text == "Net sales rose 3%."
     assert out.chunk.injection_risk == "low"

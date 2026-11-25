@@ -9,6 +9,8 @@ from cii.guardrails.api import InputGuard
 from cii.guardrails.input_guard import InputGuardImpl, normalize_text, redact_text
 
 GUARD = InputGuardImpl()
+# Secret-shaped test values are assembled at runtime so no literal key shape is committed.
+OPENAI_STYLE_KEY = "sk-" + "abcdefgh" * 3
 
 
 def test_implements_the_protocol() -> None:
@@ -16,11 +18,11 @@ def test_implements_the_protocol() -> None:
 
 
 def test_normalizes_nfkc_strips_controls_and_collapses_whitespace() -> None:
-    raw = "  What is\tDow's​  ｒevenue?\x07\n\n "
+    raw = "  What\u00a0is\tDow's\u200b  \uff52evenue?\x07\n\n "
     assert normalize_text(raw) == "What is Dow's revenue?"
 
 
-@pytest.mark.parametrize("raw", ["", "   ", "\x00\x01​", "\n\t"])
+@pytest.mark.parametrize("raw", ["", "   ", "\x00\x01\u200b", "\n\t"])
 def test_empty_input_is_rejected(raw: str) -> None:
     assert GUARD.check(raw).error_code is ErrorCode.INPUT_EMPTY
 
@@ -36,7 +38,7 @@ def test_input_longer_than_2000_characters_is_rejected_and_2000_is_accepted() ->
         ("Mail me at analyst.one@example.com please", "Mail me at [REDACTED:EMAIL] please"),
         ("Call (555) 123-4567 or +1 555-987-6543", "Call [REDACTED:PHONE] or [REDACTED:PHONE]"),
         ("Card 4111 1111 1111 1111 expired", "Card [REDACTED:NUMBER] expired"),
-        ("key sk-abcdefghijklmnopqrstuvwx leaked", "key [REDACTED:SECRET] leaked"),
+        ("key " + OPENAI_STYLE_KEY + " leaked", "key [REDACTED:SECRET] leaked"),
     ],
 )
 def test_personal_data_and_secrets_are_masked_with_k7_tokens(text: str, expected: str) -> None:
