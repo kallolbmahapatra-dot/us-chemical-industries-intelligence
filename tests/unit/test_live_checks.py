@@ -13,10 +13,12 @@ from cii.contracts.errors import IndexingError, StorageError
 from cii.platform.vectorstore.qdrant import inspect_collection
 from tests.fakes.chat import FakeChatModel
 from tests.fakes.database import FakeDatabase
+from tests.fakes.embeddings import FakeEmbeddingModel
 from tests.fakes.vectorstore import FakeVectorStoreInspector
 from tests.helpers import (
     BASE_ENV,
     DB_TEST_PASSWORD,
+    IIT_EMBEDDING_TEST_KEY,
     IIT_TEST_KEY,
     QDRANT_TEST_KEY,
     TEST_CA_BUNDLE,
@@ -27,6 +29,8 @@ FULL_ENV = {
     **BASE_ENV,
     "CII_IIT_API_KEY": IIT_TEST_KEY,
     "CII_IIT_CA_BUNDLE_PATH": TEST_CA_BUNDLE,
+    "CII_IIT_EMBEDDING_API_KEY": IIT_EMBEDDING_TEST_KEY,
+    "CII_IIT_EMBEDDING_CA_BUNDLE_PATH": TEST_CA_BUNDLE,
     "CII_QDRANT_URL": "https://cluster.example.test",
     "CII_QDRANT_API_KEY": QDRANT_TEST_KEY,
     "CII_DATABASE_URL": (
@@ -77,7 +81,15 @@ def fakes(monkeypatch: pytest.MonkeyPatch) -> dict[str, Any]:
         "chat": _ListingChat(("Qwen/Qwen3-8B",), script=["OK"], model_id="Qwen/Qwen3-8B"),
         "inspector": FakeVectorStoreInspector(collections={"cii_dev_v1": valid_collection_result()}),
         "database": FakeDatabase(),
+        "embedding": FakeEmbeddingModel(),
+        "embedding_configs": [],
     }
+
+    def embedding_factory(config: Any) -> Any:
+        state["embedding_configs"].append(config)
+        return _ContextFake(state["embedding"])
+
+    monkeypatch.setattr(live_checks, "iit_embedding_factory", embedding_factory)
     monkeypatch.setattr(live_checks, "iit_model_factory", lambda _c: _ContextFake(state["chat"]))
     monkeypatch.setattr(
         live_checks,
@@ -170,3 +182,43 @@ def test_index_errors_are_reported_not_raised(env, fakes, capsys, monkeypatch) -
     code, report, _ = _run(capsys, "qdrant")
     assert code == 1
     assert report["checks"][0]["details"]["retryable"] is True
+
+
+def test_iit_embeddings_requires_explicit_quota_consent(env, fakes, capsys) -> None:
+    code, payload, _out = _run(capsys, "iit-embeddings")
+    assert code == 2
+    assert "--allow-iit-embedding-quota" in payload["error"]
+    assert fakes["embedding"].requests == []
+
+
+def test_iit_embeddings_sends_one_synthetic_input_with_the_embedding_credentials(
+    env, fakes, capsys
+) -> None:
+    """Regression: the check used the pre-remediation field names and crashed before any call."""
+    code, payload, out = _run(capsys, "iit-embeddings", "--allow-iit-embedding-quota")
+    assert code == 0, out
+    details = payload["checks"][0]["details"]
+    assert payload["checks"][0]["status"] == "pass"
+    assert details["dimensions"] == 384
+    assert details["vector_count"] == 1
+    assert details["model_id_matches_config"] is True
+    assert details["vector_values_not_returned"] is True
+    sent = fakes["embedding"].requests
+    assert len(sent) == 1 and len(sent[0].inputs) == 1 and sent[0].purpose == "preflight"
+    config = fakes["embedding_configs"][0]
+    assert config.api_key == IIT_EMBEDDING_TEST_KEY  # never the chat key
+    assert IIT_EMBEDDING_TEST_KEY not in out and IIT_TEST_KEY not in out
+
+
+def test_iit_embeddings_is_skipped_when_only_the_chat_service_is_configured(
+    fakes, capsys, monkeypatch
+) -> None:
+    for key, value in FULL_ENV.items():
+        if "EMBEDDING" not in key:
+            monkeypatch.setenv(key, value)
+    code, payload, out = _run(capsys, "iit-embeddings", "--allow-iit-embedding-quota")
+    assert code == 1
+    assert payload["checks"][0]["status"] == "skipped"
+    assert "CII_IIT_EMBEDDING_API_KEY" in payload["checks"][0]["details"]["reason"]
+    assert IIT_TEST_KEY not in out
+    assert fakes["embedding"].requests == []

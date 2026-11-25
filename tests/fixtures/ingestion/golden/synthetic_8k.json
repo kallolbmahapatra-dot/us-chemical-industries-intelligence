@@ -1,0 +1,109 @@
+{
+  "chunks": {
+    "c1_fixed_window_v1": {
+      "count": 1,
+      "embed_sha256": "8d55cfe472ddfc834c3bd64c4a6b779c8f139fab1b0df829ddd03e19103f449d",
+      "locators_sha256": "f84ac3d72b972d0cca5e6e6c5a19dfeb5296d576e029f2c7b949f8339a0de606",
+      "spans_sha256": "35aadad3b0abe02f46e930b4fe43a1a079cfb5b9164eb5250aecd52559e36c07"
+    },
+    "c2_section_recursive_v1": {
+      "count": 4,
+      "embed_sha256": "793160151f7723497831decff83149323a25ad60da5f183155e4529d580aae3c",
+      "locators_sha256": "8fb49288ca1d72dd305c9b67ebb6f4a66c95713ec10b064fe0076ca5bd1122f2",
+      "spans_sha256": "cca1af98cd4fc0754b3763deaf5d4db85ecb1489feeabef427f83671040b5239"
+    },
+    "c3_section_paragraph_table_v1": {
+      "count": 4,
+      "embed_sha256": "793160151f7723497831decff83149323a25ad60da5f183155e4529d580aae3c",
+      "locators_sha256": "8fb49288ca1d72dd305c9b67ebb6f4a66c95713ec10b064fe0076ca5bd1122f2",
+      "spans_sha256": "cca1af98cd4fc0754b3763deaf5d4db85ecb1489feeabef427f83671040b5239"
+    }
+  },
+  "fixture": "synthetic_8k.htm",
+  "normalized": {
+    "block_count": 11,
+    "char_count": 1542,
+    "decode": {
+      "charset": "utf-8",
+      "source": "fallback"
+    },
+    "jsonl_sha256": "ac31fa3d471711e8be775e74300a2e0d65a86cb35e0053258a08902cfa974908",
+    "page_breaks": 0,
+    "tables": 0,
+    "text_sha256": "3b5638dd9bffacda61c1a3684738226da57b0bdedce8c0c3930900ffe521fde5"
+  },
+  "sectioning": {
+    "confidence": "high",
+    "coverage": "0.6342",
+    "duplicate_codes": [],
+    "items_found": [
+      "8K.ITEM_2_02",
+      "8K.ITEM_9_01"
+    ],
+    "method": "item_heading_regex",
+    "order_violation": false,
+    "sections": [
+      {
+        "anchor_id": null,
+        "char_end": 500,
+        "char_start": 0,
+        "code": "8K.UNSECTIONED",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [],
+        "method": "item_heading_regex",
+        "page_hint": null,
+        "title": null
+      },
+      {
+        "anchor_id": null,
+        "char_end": 1366,
+        "char_start": 502,
+        "code": "8K.ITEM_2_02",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "Item 2.02 Results of Operations and Financial Condition."
+        ],
+        "method": "item_heading_regex",
+        "page_hint": null,
+        "title": "Item 2.02 Results of Operations and Financial Condition."
+      },
+      {
+        "anchor_id": null,
+        "char_end": 1482,
+        "char_start": 1368,
+        "code": "8K.ITEM_9_01",
+        "confidence": "high",
+        "flags": [
+          "stub"
+        ],
+        "heading_path": [
+          "Item 9.01 Financial Statements and Exhibits."
+        ],
+        "method": "item_heading_regex",
+        "page_hint": null,
+        "title": "Item 9.01 Financial Statements and Exhibits."
+      },
+      {
+        "anchor_id": null,
+        "char_end": 1542,
+        "char_start": 1484,
+        "code": "8K.SIGNATURES",
+        "confidence": "high",
+        "flags": [
+          "stub"
+        ],
+        "heading_path": [
+          "SIGNATURE"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": null,
+        "title": "SIGNATURE"
+      }
+    ],
+    "toc_blocks": []
+  },
+  "source_sha256": "beac467511e4295cf2c76b2ecf9a9f650e1527ee86102851143668719b96c535",
+  "synthetic": true
+}

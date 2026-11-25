@@ -1,0 +1,38 @@
+{
+  "cik": 9990001,
+  "entityName": "SYNTHETIC POLYMERS CORP",
+  "facts": {
+    "dei": {
+      "EntityCommonStockSharesOutstanding": {
+        "label": "Entity Common Stock, Shares Outstanding",
+        "description": "Indicate number of shares outstanding.",
+        "units": {
+          "shares": [
+            {"end": "2026-01-31", "val": 123456789, "accn": "0009990001-26-000010", "fy": 2025, "fp": "FY", "form": "10-K", "filed": "2026-02-20", "frame": "CY2026Q1I"}
+          ]
+        }
+      }
+    },
+    "us-gaap": {
+      "Revenues": {
+        "label": "Revenues",
+        "description": "Amount of revenue recognized.",
+        "units": {
+          "USD": [
+            {"start": "2025-01-01", "end": "2025-12-31", "val": 4567000000, "accn": "0009990001-26-000010", "fy": 2025, "fp": "FY", "form": "10-K", "filed": "2026-02-20", "frame": "CY2025"},
+            {"start": "2026-01-01", "end": "2026-03-31", "val": 1100000000, "accn": "0009990001-26-000030", "fy": 2026, "fp": "Q1", "form": "10-Q", "filed": "2026-05-01", "frame": "CY2026Q1"}
+          ]
+        }
+      },
+      "EarningsPerShareBasic": {
+        "label": "Earnings Per Share, Basic",
+        "description": "Net income per share.",
+        "units": {
+          "USD/shares": [
+            {"start": "2025-01-01", "end": "2025-12-31", "val": 3.47, "accn": "0009990001-26-000010", "fy": 2025, "fp": "FY", "form": "10-K", "filed": "2026-02-20", "frame": "CY2025"}
+          ]
+        }
+      }
+    }
+  }
+}

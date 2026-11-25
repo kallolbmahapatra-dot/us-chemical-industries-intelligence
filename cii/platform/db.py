@@ -1,9 +1,10 @@
 """Supabase PostgreSQL connection foundation (ADR-0005; E §3.1, §3.13; K §4; preflight P-PG-01/02).
 
-Scope (PR #5): validated connection configuration, a lazily connecting SQLAlchemy 2.x Core engine
-over psycopg 3, a read-only health check and sanitized error translation. There are no tables,
-repositories, migrations or persistence semantics here: the schema of E is applied by reviewed
-Alembic migrations in a later step, and session persistence (D-28) is still open.
+Scope: validated connection configuration, a lazily connecting SQLAlchemy 2.x Core engine over
+psycopg 3, a read-only health check, sanitized error translation and the transaction boundary used
+by the module repositories (``transaction()``). There are no tables or domain logic here: the
+schema of E is applied by the reviewed migrations under ``db/migrations`` (see
+``cii.platform.migrations``) and each owning module keeps its SQL in its own ``repo.py``.
 
 Security rules enforced in code:
 
@@ -17,6 +18,9 @@ Security rules enforced in code:
   connections for prepared statements and advisory locks (ADR-0005 decision 2).
 * The connection URL (which contains the password) is never rendered in ``repr``, errors or logs.
 * The health check runs in a ``READ ONLY`` transaction that is always rolled back.
+* Repository SQL runs through ``transaction()``: bound parameters only, one transaction per unit of
+  work, commit on success and rollback on any error; driver errors leave as sanitized
+  ``StorageError`` values that carry the SQLSTATE and nothing else from the server.
 """
 
 from __future__ import annotations
@@ -24,7 +28,8 @@ from __future__ import annotations
 import os
 import re
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol, runtime_checkable
 
@@ -32,7 +37,7 @@ import psycopg
 import psycopg.errors
 from sqlalchemy import URL, create_engine, text
 from sqlalchemy.dialects.postgresql.psycopg import PGDialect_psycopg
-from sqlalchemy.engine import Engine, make_url
+from sqlalchemy.engine import Connection, Engine, make_url
 from sqlalchemy.exc import (
     ArgumentError,
     DBAPIError,
@@ -44,7 +49,7 @@ from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 
 from cii.config import ConfigurationError, Settings
 from cii.contracts.enums import ErrorCode
-from cii.contracts.errors import StorageError
+from cii.contracts.errors import CIIError, StorageError
 
 APPLICATION_NAME = "cii"
 MINIMUM_SERVER_VERSION_NUM = 150000  # A-04 / ADR-0005 decision 1: PostgreSQL >= 15
@@ -60,6 +65,9 @@ _HOST = re.compile(
 # The only libpq parameters that may come from the URL; everything else is set by CII.
 _URL_DERIVED_PARAMETERS = frozenset({"host", "port", "user", "password", "dbname"})
 _DATABASE_ERRORS: tuple[type[BaseException], ...] = (SQLAlchemyError, psycopg.Error, OSError)
+# Inside a repository transaction an OSError is more likely to come from the caller's own block
+# (a staging file) than from the driver, so only driver and SQLAlchemy errors are translated there.
+_TRANSACTION_ERRORS: tuple[type[BaseException], ...] = (SQLAlchemyError, psycopg.Error)
 
 _SET_READ_ONLY = text("SET TRANSACTION READ ONLY")
 # statement_timeout is read from pg_settings in its base unit (milliseconds) so it can be compared
@@ -229,6 +237,18 @@ class Database(Protocol):
     def health_check(self) -> DatabaseHealth: ...
 
     def dispose(self) -> None: ...
+
+
+@runtime_checkable
+class TransactionalDatabase(Protocol):
+    """What a module repository needs from the platform: a transaction boundary.
+
+    ``transaction()`` yields a SQLAlchemy Core connection inside one database transaction. The
+    transaction commits when the block ends normally and rolls back when it raises. Repositories
+    use bound parameters only and never build SQL from caller-supplied text.
+    """
+
+    def transaction(self) -> AbstractContextManager[Connection]: ...
 
 
 _FAILURE_MESSAGES = {
@@ -455,6 +475,27 @@ class SqlAlchemyDatabase:
             latency_ms=latency_ms,
         )
 
+    @contextmanager
+    def transaction(self) -> Iterator[Connection]:
+        """One read-write unit of work: commit on success, roll back on any error.
+
+        A ``CIIError`` raised by the block passes through unchanged (after the rollback). A driver
+        or SQLAlchemy error becomes a sanitized ``StorageError`` (``STORE_WRITE_FAILED``) raised
+        outside the ``except`` block, so neither the statement, its parameters nor the server
+        message is chained to it; ``details["sqlstate"]`` keeps the five-character SQLSTATE for
+        callers that map database guards (for example the evaluation ``CIE0x`` states).
+        """
+        error: StorageError | None = None
+        try:
+            with self._engine.begin() as connection:
+                yield connection
+        except CIIError:
+            raise
+        except _TRANSACTION_ERRORS as exc:
+            error = translate_database_error(exc, operation="write")
+        if error is not None:
+            raise error
+
     def dispose(self) -> None:
         self._engine.dispose()
 
@@ -467,5 +508,6 @@ __all__ = [
     "DatabaseConfig",
     "DatabaseHealth",
     "SqlAlchemyDatabase",
+    "TransactionalDatabase",
     "translate_database_error",
 ]

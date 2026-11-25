@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import ssl
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -18,9 +19,10 @@ from cii.platform.models.iit_embeddings import (
     IITEmbeddingConfig,
     IITEmbeddingModel,
 )
-from tests.helpers import IIT_TEST_KEY, TEST_CA_BUNDLE
+from tests.helpers import BASE_ENV, IIT_EMBEDDING_TEST_KEY, IIT_TEST_KEY, TEST_CA_BUNDLE
 
-MODEL = "BAAI/bge-small-en-v1.5"
+MODEL = "BAAI/bge-small-en-v1.5"  # canonical model identity (index manifests, model_id)
+WIRE_MODEL = "bge-small-en-v1.5"  # the name the embedding service documents for requests
 DIMENSIONS = 384
 
 
@@ -63,7 +65,7 @@ def config(**overrides: Any) -> IITEmbeddingConfig:
         "base_url": "https://iit.example.test/v1",
         "model": MODEL,
         "dimensions": DIMENSIONS,
-        "api_key": IIT_TEST_KEY,
+        "api_key": IIT_EMBEDDING_TEST_KEY,
         "ca_bundle_path": TEST_CA_BUNDLE,
         "connect_timeout_s": 5,
     }
@@ -107,9 +109,9 @@ def test_posts_openai_compatible_payload_to_port_1035_embeddings(
     sent = requests[0]
     assert sent.method == "POST"
     assert str(sent.url) == "https://iit.example.test/v1/embeddings"
-    assert sent.headers["authorization"] == f"Bearer {IIT_TEST_KEY}"
+    assert sent.headers["authorization"] == f"Bearer {IIT_EMBEDDING_TEST_KEY}"
     assert json.loads(sent.content) == {
-        "model": MODEL,
+        "model": WIRE_MODEL,
         "input": ["a preprocessed document"],
         "encoding_format": "float",
     }
@@ -387,34 +389,164 @@ def test_endpoint_path_is_appended_once() -> None:
 
 
 
-def test_settings_route_embedding_service_separately_from_chat() -> None:
-    from tests.helpers import BASE_ENV
+EMBEDDING_ENV = {
+    **BASE_ENV,
+    "CII_IIT_EMBEDDING_API_KEY": IIT_EMBEDDING_TEST_KEY,
+    "CII_IIT_EMBEDDING_CA_BUNDLE_PATH": TEST_CA_BUNDLE,
+}
 
-    settings = Settings.from_env(
-        {
-            **BASE_ENV,
-            "CII_IIT_API_KEY": IIT_TEST_KEY,
-            "CII_IIT_CA_BUNDLE_PATH": TEST_CA_BUNDLE,
-        }
-    )
+
+def test_settings_route_embedding_service_separately_from_chat() -> None:
+    settings = Settings.from_env(EMBEDDING_ENV)
     model_config = IITEmbeddingConfig.from_settings(settings)
     assert settings.iit_base_url.endswith(":1034/v1")
     assert model_config.base_url == "https://103.42.50.41:1035/v1"
     assert model_config.model == MODEL
+    assert model_config.wire_model == WIRE_MODEL
     assert model_config.dimensions == DIMENSIONS
     assert model_config.endpoint_url.endswith(":1035/v1/embeddings")
+    assert model_config.api_key == IIT_EMBEDDING_TEST_KEY
 
 
-def test_settings_refuse_embedding_and_qdrant_model_mismatch() -> None:
-    from tests.helpers import BASE_ENV
+def test_chat_credentials_are_never_a_fallback_for_the_embedding_service() -> None:
+    """ADR-0017: the two IIT services have independent keys and CA certificates."""
+    chat_only = Settings.from_env(
+        {**BASE_ENV, "CII_IIT_API_KEY": IIT_TEST_KEY, "CII_IIT_CA_BUNDLE_PATH": TEST_CA_BUNDLE}
+    )
+    assert chat_only.missing_iit_requirements() == ()
+    assert chat_only.missing_iit_embedding_requirements() == (
+        "CII_IIT_EMBEDDING_API_KEY",
+        "CII_IIT_EMBEDDING_CA_BUNDLE_PATH",
+    )
+    with pytest.raises(ConfigurationError) as excinfo:
+        IITEmbeddingConfig.from_settings(chat_only)
+    assert "CII_IIT_EMBEDDING_API_KEY" in str(excinfo.value)
+    assert IIT_TEST_KEY not in str(excinfo.value)
 
+
+def test_embedding_credentials_do_not_configure_the_chat_service() -> None:
+    from cii.platform.models.iit_chat import IITChatConfig
+
+    embedding_only = Settings.from_env(EMBEDDING_ENV)
+    assert embedding_only.missing_iit_requirements() == (
+        "CII_IIT_API_KEY",
+        "CII_IIT_CA_BUNDLE_PATH",
+    )
+    with pytest.raises(ConfigurationError):
+        IITChatConfig.from_settings(embedding_only)
+
+
+def test_each_service_sends_only_its_own_key_and_loads_only_its_own_ca(
+    tmp_path: Any, ca_bundle_loads: list[tuple[ssl.SSLContext, Any]]
+) -> None:
+    """With both services configured, neither key and neither CA crosses to the other."""
+    from cii.platform.models.iit_chat import IITChatConfig, IITChatModel
+    from tests.helpers import chat_request, completion_payload
+
+    chat_ca = tmp_path / "vm04-ca.crt"
+    embedding_ca = tmp_path / "vm02-ca.crt"
+    bundle = Path(TEST_CA_BUNDLE).read_text(encoding="utf-8")
+    chat_ca.write_text(bundle, encoding="utf-8")
+    embedding_ca.write_text(bundle, encoding="utf-8")
     settings = Settings.from_env(
         {
             **BASE_ENV,
             "CII_IIT_API_KEY": IIT_TEST_KEY,
-            "CII_IIT_CA_BUNDLE_PATH": TEST_CA_BUNDLE,
-            "CII_QDRANT_DENSE_MODEL": "some-other-model",
+            "CII_IIT_CA_BUNDLE_PATH": str(chat_ca),
+            "CII_IIT_EMBEDDING_API_KEY": IIT_EMBEDDING_TEST_KEY,
+            "CII_IIT_EMBEDDING_CA_BUNDLE_PATH": str(embedding_ca),
         }
     )
+    seen: dict[str, httpx.Request] = {}
+
+    def chat_handler(request_obj: httpx.Request) -> httpx.Response:
+        seen["chat"] = request_obj
+        return httpx.Response(200, json=completion_payload())
+
+    def embedding_handler(request_obj: httpx.Request) -> httpx.Response:
+        seen["embedding"] = request_obj
+        return httpx.Response(200, json=payload(model=WIRE_MODEL, vectors=[vector()]))
+
+    chat = IITChatModel(
+        IITChatConfig.from_settings(settings), transport=httpx.MockTransport(chat_handler)
+    )
+    chat_loads = [str(cafile) for _context, cafile in ca_bundle_loads]
+    del ca_bundle_loads[:]
+    embedding = IITEmbeddingModel(
+        IITEmbeddingConfig.from_settings(settings),
+        transport=httpx.MockTransport(embedding_handler),
+    )
+    embedding_loads = [str(cafile) for _context, cafile in ca_bundle_loads]
+    try:
+        chat.complete(chat_request())
+        embedding.embed(request(["one input"]))
+    finally:
+        chat.close()
+        embedding.close()
+
+    assert chat_loads == [str(chat_ca)]
+    assert embedding_loads == [str(embedding_ca)]
+    assert seen["chat"].url.port == 1034
+    assert seen["embedding"].url.port == 1035
+    assert seen["chat"].headers["authorization"] == f"Bearer {IIT_TEST_KEY}"
+    assert seen["embedding"].headers["authorization"] == f"Bearer {IIT_EMBEDDING_TEST_KEY}"
+    assert IIT_EMBEDDING_TEST_KEY not in str(seen["chat"].headers)
+    assert IIT_TEST_KEY not in str(seen["embedding"].headers)
+
+
+@pytest.mark.parametrize("reported", [WIRE_MODEL, MODEL])
+def test_accepts_either_documented_spelling_of_the_model_and_reports_the_canonical_identity(
+    reported: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    model, requests = make_model(
+        lambda _request: httpx.Response(200, json=payload(model=reported, vectors=[vector()])),
+        monkeypatch,
+    )
+    try:
+        result = model.embed(request(["one input"]))
+    finally:
+        model.close()
+    assert json.loads(requests[0].content)["model"] == WIRE_MODEL
+    assert result.model_id == MODEL
+
+
+def test_the_wire_model_is_configurable_but_limited_to_the_bge_small_names(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    model, requests = make_model(
+        lambda _request: httpx.Response(200, json=payload(model=MODEL, vectors=[vector()])),
+        monkeypatch,
+        wire_model=MODEL,
+    )
+    try:
+        model.embed(request(["one input"]))
+    finally:
+        model.close()
+    assert json.loads(requests[0].content)["model"] == MODEL
     with pytest.raises(ConfigurationError):
+        config(wire_model="text-embedding-3-small")
+    settings = Settings.from_env({**EMBEDDING_ENV, "CII_IIT_EMBEDDING_WIRE_MODEL": MODEL})
+    assert IITEmbeddingConfig.from_settings(settings).wire_model == MODEL
+
+
+def test_a_response_naming_another_model_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
+    model, _requests = make_model(
+        lambda _request: httpx.Response(
+            200, json=payload(model="bge-base-en-v1.5", vectors=[vector()])
+        ),
+        monkeypatch,
+    )
+    try:
+        with pytest.raises(IndexingError) as excinfo:
+            model.embed(request(["one input"]))
+    finally:
+        model.close()
+    assert excinfo.value.code is ErrorCode.EMBED_FAILED
+    assert excinfo.value.details["failure"] == "schema_invalid"
+
+
+def test_settings_refuse_embedding_and_qdrant_model_mismatch() -> None:
+    settings = Settings.from_env({**EMBEDDING_ENV, "CII_QDRANT_DENSE_MODEL": "some-other-model"})
+    with pytest.raises(ConfigurationError) as excinfo:
         IITEmbeddingConfig.from_settings(settings)
+    assert "Qdrant dense model" in str(excinfo.value)

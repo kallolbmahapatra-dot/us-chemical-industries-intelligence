@@ -1,0 +1,312 @@
+{
+  "chunks": {
+    "c1_fixed_window_v1": {
+      "count": 22,
+      "embed_sha256": "57fd787a1cee30e1dd3dcc14b1c422ce534f55616f861a7cf8aac211f5708404",
+      "locators_sha256": "0b5566d39d206576b7400d959f57a1dbfd6bc0a2734a6f8372987322271751dc",
+      "spans_sha256": "079e7fc94d0cc677492ab5b9c8b6e992bf0f9159d9bba4309e8493ebeb8d0b08"
+    },
+    "c2_section_recursive_v1": {
+      "count": 25,
+      "embed_sha256": "25fc80b17f7c52c362af9d514c0b2ad65f10319da93757349a53f9b1cb2d7b80",
+      "locators_sha256": "609650f4dca8808dca8afcee49a240827241dc02479ced968408cc574d0e8451",
+      "spans_sha256": "34d6a94bd517522580d84b9b609db76536ed46e6f97d7ee847d649271f5aa30e"
+    },
+    "c3_section_paragraph_table_v1": {
+      "count": 53,
+      "embed_sha256": "1917bf26f65ad8b4cf089f2dc69cf7660a42135a7cf1d0f40e28da1070ccbc0d",
+      "locators_sha256": "c9d3774198f6855cc635aeb3436854584cb38e008ed75a4ca0fe7c76b9b8da83",
+      "spans_sha256": "6e158929661a715aa119a5bf78ea465778b553326eade777585035f8d20f71ee"
+    }
+  },
+  "fixture": "synthetic_10k.htm",
+  "normalized": {
+    "block_count": 105,
+    "char_count": 39437,
+    "decode": {
+      "charset": "utf-8",
+      "source": "meta"
+    },
+    "jsonl_sha256": "e315a1a2e127a9f045277dda3987b2fa18b207df79f1bd9249989f88c94b6a33",
+    "page_breaks": 7,
+    "tables": 3,
+    "text_sha256": "f37b03fa176d5d7291060d4a88ac02597a01dc80a2a8da083406903cfb49dd8f"
+  },
+  "sectioning": {
+    "confidence": "high",
+    "coverage": "0.9626",
+    "duplicate_codes": [
+      "10K.ITEM_1A"
+    ],
+    "items_found": [
+      "10K.ITEM_1",
+      "10K.ITEM_1A",
+      "10K.ITEM_1B",
+      "10K.ITEM_1C",
+      "10K.ITEM_2",
+      "10K.ITEM_3",
+      "10K.ITEM_4",
+      "10K.ITEM_5",
+      "10K.ITEM_7",
+      "10K.ITEM_7A",
+      "10K.ITEM_8",
+      "10K.ITEM_9A",
+      "10K.ITEM_10",
+      "10K.ITEM_15"
+    ],
+    "method": "item_heading_regex",
+    "order_violation": false,
+    "sections": [
+      {
+        "anchor_id": null,
+        "char_end": 1269,
+        "char_start": 0,
+        "code": "10K.COVER",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [],
+        "method": "item_heading_regex",
+        "page_hint": "page 1 (approximate)",
+        "title": null
+      },
+      {
+        "anchor_id": "item1",
+        "char_end": 9193,
+        "char_start": 1271,
+        "code": "10K.ITEM_1",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "Item 1. Business"
+        ],
+        "method": "toc_anchor",
+        "page_hint": "page 3 (approximate)",
+        "title": "Item 1. Business"
+      },
+      {
+        "anchor_id": "item1a",
+        "char_end": 18799,
+        "char_start": 9195,
+        "code": "10K.ITEM_1A",
+        "confidence": "high",
+        "flags": [
+          "duplicate_heading"
+        ],
+        "heading_path": [
+          "Item 1A. Risk Factors"
+        ],
+        "method": "toc_anchor",
+        "page_hint": "page 4 (approximate)",
+        "title": "Item 1A. Risk Factors"
+      },
+      {
+        "anchor_id": "item1b",
+        "char_end": 18842,
+        "char_start": 18801,
+        "code": "10K.ITEM_1B",
+        "confidence": "high",
+        "flags": [
+          "stub"
+        ],
+        "heading_path": [
+          "Item 1B. Unresolved Staff Comments"
+        ],
+        "method": "toc_anchor",
+        "page_hint": "page 5 (approximate)",
+        "title": "Item 1B. Unresolved Staff Comments"
+      },
+      {
+        "anchor_id": "item1c",
+        "char_end": 19634,
+        "char_start": 18844,
+        "code": "10K.ITEM_1C",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "Item 1C. Cybersecurity"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": "page 5 (approximate)",
+        "title": "Item 1C. Cybersecurity"
+      },
+      {
+        "anchor_id": "item2",
+        "char_end": 20291,
+        "char_start": 19636,
+        "code": "10K.ITEM_2",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "Item 2. Properties"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": "page 5 (approximate)",
+        "title": "Item 2. Properties"
+      },
+      {
+        "anchor_id": "item3",
+        "char_end": 20841,
+        "char_start": 20293,
+        "code": "10K.ITEM_3",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "ITEM 3. LEGAL PROCEEDINGS"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": "page 5 (approximate)",
+        "title": "ITEM 3. LEGAL PROCEEDINGS"
+      },
+      {
+        "anchor_id": "item4",
+        "char_end": 20894,
+        "char_start": 20843,
+        "code": "10K.ITEM_4",
+        "confidence": "high",
+        "flags": [
+          "stub"
+        ],
+        "heading_path": [
+          "Item 4. Mine Safety Disclosures"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": "page 5 (approximate)",
+        "title": "Item 4. Mine Safety Disclosures"
+      },
+      {
+        "anchor_id": "item5",
+        "char_end": 21576,
+        "char_start": 20896,
+        "code": "10K.ITEM_5",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "Item 5. Market for Registrant's Common Equity"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": "page 6 (approximate)",
+        "title": "Item 5. Market for Registrant's Common Equity"
+      },
+      {
+        "anchor_id": "item7",
+        "char_end": 29809,
+        "char_start": 21578,
+        "code": "10K.ITEM_7",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "Item 7. Management's Discussion and Analysis"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": "page 6 (approximate)",
+        "title": "Item 7. Management's Discussion and Analysis"
+      },
+      {
+        "anchor_id": "item7a",
+        "char_end": 30657,
+        "char_start": 29811,
+        "code": "10K.ITEM_7A",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "Item 7A. Quantitative and Qualitative Disclosures About Market Risk"
+        ],
+        "method": "toc_anchor",
+        "page_hint": "page 7 (approximate)",
+        "title": "Item 7A. Quantitative and Qualitative Disclosures About Market Risk"
+      },
+      {
+        "anchor_id": "item8",
+        "char_end": 37663,
+        "char_start": 30659,
+        "code": "10K.ITEM_8",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "Item 8. Financial Statements and Supplementary Data"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": "page 7 (approximate)",
+        "title": "Item 8. Financial Statements and Supplementary Data"
+      },
+      {
+        "anchor_id": "item9a",
+        "char_end": 38476,
+        "char_start": 37665,
+        "code": "10K.ITEM_9A",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "Item 9A. Controls and Procedures"
+        ],
+        "method": "toc_anchor",
+        "page_hint": null,
+        "title": "Item 9A. Controls and Procedures"
+      },
+      {
+        "anchor_id": "item10",
+        "char_end": 38685,
+        "char_start": 38478,
+        "code": "10K.ITEM_10",
+        "confidence": "high",
+        "flags": [
+          "incorporated_by_reference",
+          "stub"
+        ],
+        "heading_path": [
+          "Item 10. Directors, Executive Officers and Corporate Governance"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": null,
+        "title": "Item 10. Directors, Executive Officers and Corporate Governance"
+      },
+      {
+        "anchor_id": "item10",
+        "char_end": 39261,
+        "char_start": 38687,
+        "code": "10K.ITEM_15",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "Item 15. Exhibits and Financial Statement Schedules"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": null,
+        "title": "Item 15. Exhibits and Financial Statement Schedules"
+      },
+      {
+        "anchor_id": "item10",
+        "char_end": 39437,
+        "char_start": 39263,
+        "code": "10K.SIGNATURES",
+        "confidence": "high",
+        "flags": [
+          "stub"
+        ],
+        "heading_path": [
+          "SIGNATURES"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": null,
+        "title": "SIGNATURES"
+      }
+    ],
+    "toc_blocks": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20
+    ]
+  },
+  "source_sha256": "e68ab75a09a59d4c44e87a31e84051c0c7d8e1caec5e24ea5623f6b7569f0aad",
+  "synthetic": true
+}

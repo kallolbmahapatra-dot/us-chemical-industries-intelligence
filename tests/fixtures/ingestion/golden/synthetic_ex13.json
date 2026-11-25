@@ -1,0 +1,108 @@
+{
+  "chunks": {
+    "c1_fixed_window_v1": {
+      "count": 3,
+      "embed_sha256": "3f2c652dcc1df6ac2f612d08f4ca7ade898061d0dbd26e64b86cd238d0e66ad3",
+      "locators_sha256": "68a127faa4d351476e49946b19952304ad763c52895ce332e929ca4ccfacfa20",
+      "spans_sha256": "4112aa117ce573b7921723d5b31d4d4f2ecb4ce3fc87522ecda404c52964effc"
+    },
+    "c2_section_recursive_v1": {
+      "count": 4,
+      "embed_sha256": "9633d9a9d7de87ea9210fd801b58a8b46c412d84977ff18f5304e089391b63c5",
+      "locators_sha256": "873f6bad859022ef469ea33a1328bb250167d66431a341616a9a98d5e6eed672",
+      "spans_sha256": "d6e2def2b0976c6f23ad7221a2d4f313fb81f00cf2f488f60457e7be5c9fbf34"
+    },
+    "c3_section_paragraph_table_v1": {
+      "count": 8,
+      "embed_sha256": "888750a168c185375fa97549a36f66802f9bcd909177a6423abc628e8d6d9d07",
+      "locators_sha256": "d44bd1a0421d47d4f837fb73e219935cebdac89bbf25a2b8404cdd7062a967a7",
+      "spans_sha256": "60e45e4d1992f499d530ed87f543cacaf49c94819667d0609b07457204922521"
+    }
+  },
+  "fixture": "synthetic_ex13.htm",
+  "normalized": {
+    "block_count": 11,
+    "char_count": 3876,
+    "decode": {
+      "charset": "utf-8",
+      "source": "fallback"
+    },
+    "jsonl_sha256": "1964ed294a7b3c7633c38a97a4fa9cb8265ec72340e3f765074141ae70032670",
+    "page_breaks": 0,
+    "tables": 2,
+    "text_sha256": "4b2db5b7e74b313c7dcb3928352634f7e8c5f1906b347e038f0302b2d8f75800"
+  },
+  "sectioning": {
+    "confidence": "high",
+    "coverage": "0.8514",
+    "duplicate_codes": [],
+    "items_found": [
+      "EX13.MDA",
+      "EX13.FINANCIAL_STATEMENTS",
+      "EX13.NOTES"
+    ],
+    "method": "heading_fallback",
+    "order_violation": false,
+    "sections": [
+      {
+        "anchor_id": null,
+        "char_end": 570,
+        "char_start": 0,
+        "code": "EX13.BODY",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [],
+        "method": "heading_fallback",
+        "page_hint": null,
+        "title": null
+      },
+      {
+        "anchor_id": null,
+        "char_end": 2420,
+        "char_start": 572,
+        "code": "EX13.MDA",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "Management's Discussion and Analysis of Financial Condition"
+        ],
+        "method": "heading_fallback",
+        "page_hint": null,
+        "title": "Management's Discussion and Analysis of Financial Condition"
+      },
+      {
+        "anchor_id": null,
+        "char_end": 2930,
+        "char_start": 2422,
+        "code": "EX13.FINANCIAL_STATEMENTS",
+        "confidence": "high",
+        "flags": [
+          "table_heavy"
+        ],
+        "heading_path": [
+          "Consolidated Statements of Income"
+        ],
+        "method": "heading_fallback",
+        "page_hint": null,
+        "title": "Consolidated Statements of Income"
+      },
+      {
+        "anchor_id": null,
+        "char_end": 3876,
+        "char_start": 2932,
+        "code": "EX13.NOTES",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "Notes to the Consolidated Financial Statements"
+        ],
+        "method": "heading_fallback",
+        "page_hint": null,
+        "title": "Notes to the Consolidated Financial Statements"
+      }
+    ],
+    "toc_blocks": []
+  },
+  "source_sha256": "181c41d71c6202c5fb7a4083477998e4bc6090ae3b2f6940ae84a1c994231e9c",
+  "synthetic": true
+}

@@ -101,5 +101,10 @@ def test_env_example_contains_names_and_placeholders_only() -> None:
         if line and not line.startswith("#") and "=" in line
     )
     for name in ("CII_IIT_API_KEY", "CII_QDRANT_API_KEY", "CII_QDRANT_URL", "CII_DATABASE_URL",
-                 "CII_IIT_CA_BUNDLE_PATH"):
+                 "CII_IIT_CA_BUNDLE_PATH", "CII_IIT_EMBEDDING_API_KEY",
+                 "CII_IIT_EMBEDDING_CA_BUNDLE_PATH", "CII_OBJECT_STORE_ENDPOINT_URL",
+                 "CII_OBJECT_STORE_ACCESS_KEY_ID", "CII_OBJECT_STORE_SECRET_ACCESS_KEY",
+                 "CII_SESSION_HMAC_KEY", "CII_MIGRATION_DATABASE_URL",
+                 "CII_QDRANT_WRITE_AUTHORIZED_COLLECTION",
+                 "CII_OBJECT_STORE_WRITE_AUTHORIZED_BUCKET", "CII_DENSE_UNIT_TOKEN_BUDGET"):
         assert values[name] == "", f"{name} must be empty in .env.example"

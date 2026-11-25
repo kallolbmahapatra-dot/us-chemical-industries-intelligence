@@ -16,7 +16,7 @@ from uuid import UUID
 
 from pydantic import Field, field_validator
 
-from cii.contracts.base import ContractModel
+from cii.contracts.base import ContractModel, VerbatimContractModel
 from cii.contracts.enums import ModelCallPurpose
 
 
@@ -36,8 +36,13 @@ class ChatRequest(ContractModel):
     eval_run_id: UUID | None = None
 
 
-class EmbeddingRequest(ContractModel):
-    """Final-preprocessed document or query inputs for the IIT BGE embedding service."""
+class EmbeddingRequest(VerbatimContractModel):
+    """Final-preprocessed document or query inputs for the IIT BGE embedding service.
+
+    Verbatim: inputs are sent exactly as given. Stripping whitespace on construction would make
+    the embedded text differ from the serialized input whose SHA-256 a dense unit records
+    (ADR-0017 D-02: no silent modification of embedding inputs).
+    """
 
     purpose: Literal["embedding_index", "embedding_query", "preflight"]
     inputs: list[str] = Field(min_length=1, max_length=16)

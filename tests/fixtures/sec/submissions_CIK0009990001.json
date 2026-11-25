@@ -1,0 +1,50 @@
+{
+  "cik": "9990001",
+  "entityType": "operating",
+  "sic": "2821",
+  "sicDescription": "Plastic Materials, Synth Resins & Nonvulcan Elastomers",
+  "ownerOrg": "08 Industrial Applications and Services",
+  "insiderTransactionForOwnerExists": 0,
+  "insiderTransactionForIssuerExists": 1,
+  "name": "SYNTHETIC POLYMERS CORP",
+  "tickers": ["SYNP"],
+  "exchanges": ["NYSE"],
+  "ein": "000000001",
+  "lei": null,
+  "description": "",
+  "website": "",
+  "investorWebsite": "",
+  "category": "Large accelerated filer",
+  "fiscalYearEnd": "1231",
+  "stateOfIncorporation": "DE",
+  "stateOfIncorporationDescription": "DE",
+  "addresses": {
+    "mailing": {"street1": "1 SYNTHETIC WAY", "street2": null, "city": "TESTVILLE", "stateOrCountry": "DE", "zipCode": "19800", "stateOrCountryDescription": "DE", "isForeignLocation": 0, "foreignStateTerritory": null, "country": null, "countryCode": null},
+    "business": {"street1": "1 SYNTHETIC WAY", "street2": null, "city": "TESTVILLE", "stateOrCountry": "DE", "zipCode": "19800", "stateOrCountryDescription": "DE", "isForeignLocation": 0, "foreignStateTerritory": null, "country": null, "countryCode": null}
+  },
+  "phone": "000-000-0000",
+  "flags": "",
+  "formerNames": [{"name": "SYNTHETIC RESINS INC", "from": "2001-01-01T00:00:00.000Z", "to": "2015-06-30T00:00:00.000Z"}],
+  "filings": {
+    "recent": {
+      "accessionNumber": ["0009990001-26-000050", "0009990001-26-000030", "0009990099-26-000060", "0009990099-26-000040", "0009990001-26-000020", "0009990001-26-000005", "0009990001-26-000010"],
+      "filingDate": ["2026-06-02", "2026-05-01", "2026-04-30", "2026-04-28", "2026-04-15", "2026-03-02", "2026-02-20"],
+      "reportDate": ["2026-06-01", "2026-03-31", "", "2026-04-28", "2025-12-31", "2025-12-31", "2025-12-31"],
+      "acceptanceDateTime": ["2026-06-02T16:05:11.000Z", "2026-05-01T07:01:02.000Z", "2026-04-30T09:00:00.000Z", "2026-04-28T16:31:40.000Z", "2026-04-15T12:00:00.000Z", "2026-03-02T17:00:00.000Z", "2026-02-20T16:30:00.000Z"],
+      "act": ["34", "34", "34", "34", "34", "34", "34"],
+      "form": ["8-K", "10-Q", "DEF 14A", "8-K", "10-K/A", "NT 10-K", "10-K"],
+      "fileNumber": ["001-99001", "001-99001", "001-99001", "001-99001", "001-99001", "001-99001", "001-99001"],
+      "filmNumber": ["26900050", "26900030", "26900060", "26900040", "26900020", "26900005", "26900010"],
+      "items": ["8.01,9.01", "", "", "2.02,9.01", "", "", ""],
+      "core_type": ["8-K", "10-Q", "DEF 14A", "8-K", "10-K/A", "NT 10-K", "10-K"],
+      "size": [123456, 2345678, 345678, 45678, 567890, 12345, 4567890],
+      "isXBRL": [1, 1, 0, 1, 1, 0, 1],
+      "isInlineXBRL": [1, 1, 0, 1, 1, 0, 1],
+      "primaryDocument": ["syn-8k-20260601.htm", "syn-20260331.htm", "def14a.htm", "d900040d8k.htm", "syn-20251231a.htm", "nt10k.htm", "syn-20251231.htm"],
+      "primaryDocDescription": ["8-K", "10-Q", "DEF 14A", "8-K", "10-K/A", "NT 10-K", "10-K"]
+    },
+    "files": [
+      {"name": "CIK0009990001-submissions-001.json", "filingCount": 2, "filingFrom": "2009-01-15", "filingTo": "2009-11-02"}
+    ]
+  }
+}

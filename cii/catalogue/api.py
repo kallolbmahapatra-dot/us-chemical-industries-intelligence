@@ -1,0 +1,105 @@
+"""Public interface of ``cii.catalogue`` (F §2.1): discovery, eligibility, availability, query.
+
+The catalogue never asks a model to decide eligibility, never deletes an issuer and never
+extends a filing deadline without a validated notice (F §1).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from datetime import date, datetime
+from pathlib import Path
+from typing import Protocol, runtime_checkable
+from uuid import UUID
+
+from cii.contracts.app_views import CatalogueSearch, IssuerProfile, Page
+from cii.contracts.availability import (
+    AvailabilityBatchSummary,
+    AvailabilityResult,
+    AvailabilityScope,
+    LateFilingNoticeRecord,
+)
+from cii.contracts.ids import CIK
+from cii.contracts.issuer import (
+    CatalogueEntry,
+    DiscoveryRunSummary,
+    DiscoverySource,
+    EligibilityDecision,
+    IssuerMention,
+    IssuerSnapshot,
+    ManualDecisionCommand,
+    ReviewImportSummary,
+)
+
+
+@runtime_checkable
+class DiscoveryService(Protocol):
+    def run_discovery(
+        self, source: DiscoverySource, *, dry_run: bool = False
+    ) -> DiscoveryRunSummary: ...
+
+    def refresh_issuer(self, cik: CIK, *, history_since: date | None = None) -> IssuerSnapshot: ...
+
+    def nominate(self, cik: CIK, rationale: str, reviewer: str) -> IssuerSnapshot: ...
+
+
+@runtime_checkable
+class EligibilityService(Protocol):
+    def evaluate(
+        self, issuer_id: UUID, *, rules_version: str | None = None
+    ) -> EligibilityDecision | None: ...
+
+    def record_manual_decision(self, cmd: ManualDecisionCommand) -> EligibilityDecision: ...
+
+    def export_review_queue(self, out_path: Path, *, include_spot_check: bool = True) -> int: ...
+
+    def import_reviews(self, csv_path: Path, reviewer: str) -> ReviewImportSummary: ...
+
+
+@runtime_checkable
+class AvailabilityService(Protocol):
+    def evaluate(
+        self,
+        issuer_id: UUID,
+        *,
+        check_time: datetime | None = None,
+        download_test: bool = True,
+    ) -> AvailabilityResult: ...
+
+    def refresh_batch(self, scope: AvailabilityScope) -> AvailabilityBatchSummary: ...
+
+    def latest(self, issuer_id: UUID) -> AvailabilityResult | None:
+        """The latest stored availability run of the issuer, or ``None`` if none exists."""
+        ...
+
+    def assess_late_notice(self, nt_filing_id: UUID) -> LateFilingNoticeRecord: ...
+
+    def export_nt_review_queue(self, out_path: Path) -> int: ...
+
+    def import_nt_reviews(self, csv_path: Path, reviewer: str) -> ReviewImportSummary: ...
+
+
+@runtime_checkable
+class CatalogueQuery(Protocol):
+    """Read side used by the facades and the agent tools."""
+
+    def search(self, q: CatalogueSearch) -> Page[CatalogueEntry]: ...
+
+    def get_entry(self, ref: UUID | CIK) -> CatalogueEntry: ...
+
+    def get_profile(self, ref: UUID | CIK) -> IssuerProfile: ...
+
+    def resolve_mentions(self, text: str, within: list[UUID]) -> list[IssuerMention]:
+        """Deterministic alias matching; never a model call."""
+        ...
+
+    def research_ready_scope(
+        self, selected: Sequence[UUID], *, limit: int = 12
+    ) -> list[CatalogueEntry]:
+        """Research-ready issuers in the owner-approved order (ADR-0017 D-04), at most ``limit``:
+        user-selected issuers first in the user's order, then the remaining research-ready
+        issuers by most recent qualifying filing date, ties broken by CIK ascending."""
+        ...
+
+
+__all__ = ["AvailabilityService", "CatalogueQuery", "DiscoveryService", "EligibilityService"]

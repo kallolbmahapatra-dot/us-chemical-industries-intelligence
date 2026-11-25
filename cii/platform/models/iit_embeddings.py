@@ -6,6 +6,17 @@ does not tokenize, truncate, add prefixes, split chunks or decide D06 dense-unit
 supply final, contract-preprocessed inputs. The service documents a 512-model-token input limit;
 D06 requires a pinned tokenizer and measured application budget before client-side token counting
 can be claimed. Provider rejection is surfaced without truncation.
+
+Independent service (ADR-0017): the embedding service has its own base URL, API key
+(``CII_IIT_EMBEDDING_API_KEY``) and private CA certificate (``CII_IIT_EMBEDDING_CA_BUNDLE_PATH``).
+``from_settings`` never falls back to the chat service's key or certificate: a missing embedding
+credential is a configuration error, not a reason to send the chat key to another service.
+
+Model naming: ``model`` is the canonical model identity, ``BAAI/bge-small-en-v1.5``. It is what
+``EmbeddingResponse.model_id`` reports and what index manifests record, so vectors of one
+generation are always labelled the same way. ``wire_model`` is the name the service documents for
+the request body (``bge-small-en-v1.5`` in the service quickstart). A response is accepted only
+when its ``model`` field equals one of those two spellings; anything else fails closed.
 """
 
 from __future__ import annotations
@@ -40,6 +51,7 @@ _log = logging.getLogger(__name__)
 
 _PROVIDER = "iit_bge_embeddings"
 _MODEL_ID = "BAAI/bge-small-en-v1.5"
+_DEFAULT_WIRE_MODEL = "bge-small-en-v1.5"
 _ENDPOINT_PATH = "/embeddings"
 _MAX_BATCH_SIZE = 16
 _MAX_REQUEST_TIMEOUT_S = 120.0
@@ -56,15 +68,22 @@ class IITEmbeddingConfig:
     api_key: str = field(repr=False)
     ca_bundle_path: str
     connect_timeout_s: float = 10.0
+    wire_model: str = _DEFAULT_WIRE_MODEL
 
     def __post_init__(self) -> None:
         validate_https_base_url(self.base_url, "IIT embedding base URL")
         if self.model != _MODEL_ID:
             raise ConfigurationError("IIT embedding model must be BAAI/bge-small-en-v1.5")
+        if self.wire_model not in (_DEFAULT_WIRE_MODEL, _MODEL_ID):
+            raise ConfigurationError(
+                "IIT embedding wire model must be bge-small-en-v1.5 or BAAI/bge-small-en-v1.5"
+            )
         if not self.api_key.strip() or not header_value_is_safe(self.api_key):
-            raise ConfigurationError("IIT API key must contain only safe printable ASCII")
+            raise ConfigurationError(
+                "IIT embedding API key must contain only safe printable ASCII"
+            )
         if not self.ca_bundle_path.strip():
-            raise ConfigurationError("IIT CA bundle path must not be empty")
+            raise ConfigurationError("IIT embedding CA bundle path must not be empty")
         if self.dimensions != 384:
             raise ConfigurationError("IIT BGE embedding dimensions must be 384")
         if not 0 < self.connect_timeout_s <= 60:
@@ -72,7 +91,7 @@ class IITEmbeddingConfig:
 
     @classmethod
     def from_settings(cls, settings: Settings) -> IITEmbeddingConfig:
-        missing = settings.missing_iit_requirements()
+        missing = settings.missing_iit_embedding_requirements()
         if missing:
             raise ConfigurationError(
                 "IIT embedding provider is not configured; missing: " + ", ".join(missing)
@@ -85,14 +104,16 @@ class IITEmbeddingConfig:
             raise ConfigurationError(
                 "Qdrant dense dimensions must match the configured IIT embedding dimensions"
             )
-        assert settings.iit_api_key is not None and settings.iit_ca_bundle_path is not None
+        assert settings.iit_embedding_api_key is not None
+        assert settings.iit_embedding_ca_bundle_path is not None
         return cls(
             base_url=settings.iit_embedding_base_url,
             model=settings.iit_embedding_model,
             dimensions=settings.iit_embedding_dimensions,
-            api_key=settings.iit_api_key,
-            ca_bundle_path=settings.iit_ca_bundle_path,
+            api_key=settings.iit_embedding_api_key,
+            ca_bundle_path=settings.iit_embedding_ca_bundle_path,
             connect_timeout_s=float(settings.iit_connect_timeout_seconds),
+            wire_model=settings.iit_embedding_wire_model,
         )
 
     @property
@@ -204,7 +225,7 @@ class IITEmbeddingModel:
                 ErrorCode.EMBED_FAILED,
                 retryable=False,
                 failure="ca_bundle_unreadable",
-                message="The IIT CA bundle could not be loaded; TLS cannot be verified.",
+                message="The IIT embedding CA bundle could not be loaded; TLS cannot be verified.",
             )
         self._config = config
         self._clock = clock
@@ -223,7 +244,8 @@ class IITEmbeddingModel:
     def __repr__(self) -> str:
         return (
             f"IITEmbeddingModel(base_url={self._config.base_url!r}, "
-            f"model={self._config.model!r}, dimensions={self._config.dimensions})"
+            f"model={self._config.model!r}, wire_model={self._config.wire_model!r}, "
+            f"dimensions={self._config.dimensions})"
         )
 
     def __enter__(self) -> Self:
@@ -262,7 +284,7 @@ class IITEmbeddingModel:
         response_body: bytes = b""
         try:
             raw_response = self._client.embeddings.with_raw_response.create(
-                model=self._config.model,
+                model=self._config.wire_model,
                 input=request.inputs,
                 encoding_format="float",
                 timeout=httpx.Timeout(
@@ -355,9 +377,13 @@ class IITEmbeddingModel:
                 failure="schema_invalid",
                 message="The IIT embedding response has an unexpected shape.",
             )
-        model_id = payload.get("model")
+        reported_model = payload.get("model")
         data = payload.get("data")
-        if model_id != self._config.model or not isinstance(data, list) or len(data) != expected_count:
+        if (
+            reported_model not in (self._config.wire_model, self._config.model)
+            or not isinstance(data, list)
+            or len(data) != expected_count
+        ):
             raise _failure(
                 ErrorCode.EMBED_FAILED,
                 retryable=False,
@@ -446,7 +472,7 @@ class IITEmbeddingModel:
             )
         return EmbeddingResponse(
             vectors=[vector for vector in vectors if vector is not None],
-            model_id=model_id,
+            model_id=self._config.model,  # canonical identity, whatever spelling the wire used
             dimension=self._config.dimensions,
             latency_ms=latency_ms,
             usage=self._usage(payload.get("usage"), inputs),

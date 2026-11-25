@@ -1,0 +1,207 @@
+{
+  "chunks": {
+    "c1_fixed_window_v1": {
+      "count": 7,
+      "embed_sha256": "4b196f73139c28dcde4315351f89bc3be69ecdc9ce6194c6a60e129c182bee84",
+      "locators_sha256": "ba4b7be54cc93e8a878aa13ea407ee0ecc9192200ebcd406ee4e40f3f5b96546",
+      "spans_sha256": "ff8f31f277941bcc232c1af33b1af9c26c5b8854860f58b3127574a7c3bf2cb7"
+    },
+    "c2_section_recursive_v1": {
+      "count": 12,
+      "embed_sha256": "629098969a79d6f257fef53b9c057c184c8929257fcb74cb04bc46e0ee2dab3d",
+      "locators_sha256": "c51f5e5608f84c2c03d5ca976cca57734b4a7f6d2a282e5d26dea28a8a692785",
+      "spans_sha256": "2c5110176c2e7467880b5b7a48b46baca578d778428cbbffd1990b632bb5f7b8"
+    },
+    "c3_section_paragraph_table_v1": {
+      "count": 19,
+      "embed_sha256": "4cb2040bde5d5e99522c84264197f2f1a07bbf658e040f371df44e77f4351595",
+      "locators_sha256": "b815ca3ab402aec2fd17b72aad6ffeac43451f80dd3b0374b2b166fee4115d43",
+      "spans_sha256": "cf131e8e0df032a297df1d45cee77db05d07675622d86f6c077f2be8c8d1101d"
+    }
+  },
+  "fixture": "synthetic_10q.htm",
+  "normalized": {
+    "block_count": 32,
+    "char_count": 12405,
+    "decode": {
+      "charset": "utf-8",
+      "source": "fallback"
+    },
+    "jsonl_sha256": "c83316c45f50c93e555f1066b77e2dc13803e0afa2968278edf76a54c48cd3ac",
+    "page_breaks": 0,
+    "tables": 1,
+    "text_sha256": "55f805dec98c85eb8daeb4378fccd6395119c75e32b2d79e456b1cb2bdf063d0"
+  },
+  "sectioning": {
+    "confidence": "high",
+    "coverage": "0.9399",
+    "duplicate_codes": [],
+    "items_found": [
+      "10Q.P1_ITEM_1",
+      "10Q.P1_ITEM_2",
+      "10Q.P1_ITEM_3",
+      "10Q.P1_ITEM_4",
+      "10Q.P2_ITEM_1",
+      "10Q.P2_ITEM_1A",
+      "10Q.P2_ITEM_2",
+      "10Q.P2_ITEM_6"
+    ],
+    "method": "item_heading_regex",
+    "order_violation": false,
+    "sections": [
+      {
+        "anchor_id": null,
+        "char_end": 669,
+        "char_start": 0,
+        "code": "10Q.COVER",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [],
+        "method": "item_heading_regex",
+        "page_hint": null,
+        "title": null
+      },
+      {
+        "anchor_id": null,
+        "char_end": 1828,
+        "char_start": 671,
+        "code": "10Q.P1_ITEM_1",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "PART I — FINANCIAL INFORMATION",
+          "Item 1. Financial Statements"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": null,
+        "title": "Item 1. Financial Statements"
+      },
+      {
+        "anchor_id": null,
+        "char_end": 9023,
+        "char_start": 1830,
+        "code": "10Q.P1_ITEM_2",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "PART I — FINANCIAL INFORMATION",
+          "Item 2. Management's Discussion and Analysis of Financial Condition"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": null,
+        "title": "Item 2. Management's Discussion and Analysis of Financial Condition"
+      },
+      {
+        "anchor_id": null,
+        "char_end": 9727,
+        "char_start": 9025,
+        "code": "10Q.P1_ITEM_3",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "PART I — FINANCIAL INFORMATION",
+          "Item 3. Quantitative and Qualitative Disclosures About Market Risk"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": null,
+        "title": "Item 3. Quantitative and Qualitative Disclosures About Market Risk"
+      },
+      {
+        "anchor_id": null,
+        "char_end": 10432,
+        "char_start": 9729,
+        "code": "10Q.P1_ITEM_4",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "PART I — FINANCIAL INFORMATION",
+          "Item 4. Controls and Procedures"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": null,
+        "title": "Item 4. Controls and Procedures"
+      },
+      {
+        "anchor_id": null,
+        "char_end": 11099,
+        "char_start": 10434,
+        "code": "10Q.P2_ITEM_1",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "PART II — OTHER INFORMATION",
+          "Item 1. Legal Proceedings"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": null,
+        "title": "Item 1. Legal Proceedings"
+      },
+      {
+        "anchor_id": null,
+        "char_end": 11875,
+        "char_start": 11101,
+        "code": "10Q.P2_ITEM_1A",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "PART II — OTHER INFORMATION",
+          "Item 1A. Risk Factors"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": null,
+        "title": "Item 1A. Risk Factors"
+      },
+      {
+        "anchor_id": null,
+        "char_end": 11931,
+        "char_start": 11877,
+        "code": "10Q.P2_ITEM_2",
+        "confidence": "high",
+        "flags": [
+          "stub"
+        ],
+        "heading_path": [
+          "PART II — OTHER INFORMATION",
+          "Item 2. Unregistered Sales of Equity Securities"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": null,
+        "title": "Item 2. Unregistered Sales of Equity Securities"
+      },
+      {
+        "anchor_id": null,
+        "char_end": 12344,
+        "char_start": 11933,
+        "code": "10Q.P2_ITEM_6",
+        "confidence": "high",
+        "flags": [],
+        "heading_path": [
+          "PART II — OTHER INFORMATION",
+          "Item 6. Exhibits"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": null,
+        "title": "Item 6. Exhibits"
+      },
+      {
+        "anchor_id": null,
+        "char_end": 12405,
+        "char_start": 12346,
+        "code": "10Q.SIGNATURES",
+        "confidence": "high",
+        "flags": [
+          "stub"
+        ],
+        "heading_path": [
+          "SIGNATURES"
+        ],
+        "method": "item_heading_regex",
+        "page_hint": null,
+        "title": "SIGNATURES"
+      }
+    ],
+    "toc_blocks": []
+  },
+  "source_sha256": "419c4ea0d7bbcb0c082dcd8ace68ed77c09f3c443d8e7610e64322a0f377a2c1",
+  "synthetic": true
+}
