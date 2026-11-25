@@ -1,0 +1,185 @@
+# CII local development stack. See docs/runbooks/LOCAL_DEVELOPMENT.md.
+#
+#   docker compose up --build                                  # full stack: PostgreSQL (TLS), migrations, API, worker, UI
+#   docker compose --profile demo up --build demo-api demo-ui  # real backend over synthetic offline providers
+#   docker compose --profile ui-mock up --build ui-mock        # the UI alone over its built-in mock backend
+#
+# Local only. Nothing here is a production deployment: the database uses trust authentication inside
+# the compose network (its port is not published), TLS uses a throwaway local CA, and no live provider
+# is contacted unless you put provider settings in an untracked .env file AND enable the live-operation
+# gates yourself (docs/runbooks/PROVIDER_CONFIGURATION.md). Host ports bind to 127.0.0.1 only.
+
+name: cii-local
+
+x-app: &app
+  build:
+    context: .
+    dockerfile: docker/Dockerfile
+  image: cii-local-app:dev
+  restart: "no"
+
+x-backend-env: &backend-env
+  CII_ENVIRONMENT: local
+  CII_LOG_LEVEL: INFO
+  # Required by the settings even while SEC egress is off. Placeholders on a reserved domain: before
+  # any owner-authorized SEC access, set the real operator identity in your untracked .env file.
+  CII_SEC_USER_AGENT_ORG: ${CII_SEC_USER_AGENT_ORG:-CII local development}
+  CII_SEC_USER_AGENT_EMAIL: ${CII_SEC_USER_AGENT_EMAIL:-cii-local@example.invalid}
+  CII_DATABASE_SSL_ROOT_CERT: /certs/ca.crt
+  CII_OBJECT_STORE_PROVIDER: local
+  CII_OBJECT_STORE_LOCAL_ROOT: /data/objects
+  CII_WORK_DIR: /data/work
+
+services:
+  certs:
+    <<: *app
+    user: "0:0"
+    entrypoint: ["sh", "/srv/cii/docker/make-local-certs.sh", "/certs"]
+    volumes:
+      - certs:/certs
+
+  postgres:
+    image: postgres:16-alpine@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust # local only; the port is not published to the host
+    command:
+      - postgres
+      - -c
+      - ssl=on
+      - -c
+      - ssl_cert_file=/certs/server.crt
+      - -c
+      - ssl_key_file=/certs/server.key
+    volumes:
+      - certs:/certs:ro
+      - pgdata:/var/lib/postgresql/data
+    depends_on:
+      certs:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *app
+    command: ["python", "tools/local_db_bootstrap.py"]
+    environment:
+      <<: *backend-env
+      CII_LOCAL_DB_ADMIN_URL: postgresql://postgres@postgres:5432/postgres
+    volumes:
+      - certs:/certs:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    # The session HMAC key comes from your untracked .env when set; otherwise docker/local-api.sh
+    # generates a random key for this container run (anonymous sessions end when the API restarts).
+    command: ["sh", "/srv/cii/docker/local-api.sh"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *backend-env
+      CII_API_HOST: 0.0.0.0
+      CII_API_PORT: "8000"
+      CII_DATABASE_URL: postgresql://cii_app@postgres:5432/cii
+    volumes:
+      - certs:/certs:ro
+      - objects:/data/objects
+    ports:
+      - "127.0.0.1:8000:8000" # API
+      - "127.0.0.1:8501:8501" # UI (the ui service shares this network namespace)
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health/ready', timeout=3).status == 200 else 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "cii.cli.worker"]
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *backend-env
+      CII_DATABASE_URL: postgresql://cii_worker@postgres:5432/cii
+    volumes:
+      - certs:/certs:ro
+      - objects:/data/objects
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      api:
+        condition: service_healthy
+
+  ui:
+    <<: *app
+    # Shares the API container's network namespace, so the UI reaches the API on loopback: the UI
+    # accepts plain http only for a loopback backend and never needs a certificate locally.
+    network_mode: "service:api"
+    command: ["streamlit", "run", "app/main.py", "--server.address", "0.0.0.0", "--server.port", "8501"]
+    environment:
+      CII_ENVIRONMENT: local
+      CII_UI_API_MODE: live
+      CII_API_BASE_URL: http://127.0.0.1:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=3).status == 200 else 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  # --- profile "demo": the real backend over synthetic, offline providers (no credentials) ---------
+  demo-api:
+    <<: *app
+    profiles: ["demo"]
+    command: ["python", "tools/dev_synthetic_backend.py", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      CII_ENVIRONMENT: local
+    ports:
+      - "127.0.0.1:8100:8000" # synthetic API
+      - "127.0.0.1:8601:8501" # UI over the synthetic API
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3).status == 200 else 1)"]
+      interval: 5s
+      timeout: 5s
+      retries: 36
+
+  demo-ui:
+    <<: *app
+    profiles: ["demo"]
+    network_mode: "service:demo-api"
+    command: ["streamlit", "run", "app/main.py", "--server.address", "0.0.0.0", "--server.port", "8501"]
+    environment:
+      CII_ENVIRONMENT: local
+      CII_UI_API_MODE: live
+      CII_API_BASE_URL: http://127.0.0.1:8000
+    depends_on:
+      demo-api:
+        condition: service_healthy
+
+  # --- profile "ui-mock": the UI alone over its in-process synthetic mock backend ---------------------
+  ui-mock:
+    <<: *app
+    profiles: ["ui-mock"]
+    command: ["streamlit", "run", "app/main.py", "--server.address", "0.0.0.0", "--server.port", "8501"]
+    environment:
+      CII_ENVIRONMENT: local
+      CII_UI_API_MODE: mock
+    ports:
+      - "127.0.0.1:8701:8501"
+
+volumes:
+  certs:
+  pgdata:
+  objects:

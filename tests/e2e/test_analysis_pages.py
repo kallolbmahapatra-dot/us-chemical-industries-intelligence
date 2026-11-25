@@ -348,3 +348,27 @@ def test_pages_are_usable_after_selection_changes(app, page):
     pick_companies(app, "MRDP")
     goto(app, page)
     assert not app.exception
+
+
+def test_a_metric_without_points_and_uneven_periods_do_not_break_the_page(env):
+    """Phase 3 regression: the real backend returns no points for a metric it cannot compute in any
+    period (e.g. a quarter-only metric in an annual series) and different periods per metric. The
+    mock never did, and the page raised KeyError('Value'); it must show the gap and the full matrix."""
+    from tests.ui_support import new_app
+
+    original = env.mock._h_getFinancialSeries
+
+    def sparse(p, q, b, s):  # type: ignore[no-untyped-def]
+        series, meta = original(p, q, b, s)
+        first, second, *rest = series.series
+        trimmed = [first.model_copy(update={"points": []}), second.model_copy(update={"points": second.points[-2:]}), *rest]
+        return series.model_copy(update={"series": trimmed}), meta
+
+    env.mock._h_getFinancialSeries = sparse
+    app = new_app(env.client)
+    app.run()
+    analyse(app, MRDP)
+    text = " ".join(c.value for c in app.caption)
+    assert "No computable values for these periods." in text
+    matrix = next(df.value for df in app.dataframe if "Metric" in df.value.columns)
+    assert {"FY2021", "FY2025"} <= set(matrix.columns) and not matrix.isna().any().any()

@@ -1,0 +1,56 @@
+{
+  "width": 1440,
+  "checks": [
+    {
+      "name": "dashboard shows live provenance and two research-ready issuers",
+      "ok": true
+    },
+    {
+      "name": "no login or passcode is asked for",
+      "ok": true
+    },
+    {
+      "name": "explorer lists both synthetic issuers from the backend",
+      "ok": true
+    },
+    {
+      "name": "selection cap comes from the backend (5)",
+      "ok": true
+    },
+    {
+      "name": "advisory gate is shown before the first question (draft notice)",
+      "ok": true
+    },
+    {
+      "name": "answer arrived with a verified citation label",
+      "ok": true
+    },
+    {
+      "name": "answer shows the filing and accession it cites",
+      "ok": true
+    },
+    {
+      "name": "filings page shows the registry with SHA-256 lineage",
+      "ok": true
+    },
+    {
+      "name": "a metric with no computable period shows the gap instead of failing",
+      "ok": true
+    },
+    {
+      "name": "gross margin FY2025 is the backend value in percentage points (25%)",
+      "ok": true
+    },
+    {
+      "name": "comparison renders both issuers",
+      "ok": true
+    },
+    {
+      "name": "status shows the API as ok and not-checked providers distinctly",
+      "ok": true
+    }
+  ],
+  "failed": [],
+  "console_errors": [],
+  "external_hosts": []
+}

@@ -73,7 +73,8 @@ for tab, (name, cats) in zip(tabs, GROUPS, strict=True):
             recs = []
             for p in s.points:
                 recs.append({"Period": p.period.label, "Value": charts.to_float(p.value), "Label": fmt_metric(p.value, p.unit, currency=cur) if p.value is not None else EM_DASH})
-            df = pd.DataFrame(recs)
+            # Explicit columns: a metric the backend could not compute for any period has no points at all.
+            df = pd.DataFrame(recs, columns=["Period", "Value", "Label"])
             with grid[n % 2], st.container(key=f"cii-panel-fin-{s.metric.id}"):
                 st.markdown(f"**{plain(s.metric.label)}**")
                 st.caption(plain(s.metric.definition))
@@ -95,14 +96,19 @@ for tab, (name, cats) in zip(tabs, GROUPS, strict=True):
 
 # ------------------------------------------------------------------------------------------ comparison across periods
 st.subheader("Historical period comparison")
-labels = [p.period.label for p in data.series[0].points] if data.series else []
+# Every period any metric reports, oldest first (a metric may have fewer periods, or none, than another).
+period_ends: dict[str, object] = {}
+for s in data.series:
+    for p in s.points:
+        period_ends.setdefault(p.period.label, p.period.end)
+labels = [label for label, _end in sorted(period_ends.items(), key=lambda item: str(item[1]))]
 rows = []
 for s in data.series:
-    row = {"Metric": s.metric.label}
+    row = {"Metric": s.metric.label, **{label: EM_DASH for label in labels}}
     for p in s.points:
         row[p.period.label] = fmt_metric(p.value, p.unit) if p.value is not None else EM_DASH
     rows.append(row)
-st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch", key="cii-fin-matrix")
+st.dataframe(pd.DataFrame(rows, columns=["Metric", *labels]), hide_index=True, width="stretch", key="cii-fin-matrix")
 st.caption(f"Periods shown: {', '.join(plain(label) for label in labels)}. Values are exactly as computed by the backend.")
 
 src = []
