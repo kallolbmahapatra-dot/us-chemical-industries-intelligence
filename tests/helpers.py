@@ -18,6 +18,7 @@ QDRANT_FIXTURES = Path(__file__).resolve().parent / "fixtures" / "qdrant"
 
 # Obviously fake values used to prove that secrets never leak.
 IIT_TEST_KEY = "iit-test-key-DO-NOT-LEAK-7f3a"
+IIT_EMBEDDING_TEST_KEY = "iit-embedding-test-key-DO-NOT-LEAK-2c9e"
 QDRANT_TEST_KEY = "qdrant-test-key-DO-NOT-LEAK-91bc"
 DB_TEST_PASSWORD = "db-test-password-DO-NOT-LEAK-c0de"
 

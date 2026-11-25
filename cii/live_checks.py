@@ -106,7 +106,7 @@ def check_iit_embeddings(settings: Settings) -> dict[str, Any]:
     config = IITEmbeddingConfig.from_settings(settings)
     request = EmbeddingRequest(
         purpose="preflight",
-        texts=["CII synthetic embedding connectivity probe; no customer or filing data."],
+        inputs=["CII synthetic embedding connectivity probe; no customer or filing data."],
         timeout_s=settings.iit_embedding_timeout_seconds,
     )
     with iit_embedding_factory(config) as model:
@@ -115,8 +115,9 @@ def check_iit_embeddings(settings: Settings) -> dict[str, Any]:
         "iit-embeddings",
         "pass",
         model_id_matches_config=response.model_id == config.model,
-        dimensions=response.dimensions,
-        vector_count=len(response.embeddings),
+        dimensions=response.dimension,
+        vector_count=len(response.vectors),
+        usage_estimated=response.usage.estimated,
         vector_values_not_returned=True,
         latency_ms=response.latency_ms,
     )

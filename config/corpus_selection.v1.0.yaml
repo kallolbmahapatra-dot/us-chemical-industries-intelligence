@@ -1,0 +1,77 @@
+# CII corpus selection and unique-document counting — PROPOSED v1.0.0 (G §6). Owner decisions: D-10, D-11, D-12.
+# Package 0.9.1: R2-03 verified count independent of any index (freeze at M5), retrieval readiness measured at M6;
+# R2-06 three-level dedupe; R2-07 EX-99 condition limited to selected items; R2-08 500-2,000 range; R2-04 window dates.
+version: "1.0.0"
+status: proposed
+
+target:                                  # D-11. Baseline wording: master prompt "500 unique-document capstone target";
+                                         # spec §13 "at least 500 ... if required by the capstone rubric";
+                                         # traceability "500–2,000 source documents (if rubric requirement applies)".
+  verified_documents_min: 500            # lower bound common to all three baseline statements
+  verified_documents_max: 2000           # upper bound from the traceability row; never exceeded without an owner decision
+  planning_safety_margin: 0.20           # plan for 500 x 1.2 = 600 to absorb failures, exclusions and duplicates
+  report_actual_count_always: true       # never pad; publish shortfall or excess if any
+  applicability: confirm_with_mentor     # whether the rubric requires the range; it stays a project target either way
+
+window:
+  corpus_end: freeze_date
+  corpus_start_offset_days: 1824         # inclusive window of 1,825 calendar dates (5 x 365), conventions §4 (D-11)
+  date_field: filingDate
+
+sources: [sec_edgar]                    # D-12: SEC-only in MVP
+
+issuer_eligibility:
+  classification_in: [core, adjacent]
+  sec_reporting_status: active
+  published_tier_in: [A, B]
+  prefer_us_domiciled: true
+
+issuer_priority:                        # deterministic ordering until the planned count reaches target x (1 + margin)
+  - must_include_from_evaluation_bindings
+  - classification: [core, adjacent]
+  - published_tier: [A, B]
+  - us_domiciled: [true, false]
+  - dei_entity_public_float: descending   # A-16; missing values last
+  - cik: ascending
+
+documents:
+  forms:
+    annual: ["10-K", "10-KT", "10-K/A", "10-KT/A"]
+    quarterly: ["10-Q", "10-QT", "10-Q/A", "10-QT/A"]
+    current: ["8-K", "8-K/A"]
+  eight_k_items: ["1.01", "1.05", "2.01", "2.02", "2.05", "2.06", "4.02", "8.01"]   # same list as availability rules (D-10)
+  exhibits:
+    - {type_pattern: "^EX-99(\\.[0-9]+)?$", attach_to: selected_8k, when_items_any: ["2.02", "8.01"]}   # ⊆ eight_k_items
+    - {type_pattern: "^EX-13$", attach_to: annual, when: items_7_or_8_incorporated_by_reference}
+  invariants:                            # checked by the config loader (CS-U-01); a violation stops start-up
+    - "every exhibits[].when_items_any value is in eight_k_items"
+  not_fetched: ["GRAPHIC", "EX-101.*", "EX-104", "XML", "ZIP", "EX-10.*", "EX-21", "EX-23", "EX-31", "EX-32"]
+
+planning:                                # G §6.2 — metadata only, no document downloads
+  dedupe_levels:
+    accession: exact                     # filing registry is keyed by accession; a co-registrant filing is planned once
+    document: "(accession, document_name)"   # exact after header pages; before that 1 EX-99 per qualifying 8-K, flagged estimate
+    content: sha256_after_download       # only measurable after fetch; absorbed by the safety margin
+  refine_with_headers: true              # `cii corpus plan --refine-with-headers` fetches header pages (1 request per accession)
+  stop_rule: "planned_documents >= verified_documents_min x (1 + planning_safety_margin)"
+  ceiling_rule: "drop lowest-priority issuer-years while planned_documents > verified_documents_max"
+
+counting_rules:                          # G §6.3 — all must hold; none depends on an index
+  artifact_class: original
+  artifact_types: [primary_document, exhibit]
+  min_normalized_chars: 1000
+  min_normalized_chars_8k_primary: 2000
+  require_verified_sha256: true
+  require_latest_revision: true
+  require_validate_succeeded: true       # parse + quality gates passed (G §7.3)
+  dedupe_by: sha256                      # first by (filing_date, accession, document sequence); later duplicates excluded
+  amendments: count_separately_and_report      # D-11
+  never_count: [filing_header, filing_index_json, xbrl_instance, companyfacts_json, submissions_json,
+                submissions_page_json, bulk_candidate_extract, derived_artifacts, superseded_revisions]
+
+retrieval_readiness:                     # G §6.5 — measured at M6 for the serving index; not a counting rule
+  ready_definition: ">= 1 active chunk of the serving chunker with chunk_index_entry.status = upserted in the serving index built for this frozen manifest"
+  m6_exit: "retrieval_ready_documents == verified_documents, or every gap listed with a reason and accepted by the owner"
+  view: cii.v_corpus_retrieval_readiness
+
+report_breakdown: [form_family, filing_year, issuer, document_role, is_amendment, exclusion_reason, co_registrant_documents]
