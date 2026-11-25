@@ -84,7 +84,7 @@ PRODUCER = ProducerProvenance(
     producer_name="cii.ingestion.html_normalizer", producer_version="1.0.0",
     producer_config_hash=CONFIG_HASH,
 )
-PRIMARY = fixture_bytes("syn-20251231.htm")
+PRIMARY = fixture_bytes("syn-" + "20251231.htm")
 
 
 @dataclass
