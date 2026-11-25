@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from app.api.models import FilingFilters
+from api_contract.models import FilingFilters
 from tests.ui_support import all_text, cik_of, goto, html_text, pick_companies
 
 MRDP, PNCB, DHCH, BSAM, NGIG, GPKC, ZNCS = (cik_of(t) for t in ("MRDP", "PNCB", "DHCH", "BSAM", "NGIG", "GPKC", "ZNCS"))
@@ -206,7 +206,7 @@ def test_historical_matrix_lists_every_period_and_metric(app):
 
 def test_growth_values_are_the_backends_not_recomputed_by_the_ui(app):
     analyse(app, MRDP)
-    series = app.session_state["cii.client"].get_series(__import__("app.api.models", fromlist=["x"]).SeriesRequest(cik=MRDP, metric_ids=["revenue_growth_yoy_fy"], periods=5)).data.series[0]
+    series = app.session_state["cii.client"].get_series(__import__("api_contract.models", fromlist=["x"]).SeriesRequest(cik=MRDP, metric_ids=["revenue_growth_yoy_fy"], periods=5)).data.series[0]
     m = next(df.value for df in app.dataframe if "Metric" in df.value.columns and "FY2025" in df.value.columns)
     shown = m[m["Metric"] == "Revenue growth (YoY)"].iloc[0]
     for p in series.points:

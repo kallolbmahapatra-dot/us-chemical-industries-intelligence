@@ -14,10 +14,10 @@ from pathlib import Path
 from pydantic import BaseModel
 from streamlit.testing.v1 import AppTest, app_test
 
+from api_contract.routes import Operation
 from app.api.client import CiiApiClient
 from app.api.errors import ApiError
 from app.api.mock import MockBackend
-from app.api.routes import Operation
 from app.config import UiSettings
 
 # streamlit.testing creates a module-level TemporaryDirectory and never closes it, which raises a ResourceWarning at

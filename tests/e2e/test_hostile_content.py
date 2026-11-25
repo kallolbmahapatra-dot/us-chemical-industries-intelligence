@@ -8,8 +8,7 @@ from datetime import UTC, date, datetime
 
 import pytest
 
-from app.api.mock import backend as mock_backend
-from app.api.models import (
+from api_contract.models import (
     AnswerBlock,
     CalcInput,
     CalculationResult,
@@ -20,6 +19,7 @@ from app.api.models import (
     ResearchAnswer,
     ResearchContext,
 )
+from app.api.mock import backend as mock_backend
 from tests.e2e.test_research_workspace import ask, open_research
 from tests.ui_support import all_text, html_text
 
