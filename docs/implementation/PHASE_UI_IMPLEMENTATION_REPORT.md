@@ -45,7 +45,7 @@ The UI has **not** been connected to a product backend (none exists). Live mode 
 | 5 | Responsive layout and visual consistency verified | **Met** for desktop (1440 px) and tablet (820 px) in Chromium; phones and other browsers not tested | Test evidence §2, §4 |
 | 6 | Automated tests cover navigation, filters, selection, query submission, errors and citations | **Met** | Test evidence §1 (927 passed) |
 | 7 | Documentation and file-change register complete | **Met** | this report, the register, the test evidence, `docs/api/README.md`, README |
-| 8 | Draft PR against `remediation/consolidated-audit-20261125` | See the PR link added at the end of the session | — |
+| 8 | Draft PR against `remediation/consolidated-audit-20261125` | **Met** — draft PR [#21](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/21) | — |
 
 ## 3. Architecture as built
 
