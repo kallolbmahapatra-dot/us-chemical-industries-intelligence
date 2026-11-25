@@ -35,12 +35,16 @@ _MAX_PREFLIGHT_RESPONSE_BYTES = 2 * 1024 * 1024
 
 
 class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
+    def redirect_request(
+        self, req: Any, fp: Any, code: Any, msg: Any, headers: Any, newurl: Any
+    ) -> None:
         # Never forward authenticated provider headers to a redirect target.
         return None
 
 
-def _safe_urlopen(request: urllib.request.Request, *, timeout: int, context: ssl.SSLContext | None):
+def _safe_urlopen(
+    request: urllib.request.Request, *, timeout: int, context: ssl.SSLContext | None
+) -> Any:
     """Open without ambient proxies or redirects; caller supplies a verified TLS context."""
     opener = urllib.request.build_opener(
         urllib.request.ProxyHandler({}),

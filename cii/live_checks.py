@@ -88,7 +88,7 @@ def check_iit_models(settings: Settings) -> dict[str, Any]:
 def check_iit_chat(settings: Settings) -> dict[str, Any]:
     config = IITChatConfig.from_settings(settings)
     with iit_model_factory(config) as model:
-        response = model.complete(ChatRequest(**_CANARY_REQUEST))
+        response = model.complete(ChatRequest.model_validate(_CANARY_REQUEST))
     return _result(
         "iit-chat",
         "pass",
