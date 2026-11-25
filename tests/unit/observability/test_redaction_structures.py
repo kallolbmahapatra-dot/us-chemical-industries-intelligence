@@ -520,6 +520,20 @@ def test_values_that_directly_follow_each_other_are_all_redacted() -> None:
     )
 
 
+def test_a_chain_that_does_not_settle_is_replaced_as_a_whole() -> None:
+    """Each pass can reach one more directly adjacent value; after six passes the text is blanked.
+
+    Returning the partly redacted text instead would leave the rest of the chain in place.
+    """
+    phone = "+19895550143"
+    assert REDACTOR.redact_text(phone * 5) == "[REDACTED:PHONE]" * 5
+    for count in (6, 7, 40):
+        redacted = REDACTOR.redact_text(phone * count)
+        assert redacted == UNSUPPORTED_TOKEN
+        assert REDACTOR.redact_text(redacted) == redacted
+    assert REDACTOR.redact_text(" ".join([phone] * 40)) == " ".join(["[REDACTED:PHONE]"] * 40)
+
+
 # --- the redactor does not render what it holds -----------------------------------------------------
 
 
