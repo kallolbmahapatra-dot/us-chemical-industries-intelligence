@@ -261,7 +261,11 @@ def test_documents_and_the_filing_index_are_downloaded_from_the_given_cik(tmp_pa
 def test_an_invalid_document_name_is_refused_before_any_request(tmp_path: Path) -> None:
     harness = _client(tmp_path)
     error = _sec_error(
-        harness.client.download_document, CIK, ACCESSION, "../.." + "/etc/passwd", max_bytes=10
+        harness.client.download_document,
+        CIK,
+        ACCESSION,
+        "../.." + "/etc/passwd",
+        max_bytes=10,
     )
     assert error.code is ErrorCode.SEC_SCHEMA_MISMATCH
     assert harness.server.requests == [] and harness.limiter.acquired == 0
