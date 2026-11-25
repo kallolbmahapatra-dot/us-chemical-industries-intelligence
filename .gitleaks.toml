@@ -77,3 +77,37 @@ condition = "AND"
 targetRules = ["generic-api-key"]
 commits = ["bb10599efb96f84a47bfefa83f454f617dc8918e"]
 paths = ['''^tests/unit/sec/test_client\.py$''']
+
+# The remaining working-tree matches are confined to these four exact synthetic test lines.
+# Match the whole source line as well as the file and rule; no other line in these files is exempt.
+[[allowlists]]
+description = "Exact synthetic exhibit filename expression in the ingestion fixture helper."
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+paths = ['''^tests/unit/ingestion/helpers\\.py$''']
+regexes = ['''^.*spc-ex.*991\\.htm.*$''']
+
+[[allowlists]]
+description = "Exact synthetic exhibit filename expression in the ingestion pipeline test."
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+paths = ['''^tests/unit/ingestion/test_pipeline\\.py$''']
+regexes = ['''^.*spc-ex.*991\\.htm.*$''']
+
+[[allowlists]]
+description = "Exact synthetic document filename expression in the registry conformance test."
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+paths = ['''^tests/unit/registry/conformance\\.py$''']
+regexes = ['''^.*syn-.*20251231\\.htm.*$''']
+
+[[allowlists]]
+description = "Exact synthetic path-traversal expression in the SEC client test."
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+paths = ['''^tests/unit/sec/test_client\\.py$''']
+regexes = ['''^.*\\.\\./\\.\\./.*etc/passwd.*$''']
