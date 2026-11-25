@@ -5,7 +5,16 @@ info:
   title: CII API
   version: 1.0.0
   summary: Chemical Industries Intelligence — canonical public UI/backend contract
-  description: "HTTP/JSON contract between the CII Streamlit UI and the CII backend.\n\n**Status: APPROVED BASELINE (v1.0.0). Adopted as the canonical public API contract by ADR-0018. The backend implements these operations through thin HTTP adapters over application services. The session-acceptance route is amended to use the X-CII-Session header and never expose the bearer token in a URL.\n\n\
+  description: >
+    HTTP/JSON contract between the CII Streamlit UI and the CII backend.
+    APPROVED BASELINE (v1.0.0) under ADR-0018. The UI-proposed route set, schemas,
+    success and error envelopes, provenance metadata and typed research-answer shape
+    are canonical for public API v1. The session-acceptance path is amended to use
+    the X-CII-Session bearer header; bearer tokens must never appear in URLs.
+    Research uses 202 Accepted followed by bounded polling. SSE is optional.
+    A3 capex formula, A4 comparison thresholds and FX policy, and A6 session TTL
+    and rate-limit values remain separate owner decisions. The visitor advisory
+    remains draft until provider logging and retention are verified.
     \ UI phase).** Written by the UI phase from the owner's product definition and the\ndocumented architecture.\
     \ The backend implementers must confirm or amend it; the UI has a typed client and a\ncomplete mock backend\
     \ for every operation, so contract changes are one-file changes on the UI side\n(`app/api/models`, `app/api/routes.py`)\
