@@ -186,3 +186,57 @@ def test_a_demo_container_labels_every_public_response_demo_fixture(app: Applica
             assert meta["provenance"] == "demo_fixture", path
             assert "not SEC filings" in meta["notice"], path
         assert demo.get("/api/v1/capabilities").json()["data"]["service_mode"] == "demo_fixture"
+
+
+def test_maintenance_handlers_need_their_stores(app: Application, tmp_path: Path) -> None:
+    handled = set(job_handlers(app))
+    # retention runs over PostgreSQL only; integrity needs a configured object store
+    assert JobType.retention_gc not in handled and JobType.integrity_check not in handled
+    with_store = build_application(
+        settings(),
+        overrides=Overrides(
+            use_database=False,
+            object_store=ObjectStoreBinding(
+                store=LocalObjectStore(tmp_path / "objects"),
+                target=StorageTarget(provider="local", bucket="cii-artifacts"),
+                writes_authorized=False,
+            ),
+        ),
+    )
+    try:
+        assert JobType.integrity_check in set(job_handlers(with_store))
+    finally:
+        with_store.close()
+
+
+def test_the_sec_worker_is_verified_from_its_database_heartbeat() -> None:
+    from datetime import UTC, datetime, timedelta
+
+    from cii.app_services.status import ProviderConfiguration, SystemStatusService
+    from cii.platform.clock import FixedClock
+
+    now = datetime(2027, 3, 1, 12, 0, tzinfo=UTC)
+    beats: list[datetime | None] = [None]
+
+    def status(egress: bool) -> SystemStatusService:
+        providers = ProviderConfiguration(
+            chat_configured=False, embeddings_configured=False, vector_store_configured=False,
+            object_store_configured=False, object_store_writes_authorized=False,
+            sec_egress_authorized=egress, serving_index_known=False,
+        )
+        return SystemStatusService(
+            providers, mode=ServiceMode.live, database=None, clock=FixedClock(now),
+            cache_s=0.0, worker_beat=lambda: beats[0],
+        )
+
+    def worker(service: SystemStatusService):  # type: ignore[no-untyped-def]
+        return next(c for c in service.system_status().components if c.component == "sec_worker")
+
+    assert worker(status(egress=False)).state == "not_configured"
+    never = worker(status(egress=True))
+    assert never.state == "unavailable" and never.checked_at == now
+    beats[0] = now - timedelta(seconds=30)
+    alive = worker(status(egress=True))
+    assert alive.state == "available" and alive.checked_at == now
+    beats[0] = now - timedelta(minutes=10)
+    assert worker(status(egress=True)).state == "unavailable"

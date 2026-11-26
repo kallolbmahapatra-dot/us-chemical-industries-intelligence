@@ -7,6 +7,12 @@ the database. Model, vector-store and object-store components report whether the
 configured; reachability of those providers is checked by the owner-run live checks
 (``python -m cii.live_checks``), not by every probe.
 
+Readiness levels are kept apart: *configured* (credentials present) is reported without a
+``checked_at`` and the public API shows it as "unknown", never as working; *reachable/verified*
+needs a check that actually ran (``checked_at`` set). The SEC worker is verified across services:
+with a database, its state comes from the newest ``worker_heartbeat`` row the worker publishes
+while it makes progress (``cii.platform.jobs.heartbeat_store``), not from configuration.
+
 ``VisitorAdvisory`` loads the versioned advisory document (``config/visitor_advisory.v1.yaml``).
 The session service accepts only its current version.
 """
@@ -28,6 +34,7 @@ from cii.contracts.app_views import ComponentStatus, ServiceMode, SystemStatus
 from cii.contracts.errors import CIIError
 from cii.platform.clock import Clock, SystemClock
 from cii.platform.db import Database
+from cii.platform.jobs.heartbeat_store import LIVENESS_WINDOW, worker_liveness
 
 ComponentName = Literal["database", "vector_store", "model_endpoint", "sec_worker", "object_store"]
 ComponentState = Literal["available", "degraded", "unavailable", "not_configured"]
@@ -61,8 +68,11 @@ class SystemStatusService:
         cache_s: float = 30.0,
         monotonic: Callable[[], float] = time.monotonic,
         serving_index: Callable[[], bool] | None = None,
+        worker_beat: Callable[[], datetime | None] | None = None,
     ) -> None:
         self._providers = providers
+        self._worker_beat = worker_beat
+        self._worker_cached: tuple[float, ComponentStatus] | None = None
         # Re-read on each status call (cached like the database check) instead of the one value
         # captured when the process started: an index retired later must stop reading as serving.
         self._serving_index = serving_index
@@ -144,6 +154,66 @@ class SystemStatusService:
             self._index_cached = (now, known)
         return known
 
+    def _sec_worker_status(self) -> ComponentStatus:
+        if not self._providers.sec_egress_authorized:
+            return ComponentStatus(
+                component="sec_worker",
+                label="SEC ingestion",
+                state="not_configured",
+                detail="SEC requests are disabled (no ingestion is authorized).",
+                checked_at=None,
+            )
+        if self._worker_beat is None:
+            return ComponentStatus(
+                component="sec_worker",
+                label="SEC ingestion",
+                state="available",
+                detail="SEC requests are enabled for the worker (worker liveness is not tracked).",
+                checked_at=None,
+            )
+        now = self._monotonic()
+        with self._lock:
+            if self._worker_cached is not None and now - self._worker_cached[0] < self._cache_s:
+                return self._worker_cached[1]
+        status = self._check_worker(self._worker_beat)
+        with self._lock:
+            self._worker_cached = (now, status)
+        return status
+
+    def _check_worker(self, beat: Callable[[], datetime | None]) -> ComponentStatus:
+        checked = self._clock.now()
+        minutes = int(LIVENESS_WINDOW.total_seconds() // 60)
+        try:
+            liveness = worker_liveness(beat, clock=self._clock)
+        except CIIError:
+            return ComponentStatus(
+                component="sec_worker",
+                label="SEC ingestion",
+                state="degraded",
+                detail="The worker's heartbeat could not be read.",
+                checked_at=checked,
+            )
+        if liveness.state == "alive":
+            return ComponentStatus(
+                component="sec_worker",
+                label="SEC ingestion",
+                state="available",
+                detail=f"A worker reported progress within the last {minutes} minutes.",
+                checked_at=checked,
+            )
+        detail = (
+            "No worker has reported progress; queued ingestion jobs are not being processed."
+            if liveness.state == "never_seen"
+            else f"No worker has reported progress in the last {minutes} minutes."
+        )
+        return ComponentStatus(
+            component="sec_worker",
+            label="SEC ingestion",
+            state="unavailable",
+            detail=detail,
+            checked_at=checked,
+        )
+
     def system_status(self) -> SystemStatus:
         providers = self._providers
         models = providers.chat_configured and providers.embeddings_configured
@@ -168,17 +238,7 @@ class SystemStatusService:
                 "Artifact storage is configured"
                 + ("." if providers.object_store_writes_authorized else "; writes are disabled."),
             ),
-            ComponentStatus(
-                component="sec_worker",
-                label="SEC ingestion",
-                state="available" if providers.sec_egress_authorized else "not_configured",
-                detail=(
-                    "SEC requests are enabled for the worker."
-                    if providers.sec_egress_authorized
-                    else "SEC requests are disabled (no ingestion is authorized)."
-                ),
-                checked_at=None,
-            ),
+            self._sec_worker_status(),
         ]
         reasons: list[str] = []
         if not models:

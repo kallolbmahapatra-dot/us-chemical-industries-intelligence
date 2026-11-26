@@ -13,16 +13,25 @@ Progress, not merely "the process exists": a background thread refreshes the fil
 A loop that is wedged outside a job, or a job that runs far longer than any lease allows, stops
 the refresh, the file goes stale, and the health check fails so the orchestrator can restart the
 worker. The file holds only a timestamp.
+
+``publish`` (optional) is called on every healthy beat as well: the worker passes the database
+heartbeat (``heartbeat_store``), so the *web* service, which cannot read this container's file,
+can tell whether a worker is making progress. A publish failure (database briefly unreachable) is
+logged by type only and never stops the worker or the file refresh; it shows up as a stale
+database heartbeat on the status page.
 """
 
 from __future__ import annotations
 
 import contextlib
+import logging
 import os
 import threading
 import time
 from collections.abc import Callable, Iterator
 from pathlib import Path
+
+_log = logging.getLogger(__name__)
 
 HEARTBEAT_VARIABLE = "CII_WORKER_HEARTBEAT_FILE"
 DEFAULT_MAX_AGE_SECONDS = 120.0
@@ -31,13 +40,14 @@ DEFAULT_MAX_AGE_SECONDS = 120.0
 class Heartbeat:
     def __init__(
         self,
-        path: Path,
+        path: Path | None,
         *,
         interval_seconds: float = 10.0,
         stale_after_seconds: float = 90.0,
         max_job_seconds: float = 3600.0,
         monotonic: Callable[[], float] = time.monotonic,
         wall_clock: Callable[[], float] = time.time,
+        publish: Callable[[], None] | None = None,
     ) -> None:
         if interval_seconds <= 0 or stale_after_seconds <= 0 or max_job_seconds <= 0:
             raise ValueError("heartbeat durations must be positive")
@@ -47,6 +57,7 @@ class Heartbeat:
         self._max_job = max_job_seconds
         self._monotonic = monotonic
         self._wall_clock = wall_clock
+        self._publish = publish
         self._lock = threading.Lock()
         self._last_progress = monotonic()
         self._busy_since: float | None = None
@@ -76,12 +87,18 @@ class Heartbeat:
             return now - self._last_progress <= self._stale_after
 
     def beat(self) -> bool:
-        """Write the heartbeat file if the worker is healthy. Returns whether it was written."""
+        """Refresh the file (and publish) if the worker is healthy. Returns whether it beat."""
         if not self.healthy():
             return False
-        temporary = self._path.with_name(f".{self._path.name}.tmp")
-        temporary.write_text(f"{self._wall_clock():.0f}\n", encoding="ascii")
-        os.replace(temporary, self._path)
+        if self._path is not None:
+            temporary = self._path.with_name(f".{self._path.name}.tmp")
+            temporary.write_text(f"{self._wall_clock():.0f}\n", encoding="ascii")
+            os.replace(temporary, self._path)
+        if self._publish is not None:
+            try:
+                self._publish()
+            except Exception as exc:  # noqa: BLE001 - liveness reporting must never stop the worker
+                _log.warning("worker heartbeat not published exception_type=%s", type(exc).__name__)
         return True
 
     def start(self) -> None:
@@ -101,8 +118,9 @@ class Heartbeat:
         self._stop.set()
         if self._thread is not None:
             self._thread.join(timeout=2.0)
-        with contextlib.suppress(FileNotFoundError):
-            self._path.unlink()
+        if self._path is not None:
+            with contextlib.suppress(FileNotFoundError):
+                self._path.unlink()
 
 
 def check_heartbeat(
