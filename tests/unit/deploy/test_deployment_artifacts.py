@@ -138,9 +138,18 @@ def test_the_manifest_deploys_one_instance_and_never_deploys_automatically() -> 
     services = _render()["services"]
     assert [s["name"] for s in services] == ["cii-web"]  # the worker is commented out until authorised
     web = services[0]
-    assert web["numInstances"] == 1 and web["autoDeploy"] is False
+    # autoDeploy is deprecated in Render's Blueprint spec (2026-11-26); autoDeployTrigger "off" replaces
+    # autoDeploy: false. The deprecated key must not reappear (it would be ignored next to the new one).
+    assert web["numInstances"] == 1 and web["autoDeployTrigger"] == "off" and "autoDeploy" not in web
     assert web["healthCheckPath"] == "/_stcore/health"
     assert (REPO_ROOT / web["dockerfilePath"]).is_file()
+
+
+def test_the_manifest_uses_only_the_free_plan() -> None:
+    """Owner decision of 2026-11-26: Render, FREE ONLY. Every service in the Blueprint is on `free`."""
+    services = _render()["services"]
+    assert services and all(service["plan"] == "free" for service in services)
+    assert all(service["type"] == "web" for service in services)  # no free workers or cron jobs
 
 
 def test_the_manifest_holds_no_secret_value() -> None:
