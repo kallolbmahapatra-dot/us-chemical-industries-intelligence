@@ -260,9 +260,30 @@ def cii_error_response(error: CIIError, *, request_id: str | None) -> JSONRespon
     )
 
 
+# Descriptions pinned to the committed OpenAPI snapshot. Without an explicit description FastAPI
+# copies ``http.HTTPStatus(code).phrase``, which differs between Python versions (3.13 renamed
+# 422 "Unprocessable Entity" to "Unprocessable Content"), so the generated document depended on
+# the interpreter. These are the Python 3.12 phrases the snapshot already contains.
+_RESPONSE_DESCRIPTIONS: dict[int, str] = {
+    401: "Unauthorized",
+    403: "Forbidden",
+    404: "Not Found",
+    409: "Conflict",
+    413: "Request Entity Too Large",
+    422: "Unprocessable Entity",
+    429: "Too Many Requests",
+    500: "Internal Server Error",
+    503: "Service Unavailable",
+    504: "Gateway Timeout",
+}
+
+
 def error_responses(*statuses: int) -> dict[int | str, dict[str, Any]]:
     """OpenAPI ``responses`` entries that document the envelope for the given statuses."""
-    return {status: {"model": ErrorEnvelope} for status in statuses}
+    return {
+        status: {"model": ErrorEnvelope, "description": _RESPONSE_DESCRIPTIONS[status]}
+        for status in statuses
+    }
 
 
 __all__ = [
