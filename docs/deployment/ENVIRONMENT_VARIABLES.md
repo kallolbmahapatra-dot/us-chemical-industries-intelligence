@@ -118,6 +118,7 @@ TLS verification is always on; there is no setting to turn it off.
 | `CII_API_MAX_REQUEST_BYTES` | config | – | Default 32768. |
 | `CII_API_REQUESTS_PER_MINUTE` | config | – | Per-visitor limit across API routes. Default 60. |
 | `CII_API_SESSION_QUESTIONS_PER_HOUR` | config | – | Questions per visitor session per hour. Default 20. |
+| `CII_RETENTION_VISITOR_DAYS` | config | launch | Days after a visitor session's last activity when the daily `retention_gc` job deletes the session, its questions, steps and answer evidence (E §7). **No default: owner decision D-24 is open.** Unset = visitor records are not deleted, the start-up guard warns (`visitor_retention_unset`) and public launch stays blocked. 1–365; the sealed proposal is 30. The job runs in the worker (`python -m cii.cli.worker`), which schedules it daily at 07:00 ET. |
 | `CII_API_SESSION_TTL_HOURS` | config | – | Default 24. |
 | `CII_API_TRUSTED_PROXY_HOPS` | config | – | Trusted proxies in front of the API (0 to 5). In the `web` role the entrypoint sets 1 when `CII_UI_TRUSTED_PROXY_HOPS` is positive. Never enable for an API reachable from the internet. |
 | `CII_API_ADVISORY_VERSION` | config | – | `advisory.v1`. |

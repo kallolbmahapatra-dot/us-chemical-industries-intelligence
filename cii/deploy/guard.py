@@ -181,6 +181,13 @@ def review_settings(
             "The database certificate is verified against the system trust store; Supabase "
             "needs its CA (CII_DATABASE_SSL_ROOT_CERT_PEM).",
         )
+    if settings.retention_visitor_days is None:
+        note(
+            "warning",
+            "visitor_retention_unset",
+            "CII_RETENTION_VISITOR_DAYS (owner decision D-24) is unset: visitor records are not "
+            "deleted by the retention job. Public launch needs an approved period.",
+        )
     if not settings.sec_egress_authorized:
         note("info", "sec_egress_off", "SEC egress is not authorized; no ingestion can run.")
     if not settings.object_store_writes_authorized and settings.object_store_provider != "local":
