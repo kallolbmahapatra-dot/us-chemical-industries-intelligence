@@ -97,3 +97,49 @@ services:
   #   region: singapore
   #   numInstances: 1
   #   autoDeploy: false
+
+  # ---------------------------------------------------------------------------------------------
+  # Daily retention without an always-on worker (E §7; added 2026-11-26). PROPOSED, NOT ENABLED.
+  # Retention runs in the worker (`retention_gc`); the single web service above runs no worker, so
+  # without this job (or the background worker above) nothing is ever deleted. Enabling it needs:
+  #   * owner approval of a separately billed cron job (gate G0; Render bills cron runtime per minute,
+  #     price not verified from the build environment: render.com is blocked there);
+  #   * the owner-approved visitor period (D-24) in CII_RETENTION_VISITOR_DAYS;
+  #   * the worker's own database role (cii_worker) in CII_DATABASE_URL and its CA.
+  # `worker --once` enqueues the day's retention job (from 07:00 ET) and runs every due job, then
+  # exits. 12:15 UTC is 07:15 EST / 08:15 EDT, after the 07:00 ET slot in both seasons. SEC egress,
+  # object-store and Qdrant writes stay off unless separately authorized. Confirm with Render's
+  # Blueprint reference that `dockerCommand` replaces the image CMD for a cron job before applying.
+  #
+  # - type: cron
+  #   name: cii-retention
+  #   runtime: docker
+  #   dockerfilePath: ./docker/Dockerfile.production
+  #   dockerContext: .
+  #   dockerCommand: python -m cii.deploy.entrypoint worker --once
+  #   plan: starter
+  #   region: singapore
+  #   schedule: "15 12 * * *"
+  #   envVars:
+  #     - key: CII_ENVIRONMENT
+  #       value: production
+  #     - key: CII_RETENTION_VISITOR_DAYS
+  #       sync: false
+  #     - key: CII_DATABASE_URL
+  #       sync: false
+  #     - key: CII_DATABASE_SSL_ROOT_CERT_PEM
+  #       sync: false
+  #     - key: CII_SEC_USER_AGENT_ORG
+  #       sync: false
+  #     - key: CII_SEC_USER_AGENT_EMAIL
+  #       sync: false
+  #     - key: CII_OBJECT_STORE_ENDPOINT_URL
+  #       sync: false
+  #     - key: CII_OBJECT_STORE_REGION
+  #       sync: false
+  #     - key: CII_OBJECT_STORE_BUCKET
+  #       sync: false
+  #     - key: CII_OBJECT_STORE_ACCESS_KEY_ID
+  #       sync: false
+  #     - key: CII_OBJECT_STORE_SECRET_ACCESS_KEY
+  #       sync: false

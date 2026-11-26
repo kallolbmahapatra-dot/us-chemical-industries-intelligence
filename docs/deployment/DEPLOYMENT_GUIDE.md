@@ -208,8 +208,12 @@ owns a domain:
 These are owner decisions (ADR-0017 D-01) and are listed in `PHASE_HOSTING_OPEN_ISSUES_AND_OWNER_DECISIONS.md`:
 
 1. The visitor advisory text is approved (it is a draft; `verification.*` are all `false`).
-2. **Retention enforcement exists and is verified.** The code has no `retention_gc` handler, so stored questions are not
-   being redacted after any period. This blocks launch (`DATA_RETENTION_AND_LOGGING.md`).
+2. **Retention enforcement exists and is verified.** (Updated 2026-11-26.) The `retention_gc` handler and its daily schedule
+   now exist and were verified on PostgreSQL (`DATA_RETENTION_AND_LOGGING.md` §1). Still required before launch: the owner
+   approves the visitor period (D-24) and it is set in `CII_RETENTION_VISITOR_DAYS`, and something runs the worker: the
+   background worker or the proposed daily cron job in `deploy/render.yaml` (`worker --once`, a separately billed resource,
+   gate G0). Then show on the target database that a dry run and a real run delete exactly the expired rows. Until then this
+   blocks launch.
 3. Each provider's logging and retention terms (platform, Supabase, Qdrant, IIT) are obtained in writing and the advisory
    states them accurately. Do not claim that no visitor data is collected.
 4. G1 passed (IIT reachable), G6 done, G7 passed, a backup was restored once in a test (`BACKUP_AND_RECOVERY.md`), and a

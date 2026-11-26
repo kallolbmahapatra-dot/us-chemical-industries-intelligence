@@ -4,7 +4,9 @@ Roles
     ``web``     the public service: Streamlit UI on ``$PORT`` plus the API on 127.0.0.1 (supervised)
     ``api``     the API alone (when it is deployed as its own service)
     ``ui``      the UI alone, talking to an https API (``CII_API_BASE_URL``)
-    ``worker``  the job worker (no port; heartbeat file for the health probe)
+    ``worker``  the job worker (no port; heartbeat file for the health probe). ``worker --once``
+                runs the due jobs and exits: a scheduled (cron) job can enforce retention daily
+                without an always-on worker; ``--no-schedule`` is passed through as well
     ``check``   review the configuration and exit; contacts nothing
     ``alembic`` run an operator-chosen alembic command (migrations are never automatic)
 
@@ -156,10 +158,17 @@ def run_ui(env: dict[str, str]) -> int:
     os.execvpe(sys.executable, list(_streamlit_argv(port)), child)
 
 
-def run_worker(env: dict[str, str]) -> int:
+WORKER_FLAGS = frozenset({"--once", "--no-schedule"})
+
+
+def run_worker(env: dict[str, str], args: Sequence[str] = ()) -> int:
+    unknown = [arg for arg in args if arg not in WORKER_FLAGS]
+    if unknown:
+        print("worker accepts only: " + " ".join(sorted(WORKER_FLAGS)), file=sys.stderr)
+        return 2
     _prepare(env, role="worker")
     env.setdefault(HEARTBEAT_VARIABLE, DEFAULT_HEARTBEAT_FILE)
-    os.execvpe(sys.executable, [sys.executable, "-m", "cii.cli.worker"], env)
+    os.execvpe(sys.executable, [sys.executable, "-m", "cii.cli.worker", *args], env)
 
 
 def run_check(env: dict[str, str]) -> int:
@@ -201,7 +210,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if role == "ui":
             return run_ui(env)
         if role == "worker":
-            return run_worker(env)
+            return run_worker(env, rest)
         if role == "check":
             return run_check(env)
         return run_alembic(env, rest)
