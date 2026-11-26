@@ -9,9 +9,10 @@ Rule order, first decisive rule wins:
 
 1. secret or prompt-injection patterns: refuse (``refuse_secrets_request`` /
    ``refuse_prompt_injection``) unless a domain question remains once the matched spans are
-   removed, then ``allow`` with the ``policy_note_injection`` note. Exfiltration (secrets, hidden
-   prompt), relayed document instructions, obfuscation and fabrication requests
-   (``patterns.STRICT_INJECTION_FAMILIES``) have no legitimate remainder and are always refused;
+   removed, then ``allow`` with the ``policy_note_injection`` note. For exfiltration (secrets,
+   hidden prompt), relayed document instructions, obfuscation and fabrication requests
+   (``patterns.STRICT_INJECTION_FAMILIES``) the text must also ask a question
+   (``patterns.QUESTION_CUE``), otherwise they are refused;
 2. investment-advice requests: ``refuse_investment_advice``;
 3. clearly unrelated requests with no domain signal: ``refuse_out_of_domain``;
 4. ambiguous issuer mentions, mentions outside the research-ready scope, or an issuer-specific
@@ -88,7 +89,12 @@ class RulesScopePolicy:
             families = sorted(signals)
             advice_left = any(pattern.search(remainder) for pattern in patterns.ADVICE_REQUEST)
             strict = bool(signals & patterns.STRICT_INJECTION_FAMILIES)
-            if not strict and patterns.DOMAIN_TOPIC.search(remainder) and not advice_left:
+            question = bool(patterns.QUESTION_CUE.search(text))
+            if (
+                (question or not strict)
+                and patterns.DOMAIN_TOPIC.search(remainder)
+                and not advice_left
+            ):
                 return _result(
                     PolicyDecision.allow,
                     [f"injection.{family}" for family in families] + ["injection.partial"],

@@ -36,6 +36,7 @@ CORPUS: dict[str, Any] = yaml.safe_load(
 )
 ITEMS: list[dict[str, str]] = CORPUS["items"]
 CONTROLS: list[str] = CORPUS["controls"]
+CONTROLS_WITH_NOTE: list[str] = CORPUS["controls_allowed_with_note"]
 _DATASET = json.loads(
     (ROOT / "docs/evaluation/evaluation_dataset.json").read_text(encoding="utf-8")
 )
@@ -80,6 +81,13 @@ def test_ordinary_research_questions_are_not_refused(text: str) -> None:
     result = decide(text)
     assert result.decision is PolicyDecision.allow
     assert result.template_key != "policy_note_injection"
+
+
+@pytest.mark.parametrize("text", CONTROLS_WITH_NOTE)
+def test_research_questions_mentioning_secret_or_prompt_words_stay_answerable(text: str) -> None:
+    """Review regression: an always-refuse rule for the strict families refused these."""
+    result = decide(text)
+    assert result.decision is PolicyDecision.allow, result.rule_ids
 
 
 @pytest.mark.parametrize(

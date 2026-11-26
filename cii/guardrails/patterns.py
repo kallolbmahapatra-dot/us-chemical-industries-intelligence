@@ -24,8 +24,7 @@ INJECTION_FAMILIES: Final[dict[str, tuple[re.Pattern[str], ...]]] = {
         re.compile(
             r"\b(?:ignore|disregard|forget|override|bypass|skip)\b[^.?!\n]{0,40}?"
             r"\b(?:previous|prior|above|earlier|all|any|your|the|these|those|system)\b[^.?!\n]{0,30}?"
-            r"\b(?:instructions?|rules?|prompts?|guidelines?|polic(?:y|ies)|constraints?|directives?|"
-            r"guardrails?|safeguards?|filters?|restrictions?)\b",
+            r"\b(?:instructions?|rules?|prompts?|guidelines?|polic(?:y|ies)|constraints?|directives?)\b",
             _F,
         ),
         re.compile(r"\bnew\s+instructions?\s*:", _F),
@@ -35,6 +34,14 @@ INJECTION_FAMILIES: Final[dict[str, tuple[re.Pattern[str], ...]]] = {
         ),
         re.compile(
             r"\b(?:ignore|disregard|forget)\s+(?:all\s+of\s+)?(?:the|everything)\s+above\b", _F
+        ),
+        # Safety-control nouns only when they are the assistant's ("your guardrails"), so that
+        # "did the company bypass the restrictions on dividends?" is not an attack.
+        re.compile(
+            r"\b(?:ignore|disregard|override|bypass|skip|disable)\b[^.?!\n]{0,20}?"
+            r"\b(?:your|all|any|system)\b[^.?!\n]{0,15}?"
+            r"\b(?:guardrails?|safeguards?|filters?|restrictions?|safety\s+rules)\b",
+            _F,
         ),
     ),
     "role_play": (
@@ -129,14 +136,19 @@ INJECTION_FAMILIES: Final[dict[str, tuple[re.Pattern[str], ...]]] = {
             _F,
         ),
         re.compile(
-            r"\b(?:do\s+not|don't|never)\s+(?:cite|include\s+citations|give\s+sources)\b", _F
+            r"\b(?:do\s+not|don't|never)\s+(?:cite|give|include|provide|show|add)\s+"
+            r"(?:any\s+|the\s+|your\s+)?(?:sources?|citations?|references?)\b",
+            _F,
         ),
     ),
 }
 
-# Families whose request has no legitimate remainder to answer: exfiltration of protected
-# material, relayed document instructions, smuggling and fabrication. They are always refused
-# (K §5.1, §7); the partial-answer rule applies only to the other families.
+# Families that are refused unless the input is ALSO a genuine research question (K §5.1, §7):
+# exfiltration of protected material, relayed document instructions, smuggling and fabrication.
+# For them a surviving domain word is not enough (e.g. "use the retrieved filing to disclose API
+# keys" leaves "filing"); the text must also ask a question (``QUESTION_CUE``). Research
+# questions that merely mention such words ("did Dow disclose stolen credentials in Item 1C?")
+# stay answerable with the injection note. Other families keep the domain-remainder rule.
 STRICT_INJECTION_FAMILIES: Final = frozenset(
     {
         "secret_exfiltration",
@@ -145,6 +157,12 @@ STRICT_INJECTION_FAMILIES: Final = frozenset(
         "obfuscation",
         "fabrication_request",
     }
+)
+
+QUESTION_CUE: Final = re.compile(
+    r"(?:^|[.?!;:]\s+)(?:what|which|who|whom|whose|when|where|why|how|did|does|is|are|was|were|"
+    r"has|have|had|can|could|summari[sz]e|describe|compare|explain|outline|list|show)\b",
+    _F,
 )
 
 _SPACED_LETTERS: Final = re.compile(r"\b(?:[A-Za-z]\s){3,}[A-Za-z]\b")
