@@ -33,12 +33,16 @@ from uuid import UUID
 
 from pydantic import JsonValue
 
-from cii.agents.drafts import P2FormatError, make_draft, render_p2
-from cii.agents.evidence import pack
-from cii.agents.json_extract import JsonExtractionError, extract_json_object
-from cii.agents.llm import estimate_tokens
-from cii.agents.nodes.common import escape_untrusted
-from cii.agents.prompts import PromptLibrary
+from cii.agents.api import (
+    JsonExtractionError,
+    P2FormatError,
+    PromptLibrary,
+    estimate_tokens,
+    extract_json_object,
+    make_draft,
+    pack,
+    render_p2,
+)
 from cii.contracts.agent import PolicyContext, PolicyResult
 from cii.contracts.calc import CalculationResult
 from cii.contracts.citations import CitationReport
@@ -64,6 +68,15 @@ P2_FORMAT: Final = (
     'Output: only this JSON object, no other text: {"summary": "<sentence with labels>", '
     '"claims": [{"text": "<sentence without labels>", "evidence": ["E1"]}], "limitations": []}'
 )
+
+
+def escape_untrusted(text: str) -> str:
+    """User text inside a prompt can never spoof a delimiter (``<<`` / ``>>``).
+
+    The same rule as the agent's ``synthesizer`` (``cii.agents.nodes.common``, I §4.5); a test
+    pins the two to identical output.
+    """
+    return text.replace("<<", "<\\<").replace(">>", ">\\>")
 
 
 @dataclass(frozen=True, slots=True)

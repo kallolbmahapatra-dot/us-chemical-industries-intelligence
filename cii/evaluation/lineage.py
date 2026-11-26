@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from typing import BinaryIO, Protocol
 from uuid import UUID
 
-from cii.agents.models import AnswerEvidenceRecord
+from cii.agents.api import AnswerEvidenceRecord
 from cii.contracts.documents import Chunk, DocumentSection
 from cii.contracts.enums import ArtifactClass, ArtifactType, EvidenceKind
 from cii.contracts.errors import CIIError

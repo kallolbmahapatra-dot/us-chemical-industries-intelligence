@@ -35,7 +35,7 @@ from cii.contracts.retrieval import EvidenceItem, RetrievalResult
 from cii.evaluation.errors import EvaluationError
 from cii.evaluation.store import eval_transaction, read_freeze
 from cii.platform.db import TransactionalDatabase
-from cii.registry.artifacts import ArtifactRegistryService
+from cii.registry.api import ArtifactRegistry
 
 PACK_SCHEMA: Final = "evidence_pack.v1"
 PRODUCER_NAME: Final = "cii.evaluation.packs"
@@ -155,7 +155,7 @@ class PostgresEvidencePackWriter:
     authorized for the evaluation artifacts (the pack is a derived, rebuildable artifact).
     """
 
-    def __init__(self, database: TransactionalDatabase, artifacts: ArtifactRegistryService) -> None:
+    def __init__(self, database: TransactionalDatabase, artifacts: ArtifactRegistry) -> None:
         self._db = database
         self._artifacts = artifacts
 
