@@ -6,20 +6,27 @@ value.* ``CalculationLineageVerifier.verify`` checks exactly that, for one store
 reports every check instead of stopping at the first failure:
 
 1. ``stored_row`` — the calculation is stored under its ``calc_id`` with the same ``calc_key``;
-2. ``input_links`` — the stored ``calculation_input`` rows name the same fact / input calculation
-   per definition role as the trace;
-3. ``stored_fact:<role>`` — every input fact recorded in the trace is stored under its
-   ``fact_id`` with the same value, unit, concept, period, accession and source artifact;
-4. ``snapshot:<role>`` — the fact's source artifact (the stored Company Facts snapshot) contains
-   an item with that concept, unit, period, accession and value (read with ``Decimal``, never a
-   binary float; the artifact's SHA-256 is verified on read);
-5. ``nested:<role>`` — a metric input (e.g. ``total_debt_v1`` inside ``debt_to_equity_v1``) is
-   itself verified recursively;
-6. ``replay_value`` — the metric's expression is re-evaluated independently of the engine, from
-   the **stored** facts only, in a precision-34 ``Decimal`` context, and must equal the stored
-   value exactly (results without a value are reported as not applicable);
-7. ``calc_key`` — recomputed from the stored references (conventions §2.2);
-8. ``definition_hash`` — equals the hash of the metric definition in the loaded catalogue, so a
+2. ``metric_definition`` — the metric is in the loaded catalogue (otherwise nothing else can be
+   replayed and the remaining checks are skipped);
+3. ``input_links`` — the stored ``calculation_input`` rows (the relational record) name the same
+   fact / input calculation per definition role as the trace;
+4. ``stored_fact:<role>`` — every input fact recorded in the trace is stored under its
+   ``fact_id`` with the same value, unit, concept, period, accession, issuer and source artifact;
+   ``fact_active:<role>`` — that stored fact is still ``active`` (a fact marked ``conflicted`` or
+   ``withdrawn`` after the calculation means the result rests on a disputed value);
+5. ``snapshot:<role>`` — the fact's source artifact (the stored Company Facts snapshot) belongs to
+   the same CIK and contains an item with that concept, unit, period, accession and value (read
+   with ``Decimal``, never a binary float; the artifact's SHA-256 is verified on read);
+6. ``nested:<role>`` — a metric input (e.g. ``total_debt_v1`` inside ``debt_to_equity_v1``) is the
+   calculation its ``calculation_input`` row names and is itself verified recursively;
+7. ``replay_value`` — the metric's expression is re-evaluated from the facts named by the
+   **relational input rows**, read back from the fact store (never from values copied into the
+   trace or from the stored output), in a precision-34 ``Decimal`` context, and must equal the
+   stored value exactly (results without a value are reported as not applicable). The expression
+   evaluator below is separate from the engine's; named rules (``debt_v1_rule``) are definitions
+   and are shared with the engine by design;
+8. ``calc_key`` — recomputed from the stored references (conventions §2.2);
+9. ``definition_hash`` — equals the hash of the metric definition in the loaded catalogue, so a
    definition change after the calculation is detected.
 
 Known limit (reported, not hidden): request ``params`` are not persisted with a calculation, so a
@@ -38,7 +45,7 @@ from typing import Any, Protocol, runtime_checkable
 from uuid import UUID
 
 from cii.contracts.calc import CalcInput, CalculationResult, ExpressionNode, MetricDefinition
-from cii.contracts.enums import CalcStatus
+from cii.contracts.enums import CalcStatus, FactStatus
 from cii.contracts.errors import CIIError
 from cii.contracts.facts import FinancialFact
 from cii.contracts.ids import calc_key as compute_calc_key
@@ -98,7 +105,15 @@ def _same_fact(stored: FinancialFact, traced: FinancialFact) -> bool:
 
 
 def snapshot_contains(document: Mapping[str, Any], fact: FinancialFact) -> bool:
-    """Whether a parsed Company Facts document carries ``fact`` (concept, unit, period, value)."""
+    """Whether a parsed Company Facts document of the fact's CIK carries ``fact``."""
+    cik = document.get("cik")
+    if isinstance(cik, bool) or not isinstance(cik, int | Decimal | str):
+        return False
+    try:
+        if int(cik) != int(fact.cik):
+            return False
+    except (TypeError, ValueError):
+        return False
     concept = document.get("facts", {}).get(fact.taxonomy, {}).get(fact.tag, {})
     items = concept.get("units", {}).get(fact.unit, [])
     start = fact.period_start.isoformat() if fact.period_start else None
@@ -202,11 +217,19 @@ class CalculationLineageVerifier:
             return CalculationLineage(
                 result.calc_id, result.calc_key, result.metric_id, tuple(checks)
             )
-        metric = self._catalogue.get(stored.metric_id)
+        try:
+            metric = self._catalogue.get(stored.metric_id)
+        except CIIError:
+            add(LineageCheck("metric_definition", False, f"{stored.metric_id} not in catalogue"))
+            return CalculationLineage(
+                stored.calc_id, stored.calc_key, stored.metric_id, tuple(checks)
+            )
+        add(LineageCheck("metric_definition", True, f"{stored.metric_id} in catalogue"))
         definition_roles = [item.role for item in metric.inputs]
         traced = {item.role: item for item in stored.trace.inputs}
 
         links = {link.role: link for link in self._calculations.inputs(stored.calc_id)}
+        nested: dict[str, CalculationResult | None] = {}
         link_ok = True
         for role in definition_roles:
             item = traced.get(role)
@@ -215,8 +238,12 @@ class CalculationLineageVerifier:
                 link_ok = False
             elif item.fact is not None:
                 link_ok &= link is not None and link.fact_id == item.fact.fact_id
-            elif item.input_metric_id is not None:
-                link_ok &= link is not None and link.input_calc_id is not None
+            elif item.input_metric_id is not None and item.input_calc_key is not None:
+                inner = self._calculations.get_by_key(item.input_calc_key)
+                nested[role] = inner
+                link_ok &= (
+                    link is not None and inner is not None and link.input_calc_id == inner.calc_id
+                )
             else:
                 link_ok &= link is None  # missing input: no stored link
         add(LineageCheck("input_links", link_ok, f"{len(links)} stored input link(s)"))
@@ -227,13 +254,13 @@ class CalculationLineageVerifier:
                 self._check_fact(item, add)
         for role in definition_roles:
             item = traced.get(role)
-            if item is None:
-                values[role] = None
-            elif item.fact is not None:
-                stored_fact = self._facts.get_fact(item.fact.fact_id)
+            link = links.get(role)
+            if role in nested:
+                values[role] = self._nested(role, nested[role], depth, add)
+            elif link is not None and link.fact_id is not None:
+                # the relational input row, read back from the fact store
+                stored_fact = self._facts.get_fact(link.fact_id)
                 values[role] = stored_fact.value_numeric if stored_fact is not None else None
-            elif item.input_metric_id is not None and item.input_calc_key is not None:
-                values[role] = self._nested(role, item, depth, add)
             else:
                 values[role] = None
 
@@ -284,6 +311,13 @@ class CalculationLineageVerifier:
         if stored_fact is None:
             add(LineageCheck(f"snapshot:{item.role}", False, "no stored fact"))
             return
+        add(
+            LineageCheck(
+                f"fact_active:{item.role}",
+                stored_fact.status is FactStatus.active,
+                f"fact status {stored_fact.status.value}",
+            )
+        )
         document = self._snapshot(stored_fact.source_artifact_id)
         if document is None:
             add(
@@ -316,9 +350,13 @@ class CalculationLineageVerifier:
             self._snapshots[artifact_id] = document
         return self._snapshots[artifact_id]
 
-    def _nested(self, role: str, item: CalcInput, depth: int, add: Any) -> Decimal | None:
-        assert item.input_calc_key is not None
-        inner = self._calculations.get_by_key(item.input_calc_key)
+    def _nested(
+        self,
+        role: str,
+        inner: CalculationResult | None,
+        depth: int,
+        add: Any,
+    ) -> Decimal | None:
         if inner is None or depth >= MAX_NESTING:
             add(LineageCheck(f"nested:{role}", False, "input calculation not stored"))
             return None

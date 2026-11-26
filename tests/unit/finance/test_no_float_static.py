@@ -7,6 +7,12 @@ selection it depends on (``cii.xbrl``) contain no float literal, no ``float(...)
 an incoming binary float (only possible if a caller parsed JSON without ``parse_float=Decimal``)
 through ``repr`` into ``Decimal``; that single defensive ``isinstance(value, float)`` branch is
 the documented exception.
+
+What a static scan cannot see: ``int / int`` true division yields a float without the word
+``float`` appearing. The runtime complement is
+``test_engine_semantics.test_no_float_appears_in_results_or_traces``; a manual audit at the
+2026-11-26 review found every ``/`` in the scanned path to be ``Decimal`` arithmetic or a
+``pathlib.Path`` join.
 """
 
 from __future__ import annotations

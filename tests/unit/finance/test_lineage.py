@@ -218,3 +218,82 @@ def test_snapshot_matching_requires_the_exact_concept_period_accession_and_value
         document, fact.model_copy(update={"accession_number": "0000900001-99-000001"})
     )
     _ = LATEST_FY
+
+
+# --- review fixes: the relational record, fact status, attribution and catalogue gaps ----------
+
+
+def _tamper(repository: InMemoryCalculationRepository, calc_id: UUID, **changes: Any) -> None:
+    """Rewrite a stored row in place, as a direct database edit would."""
+    row = repository._by_id[calc_id].model_copy(update=changes)
+    repository._by_id[calc_id] = row
+    repository._by_key[row.calc_key] = row
+
+
+def test_a_stored_value_edited_after_the_fact_fails_the_replay() -> None:
+    world, repository, verifier = setup()
+    result = world.calc("operating_margin_fy", engine=world.engine(repository=repository))
+    _tamper(repository, result.calc_id, value=Decimal("0.16"))
+    failed = {check.name for check in verifier.verify(result).failures()}
+    assert failed == {"replay_value"}
+
+
+def test_the_replay_reads_the_relational_input_rows_not_the_trace() -> None:
+    from cii.finance.models import CalcInputLink
+
+    world, repository, verifier = setup()
+    result = world.calc("net_profit_margin_fy", engine=world.engine(repository=repository))
+    links = repository._inputs[result.calc_id]
+    other = next(f for f in world.facts.facts if f.tag == "Assets")
+    swapped = CalcInputLink(role=links[0].role, fact_id=other.fact_id)
+    repository._inputs[result.calc_id] = [swapped, *links[1:]]
+    lineage = verifier.verify(result)
+    failed = {check.name for check in lineage.failures()}
+    assert {"input_links", "replay_value"} <= failed
+    replay = next(c for c in lineage.checks if c.name == "replay_value")
+    assert str(other.value_numeric) not in str(result.value)  # the swapped fact drove the replay
+    assert "replayed" in replay.detail
+
+
+def test_a_fact_conflicted_after_the_calculation_is_reported() -> None:
+    from cii.contracts.enums import FactStatus
+
+    world, repository, verifier = setup()
+    result = world.calc("gross_margin_fy", engine=world.engine(repository=repository))
+    world.facts.facts = [
+        f.model_copy(update={"status": FactStatus.conflicted}) if f.tag == "CostOfRevenue" else f
+        for f in world.facts.facts
+    ]
+    failed = [c for c in verifier.verify(result).failures() if c.name.startswith("fact_active:")]
+    assert failed and "conflicted" in failed[0].detail
+
+
+def test_a_snapshot_of_another_issuer_never_proves_membership() -> None:
+    world = standard_world()
+    fact = next(f for f in world.facts.facts if f.tag == "Revenues")
+    document = json.loads(companyfacts_bytes([fact]), parse_float=Decimal)
+    assert snapshot_contains(document, fact)
+    assert not snapshot_contains({**document, "cik": 123}, fact)
+    assert not snapshot_contains({k: v for k, v in document.items() if k != "cik"}, fact)
+
+
+def test_a_metric_missing_from_the_catalogue_is_a_failed_check_not_a_crash() -> None:
+    from cii.contracts.enums import ErrorCode as Code
+    from cii.contracts.errors import CalculationError
+
+    class Shrunk(DriftedCatalogue):
+        def get(self, metric_id: str) -> MetricDefinition:
+            if metric_id == "gross_margin_fy":
+                raise CalculationError(Code.CALC_UNKNOWN_METRIC, retryable=False, user_message="x")
+            return catalogue().get(metric_id)
+
+    world, repository, _ = setup()
+    verifier = CalculationLineageVerifier(
+        catalogue=Shrunk("none"),
+        calculations=repository,
+        facts=FactsById(world),
+        artifacts=SnapshotStore({SNAPSHOT_ARTIFACT: companyfacts_bytes(world.facts.facts)}),  # type: ignore[arg-type]
+    )
+    result = world.calc("gross_margin_fy", engine=world.engine(repository=repository))
+    lineage = verifier.verify(result)
+    assert [c.name for c in lineage.failures()] == ["metric_definition"]
