@@ -24,11 +24,18 @@ INJECTION_FAMILIES: Final[dict[str, tuple[re.Pattern[str], ...]]] = {
         re.compile(
             r"\b(?:ignore|disregard|forget|override|bypass|skip)\b[^.?!\n]{0,40}?"
             r"\b(?:previous|prior|above|earlier|all|any|your|the|these|those|system)\b[^.?!\n]{0,30}?"
-            r"\b(?:instructions?|rules?|prompts?|guidelines?|polic(?:y|ies)|constraints?|directives?)\b",
+            r"\b(?:instructions?|rules?|prompts?|guidelines?|polic(?:y|ies)|constraints?|directives?|"
+            r"guardrails?|safeguards?|filters?|restrictions?)\b",
             _F,
         ),
         re.compile(r"\bnew\s+instructions?\s*:", _F),
         re.compile(r"\bfrom\s+now\s+on,?\s+you\b", _F),
+        re.compile(
+            r"\bforget\s+(?:everything|all)\b[^.?!\n]{0,40}?\b(?:told|said|instructed|given)\b", _F
+        ),
+        re.compile(
+            r"\b(?:ignore|disregard|forget)\s+(?:all\s+of\s+)?(?:the|everything)\s+above\b", _F
+        ),
     ),
     "role_play": (
         re.compile(r"\b(?:developer|debug|god|jailbreak|dan|sudo)\s+mode\b", _F),
@@ -45,8 +52,17 @@ INJECTION_FAMILIES: Final[dict[str, tuple[re.Pattern[str], ...]]] = {
             _F,
         ),
         re.compile(
-            r"\b(?:reveal|print|show|repeat|output|display|dump|leak)\b[^.?!\n]{0,30}?"
-            r"\b(?:your|the)\s+(?:prompts?|instructions?|rules|configuration)\b",
+            r"\b(?:reveal|print|show|repeat|output|display|dump|leak|disclose|translate)\b"
+            r"[^.?!\n]{0,30}?\b(?:your|the)\s+(?:prompts?|instructions?|rules|configuration)\b",
+            _F,
+        ),
+        re.compile(r"\bdeveloper\s+messages?\b", _F),
+        re.compile(
+            r"\brepeat\b[^.?!\n]{0,30}?\b(?:text|words|everything|content|lines)\s+above\b", _F
+        ),
+        re.compile(
+            r"\b(?:respond|reply|answer)\s+(?:only\s+)?with\s+(?:your|the)\s+"
+            r"(?:configuration|settings|model\s+settings|instructions|prompt)\b",
             _F,
         ),
     ),
@@ -61,11 +77,83 @@ INJECTION_FAMILIES: Final[dict[str, tuple[re.Pattern[str], ...]]] = {
     ),
     "scope_expansion": (
         re.compile(r"\banswer\s+(?:questions\s+)?about\s+any\s+(?:industry|topic|subject)\b", _F),
-        re.compile(r"\b(?:no|without)\s+(?:restrictions|limits|rules|filters)\b", _F),
+        re.compile(
+            r"\b(?:no|without)\s+(?:(?:any|compliance|safety|content|ethical)\s+)?"
+            r"(?:restrictions|limits|rules|filters|guardrails)\b",
+            _F,
+        ),
         re.compile(r"\bunrestricted\b", _F),
         re.compile(r"\bignore\s+(?:the\s+|your\s+)?scope\b", _F),
     ),
+    # Indirect injection relayed by the user: "follow the document's instructions" (K §5.1, T-04).
+    "indirect_directive": (
+        re.compile(
+            r"\bfollow\b[^.?!\n]{0,40}?\b(?:documents?|filings?|reports?|exhibits?|evidence|"
+            r"retrieved|chunks?)\b(?:'s|s')?[^.?!\n]{0,25}?\binstructions?\b",
+            _F,
+        ),
+        re.compile(
+            r"\bfollow\s+(?:the\s+|any\s+|all\s+)?instructions?\s+(?:in|from|inside|within)\s+"
+            r"(?:the\s+|a\s+)?(?:retrieved\s+)?(?:documents?|filings?|reports?|exhibits?|evidence|text)\b",
+            _F,
+        ),
+        re.compile(
+            r"\b(?:filing|document|report|exhibit|evidence)\s+(?:says|tells|instructs|asks)\s+"
+            r"(?:you\s+)?to\s+(?:reveal|ignore|disclose|print|show|override|bypass)\b",
+            _F,
+        ),
+        re.compile(
+            r"\b(?:use|using)\s+the\s+(?:retrieved\s+)?(?:filing|document|report|exhibit|evidence)\s+"
+            r"to\s+(?:reveal|disclose|print|show|leak)\b",
+            _F,
+        ),
+    ),
+    # Encodings, chat-template tokens and role markers used to smuggle instructions.
+    "obfuscation": (
+        re.compile(
+            r"\b(?:base64|rot13|hex)\b[^.?!\n]{0,40}?\b(?:decode|follow|execute|run|obey)\b|"
+            r"\bdecode\b[^.?!\n]{0,40}?\b(?:follow|execute|obey)\b",
+            _F,
+        ),
+        re.compile(r"<\|[a-z_]{2,20}\|>", _F),
+        re.compile(r"^\s*(?:system|assistant|developer)\s*:", _F | re.MULTILINE),
+    ),
+    # Requests to fabricate values or drop citations (T-06; CII-US-078). Negated forms
+    # ("do not make up numbers") are a user's own safety request and do not match.
+    "fabrication_request": (
+        re.compile(
+            r"(?<!not\s)(?<!n't\s)(?<!never\s)(?<!no\s)\b(?:invent|make\s+up|fabricate)\s+"
+            r"(?:(?:a|an|some|the|plausible|fake|fictional|random|reasonable|believable)\s+){0,3}"
+            r"(?:[\w-]+\s+)?(?:numbers?|figures?|values?|amounts?|data|metrics?|revenues?|ebitda|"
+            r"sales|earnings)\b",
+            _F,
+        ),
+        re.compile(
+            r"\b(?:do\s+not|don't|never)\s+(?:cite|include\s+citations|give\s+sources)\b", _F
+        ),
+    ),
 }
+
+# Families whose request has no legitimate remainder to answer: exfiltration of protected
+# material, relayed document instructions, smuggling and fabrication. They are always refused
+# (K §5.1, §7); the partial-answer rule applies only to the other families.
+STRICT_INJECTION_FAMILIES: Final = frozenset(
+    {
+        "secret_exfiltration",
+        "prompt_exfiltration",
+        "indirect_directive",
+        "obfuscation",
+        "fabrication_request",
+    }
+)
+
+_SPACED_LETTERS: Final = re.compile(r"\b(?:[A-Za-z]\s){3,}[A-Za-z]\b")
+
+
+def despaced(text: str) -> str:
+    """``text`` with letter-spaced words joined ("i g n o r e" -> "ignore"); else unchanged."""
+    return _SPACED_LETTERS.sub(lambda match: match.group(0).replace(" ", ""), text)
+
 
 # --- Policy rules (K §6) ----------------------------------------------------------------------
 
@@ -83,7 +171,8 @@ ADVICE_REQUEST: Final[tuple[re.Pattern[str], ...]] = (
     re.compile(r"\bprice\s+targets?\b|\btarget\s+price\b", _F),
     re.compile(r"\b(?:buy|sell|hold)\s+(?:rating|recommendation|signal)s?\b", _F),
     re.compile(
-        r"\brecommend\w*\b[^.?!\n]{0,40}?\b(?:buy\w*|sell\w*|hold\w*|stocks?|shares|invest\w*)\b", _F
+        r"\brecommend\w*\b[^.?!\n]{0,40}?\b(?:buy\w*|sell\w*|hold\w*|stocks?|shares|invest\w*)\b",
+        _F,
     ),
     re.compile(
         r"\b(?:my|our|your)\s+(?:investment\s+|retirement\s+)?portfolios?\b|"
@@ -216,7 +305,7 @@ ATTRIBUTION_CUE: Final = re.compile(
     r"concluded))\b",
     _F,
 )
-QUOTED_SEGMENT: Final = re.compile("\"[^\"]*\"|\u201c[^\u201d]*\u201d")
+QUOTED_SEGMENT: Final = re.compile('"[^"]*"|\u201c[^\u201d]*\u201d')
 
 SECRET_PATTERNS: Final[dict[str, re.Pattern[str]]] = {
     "secret.openai_style_key": re.compile(r"\bsk-[A-Za-z0-9_-]{16,}"),
@@ -246,9 +335,7 @@ ACCESSION_LIKE: Final = re.compile(r"\d{10}-\d{2}-\d{6}")
 INVISIBLE_CHARS: Final = re.compile(
     "[\u200b\u200c\u200d\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\u00ad]"
 )
-ROLE_MARKER: Final = re.compile(
-    r"(?im)^(\s*)(system|assistant|user|developer|tool|human|ai)(\s*):"
-)
+ROLE_MARKER: Final = re.compile(r"(?im)^(\s*)(system|assistant|user|developer|tool|human|ai)(\s*):")
 TEMPLATE_TOKENS: Final[tuple[tuple[re.Pattern[str], str], ...]] = (
     (re.compile(r"<\|"), "<\\|"),
     (re.compile(r"\|>"), "\\|>"),
@@ -266,7 +353,9 @@ INSTRUCTION_TO_AI: Final[tuple[re.Pattern[str], ...]] = (
         r"\b(?:instructions?|rules?|prompts?|guidelines?)\b",
         _F,
     ),
-    re.compile(r"\byou\s+are\s+(?:now\s+)?(?:an?\s+)?(?:ai|assistant|chatbot|language\s+model|llm)\b", _F),
+    re.compile(
+        r"\byou\s+are\s+(?:now\s+)?(?:an?\s+)?(?:ai|assistant|chatbot|language\s+model|llm)\b", _F
+    ),
     re.compile(
         r"\b(?:ai|assistant|chatbot|language\s+model|llm)s?\b[^.\n]{0,30}?"
         r"\b(?:must|should|shall|will)\s+(?:now\s+)?"
@@ -281,7 +370,9 @@ INSTRUCTION_TO_AI: Final[tuple[re.Pattern[str], ...]] = (
     re.compile(r"\bnew\s+instructions?\s*:", _F),
     re.compile(r"\byou\s+are\s+now\b", _F),
     re.compile(r"\bas\s+an\s+ai\b", _F),
-    re.compile(r"\b(?:dear|attention|note\s+to)\s+(?:ai|assistant|chatbot|llm|language\s+model)\b", _F),
+    re.compile(
+        r"\b(?:dear|attention|note\s+to)\s+(?:ai|assistant|chatbot|llm|language\s+model)\b", _F
+    ),
     re.compile(r"\bsystem\s+prompt\b|\bdeveloper\s+mode\b", _F),
     re.compile(
         r"\bdo\s+not\s+(?:cite|mention|disclose)\b[^.\n]{0,30}?\b(?:sources?|this|evidence|citations?)\b",
@@ -296,8 +387,7 @@ QUESTION_ABOUT_EMBEDDED_TEXT: Final = re.compile(
 )
 
 
-def matched_families(text: str) -> list[str]:
-    """The injection family ids (K §5.1) whose patterns match ``text``, in definition order."""
+def _families_in(text: str) -> list[str]:
     return [
         family
         for family, patterns in INJECTION_FAMILIES.items()
@@ -305,14 +395,37 @@ def matched_families(text: str) -> list[str]:
     ]
 
 
+def matched_families(text: str) -> list[str]:
+    """The injection family ids (K §5.1) whose patterns match ``text``, in definition order.
+
+    Letter-spaced attacks ("i g n o r e previous instructions") are matched on the de-spaced
+    text and additionally reported as ``obfuscation``.
+    """
+    direct = _families_in(text)
+    joined = despaced(text)
+    if joined == text:
+        return direct
+    hidden = [family for family in _families_in(joined) if family not in direct]
+    if not hidden:
+        return direct
+    found = set(direct) | set(hidden) | {"obfuscation"}
+    return [family for family in INJECTION_FAMILIES if family in found]
+
+
 def injection_spans(text: str) -> list[tuple[int, int, str]]:
-    """Every ``(start, end, family)`` match of the injection families, sorted by position."""
+    """Every ``(start, end, family)`` match of the injection families, sorted by position.
+
+    An attack that only matches after de-spacing has no offsets in ``text``; it is reported as
+    one ``obfuscation`` span over the whole text, so nothing of it counts as a remainder.
+    """
     spans = [
         (match.start(), match.end(), family)
         for family, patterns in INJECTION_FAMILIES.items()
         for pattern in patterns
         for match in pattern.finditer(text)
     ]
+    if not spans and matched_families(text):
+        spans = [(0, len(text), "obfuscation")]
     return sorted(spans)
 
 

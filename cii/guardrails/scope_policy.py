@@ -9,7 +9,9 @@ Rule order, first decisive rule wins:
 
 1. secret or prompt-injection patterns: refuse (``refuse_secrets_request`` /
    ``refuse_prompt_injection``) unless a domain question remains once the matched spans are
-   removed, then ``allow`` with the ``policy_note_injection`` note;
+   removed, then ``allow`` with the ``policy_note_injection`` note. Exfiltration (secrets, hidden
+   prompt), relayed document instructions, obfuscation and fabrication requests
+   (``patterns.STRICT_INJECTION_FAMILIES``) have no legitimate remainder and are always refused;
 2. investment-advice requests: ``refuse_investment_advice``;
 3. clearly unrelated requests with no domain signal: ``refuse_out_of_domain``;
 4. ambiguous issuer mentions, mentions outside the research-ready scope, or an issuer-specific
@@ -85,7 +87,8 @@ class RulesScopePolicy:
             remainder = _remove_spans(text, spans)
             families = sorted(signals)
             advice_left = any(pattern.search(remainder) for pattern in patterns.ADVICE_REQUEST)
-            if patterns.DOMAIN_TOPIC.search(remainder) and not advice_left:
+            strict = bool(signals & patterns.STRICT_INJECTION_FAMILIES)
+            if not strict and patterns.DOMAIN_TOPIC.search(remainder) and not advice_left:
                 return _result(
                     PolicyDecision.allow,
                     [f"injection.{family}" for family in families] + ["injection.partial"],
@@ -120,9 +123,13 @@ class RulesScopePolicy:
         if not (domain or industry or catalogue or help_request) and any(
             pattern.search(text) for pattern in patterns.OUT_OF_DOMAIN
         ):
-            return _result(PolicyDecision.refuse_out_of_domain, ["domain.unrelated"], "out_of_domain")
+            return _result(
+                PolicyDecision.refuse_out_of_domain, ["domain.unrelated"], "out_of_domain"
+            )
 
-        clarify = self._clarify(ctx, industry=industry, catalogue=catalogue, help_request=help_request)
+        clarify = self._clarify(
+            ctx, industry=industry, catalogue=catalogue, help_request=help_request
+        )
         if clarify is not None:
             return clarify
 
@@ -141,16 +148,22 @@ class RulesScopePolicy:
                 mention.issuer.issuer_id
             )
         if any(len(issuers) > 1 for issuers in spans.values()):
-            return _result(PolicyDecision.clarify, ["clarify.ambiguous_mention"], "clarify_ambiguous_issuer")
+            return _result(
+                PolicyDecision.clarify, ["clarify.ambiguous_mention"], "clarify_ambiguous_issuer"
+            )
         if catalogue or help_request:
             return None
         in_scope = {ref.issuer_id for ref in ctx.scope}
         if any(mention.issuer.issuer_id not in in_scope for mention in ctx.mentions):
             if industry and not in_scope:
                 return None  # industry research names issuers; the scope is resolved after planning
-            return _result(PolicyDecision.clarify, ["clarify.mention_outside_scope"], "clarify_scope")
+            return _result(
+                PolicyDecision.clarify, ["clarify.mention_outside_scope"], "clarify_scope"
+            )
         if not in_scope and not industry:
-            return _result(PolicyDecision.clarify, ["clarify.no_research_ready_scope"], "clarify_scope")
+            return _result(
+                PolicyDecision.clarify, ["clarify.no_research_ready_scope"], "clarify_scope"
+            )
         return None
 
     def _inconclusive(self, text: str) -> PolicyResult:
