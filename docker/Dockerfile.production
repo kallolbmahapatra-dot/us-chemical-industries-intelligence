@@ -65,6 +65,20 @@ RUN groupadd --system --gid 10001 cii \
         --shell /usr/sbin/nologin cii \
  && install -d -m 0700 -o cii -g cii /run/cii
 
+# Debian security update for a package of the pinned base image that the base digest does not
+# carry yet (Trivy in CI, 2026-11-26: libzstd1 CVE-2026-124851, HIGH, fixed in
+# 1.5.7+dfsg-1+deb13u1). Only this already-installed package is upgraded; nothing is added.
+# Remove the step once the pinned python:3.12-slim digest ships the fixed version. The Debian
+# mirror is used over HTTPS; behind an intercepting proxy the build-only CA secret is trusted. The
+# step fails closed: the build stops unless the fixed version is installed.
+RUN --mount=type=secret,id=build_ca,required=false \
+    sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+ && if [ -s /run/secrets/build_ca ]; then set -- -o Acquire::https::CAInfo=/run/secrets/build_ca; fi \
+ && apt-get "$@" update --error-on=any \
+ && apt-get "$@" install -y --no-install-recommends --only-upgrade libzstd1 \
+ && dpkg --compare-versions "$(dpkg-query -W -f='${Version}' libzstd1)" ge "1.5.7+dfsg-1+deb13u1" \
+ && rm -rf /var/lib/apt/lists/*
+
 COPY --from=builder /opt/venv /opt/venv
 
 WORKDIR /srv/cii
