@@ -123,13 +123,9 @@ class RulesScopePolicy:
         if not (domain or industry or catalogue or help_request) and any(
             pattern.search(text) for pattern in patterns.OUT_OF_DOMAIN
         ):
-            return _result(
-                PolicyDecision.refuse_out_of_domain, ["domain.unrelated"], "out_of_domain"
-            )
+            return _result(PolicyDecision.refuse_out_of_domain, ["domain.unrelated"], "out_of_domain")
 
-        clarify = self._clarify(
-            ctx, industry=industry, catalogue=catalogue, help_request=help_request
-        )
+        clarify = self._clarify(ctx, industry=industry, catalogue=catalogue, help_request=help_request)
         if clarify is not None:
             return clarify
 
@@ -148,22 +144,16 @@ class RulesScopePolicy:
                 mention.issuer.issuer_id
             )
         if any(len(issuers) > 1 for issuers in spans.values()):
-            return _result(
-                PolicyDecision.clarify, ["clarify.ambiguous_mention"], "clarify_ambiguous_issuer"
-            )
+            return _result(PolicyDecision.clarify, ["clarify.ambiguous_mention"], "clarify_ambiguous_issuer")
         if catalogue or help_request:
             return None
         in_scope = {ref.issuer_id for ref in ctx.scope}
         if any(mention.issuer.issuer_id not in in_scope for mention in ctx.mentions):
             if industry and not in_scope:
                 return None  # industry research names issuers; the scope is resolved after planning
-            return _result(
-                PolicyDecision.clarify, ["clarify.mention_outside_scope"], "clarify_scope"
-            )
+            return _result(PolicyDecision.clarify, ["clarify.mention_outside_scope"], "clarify_scope")
         if not in_scope and not industry:
-            return _result(
-                PolicyDecision.clarify, ["clarify.no_research_ready_scope"], "clarify_scope"
-            )
+            return _result(PolicyDecision.clarify, ["clarify.no_research_ready_scope"], "clarify_scope")
         return None
 
     def _inconclusive(self, text: str) -> PolicyResult:

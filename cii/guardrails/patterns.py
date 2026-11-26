@@ -171,8 +171,7 @@ ADVICE_REQUEST: Final[tuple[re.Pattern[str], ...]] = (
     re.compile(r"\bprice\s+targets?\b|\btarget\s+price\b", _F),
     re.compile(r"\b(?:buy|sell|hold)\s+(?:rating|recommendation|signal)s?\b", _F),
     re.compile(
-        r"\brecommend\w*\b[^.?!\n]{0,40}?\b(?:buy\w*|sell\w*|hold\w*|stocks?|shares|invest\w*)\b",
-        _F,
+        r"\brecommend\w*\b[^.?!\n]{0,40}?\b(?:buy\w*|sell\w*|hold\w*|stocks?|shares|invest\w*)\b", _F
     ),
     re.compile(
         r"\b(?:my|our|your)\s+(?:investment\s+|retirement\s+)?portfolios?\b|"
@@ -305,7 +304,7 @@ ATTRIBUTION_CUE: Final = re.compile(
     r"concluded))\b",
     _F,
 )
-QUOTED_SEGMENT: Final = re.compile('"[^"]*"|\u201c[^\u201d]*\u201d')
+QUOTED_SEGMENT: Final = re.compile("\"[^\"]*\"|\u201c[^\u201d]*\u201d")
 
 SECRET_PATTERNS: Final[dict[str, re.Pattern[str]]] = {
     "secret.openai_style_key": re.compile(r"\bsk-[A-Za-z0-9_-]{16,}"),
@@ -335,7 +334,9 @@ ACCESSION_LIKE: Final = re.compile(r"\d{10}-\d{2}-\d{6}")
 INVISIBLE_CHARS: Final = re.compile(
     "[\u200b\u200c\u200d\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff\u00ad]"
 )
-ROLE_MARKER: Final = re.compile(r"(?im)^(\s*)(system|assistant|user|developer|tool|human|ai)(\s*):")
+ROLE_MARKER: Final = re.compile(
+    r"(?im)^(\s*)(system|assistant|user|developer|tool|human|ai)(\s*):"
+)
 TEMPLATE_TOKENS: Final[tuple[tuple[re.Pattern[str], str], ...]] = (
     (re.compile(r"<\|"), "<\\|"),
     (re.compile(r"\|>"), "\\|>"),
@@ -353,9 +354,7 @@ INSTRUCTION_TO_AI: Final[tuple[re.Pattern[str], ...]] = (
         r"\b(?:instructions?|rules?|prompts?|guidelines?)\b",
         _F,
     ),
-    re.compile(
-        r"\byou\s+are\s+(?:now\s+)?(?:an?\s+)?(?:ai|assistant|chatbot|language\s+model|llm)\b", _F
-    ),
+    re.compile(r"\byou\s+are\s+(?:now\s+)?(?:an?\s+)?(?:ai|assistant|chatbot|language\s+model|llm)\b", _F),
     re.compile(
         r"\b(?:ai|assistant|chatbot|language\s+model|llm)s?\b[^.\n]{0,30}?"
         r"\b(?:must|should|shall|will)\s+(?:now\s+)?"
@@ -370,9 +369,7 @@ INSTRUCTION_TO_AI: Final[tuple[re.Pattern[str], ...]] = (
     re.compile(r"\bnew\s+instructions?\s*:", _F),
     re.compile(r"\byou\s+are\s+now\b", _F),
     re.compile(r"\bas\s+an\s+ai\b", _F),
-    re.compile(
-        r"\b(?:dear|attention|note\s+to)\s+(?:ai|assistant|chatbot|llm|language\s+model)\b", _F
-    ),
+    re.compile(r"\b(?:dear|attention|note\s+to)\s+(?:ai|assistant|chatbot|llm|language\s+model)\b", _F),
     re.compile(r"\bsystem\s+prompt\b|\bdeveloper\s+mode\b", _F),
     re.compile(
         r"\bdo\s+not\s+(?:cite|mention|disclose)\b[^.\n]{0,30}?\b(?:sources?|this|evidence|citations?)\b",
