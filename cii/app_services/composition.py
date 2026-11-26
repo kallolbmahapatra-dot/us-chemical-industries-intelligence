@@ -77,6 +77,7 @@ from cii.contracts.agent import CapabilityFlags, ChatCapabilityFlags
 from cii.contracts.app_views import ServiceMode
 from cii.contracts.enums import ErrorCode, StorageProvider
 from cii.contracts.errors import CIIError, StorageError
+from cii.contracts.facts import FinancialFact
 from cii.contracts.issuer import IssuerRef
 from cii.finance.catalogue import (
     NORMATIVE_CATALOGUE,
@@ -85,6 +86,7 @@ from cii.finance.catalogue import (
 )
 from cii.finance.catalogue import load_concept_groups as load_finance_concept_groups
 from cii.finance.engine import DeterministicCalculationEngine
+from cii.finance.lineage import CalculationLineageVerifier
 from cii.finance.periods import FactBackedPeriodResolver
 from cii.finance.repo import InMemoryCalculationRepository, PostgresCalculationRepository
 from cii.finance.standard_metrics import StandardMetrics
@@ -237,6 +239,7 @@ class Application:
     metrics: YamlMetricCatalogue
     engine: DeterministicCalculationEngine
     standard_metrics: StandardMetrics
+    lineage: CalculationLineageVerifier  # LIN-02 (N §4): replay from stored facts and snapshots
     documents: InMemoryDocumentRepository | PostgresDocumentRepository
     dense_units: InMemoryDenseUnitRepository | PostgresDenseUnitRepository
     chunk_texts: ArtifactChunkTextReader
@@ -491,6 +494,12 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
         clock=clock,
     )
     standard_metrics = StandardMetrics(engine, metrics)
+    lineage = CalculationLineageVerifier(
+        catalogue=metrics,
+        calculations=calculations,
+        facts=_StoredFactsAdapter(fact_repo),
+        artifacts=artifacts,
+    )
 
     # --- providers, indexing and retrieval -------------------------------------------------------
     chat = overrides.chat or build_chat_model(settings)
@@ -633,6 +642,7 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
         metrics=metrics,
         engine=engine,
         standard_metrics=standard_metrics,
+        lineage=lineage,
         documents=documents,
         dense_units=dense_units,
         chunk_texts=chunk_texts,
@@ -651,6 +661,17 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
         unavailable=unavailable,
         closers=closers,
     )
+
+
+class _StoredFactsAdapter:
+    """``StoredFacts`` (LIN-02) over the XBRL fact repository's ``get_stored``."""
+
+    def __init__(self, repository: InMemoryFactRepository | PostgresFactRepository) -> None:
+        self._repository = repository
+
+    def get_fact(self, fact_id: UUID) -> FinancialFact | None:
+        stored = self._repository.get_stored(fact_id)
+        return stored.fact if stored is not None else None
 
 
 def _serving_index_known(app: Application) -> bool:
