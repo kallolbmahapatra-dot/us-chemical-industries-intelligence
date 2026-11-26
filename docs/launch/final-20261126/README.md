@@ -1,6 +1,6 @@
 # CII — final engineering completion and release-readiness report
 
-**Date:** 2026-11-26 · **Branch:** `claude/awesome-bell-hchifv` · **Based on:** `claude/pensive-fermi-ndfyta` @ `5711e3fdc961e74b5aad3cca735201513b613fdb` (verified on the remote, with the 14 closeout commits on top of `deployment/production-hosting-20261125` @ `8faa52e`). **Final commit:** see §3 and the PR. Deliverable 15, and the index of deliverables 1–14.
+**Date:** 2026-11-26 · **Branch:** `claude/awesome-bell-hchifv` · **Based on:** `claude/pensive-fermi-ndfyta` @ `5711e3fdc961e74b5aad3cca735201513b613fdb` (verified on the remote, with the 14 closeout commits on top of `deployment/production-hosting-20261125` @ `8faa52e`). **Final code commit:** `b3c0a048ec04dd85212a4c69ac8e56374b64ccfe` (later commits are documentation only). **Draft PR:** [kallolbmahapatra-dot/us-chemical-industries-intelligence#25](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/25) into `deployment/production-hosting-20261125` (not merged). Deliverable 15, and the index of deliverables 1–14.
 
 ## 1. Final status
 
@@ -50,6 +50,7 @@ No milestone is ACCEPTED, and no gate was waived. **This is not a production res
 | `e4235da` | M6 evaluation tooling note |
 | `695badb` | evaluation reaches other modules only through their public API |
 | `68ed705` | merge of the M6 work (built in an isolated worktree) |
+| `b3c0a04` | UI: no outbound SEC links for demo data; tie captions; phone sidebar; plurals |
 | `2f48b85` and later docs commits | this report package |
 
 No historical commit was rewritten; the deployment branch was not modified; nothing was merged into it.
