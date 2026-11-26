@@ -25,13 +25,21 @@
 
 No golden was created or modified. No engine behaviour changed.
 
+Review corrections (`63e718f`):
+* LIN-02 now replays from the relational `calculation_input` rows (not the trace copy) and checks that nested inputs are the calculations those rows name.
+* A fact later marked `conflicted` or `withdrawn` fails a `fact_active` check.
+* Snapshot membership requires the snapshot's CIK to equal the fact's.
+* A metric missing from the catalogue is a failed check, not a crash.
+* The docstring now states that named rules are shared with the engine.
+* FIN-U-05 documents its static limit (int/int division; a manual audit found none).
+
 ## 3. Verification
 
-`tests/unit/finance`: 220 passed, including 29 LIN-02 tests and 2 FIN-U-05 tests. The offline e2e pipeline passes LIN-02 for `gross_margin_fy`, `net_profit_margin_fy` and `operating_cash_flow_margin_fy`, in memory and on PostgreSQL 16.15. The verifier:
+`tests/unit/finance`: 225 passed, including 34 LIN-02 tests and 2 FIN-U-05 tests. The offline e2e pipeline passes LIN-02 for `gross_margin_fy`, `net_profit_margin_fy` and `operating_cash_flow_margin_fy`, in memory and on PostgreSQL 16.15. The verifier:
 
-* replays each expression independently of the engine;
+* re-evaluates each expression with an evaluator separate from the engine's (named rules such as `debt_v1_rule` are shared definitions), from facts read back through the relational input rows;
 * re-hashes the snapshot on read;
-* detects a fact changed after the calculation, a value missing from the snapshot, a corrupt snapshot, an unstored calculation, and definition drift.
+* detects a fact changed after the calculation, a stored value edited in place, a swapped input row, a fact conflicted after the calculation, a value missing from the snapshot, a corrupt snapshot or one of another CIK, an unstored calculation, a metric absent from the catalogue, and definition drift.
 
 Known limit: request `params` are not persisted, so `calc_key` replay is limited to calculations without params. That is every current call site.
 

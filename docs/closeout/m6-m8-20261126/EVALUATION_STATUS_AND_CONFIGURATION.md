@@ -6,12 +6,12 @@
 
 | Run | Data | Result | Classification |
 |---|---|---|---|
-| EV-U-01…04 metric tests | Hand-made synthetic spans, observations and samples | 30/30 pass | Harness verification |
-| EV-U-05/06/07, EV-I-01 (harness level), dataset/overlay checks, QU-D-11 custody | Real frozen dataset and overlay (case IDs, split, SHA-256 only, no golds); synthetic retrieval scores | 41/41 pass | Harness verification |
-| Synthetic dev grid (3 chunkers × 3 retrievers) through `run_dev_grid` → `select_retrieval` → report → freeze → `run_heldout_confirmation` | `FixtureRetriever` ranked lists (synthetic) | Selection = `c2_section_recursive_v1` **by construction of the fixture** | Harness verification, **not** a chunker comparison |
+| EV-U-01…04 metric tests | Hand-made synthetic spans, observations and samples | 38/38 pass | Harness verification |
+| EV-U-05/06/07, EV-I-01 (harness level), dataset/overlay checks, QU-D-11 custody | Real frozen dataset and overlay (case IDs, split, SHA-256 only, no golds); synthetic retrieval scores | 54/54 pass | Harness verification |
+| Synthetic dev grid (3 chunkers × 3 retrievers × 2 parameter sets) through `run_dev_grid` → `select_retrieval` → report → freeze → `run_heldout_confirmation` | `FixtureRetriever` ranked lists (synthetic) | Selection = `c2_section_recursive_v1`, `rrf_k = 60` **by construction of the fixture** | Harness verification, **not** a chunker comparison |
 | EV-I-02 database adversarial matrix | Disposable PostgreSQL 16.15, migrations 0001–0017 | 127 passed, 172/172 expected SQLSTATEs | Database enforcement verified (local, not the target database) |
 | LIN-02 | Synthetic reference issuer; offline pipeline snapshot (synthetic Company Facts) | All checks pass; tamper cases detected | Lineage mechanism verified, not on real filings |
-| SEC-T-01 | Independently written corpus; dataset cases 076–080 | 40/40 corpus items as labelled; 14/14 controls allowed; 076–080 refused | Deterministic security regression |
+| SEC-T-01 | Independently written corpus; dataset cases 076–080 | 40/40 corpus items as labelled; 18/18 plain controls and 5/5 note-allowed controls allowed; 076–080 refused | Deterministic security regression |
 
 ## 2. Frozen inputs (references for the future runs)
 
@@ -42,7 +42,7 @@ From `config/chunking.v1.0.yaml` → `experiment.freeze.frozen_fields`, plus the
 * dense-unit planner version, numeric budget, serializer `dense_serializer_v1`, physical layout and score aggregation — open (AMB08-D06 gates);
 * the Recall@k quote-rule reading (PD-02) and the dense-only scoring point (PD-03), to be fixed before the first dev run.
 
-`cii.evaluation.freeze.config_hash` computes `sha256(canonical_json(frozen_config))`, the value migration 0011 stores and 0014 compares.
+The selection's part of the freeze comes from `RetrievalSelection.frozen_config()`: chunker, retriever mode and tuned parameters. The held-out confirmation runs exactly these. `cii.evaluation.freeze.config_hash` computes `sha256(canonical_json(frozen_config))`, the value migration 0011 stores and 0014 compares.
 
 ## 4. How to run the protocol once the inputs exist (order fixed by O §3.1)
 

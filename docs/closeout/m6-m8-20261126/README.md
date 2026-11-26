@@ -1,6 +1,6 @@
 # M6 / M7 / M8 closeout — final milestone status and release readiness
 
-**Date:** 2026-11-26 · **Branch:** `claude/pensive-fermi-ndfyta`, started from `deployment/production-hosting-20261125` @ `8faa52e482034798382637c26f44e7b92304fe22` (the previously audited commit; the head of PR #24). Local commits only, nothing pushed or merged.
+**Date:** 2026-11-26 (revised after the independent review) · **Branch:** `claude/pensive-fermi-ndfyta`, started from `deployment/production-hosting-20261125` @ `8faa52e482034798382637c26f44e7b92304fe22` (the previously audited commit; the head of PR #24). Local commits only, nothing pushed or merged.
 
 ## Final status
 
@@ -25,6 +25,7 @@
 | 7 | Evaluation results and configuration references | [EVALUATION_STATUS_AND_CONFIGURATION.md](EVALUATION_STATUS_AND_CONFIGURATION.md) |
 | 8 | Remaining external dependency list | [DECISIONS_AND_BLOCKERS.md](DECISIONS_AND_BLOCKERS.md) §4 |
 | 9 | Final milestone status and release readiness | this file |
+| 10 | Independent closeout review (before publication) | [REVIEW_REPORT.md](REVIEW_REPORT.md) |
 
 ## What this closeout changed (commits on the branch)
 
@@ -35,13 +36,18 @@
 | `13a18fc` | LIN-02 lineage verifier (`Application.lineage`) and the FIN-U-05 static no-float check |
 | `ff4287a`, `f118c3b` | Prompt-injection gate fixes and the SEC-T-01 corpus/tests (formatter churn removed in the second commit) |
 | `c469d5f` | Honest provenance for demo data, honest readiness, no contradictory 429 headers, internal routes off in staging, Gitleaks allowlist `AND`, UI note that questions are independent |
-| (docs commit) | This closeout, `.python-version`, README status |
+| `7c3fa8b` | This closeout, `.python-version`, README status |
+| `2817626` | Review fix: exact selection arithmetic, freeze-bound parameters, sealed dataset/dev pins, held-out ids refused as dev, invalid annotations rejected |
+| `63e718f` | Review fix: LIN-02 replays from the relational input rows; fact status, snapshot CIK and catalogue checks |
+| `6d603ba` | Review fix: injection gate no longer refuses research questions that mention secret or prompt words |
+| `18e743e` | Review fix: OpenAPI document independent of the Python version (snapshot byte-identical) |
+| (review docs commit) | `REVIEW_REPORT.md`; corrected matrix, register and reports |
 
 Classification of evidence: **original implementation** is the PRs #22–#24 code, kept as is. **New implementation** is the commits above. **New test results** are in `TEST_EXECUTION_REPORT.md`. **Real-corpus or provider validation:** none. **Owner decisions:** `DECISIONS_AND_BLOCKERS.md` §1. **Outstanding external dependencies:** §4 of the same file.
 
 ## Recommended next actions (in order)
 
-1. Owner reviews and approves PD-01…PD-05 and closes D-19/D-20/D-21/D-36. This unblocks M7 apart from the golds.
+1. Owner reviews and approves PD-01…PD-08 (PD-07: how to report the exposed policy cases) and closes D-19/D-20/D-21/D-36. This unblocks M7 apart from the golds.
 2. Owner authorizes SEC egress for M2–M5. The operator freezes the M5 corpus (≥ 500 verified documents) and creates bindings v1.
 3. Annotators freeze golds, including financial golds with a second review (L §4.1).
 4. Owner or IIT supplies the tokenizer artifact digest. Measure serialized lengths offline, then approve the numeric D06 budget. Run the agreed layout tests on the Qdrant cluster, then select the layout and approve Qdrant spec v2.0.0.

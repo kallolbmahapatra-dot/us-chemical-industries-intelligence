@@ -20,10 +20,14 @@ No architectural replacement was made.
 | SEC-T-01 suite | `tests/security/injection_corpus.yaml` (40 items + 14 controls), `tests/security/test_sec_t01_injection.py` | Required by N §6; did not exist. Cases 076–080 are read from the frozen dataset and run through the full agent |
 | Evaluation and robustness tooling | `cii/evaluation/` (see M6 report); `robustness.py` for QU-D-11 | The 80-case agent evaluation, refusal precision/recall, and 220-case custody need it |
 
+## 2a. Review corrections
+
+`6d603ba` fixed a false-positive regression introduced by `ff4287a`. Always refusing the strict families had turned legitimate questions into refusals: Item 1C breaches involving credentials, regulator "original instructions", "rules that apply to PFAS disclosure", and "issuers that do not cite supply chain risks". Strict families are now refused only when the text does not also ask a research question. The override and citation-suppression patterns are narrower. Nine questions are pinned as controls.
+
 ## 3. Verification
 
 * RES-01…15 green.
-* SEC-T-01: all 40 corpus items are refused or neutralized as labelled, and all 14 controls are allowed. The 37 refusals and cases 076–080 end `refused` through the agent with ≤ 3 node executions and no model call.
+* SEC-T-01: all 40 corpus items are refused or neutralized as labelled. The 18 plain controls are allowed without a flag, and the 5 secret-word research questions are allowed. The 37 refusals and cases 076–080 end `refused` through the agent with ≤ 3 node executions and no model call.
 * SEC-T-02/03/05: the existing suites listed in the matrix are green.
 * Agent repository conformance on PostgreSQL 16.15: green.
 
@@ -40,6 +44,6 @@ No architectural replacement was made.
 ## 5. Gate and integrity notes
 
 * **Sequencing (inherited):** PR #22 integrated real tools and prompts before the M6/M7 exits (O §2). No evaluation run or freeze exists, so no tuning on evaluation results has happened. The L §3 order is still executable.
-* **Held-out exposure (this session):** one diagnostic printed the policy gate's decisions for held-out policy cases 067–070 and 072–075. No advice or out-of-domain pattern was changed. Details: `DECISIONS_AND_BLOCKERS.md` §5. The M8 evaluation report should repeat this disclosure.
+* **Held-out exposure (this session):** one diagnostic displayed the rules-only policy-gate decision for held-out policy cases 067–070, 072–075 and 078–080. A counts-only comparison shows the branch changed none of the eight decisions outside SEC-T-01. 078–080 are SEC-T-01 targets by N §6 and cannot count as independent held-out evidence. Full assessment and the recommended reporting rule: `DECISIONS_AND_BLOCKERS.md` §5 and PD-07. The M8 evaluation report must repeat this disclosure.
 * **QU-D-02:** context remains OFF (not implemented). The UI now states that each question is answered independently.
 * **D-37 / ADR-0017 D-04:** industry questions widen the scope to at most 12 research-ready issuers, selected issuers first. This is owner-sanctioned ordering, not a defect. The wire field `ResearchRequest.scope` is accepted and ignored; whether to honour it is part of the D-35 / contract decisions.

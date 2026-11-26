@@ -23,10 +23,20 @@
 | EV-I-02 on the full implementation chain | `tests/integration/test_evaluation_freeze_guards_pg.py` | The sealed run covered `sql/0001–0014`; the implementation adds 0015–0017, which could weaken the guards |
 | Owner decision record restored | `docs/decision-records/OWNER_DECISIONS_M6_M8_20261124.md` (cherry-picked, unchanged) | AMB08-D06/D07, D-37, QU-D-02/11 traceability was missing from the integrated branch |
 
+## 2a. Review corrections (independent review, same day; `REVIEW_REPORT.md`)
+
+* `2817626` fixed six defects in the new harness:
+  * exact (`Fraction`) evaluation of the selection thresholds; float arithmetic had picked the worse chunker at an exact tie boundary;
+  * tuned parameters bound into the grid, the selection and the held-out run;
+  * held-out ids refused when passed as "dev";
+  * dataset and overlay pinned to the D-38 seal and the sealed L §2 dev list;
+  * invalid annotations and missing observations rejected;
+  * `decoding_config` compared and the `qr-` prefix matched case-insensitively.
+
 ## 3. Verification
 
-* `tests/unit/evaluation/test_metrics.py` covers EV-U-01…04 in 30 tests. The Wilson values are checked against published reference values; the sign-test p-values are exact.
-* `tests/unit/evaluation/test_protocol.py` covers:
+* `tests/unit/evaluation/test_metrics.py` covers EV-U-01…04 in 38 tests (30 originally; 8 added by the review). The Wilson values are checked against published reference values; the sign-test p-values are exact.
+* `tests/unit/evaluation/test_protocol.py` covers the following in 54 tests (41 originally; the review added the boundary, parameter, pin, dev-id and H1-wording regressions):
   * EV-U-05: the held-out lock, every freeze-mismatch field and the SQLSTATE map;
   * EV-U-06: selection invariance over 25 random held-out fillings;
   * EV-U-07: robustness runs refused;
@@ -63,5 +73,4 @@
 3. Evidence-pack writer.
 4. Non-agent P1–P3 baseline runner (L §3.2).
 5. LIN-01, LIN-03 and IDX-I-06 tests.
-6. A production `RankedRetriever` adapter over `HybridRetrieverImpl` per experiment index (`spans_from_result` already maps results to spans).
-7. The parameter grid (`rrf_k`, `dense_k`, `lexical_k`), run through one adapter per combination.
+6. A production `RankedRetriever` adapter over `HybridRetrieverImpl` per experiment index (`spans_from_result` already maps results to spans). The grid passes each parameter set (`rrf_k`, `dense_k`, `lexical_k`) to it.

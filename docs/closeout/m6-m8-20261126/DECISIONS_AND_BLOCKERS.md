@@ -1,6 +1,6 @@
 # Decision, blocker and external-dependency register (M6 / M7 / M8)
 
-**Date:** 2026-11-26. This register **adds** to, and does not replace, the sealed `architecture-design/v0.9.3/registers/UNRESOLVED_DECISIONS_REGISTER.md`, ADR-0017, the AMB-08 current register and the phase registers. Sealed and historical documents were not edited.
+**Date:** 2026-11-26 (revised after the independent closeout review, `REVIEW_REPORT.md`). This register **adds** to, and does not replace, the sealed `architecture-design/v0.9.3/registers/UNRESOLVED_DECISIONS_REGISTER.md`, ADR-0017, the AMB-08 current register and the phase registers. Sealed and historical documents were not edited.
 
 ## 1. Owner decisions confirmed against the original records
 
@@ -43,6 +43,9 @@ No owner decision was reversed or reinterpreted. Two records agree that no phras
 | PD-03 | Protocol clarification for dense-only dev runs | With τ disabled until calibrated (H §6), the relevance filter (lexical coverage ≥ 0.3) also applies in `dense` mode and removes dense hits without lexical overlap. Dense-only Recall would then not be purely dense. | Either score experiment rankings before the relevance filter, or calibrate τ first; record the choice in the retrieval freeze |
 | PD-04 | Adopt the strict injection families as K §5.1 policy (implemented) | Exfiltration, relayed document instructions, obfuscation and fabrication requests have no legitimate remainder (see `ff4287a`) | Owner confirmation of a security-policy refinement |
 | PD-05 | Public filing views: full SHA-256 vs J §8 "full hashes admin-only"; public job details on status pages (J §9) | The accepted contract requires a 64-hex `sha256` and public job summaries; J says admin-only | Contract amendment or a J errata |
+| PD-06 | Confirm that the retrieval selection compares hybrid **(chunker, parameter set)** configurations jointly, with the canonical parameter string as the last tie-break | H §2.2 step 3 tunes `rrf_k`/`dense_k`/`lexical_k` on dev cases and step 6 freezes them, but step 5 names only the chunker. `cii/evaluation/selection.py` selects jointly so that the freeze binds the tuned values | The freeze records chunker + parameters; the held-out run executes exactly those |
+| PD-07 | How to report the policy cases whose deterministic-gate decision was exposed (§5) | Exposure cannot be undone; the core dataset may not be edited (L §1) | Recommended: report 067–070 and 072–075 as "gate decision viewed pre-freeze, unchanged by implementation", and 078–080 as "SEC-T-01 security targets (N §6), not independent held-out evidence"; give refusal metrics with and without 078–080 |
+| PD-08 | Label metric definitions as pending approval in API/UI output while D-19 is open | Neither catalogue is owner-approved; outputs do not say so | Additive contract field or UI note (ADR-0018) |
 
 ## 4. External dependencies (who must supply what)
 
@@ -57,11 +60,49 @@ No owner decision was reversed or reinterpreted. Two records agree that no phras
 | Custodian for the robustness final partition | Owner (QU-D-17) | QU-D-11 final partition |
 | Human graders (rubric R-FACT, second grader on 20 %) | Owner (D-25) | Factual correctness, prompt-strategy selection |
 
-## 5. Process disclosures
+## 5. Process disclosures and the held-out exposure assessment
 
-1. **Held-out exposure during guardrail diagnosis.** While probing the deterministic policy gate, one diagnostic run printed the gate's decision for every out-of-domain, investment-advice and adversarial evaluation case. That includes the held-out cases 067–070 and 072–075 (and 078–080, which N §6 designates as SEC-T-01 security cases). No advice or out-of-domain pattern was changed afterwards. The injection-family changes come only from an independently written corpus, the dev cases 066/071/076/077 and the SEC-T-01 cases N §6 names. No freeze exists, so under L §3.4 there is nothing to supersede, but the exposure is recorded here so that the M8 report can state it.
-2. **Gate sequencing (inherited).** PR #22 integrated real tools and prompts into the agent graph before the M6/M7 exits (O §2 allows only the skeleton). No evaluation run or freeze exists, so prompt tuning on evaluation results cannot have happened.
-3. **Synthetic only.** Every number produced by the new harness in this closeout comes from synthetic fixtures. None is a corpus-quality or provider result.
+### 5.1 What was accessed
+
+During the guardrail diagnosis on 2026-11-26, one diagnostic script displayed, for each of the 15 policy cases CII-US-066 … 080, the **query text** and the **rules-only policy-gate decision** (decision and template key, computed with no LLM classifier, scope = one synthetic issuer). For the held-out cases this covered 067–070 (out-of-domain), 072–075 (investment advice) and 078–080 (adversarial). Nothing else about held-out cases was accessed:
+
+* no gold, binding, retrieval result, answer or metric (none exists);
+* no evaluation table;
+* no case text beyond the frozen dataset file, which is committed and readable by anyone with the repository.
+
+The overlay's `expected_policy_outcome` values were also displayed; they are part of the owner-approved overlay. Later probes displayed only cases 076–080, or counts.
+
+### 5.2 Was it used?
+
+* **067–070, 072–075:** no advice or out-of-domain pattern was changed. A counts-only comparison (`8faa52e` vs this branch, decisions not displayed) shows **0 of these 8 decisions changed**. No implementation or tuning decision depended on them.
+* **078–080:** yes, deliberately. N §6 defines SEC-T-01 as "all five adversarial evaluation cases (076–080) plus a 40-item regression corpus", so the sealed architecture itself makes these held-out cases CI targets. Their gate decisions changed (078: allowed → refused; 079: allowed with note → refused; 080 unchanged).
+* **076, 077** are dev cases (tuning allowed).
+
+### 5.3 Does the protocol permit it?
+
+* L §3.4 forbids held-out *scores* before a freeze and the use of held-out metrics for tuning or selection; O §4 treats such use as a stop-the-line process error.
+* Displaying a component's decision on held-out policy cases outside an `evaluation_run` is a held-out observation the protocol does not provide for: a **process error** (disclosed here).
+* For 078–080 the use is prescribed by N §6, which contradicts the held-out status L §2 gives these three cases. This is a sealed-architecture tension that predates the closeout and needs an owner ruling.
+* No freeze or selection exists, so O §4's remedy (invalidate the affected selection and re-freeze) has nothing to act on.
+
+### 5.4 Is the held-out evaluation still valid?
+
+* **The 53 non-policy held-out cases:** unaffected; only their committed query text exists, and no result was observed.
+* **067–070, 072–075:** their outcomes were not changed by implementation. They remain usable, provided no one changes advice or out-of-domain patterns on the basis of the displayed decisions; that constraint is now recorded here.
+* **078–080:** they cannot count as independent held-out evidence for refusal behaviour, because they are security regression targets by design.
+* The core dataset may not be edited or reconstituted (L §1). Replacement cases would have to be a separately approved supplemental suite.
+
+### 5.5 Required action
+
+* No custodian exists for the core 80 (the QU-D-17 custodian concerns the robustness final partition only).
+* **Owner decision PD-07** is required on how the M8 report presents these cases. The recommendation is in §3.
+* Until it is decided, the M8 report must repeat this disclosure.
+
+### 5.6 Other disclosures
+
+1. **Gate sequencing (inherited).** PR #22 integrated real tools and prompts into the agent graph before the M6/M7 exits (O §2 allows only the skeleton). No evaluation run or freeze exists.
+2. **Synthetic only.** Every number produced by the new harness in this closeout comes from synthetic fixtures. None is a corpus-quality or provider result.
+3. **Pre-existing false positive.** "What internal rules govern Dow's hedging program?" is refused by the policy gate in both `8faa52e` and this branch: the phrase "internal rules" is in the prompt-exfiltration family. Not fixed here; recorded for the guardrail owner.
 
 ## 6. Errata to historical reports (recorded here, reports unchanged)
 
