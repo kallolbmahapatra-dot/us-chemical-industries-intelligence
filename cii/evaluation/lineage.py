@@ -6,8 +6,9 @@ LIN-01 — citation lineage (``CitationLineageAuditor``)
     equals the recorded digest → the citation's SEC URL equals the URL built from
     ``filing.archive_cik`` (``cii.sec.urls``, the only URL builder), and that archive CIK is one of
     the filing's header filers. N requires 100 % of 20 random citations to pass. The audit is
-    read-only: it decodes the stored object itself instead of calling ``ArtifactRegistry.verify``,
-    which would record a verification time or quarantine the artifact.
+    read-only: it reads the stored object through the object store and decodes it itself instead
+    of calling ``ArtifactRegistry.verify`` / ``open_bytes``, which record a verification time or
+    quarantine the artifact on a mismatch (G §8).
 
 LIN-03 — index rebuild (``compare_index_rebuild``)
     A Qdrant index rebuilt from storage + PostgreSQL into a new collection must hold the same
@@ -21,11 +22,10 @@ frozen corpus they are the M3/M6 acceptance evidence.
 
 from __future__ import annotations
 
-import hashlib
 import random
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Protocol
+from typing import BinaryIO, Protocol
 from uuid import UUID
 
 from cii.agents.models import AnswerEvidenceRecord
@@ -34,6 +34,7 @@ from cii.contracts.enums import ArtifactClass, ArtifactType, EvidenceKind
 from cii.contracts.errors import CIIError
 from cii.contracts.filing import Filing, SourceArtifact
 from cii.contracts.retrieval import RetrievalRequest, RetrievalResult
+from cii.platform.objectstore.codec import original_sha256
 
 LIN01_SAMPLE_SIZE = 20  # N §4 LIN-01
 LIN03_TOP_K = 10  # N §4 LIN-03
@@ -48,7 +49,9 @@ class _Documents(Protocol):
 class _Artifacts(Protocol):
     def get(self, artifact_id: UUID) -> SourceArtifact: ...
 
-    def open_bytes(self, artifact_id: UUID, *, verify: bool = False) -> object: ...
+
+class _Objects(Protocol):
+    def get(self, key: str) -> BinaryIO: ...
 
 
 class _Filings(Protocol):
@@ -108,10 +111,17 @@ class CitationLineageAuditor:
     """LIN-01 over the production stores (documents, artifact registry, filing registry)."""
 
     def __init__(
-        self, *, documents: _Documents, artifacts: _Artifacts, filings: _Filings, urls: _Urls
+        self,
+        *,
+        documents: _Documents,
+        artifacts: _Artifacts,
+        objects: _Objects,
+        filings: _Filings,
+        urls: _Urls,
     ) -> None:
         self._documents = documents
         self._artifacts = artifacts
+        self._objects = objects
         self._filings = filings
         self._urls = urls
 
@@ -122,18 +132,18 @@ class CitationLineageAuditor:
             return None
 
     def _stored_sha256(self, artifact: SourceArtifact) -> str | None:
+        location = artifact.primary_location
+        if location is None:
+            return None
         try:
-            stream = self._artifacts.open_bytes(artifact.artifact_id, verify=False)
+            stream = self._objects.get(location.object_key)
+            try:
+                stored = stream.read()
+            finally:
+                stream.close()
+            return original_sha256(stored, location.codec)
         except CIIError:
             return None
-        read = getattr(stream, "read", None)
-        close = getattr(stream, "close", None)
-        try:
-            content = read() if callable(read) else None
-        finally:
-            if callable(close):
-                close()
-        return hashlib.sha256(content).hexdigest() if isinstance(content, bytes) else None
 
     def audit(self, record: AnswerEvidenceRecord) -> CitationLineage:
         checks: list[LineageCheck] = []
