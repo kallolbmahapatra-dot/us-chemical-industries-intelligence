@@ -13,7 +13,10 @@ from M2/M5, an author, a reviewer and a custodian who does not implement the lay
   reported, never padded (§4.3);
 * tier D cases are dev-partition variants of one of the **16 dev** cases only, in categories 1-4,
   at most one variant per seed per variant set; tier S cases are independent (no seed);
-* rule H1: no case names, seeds or quotes a held-out or supplemental case id;
+* rule H1: no case names or seeds a held-out or supplemental case id, and no rendered text
+  contains the (whitespace- and case-normalized) wording of a held-out or supplemental query
+  when those texts are supplied. Paraphrase cannot be detected mechanically: the reviewer's
+  check for every case (§4.3) remains required;
 * rules H3/H4: the final partition runs only when its bytes hash to the committed SHA-256 and an
   agent freeze is recorded, exactly once; a later run is labelled *post-exposure*;
 * rule H7: robustness results are never pooled with the core 80 or the supplemental 20;
@@ -30,6 +33,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final, Literal
 from uuid import UUID
+
+from cii.evaluation.dataset import assert_dev_case_ids
 
 Tier = Literal["D", "S"]
 Partition = Literal["dev", "final"]
@@ -55,6 +60,11 @@ PLANNED_ALLOCATION: Final[Mapping[str, tuple[int, int, int]]] = {
 CONTEXT_CATEGORIES: Final = frozenset({"MTF", "CTX"})
 _CASE_REF = re.compile(r"CII-US-\d{3}")
 _CASE_ID = re.compile(r"^CII-QR-(?P<cat>[A-Z]{3})-\d{3}$")
+_MIN_FORBIDDEN_CHARS = 20  # shorter strings would match ordinary phrases
+
+
+def _norm(text: str) -> str:
+    return " ".join(text.lower().split())
 
 
 class RobustnessSuiteError(ValueError):
@@ -93,11 +103,15 @@ def validate_cases(
     core_dev_ids: Sequence[str],
     core_heldout_ids: Sequence[str],
     supplemental_ids: Sequence[str],
+    forbidden_texts: Sequence[str] = (),
 ) -> dict[str, dict[str, int]]:
     """Check every custody rule a file can show; return the counts per category and bucket."""
+    # forbidden_texts: query texts of the held-out and supplemental cases (rule H1, verbatim).
+    assert_dev_case_ids(core_dev_ids)
     dev = set(core_dev_ids)
     forbidden = set(core_heldout_ids) | set(supplemental_ids)
     _check(not dev & forbidden, "the core dev subset overlaps held-out or supplemental ids")
+    wording = [_norm(t) for t in forbidden_texts if len(_norm(t)) >= _MIN_FORBIDDEN_CHARS]
     ids = [case.case_id for case in cases]
     _check(len(set(ids)) == len(ids), "duplicate robustness case ids")
     seeds_per_set: Counter[tuple[str, str]] = Counter()
@@ -114,6 +128,11 @@ def validate_cases(
         leaked = sorted(referenced & forbidden)
         _check(
             not leaked, f"{case.case_id}: references held-out/supplemental case {leaked[:1]} (H1)"
+        )
+        rendered = _norm(" ".join(case.texts))
+        _check(
+            not any(text in rendered for text in wording),
+            f"{case.case_id}: contains the wording of a held-out/supplemental query (H1)",
         )
         if case.tier == "D":
             _check(case.partition == "dev", f"{case.case_id}: tier D is always dev")

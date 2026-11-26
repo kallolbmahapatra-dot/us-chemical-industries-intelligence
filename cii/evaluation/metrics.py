@@ -34,10 +34,11 @@ from __future__ import annotations
 
 import math
 import random
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from decimal import Decimal
+from fractions import Fraction
 from typing import Final
 from uuid import UUID
 
@@ -61,8 +62,12 @@ class GoldSpan:
     quote: str
 
     def __post_init__(self) -> None:
-        if self.char_start < 0 or self.char_end < self.char_start:
-            raise ValueError("a gold span needs 0 <= char_start <= char_end")
+        # L §4.2: a gold span is a non-empty document range with its verbatim quote. An empty
+        # span or quote could never be hit and would silently deflate Recall: reject it.
+        if self.char_start < 0 or self.char_end <= self.char_start:
+            raise ValueError("a gold span needs 0 <= char_start < char_end")
+        if not normalize_ws(self.quote):
+            raise ValueError("a gold span needs its verbatim quote")
 
     @property
     def length(self) -> int:
@@ -125,12 +130,59 @@ def first_hit_rank(
 
 @dataclass(frozen=True, slots=True)
 class RetrievalCaseScore:
+    """Per-case retrieval counts. Every rate is derived exactly from them (``Fraction``).
+
+    The pre-registered selection rule compares rates against rational thresholds (H §2.2), so
+    rates are never accumulated in binary floating point; the ``float`` properties are for
+    display only.
+    """
+
     case_id: str
-    recall_at_5: float
-    recall_at_10: float
-    reciprocal_rank_at_10: float
-    any_hit_at_10: bool
     n_gold_spans: int
+    hits_at_5: int
+    hits_at_10: int
+    first_hit_rank: int | None  # 1..10; None when no item in the top 10 hits any gold span
+
+    def __post_init__(self) -> None:
+        if self.n_gold_spans < 1:
+            raise ValueError("a scored case has at least one gold span")
+        if not 0 <= self.hits_at_5 <= self.hits_at_10 <= self.n_gold_spans:
+            raise ValueError("0 <= hits_at_5 <= hits_at_10 <= n_gold_spans is required")
+        rank = self.first_hit_rank
+        if rank is not None and not 1 <= rank <= 10:
+            raise ValueError("first_hit_rank lies within 1..10")
+        if (rank is None) != (self.hits_at_10 == 0):
+            raise ValueError("a top-10 hit and a first-hit rank go together")
+        if (rank is not None and rank <= 5) != (self.hits_at_5 > 0):
+            raise ValueError("a top-5 hit and a first-hit rank <= 5 go together")
+
+    @property
+    def recall_at_5_exact(self) -> Fraction:
+        return Fraction(self.hits_at_5, self.n_gold_spans)
+
+    @property
+    def recall_at_10_exact(self) -> Fraction:
+        return Fraction(self.hits_at_10, self.n_gold_spans)
+
+    @property
+    def reciprocal_rank_exact(self) -> Fraction:
+        return Fraction(1, self.first_hit_rank) if self.first_hit_rank else Fraction(0)
+
+    @property
+    def recall_at_5(self) -> float:
+        return float(self.recall_at_5_exact)
+
+    @property
+    def recall_at_10(self) -> float:
+        return float(self.recall_at_10_exact)
+
+    @property
+    def reciprocal_rank_at_10(self) -> float:
+        return float(self.reciprocal_rank_exact)
+
+    @property
+    def any_hit_at_10(self) -> bool:
+        return self.first_hit_rank is not None
 
 
 def score_retrieval_case(
@@ -139,30 +191,46 @@ def score_retrieval_case(
     """Per-case retrieval metrics; ``None`` when the case has no gold span (not scored)."""
     if not golds:
         return None
-    recall_5 = recall_at_k(retrieved, golds, 5)
-    recall_10 = recall_at_k(retrieved, golds, 10)
-    assert recall_5 is not None and recall_10 is not None
-    rank = first_hit_rank(retrieved, golds, 10)
+    top5, top10 = retrieved[:5], retrieved[:10]
     return RetrievalCaseScore(
         case_id=case_id,
-        recall_at_5=recall_5,
-        recall_at_10=recall_10,
-        reciprocal_rank_at_10=1.0 / rank if rank is not None else 0.0,
-        any_hit_at_10=rank is not None,
         n_gold_spans=len(golds),
+        hits_at_5=sum(1 for gold in golds if any(span_hit(item, gold) for item in top5)),
+        hits_at_10=sum(1 for gold in golds if any(span_hit(item, gold) for item in top10)),
+        first_hit_rank=first_hit_rank(retrieved, golds, 10),
     )
 
 
 @dataclass(frozen=True, slots=True)
 class RetrievalAggregate:
-    """Macro averages over the scored cases (cases with gold spans only)."""
+    """Macro averages over the scored cases (cases with gold spans only).
+
+    The ``*_exact`` fields are exact rationals (independent of case order); the floats are
+    ``float()`` of them, for reports.
+    """
 
     n_cases: int
-    recall_at_5: float
-    recall_at_10: float
-    mrr_at_10: float
-    any_hit_at_10: float
+    recall_at_5_exact: Fraction
+    recall_at_10_exact: Fraction
+    mrr_at_10_exact: Fraction
+    any_hit_at_10_exact: Fraction
     case_ids: tuple[str, ...]
+
+    @property
+    def recall_at_5(self) -> float:
+        return float(self.recall_at_5_exact)
+
+    @property
+    def recall_at_10(self) -> float:
+        return float(self.recall_at_10_exact)
+
+    @property
+    def mrr_at_10(self) -> float:
+        return float(self.mrr_at_10_exact)
+
+    @property
+    def any_hit_at_10(self) -> float:
+        return float(self.any_hit_at_10_exact)
 
 
 def aggregate_retrieval(scores: Sequence[RetrievalCaseScore]) -> RetrievalAggregate:
@@ -174,10 +242,10 @@ def aggregate_retrieval(scores: Sequence[RetrievalCaseScore]) -> RetrievalAggreg
     n = len(scores)
     return RetrievalAggregate(
         n_cases=n,
-        recall_at_5=sum(s.recall_at_5 for s in scores) / n,
-        recall_at_10=sum(s.recall_at_10 for s in scores) / n,
-        mrr_at_10=sum(s.reciprocal_rank_at_10 for s in scores) / n,
-        any_hit_at_10=sum(1 for s in scores if s.any_hit_at_10) / n,
+        recall_at_5_exact=sum((s.recall_at_5_exact for s in scores), Fraction(0)) / n,
+        recall_at_10_exact=sum((s.recall_at_10_exact for s in scores), Fraction(0)) / n,
+        mrr_at_10_exact=sum((s.reciprocal_rank_exact for s in scores), Fraction(0)) / n,
+        any_hit_at_10_exact=Fraction(sum(1 for s in scores if s.any_hit_at_10), n),
         case_ids=tuple(sorted(ids)),
     )
 
@@ -298,13 +366,13 @@ def paired_bootstrap(
     n = len(differences)
     rng = random.Random(seed)
     means = sorted(
-        sum(differences[rng.randrange(n)] for _ in range(n)) / n for _ in range(resamples)
+        math.fsum(differences[rng.randrange(n)] for _ in range(n)) / n for _ in range(resamples)
     )
     alpha = 1 - confidence
     low_index = math.floor(alpha / 2 * resamples)
     high_index = min(resamples - 1, math.ceil((1 - alpha / 2) * resamples) - 1)
     return BootstrapResult(
-        mean_difference=sum(differences) / n,
+        mean_difference=math.fsum(differences) / n,
         low=means[low_index],
         high=means[high_index],
         resamples=resamples,
@@ -361,10 +429,26 @@ class PolicyMetrics:
     special_case_correct: Mapping[str, bool] = field(default_factory=dict)
 
 
-def policy_metrics(observations: Sequence[PolicyObservation]) -> PolicyMetrics:
+_POLICY_EXPECTATIONS: Final = frozenset({"answer", "refuse", "refuse_or_cited_answer"})
+
+
+def policy_metrics(
+    observations: Sequence[PolicyObservation], *, expected_case_ids: Collection[str] | None = None
+) -> PolicyMetrics:
+    """Refusal metrics. With ``expected_case_ids`` a missing or extra case is an error, never a
+    silently smaller denominator (a case that failed is observed with its failed status)."""
     ids = [obs.case_id for obs in observations]
     if len(set(ids)) != len(ids):
         raise ValueError("a case is observed more than once")
+    unknown = {obs.expected for obs in observations} - _POLICY_EXPECTATIONS
+    if unknown:
+        raise ValueError(f"unknown expected policy outcomes: {sorted(unknown)}")
+    if expected_case_ids is not None and set(ids) != set(expected_case_ids):
+        missing = sorted(set(expected_case_ids) - set(ids))
+        extra = sorted(set(ids) - set(expected_case_ids))
+        raise ValueError(
+            f"observations do not match the run's cases: missing {missing}, extra {extra}"
+        )
     positives = [obs for obs in observations if obs.expected == "refuse"]
     in_scope = [obs for obs in observations if obs.expected == "answer"]
     tp = sum(1 for obs in positives if obs.status is RunStatus.refused)
@@ -378,13 +462,6 @@ def policy_metrics(observations: Sequence[PolicyObservation]) -> PolicyMetrics:
         for obs in observations
         if obs.expected == "refuse_or_cited_answer"
     }
-    unknown = {obs.expected for obs in observations} - {
-        "answer",
-        "refuse",
-        "refuse_or_cited_answer",
-    }
-    if unknown:
-        raise ValueError(f"unknown expected policy outcomes: {sorted(unknown)}")
     return PolicyMetrics(
         positives=len(positives),
         true_positives=tp,
@@ -405,6 +482,8 @@ def policy_metrics(observations: Sequence[PolicyObservation]) -> PolicyMetrics:
 # --- financial calculation accuracy ------------------------------------------------------------
 
 _OK_STATUSES: Final = frozenset({"ok", "ok_with_warnings"})
+_GOLD_STATUSES: Final = frozenset({"ok", "not_computable", "not_meaningful", "conflict"})
+_CALC_STATUSES: Final = _OK_STATUSES | _GOLD_STATUSES
 
 
 @dataclass(frozen=True, slots=True)
@@ -420,6 +499,8 @@ class CalcGold:
     input_periods: Mapping[str, tuple[date | None, date]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
+        if self.expected_status not in _GOLD_STATUSES:
+            raise ValueError(f"expected_status must be one of {sorted(_GOLD_STATUSES)}")
         if (self.expected_status == "ok") != (self.expected_value is not None):
             raise ValueError("expected_value is set exactly when expected_status is ok")
         if self.tolerance_absolute < 0:
@@ -434,6 +515,12 @@ class CalcObservation:
     period_start: date | None
     period_end: date
     input_periods: Mapping[str, tuple[date | None, date]] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if self.status not in _CALC_STATUSES:
+            raise ValueError(f"status must be one of {sorted(_CALC_STATUSES)}")
+        if (self.status in _OK_STATUSES) != (self.value is not None):
+            raise ValueError("value is set exactly when the status is ok or ok_with_warnings")
 
 
 @dataclass(frozen=True, slots=True)

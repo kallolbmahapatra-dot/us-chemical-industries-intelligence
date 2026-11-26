@@ -5,7 +5,9 @@ from __future__ import annotations
 import hashlib
 import json
 import random
+from collections.abc import Mapping
 from datetime import UTC, datetime
+from fractions import Fraction
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -46,6 +48,7 @@ from cii.evaluation.selection import (
     PromptCaseResult,
     PromptCell,
     RetrievalCell,
+    as_params,
     assert_selectable_runs,
     select_prompt_strategy,
     select_retrieval,
@@ -99,6 +102,47 @@ def test_an_overlay_that_moves_a_case_between_partitions_is_refused(tmp_path: Pa
     path.write_text(json.dumps(overlay), encoding="utf-8")
     with pytest.raises(DatasetError, match="is_dev_subset"):
         load_core_cases(DATASET, path)
+
+
+def test_a_consistent_overlay_edit_cannot_move_a_heldout_case_into_dev(tmp_path: Path) -> None:
+    """Review fix: list and flag edited together must still be refused (sealed L §2 pin)."""
+    overlay = json.loads(OVERLAY.read_text(encoding="utf-8"))
+    overlay["dev_subset"] = [c for c in overlay["dev_subset"] if c != "CII-US-001"] + ["CII-US-003"]
+    for entry in overlay["cases"]:
+        if entry["case_id"] == "CII-US-001":
+            entry["is_dev_subset"] = False
+        if entry["case_id"] == "CII-US-003":
+            entry["is_dev_subset"] = True
+    path = tmp_path / "overlay.json"
+    path.write_text(json.dumps(overlay), encoding="utf-8")
+    with pytest.raises(DatasetError, match="sealed L §2"):
+        load_core_cases(DATASET, path)
+
+
+def test_an_edited_dataset_with_a_matching_overlay_hash_is_still_refused(tmp_path: Path) -> None:
+    """Review fix: the overlay cannot vouch for an edited dataset (D-38 sealed SHA-256)."""
+    edited = json.loads(DATASET.read_text(encoding="utf-8"))
+    edited["queries"][0]["query"] += " (edited)"
+    data = json.dumps(edited).encode("utf-8")
+    dataset = tmp_path / "evaluation_dataset.json"
+    dataset.write_bytes(data)
+    overlay = json.loads(OVERLAY.read_text(encoding="utf-8"))
+    overlay["base_dataset"]["sha256"] = hashlib.sha256(data).hexdigest()
+    path = tmp_path / "overlay.json"
+    path.write_text(json.dumps(overlay), encoding="utf-8")
+    with pytest.raises(DatasetError, match="D-38"):
+        load_core_cases(dataset, path)
+
+
+def test_loaded_inputs_are_immutable_and_the_overlay_digest_is_recorded() -> None:
+    data = load_core_cases(DATASET, OVERLAY)
+    assert data.errata_sha256 == hashlib.sha256(OVERLAY.read_bytes()).hexdigest()
+    case = data.by_id()["CII-US-001"]
+    with pytest.raises(TypeError):
+        case.binding_requirements["issuer_count"] = 5  # type: ignore[index]
+    with pytest.raises(DatasetError, match="overlay SHA-256"):
+        load_core_cases(DATASET, OVERLAY, expected_overlay_sha256="0" * 64)
+    assert load_core_cases(DATASET, OVERLAY, expected_overlay_sha256=data.errata_sha256) == data
 
 
 # --- EV-U-05 held-out lock and freeze pre-checks -----------------------------------------------
@@ -205,7 +249,17 @@ def test_a_matching_freeze_unlocks_heldout() -> None:
         ({**FROZEN, "rrf_k": 61}, {}, {}, "frozen_fields"),  # one frozen field differs
         (FROZEN, {"gold_version": "g2"}, {}, "gold_version"),
         (FROZEN, {"freeze_kind": EvaluationFreezeKind.agent}, {}, "freeze_kind"),
-        (FROZEN, {"config_hash": "c" * 64}, {}, "config_hash"),
+        (FROZEN, {"config_hash": "c" * 64}, {}, "freeze_config_hash"),  # inconsistent record
+        ({**FROZEN, "rrf_k": 60.0}, {}, {}, "config_hash"),  # equal in Python, not in JSON
+        (
+            {**FROZEN, "decoding_config": {"temperature": "0"}},
+            {
+                "frozen_config": {**FROZEN, "decoding_config": {"temperature": "0"}},
+                "config_hash": config_hash({**FROZEN, "decoding_config": {"temperature": "0"}}),
+            },
+            {"decoding_config": {"temperature": "0.7"}},
+            "decoding_config",
+        ),
         (FROZEN, {}, {"chunker_id": "c3_section_paragraph_table_v1"}, "column"),
         (None, {}, {}, "frozen_fields"),
     ],
@@ -242,10 +296,11 @@ def test_selection_errors() -> None:
     assert code_of(excinfo) is ErrorCode.EVAL_SELECTION_INVALID
 
 
-def test_robustness_runs_stay_on_dev_cases_without_a_freeze() -> None:
-    check(spec(CaseSelection.custom, name="qr-1.0-typ", case_ids=["CII-US-001"]))
+@pytest.mark.parametrize("name", ["qr-1.0-typ", "QR-1.0-typ", "  Qr-1.0-typ"])
+def test_robustness_runs_stay_on_dev_cases_without_a_freeze(name: str) -> None:
+    check(spec(CaseSelection.custom, name=name, case_ids=["CII-US-001"]))
     with pytest.raises(EvaluationError) as excinfo:
-        check(spec(CaseSelection.custom, name="qr-1.0-typ", case_ids=["CII-US-003"]))
+        check(spec(CaseSelection.custom, name=name, case_ids=["CII-US-003"]))
     assert code_of(excinfo) is ErrorCode.EVAL_SELECTION_INVALID
 
 
@@ -265,30 +320,30 @@ SEL_DEV = ["d1", "d2", "d3", "d4", "d5"]
 SEL_HELD = [f"h{i}" for i in range(12)]
 
 
-def scores(values: dict[str, float]) -> tuple[RetrievalCaseScore, ...]:
-    return tuple(
-        RetrievalCaseScore(
-            case_id=c,
-            recall_at_5=v * 0.8,
-            recall_at_10=v,
-            reciprocal_rank_at_10=v / 2,
-            any_hit_at_10=v > 0,
-            n_gold_spans=2,
-        )
-        for c, v in values.items()
-    )
+def case_score(
+    case_id: str, n_gold: int, h10: int, h5: int | None = None, rank: int | None = None
+) -> RetrievalCaseScore:
+    h5 = h10 if h5 is None else h5
+    if rank is None and h10:
+        rank = 1 if h5 else 6
+    return RetrievalCaseScore(case_id, n_gold, h5, h10, rank)
+
+
+def scores(hits: dict[str, int]) -> tuple[RetrievalCaseScore, ...]:
+    """Two gold spans per case; ``hits`` = gold spans found in the top 10 (0, 1 or 2)."""
+    return tuple(case_score(c, 2, h) for c, h in hits.items())
 
 
 def grid_cells(rng: random.Random | None) -> list[RetrievalCell]:
     dev_values = {
-        "c1_fixed_window_v1": [0.5, 0.5, 0.5, 0.5, 0.5],
-        "c2_section_recursive_v1": [1.0, 0.5, 1.0, 0.5, 1.0],
-        "c3_section_paragraph_table_v1": [0.5, 1.0, 0.5, 0.5, 0.5],
+        "c1_fixed_window_v1": [1, 1, 1, 1, 1],
+        "c2_section_recursive_v1": [2, 1, 2, 1, 2],
+        "c3_section_paragraph_table_v1": [1, 2, 1, 1, 1],
     }
     cells = []
     for chunker, values in dev_values.items():
         per_case = dict(zip(SEL_DEV, values, strict=True))
-        held = {h: (rng.random() if rng else 0.0) for h in SEL_HELD}
+        held = {h: (rng.randint(0, 2) if rng else 0) for h in SEL_HELD}
         for mode in RetrieverMode:
             cells.append(
                 RetrievalCell(
@@ -305,41 +360,109 @@ def grid_cells(rng: random.Random | None) -> list[RetrievalCell]:
 def test_selection_ignores_heldout_metrics_entirely() -> None:
     baseline = select_retrieval(grid_cells(None), dev_ids=SEL_DEV)
     assert baseline.chunker_id == "c2_section_recursive_v1"
-    assert baseline.n_dev_cases_with_gold == 5 and baseline.tie_threshold == pytest.approx(0.2)
+    assert baseline.n_dev_cases_with_gold == 5 and baseline.tie_threshold == Fraction(1, 5)
     for seed in range(25):
         assert select_retrieval(grid_cells(random.Random(seed)), dev_ids=SEL_DEV) == baseline
 
 
 def test_ties_below_the_threshold_are_broken_by_recall_at_5_then_mrr_then_cost_then_id() -> None:
-    def cell(chunker: str, r10: float, r5: float, mrr: float, cost: int) -> RetrievalCell:
-        case_scores = tuple(RetrievalCaseScore(c, r5, r10, mrr, True, 1) for c in SEL_DEV)
+    def cell(chunker: str, h10: int, h5: int, rank: int, cost: int) -> RetrievalCell:
+        # 20 gold spans per case: Recall@10 = h10 / 20 on every dev case
+        case_scores = tuple(case_score(c, 20, h10, h5, rank) for c in SEL_DEV)
         return RetrievalCell(chunker, RetrieverMode.hybrid, f"r-{chunker}", case_scores, cost)
 
     # threshold max(0.02, 1/5) = 0.2: 0.90 and 0.75 tie; 0.60 is not tied
     picked = select_retrieval(
-        [
-            cell("c1", 0.90, 0.5, 0.5, 10),
-            cell("c2", 0.75, 0.6, 0.1, 99),
-            cell("c3", 0.60, 0.9, 0.9, 1),
-        ],
+        [cell("c1", 18, 10, 2, 10), cell("c2", 15, 12, 5, 99), cell("c3", 12, 12, 1, 1)],
         dev_ids=SEL_DEV,
     )
     assert picked.chunker_id == "c2"
     assert [r.chunker_id for r in picked.ranking] == ["c2", "c1", "c3"]
     assert [r.tied_with_best for r in picked.ranking] == [True, True, False]
+    by_mrr = select_retrieval([cell("c1", 16, 10, 3, 1), cell("c2", 16, 10, 2, 9)], dev_ids=SEL_DEV)
+    assert by_mrr.chunker_id == "c2"
     by_cost = select_retrieval(
-        [cell("c1", 0.8, 0.5, 0.5, 10), cell("c2", 0.8, 0.5, 0.5, 5)], dev_ids=SEL_DEV
+        [cell("c1", 16, 10, 2, 10), cell("c2", 16, 10, 2, 5)], dev_ids=SEL_DEV
     )
     assert by_cost.chunker_id == "c2"
-    by_id = select_retrieval(
-        [cell("c2", 0.8, 0.5, 0.5, 5), cell("c1", 0.8, 0.5, 0.5, 5)], dev_ids=SEL_DEV
-    )
+    by_id = select_retrieval([cell("c2", 16, 10, 2, 5), cell("c1", 16, 10, 2, 5)], dev_ids=SEL_DEV)
     assert by_id.chunker_id == "c1"
+
+
+def test_a_difference_of_exactly_the_threshold_is_not_a_tie() -> None:
+    """Review regression: binary floats made 0.3 - 0.1 < 0.2 and picked the worse chunker."""
+    c1 = RetrievalCell(
+        "c1",
+        RetrieverMode.hybrid,
+        "r-c1",
+        tuple(
+            case_score(c, 2, h, 0, 6 if h else None)
+            for c, h in zip(SEL_DEV, [1, 1, 1, 0, 0], strict=True)
+        ),
+        1,
+    )  # macro Recall@10 = 3/10, Recall@5 = 0
+    c2 = RetrievalCell(
+        "c2",
+        RetrieverMode.hybrid,
+        "r-c2",
+        tuple(
+            case_score(c, 2, h, h, 1 if h else None)
+            for c, h in zip(SEL_DEV, [1, 0, 0, 0, 0], strict=True)
+        ),
+        1,
+    )  # macro Recall@10 = 1/10, Recall@5 = 1/10
+    picked = select_retrieval([c1, c2], dev_ids=SEL_DEV)
+    assert picked.chunker_id == "c1"
+    assert [r.tied_with_best for r in picked.ranking] == [True, False]
+
+
+def test_tuned_parameters_are_part_of_the_selection_and_must_be_known() -> None:
+    def cell(params: dict[str, int], h10: int) -> RetrievalCell:
+        return RetrievalCell(
+            "c2",
+            RetrieverMode.hybrid,
+            f"r-c2-{params}",
+            tuple(case_score(c, 20, h10) for c in SEL_DEV),
+            1,
+            as_params(params),
+        )
+
+    picked = select_retrieval(
+        [cell({"rrf_k": 20}, 10), cell({"rrf_k": 60}, 16), cell({"rrf_k": 100}, 12)],
+        dev_ids=SEL_DEV,
+    )
+    assert picked.params == (("rrf_k", 60),)
+    assert picked.frozen_config() == {"chunker_id": "c2", "retriever_mode": "hybrid", "rrf_k": 60}
+    with pytest.raises(ValueError):
+        as_params({"top_k": 5})
+    with pytest.raises(ValueError):
+        as_params({"rrf_k": 0})
+    with pytest.raises(ValueError, match="one hybrid cell"):
+        select_retrieval([cell({"rrf_k": 20}, 10), cell({"rrf_k": 20}, 12)], dev_ids=SEL_DEV)
+
+
+def test_a_heldout_core_id_passed_as_dev_is_refused_everywhere() -> None:
+    """Review fix: callers cannot relabel a held-out case as dev."""
+    leaked = ["CII-US-001", "CII-US-003"]  # 003 is held out under L §2
+    with pytest.raises(EvaluationError) as excinfo:
+        select_retrieval(grid_cells(None), dev_ids=leaked)
+    assert excinfo.value.code is ErrorCode.EVAL_HELDOUT_LOCKED
+    with pytest.raises(EvaluationError):
+        select_prompt_strategy([prompt_cell(PromptStrategy.P1, [0.5] * 5, 0.5, 1)], dev_ids=leaked)
+    with pytest.raises(EvaluationError):
+        run_dev_grid(
+            fixture_cases(leaked),
+            dev_ids=leaked,
+            chunker_ids=CHUNKERS,
+            retriever=FixtureRetriever(),
+            run_prefix="exp",
+            provenance="synthetic_fixture",
+        )
 
 
 def test_cells_scored_on_different_dev_cases_are_refused() -> None:
     cells = grid_cells(None)
-    short = RetrievalCell("c9", RetrieverMode.hybrid, "r-c9", scores({"d1": 1.0}), 1)
+    short = RetrievalCell("c9", RetrieverMode.hybrid, "r-c9", scores({"d1": 2}), 1)
     with pytest.raises(ValueError, match="different dev case sets"):
         select_retrieval([*cells, short], dev_ids=SEL_DEV)
 
@@ -369,6 +492,24 @@ def prompt_cell(
     return PromptCell(strategy, f"pb-{strategy.value}", tuple(results))
 
 
+def test_a_prompt_difference_of_exactly_0_05_is_a_tie() -> None:
+    """Review regression: 0.90 - 0.85 is 0.05000000000000004 in floats (not a tie)."""
+    cells = [
+        prompt_cell(PromptStrategy.P1, [0.90] * 5, 0.80, 900),
+        prompt_cell(PromptStrategy.P2, [0.85] * 5, 0.95, 900),
+    ]
+    picked = select_prompt_strategy(cells, dev_ids=SEL_DEV)
+    assert picked.strategy is PromptStrategy.P2  # tied (<= 0.05), better citation validity
+    assert all(item.tied_with_best for item in picked.ranking)
+
+
+def test_prompt_cells_must_cover_the_same_dev_cases() -> None:
+    full = prompt_cell(PromptStrategy.P1, [0.9] * 5, 0.8, 900)
+    partial = PromptCell(PromptStrategy.P2, "pb-P2", full.case_results[:3])
+    with pytest.raises(ValueError, match="different dev case sets"):
+        select_prompt_strategy([full, partial], dev_ids=SEL_DEV)
+
+
 def test_prompt_strategy_rule_and_heldout_invariance() -> None:
     def cells(held: float) -> list[PromptCell]:
         return [
@@ -393,9 +534,19 @@ def test_prompt_strategy_rule_and_heldout_invariance() -> None:
 class FixtureRetriever:
     """Deterministic synthetic retriever: chunker c2 finds the gold first, others later."""
 
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, RetrieverMode, dict[str, int]]] = []
+
     def rank(
-        self, case: RetrievalExperimentCase, *, chunker_id: str, mode: RetrieverMode, k: int
+        self,
+        case: RetrievalExperimentCase,
+        *,
+        chunker_id: str,
+        mode: RetrieverMode,
+        k: int,
+        params: Mapping[str, int],
     ) -> RankedOutput:
+        self.calls.append((chunker_id, mode, dict(params)))
         g = case.golds[0] if case.golds else None
         miss = RetrievedSpan(UUID(int=99), 0, 10, "unrelated")
         hit = (
@@ -408,6 +559,8 @@ class FixtureRetriever:
         )
         if mode is RetrieverMode.lexical:
             position += 1
+        if params.get("rrf_k") == 20:
+            position += 4  # a worse parameter set
         items = [miss] * k
         if position < k:
             items[position] = hit
@@ -454,8 +607,8 @@ def test_the_grid_needs_three_chunkers() -> None:
 
 
 def test_protocol_order_dev_grid_selection_freeze_then_heldout() -> None:
-    dev = [f"CII-US-{n:03d}" for n in range(1, 9)]
-    held = [f"CII-US-{n:03d}" for n in range(9, 17)]
+    dev = L2_DEV[:8]  # real dev ids; the held-out ids below are real held-out ids
+    held = ["CII-US-003", "CII-US-004", "CII-US-005", "CII-US-006", "CII-US-007", "CII-US-008"]
     grid = run_dev_grid(
         fixture_cases(dev),
         dev_ids=dev,
@@ -463,14 +616,17 @@ def test_protocol_order_dev_grid_selection_freeze_then_heldout() -> None:
         retriever=FixtureRetriever(),
         run_prefix="exp",
         provenance="synthetic_fixture",
+        param_grid=({"rrf_k": 20}, {"rrf_k": 60}),
     )
-    assert len(grid.cells) == 9 and grid.unscored_case_ids == ("CII-US-001", "CII-US-005")
+    assert len(grid.cells) == 18 and grid.unscored_case_ids == ("CII-US-001", "CII-US-022")
     selection = select_retrieval(list(grid.cells), dev_ids=dev)
     assert selection.chunker_id == "c2_section_recursive_v1"
+    assert selection.params == (("rrf_k", 60),)
     report = render_selection_report(
         grid, selection, title="Retrieval selection (synthetic)", corpus_label="synthetic fixture"
     )
-    assert "SYNTHETIC FIXTURE RESULT" in report and "CII-US-009" not in report
+    assert "SYNTHETIC FIXTURE RESULT" in report and '{"rrf_k":60}' in report
+    assert not any(case_id in report for case_id in held)
     # held-out confirmation refuses to run before the freeze ...
     with pytest.raises(EvaluationError) as excinfo:
         run_heldout_confirmation(
@@ -478,15 +634,24 @@ def test_protocol_order_dev_grid_selection_freeze_then_heldout() -> None:
         )
     assert excinfo.value.code is ErrorCode.EVAL_HELDOUT_LOCKED
     # ... and runs the frozen configuration once the freeze exists
-    frozen = {"chunker_id": selection.chunker_id, "retriever_mode": "hybrid", "rrf_k": 60}
+    frozen = selection.frozen_config()
     record = freeze_record(frozen_config=frozen, config_hash=config_hash(frozen))
+    retriever = FixtureRetriever()
     cell = run_heldout_confirmation(
-        fixture_cases(held), freeze=record, retriever=FixtureRetriever(), run_name="heldout"
+        fixture_cases(held), freeze=record, retriever=retriever, run_name="heldout"
     )
     assert (
         cell.chunker_id == "c2_section_recursive_v1" and cell.retriever_mode is RetrieverMode.hybrid
     )
+    assert cell.params == (("rrf_k", 60),)
+    assert {call[2]["rrf_k"] for call in retriever.calls} == {60}  # the frozen parameters ran
     assert {s.case_id for s in cell.case_scores} <= set(held)
+    tampered = freeze_record(frozen_config={**frozen, "rrf_k": 20}, config_hash=config_hash(frozen))
+    with pytest.raises(EvaluationError) as excinfo:
+        run_heldout_confirmation(
+            fixture_cases(held), freeze=tampered, retriever=FixtureRetriever(), run_name="heldout"
+        )
+    assert excinfo.value.details["failure"] == "freeze_config_hash"
 
 
 # --- QU-D-11 robustness suite custody ----------------------------------------------------------
@@ -549,6 +714,27 @@ def test_valid_dev_cases_pass_and_are_counted() -> None:
 def test_custody_violations_are_refused(case: RobustnessCase, message: str) -> None:
     with pytest.raises(RobustnessSuiteError, match=message):
         validate([case])
+
+
+def test_wording_of_a_heldout_query_is_refused_and_heldout_ids_cannot_pose_as_dev() -> None:
+    dataset = json.loads(DATASET.read_text(encoding="utf-8"))
+    heldout_texts = [q["query"] for q in dataset["queries"] if q["id"] in CORE_HELD]
+    copied = rcase("CII-QR-PAR-001", texts=("Please: " + heldout_texts[0].upper(),))
+    with pytest.raises(RobustnessSuiteError, match="wording"):
+        validate_cases(
+            [copied],
+            core_dev_ids=CORE_DEV,
+            core_heldout_ids=CORE_HELD,
+            supplemental_ids=SUPPLEMENT,
+            forbidden_texts=heldout_texts,
+        )
+    with pytest.raises(EvaluationError):
+        validate_cases(
+            [],
+            core_dev_ids=[*CORE_DEV, "CII-US-003"],
+            core_heldout_ids=CORE_HELD,
+            supplemental_ids=SUPPLEMENT,
+        )
 
 
 def test_one_variant_per_seed_per_variant_set_and_no_padding() -> None:

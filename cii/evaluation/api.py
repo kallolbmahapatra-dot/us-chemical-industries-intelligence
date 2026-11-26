@@ -20,9 +20,12 @@ from cii.contracts.evaluation import (
     FreezeSpec,
 )
 from cii.evaluation.dataset import (
+    SEALED_DATASET_SHA256,
+    SEALED_DEV_SUBSET,
     CoreDataset,
     DatasetError,
     EvaluationCase,
+    assert_dev_case_ids,
     load_core_cases,
     load_supplemental_case_ids,
 )
@@ -78,6 +81,8 @@ class EvaluationRunner(Protocol):
 
 
 __all__ = [
+    "SEALED_DATASET_SHA256",
+    "SEALED_DEV_SUBSET",
     "SQLSTATE_TO_ERROR",
     "CalcGold",
     "CalcObservation",
@@ -93,6 +98,7 @@ __all__ = [
     "RetrievalExperimentCase",
     "RetrievedSpan",
     "aggregate_retrieval",
+    "assert_dev_case_ids",
     "assert_selectable_runs",
     "authorize_final_run",
     "calc_correct",

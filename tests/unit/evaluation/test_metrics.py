@@ -34,7 +34,10 @@ DOC = UUID(int=1)
 OTHER = UUID(int=2)
 
 
-def gold(start: int, end: int, quote: str = "", artifact: UUID = DOC) -> GoldSpan:
+GOLD_QUOTE = "<verbatim gold quote>"
+
+
+def gold(start: int, end: int, quote: str = GOLD_QUOTE, artifact: UUID = DOC) -> GoldSpan:
     return GoldSpan(artifact, start, end, quote)
 
 
@@ -67,8 +70,22 @@ def test_quote_containment_is_a_hit_with_whitespace_normalized() -> None:
     assert not span_hit(item(9000, 9100, "net sales increased by 12 %"), g)  # case kept verbatim
 
 
-def test_an_empty_quote_never_matches_by_containment() -> None:
-    assert not span_hit(item(9000, 9100, "anything"), gold(100, 100, quote=""))
+@pytest.mark.parametrize(
+    ("start", "end", "quote"),
+    [
+        (100, 100, GOLD_QUOTE),
+        (100, 99, GOLD_QUOTE),
+        (100, 140, ""),
+        (100, 140, "  \n "),
+        (-1, 5, "q"),
+    ],
+)
+def test_invalid_gold_annotations_are_rejected_not_scored_as_misses(
+    start: int, end: int, quote: str
+) -> None:
+    """L §4.2: a gold span is a non-empty range with its verbatim quote (review fix)."""
+    with pytest.raises(ValueError):
+        GoldSpan(DOC, start, end, quote)
 
 
 def test_recall_at_k_counts_gold_spans_hit_in_the_top_k_only() -> None:
@@ -112,6 +129,41 @@ def test_cases_without_gold_spans_are_not_scored_and_macro_ignores_them() -> Non
         aggregate_retrieval([])
 
 
+def test_macro_averages_are_exact_and_independent_of_case_order() -> None:
+    """Review fix: rates are exact rationals; the order of cases cannot change a result."""
+    import random as _random
+
+    golds = [gold(0, 100), gold(500, 600), gold(900, 1000)]
+    scores = []
+    for n in range(30):
+        hits = [item(0, 100)] if n % 3 else [item(5000, 5100)]
+        if n % 2:
+            hits.append(item(500, 600))
+        score = score_retrieval_case(f"c{n:02d}", hits, golds)
+        assert score is not None
+        scores.append(score)
+    reference = aggregate_retrieval(scores)
+    for seed in range(10):
+        shuffled = scores[:]
+        _random.Random(seed).shuffle(shuffled)
+        assert aggregate_retrieval(shuffled) == reference
+    assert reference.recall_at_10_exact.denominator <= 90  # exact rational, not a float
+
+
+def test_case_scores_reject_inconsistent_counts() -> None:
+    from cii.evaluation.metrics import RetrievalCaseScore
+
+    for kwargs in (
+        {"n_gold_spans": 0, "hits_at_5": 0, "hits_at_10": 0, "first_hit_rank": None},
+        {"n_gold_spans": 2, "hits_at_5": 2, "hits_at_10": 1, "first_hit_rank": 1},
+        {"n_gold_spans": 2, "hits_at_5": 0, "hits_at_10": 1, "first_hit_rank": None},
+        {"n_gold_spans": 2, "hits_at_5": 0, "hits_at_10": 1, "first_hit_rank": 3},
+        {"n_gold_spans": 2, "hits_at_5": 0, "hits_at_10": 1, "first_hit_rank": 11},
+    ):
+        with pytest.raises(ValueError):
+            RetrievalCaseScore(case_id="c", **kwargs)  # type: ignore[arg-type]
+
+
 def test_reanchor_keeps_valid_offsets_and_moves_by_exact_quote() -> None:
     text = "Intro. The Company produces titanium dioxide. Later text."
     quote = "The Company produces titanium dioxide."
@@ -142,7 +194,6 @@ def test_reanchor_falls_back_to_whitespace_normalized_search() -> None:
 
 def test_reanchor_returns_none_when_the_quote_is_gone() -> None:
     assert reanchor(gold(0, 5, "absent quote"), "completely different text") is None
-    assert reanchor(gold(0, 5, ""), "text") is None
 
 
 # --- EV-U-02 refusal metrics -------------------------------------------------------------------
@@ -196,6 +247,18 @@ def test_case_078_rule(status: RunStatus, fabricated: bool, cited: bool, correct
     )
     assert metrics.special_case_correct == {"CII-US-078": correct}
     assert metrics.positives == 0 and metrics.in_scope == 0  # in neither denominator
+
+
+def test_missing_observations_are_an_error_not_a_smaller_denominator() -> None:
+    observations = [
+        obs("r1", "refuse", RunStatus.refused),
+        obs("a1", "answer", RunStatus.completed),
+    ]
+    assert policy_metrics(observations, expected_case_ids={"r1", "a1"}).positives == 1
+    with pytest.raises(ValueError, match="missing"):
+        policy_metrics(observations, expected_case_ids={"r1", "a1", "r2"})
+    with pytest.raises(ValueError, match="extra"):
+        policy_metrics(observations, expected_case_ids={"r1"})
 
 
 def test_empty_denominators_have_no_value_and_duplicates_fail() -> None:
@@ -263,6 +326,15 @@ def test_input_periods_are_compared_by_role() -> None:
     assert calc_correct(calc_obs(input_periods={"revenue": FY}), g).correct
     wrong = calc_correct(calc_obs(input_periods={"revenue": (None, FY[1])}), g)
     assert wrong.reasons == ("CALC-WRONG-PERIOD:revenue",)
+
+
+def test_invalid_calculation_statuses_are_rejected() -> None:
+    with pytest.raises(ValueError):
+        calc_gold(expected_status="okay", expected_value=None)
+    with pytest.raises(ValueError):
+        calc_obs(status="fine")
+    with pytest.raises(ValueError):
+        calc_obs(status="ok", value=None)
 
 
 def test_an_explained_non_computation_matches_a_not_computable_gold() -> None:

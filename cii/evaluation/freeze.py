@@ -12,7 +12,10 @@ rules for every role and write path, and its SQLSTATEs are mapped by ``errors.er
    (QU-D-11 rule H9: tier D runs are only allowed with the ``qr-`` prefix on dev cases);
 2. ``EVAL_HELDOUT_LOCKED`` — any held-out case selected without ``freeze_id``;
 3. ``EVAL_FREEZE_MISMATCH`` — the referenced freeze is unknown, of another kind than the protocol
-   needs, or its versions, frozen config or ``config_hash`` differ from the run's.
+   needs, its own ``config_hash`` does not match its frozen configuration, or its versions,
+   frozen configuration, column-backed values (chunker, retriever mode, prompt strategy, model,
+   index) or ``decoding_config`` differ from the run's. ``prompt_versions`` is compared by the
+   database only (it is not a field of ``EvalRunSpec``).
 """
 
 from __future__ import annotations
@@ -46,7 +49,8 @@ def config_hash(frozen_config: Mapping[str, FrozenConfigValue]) -> str:
 
 
 def is_robustness_run(name: str) -> bool:
-    return name.startswith(ROBUSTNESS_RUN_PREFIX)
+    """Robustness runs carry the ``qr-`` name prefix (QU-D-11, H9); matched case-insensitively."""
+    return name.strip().lower().startswith(ROBUSTNESS_RUN_PREFIX)
 
 
 def resolve_case_ids(
@@ -108,6 +112,8 @@ def precheck_run(
         return
     if freeze is None or freeze.freeze_id != spec.freeze_id:
         raise EvaluationError(ErrorCode.EVAL_FREEZE_MISMATCH, {"failure": "unknown_freeze"})
+    if config_hash(freeze.frozen_config) != freeze.config_hash:
+        raise EvaluationError(ErrorCode.EVAL_FREEZE_MISMATCH, {"failure": "freeze_config_hash"})
     expected_kind = FREEZE_KIND_FOR[spec.protocol]
     if freeze.freeze_kind is not expected_kind:
         raise EvaluationError(
@@ -139,6 +145,10 @@ def precheck_run(
             raise EvaluationError(
                 ErrorCode.EVAL_FREEZE_MISMATCH, {"failure": "column", "column": column}
             )
+    if "decoding_config" in freeze.frozen_config and canonical_json(
+        freeze.frozen_config["decoding_config"]
+    ) != canonical_json(spec.decoding_config):
+        raise EvaluationError(ErrorCode.EVAL_FREEZE_MISMATCH, {"failure": "decoding_config"})
 
 
 __all__ = [
