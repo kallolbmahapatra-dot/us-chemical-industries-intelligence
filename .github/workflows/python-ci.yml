@@ -71,6 +71,10 @@ jobs:
   unit-tests-py313:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      # Every uv command of this job uses 3.13; without it `uv run` follows .python-version (3.12)
+      # and rebuilds the environment without the development extras.
+      UV_PYTHON: "3.13"
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
