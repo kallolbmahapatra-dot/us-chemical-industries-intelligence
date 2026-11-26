@@ -22,6 +22,7 @@ from cii.app_services.composition import (
 from cii.app_services.jobs import job_handlers
 from cii.app_services.providers import StorageTarget
 from cii.config import ConfigurationError, Settings
+from cii.contracts.app_views import ServiceMode
 from cii.contracts.enums import ErrorCode, JobType
 from cii.contracts.errors import CIIError, StorageError
 from cii.platform.models.embedding_batch import BatchingEmbedder
@@ -170,3 +171,18 @@ def test_unknown_issuer_is_a_404_style_input_error(client: TestClient) -> None:
     response = client.get("/api/internal/v1/issuers/0000000001")
     assert response.status_code in (404, 422)
     assert response.json()["error"]["code"] == "INPUT_INVALID_ISSUER"
+
+
+def test_public_responses_say_live_for_a_live_container(client: TestClient) -> None:
+    meta = client.get("/api/v1/health").json()["meta"]
+    assert meta["provenance"] == "live" and meta.get("notice") is None
+
+
+def test_a_demo_container_labels_every_public_response_demo_fixture(app: Application) -> None:
+    """Synthetic providers (tools/dev_synthetic_backend.py) must never be labelled live."""
+    with TestClient(create_app(build_container(app, mode=ServiceMode.demo))) as demo:
+        for path in ("/api/v1/health", "/api/v1/capabilities", "/api/v1/system/status"):
+            meta = demo.get(path).json()["meta"]
+            assert meta["provenance"] == "demo_fixture", path
+            assert "not SEC filings" in meta["notice"], path
+        assert demo.get("/api/v1/capabilities").json()["data"]["service_mode"] == "demo_fixture"

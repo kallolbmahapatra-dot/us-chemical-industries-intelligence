@@ -297,7 +297,7 @@ class Settings:
     api_advisory_version: str = "advisory.v1"
     api_session_ttl_hours: int = 24
     # The backend's original HTTP routes, kept under /api/internal/v1 during the ADR-0018 transition.
-    # Default: on outside production, off in production.
+    # Default: on for local and test only; off in staging and production.
     api_internal_routes_enabled: bool = True
 
     @classmethod
@@ -472,8 +472,12 @@ class Settings:
             api_session_ttl_hours=_bounded_int(
                 source, "CII_API_SESSION_TTL_HOURS", default=24, minimum=1, maximum=720
             ),
+            # Default on only for local development and tests: a staging deployment may be
+            # reachable from outside and the internal routes are not part of the public contract.
             api_internal_routes_enabled=_flag(
-                source, "CII_API_INTERNAL_ROUTES_ENABLED", default=environment != "production"
+                source,
+                "CII_API_INTERNAL_ROUTES_ENABLED",
+                default=environment in ("local", "test"),
             ),
         )
 

@@ -14,6 +14,9 @@ paths = ['''^architecture-design/v[0-9][0-9.]*/MANIFEST\.sha256\.json$''']
 
 [[allowlists]]
 description = "Exact Streamlit widget identifiers flagged as generic API keys in historical UI tests; these are UI identifiers, not credentials."
+# AND: only these exact identifiers in these two paths. Without it gitleaks ORs the criteria and
+# the path alone would exempt every generic-api-key finding in those files, in every commit.
+condition = "AND"
 targetRules = ["generic-api-key"]
 paths = ['''^tests/e2e/test_service_degradation\.py$''', '''^tests/e2e/test_app_reliability\.py$''']
 regexes = ['''^hist-replace-0$''', '''^hist-replace-1$''']

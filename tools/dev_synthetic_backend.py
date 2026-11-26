@@ -22,8 +22,10 @@ What is synthetic (nothing leaves the process):
   quality;
 * storage is in memory (artifacts in a temporary directory); everything is lost on exit.
 
-Refuses to start with ``CII_ENVIRONMENT=production``. Every response says ``provenance: live``
-because it comes from the real backend; the data itself is synthetic and the issuer names say so.
+Refuses to start with ``CII_ENVIRONMENT=production``. The container runs in ``ServiceMode.demo``:
+every public response says ``provenance: demo_fixture`` with a synthetic-data notice, and the
+capabilities report ``service_mode: demo_fixture``, because the data is synthetic even though the
+services are the real backend.
 """
 
 from __future__ import annotations
@@ -127,6 +129,7 @@ def _seed_us_location_codes(app: object) -> int:
 def build(work: Path) -> object:
     from cii.api.app import create_app
     from cii.app_services.composition import build_application, build_container
+    from cii.contracts.app_views import ServiceMode
     from cii.platform.clock import FixedClock
     from tests.e2e_offline.scenario import CIK, NOW, providers, settings
     from tests.integration_app.second_issuer import CIK2, add_second_issuer, run_two_issuer_pipeline
@@ -143,7 +146,7 @@ def build(work: Path) -> object:
     clock = app.clock
     if isinstance(clock, FixedClock):
         clock.set(max(NOW, datetime.now(UTC)))  # sessions follow wall time
-    return create_app(build_container(app, expose_docs=True))
+    return create_app(build_container(app, expose_docs=True, mode=ServiceMode.demo))
 
 
 def main(argv: list[str] | None = None) -> int:

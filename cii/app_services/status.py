@@ -60,8 +60,13 @@ class SystemStatusService:
         clock: Clock | None = None,
         cache_s: float = 30.0,
         monotonic: Callable[[], float] = time.monotonic,
+        serving_index: Callable[[], bool] | None = None,
     ) -> None:
         self._providers = providers
+        # Re-read on each status call (cached like the database check) instead of the one value
+        # captured when the process started: an index retired later must stop reading as serving.
+        self._serving_index = serving_index
+        self._index_cached: tuple[float, bool] | None = None
         self._mode = mode
         self._database = database
         self._catalogue_as_of = catalogue_as_of
@@ -127,6 +132,18 @@ class SystemStatusService:
             checked_at=None,
         )
 
+    def _serving_index_known(self) -> bool:
+        if self._serving_index is None:
+            return self._providers.serving_index_known
+        now = self._monotonic()
+        with self._lock:
+            if self._index_cached is not None and now - self._index_cached[0] < self._cache_s:
+                return self._index_cached[1]
+        known = bool(self._serving_index())
+        with self._lock:
+            self._index_cached = (now, known)
+        return known
+
     def system_status(self) -> SystemStatus:
         providers = self._providers
         models = providers.chat_configured and providers.embeddings_configured
@@ -168,7 +185,7 @@ class SystemStatusService:
             reasons.append("the model services are not configured")
         if not providers.vector_store_configured:
             reasons.append("the retrieval index is not configured")
-        if not providers.serving_index_known:
+        if not self._serving_index_known():
             reasons.append("no retrieval index is serving yet")
         database_ok = components[0].state in ("available", "not_configured")
         return SystemStatus(

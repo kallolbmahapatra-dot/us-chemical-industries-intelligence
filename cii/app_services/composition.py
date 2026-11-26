@@ -691,8 +691,14 @@ class _UnavailableAgent:
         raise ConfigurationError("research chat is not available in this deployment")
 
 
-def build_container(app: Application, *, expose_docs: bool = True) -> ServiceContainer:
-    """The facades of the HTTP API. Refuses to start without the session HMAC key."""
+def build_container(
+    app: Application, *, expose_docs: bool = True, mode: ServiceMode = ServiceMode.live
+) -> ServiceContainer:
+    """The facades of the HTTP API. Refuses to start without the session HMAC key.
+
+    ``mode=ServiceMode.demo`` marks a container whose providers are synthetic fixtures (the local
+    synthetic backend): every public response then says ``provenance: demo_fixture``.
+    """
     settings = app.settings
     missing = settings.missing_session_requirements()
     if missing:
@@ -739,9 +745,10 @@ def build_container(app: Application, *, expose_docs: bool = True) -> ServiceCon
             sec_egress_authorized=settings.sec_egress_authorized,
             serving_index_known=_serving_index_known(app),
         ),
-        mode=ServiceMode.live,
+        mode=mode,
         database=app.database if isinstance(app.database, SqlAlchemyDatabase) else None,
         clock=app.clock,
+        serving_index=lambda: _serving_index_known(app),
     )
     public = PublicReadService(
         app.catalogue,
@@ -753,6 +760,7 @@ def build_container(app: Application, *, expose_docs: bool = True) -> ServiceCon
         facts=app.facts,
     )
     return ServiceContainer(
+        service_mode=mode,
         sessions=sessions,
         advisory=advisory,
         catalogue=catalogue,

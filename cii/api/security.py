@@ -275,9 +275,14 @@ class ClientRateLimitMiddleware:
         async def send_with_limits(message: Message) -> None:
             if message["type"] == "http.response.start":
                 headers = list(message.get("headers", []))
-                headers.append((b"ratelimit-limit", str(decision.limit).encode()))
-                headers.append((b"ratelimit-remaining", str(decision.remaining).encode()))
-                message["headers"] = headers
+                own = any(name.lower().startswith(b"ratelimit-") for name, _ in headers)
+                # A 429 produced downstream (e.g. the per-session question limit) is governed by
+                # that limiter: adding this per-client budget would tell the visitor that requests
+                # remain while the request was just refused.
+                if message.get("status") != 429 and not own:
+                    headers.append((b"ratelimit-limit", str(decision.limit).encode()))
+                    headers.append((b"ratelimit-remaining", str(decision.remaining).encode()))
+                    message["headers"] = headers
             await send(message)
 
         await self._app(scope, receive, send_with_limits)

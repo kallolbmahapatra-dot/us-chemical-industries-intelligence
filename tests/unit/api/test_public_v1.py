@@ -214,6 +214,9 @@ def test_settings_turn_internal_routes_off_in_production() -> None:
     local = Settings.from_env({**BASE_ENV, "CII_ENVIRONMENT": "local"})
     forced = Settings.from_env({**BASE_ENV, "CII_ENVIRONMENT": "production", "CII_API_INTERNAL_ROUTES_ENABLED": "true"})
     assert (production.api_internal_routes_enabled, local.api_internal_routes_enabled, forced.api_internal_routes_enabled) == (False, True, True)
+    staging = Settings.from_env({**BASE_ENV, "CII_ENVIRONMENT": "staging"})
+    test_env = Settings.from_env({**BASE_ENV, "CII_ENVIRONMENT": "test"})
+    assert (staging.api_internal_routes_enabled, test_env.api_internal_routes_enabled) == (False, True)
 
 
 # --- pure mapping rules ------------------------------------------------------------------------------
@@ -272,3 +275,39 @@ def test_abstention_template_is_not_shown_as_model_interpretation() -> None:
     assert abstention is not None and abstention.reason == "insufficient_evidence"
     assert abstention.message.startswith("There is not enough valid evidence")
     assert abstention.suggestions == ["What is available: ACME: latest tracked 10-K filed 2026-02-20.", "Try a narrower question."]
+
+
+# --- honest readiness (no provider is probed by the status page) ------------------------------
+
+
+def test_configured_but_unprobed_embeddings_are_never_reported_ready(client: TestClient) -> None:
+    data = client.get(f"{API}/system/status").json()["data"]
+    states = {c["id"]: c["state"] for c in data["components"]}
+    assert states["iit_embeddings"] == "unknown" and states["qdrant"] == "unknown"
+    assert data["embeddings"]["ready"] is False
+    assert "not verified" in data["embeddings"]["detail"]
+    assert "not probed" in data["index"]["detail"] and "not probed" in data["retrieval"]["detail"]
+
+
+def test_a_serving_index_retired_after_start_up_stops_reading_as_serving() -> None:
+    serving = {"known": True}
+    status = SystemStatusService(
+        ProviderConfiguration(
+            chat_configured=True,
+            embeddings_configured=True,
+            vector_store_configured=True,
+            object_store_configured=True,
+            object_store_writes_authorized=False,
+            sec_egress_authorized=False,
+            serving_index_known=True,
+        ),
+        mode=ServiceMode.live,
+        database=None,
+        cache_s=0.0,
+        serving_index=lambda: serving["known"],
+    )
+    assert status.system_status().chat_available is True
+    serving["known"] = False
+    after = status.system_status()
+    assert after.chat_available is False
+    assert "no retrieval index is serving" in (after.chat_unavailable_reason or "")
