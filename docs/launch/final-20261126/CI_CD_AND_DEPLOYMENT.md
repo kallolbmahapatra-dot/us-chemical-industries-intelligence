@@ -36,7 +36,13 @@ No control was weakened, skipped or removed.
 
 ### 1.3 Results
 
-See `README.md` §4 for the final local and CI results of the last commit. CI run of the first push: [45888388725](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/45888388725) — `unit-tests`, `production-image` (including the first Trivy scan), `security-scans` passed; `unit-tests-py313` failed on the environment issue fixed in `6ef682d`.
+See `README.md` §4 for the final local and CI results of the last commit.
+
+| Run | Commit | Result |
+|---|---|---|
+| [45888388725](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/45888388725) | `399b125` | `unit-tests`, `postgres-tests`, `production-image`, `security-scans` passed; `unit-tests-py313` failed (environment issue, fixed in `6ef682d`). First Trivy scan: 0 CRITICAL, 1 HIGH (`libzstd1` CVE-2026-124851) |
+| [45888804598](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/45888804598) | `6ef682d` | all five jobs passed |
+| [45889515852](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/45889515852) | `2f48b85` (includes the image fix `5fb94f4`) | all five jobs passed; Trivy 0 HIGH, 0 CRITICAL |
 
 ## 2. Production deployment (deliverable 11)
 
@@ -70,7 +76,7 @@ Estimated recurring cost if approved as prepared (unverified): web service ≈ U
 | Non-root, no secrets or tests in image | pass (local + CI) |
 | Start-up guard refuses unsafe production config | exit 78 (local + CI) |
 | Web role smoke: health, page, security headers, sanitized errors, API not exposed | pass; `https_certificate` fails locally by design (no TLS) |
-| Trivy image scan | CI pass (no fixable CRITICAL) |
+| Trivy image scan | CI: first scan 1 fixable HIGH (`libzstd1`), fixed in `5fb94f4`; re-scan 0 HIGH / 0 CRITICAL |
 
 ### 2.4 Rollback
 

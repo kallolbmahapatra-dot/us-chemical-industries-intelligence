@@ -24,7 +24,7 @@ Legend — **Tested**: offline, on synthetic fixtures or fakes. **Synthetic**: d
 | LangGraph agent (policy → planner → executor → synthesizer → critic → finalize) | yes | yes | yes (RES-01…15) | yes | IIT | agent freeze, 80-case evaluation |
 | Agent persistence (query runs, steps, evidence) | yes | yes | yes (PG) | — | DB | — |
 | Evaluation harness (metrics, selection, freeze pre-checks, robustness custody) | yes | yes | yes | yes | — | corpus, golds |
-| M6 tooling (annotation/binding CLI, P1–P3 baseline runner, evidence-pack writer, DB freeze/run services, RankedRetriever adapter, LIN-01/LIN-03/IDX-I-06 tests) | see `M6_FINAL_REPORT.md` | | | | | |
+| **M6 tooling** (annotation/binding CLI, P1–P3 baseline runner, evidence-pack writer, DB freeze/run services, RankedRetriever adapter, LIN-01/LIN-03/IDX-I-06 tests) | **new** | yes | yes (unit + PG as `cii_eval`) | yes | IIT, Qdrant | corpus, golds, graders; report writers (`M6_FINAL_REPORT.md`) |
 | Public API v1 (anonymous, advisory, sessions, limits) | yes | yes | yes | — | — | PD-01, PD-05 |
 | Streamlit UI (9 pages) | yes | yes | yes (AppTest + browser journey) | yes | backend | live data |
 | Readiness: configured vs probed | yes | yes: unprobed providers show `unknown`, never `ok` | yes | — | — | — |

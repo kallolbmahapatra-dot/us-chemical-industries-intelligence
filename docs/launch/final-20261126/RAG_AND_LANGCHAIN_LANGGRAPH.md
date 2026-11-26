@@ -32,7 +32,7 @@ Every statement below was checked against the code on this branch, not taken fro
 |---|---|
 | Metrics (Recall@5/10, MRR@10, any-hit, citation validity) | Implemented and tested (`cii/evaluation/metrics.py`) |
 | Chunker × retriever × parameter grid; dev-only selection; freeze-bound held-out run | Implemented and tested (`retrieval_experiment.py`, `selection.py`, `freeze.py`) |
-| DB-backed freeze / run services, annotation tooling, baseline runner, evidence-pack writer, production `RankedRetriever` adapter, LIN-01/LIN-03/IDX-I-06 tests | See `M6_FINAL_REPORT.md` (delivered in this session's M6 commits) |
+| DB-backed freeze / run services, annotation tooling, baseline runner, evidence-pack writer, production `RankedRetriever` adapter, LIN-01/LIN-03/IDX-I-06 tests | **Implemented and tested in this session** (synthetic only; `M6_FINAL_REPORT.md`) |
 | Evidence-sufficiency calibration (τ) | **Blocked**: needs dev golds over the frozen corpus |
 | Any real Recall/MRR number | **None exists.** No frozen corpus, golds, embeddings or index. No synthetic number is presented as retrieval quality. |
 

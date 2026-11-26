@@ -30,7 +30,7 @@ Controls were verified in code and by tests on this branch; nothing was verified
 | Secret scan, history (gitleaks 8.30.1, SHA-256 verified) | **no leaks** | local run + CI `security-scans` |
 | Secret scan, working tree of a clean `git archive HEAD` export, run from its root | **no leaks** | local run + CI |
 | Dependency audit (`pip-audit 2.10.1`, hash-locked export of `uv.lock`) | **No known vulnerabilities found** | local run + CI |
-| Container vulnerability scan | **New CI step** (Trivy 0.58.1 pinned by registry index digest; fails on fixable CRITICAL, lists fixable HIGH). Could not run locally: the scanner's blobs are blocked by this environment's network policy | CI `production-image` job |
+| Container vulnerability scan | **New CI step** (Trivy 0.58.1 pinned by registry index digest; fails on fixable CRITICAL, lists fixable HIGH). First scan (run 45888388725): 0 CRITICAL, **1 HIGH** — `libzstd1` CVE-2026-124851 in the pinned Debian base, fixed in `1.5.7+dfsg-1+deb13u1`. Fixed in `5fb94f4` (runtime stage upgrades only that package and asserts the version, fail closed). Re-scan (run 45889515852): **0 HIGH, 0 CRITICAL** | CI `production-image` job (the scanner and the Debian mirror are blocked in this build environment) |
 | Production image checks | non-root uid 10001; no `.env*`, `*.pem`, `*.key` or tests in the image; guard refusal exit 78; web smoke healthy and clean SIGTERM exit 0 | local run (Docker 29.9.3) + CI |
 
 Note on the working-tree secret scan: run from a directory other than the checkout root, gitleaks reports 6 `generic-api-key` hits in the sealed `architecture-design/*/MANIFEST.sha256.json` files. They are SHA-256 digests, allowlisted by path in `.gitleaks.toml`; the allowlist is path-relative, so the scan must start at the repository root (as CI does).
@@ -58,4 +58,4 @@ What the application stores about a visitor is documented from the code in `docs
 | S-2 | No script/style CSP on the Streamlit UI | B-8 (accept or add a nonce-capable proxy) |
 | S-3 | Public filing views expose full SHA-256 and job summaries where J §8/§9 say admin-only | PD-05 |
 | S-4 | Held-out case exposure (process disclosure) | PD-07 (`docs/closeout/m6-m8-20261126/DECISIONS_AND_BLOCKERS.md` §5) |
-| S-5 | Container scan has not yet produced a result (first run is in CI) | read the `production-image` job |
+| S-5 | The `libzstd1` upgrade step must be removed once the pinned base digest carries the fix (otherwise harmless) | bump the base digest in a reviewed change |

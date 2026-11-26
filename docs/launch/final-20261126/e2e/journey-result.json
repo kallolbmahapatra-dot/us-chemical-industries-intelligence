@@ -1,0 +1,583 @@
+{
+  "date": "2026-11-26",
+  "base_url": "http://127.0.0.1:8501",
+  "viewport": {
+    "width": 1440,
+    "height": 900,
+    "deviceScaleFactor": 1
+  },
+  "playwright": "1.63.0",
+  "browser": "Chromium 158.0.8127.36",
+  "steps": [
+    {
+      "id": "01",
+      "name": "Landing page / research dashboard and demo notice",
+      "status": "PASS",
+      "checks": [
+        {
+          "label": "sidebar says demo mode",
+          "ok": true
+        },
+        {
+          "label": "page shows the synthetic-data notice",
+          "ok": true
+        },
+        {
+          "label": "two research-ready synthetic issuers counted",
+          "ok": true
+        },
+        {
+          "label": "no login / passcode asked for",
+          "ok": true
+        }
+      ],
+      "observed": {
+        "sidebar_mode_chip": "Demo mode · synthetic data",
+        "provenance_chip": "Demo fixture · synthetic",
+        "demo_banner": "Demo mode. Synthetic demo data: invented issuers and documents, not SEC filings. Do not rely on anything on this page.",
+        "kpis": [
+          "DISCOVERED ISSUERS: 2",
+          "RESEARCH-READY: 2",
+          "PARTIAL (TIER B): 0",
+          "UNAVAILABLE (TIER C): 0",
+          "REVIEW REQUIRED: 0"
+        ],
+        "freshness": "Latest catalogue refresh: — · never | Latest ingestion activity: — · never",
+        "research_activity": "Questions: Unavailable",
+        "health": "System health / A component marked 'Not checked' has not been probed; that is different from healthy. / ✓ / Operational / CII API / The API process is answering. / ∅ / Not checked / Retrieval index / Retrieval index is configured; reachability is not probed by the status page. / ✕ / Down / Database / Database is not configured in this deployment. / ∅ / Not checked / Artifact storage / Artifact storage is configured; reachability is not probed by the status page. / ∅ / Not checked / Chat model service / Chat model service is configured; reachability is not probed by the status page. / ∅ / Not checked / SEC EDGAR ingestion / SEC EDGAR ingestion is configured; reachability is not probed by the status page. / ∅ / Not checked / Embedding service / Embedding service is configured; reachability is not probed by the status page. / ℹ"
+      },
+      "screenshots": [
+        {
+          "file": "01-landing.png",
+          "captured_height": 1550,
+          "content_height": 1550,
+          "truncated": false
+        }
+      ],
+      "error": null,
+      "seconds": 8.3
+    },
+    {
+      "id": "02",
+      "name": "Visitor advisory (gate) and acceptance",
+      "status": "PASS",
+      "checks": [
+        {
+          "label": "advisory gate shown before acceptance",
+          "ok": true
+        },
+        {
+          "label": "Accept button enabled after ticking the box",
+          "ok": true
+        },
+        {
+          "label": "acceptance recorded by the backend (success message shown)",
+          "ok": true
+        }
+      ],
+      "observed": {
+        "gate_shown": true,
+        "read_first_banner": "Read this first. Your question is sent to an external inference service. Do not enter personal, confidential or sensitive information.",
+        "version_and_status_chips": [
+          "Version advisory.v1",
+          "Draft — retention not yet verified"
+        ],
+        "processors": "What may be processed, and by whom / IIT inference services — Generate answers (Qwen3-8B chat model) and text embeddings (bge-small-en-v1.5). Receives: The question you type and excerpts of public SEC filings (statement what_is_sent_to_models). / Qdrant retrieval service — Searches the retrieval index of public filing text. Receives: Search terms and an embedding derived from your question (statement what_is_sent_to_models). / Hosting, database and storage providers — Host CII and store its database records and filing copies. Receives: Your network address and request details in their own logs; not yet verified (statement network_metadata).",
+        "retention_caption": "Logging and retention behaviour has not yet been independently verified.",
+        "acceptance_label": "I have read this notice and accept this handling of the information I submit.",
+        "after_accept": "You have accepted this version of the advisory for this session.",
+        "accepted_expander": "Visitor advisory accepted (version advisory.v1) — view"
+      },
+      "screenshots": [
+        {
+          "file": "02-advisory.png",
+          "captured_height": 1161,
+          "content_height": 1161,
+          "truncated": false
+        }
+      ],
+      "error": null,
+      "seconds": 8.5
+    },
+    {
+      "id": "03",
+      "name": "Issuer explorer: select an eligible synthetic issuer",
+      "status": "PASS",
+      "checks": [
+        {
+          "label": "explorer lists the synthetic issuer and the selection is 1/5",
+          "ok": true
+        },
+        {
+          "label": "sidebar shows the selected issuer",
+          "ok": true
+        },
+        {
+          "label": "issuer chosen in \"Open issuer detail\" and the button is enabled",
+          "ok": true
+        }
+      ],
+      "observed": {
+        "counts_before": "2 issuers match · 2 research-ready · 0/5 selected",
+        "provenance": "Demo mode. Synthetic demo data: invented issuers and documents, not SEC filings. Do not rely on anything on this page.",
+        "counts_after": "2 issuers match · 2 research-ready · 1/5 selected",
+        "sidebar_selection": "Selected companies · 1/5 01 SYNTHETIC POLYMERS CORP SYNP close Remove SYNTHETIC POLYMERS CORP from the selection"
+      },
+      "screenshots": [
+        {
+          "file": "03-explorer.png",
+          "captured_height": 1101,
+          "content_height": 1101,
+          "truncated": false
+        }
+      ],
+      "error": null,
+      "seconds": 10.7
+    },
+    {
+      "id": "04",
+      "name": "Issuer detail page",
+      "status": "PASS",
+      "checks": [
+        {
+          "label": "detail page shows the synthetic issuer header",
+          "ok": true
+        },
+        {
+          "label": "detail page shows eligibility and availability panels",
+          "ok": true
+        },
+        {
+          "label": "detail page carries the demo provenance notice",
+          "ok": true
+        }
+      ],
+      "observed": {
+        "header": "SYNTHETIC POLYMERS CORP",
+        "cik_line": "CIK 0009990001 · Plastic Materials, Synth Resins & Nonvulcan Elastomers (SIC 2821)",
+        "provenance": "Demo mode. Synthetic demo data: invented issuers and documents, not SEC filings. Do not rely on anything on this page.",
+        "eligibility": "Eligibility / Core · decided by rule · rules 1.1.0-proposed / The rule that classified this issuer recorded no rationale text. / Reason codes: SIC_DEFAULT_CORE",
+        "company_facts": "Company Facts: partial",
+        "data_quality": "Ingestion: partial",
+        "source_references": "Source references | open_in_new | SEC submissions (JSON) | open_in_new | SEC Company Facts (JSON) | open_in_new | EDGAR company filings",
+        "outbound_links": [
+          {
+            "text": "open_in_new SEC submissions (JSON)",
+            "href": "https://data.sec.gov/submissions/CIK0009990001.json"
+          },
+          {
+            "text": "open_in_new SEC Company Facts (JSON)",
+            "href": "https://data.sec.gov/api/xbrl/companyfacts/CIK0009990001.json"
+          },
+          {
+            "text": "open_in_new EDGAR company filings",
+            "href": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0009990001&type=&dateb=&owner=include&count=40"
+          }
+        ]
+      },
+      "screenshots": [
+        {
+          "file": "04-issuer-detail.png",
+          "captured_height": 2353,
+          "content_height": 2353,
+          "truncated": false
+        }
+      ],
+      "error": null,
+      "seconds": 6.5
+    },
+    {
+      "id": "05",
+      "name": "Filings & evidence for the issuer (10-K lineage)",
+      "status": "PASS",
+      "checks": [
+        {
+          "label": "filing lineage rendered (artifacts, SHA-256 caption, stages)",
+          "ok": true
+        },
+        {
+          "label": "filing page carries the demo provenance notice",
+          "ok": true
+        }
+      ],
+      "observed": {
+        "match_count": "5 filing(s) match",
+        "provenance": "Demo mode. Synthetic demo data: invented issuers and documents, not SEC filings. Do not rely on anything on this page.",
+        "subheader": "SYNTHETIC POLYMERS CORP · 10-K · filed 2026-02-20",
+        "chips": "Processing: complete | ✓ | Index ready | • | Original filing",
+        "identity": "Accession | 0009990001-26-000010 | CIK | 0009990001 | Period of report | 2025-12-31 | Primary document | syn-20251231.htm | open_in_new",
+        "no_sec_url_caption": null,
+        "stages": "Processing stages | ✓ retrieved — succeeded | ✓ archived — succeeded | ✓ parsed — succeeded | ✓ xbrl extracted — succeeded | ✓ chunked — succeeded | ✓ embedded — succeeded | ✓ indexed — succeeded",
+        "outbound_links": [
+          {
+            "text": "open_in_new Open on SEC.gov",
+            "href": "https://www.sec.gov/Archives/edgar/data/9990001/000999000126000010/syn-20251231.htm"
+          },
+          {
+            "text": "folder_open Filing index",
+            "href": "https://www.sec.gov/Archives/edgar/data/9990001/000999000126000010/0009990001-26-000010-index.html"
+          }
+        ],
+        "sec_links_present": true
+      },
+      "screenshots": [
+        {
+          "file": "05-filings.png",
+          "captured_height": 1944,
+          "content_height": 1944,
+          "truncated": false
+        }
+      ],
+      "error": null,
+      "seconds": 8.7
+    },
+    {
+      "id": "06",
+      "name": "Research workspace: cited answer and evidence panel",
+      "status": "PASS",
+      "checks": [
+        {
+          "label": "advisory already accepted for this session",
+          "ok": true
+        },
+        {
+          "label": "Q1: run completed (status \"Done\")",
+          "ok": true,
+          "detail": "Done"
+        },
+        {
+          "label": "Q1: answer rendered with at least one citation marker",
+          "ok": true,
+          "detail": [
+            "E1"
+          ]
+        },
+        {
+          "label": "Q1: evidence panel lists citations",
+          "ok": true
+        },
+        {
+          "label": "Q1: first citation shows a verified excerpt",
+          "ok": true
+        },
+        {
+          "label": "Q2: run completed (status \"Done\")",
+          "ok": true,
+          "detail": "Done"
+        },
+        {
+          "label": "Q2: answer rendered with at least one citation marker",
+          "ok": true,
+          "detail": [
+            "E1"
+          ]
+        },
+        {
+          "label": "Q2: evidence picker offers both answers",
+          "ok": true
+        }
+      ],
+      "observed": {
+        "scope_chips": "Selected companies only | Industry-wide: selected first, then fill by most recent filing | ℹ | 1. SYNTHETIC POLYMERS CORP | 1 selected by you · 0 added by most recent filing · cap 12.",
+        "advisory_state": "Visitor advisory accepted (version advisory.v1) — view",
+        "suggested_questions": "Suggested questions | What environmental liabilities and remediation obligations do the selected companies disclose? | Which chemical regulations (for example TSCA or REACH) do the selected companies say affect them? | What material litigation or legal proceedings are disclosed in the latest annual report? | How do the selected companies describe feedstock and raw-material cost exposure? | How did gross and operating margins change in the latest fiscal year, and what reasons do the filings give? | Which research-ready chemical issuers describe the largest capital projects in their latest filings?",
+        "limits_caption": "Limits: 1 questions per minute, one at a time; questions up to 2,000 characters. Your question is processed by an external inference provider — do not include personal or confidential information. Each question is answered on its own: earlier questions in this conversation are not used as context.",
+        "question_1": "How do the selected companies describe feedstock and raw-material cost exposure?",
+        "answer_1": {
+          "status_label": "Done",
+          "outcome_chip": "Answered",
+          "evidence_classes": "Evidence classes in this answer: 1 filing fact(s)",
+          "answer_blocks": [
+            "FILING FACT | · supported by cited filing text"
+          ],
+          "citation_markers": [
+            "E1"
+          ],
+          "abstention": null,
+          "answer_banners": [
+            "Stale Availability. The availability data for this issuer is stale."
+          ],
+          "disclaimer_trace": "Factual analysis of SEC filings. Not investment advice. · Run 1371dfa4-4744-4944-a4c4-aa0bb91b027c · 2026-11-26 20:⁠18 UTC",
+          "evidence_panel": "Evidence & sources | 1 citation(s). Open one to read the quoted excerpt and follow it to the SEC filing. | keyboard_arrow_down | [E1] SYNTHETIC POLYMERS CORP · 10-K · filed 2026-02-20 | ✓ | Excerpt verified | • | Filing text | Issuer | SYNTHETIC POLYMERS CORP · CIK 0009990001 | Filing | 10-K · accession 0009990001-26-000010 | Period | 2025-12-31 | Locator | Item 8. Financial Statements and Supplementary Data | Item 8. | open_in_new | Open on SEC.gov | folder_open | Filing index | Show surrounding section text",
+          "sec_link_caption": null,
+          "rate_caption": null,
+          "outbound_links": [
+            {
+              "text": "open_in_new Open on SEC.gov",
+              "href": "https://www.sec.gov/Archives/edgar/data/9990001/000999000126000010/syn-20251231.htm#item8"
+            },
+            {
+              "text": "folder_open Filing index",
+              "href": "https://www.sec.gov/Archives/edgar/data/9990001/000999000126000010/0009990001-26-000010-index.html"
+            }
+          ]
+        },
+        "question_2": "What environmental permits and emissions monitoring do the selected companies describe?",
+        "answer_2": {
+          "status_label": "Done",
+          "outcome_chip": "Answered",
+          "evidence_classes": "Evidence classes in this answer: 1 filing fact(s)",
+          "answer_blocks": [
+            "FILING FACT | · supported by cited filing text"
+          ],
+          "citation_markers": [
+            "E1"
+          ],
+          "abstention": null,
+          "answer_banners": [
+            "Stale Availability. The availability data for this issuer is stale."
+          ],
+          "disclaimer_trace": "Factual analysis of SEC filings. Not investment advice. · Run 32cce041-6165-4f2c-991f-10bf39e618e7 · 2026-11-26 20:⁠19 UTC",
+          "evidence_panel": "Evidence & sources | 1 citation(s). Open one to read the quoted excerpt and follow it to the SEC filing. | keyboard_arrow_down | [E1] SYNTHETIC POLYMERS CORP · 10-K · filed 2026-02-20 | ✓ | Excerpt verified | • | Filing text | Issuer | SYNTHETIC POLYMERS CORP · CIK 0009990001 | Filing | 10-K · accession 0009990001-26-000010 | Period | 2025-12-31 | Locator | Item 1A. Risk Factors | Demand for recovered solvents depends on construction activity, regional inventory levels and the pricing of solvent feedstocks. | open_in_new | Open on SEC.gov | folder_open | Filing index | Show surrounding section text",
+          "sec_link_caption": null,
+          "rate_caption": null,
+          "outbound_links": [
+            {
+              "text": "open_in_new Open on SEC.gov",
+              "href": "https://www.sec.gov/Archives/edgar/data/9990001/000999000126000010/syn-20251231.htm#item1a"
+            },
+            {
+              "text": "folder_open Filing index",
+              "href": "https://www.sec.gov/Archives/edgar/data/9990001/000999000126000010/0009990001-26-000010-index.html"
+            }
+          ]
+        }
+      },
+      "screenshots": [
+        {
+          "file": "06-research-answer.png",
+          "captured_height": 1677,
+          "content_height": 1677,
+          "truncated": false
+        },
+        {
+          "file": "06b-research-second-answer.png",
+          "captured_height": 1856,
+          "content_height": 1856,
+          "truncated": false
+        }
+      ],
+      "error": null,
+      "seconds": 83.9
+    },
+    {
+      "id": "07",
+      "name": "Financial analysis (metrics)",
+      "status": "PASS",
+      "checks": [
+        {
+          "label": "series rendered for the synthetic issuer without a page error",
+          "ok": true
+        },
+        {
+          "label": "gross margin shown",
+          "ok": true
+        }
+      ],
+      "observed": {
+        "provenance": "Demo mode. Synthetic demo data: invented issuers and documents, not SEC filings. Do not rely on anything on this page.",
+        "notes": "SYNTHETIC POLYMERS CORP | Calculated Not Adjusted. Calculated from reported XBRL line items; this is not the issuer's adjusted (non-GAAP) figure. | Periods Not Computed. 101 metric-period combinations have no result (for example Revenue growth, fiscal year over prior fiscal year, FY2021: CALC_MISSING_INPUT).",
+        "growth_tab_text": "Growth",
+        "error_text": null,
+        "profitability_tab": "Gross margin, fiscal year | (Revenue - cost of revenue) / revenue for fiscal year t; reported GrossProfit used only as a cross-check | FY2025 | 25.000000 | Gross margin, fiscal year | 25.0% | Latest: 25.0% (FY2025). | table | Table view | EBITDA, calculated (operating income + depreciation and amortization), fiscal y… | OperatingIncomeLoss + depreciation, depletion and amortization (cash-flow statement tag) for fiscal year t | No computable values for these periods. | ▲ FY2025: Not computable: a required reported value is missing (CALC_MISSING_INPUT). | Not equivalent to: issuer-reported adjusted EBITDA (non-GAAP); EBIT plus D&A where EBIT includes non-operating items | Gross profit (reported), fiscal year | GrossProfit as reported for fiscal year t (no arithmetic; not revenue minus cost of revenue) | FY2025 | $1.1B | Gross profit (reported), fiscal year | $1.1B | Latest: $1.1B (FY2025). | table | Table view | Not equivalent to: revenue minus cost of revenue (see gross_margin_fy) | Net income attributable to parent (reported), fiscal year | NetIncomeLoss (attributable to parent) as reported for fiscal year t (no arithmetic) | FY2025 | Net income attributable to parent (reported), f",
+        "no_computable": 3,
+        "outbound_links": []
+      },
+      "screenshots": [
+        {
+          "file": "07-financials.png",
+          "captured_height": 2953,
+          "content_height": 2953,
+          "truncated": false
+        }
+      ],
+      "error": null,
+      "seconds": 11.4
+    },
+    {
+      "id": "08",
+      "name": "Company comparison (both synthetic issuers)",
+      "status": "PASS",
+      "checks": [
+        {
+          "label": "comparison renders both synthetic issuers",
+          "ok": true
+        },
+        {
+          "label": "no page error",
+          "ok": true
+        }
+      ],
+      "observed": {
+        "provenance": "Demo mode. Synthetic demo data: invented issuers and documents, not SEC filings. Do not rely on anything on this page.",
+        "after_divider": " | ◌ | UI cache · just now | Demo mode. Synthetic demo data: invented issuers and documents, not SEC filings. Do not rely on anything on this page. | ✓ | Periods aligned | ✓ | Units consistent | ✓ | Currency consistent | ✓ | Comparable | Alignment Note. Each issuer uses its own latest period for the requested period kind. | Alignment Note. operating_margin_fy: CIK 0009990001 is not_computable (reasons: CALC_MISSING_INPUT); shown as such, not filled in. | Alignment Note. operating_margin_fy: CIK 0009990003 is not_computable (reasons: CALC_MISSING_INPUT); shown as such, not filled in. | Alignment Note. total_debt_v1: CIK 0009990001 is not_computable (reasons: CALC_MISSING_INPUT); shown as such, not filled in. | Alignment Note. total_debt_v1: CIK 0009990003 is not_computable (reasons: CALC_MISSING_INPUT); shown as such, not filled in. | Alignment Note. capex_fy: CIK 0009990001 is not_computable (reasons: CALC_MISSING_INPUT); shown as such, not filled in. | Alignment Note. capex_fy: CIK 0009990003 is not_computable (reasons: CALC_MISSING_INPUT); shown as such, not filled in. | Alignment Note. debt_to_equity_v1: CIK 0009990001 is not_computable (reasons: CALC_MISSING_INPUT); shown as such, not filled in. | Alignment Note. debt_to_equity_v1: CIK 0009990003 is not_computable (reasons: CALC_MISSING_INPUT); shown as such, not filled in. | Alignment Note. current_ratio: CIK 0009990001 is not_computable (reasons: CALC_MISSING_INPUT); shown as such, not filled in. | Reporting periods used | Comparison table | A dash means the value is not available for that period; the reason is listed under 'Sources and reasons'. | Charts | Chart metrics | Gross margin, fiscal year | Operating margin, fiscal year (operating-income based) | Net profit margin, fiscal year (net income attributable to",
+        "error_text": null,
+        "outbound_links": []
+      },
+      "screenshots": [
+        {
+          "file": "08-comparison.png",
+          "captured_height": 3287,
+          "content_height": 3287,
+          "truncated": false
+        }
+      ],
+      "error": null,
+      "seconds": 14.1
+    },
+    {
+      "id": "09",
+      "name": "System & data status",
+      "status": "PASS",
+      "checks": [
+        {
+          "label": "status page renders the API component",
+          "ok": true
+        },
+        {
+          "label": "not-checked components shown as distinct from healthy",
+          "ok": true
+        }
+      ],
+      "observed": {
+        "overall": "Overall status: degraded. Some components are degraded or have not been checked; see below.",
+        "overall_chip_and_checked": "• | Checked just now",
+        "components": "Providers and components | ✓ | Operational | CII API | checked just now | The API process is answering. | ∅ | Not checked | Retrieval index | Not checked | Retrieval index is configured; reachability is not probed by the status page. | ✕ | Down | Database | checked 2 min ago | Database is not configured in this deployment. | ∅ | Not checked | Artifact storage | Not checked | Artifact storage is configured; reachability is not probed by the status page. | ∅ | Not checked | Chat model service | Not checked | Chat model service is configured; reachability is not probed by the status page. | ∅ | Not checked | SEC EDGAR ingestion | Not checked | SEC EDGAR ingestion is configured; reachability is not probed by the status page. | ∅ | Not checked | Embedding service | Not checked | Embedding service is configured; reachability is not probed by the status page.",
+        "refresh": "Last successful refresh | Catalogue | Never | Availability | Never | Ingestion | Never | SEC probe | Never",
+        "ingestion": "Ingestion jobs | Running | 0 | Queued | 0 | Failed (24 h) | 0",
+        "failures": "Processing failures | No processing failures reported.",
+        "readiness": "Embedding, index and retrieval readiness | ✕ | Not ready | Embeddings | Model bge-small-en-v1.5 · 384 dimensions | Chunks embedded: Unavailable of Unavailable | The embedding service is configured; its reachability is not verified by this deployment. | ✓ | Ready | Vector index | Schema not reported · points Unavailable | Index size is not reported by this deployment. | A verified index is recorded as serving; vector-store reachability is not probed by this page. | ✓ | Ready | Retrieval | Hybrid retrieval is configured over the recorded serving index; not probed by this page. | Limits: 1 questions/min per visitor · 1 at a time."
+      },
+      "screenshots": [
+        {
+          "file": "09-status.png",
+          "captured_height": 1576,
+          "content_height": 1576,
+          "truncated": false
+        }
+      ],
+      "error": null,
+      "seconds": 8.5
+    },
+    {
+      "id": "10",
+      "name": "Landing page at phone viewport 390x844",
+      "status": "PASS",
+      "checks": [
+        {
+          "label": "demo notice present on the phone landing page (DOM text; sidebar chip says demo mode)",
+          "ok": true
+        },
+        {
+          "label": "no horizontal page overflow at 390px",
+          "ok": true,
+          "detail": {
+            "scrollW": 390,
+            "clientW": 390,
+            "mainScrollW": 390,
+            "sidebarExpanded": null
+          }
+        }
+      ],
+      "observed": {
+        "demo_banner": "Demo mode. Synthetic demo data: invented issuers and documents, not SEC filings. Do not rely on anything on this page.",
+        "layout": {
+          "scrollW": 390,
+          "clientW": 390,
+          "mainScrollW": 390,
+          "sidebarExpanded": null
+        },
+        "occlusion": {
+          "banner_rect": {
+            "x": 17,
+            "y": 276,
+            "w": 357,
+            "h": 85
+          },
+          "sidebar_rect": {
+            "x": 0,
+            "w": 281
+          },
+          "banner_left_edge_covered_by_sidebar": true
+        }
+      },
+      "screenshots": [
+        {
+          "file": "10-landing-mobile.png",
+          "captured_height": 844,
+          "note": "first viewport (390x844)"
+        }
+      ],
+      "error": null,
+      "seconds": 4.5
+    }
+  ],
+  "console_errors": [],
+  "console_warnings": [
+    "[08] WARN Domains that should be unioned has conflicting sort properties. Sort will be set to true.",
+    "[08] WARN Domains that should be unioned has conflicting sort properties. Sort will be set to true."
+  ],
+  "page_errors": [],
+  "hosts_contacted": [
+    "127.0.0.1:8501"
+  ],
+  "outbound_links_rendered": [
+    {
+      "step": "04",
+      "text": "open_in_new SEC submissions (JSON)",
+      "href": "https://data.sec.gov/submissions/CIK0009990001.json"
+    },
+    {
+      "step": "04",
+      "text": "open_in_new SEC Company Facts (JSON)",
+      "href": "https://data.sec.gov/api/xbrl/companyfacts/CIK0009990001.json"
+    },
+    {
+      "step": "04",
+      "text": "open_in_new EDGAR company filings",
+      "href": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0009990001&type=&dateb=&owner=include&count=40"
+    },
+    {
+      "step": "05",
+      "text": "open_in_new Open on SEC.gov",
+      "href": "https://www.sec.gov/Archives/edgar/data/9990001/000999000126000010/syn-20251231.htm"
+    },
+    {
+      "step": "05",
+      "text": "folder_open Filing index",
+      "href": "https://www.sec.gov/Archives/edgar/data/9990001/000999000126000010/0009990001-26-000010-index.html"
+    },
+    {
+      "step": "06",
+      "text": "open_in_new Open on SEC.gov",
+      "href": "https://www.sec.gov/Archives/edgar/data/9990001/000999000126000010/syn-20251231.htm#item8"
+    },
+    {
+      "step": "06",
+      "text": "folder_open Filing index",
+      "href": "https://www.sec.gov/Archives/edgar/data/9990001/000999000126000010/0009990001-26-000010-index.html"
+    },
+    {
+      "step": "06b",
+      "text": "open_in_new Open on SEC.gov",
+      "href": "https://www.sec.gov/Archives/edgar/data/9990001/000999000126000010/syn-20251231.htm#item1a"
+    },
+    {
+      "step": "06b",
+      "text": "folder_open Filing index",
+      "href": "https://www.sec.gov/Archives/edgar/data/9990001/000999000126000010/0009990001-26-000010-index.html"
+    }
+  ],
+  "summary": [
+    "01 PASS Landing page / research dashboard and demo notice",
+    "02 PASS Visitor advisory (gate) and acceptance",
+    "03 PASS Issuer explorer: select an eligible synthetic issuer",
+    "04 PASS Issuer detail page",
+    "05 PASS Filings & evidence for the issuer (10-K lineage)",
+    "06 PASS Research workspace: cited answer and evidence panel",
+    "07 PASS Financial analysis (metrics)",
+    "08 PASS Company comparison (both synthetic issuers)",
+    "09 PASS System & data status",
+    "10 PASS Landing page at phone viewport 390x844"
+  ]
+}
