@@ -41,7 +41,8 @@
 | `63e718f` | Review fix: LIN-02 replays from the relational input rows; fact status, snapshot CIK and catalogue checks |
 | `6d603ba` | Review fix: injection gate no longer refuses research questions that mention secret or prompt words |
 | `18e743e` | Review fix: OpenAPI document independent of the Python version (snapshot byte-identical) |
-| (review docs commit) | `REVIEW_REPORT.md`; corrected matrix, register and reports |
+| `b44e360` | `REVIEW_REPORT.md`; corrected matrix, register and reports |
+| (final docs commit) | Final test execution report |
 
 Classification of evidence: **original implementation** is the PRs #22–#24 code, kept as is. **New implementation** is the commits above. **New test results** are in `TEST_EXECUTION_REPORT.md`. **Real-corpus or provider validation:** none. **Owner decisions:** `DECISIONS_AND_BLOCKERS.md` §1. **Outstanding external dependencies:** §4 of the same file.
 

@@ -51,7 +51,7 @@ On the backend branch, run locally (see the [test evidence](docs/implementation/
 
 The last CI run of the parent remediation branch: GitHub Actions run [45513276249](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/45513276249) (573 tests, Ruff, pip-audit and Gitleaks passed).
 
-M6/M7/M8 closeout, local run on 2026-11-26 (Python 3.12, disposable PostgreSQL 16, warnings as errors): 5,858 passed, 0 failed, 0 skipped; Ruff, strict mypy, contract snapshots, lock check and pip-audit clean. Gitleaks and the Docker image build were not run locally (CI only). Details: [test execution report](docs/closeout/m6-m8-20261126/TEST_EXECUTION_REPORT.md).
+M6/M7/M8 closeout, local run on 2026-11-26 after the independent review (Python 3.12, disposable PostgreSQL 16, warnings as errors): 5,893 passed, 0 failed, 0 skipped; Python 3.13 without a database: 5,737 passed, 0 failed. Ruff, strict mypy, contract snapshots (3.12 and 3.13), lock check, pip-audit, Gitleaks (CI pin) and the production image build, guard and smoke steps passed locally. Details: [test execution report](docs/closeout/m6-m8-20261126/TEST_EXECUTION_REPORT.md).
 
 ## Development checks
 
