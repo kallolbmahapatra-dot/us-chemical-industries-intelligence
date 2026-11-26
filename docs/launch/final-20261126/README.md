@@ -30,7 +30,7 @@ No milestone is ACCEPTED, and no gate was waived. **This is not a production res
 | CI/CD | CI now runs on `claude/**` pushes and PRs into `deployment/**`; Python 3.13 job; Trivy image scan pinned by digest | CI runs listed in `CI_CD_AND_DEPLOYMENT.md` |
 | M6 engineering | DB-backed `FreezeService` / `EvaluationRunner`, case loader, gold and binding tooling + CLI, P1/P2/P3 baseline runner, evidence-pack writer, production `RankedRetriever` adapter, LIN-01, LIN-03, IDX-I-06 | unit + PostgreSQL tests as `cii_eval` |
 | LangChain assessment | No new LangChain abstraction (typed ports are better suited); LangGraph unchanged | `RAG_AND_LANGCHAIN_LANGGRAPH.md` §4 |
-| UI journey | Browser walkthrough over the real backend with synthetic providers | `e2e/README.md` |
+| UI journey | Browser walkthrough over the real backend with synthetic providers: all 10 steps PASS; 8 UI findings, of which D1 (demo pages linked invented issuers to sec.gov), D4, D5 and the D8 grammar were fixed; D2 (critic checks quote presence, not relevance) recorded for M8 | `e2e/README.md` |
 
 ## 3. Commits on this branch (after `5711e3f`)
 
@@ -56,7 +56,15 @@ No historical commit was rewritten; the deployment branch was not modified; noth
 
 ## 4. Test commands and results
 
-See `TEST_EVIDENCE_AND_FILE_CHANGES.md` for the full table. Headline numbers are filled in there from the final runs.
+See `TEST_EVIDENCE_AND_FILE_CHANGES.md` for the full table.
+
+| Run | Result |
+|---|---|
+| Baseline `5711e3f`, Python 3.12 + PostgreSQL 16 | 5,893 passed |
+| Final code, Python 3.12 + PostgreSQL 16, warnings as errors | **5,984 passed**, 0 failed, 0 skipped |
+| Merged code, Python 3.13, no database | 5,804 passed, 177 skipped (PostgreSQL-only) |
+| Ruff / strict mypy / contract snapshots / lock / pip-audit / gitleaks | all clean |
+| CI on the pushed branch | all five jobs green (runs in `CI_CD_AND_DEPLOYMENT.md` §1.3); Trivy 0 HIGH / 0 CRITICAL |
 
 ## 5. Deliverables
 

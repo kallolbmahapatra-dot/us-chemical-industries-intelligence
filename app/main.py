@@ -18,12 +18,13 @@ from app.api import visitor_address
 from app.components import selection
 from app.components.chips import chip as chip_html
 from app.components.layout import inject_theme
+from app.components.sec_links import set_outbound_links_enabled
 
 st.set_page_config(
     page_title="CII · Chemical Industries Intelligence",
     page_icon=":material/science:",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="auto",  # collapsed on phones, open on desktop
     menu_items={
         "Get help": None,
         "Report a bug": None,
@@ -82,6 +83,8 @@ with st.sidebar:
         '<div class="cii-brand-sub">US SEC research terminal</div></div></div>'
     )
     caps = state.capabilities()
+    # Outbound SEC links only for live data: demo issuers are fictional (see app/components/sec_links.py).
+    set_outbound_links_enabled(caps is not None and caps.data.service_mode == "live")
     if caps is None:
         st.html(chip_html("Backend unreachable", "bad"))
     elif caps.data.service_mode == "demo_fixture":

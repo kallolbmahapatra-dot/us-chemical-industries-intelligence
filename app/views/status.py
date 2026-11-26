@@ -94,5 +94,5 @@ with cc[2], st.container(key="cii-panel-retrieval"):
     st.markdown("**Retrieval**")
     st.caption(plain(rt.detail or ("Research questions can be answered." if rt.ready else "Research questions cannot be answered right now.")))
     if s.limits:
-        st.caption(f"Limits: {s.limits.queries_per_minute} questions/min per visitor · {s.limits.concurrent_queries} at a time.")
+        st.caption(f"Limits: {s.limits.queries_per_minute} question{'s' if s.limits.queries_per_minute != 1 else ''}/min per visitor · {s.limits.concurrent_queries} at a time.")
 footer(status)

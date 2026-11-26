@@ -11,7 +11,7 @@
 | Baseline before any change (`5711e3f`) | `CII_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:54329/postgres uv run --locked python -W error -m pytest -W error -q -p no:cacheprovider` | **5,893 passed**, 0 failed, 0 skipped (reproduces the closeout) |
 | Full suite on the merged branch, PostgreSQL, warnings as errors | same command, at `68ed705` | **5,981 passed**, 0 failed, 0 skipped (+88 tests) |
 | Full suite, Python 3.13, no database (before the M6 merge) | `UV_PROJECT_ENVIRONMENT=/var/tmp/venv313 uv run --locked --python 3.13 python -W error -m pytest -W error -q` | 5,759 passed, 159 skipped (PostgreSQL-only) |
-| Full suite, Python 3.13, merged branch | same | see §1.1 |
+| Full suite, Python 3.13, merged branch (`68ed705`) | same | **5,804 passed**, 177 skipped (PostgreSQL-only), 0 failed |
 | Contract snapshots (3.12 and 3.13) | `tools/export_openapi.py --check`; `python -m cii.api.openapi --check`; `python -m cii.contracts.export --check` | up to date on both |
 | Lock file | `uv lock --check` | Resolved 95 packages |
 | Lint | `uv run --locked ruff check cii app tests tools api_contract` | All checks passed |
@@ -28,7 +28,7 @@
 
 ### 1.1 Final runs
 
-Filled in after the last commit: see the PR description and the final CI run of the branch head.
+Final local run after the UI fixes (Python 3.12, PostgreSQL 16, warnings as errors): **5,984 passed**, 0 failed, 0 skipped (baseline 5,893; +91 tests). Ruff clean; strict mypy clean (253 files). The final CI run of the branch head is linked in the PR description.
 
 ## 2. New tests by file
 
@@ -69,6 +69,9 @@ No existing test was deleted, skipped or weakened.
 | `.env.example`, `docs/deployment/ENVIRONMENT_VARIABLES.md`, `DATA_RETENTION_AND_LOGGING.md`, `DEPLOYMENT_GUIDE.md` | retention variable and current state |
 | `cii/evaluation/{store,golds,packs,baseline,adapters,lineage}.py`, `cii/evaluation/api.py`, `cii/cli/eval.py` | **new/changed** — M6 tooling |
 | `cii/agents/api.py` | re-exports synthesis building blocks for the baseline |
+| `app/components/sec_links.py`, `app/main.py`, `app/components/charts.py`, `app/views/comparison.py`, `app/views/research.py`, `app/views/status.py` | browser-journey fixes D1, D4, D5, D8 (grammar) |
+| `tests/conftest.py` | resets the UI's outbound-link switch around every test |
+| `tests/unit/test_ui_demo_links_and_captions.py` (**new**), `tests/e2e/test_hostile_content.py` (+1 test, live-data fixture for the existing link test) | D1, D4 |
 | `docs/evaluation/M6_EVALUATION_TOOLING.md` | **new** — M6 implementation note |
 | tests listed in §2 | **new/extended** |
 
