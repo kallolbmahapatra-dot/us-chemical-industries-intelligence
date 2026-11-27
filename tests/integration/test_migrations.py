@@ -6,6 +6,7 @@ import secrets
 
 import pytest
 from sqlalchemy import text
+from psycopg.errors import RaiseException
 from sqlalchemy.exc import DBAPIError, ProgrammingError
 
 from cii.platform.migrations import (
@@ -152,7 +153,7 @@ def test_0014_allows_supabase_admin_membership_and_rejects_cii_membership(
         with engine.begin() as connection:
             connection.execute(text("GRANT cii_eval TO cii_worker"))
         direct_grant_added = True
-        with pytest.raises(DBAPIError, match="must not inherit another CII role"), engine.begin() as connection:
+        with pytest.raises(RaiseException, match="must not inherit another CII role"), engine.begin() as connection:
             connection.execute(text("SET ROLE cii_migrator"))
             upgrade(connection, "0014")
         with engine.begin() as connection:
@@ -165,7 +166,7 @@ def test_0014_allows_supabase_admin_membership_and_rejects_cii_membership(
             connection.execute(text(f"GRANT cii_eval TO {bridge}"))
             connection.execute(text(f"GRANT {bridge} TO cii_worker"))
         bridge_created = True
-        with pytest.raises(DBAPIError, match="must not inherit another CII role"), engine.begin() as connection:
+        with pytest.raises(RaiseException, match="must not inherit another CII role"), engine.begin() as connection:
             connection.execute(text("SET ROLE cii_migrator"))
             upgrade(connection, "0014")
 
