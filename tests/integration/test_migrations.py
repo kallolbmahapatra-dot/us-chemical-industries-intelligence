@@ -132,6 +132,9 @@ def test_0014_allows_supabase_admin_membership_and_rejects_cii_membership(
         with engine.begin() as connection:
             connection.execute(text("SET ROLE cii_migrator"))
             upgrade(connection, "0013")
+            # SET ROLE survives transaction commit on a pooled connection; restore the
+            # administrative identity before the next checkout performs membership grants.
+            connection.execute(text("RESET ROLE"))
         with engine.connect() as connection:
             admin_role = connection.execute(text("SELECT session_user")).scalar_one()
             assert connection.execute(
