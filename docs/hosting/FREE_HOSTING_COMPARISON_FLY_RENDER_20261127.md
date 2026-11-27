@@ -225,7 +225,11 @@ Fly.io would be $0 only in a month where every byte and second stays under $5, w
 - Its Acceptable Use Policy forbids using the Service to "bypass, circumvent, or defeat any access or usage restrictions", and to "intentionally misuse the Service to avoid payment or financial responsibility".
 - Idle spin-down is one of the listed Free limitations that the docs say are removed by upgrading.
 
-A monitor whose purpose is to defeat spin-down therefore carries a policy risk. Phase 3 checks this before anything is built.
+A monitor whose purpose is to defeat spin-down therefore carries a policy risk.
+
+**Result of the Phase 3 policy check (2026-11-27):** keeping the Free service awake with an UptimeRobot check every 5 minutes would defeat that documented limitation without paying. That is within the plain wording of the two AUP clauses quoted above, so the work stopped there. No monitor, runbook, endpoint or code was created.
+
+The approach can be reconsidered only if Render confirms in writing that it is acceptable. No new endpoint would be needed: `/_stcore/health` already serves as a lightweight liveness check that makes no dependency calls.
 
 ## 7. Side by side
 
