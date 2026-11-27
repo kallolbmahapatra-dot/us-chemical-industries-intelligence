@@ -74,3 +74,36 @@ def test_each_child_gets_only_its_own_environment() -> None:
 def test_at_least_one_child_is_required() -> None:
     with pytest.raises(ValueError):
         Supervisor([])
+
+
+def test_the_next_child_starts_only_after_the_previous_one_is_ready(tmp_path) -> None:
+    marker = tmp_path / "ui-started"
+    ready_after = time.monotonic() + 0.6
+    api = ChildSpec(
+        "api", (sys.executable, "-c", SLEEP), ENV, ready=lambda: time.monotonic() >= ready_after
+    )
+    ui = _spec("ui", f"open({str(marker)!r}, 'w').close(); import time; time.sleep(60)")
+    supervisor = Supervisor([api, ui], grace_seconds=2, poll_seconds=0.05)
+    threading.Timer(2.0, supervisor.request_stop).start()
+    started = time.monotonic()
+    assert supervisor.run() == 0
+    assert marker.exists()
+    assert len(supervisor._children) == 2
+    assert time.monotonic() - started >= 0.6
+
+
+def test_a_child_that_dies_before_it_is_ready_fails_the_container() -> None:
+    api = ChildSpec("api", (sys.executable, "-c", "import sys; sys.exit(4)"), ENV, ready=lambda: False)
+    supervisor = Supervisor([api, _spec("ui", SLEEP)], grace_seconds=2, poll_seconds=0.05)
+    assert supervisor.run() == 4
+    assert len(supervisor._children) == 1  # the UI was never started
+
+
+def test_a_child_that_never_becomes_ready_does_not_block_the_rest_forever() -> None:
+    api = ChildSpec(
+        "api", (sys.executable, "-c", SLEEP), ENV, ready=lambda: False, ready_timeout_seconds=0.3
+    )
+    supervisor = Supervisor([api, _spec("ui", SLEEP)], grace_seconds=2, poll_seconds=0.05)
+    threading.Timer(1.0, supervisor.request_stop).start()
+    assert supervisor.run() == 0
+    assert len(supervisor._children) == 2

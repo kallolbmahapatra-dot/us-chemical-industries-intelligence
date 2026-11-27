@@ -34,6 +34,12 @@ class ChildSpec:
     argv: tuple[str, ...]
     env: Mapping[str, str]
     cwd: str | None = None
+    # Optional readiness probe: the next child is started only once it returns True (or after
+    # ``ready_timeout_seconds``, so a slow child never blocks the container forever). Used to start
+    # the UI after the API answers, so the first visitor after a cold start does not get
+    # connection errors from a UI whose backend is still importing.
+    ready: Callable[[], bool] | None = None
+    ready_timeout_seconds: float = 90.0
 
 
 class Supervisor:
@@ -72,9 +78,35 @@ class Supervisor:
                 )
                 self._children.append((spec, process))
                 _log.info("started child=%s", spec.name)
+                if spec.ready is not None:
+                    early_exit = self._await_ready(spec, process)
+                    if early_exit is not None:
+                        return early_exit
             return self._wait()
         finally:
             self._terminate_all()
+
+    def _await_ready(self, spec: ChildSpec, process: subprocess.Popen[bytes]) -> int | None:
+        """Wait for ``spec.ready``; return an exit code if the start must be abandoned."""
+        assert spec.ready is not None
+        deadline = time.monotonic() + spec.ready_timeout_seconds
+        while time.monotonic() < deadline:
+            if self._stop.is_set():
+                return 0
+            code = process.poll()
+            if code is not None:
+                _log.error("child exited before it was ready child=%s exit_code=%s", spec.name, code)
+                return code if code > 0 else 1
+            try:
+                ready = spec.ready()
+            except Exception:  # noqa: BLE001 - a failing probe means "not ready yet"
+                ready = False
+            if ready:
+                _log.info("child ready child=%s", spec.name)
+                return None
+            self._stop.wait(self._poll)
+        _log.warning("child not ready in time; starting the rest anyway child=%s", spec.name)
+        return None
 
     def _wait(self) -> int:
         while not self._stop.wait(self._poll):

@@ -111,6 +111,18 @@ def _streamlit_argv(port: int) -> tuple[str, ...]:
     )
 
 
+def _api_answers(port: int) -> bool:
+    """True once the loopback API answers its liveness probe (the UI is started after that)."""
+    import urllib.request
+
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # never via a proxy
+    try:
+        with opener.open(f"http://127.0.0.1:{port}/health/live", timeout=2) as response:
+            return bool(response.status == 200)
+    except OSError:
+        return False
+
+
 def run_web(env: dict[str, str]) -> int:
     # The UI forwards exactly one visitor address to the API, so the API trusts exactly one hop.
     # Applied before the guard reads the settings, so the review sees what the process will run with.
@@ -131,7 +143,11 @@ def run_web(env: dict[str, str]) -> int:
     supervisor = Supervisor(
         [
             ChildSpec(
-                "api", (sys.executable, "-m", "cii.api.main"), api_env, str(REPOSITORY_ROOT)
+                "api",
+                (sys.executable, "-m", "cii.api.main"),
+                api_env,
+                str(REPOSITORY_ROOT),
+                ready=lambda: _api_answers(api_port),
             ),
             ChildSpec("ui", _streamlit_argv(ui_port), ui_env, str(REPOSITORY_ROOT)),
         ]
