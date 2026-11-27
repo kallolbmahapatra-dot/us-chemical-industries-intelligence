@@ -109,11 +109,26 @@ def test_oversized_pages_and_overlong_lines_are_refused_before_parsing() -> None
 def test_text_sections_are_never_interpreted() -> None:
     injected = _replace(
         "&lt;TEXT&gt;\n&lt;/TEXT&gt;",
-        "&lt;TEXT&gt;\n&lt;FILENAME&gt;../../evil\n&lt;/DOCUMENT&gt;\nFILER:\n&lt;/TEXT&gt;",
+        "&lt;TEXT&gt;\n&lt;FILENAME&gt;../../evil\n&lt;TYPE&gt;EX-99\nFILER:\n"
+        "CENTRAL INDEX KEY: 0000000666\n&lt;/TEXT&gt;",
     )
     parsed = parse_index_headers(injected)
     assert parsed.documents[0].file_name == "d900040d8k.htm"
+    assert parsed.documents[0].sec_document_type == "8-K"
     assert len(parsed.filers) == 1
+
+
+def test_real_edgar_pages_whose_text_sections_are_never_closed_parse_every_document() -> None:
+    # The shape of live sec.gov index-headers pages (observed 2026-11-27 on Dow Inc.'s 10-K,
+    # 0001751788-26-000018): each block is <TYPE>, <SEQUENCE>, <FILENAME>, <DESCRIPTION>,
+    # <TEXT>, a link to the file, then </DOCUMENT> -- there is no </TEXT>.
+    reference = parse_index_headers(fixture_text(SINGLE))
+    real_shape = fixture_text(SINGLE).replace("&lt;/TEXT&gt;\n", "")
+    assert "&lt;/TEXT&gt;" not in real_shape
+    parsed = parse_index_headers(real_shape)
+    assert [d.file_name for d in parsed.documents] == [d.file_name for d in reference.documents]
+    assert len(parsed.documents) >= 2
+    assert parsed.filers == reference.filers
 
 
 def test_an_empty_or_non_header_page_is_refused() -> None:

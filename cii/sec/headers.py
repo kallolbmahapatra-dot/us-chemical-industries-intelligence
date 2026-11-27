@@ -184,9 +184,16 @@ def parse_index_headers(page: str) -> FilingDocumentList:
             continue
         sgml = _SGML.fullmatch(stripped)
         if in_text:
-            # A document's TEXT section (empty on index-headers pages) is never interpreted.
-            in_text = sgml is None or sgml[1] != "/TEXT"
-            continue
+            # A document's TEXT section is never interpreted. On real EDGAR index-headers pages it
+            # holds only a link to the file and is NOT closed: the block goes straight from <TEXT>
+            # to </DOCUMENT>. So </DOCUMENT> ends the text section too (and is then handled
+            # below); waiting for a </TEXT> that never comes swallowed every later document and
+            # refused every real page as "document_unterminated".
+            if sgml is not None and sgml[1] == "/DOCUMENT":
+                in_text = False
+            else:
+                in_text = sgml is None or sgml[1] != "/TEXT"
+                continue
         if sgml is not None:
             tag, value = sgml[1], sgml[2]
             if tag == "TEXT":
