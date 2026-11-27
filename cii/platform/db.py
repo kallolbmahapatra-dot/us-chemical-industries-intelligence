@@ -35,7 +35,7 @@ from typing import Any, Literal, Protocol, runtime_checkable
 
 import psycopg
 import psycopg.errors
-from sqlalchemy import URL, create_engine, text
+from sqlalchemy import URL, create_engine, event, text
 from sqlalchemy.dialects.postgresql.psycopg import PGDialect_psycopg
 from sqlalchemy.engine import Connection, Engine, make_url
 from sqlalchemy.exc import (
@@ -404,6 +404,28 @@ def _client_tls_in_use(connection: Any) -> bool | None:
     return value if isinstance(value, bool) else None
 
 
+def _session_settings_listener(statement_timeout_ms: int) -> Callable[[Any, Any], None]:
+    """A ``connect`` listener that applies the statement timeout on every new connection.
+
+    The ``options=-c statement_timeout=...`` startup parameter is not enough on its own: the
+    Supabase session pooler (Supavisor) accepts it but does not forward it, so the server keeps
+    its own default (observed: 120000 ms) and the health check reports the timeout as not applied.
+    A plain ``SET`` on the new session works through a session-mode pooler and a direct connection
+    alike. The value is a validated integer, never caller text.
+    """
+    statement = f"SET statement_timeout = {int(statement_timeout_ms)}"
+
+    def apply(dbapi_connection: Any, _record: Any) -> None:
+        previous = dbapi_connection.autocommit
+        dbapi_connection.autocommit = True
+        try:
+            dbapi_connection.execute(statement)
+        finally:
+            dbapi_connection.autocommit = previous
+
+    return apply
+
+
 def _as_int(value: Any) -> int | None:
     if isinstance(value, bool):
         return None
@@ -436,6 +458,10 @@ class SqlAlchemyDatabase:
             pool_timeout=config.connect_timeout_s,
             hide_parameters=True,
         )
+        if isinstance(self._engine, Engine):
+            event.listen(
+                self._engine, "connect", _session_settings_listener(config.statement_timeout_ms)
+            )
 
     def __repr__(self) -> str:
         return f"SqlAlchemyDatabase({self._config!r})"

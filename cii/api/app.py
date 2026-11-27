@@ -101,6 +101,10 @@ from cii.contracts.jobs import JobRef, JobStatusView
 from cii.platform.ratelimit import FixedWindowLimiter
 
 _log = logging.getLogger(__name__)
+# CIIError detail keys whose (already redacted) slug values may be written to the server log.
+_LOGGED_DETAIL_KEYS = frozenset(
+    {"component", "failure", "sqlstate", "provider", "operation", "reason", "status", "kind"}
+)
 
 SESSION_HEADER = "X-CII-Session"
 HEALTH_PATHS = frozenset({"/health/live", "/health/ready", HEALTH_PATH})
@@ -175,7 +179,22 @@ def _issuer_ids(ciks: list[str] | None) -> list[UUID] | None:
 def _register_handlers(app: FastAPI) -> None:
     @app.exception_handler(CIIError)
     async def _cii_error(request: Request, exc: CIIError) -> Response:
-        return cii_error_response(exc, request_id=request_id_of(request.scope))
+        response = cii_error_response(exc, request_id=request_id_of(request.scope))
+        if response.status_code >= 500:
+            # The visitor sees only the user message; the operator needs the classified cause
+            # (component, failure slug, SQLSTATE) to diagnose it. Allowlisted slugs only.
+            _log.error(
+                "API error request_id=%s code=%s status=%s %s",
+                request_id_of(request.scope),
+                exc.code.value,
+                response.status_code,
+                " ".join(
+                    f"{key}={value}"
+                    for key, value in sorted(exc.details.items())
+                    if key in _LOGGED_DETAIL_KEYS and isinstance(value, (str, int, bool))
+                ),
+            )
+        return response
 
     @app.exception_handler(SessionAccessError)
     async def _session_error(request: Request, exc: SessionAccessError) -> Response:
