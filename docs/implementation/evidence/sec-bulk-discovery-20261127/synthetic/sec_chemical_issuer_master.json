@@ -1,0 +1,1335 @@
+{
+  "data_label": "synthetic_test_data",
+  "qualification": "Complete set of SEC filer records discovered from the specified SEC bulk submissions snapshot, filtered and classified under the documented CII SIC and eligibility rules.",
+  "discovery_run_id": "f604741c-9339-43fb-b0ce-f8380221c4f6",
+  "source_snapshot_sha256": "7043ef620f07d53581b963344fbe95ae7761e07c5b25df4ee7a098c4f77b15aa",
+  "columns": [
+    "cik",
+    "company_name",
+    "former_names",
+    "sic",
+    "sic_description",
+    "sic_bucket",
+    "discovery_scope",
+    "discovery_reason",
+    "entity_type",
+    "tickers",
+    "exchanges",
+    "ticker_exchange_aligned",
+    "exchange_listing_status",
+    "legal_domicile_class",
+    "incorporation_code_reported",
+    "incorporation_description_reported",
+    "incorporation_jurisdiction",
+    "incorporation_country",
+    "us_domiciled",
+    "business_address_reported",
+    "business_address_description_reported",
+    "business_address_foreign_flag",
+    "business_address_country",
+    "filer_category",
+    "fiscal_year_end_mmdd",
+    "sec_reporting_status",
+    "latest_periodic_filing_date",
+    "latest_filing_date",
+    "latest_filing_form",
+    "recent_filing_count",
+    "older_filing_pages",
+    "eligibility_tier",
+    "business_category",
+    "review_status",
+    "decision_basis",
+    "decision_source",
+    "rules_version",
+    "eligibility_reason_codes",
+    "suggested_category",
+    "rule_trace",
+    "availability_status",
+    "availability_published_tier",
+    "availability_check_time",
+    "tenk_count_365d",
+    "tenq_count_365d",
+    "eightk_selected_count_365d",
+    "latest_10k_filing_date_365d",
+    "latest_10q_filing_date_365d",
+    "companyfacts_status",
+    "expected_coverage_status",
+    "availability_reasons",
+    "run_outcome",
+    "run_failure",
+    "persisted_in_catalogue",
+    "discovery_run_id",
+    "source_snapshot_sha256",
+    "source_snapshot_retrieved_at",
+    "entry_name",
+    "entry_sha256",
+    "source_artifact_id",
+    "last_discovery_timestamp",
+    "data_label"
+  ],
+  "issuer_count": 11,
+  "issuers": [
+    {
+      "cik": "0009991001",
+      "company_name": "Synthetic Resins Inc",
+      "former_names": [],
+      "sic": "2821",
+      "sic_description": "Plastic Materials, Synth Resins",
+      "sic_bucket": "primary_range",
+      "discovery_scope": "discovery_candidate",
+      "discovery_reason": "primary_sic_range",
+      "entity_type": "operating",
+      "tickers": [
+        "SYNC"
+      ],
+      "exchanges": [
+        "NYSE"
+      ],
+      "ticker_exchange_aligned": true,
+      "exchange_listing_status": "listed",
+      "legal_domicile_class": "us_state_or_dc",
+      "incorporation_code_reported": "DE",
+      "incorporation_description_reported": null,
+      "incorporation_jurisdiction": "Delaware",
+      "incorporation_country": "US",
+      "us_domiciled": true,
+      "business_address_reported": "TX",
+      "business_address_description_reported": null,
+      "business_address_foreign_flag": 0,
+      "business_address_country": "US",
+      "filer_category": "Large accelerated filer",
+      "fiscal_year_end_mmdd": "1231",
+      "sec_reporting_status": "active",
+      "latest_periodic_filing_date": "2026-11-01",
+      "latest_filing_date": "2026-11-01",
+      "latest_filing_form": "10-Q",
+      "recent_filing_count": 5,
+      "older_filing_pages": 0,
+      "eligibility_tier": "core",
+      "business_category": "plastics_resins_elastomers",
+      "review_status": "auto_approved",
+      "decision_basis": "rule",
+      "decision_source": "rules_preview",
+      "rules_version": null,
+      "eligibility_reason_codes": [
+        "SIC_DEFAULT_CORE"
+      ],
+      "suggested_category": null,
+      "rule_trace": [
+        {
+          "rule_id": "DISCOVERY_SCOPE",
+          "inputs": {
+            "sic": "2821",
+            "nominated": false,
+            "supplemental": false
+          },
+          "outcome": "in_range"
+        },
+        {
+          "rule_id": "HR_SIC_PHARMA",
+          "inputs": {
+            "sic": "2821"
+          },
+          "outcome": "not_fired"
+        },
+        {
+          "rule_id": "HR_NON_OPERATING",
+          "inputs": {
+            "entity_type": "operating"
+          },
+          "outcome": "not_fired"
+        },
+        {
+          "rule_id": "SIC_DEFAULT",
+          "inputs": {
+            "sic": "2821"
+          },
+          "outcome": "core:plastics_resins_elastomers"
+        },
+        {
+          "rule_id": "AUTO_APPROVAL",
+          "inputs": {
+            "review_flag": false,
+            "entity_type": "operating"
+          },
+          "outcome": "approved"
+        },
+        {
+          "rule_id": "SPOT_CHECK",
+          "inputs": {
+            "seed": "f604741c-9339-43fb-b0ce-f8380221c4f6",
+            "fraction": "0.1"
+          },
+          "outcome": "not_selected"
+        }
+      ],
+      "availability_status": "not_assessed",
+      "availability_published_tier": null,
+      "availability_check_time": null,
+      "tenk_count_365d": null,
+      "tenq_count_365d": null,
+      "eightk_selected_count_365d": null,
+      "latest_10k_filing_date_365d": null,
+      "latest_10q_filing_date_365d": null,
+      "companyfacts_status": null,
+      "expected_coverage_status": null,
+      "availability_reasons": null,
+      "run_outcome": "preview",
+      "run_failure": null,
+      "persisted_in_catalogue": false,
+      "discovery_run_id": "f604741c-9339-43fb-b0ce-f8380221c4f6",
+      "source_snapshot_sha256": "7043ef620f07d53581b963344fbe95ae7761e07c5b25df4ee7a098c4f77b15aa",
+      "source_snapshot_retrieved_at": null,
+      "entry_name": "CIK0009991001.json",
+      "entry_sha256": "d4c9e6eb89b7628a394092c1ac4f28dbea594cb3e329d3d0aac36a36ff49fa5d",
+      "source_artifact_id": null,
+      "last_discovery_timestamp": "2026-11-27T09:14:42.839649+00:00",
+      "data_label": "synthetic_test_data"
+    },
+    {
+      "cik": "0009991002",
+      "company_name": "Synthetic Coatings Corp",
+      "former_names": [],
+      "sic": "2851",
+      "sic_description": "Paints, Varnishes, Lacquers, Enamels & Allied Prods",
+      "sic_bucket": "primary_range",
+      "discovery_scope": "discovery_candidate",
+      "discovery_reason": "primary_sic_range",
+      "entity_type": "operating",
+      "tickers": [
+        "SYCO",
+        "SYCP"
+      ],
+      "exchanges": [
+        "NYSE",
+        "NYSE"
+      ],
+      "ticker_exchange_aligned": true,
+      "exchange_listing_status": "listed",
+      "legal_domicile_class": "us_state_or_dc",
+      "incorporation_code_reported": "DE",
+      "incorporation_description_reported": null,
+      "incorporation_jurisdiction": "Delaware",
+      "incorporation_country": "US",
+      "us_domiciled": true,
+      "business_address_reported": "TX",
+      "business_address_description_reported": null,
+      "business_address_foreign_flag": 0,
+      "business_address_country": "US",
+      "filer_category": "Large accelerated filer",
+      "fiscal_year_end_mmdd": "1231",
+      "sec_reporting_status": "active",
+      "latest_periodic_filing_date": "2026-11-01",
+      "latest_filing_date": "2026-11-01",
+      "latest_filing_form": "10-Q",
+      "recent_filing_count": 5,
+      "older_filing_pages": 0,
+      "eligibility_tier": "adjacent",
+      "business_category": "paints_coatings",
+      "review_status": "spot_check",
+      "decision_basis": "rule",
+      "decision_source": "rules_preview",
+      "rules_version": null,
+      "eligibility_reason_codes": [
+        "SIC_DEFAULT_ADJACENT",
+        "KW_COATINGS",
+        "SPOT_CHECK"
+      ],
+      "suggested_category": "paints_coatings",
+      "rule_trace": [
+        {
+          "rule_id": "DISCOVERY_SCOPE",
+          "inputs": {
+            "sic": "2851",
+            "nominated": false,
+            "supplemental": false
+          },
+          "outcome": "in_range"
+        },
+        {
+          "rule_id": "HR_SIC_PHARMA",
+          "inputs": {
+            "sic": "2851"
+          },
+          "outcome": "not_fired"
+        },
+        {
+          "rule_id": "HR_NON_OPERATING",
+          "inputs": {
+            "entity_type": "operating"
+          },
+          "outcome": "not_fired"
+        },
+        {
+          "rule_id": "SIC_DEFAULT",
+          "inputs": {
+            "sic": "2851"
+          },
+          "outcome": "adjacent:paints_coatings"
+        },
+        {
+          "rule_id": "KW_COATINGS",
+          "inputs": {
+            "scope": "conformed_name",
+            "pattern": "coatings"
+          },
+          "outcome": "suggest:paints_coatings"
+        },
+        {
+          "rule_id": "AUTO_APPROVAL",
+          "inputs": {
+            "review_flag": false,
+            "entity_type": "operating"
+          },
+          "outcome": "approved"
+        },
+        {
+          "rule_id": "SPOT_CHECK",
+          "inputs": {
+            "seed": "f604741c-9339-43fb-b0ce-f8380221c4f6",
+            "fraction": "0.1"
+          },
+          "outcome": "selected"
+        }
+      ],
+      "availability_status": "not_assessed",
+      "availability_published_tier": null,
+      "availability_check_time": null,
+      "tenk_count_365d": null,
+      "tenq_count_365d": null,
+      "eightk_selected_count_365d": null,
+      "latest_10k_filing_date_365d": null,
+      "latest_10q_filing_date_365d": null,
+      "companyfacts_status": null,
+      "expected_coverage_status": null,
+      "availability_reasons": null,
+      "run_outcome": "preview",
+      "run_failure": null,
+      "persisted_in_catalogue": false,
+      "discovery_run_id": "f604741c-9339-43fb-b0ce-f8380221c4f6",
+      "source_snapshot_sha256": "7043ef620f07d53581b963344fbe95ae7761e07c5b25df4ee7a098c4f77b15aa",
+      "source_snapshot_retrieved_at": null,
+      "entry_name": "CIK0009991002.json",
+      "entry_sha256": "5d7768b98578d711419b84afbc92c9bfb1107db97585c29b5a50ef83427c4832",
+      "source_artifact_id": null,
+      "last_discovery_timestamp": "2026-11-27T09:14:42.839649+00:00",
+      "data_label": "synthetic_test_data"
+    },
+    {
+      "cik": "0009991003",
+      "company_name": "Synthetic Generic Chemicals Co",
+      "former_names": [],
+      "sic": "2800",
+      "sic_description": "Chemicals & Allied Products",
+      "sic_bucket": "primary_range",
+      "discovery_scope": "discovery_candidate",
+      "discovery_reason": "primary_sic_range",
+      "entity_type": "operating",
+      "tickers": [
+        "SYNC"
+      ],
+      "exchanges": [
+        "NYSE"
+      ],
+      "ticker_exchange_aligned": true,
+      "exchange_listing_status": "listed",
+      "legal_domicile_class": "us_state_or_dc",
+      "incorporation_code_reported": "DE",
+      "incorporation_description_reported": null,
+      "incorporation_jurisdiction": "Delaware",
+      "incorporation_country": "US",
+      "us_domiciled": true,
+      "business_address_reported": "TX",
+      "business_address_description_reported": null,
+      "business_address_foreign_flag": 0,
+      "business_address_country": "US",
+      "filer_category": "Large accelerated filer",
+      "fiscal_year_end_mmdd": "1231",
+      "sec_reporting_status": "active",
+      "latest_periodic_filing_date": "2026-11-01",
+      "latest_filing_date": "2026-11-01",
+      "latest_filing_form": "10-Q",
+      "recent_filing_count": 5,
+      "older_filing_pages": 0,
+      "eligibility_tier": "review_required",
+      "business_category": "unknown",
+      "review_status": "review_required",
+      "decision_basis": "rule",
+      "decision_source": "rules_preview",
+      "rules_version": null,
+      "eligibility_reason_codes": [
+        "GENERIC_CHEMICALS_SIC"
+      ],
+      "suggested_category": null,
+      "rule_trace": [
+        {
+          "rule_id": "DISCOVERY_SCOPE",
+          "inputs": {
+            "sic": "2800",
+            "nominated": false,
+            "supplemental": false
+          },
+          "outcome": "in_range"
+        },
+        {
+          "rule_id": "HR_SIC_PHARMA",
+          "inputs": {
+            "sic": "2800"
+          },
+          "outcome": "not_fired"
+        },
+        {
+          "rule_id": "HR_NON_OPERATING",
+          "inputs": {
+            "entity_type": "operating"
+          },
+          "outcome": "not_fired"
+        },
+        {
+          "rule_id": "SIC_DEFAULT",
+          "inputs": {
+            "sic": "2800"
+          },
+          "outcome": "review_required:unknown"
+        },
+        {
+          "rule_id": "AUTO_APPROVAL",
+          "inputs": {
+            "review_flag": false,
+            "entity_type": "operating"
+          },
+          "outcome": "sic_default_not_research_class"
+        }
+      ],
+      "availability_status": "not_assessed",
+      "availability_published_tier": null,
+      "availability_check_time": null,
+      "tenk_count_365d": null,
+      "tenq_count_365d": null,
+      "eightk_selected_count_365d": null,
+      "latest_10k_filing_date_365d": null,
+      "latest_10q_filing_date_365d": null,
+      "companyfacts_status": null,
+      "expected_coverage_status": null,
+      "availability_reasons": null,
+      "run_outcome": "preview",
+      "run_failure": null,
+      "persisted_in_catalogue": false,
+      "discovery_run_id": "f604741c-9339-43fb-b0ce-f8380221c4f6",
+      "source_snapshot_sha256": "7043ef620f07d53581b963344fbe95ae7761e07c5b25df4ee7a098c4f77b15aa",
+      "source_snapshot_retrieved_at": null,
+      "entry_name": "CIK0009991003.json",
+      "entry_sha256": "8a48cffd10c27cda0a2ca903784d9e3b0315f6e3c69ac8aaec8d19f30bbbce52",
+      "source_artifact_id": null,
+      "last_discovery_timestamp": "2026-11-27T09:14:42.839649+00:00",
+      "data_label": "synthetic_test_data"
+    },
+    {
+      "cik": "0009991004",
+      "company_name": "Synthetic Pharma Holdings",
+      "former_names": [],
+      "sic": "2834",
+      "sic_description": "Pharmaceutical Preparations",
+      "sic_bucket": "hard_excluded",
+      "discovery_scope": "census_only_hard_excluded_sic",
+      "discovery_reason": "hard_excluded_sic",
+      "entity_type": "operating",
+      "tickers": [
+        "SYNC"
+      ],
+      "exchanges": [
+        "NYSE"
+      ],
+      "ticker_exchange_aligned": true,
+      "exchange_listing_status": "listed",
+      "legal_domicile_class": "us_state_or_dc",
+      "incorporation_code_reported": "DE",
+      "incorporation_description_reported": null,
+      "incorporation_jurisdiction": "Delaware",
+      "incorporation_country": "US",
+      "us_domiciled": true,
+      "business_address_reported": "TX",
+      "business_address_description_reported": null,
+      "business_address_foreign_flag": 0,
+      "business_address_country": "US",
+      "filer_category": "Large accelerated filer",
+      "fiscal_year_end_mmdd": "1231",
+      "sec_reporting_status": "active",
+      "latest_periodic_filing_date": "2026-11-01",
+      "latest_filing_date": "2026-11-01",
+      "latest_filing_form": "10-Q",
+      "recent_filing_count": 5,
+      "older_filing_pages": 0,
+      "eligibility_tier": "excluded",
+      "business_category": "pharma_biotech_diagnostics",
+      "review_status": "excluded_by_rule",
+      "decision_basis": "rule",
+      "decision_source": "rules_preview",
+      "rules_version": null,
+      "eligibility_reason_codes": [
+        "HR_SIC_PHARMA"
+      ],
+      "suggested_category": null,
+      "rule_trace": [
+        {
+          "rule_id": "DISCOVERY_SCOPE",
+          "inputs": {
+            "sic": "2834",
+            "nominated": false,
+            "supplemental": false
+          },
+          "outcome": "out_of_range"
+        },
+        {
+          "rule_id": "HR_SIC_PHARMA",
+          "inputs": {
+            "sic": "2834"
+          },
+          "outcome": "fired"
+        },
+        {
+          "rule_id": "HR_NON_OPERATING",
+          "inputs": {
+            "entity_type": "operating"
+          },
+          "outcome": "not_fired"
+        },
+        {
+          "rule_id": "SIC_DEFAULT",
+          "inputs": {
+            "sic": "2834"
+          },
+          "outcome": "review_required:unknown"
+        },
+        {
+          "rule_id": "AUTO_APPROVAL",
+          "inputs": {
+            "review_flag": false,
+            "entity_type": "operating"
+          },
+          "outcome": "hard_rule"
+        }
+      ],
+      "availability_status": "not_assessed",
+      "availability_published_tier": null,
+      "availability_check_time": null,
+      "tenk_count_365d": null,
+      "tenq_count_365d": null,
+      "eightk_selected_count_365d": null,
+      "latest_10k_filing_date_365d": null,
+      "latest_10q_filing_date_365d": null,
+      "companyfacts_status": null,
+      "expected_coverage_status": null,
+      "availability_reasons": null,
+      "run_outcome": "census_only",
+      "run_failure": null,
+      "persisted_in_catalogue": false,
+      "discovery_run_id": "f604741c-9339-43fb-b0ce-f8380221c4f6",
+      "source_snapshot_sha256": "7043ef620f07d53581b963344fbe95ae7761e07c5b25df4ee7a098c4f77b15aa",
+      "source_snapshot_retrieved_at": null,
+      "entry_name": "CIK0009991004.json",
+      "entry_sha256": "eb5b83853d83e3f497351a2d00ef579e21d0324a2d180cd904280b115d5a5b24",
+      "source_artifact_id": null,
+      "last_discovery_timestamp": "2026-11-27T09:14:42.839649+00:00",
+      "data_label": "synthetic_test_data"
+    },
+    {
+      "cik": "0009991007",
+      "company_name": "Synthetic Agrochem NV",
+      "former_names": [],
+      "sic": "2870",
+      "sic_description": "Agricultural Chemicals",
+      "sic_bucket": "primary_range",
+      "discovery_scope": "discovery_candidate",
+      "discovery_reason": "primary_sic_range",
+      "entity_type": "operating",
+      "tickers": [
+        "SYNC"
+      ],
+      "exchanges": [
+        "NYSE"
+      ],
+      "ticker_exchange_aligned": true,
+      "exchange_listing_status": "listed",
+      "legal_domicile_class": "code_not_in_us_reference",
+      "incorporation_code_reported": "P7",
+      "incorporation_description_reported": "Netherlands",
+      "incorporation_jurisdiction": null,
+      "incorporation_country": null,
+      "us_domiciled": null,
+      "business_address_reported": "P7",
+      "business_address_description_reported": null,
+      "business_address_foreign_flag": 1,
+      "business_address_country": null,
+      "filer_category": "Large accelerated filer",
+      "fiscal_year_end_mmdd": "1231",
+      "sec_reporting_status": "active",
+      "latest_periodic_filing_date": "2026-11-01",
+      "latest_filing_date": "2026-11-01",
+      "latest_filing_form": "10-Q",
+      "recent_filing_count": 5,
+      "older_filing_pages": 0,
+      "eligibility_tier": "core",
+      "business_category": "agricultural_chemicals",
+      "review_status": "auto_approved",
+      "decision_basis": "rule",
+      "decision_source": "rules_preview",
+      "rules_version": null,
+      "eligibility_reason_codes": [
+        "SIC_DEFAULT_CORE"
+      ],
+      "suggested_category": null,
+      "rule_trace": [
+        {
+          "rule_id": "DISCOVERY_SCOPE",
+          "inputs": {
+            "sic": "2870",
+            "nominated": false,
+            "supplemental": false
+          },
+          "outcome": "in_range"
+        },
+        {
+          "rule_id": "HR_SIC_PHARMA",
+          "inputs": {
+            "sic": "2870"
+          },
+          "outcome": "not_fired"
+        },
+        {
+          "rule_id": "HR_NON_OPERATING",
+          "inputs": {
+            "entity_type": "operating"
+          },
+          "outcome": "not_fired"
+        },
+        {
+          "rule_id": "SIC_DEFAULT",
+          "inputs": {
+            "sic": "2870"
+          },
+          "outcome": "core:agricultural_chemicals"
+        },
+        {
+          "rule_id": "AUTO_APPROVAL",
+          "inputs": {
+            "review_flag": false,
+            "entity_type": "operating"
+          },
+          "outcome": "approved"
+        },
+        {
+          "rule_id": "SPOT_CHECK",
+          "inputs": {
+            "seed": "f604741c-9339-43fb-b0ce-f8380221c4f6",
+            "fraction": "0.1"
+          },
+          "outcome": "not_selected"
+        }
+      ],
+      "availability_status": "not_assessed",
+      "availability_published_tier": null,
+      "availability_check_time": null,
+      "tenk_count_365d": null,
+      "tenq_count_365d": null,
+      "eightk_selected_count_365d": null,
+      "latest_10k_filing_date_365d": null,
+      "latest_10q_filing_date_365d": null,
+      "companyfacts_status": null,
+      "expected_coverage_status": null,
+      "availability_reasons": null,
+      "run_outcome": "preview",
+      "run_failure": null,
+      "persisted_in_catalogue": false,
+      "discovery_run_id": "f604741c-9339-43fb-b0ce-f8380221c4f6",
+      "source_snapshot_sha256": "7043ef620f07d53581b963344fbe95ae7761e07c5b25df4ee7a098c4f77b15aa",
+      "source_snapshot_retrieved_at": null,
+      "entry_name": "CIK0009991007.json",
+      "entry_sha256": "6ee953d577b15e0de5f7c05253a541385e0f29b475b3ee1db6fb22890da17b37",
+      "source_artifact_id": null,
+      "last_discovery_timestamp": "2026-11-27T09:14:42.839649+00:00",
+      "data_label": "synthetic_test_data"
+    },
+    {
+      "cik": "0009991008",
+      "company_name": "Synthetic Shell Chemicals Trust",
+      "former_names": [],
+      "sic": "2860",
+      "sic_description": "Industrial Organic Chemicals",
+      "sic_bucket": "primary_range",
+      "discovery_scope": "discovery_candidate",
+      "discovery_reason": "primary_sic_range",
+      "entity_type": "other",
+      "tickers": [],
+      "exchanges": [],
+      "ticker_exchange_aligned": true,
+      "exchange_listing_status": "not_listed",
+      "legal_domicile_class": "us_state_or_dc",
+      "incorporation_code_reported": "DE",
+      "incorporation_description_reported": null,
+      "incorporation_jurisdiction": "Delaware",
+      "incorporation_country": "US",
+      "us_domiciled": true,
+      "business_address_reported": "TX",
+      "business_address_description_reported": null,
+      "business_address_foreign_flag": 0,
+      "business_address_country": "US",
+      "filer_category": "Large accelerated filer",
+      "fiscal_year_end_mmdd": "1231",
+      "sec_reporting_status": "never_periodic",
+      "latest_periodic_filing_date": null,
+      "latest_filing_date": null,
+      "latest_filing_form": null,
+      "recent_filing_count": 0,
+      "older_filing_pages": 0,
+      "eligibility_tier": "excluded",
+      "business_category": "non_operating_entity",
+      "review_status": "excluded_by_rule",
+      "decision_basis": "rule",
+      "decision_source": "rules_preview",
+      "rules_version": null,
+      "eligibility_reason_codes": [
+        "HR_NON_OPERATING"
+      ],
+      "suggested_category": null,
+      "rule_trace": [
+        {
+          "rule_id": "DISCOVERY_SCOPE",
+          "inputs": {
+            "sic": "2860",
+            "nominated": false,
+            "supplemental": false
+          },
+          "outcome": "in_range"
+        },
+        {
+          "rule_id": "HR_SIC_PHARMA",
+          "inputs": {
+            "sic": "2860"
+          },
+          "outcome": "not_fired"
+        },
+        {
+          "rule_id": "HR_NON_OPERATING",
+          "inputs": {
+            "entity_type": "other"
+          },
+          "outcome": "fired"
+        },
+        {
+          "rule_id": "SIC_DEFAULT",
+          "inputs": {
+            "sic": "2860"
+          },
+          "outcome": "core:industrial_organic"
+        },
+        {
+          "rule_id": "AUTO_APPROVAL",
+          "inputs": {
+            "review_flag": false,
+            "entity_type": "other"
+          },
+          "outcome": "hard_rule"
+        }
+      ],
+      "availability_status": "not_assessed",
+      "availability_published_tier": null,
+      "availability_check_time": null,
+      "tenk_count_365d": null,
+      "tenq_count_365d": null,
+      "eightk_selected_count_365d": null,
+      "latest_10k_filing_date_365d": null,
+      "latest_10q_filing_date_365d": null,
+      "companyfacts_status": null,
+      "expected_coverage_status": null,
+      "availability_reasons": null,
+      "run_outcome": "preview",
+      "run_failure": null,
+      "persisted_in_catalogue": false,
+      "discovery_run_id": "f604741c-9339-43fb-b0ce-f8380221c4f6",
+      "source_snapshot_sha256": "7043ef620f07d53581b963344fbe95ae7761e07c5b25df4ee7a098c4f77b15aa",
+      "source_snapshot_retrieved_at": null,
+      "entry_name": "CIK0009991008.json",
+      "entry_sha256": "f93785e5b4e42b53a9cdd1fe3d8cafab97bb616976a346dcd3cfb53f7ba20ce4",
+      "source_artifact_id": null,
+      "last_discovery_timestamp": "2026-11-27T09:14:42.839649+00:00",
+      "data_label": "synthetic_test_data"
+    },
+    {
+      "cik": "0009991009",
+      "company_name": "Synthetic Cosmetics Inc",
+      "former_names": [],
+      "sic": "2844",
+      "sic_description": "Perfumes, Cosmetics & Other Toilet",
+      "sic_bucket": "primary_range",
+      "discovery_scope": "discovery_candidate",
+      "discovery_reason": "primary_sic_range",
+      "entity_type": "operating",
+      "tickers": [
+        "SYNC"
+      ],
+      "exchanges": [
+        "NYSE"
+      ],
+      "ticker_exchange_aligned": true,
+      "exchange_listing_status": "listed",
+      "legal_domicile_class": "us_state_or_dc",
+      "incorporation_code_reported": "DE",
+      "incorporation_description_reported": null,
+      "incorporation_jurisdiction": "Delaware",
+      "incorporation_country": "US",
+      "us_domiciled": true,
+      "business_address_reported": "TX",
+      "business_address_description_reported": null,
+      "business_address_foreign_flag": 0,
+      "business_address_country": "US",
+      "filer_category": "Large accelerated filer",
+      "fiscal_year_end_mmdd": "1231",
+      "sec_reporting_status": "active",
+      "latest_periodic_filing_date": "2026-11-01",
+      "latest_filing_date": "2026-11-01",
+      "latest_filing_form": "10-Q",
+      "recent_filing_count": 5,
+      "older_filing_pages": 0,
+      "eligibility_tier": "review_required",
+      "business_category": "personal_care_consumer",
+      "review_status": "review_required",
+      "decision_basis": "rule",
+      "decision_source": "rules_preview",
+      "rules_version": null,
+      "eligibility_reason_codes": [
+        "CONSUMER_PRODUCTS_LIKELY",
+        "KW_CONSUMER"
+      ],
+      "suggested_category": "personal_care_consumer",
+      "rule_trace": [
+        {
+          "rule_id": "DISCOVERY_SCOPE",
+          "inputs": {
+            "sic": "2844",
+            "nominated": false,
+            "supplemental": false
+          },
+          "outcome": "in_range"
+        },
+        {
+          "rule_id": "HR_SIC_PHARMA",
+          "inputs": {
+            "sic": "2844"
+          },
+          "outcome": "not_fired"
+        },
+        {
+          "rule_id": "HR_NON_OPERATING",
+          "inputs": {
+            "entity_type": "operating"
+          },
+          "outcome": "not_fired"
+        },
+        {
+          "rule_id": "SIC_DEFAULT",
+          "inputs": {
+            "sic": "2844"
+          },
+          "outcome": "review_required:personal_care_consumer"
+        },
+        {
+          "rule_id": "KW_CONSUMER",
+          "inputs": {
+            "scope": "conformed_name",
+            "pattern": "cosmetic"
+          },
+          "outcome": "review_flag:personal_care_consumer"
+        },
+        {
+          "rule_id": "AUTO_APPROVAL",
+          "inputs": {
+            "review_flag": true,
+            "entity_type": "operating"
+          },
+          "outcome": "sic_default_not_research_class"
+        }
+      ],
+      "availability_status": "not_assessed",
+      "availability_published_tier": null,
+      "availability_check_time": null,
+      "tenk_count_365d": null,
+      "tenq_count_365d": null,
+      "eightk_selected_count_365d": null,
+      "latest_10k_filing_date_365d": null,
+      "latest_10q_filing_date_365d": null,
+      "companyfacts_status": null,
+      "expected_coverage_status": null,
+      "availability_reasons": null,
+      "run_outcome": "preview",
+      "run_failure": null,
+      "persisted_in_catalogue": false,
+      "discovery_run_id": "f604741c-9339-43fb-b0ce-f8380221c4f6",
+      "source_snapshot_sha256": "7043ef620f07d53581b963344fbe95ae7761e07c5b25df4ee7a098c4f77b15aa",
+      "source_snapshot_retrieved_at": null,
+      "entry_name": "CIK0009991009.json",
+      "entry_sha256": "6fc064b9a45101b4badaa97209341264f2471abe7ff6e533f1e2fda7b43c87b1",
+      "source_artifact_id": null,
+      "last_discovery_timestamp": "2026-11-27T09:14:42.839649+00:00",
+      "data_label": "synthetic_test_data"
+    },
+    {
+      "cik": "0009991010",
+      "company_name": "Synthetic Gases Co",
+      "former_names": [],
+      "sic": "2810",
+      "sic_description": "Industrial Inorganic Chemicals",
+      "sic_bucket": "primary_range",
+      "discovery_scope": "discovery_candidate",
+      "discovery_reason": "primary_sic_range",
+      "entity_type": "operating",
+      "tickers": [
+        "SYGA"
+      ],
+      "exchanges": [
+        ""
+      ],
+      "ticker_exchange_aligned": false,
+      "exchange_listing_status": "unknown",
+      "legal_domicile_class": "us_state_or_dc",
+      "incorporation_code_reported": "DE",
+      "incorporation_description_reported": null,
+      "incorporation_jurisdiction": "Delaware",
+      "incorporation_country": "US",
+      "us_domiciled": true,
+      "business_address_reported": "TX",
+      "business_address_description_reported": null,
+      "business_address_foreign_flag": 0,
+      "business_address_country": "US",
+      "filer_category": "Large accelerated filer",
+      "fiscal_year_end_mmdd": "1231",
+      "sec_reporting_status": "active",
+      "latest_periodic_filing_date": "2026-11-01",
+      "latest_filing_date": "2026-11-01",
+      "latest_filing_form": "10-Q",
+      "recent_filing_count": 5,
+      "older_filing_pages": 0,
+      "eligibility_tier": "core",
+      "business_category": "industrial_inorganic",
+      "review_status": "auto_approved",
+      "decision_basis": "rule",
+      "decision_source": "rules_preview",
+      "rules_version": null,
+      "eligibility_reason_codes": [
+        "SIC_DEFAULT_CORE"
+      ],
+      "suggested_category": null,
+      "rule_trace": [
+        {
+          "rule_id": "DISCOVERY_SCOPE",
+          "inputs": {
+            "sic": "2810",
+            "nominated": false,
+            "supplemental": false
+          },
+          "outcome": "in_range"
+        },
+        {
+          "rule_id": "HR_SIC_PHARMA",
+          "inputs": {
+            "sic": "2810"
+          },
+          "outcome": "not_fired"
+        },
+        {
+          "rule_id": "HR_NON_OPERATING",
+          "inputs": {
+            "entity_type": "operating"
+          },
+          "outcome": "not_fired"
+        },
+        {
+          "rule_id": "SIC_DEFAULT",
+          "inputs": {
+            "sic": "2810"
+          },
+          "outcome": "core:industrial_inorganic"
+        },
+        {
+          "rule_id": "AUTO_APPROVAL",
+          "inputs": {
+            "review_flag": false,
+            "entity_type": "operating"
+          },
+          "outcome": "approved"
+        },
+        {
+          "rule_id": "SPOT_CHECK",
+          "inputs": {
+            "seed": "f604741c-9339-43fb-b0ce-f8380221c4f6",
+            "fraction": "0.1"
+          },
+          "outcome": "not_selected"
+        }
+      ],
+      "availability_status": "not_assessed",
+      "availability_published_tier": null,
+      "availability_check_time": null,
+      "tenk_count_365d": null,
+      "tenq_count_365d": null,
+      "eightk_selected_count_365d": null,
+      "latest_10k_filing_date_365d": null,
+      "latest_10q_filing_date_365d": null,
+      "companyfacts_status": null,
+      "expected_coverage_status": null,
+      "availability_reasons": null,
+      "run_outcome": "preview",
+      "run_failure": null,
+      "persisted_in_catalogue": false,
+      "discovery_run_id": "f604741c-9339-43fb-b0ce-f8380221c4f6",
+      "source_snapshot_sha256": "7043ef620f07d53581b963344fbe95ae7761e07c5b25df4ee7a098c4f77b15aa",
+      "source_snapshot_retrieved_at": null,
+      "entry_name": "CIK0009991010.json",
+      "entry_sha256": "84851aad16d37edde9a87dac1358cb870ddfcf69324b924152905d300a4b2e91",
+      "source_artifact_id": null,
+      "last_discovery_timestamp": "2026-11-27T09:14:42.839649+00:00",
+      "data_label": "synthetic_test_data"
+    },
+    {
+      "cik": "0009991011",
+      "company_name": "Synthetic Adhesives Inc",
+      "former_names": [
+        {
+          "name": "Synthetic Glue Co",
+          "from": "2004-01-01T00:00:00.000Z",
+          "to": "2019-06-30T00:00:00.000Z"
+        }
+      ],
+      "sic": "2891",
+      "sic_description": "Adhesives & Sealants",
+      "sic_bucket": "primary_range",
+      "discovery_scope": "discovery_candidate",
+      "discovery_reason": "primary_sic_range",
+      "entity_type": "operating",
+      "tickers": [
+        "SYNC"
+      ],
+      "exchanges": [
+        "NYSE"
+      ],
+      "ticker_exchange_aligned": true,
+      "exchange_listing_status": "listed",
+      "legal_domicile_class": "us_state_or_dc",
+      "incorporation_code_reported": "DE",
+      "incorporation_description_reported": null,
+      "incorporation_jurisdiction": "Delaware",
+      "incorporation_country": "US",
+      "us_domiciled": true,
+      "business_address_reported": "TX",
+      "business_address_description_reported": null,
+      "business_address_foreign_flag": 0,
+      "business_address_country": "US",
+      "filer_category": "Large accelerated filer",
+      "fiscal_year_end_mmdd": "1231",
+      "sec_reporting_status": "active",
+      "latest_periodic_filing_date": "2026-11-01",
+      "latest_filing_date": "2026-11-01",
+      "latest_filing_form": "10-Q",
+      "recent_filing_count": 5,
+      "older_filing_pages": 0,
+      "eligibility_tier": "core",
+      "business_category": "adhesives_sealants",
+      "review_status": "auto_approved",
+      "decision_basis": "rule",
+      "decision_source": "rules_preview",
+      "rules_version": null,
+      "eligibility_reason_codes": [
+        "SIC_DEFAULT_CORE"
+      ],
+      "suggested_category": null,
+      "rule_trace": [
+        {
+          "rule_id": "DISCOVERY_SCOPE",
+          "inputs": {
+            "sic": "2891",
+            "nominated": false,
+            "supplemental": false
+          },
+          "outcome": "in_range"
+        },
+        {
+          "rule_id": "HR_SIC_PHARMA",
+          "inputs": {
+            "sic": "2891"
+          },
+          "outcome": "not_fired"
+        },
+        {
+          "rule_id": "HR_NON_OPERATING",
+          "inputs": {
+            "entity_type": "operating"
+          },
+          "outcome": "not_fired"
+        },
+        {
+          "rule_id": "SIC_DEFAULT",
+          "inputs": {
+            "sic": "2891"
+          },
+          "outcome": "core:adhesives_sealants"
+        },
+        {
+          "rule_id": "AUTO_APPROVAL",
+          "inputs": {
+            "review_flag": false,
+            "entity_type": "operating"
+          },
+          "outcome": "approved"
+        },
+        {
+          "rule_id": "SPOT_CHECK",
+          "inputs": {
+            "seed": "f604741c-9339-43fb-b0ce-f8380221c4f6",
+            "fraction": "0.1"
+          },
+          "outcome": "not_selected"
+        }
+      ],
+      "availability_status": "not_assessed",
+      "availability_published_tier": null,
+      "availability_check_time": null,
+      "tenk_count_365d": null,
+      "tenq_count_365d": null,
+      "eightk_selected_count_365d": null,
+      "latest_10k_filing_date_365d": null,
+      "latest_10q_filing_date_365d": null,
+      "companyfacts_status": null,
+      "expected_coverage_status": null,
+      "availability_reasons": null,
+      "run_outcome": "preview",
+      "run_failure": null,
+      "persisted_in_catalogue": false,
+      "discovery_run_id": "f604741c-9339-43fb-b0ce-f8380221c4f6",
+      "source_snapshot_sha256": "7043ef620f07d53581b963344fbe95ae7761e07c5b25df4ee7a098c4f77b15aa",
+      "source_snapshot_retrieved_at": null,
+      "entry_name": "CIK0009991011.json",
+      "entry_sha256": "4644d975c070b7041f6ff80f206c6695896ecf918f0fd178e4a2a91f6202d298",
+      "source_artifact_id": null,
+      "last_discovery_timestamp": "2026-11-27T09:14:42.839649+00:00",
+      "data_label": "synthetic_test_data"
+    },
+    {
+      "cik": "0009991012",
+      "company_name": "Synthetic Detergents Corp",
+      "former_names": [],
+      "sic": "2840",
+      "sic_description": "Soap, Detergents, Cleang Preparations, Perfumes, Cosmetics",
+      "sic_bucket": "primary_range",
+      "discovery_scope": "discovery_candidate",
+      "discovery_reason": "primary_sic_range",
+      "entity_type": "operating",
+      "tickers": [
+        "SYNC"
+      ],
+      "exchanges": [
+        "NYSE"
+      ],
+      "ticker_exchange_aligned": true,
+      "exchange_listing_status": "listed",
+      "legal_domicile_class": "us_state_or_dc",
+      "incorporation_code_reported": "DE",
+      "incorporation_description_reported": null,
+      "incorporation_jurisdiction": "Delaware",
+      "incorporation_country": "US",
+      "us_domiciled": true,
+      "business_address_reported": "TX",
+      "business_address_description_reported": null,
+      "business_address_foreign_flag": 0,
+      "business_address_country": "US",
+      "filer_category": "Large accelerated filer",
+      "fiscal_year_end_mmdd": "1231",
+      "sec_reporting_status": "active",
+      "latest_periodic_filing_date": "2026-11-01",
+      "latest_filing_date": "2026-11-01",
+      "latest_filing_form": "10-Q",
+      "recent_filing_count": 5,
+      "older_filing_pages": 0,
+      "eligibility_tier": "review_required",
+      "business_category": "soaps_detergents_cleaning",
+      "review_status": "review_required",
+      "decision_basis": "rule",
+      "decision_source": "rules_preview",
+      "rules_version": null,
+      "eligibility_reason_codes": [
+        "CONSUMER_PRODUCTS_POSSIBLE"
+      ],
+      "suggested_category": null,
+      "rule_trace": [
+        {
+          "rule_id": "DISCOVERY_SCOPE",
+          "inputs": {
+            "sic": "2840",
+            "nominated": false,
+            "supplemental": false
+          },
+          "outcome": "in_range"
+        },
+        {
+          "rule_id": "HR_SIC_PHARMA",
+          "inputs": {
+            "sic": "2840"
+          },
+          "outcome": "not_fired"
+        },
+        {
+          "rule_id": "HR_NON_OPERATING",
+          "inputs": {
+            "entity_type": "operating"
+          },
+          "outcome": "not_fired"
+        },
+        {
+          "rule_id": "SIC_DEFAULT",
+          "inputs": {
+            "sic": "2840"
+          },
+          "outcome": "review_required:soaps_detergents_cleaning"
+        },
+        {
+          "rule_id": "AUTO_APPROVAL",
+          "inputs": {
+            "review_flag": false,
+            "entity_type": "operating"
+          },
+          "outcome": "sic_default_not_research_class"
+        }
+      ],
+      "availability_status": "not_assessed",
+      "availability_published_tier": null,
+      "availability_check_time": null,
+      "tenk_count_365d": null,
+      "tenq_count_365d": null,
+      "eightk_selected_count_365d": null,
+      "latest_10k_filing_date_365d": null,
+      "latest_10q_filing_date_365d": null,
+      "companyfacts_status": null,
+      "expected_coverage_status": null,
+      "availability_reasons": null,
+      "run_outcome": "preview",
+      "run_failure": null,
+      "persisted_in_catalogue": false,
+      "discovery_run_id": "f604741c-9339-43fb-b0ce-f8380221c4f6",
+      "source_snapshot_sha256": "7043ef620f07d53581b963344fbe95ae7761e07c5b25df4ee7a098c4f77b15aa",
+      "source_snapshot_retrieved_at": null,
+      "entry_name": "CIK0009991012.json",
+      "entry_sha256": "bbc45b24915172ed016bb47ef2948b3c087de2240cd44a298e231288439d6704",
+      "source_artifact_id": null,
+      "last_discovery_timestamp": "2026-11-27T09:14:42.839649+00:00",
+      "data_label": "synthetic_test_data"
+    },
+    {
+      "cik": "0009991013",
+      "company_name": "Synthetic Biologics Inc",
+      "former_names": [],
+      "sic": "2836",
+      "sic_description": "Biological Products (No Diagnostic Substances)",
+      "sic_bucket": "hard_excluded",
+      "discovery_scope": "census_only_hard_excluded_sic",
+      "discovery_reason": "hard_excluded_sic",
+      "entity_type": "operating",
+      "tickers": [
+        "SYNC"
+      ],
+      "exchanges": [
+        "NYSE"
+      ],
+      "ticker_exchange_aligned": true,
+      "exchange_listing_status": "listed",
+      "legal_domicile_class": "us_state_or_dc",
+      "incorporation_code_reported": "DE",
+      "incorporation_description_reported": null,
+      "incorporation_jurisdiction": "Delaware",
+      "incorporation_country": "US",
+      "us_domiciled": true,
+      "business_address_reported": "TX",
+      "business_address_description_reported": null,
+      "business_address_foreign_flag": 0,
+      "business_address_country": "US",
+      "filer_category": "Large accelerated filer",
+      "fiscal_year_end_mmdd": "1231",
+      "sec_reporting_status": "active",
+      "latest_periodic_filing_date": "2026-11-01",
+      "latest_filing_date": "2026-11-01",
+      "latest_filing_form": "10-Q",
+      "recent_filing_count": 5,
+      "older_filing_pages": 0,
+      "eligibility_tier": "excluded",
+      "business_category": "pharma_biotech_diagnostics",
+      "review_status": "excluded_by_rule",
+      "decision_basis": "rule",
+      "decision_source": "rules_preview",
+      "rules_version": null,
+      "eligibility_reason_codes": [
+        "HR_SIC_PHARMA"
+      ],
+      "suggested_category": null,
+      "rule_trace": [
+        {
+          "rule_id": "DISCOVERY_SCOPE",
+          "inputs": {
+            "sic": "2836",
+            "nominated": false,
+            "supplemental": false
+          },
+          "outcome": "out_of_range"
+        },
+        {
+          "rule_id": "HR_SIC_PHARMA",
+          "inputs": {
+            "sic": "2836"
+          },
+          "outcome": "fired"
+        },
+        {
+          "rule_id": "HR_NON_OPERATING",
+          "inputs": {
+            "entity_type": "operating"
+          },
+          "outcome": "not_fired"
+        },
+        {
+          "rule_id": "SIC_DEFAULT",
+          "inputs": {
+            "sic": "2836"
+          },
+          "outcome": "review_required:unknown"
+        },
+        {
+          "rule_id": "AUTO_APPROVAL",
+          "inputs": {
+            "review_flag": false,
+            "entity_type": "operating"
+          },
+          "outcome": "hard_rule"
+        }
+      ],
+      "availability_status": "not_assessed",
+      "availability_published_tier": null,
+      "availability_check_time": null,
+      "tenk_count_365d": null,
+      "tenq_count_365d": null,
+      "eightk_selected_count_365d": null,
+      "latest_10k_filing_date_365d": null,
+      "latest_10q_filing_date_365d": null,
+      "companyfacts_status": null,
+      "expected_coverage_status": null,
+      "availability_reasons": null,
+      "run_outcome": "census_only",
+      "run_failure": null,
+      "persisted_in_catalogue": false,
+      "discovery_run_id": "f604741c-9339-43fb-b0ce-f8380221c4f6",
+      "source_snapshot_sha256": "7043ef620f07d53581b963344fbe95ae7761e07c5b25df4ee7a098c4f77b15aa",
+      "source_snapshot_retrieved_at": null,
+      "entry_name": "CIK0009991013.json",
+      "entry_sha256": "593fc7b2d88b569799a61680855b71582a3e3150cc6cd9b49077f6b3f85e58d9",
+      "source_artifact_id": null,
+      "last_discovery_timestamp": "2026-11-27T09:14:42.839649+00:00",
+      "data_label": "synthetic_test_data"
+    }
+  ]
+}

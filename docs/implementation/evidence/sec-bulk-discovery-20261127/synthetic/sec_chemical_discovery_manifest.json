@@ -1,0 +1,97 @@
+{
+  "data_label": "synthetic_test_data",
+  "generator": {
+    "name": "cii.catalogue.census_export",
+    "version": "1.0.0"
+  },
+  "generated_at": "2026-11-27T09:14:42.846826+00:00",
+  "discovery_run_id": "f604741c-9339-43fb-b0ce-f8380221c4f6",
+  "run_status": "partial",
+  "source_snapshot_sha256": "7043ef620f07d53581b963344fbe95ae7761e07c5b25df4ee7a098c4f77b15aa",
+  "candidate_set_sha256": "216d7204086152b208d2c4313153a8d25819c85052dd13e03526fca54bf61c3e",
+  "master_cik_set_sha256": "dca53fbcdd355abd063ea06f7a5efffb17865c8d5e4bd9d0d1f96688d9492ec4",
+  "files": {
+    "sec_chemical_issuer_master.csv": {
+      "sha256": "e43b12a7d9817d0b82f09ca709fd1d51262081c248c713c80c6cc159836b0a2b",
+      "bytes": 10228,
+      "rows": 11
+    },
+    "sec_chemical_issuer_master.json": {
+      "sha256": "bb882c7c0585c302f633ac8f1fbb70a20a9bedd7510f1cf9487ff5bfcccba511",
+      "bytes": 43355,
+      "rows": 11
+    },
+    "sec_chemical_discovery_summary.json": {
+      "sha256": "722f1abf4f00eecb7501378991a808a4a415de660595b0c6c6bb0ef31fa9dec9",
+      "bytes": 10428,
+      "rows": null
+    },
+    "sec_chemical_sic_reconciliation.csv": {
+      "sha256": "704bc73b270c880f518dc382c120b3170686608ad3db010afdbb2d168d8f7e83",
+      "bytes": 1232,
+      "rows": 17
+    },
+    "sec_chemical_review_required.csv": {
+      "sha256": "ce85c8586071dc050316bce0b70c30413ce445c040143899474131d140273086",
+      "bytes": 4661,
+      "rows": 4
+    },
+    "sec_chemical_excluded.csv": {
+      "sha256": "9c885526d246bef32fda4b11a96f8870daf0d2c0d86562223023537aefc6749f",
+      "bytes": 3539,
+      "rows": 3
+    },
+    "SEC_CHEMICAL_UNIVERSE_VERIFICATION_REPORT.md": {
+      "sha256": "0e7a9c599bc47942857e9ab425475b96798163751a88ad3f991162d87b6614ae",
+      "bytes": 7761,
+      "rows": null
+    }
+  },
+  "consistency_checks": [
+    {
+      "check": "master CSV and JSON list the same CIKs in the same order",
+      "holds": true
+    },
+    {
+      "check": "master CSV has no duplicate CIK",
+      "holds": true
+    },
+    {
+      "check": "master JSON issuer_count equals its rows",
+      "holds": true
+    },
+    {
+      "check": "master rows equal the canonical dataset",
+      "holds": true
+    },
+    {
+      "check": "review rows are a subset of the master",
+      "holds": true
+    },
+    {
+      "check": "excluded rows are a subset of the master",
+      "holds": true
+    },
+    {
+      "check": "review rows equal master rows with review_required or spot_check",
+      "holds": true
+    },
+    {
+      "check": "excluded rows equal master rows with tier excluded",
+      "holds": true
+    },
+    {
+      "check": "SIC reconciliation total equals master rows",
+      "holds": true
+    },
+    {
+      "check": "every in-scope SIC reconciles with the archive",
+      "holds": true
+    },
+    {
+      "check": "census reconciliation identities hold",
+      "holds": true
+    }
+  ],
+  "all_checks_hold": true
+}

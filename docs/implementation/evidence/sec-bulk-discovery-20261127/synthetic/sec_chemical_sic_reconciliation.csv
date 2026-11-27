@@ -1,0 +1,18 @@
+sic,sic_description,sic_bucket,archive_records,master_rows,core,adjacent,review_required,excluded,not_classified,persisted,census_only,reconciles
+2800,Chemicals & Allied Products,primary_range,1,1,0,0,1,0,0,0,0,yes
+2810,Industrial Inorganic Chemicals,primary_range,1,1,1,0,0,0,0,0,0,yes
+2820,,primary_range,0,0,0,0,0,0,0,0,0,yes
+2821,"Plastic Materials, Synth Resins",primary_range,1,1,1,0,0,0,0,0,0,yes
+2833,,hard_excluded,0,0,0,0,0,0,0,0,0,yes
+2834,Pharmaceutical Preparations,hard_excluded,1,1,0,0,0,1,0,0,1,yes
+2835,,hard_excluded,0,0,0,0,0,0,0,0,0,yes
+2836,Biological Products (No Diagnostic Substances),hard_excluded,1,1,0,0,0,1,0,0,1,yes
+2840,"Soap, Detergents, Cleang Preparations, Perfumes, Cosmetics",primary_range,1,1,0,0,1,0,0,0,0,yes
+2842,,primary_range,0,0,0,0,0,0,0,0,0,yes
+2844,"Perfumes, Cosmetics & Other Toilet",primary_range,1,1,0,0,1,0,0,0,0,yes
+2851,"Paints, Varnishes, Lacquers, Enamels & Allied Prods",primary_range,1,1,0,1,0,0,0,0,0,yes
+2860,Industrial Organic Chemicals,primary_range,1,1,0,0,0,1,0,0,0,yes
+2870,Agricultural Chemicals,primary_range,1,1,1,0,0,0,0,0,0,yes
+2890,,primary_range,0,0,0,0,0,0,0,0,0,yes
+2891,Adhesives & Sealants,primary_range,1,1,1,0,0,0,0,0,0,yes
+TOTAL,,,11,11,4,1,3,3,0,0,2,yes

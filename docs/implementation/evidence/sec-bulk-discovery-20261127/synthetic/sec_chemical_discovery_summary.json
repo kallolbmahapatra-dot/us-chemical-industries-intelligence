@@ -1,0 +1,374 @@
+{
+  "qualification": "Complete set of SEC filer records discovered from the specified SEC bulk submissions snapshot, filtered and classified under the documented CII SIC and eligibility rules.",
+  "not_a_claim": "This is not a list of every chemical company in the United States: SEC SIC is an initial discovery index, not a business taxonomy, and companies that do not file with SEC are absent.",
+  "data_label": "synthetic_test_data",
+  "generated_at": "2026-11-27T09:14:42.846826+00:00",
+  "generator": {
+    "name": "cii.catalogue.census_export",
+    "version": "1.0.0"
+  },
+  "run": {
+    "run_id": "f604741c-9339-43fb-b0ce-f8380221c4f6",
+    "status": "partial",
+    "dry_run": true,
+    "persisted": false,
+    "rules_version": "1.1.0-proposed",
+    "started_at": "2026-11-27T09:14:42.832375+00:00",
+    "finished_at": "2026-11-27T09:14:42.839649+00:00",
+    "candidate_manifest_artifact_id": null,
+    "candidate_set_sha256": "216d7204086152b208d2c4313153a8d25819c85052dd13e03526fca54bf61c3e"
+  },
+  "source": {
+    "source": "bulk_submissions_zip",
+    "acquisition": "local_file",
+    "file_name": "synthetic_submissions.zip",
+    "byte_size": 8057,
+    "sha256": "7043ef620f07d53581b963344fbe95ae7761e07c5b25df4ee7a098c4f77b15aa",
+    "note": "local file; not an SEC response observed by CII",
+    "archive": {
+      "declared_entries": 18,
+      "entries_total": 18,
+      "declared_uncompressed_bytes": 12060,
+      "declared_compressed_bytes": 5923,
+      "entry_mtime_min": "2026-11-25T03:00:00",
+      "entry_mtime_max": "2026-11-25T03:00:00",
+      "unexpected_samples": []
+    },
+    "entry_naming_a24": "verified",
+    "reconciliation": [
+      {
+        "identity": "entries_total == main + page + unexpected + unsafe_name",
+        "left": 18,
+        "right": 18,
+        "holds": true
+      },
+      {
+        "identity": "main_entries == duplicate_extra + invalid_cik + records_examined",
+        "left": 15,
+        "right": 15,
+        "holds": true
+      },
+      {
+        "identity": "records_examined == valid_records + invalid_records",
+        "left": 14,
+        "right": 14,
+        "holds": true
+      },
+      {
+        "identity": "valid_records == sum(sic buckets)",
+        "left": 13,
+        "right": 13,
+        "holds": true
+      },
+      {
+        "identity": "unique_valid_ciks == valid_records",
+        "left": 13,
+        "right": 13,
+        "holds": true
+      },
+      {
+        "identity": "valid_records == decided_by_scan + decided_by_parse",
+        "left": 13,
+        "right": 13,
+        "holds": true
+      },
+      {
+        "identity": "candidates == sum(candidate buckets)",
+        "left": 9,
+        "right": 9,
+        "holds": true
+      },
+      {
+        "identity": "candidates == census candidates",
+        "left": 9,
+        "right": 9,
+        "holds": true
+      },
+      {
+        "identity": "candidates == new + changed + unchanged + failed + preview",
+        "left": 9,
+        "right": 9,
+        "holds": true
+      },
+      {
+        "identity": "known_issuers == known_valid + known_invalid + known_absent",
+        "left": 0,
+        "right": 0,
+        "holds": true
+      }
+    ],
+    "candidate_set_sha256": "216d7204086152b208d2c4313153a8d25819c85052dd13e03526fca54bf61c3e"
+  },
+  "discovery_config": {
+    "sic_range": [
+      2800,
+      2899
+    ],
+    "hard_exclusions": [
+      "2833",
+      "2834",
+      "2835",
+      "2836"
+    ],
+    "supplemental_sics": [],
+    "include_known_issuers": true,
+    "known_issuers": 0,
+    "nominated_issuers": 0,
+    "nominations_source": "issuer.discovery_presence = nominated",
+    "observation_source": "bulk_submissions_zip",
+    "zip_limits": {
+      "max_entry_uncompressed_bytes": 52428800,
+      "max_total_uncompressed_bytes": 21474836480,
+      "max_compression_ratio": 200,
+      "max_entries": 5000000,
+      "sic_scan_bytes": 8192
+    },
+    "dry_run": true
+  },
+  "counts": {
+    "scanned": 14,
+    "candidates": 9,
+    "new": 0,
+    "changed": 0,
+    "unchanged": 0,
+    "missing": 0,
+    "missing_newly_marked": 0,
+    "failed": 0,
+    "invalid": 1,
+    "excluded_by_sic": {
+      "2834": 1,
+      "2836": 1,
+      "6022": 1,
+      "none": 1
+    },
+    "by_sic": {
+      "2800": 1,
+      "2810": 1,
+      "2821": 1,
+      "2840": 1,
+      "2844": 1,
+      "2851": 1,
+      "2860": 1,
+      "2870": 1,
+      "2891": 1
+    },
+    "archive_declared_entries": 18,
+    "archive_entries_total": 18,
+    "archive_main_entries": 15,
+    "archive_page_entries": 3,
+    "archive_unexpected_entries": 0,
+    "archive_unsafe_name_entries": 0,
+    "archive_entries_over_size_cap": 0,
+    "archive_entries_over_ratio_cap": 0,
+    "archive_entries_encrypted": 0,
+    "archive_entries_unsupported_compression": 0,
+    "archive_duplicate_extra_entries": 1,
+    "archive_duplicate_conflicting_ciks": 0,
+    "archive_invalid_cik_entries": 0,
+    "records_examined": 14,
+    "records_valid": 13,
+    "records_invalid": 1,
+    "unique_valid_ciks": 13,
+    "decided_by_scan": 2,
+    "decided_by_parse": 11,
+    "sic_buckets": {
+      "hard_excluded": 2,
+      "missing": 1,
+      "outside_range": 1,
+      "primary_range": 9
+    },
+    "candidate_buckets": {
+      "primary_range": 9
+    },
+    "candidate_reasons": {
+      "primary_sic_range": 9
+    },
+    "invalid_reasons": {
+      "json_invalid": 1
+    },
+    "classification": {
+      "adjacent": 1,
+      "core": 4,
+      "excluded": 1,
+      "review_required": 3
+    },
+    "hard_excluded_listed": 2,
+    "known_issuers": 0,
+    "known_valid_in_archive": 0,
+    "known_absent_from_archive": 0,
+    "known_invalid_in_archive": 0,
+    "reconciliation_failures": 0,
+    "newly_eligible": 5,
+    "left_eligible": 0,
+    "became_excluded": 0,
+    "review_required": 3,
+    "reappeared": 0
+  },
+  "archive_sic_distribution": {
+    "2800": 1,
+    "2810": 1,
+    "2821": 1,
+    "2834": 1,
+    "2836": 1,
+    "2840": 1,
+    "2844": 1,
+    "2851": 1,
+    "2860": 1,
+    "2870": 1,
+    "2891": 1,
+    "6022": 1,
+    "missing": 1
+  },
+  "reconciliation": [
+    {
+      "identity": "entries_total == main + page + unexpected + unsafe_name",
+      "left": 18,
+      "right": 18,
+      "holds": true
+    },
+    {
+      "identity": "main_entries == duplicate_extra + invalid_cik + records_examined",
+      "left": 15,
+      "right": 15,
+      "holds": true
+    },
+    {
+      "identity": "records_examined == valid_records + invalid_records",
+      "left": 14,
+      "right": 14,
+      "holds": true
+    },
+    {
+      "identity": "valid_records == sum(sic buckets)",
+      "left": 13,
+      "right": 13,
+      "holds": true
+    },
+    {
+      "identity": "unique_valid_ciks == valid_records",
+      "left": 13,
+      "right": 13,
+      "holds": true
+    },
+    {
+      "identity": "valid_records == decided_by_scan + decided_by_parse",
+      "left": 13,
+      "right": 13,
+      "holds": true
+    },
+    {
+      "identity": "candidates == sum(candidate buckets)",
+      "left": 9,
+      "right": 9,
+      "holds": true
+    },
+    {
+      "identity": "candidates == census candidates",
+      "left": 9,
+      "right": 9,
+      "holds": true
+    },
+    {
+      "identity": "candidates == new + changed + unchanged + failed + preview",
+      "left": 9,
+      "right": 9,
+      "holds": true
+    },
+    {
+      "identity": "known_issuers == known_valid + known_invalid + known_absent",
+      "left": 0,
+      "right": 0,
+      "holds": true
+    }
+  ],
+  "master_catalogue": {
+    "rows": 11,
+    "discovery_candidates": 9,
+    "census_only_hard_excluded": 2,
+    "persisted": 0,
+    "by_eligibility_tier": {
+      "adjacent": 1,
+      "core": 4,
+      "excluded": 3,
+      "review_required": 3
+    },
+    "candidates_by_eligibility_tier": {
+      "adjacent": 1,
+      "core": 4,
+      "excluded": 1,
+      "review_required": 3
+    },
+    "by_business_category": {
+      "adhesives_sealants": 1,
+      "agricultural_chemicals": 1,
+      "industrial_inorganic": 1,
+      "non_operating_entity": 1,
+      "paints_coatings": 1,
+      "personal_care_consumer": 1,
+      "pharma_biotech_diagnostics": 2,
+      "plastics_resins_elastomers": 1,
+      "soaps_detergents_cleaning": 1,
+      "unknown": 1
+    },
+    "by_review_status": {
+      "auto_approved": 4,
+      "excluded_by_rule": 3,
+      "review_required": 3,
+      "spot_check": 1
+    },
+    "by_discovery_reason": {
+      "hard_excluded_sic": 2,
+      "primary_sic_range": 9
+    },
+    "by_legal_domicile_class": {
+      "code_not_in_us_reference": 1,
+      "us_state_or_dc": 10
+    },
+    "by_us_domiciled": {
+      "": 1,
+      "True": 10
+    },
+    "by_business_address_foreign_flag": {
+      "0": 10,
+      "1": 1
+    },
+    "by_sec_reporting_status": {
+      "active": 10,
+      "never_periodic": 1
+    },
+    "by_exchange_listing_status": {
+      "listed": 9,
+      "not_listed": 1,
+      "unknown": 1
+    },
+    "review_required_rows": 4,
+    "excluded_rows": 3
+  },
+  "transitions": {
+    "newly_eligible": 5,
+    "left_eligible": 0,
+    "became_excluded": 0,
+    "review_required": 3,
+    "reappeared": 0
+  },
+  "known_absent_from_archive": [],
+  "known_invalid_in_archive": [],
+  "availability": {
+    "preflight_batch": null,
+    "assessed": 0,
+    "failed": 0,
+    "not_assessed": 11,
+    "by_published_tier": {},
+    "by_companyfacts_status": {},
+    "with_periodic_filing_in_365d": 0
+  },
+  "limitations": [
+    "SIC is the discovery index: an issuer whose primary SEC SIC is outside 2800-2899 is found only as a known issuer, a reviewer nomination (G §4.1) or through supplemental SICs (none approved; D-06).",
+    "SIC 2833-2836 filers are listed as excluded census rows and never catalogued (HR_SIC_PHARMA).",
+    "An in-range SIC is never research-eligible by itself: auto-approval also needs an 'operating' entity type and no review keyword (ADR-0007); everything else is review_required.",
+    "Keyword signals read the conformed name only until Item 1 excerpts are ingested; business descriptions are not used yet, so borderline issuers stay review_required.",
+    "legal_domicile_class 'code_not_in_us_reference' marks an incorporation code outside the US seed of ref_edgar_location_code; us_domiciled stays empty (D-08) until the SEC foreign codes are loaded.",
+    "sec_reporting_status uses the submissions 'recent' block only; issuers whose older filings sit in page files may read 'unknown'.",
+    "The bulk ZIP is published nightly by SEC; a census is up to about a day stale."
+  ]
+}
