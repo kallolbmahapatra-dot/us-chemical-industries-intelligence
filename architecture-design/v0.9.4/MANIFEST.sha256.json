@@ -73,7 +73,7 @@
     "reference/cii_ref/nt_part2_parser.py": "a4502e3e8f8c9fc8d2785472f09a9d3cdf4e1fd265972bb0f1aaee8aec355cbd",
     "reference/cii_ref/rule_12b25.py": "145e79b2222684071cb9878d6c31572d6f43909ad488e490cc7e387f48103acd",
     "registers/ASSUMPTIONS_REGISTER.md": "b8d8650da2afb5ed28588f905d4c0efb36bdae054fef7fbf7b75c4850c0ec057",
-    "registers/REVIEW_DEFECT_LEDGER.md": "dbee442e7251d24d042f8872608c257404a77753c3841cfebd73b4ff7b22e3ef",
+    "registers/REVIEW_DEFECT_LEDGER.md": "ec7ab05bdc887e5126e692bac95433ba33382a447cd21a93d9b3693235f4b584",
     "registers/RISK_REGISTER.md": "203cdfca1d3bc79c2772b9603ae6512ea7cb5cc2594c523655baaede6f7a236c",
     "registers/UNRESOLVED_DECISIONS_REGISTER.md": "942a86e32b308fce09839baa3fa2f5571e0b71e7e2c9d8800ccefc657d4b3070",
     "specs/availability_rules.v1.1.yaml": "5bc7007f16edfb02309693a7167339b548b5ef5f13c23bed0d474caad5c0cb46",
