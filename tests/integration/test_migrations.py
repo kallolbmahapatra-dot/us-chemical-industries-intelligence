@@ -162,10 +162,9 @@ def test_0014_allows_supabase_admin_membership_and_rejects_cii_membership(
             connection.execute(text(f"GRANT cii_eval TO {bridge}"))
             connection.execute(text(f"GRANT {bridge} TO cii_worker"))
         bridge_created = True
-        with pytest.raises(DBAPIError, match="must not inherit another CII role"):
-            with engine.begin() as connection:
-                connection.execute(text("SET ROLE cii_migrator"))
-                upgrade(connection, "0014")
+        with pytest.raises(DBAPIError, match="must not inherit another CII role"), engine.begin() as connection:
+            connection.execute(text("SET ROLE cii_migrator"))
+            upgrade(connection, "0014")
 
         # Remove the intermediary path before proving that 0014 now succeeds.
         with engine.begin() as connection:
