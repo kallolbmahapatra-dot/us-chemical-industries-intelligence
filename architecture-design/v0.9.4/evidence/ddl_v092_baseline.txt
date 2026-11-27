@@ -1,0 +1,6 @@
+# ../v0.9.2/E_DATA_MODEL.md: all 13 sql blocks executed on a fresh database: ok
+tables=42
+views=7
+user triggers=0
+RLS policies=0
+(0.9.2 §3.13 contains no executable statements: its role model exists only as comments)

@@ -1,0 +1,8 @@
+baseline (unmutated): PASS (24 passed)
+M01 KILLED   C-14 membership check removed  (12 failed, 12 passed)
+M02 KILLED   C-14 member-side condition dropped (the 0.9.3 predicate)  (1 failed, 23 passed)
+M03 SURVIVED (expected: stricter predicate) C-14 granted-side condition dropped (stricter: a CII role may not be a member of any role)  (24 passed)
+M04 KILLED   role-attribute check removed  (9 failed, 15 passed)
+M05 KILLED   role-existence check removed  (1 failed, 23 passed)
+M06 KILLED   C-14 cii_migrator missing from the member-side list  (2 failed, 22 passed)
+RESULT PASS: 5/5 required mutants killed

@@ -1,0 +1,56 @@
+# CII chunking strategies and experiment protocol — PROPOSED v1.0.0 (ADR-0010, H §2, L §3).
+# Package 0.9.1 (R2-01): selection uses the dev subset only; held-out cases are scored once, after the retrieval freeze.
+version: "1.0.0"
+status: proposed
+token_estimate: "ceil(chars / 4)"                       # deterministic estimate; tokenizer of the IIT model is unknown
+embedding_input_cap_factor: 0.8                         # chunks never exceed 0.8 x capabilities.embeddings.max_input_tokens
+contextual_header_template: "{issuer_names} | {form} | period {report_date} | filed {filing_date} | {section_title}"
+
+chunkers:
+  - chunker_id: c1_fixed_window_v1
+    strategy: fixed_window
+    version: "1"
+    params: {target_tokens: 512, overlap_tokens: 64, respect_sections: false, contextual_header: false, break_on: whitespace}
+  - chunker_id: c2_section_recursive_v1
+    strategy: section_recursive
+    version: "1"
+    params: {target_tokens: 800, overlap_tokens: 100, respect_sections: true, contextual_header: true,
+             separators: ["\n\n", "\n", ". ", " "], tables: keep_whole_if_fits_else_split_rows_with_header}
+  - chunker_id: c3_section_paragraph_table_v1
+    strategy: section_paragraph_table_aware
+    version: "1"
+    params: {target_tokens: 400, overlap_tokens: 0, respect_sections: true, contextual_header: true,
+             pack: whole_paragraphs, tables: standalone, table_rows_per_chunk: 40, repeat_header_rows: true}
+
+experiment:
+  corpus: evaluation_sub_corpus                         # filings in bindings + same issuers' other corpus filings
+  index_id_pattern: "c{n}_expv1_{embedding_alias}"      # three segments per conventions §2.2, e.g. c2_expv1_e1
+  retrievers: [dense, lexical, hybrid]
+  final_k: 10
+  metrics: [recall_at_5, recall_at_10, mrr_at_10, any_hit_at_10, chunks_per_document, embedding_requests, index_bytes, latency_ms]
+  case_partition:                                       # from the errata overlay flag is_dev_subset (D-25)
+    tuning_and_selection: dev                           # dev cases that have gold evidence spans
+    confirmation: heldout                               # held-out cases with gold spans; never scored before the freeze
+  tuned_parameters: {rrf_k: [20, 60, 100], dense_k: [20, 40, 80], lexical_k: [20, 40, 80]}
+  selection_rule:
+    cases: dev                                          # the only cases whose metrics the selection may read
+    primary: "max hybrid recall_at_10 (macro) on dev cases with gold spans"
+    tie_threshold: "max(0.02, 1 / n_dev_cases_with_gold_spans)"   # differences below one dev case are ties
+    tie_breakers: [hybrid_recall_at_5, hybrid_mrr_at_10, lower_embedding_requests, chunker_id_ascending]
+    output: "reports/retrieval_selection_<date>.md + JSON (dev metrics only)"
+  freeze:                                               # E §3.11 evaluation_freeze, kind = retrieval
+    kind: retrieval
+    frozen_fields: [chunker_id, chunker_config_hash, retriever_mode, rrf_k, dense_k, lexical_k, final_k,
+                    per_issuer_min_rules, sufficiency_thresholds, embedding_model_id, embedding_canary_hash,
+                    lexical_mode, lexical_config_hash]
+    requires: [selection_report_committed, dev_run_ids_recorded]
+    immutable: true                                     # a change creates a new freeze; both runs are reported
+  heldout_confirmation:
+    run_after: retrieval_freeze                         # evaluation_run.case_selection in (heldout, all) needs freeze_id
+    config_must_equal_freeze: true                      # sha256 of the run's frozen fields == freeze config_hash, else EVAL_FREEZE_MISMATCH
+    may_change_selection: false                         # held-out results are reported, never used to re-select
+  after_selection:
+    winner_status: selected
+    serving_index_id_pattern: "{chunker_short}_v1_{embedding_alias}"
+    serving_index_scope: frozen_corpus_manifest         # retrieval-readiness of every verified document is an M6 exit criterion
+    retire_experiment_collections_after: m6_report_frozen

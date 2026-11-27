@@ -1,0 +1,93 @@
+# sql/0001 ... 0014 applied as cii_migrator to a fresh database: ok
+## object counts
+kind | count
+tables | 43
+views | 7
+user triggers | 29
+RLS policies | 147
+tables without RLS | 0
+(5 rows)
+## role attributes
+rolname | rolsuper | rolcreaterole | rolbypassrls | rolcanlogin
+cii_app | f | f | f | t
+cii_eval | f | f | f | t
+cii_migrator | f | f | f | t
+cii_worker | f | f | f | t
+(4 rows)
+## memberships among CII roles (expected: none)
+role | member
+(0 rows)
+## privileges on evaluation tables (S=select I=insert U=update D=delete T=truncate)
+table_name | cii_worker | cii_app | cii_eval
+evaluation_audit_log |  |  | S
+evaluation_binding |  |  | SIUD
+evaluation_case |  |  | SIU
+evaluation_freeze | S |  | SIU
+evaluation_result |  |  | SIU
+evaluation_run | S |  | SIU
+evidence_pack | S |  | SIU
+gold_annotation |  |  | SIUD
+(8 rows)
+## CREATE on schema cii (expected: owner only)
+role | can_create
+cii_worker | f
+cii_app | f
+cii_eval | f
+cii_migrator | t
+(4 rows)
+## guard functions: SECURITY DEFINER, fixed search_path, EXECUTE for PUBLIC
+proname | security_definer | config | public_execute | owner
+eval_binding_set_digest | t | search_path=pg_catalog, pg_temp | f | cii_migrator
+eval_case_set_digest | t | search_path=pg_catalog, pg_temp | f | cii_migrator
+eval_gold_set_digest | t | search_path=pg_catalog, pg_temp | f | cii_migrator
+eval_linked_query | t | search_path=pg_catalog, pg_temp | f | cii_migrator
+tg_eval_audit | t | search_path=pg_catalog, pg_temp | f | cii_migrator
+tg_eval_audit_guard | t | search_path=pg_catalog, pg_temp | f | cii_migrator
+tg_eval_binding_guard | t | search_path=pg_catalog, pg_temp | f | cii_migrator
+tg_eval_case_guard | t | search_path=pg_catalog, pg_temp | f | cii_migrator
+tg_eval_freeze_guard | t | search_path=pg_catalog, pg_temp | f | cii_migrator
+tg_eval_gold_guard | t | search_path=pg_catalog, pg_temp | f | cii_migrator
+tg_eval_linked_query_guard | t | search_path=pg_catalog, pg_temp | f | cii_migrator
+tg_eval_no_truncate | t | search_path=pg_catalog, pg_temp | f | cii_migrator
+tg_eval_pack_guard | t | search_path=pg_catalog, pg_temp | f | cii_migrator
+tg_eval_result_guard | t | search_path=pg_catalog, pg_temp | f | cii_migrator
+tg_eval_run_guard | t | search_path=pg_catalog, pg_temp | f | cii_migrator
+(15 rows)
+## triggers on protected tables
+table_name | tgname | tgenabled
+answer_evidence | trg_eval_ae_guard | O
+answer_evidence | trg_eval_no_truncate | O
+evaluation_audit_log | trg_eval_audit_guard | O
+evaluation_audit_log | trg_eval_no_truncate | O
+evaluation_binding | trg_eval_audit | O
+evaluation_binding | trg_eval_binding_guard | O
+evaluation_binding | trg_eval_no_truncate | O
+evaluation_case | trg_eval_audit | O
+evaluation_case | trg_eval_case_guard | O
+evaluation_case | trg_eval_no_truncate | O
+evaluation_freeze | trg_eval_audit | O
+evaluation_freeze | trg_eval_freeze_guard | O
+evaluation_freeze | trg_eval_no_truncate | O
+evaluation_result | trg_eval_audit | O
+evaluation_result | trg_eval_no_truncate | O
+evaluation_result | trg_eval_result_guard | O
+evaluation_run | trg_eval_audit | O
+evaluation_run | trg_eval_no_truncate | O
+evaluation_run | trg_eval_run_guard | O
+evidence_pack | trg_eval_audit | O
+evidence_pack | trg_eval_no_truncate | O
+evidence_pack | trg_eval_pack_guard | O
+gold_annotation | trg_eval_audit | O
+gold_annotation | trg_eval_gold_guard | O
+gold_annotation | trg_eval_no_truncate | O
+query_run | trg_eval_no_truncate | O
+query_run | trg_eval_qr_guard | O
+query_step | trg_eval_no_truncate | O
+query_step | trg_eval_qs_guard | O
+(29 rows)
+## RESTRICTIVE policies
+tablename | policyname | roles | permissive
+answer_evidence | p_no_eval_rows | {cii_app,cii_worker} | RESTRICTIVE
+query_run | p_no_eval_rows | {cii_app,cii_worker} | RESTRICTIVE
+query_step | p_no_eval_rows | {cii_app,cii_worker} | RESTRICTIVE
+(3 rows)

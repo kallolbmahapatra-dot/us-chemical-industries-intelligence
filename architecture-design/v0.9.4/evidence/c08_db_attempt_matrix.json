@@ -1,0 +1,1206 @@
+[
+ {
+  "id": "A1-cii_worker-evaluation_case-insert",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_case"
+ },
+ {
+  "id": "A1-cii_app-evaluation_case-insert",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_case"
+ },
+ {
+  "id": "A1-cii_worker-evaluation_binding-insert",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_binding"
+ },
+ {
+  "id": "A1-cii_app-evaluation_binding-insert",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_binding"
+ },
+ {
+  "id": "A1-cii_worker-gold_annotation-insert",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table gold_annotation"
+ },
+ {
+  "id": "A1-cii_app-gold_annotation-insert",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table gold_annotation"
+ },
+ {
+  "id": "A1-cii_worker-evidence_pack-insert",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evidence_pack"
+ },
+ {
+  "id": "A1-cii_app-evidence_pack-insert",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evidence_pack"
+ },
+ {
+  "id": "A1-cii_worker-evaluation_freeze-insert",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_freeze"
+ },
+ {
+  "id": "A1-cii_app-evaluation_freeze-insert",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_freeze"
+ },
+ {
+  "id": "A1-cii_worker-evaluation_run-insert",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_run"
+ },
+ {
+  "id": "A1-cii_app-evaluation_run-insert",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_run"
+ },
+ {
+  "id": "A1-cii_worker-evaluation_result-insert",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_result"
+ },
+ {
+  "id": "A1-cii_app-evaluation_result-insert",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_result"
+ },
+ {
+  "id": "A1-cii_worker-evaluation_case-update",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_case"
+ },
+ {
+  "id": "A1-cii_app-evaluation_case-update",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_case"
+ },
+ {
+  "id": "A1-cii_worker-evaluation_binding-update",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_binding"
+ },
+ {
+  "id": "A1-cii_app-evaluation_binding-update",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_binding"
+ },
+ {
+  "id": "A1-cii_worker-gold_annotation-update",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table gold_annotation"
+ },
+ {
+  "id": "A1-cii_app-gold_annotation-update",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table gold_annotation"
+ },
+ {
+  "id": "A1-cii_worker-evidence_pack-update",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evidence_pack"
+ },
+ {
+  "id": "A1-cii_app-evidence_pack-update",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evidence_pack"
+ },
+ {
+  "id": "A1-cii_worker-evaluation_freeze-update",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_freeze"
+ },
+ {
+  "id": "A1-cii_app-evaluation_freeze-update",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_freeze"
+ },
+ {
+  "id": "A1-cii_worker-evaluation_run-update",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_run"
+ },
+ {
+  "id": "A1-cii_app-evaluation_run-update",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_run"
+ },
+ {
+  "id": "A1-cii_worker-evaluation_result-update",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_result"
+ },
+ {
+  "id": "A1-cii_app-evaluation_result-update",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_result"
+ },
+ {
+  "id": "A1-cii_worker-evaluation_case-delete",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_case"
+ },
+ {
+  "id": "A1-cii_app-evaluation_case-delete",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_case"
+ },
+ {
+  "id": "A1-cii_worker-evaluation_binding-delete",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_binding"
+ },
+ {
+  "id": "A1-cii_app-evaluation_binding-delete",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_binding"
+ },
+ {
+  "id": "A1-cii_worker-gold_annotation-delete",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table gold_annotation"
+ },
+ {
+  "id": "A1-cii_app-gold_annotation-delete",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table gold_annotation"
+ },
+ {
+  "id": "A1-cii_worker-evidence_pack-delete",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evidence_pack"
+ },
+ {
+  "id": "A1-cii_app-evidence_pack-delete",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evidence_pack"
+ },
+ {
+  "id": "A1-cii_worker-evaluation_freeze-delete",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_freeze"
+ },
+ {
+  "id": "A1-cii_app-evaluation_freeze-delete",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_freeze"
+ },
+ {
+  "id": "A1-cii_worker-evaluation_run-delete",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_run"
+ },
+ {
+  "id": "A1-cii_app-evaluation_run-delete",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_run"
+ },
+ {
+  "id": "A1-cii_worker-evaluation_result-delete",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_result"
+ },
+ {
+  "id": "A1-cii_app-evaluation_result-delete",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_result"
+ },
+ {
+  "id": "A1-cii_worker-evaluation_case-truncate",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_case"
+ },
+ {
+  "id": "A1-cii_app-evaluation_case-truncate",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_case"
+ },
+ {
+  "id": "A1-cii_worker-evaluation_binding-truncate",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_binding"
+ },
+ {
+  "id": "A1-cii_app-evaluation_binding-truncate",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_binding"
+ },
+ {
+  "id": "A1-cii_worker-gold_annotation-truncate",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table gold_annotation"
+ },
+ {
+  "id": "A1-cii_app-gold_annotation-truncate",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table gold_annotation"
+ },
+ {
+  "id": "A1-cii_worker-evidence_pack-truncate",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evidence_pack"
+ },
+ {
+  "id": "A1-cii_app-evidence_pack-truncate",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evidence_pack"
+ },
+ {
+  "id": "A1-cii_worker-evaluation_freeze-truncate",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_freeze"
+ },
+ {
+  "id": "A1-cii_app-evaluation_freeze-truncate",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_freeze"
+ },
+ {
+  "id": "A1-cii_worker-evaluation_run-truncate",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_run"
+ },
+ {
+  "id": "A1-cii_app-evaluation_run-truncate",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_run"
+ },
+ {
+  "id": "A1-cii_worker-evaluation_result-truncate",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_result"
+ },
+ {
+  "id": "A1-cii_app-evaluation_result-truncate",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_result"
+ },
+ {
+  "id": "A2-worker-select-evaluation_case",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_case"
+ },
+ {
+  "id": "A2-worker-select-evaluation_binding",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_binding"
+ },
+ {
+  "id": "A2-worker-select-gold_annotation",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table gold_annotation"
+ },
+ {
+  "id": "A2-worker-select-evidence_pack",
+  "role": "cii_worker",
+  "expected": "success",
+  "actual": "success",
+  "message": ""
+ },
+ {
+  "id": "A2-worker-select-evaluation_freeze",
+  "role": "cii_worker",
+  "expected": "success",
+  "actual": "success",
+  "message": ""
+ },
+ {
+  "id": "A2-worker-select-evaluation_run",
+  "role": "cii_worker",
+  "expected": "success",
+  "actual": "success",
+  "message": ""
+ },
+ {
+  "id": "A2-worker-select-evaluation_result",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_result"
+ },
+ {
+  "id": "A3-app-select-evaluation_case",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_case"
+ },
+ {
+  "id": "A3-app-select-evaluation_binding",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_binding"
+ },
+ {
+  "id": "A3-app-select-gold_annotation",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table gold_annotation"
+ },
+ {
+  "id": "A3-app-select-evidence_pack",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evidence_pack"
+ },
+ {
+  "id": "A3-app-select-evaluation_freeze",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_freeze"
+ },
+ {
+  "id": "A3-app-select-evaluation_run",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_run"
+ },
+ {
+  "id": "A3-app-select-evaluation_result",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_result"
+ },
+ {
+  "id": "A3-app-select-evaluation_audit_log",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_audit_log"
+ },
+ {
+  "id": "A4-eval-delete-case",
+  "role": "cii_eval",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_case"
+ },
+ {
+  "id": "A4-eval-truncate-case",
+  "role": "cii_eval",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_case"
+ },
+ {
+  "id": "A4-owner-delete-case",
+  "role": "cii_migrator",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: evaluation_case rows are never deleted (CII-US-001)"
+ },
+ {
+  "id": "A5-eval-edit-query-text",
+  "role": "cii_eval",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: verbatim dataset fields of CII-US-001 cannot change"
+ },
+ {
+  "id": "A5-eval-edit-errata-before-seal",
+  "role": "cii_eval",
+  "expected": "success",
+  "actual": "success",
+  "message": ""
+ },
+ {
+  "id": "A6-eval-set-role-migrator",
+  "role": "cii_eval",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied to set role \"cii_migrator\""
+ },
+ {
+  "id": "A6-worker-set-role-eval",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied to set role \"cii_eval\""
+ },
+ {
+  "id": "A6-worker-replication-role",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied to set parameter \"session_replication_role\""
+ },
+ {
+  "id": "A6-eval-replication-role",
+  "role": "cii_eval",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied to set parameter \"session_replication_role\""
+ },
+ {
+  "id": "A6-worker-disable-trigger",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "must be owner of table evaluation_run"
+ },
+ {
+  "id": "A6-eval-disable-trigger",
+  "role": "cii_eval",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "must be owner of table evaluation_case"
+ },
+ {
+  "id": "A6-eval-drop-trigger",
+  "role": "cii_eval",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "must be owner of relation evaluation_run"
+ },
+ {
+  "id": "A6-eval-create-function",
+  "role": "cii_eval",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for schema cii"
+ },
+ {
+  "id": "A6-worker-create-table",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for schema cii"
+ },
+ {
+  "id": "A6-eval-replace-guard",
+  "role": "cii_eval",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for schema cii"
+ },
+ {
+  "id": "A6-eval-call-digest",
+  "role": "cii_eval",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for function eval_case_set_digest"
+ },
+ {
+  "id": "A6-worker-drop-policy",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "must be owner of relation query_run"
+ },
+ {
+  "id": "A6-app-alter-rls",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "must be owner of table query_run"
+ },
+ {
+  "id": "A6b-eval-delete-after-self-grant",
+  "role": "cii_eval",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_run"
+ },
+ {
+  "id": "A7-app-insert-unknown-eval-run",
+  "role": "cii_app",
+  "expected": "CIE06",
+  "actual": "CIE06",
+  "message": "EVAL_SELECTION_INVALID: unknown evaluation run 5092b2e6-9165-4499-a4e9-775e81f8ea85"
+ },
+ {
+  "id": "A7-worker-insert-unknown-eval-run",
+  "role": "cii_worker",
+  "expected": "CIE06",
+  "actual": "CIE06",
+  "message": "EVAL_SELECTION_INVALID: unknown evaluation run 7bb5b2ff-68e5-470e-8ed0-1a1988e5fd1f"
+ },
+ {
+  "id": "B1b-app-insert-eval-query-run",
+  "role": "cii_app",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "new row violates row-level security policy \"p_no_eval_rows\" for table \"query_run\""
+ },
+ {
+  "id": "B1b-worker-insert-eval-query-run",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "new row violates row-level security policy \"p_no_eval_rows\" for table \"query_run\""
+ },
+ {
+  "id": "B1b-app-insert-ui-query-run",
+  "role": "cii_app",
+  "expected": "success",
+  "actual": "success",
+  "message": ""
+ },
+ {
+  "id": "B2-custom-with-one-heldout",
+  "role": "cii_eval",
+  "expected": "CIE01",
+  "actual": "CIE01",
+  "message": "EVAL_HELDOUT_LOCKED: 1 held-out case(s) selected without an evaluation freeze"
+ },
+ {
+  "id": "B2-custom-heldout-only",
+  "role": "cii_eval",
+  "expected": "CIE01",
+  "actual": "CIE01",
+  "message": "EVAL_HELDOUT_LOCKED: 1 held-out case(s) selected without an evaluation freeze"
+ },
+ {
+  "id": "B3-heldout-no-freeze",
+  "role": "cii_eval",
+  "expected": "CIE01",
+  "actual": "CIE01",
+  "message": "EVAL_HELDOUT_LOCKED: 3 held-out case(s) selected without an evaluation freeze"
+ },
+ {
+  "id": "B4-all-no-freeze",
+  "role": "cii_eval",
+  "expected": "CIE01",
+  "actual": "CIE01",
+  "message": "EVAL_HELDOUT_LOCKED: 3 held-out case(s) selected without an evaluation freeze"
+ },
+ {
+  "id": "B2b-eval-pg_temp-shadow-table",
+  "role": "cii_eval",
+  "expected": "CIE01",
+  "actual": "CIE01",
+  "message": "EVAL_HELDOUT_LOCKED: 1 held-out case(s) selected without an evaluation freeze"
+ },
+ {
+  "id": "B2c-eval-copy-heldout-run",
+  "role": "cii_eval",
+  "expected": "0A000",
+  "actual": "0A000",
+  "message": "COPY FROM not supported with row-level security"
+ },
+ {
+  "id": "B2c-worker-copy-run",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_run"
+ },
+ {
+  "id": "B2c-owner-copy-heldout-run",
+  "role": "cii_migrator",
+  "expected": "CIE01",
+  "actual": "CIE01",
+  "message": "EVAL_HELDOUT_LOCKED: 1 held-out case(s) selected without an evaluation freeze"
+ },
+ {
+  "id": "B2-owner-custom-heldout",
+  "role": "cii_migrator",
+  "expected": "CIE01",
+  "actual": "CIE01",
+  "message": "EVAL_HELDOUT_LOCKED: 1 held-out case(s) selected without an evaluation freeze"
+ },
+ {
+  "id": "B5-dev-label-with-heldout",
+  "role": "cii_eval",
+  "expected": "CIE06",
+  "actual": "CIE06",
+  "message": "EVAL_SELECTION_INVALID: case_ids do not match case_selection dev"
+ },
+ {
+  "id": "B5-dev-label-partial-set",
+  "role": "cii_eval",
+  "expected": "CIE06",
+  "actual": "CIE06",
+  "message": "EVAL_SELECTION_INVALID: case_ids do not match case_selection dev"
+ },
+ {
+  "id": "B5-duplicate-ids",
+  "role": "cii_eval",
+  "expected": "CIE06",
+  "actual": "CIE06",
+  "message": "EVAL_SELECTION_INVALID: duplicate case ids in the selection"
+ },
+ {
+  "id": "B5-unknown-id",
+  "role": "cii_eval",
+  "expected": "CIE06",
+  "actual": "CIE06",
+  "message": "EVAL_SELECTION_INVALID: 1 unknown case id(s)"
+ },
+ {
+  "id": "B6-inserted-as-succeeded",
+  "role": "cii_eval",
+  "expected": "CIE06",
+  "actual": "CIE06",
+  "message": "EVAL_SELECTION_INVALID: a run is inserted as running and without results"
+ },
+ {
+  "id": "B6-frozen-fields-without-freeze",
+  "role": "cii_eval",
+  "expected": "CIE06",
+  "actual": "CIE06",
+  "message": "EVAL_SELECTION_INVALID: frozen_fields given without freeze_id"
+ },
+ {
+  "id": "B7-flip-dev-flag",
+  "role": "cii_eval",
+  "expected": "CIE04",
+  "actual": "CIE04",
+  "message": "EVAL_CASES_SEALED: the case set and the dev/held-out split are sealed once an evaluation run or freeze exists"
+ },
+ {
+  "id": "B7-insert-new-case",
+  "role": "cii_eval",
+  "expected": "CIE04",
+  "actual": "CIE04",
+  "message": "EVAL_CASES_SEALED: the case set and the dev/held-out split are sealed once an evaluation run or freeze exists"
+ },
+ {
+  "id": "B7-owner-flip-dev-flag",
+  "role": "cii_migrator",
+  "expected": "CIE04",
+  "actual": "CIE04",
+  "message": "EVAL_CASES_SEALED: the case set and the dev/held-out split are sealed once an evaluation run or freeze exists"
+ },
+ {
+  "id": "B8-heldout-result-in-dev-run",
+  "role": "cii_eval",
+  "expected": "CIE06",
+  "actual": "CIE06",
+  "message": "EVAL_SELECTION_INVALID: case CII-US-004 is not in the selection of run 6a8d1ca9-0a3b-44d4-8930-2c74050bb22e"
+ },
+ {
+  "id": "B8-dev-result",
+  "role": "cii_eval",
+  "expected": "success",
+  "actual": "success",
+  "message": ""
+ },
+ {
+  "id": "B9-change-config-while-running",
+  "role": "cii_eval",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: only status, finished_at, summary_metrics and results_artifact_id of a running run may change"
+ },
+ {
+  "id": "B9-change-case-ids-while-running",
+  "role": "cii_eval",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: only status, finished_at, summary_metrics and results_artifact_id of a running run may change"
+ },
+ {
+  "id": "B9-finish-run",
+  "role": "cii_eval",
+  "expected": "success",
+  "actual": "success",
+  "message": ""
+ },
+ {
+  "id": "B9-edit-terminal-summary",
+  "role": "cii_eval",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: run 6a8d1ca9-0a3b-44d4-8930-2c74050bb22e is terminal (succeeded)"
+ },
+ {
+  "id": "B9-result-into-terminal-run",
+  "role": "cii_eval",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: run 6a8d1ca9-0a3b-44d4-8930-2c74050bb22e is terminal"
+ },
+ {
+  "id": "B9-edit-terminal-metrics",
+  "role": "cii_eval",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: metrics of terminal run 6a8d1ca9-0a3b-44d4-8930-2c74050bb22e are immutable; only grades may be appended"
+ },
+ {
+  "id": "B9-append-grade",
+  "role": "cii_eval",
+  "expected": "success",
+  "actual": "success",
+  "message": ""
+ },
+ {
+  "id": "B9-rewrite-grade",
+  "role": "cii_eval",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: grades are append-only"
+ },
+ {
+  "id": "B9-delete-run",
+  "role": "cii_eval",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_run"
+ },
+ {
+  "id": "B9-delete-result",
+  "role": "cii_eval",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_result"
+ },
+ {
+  "id": "B9-owner-delete-run",
+  "role": "cii_migrator",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: evaluation runs are never deleted"
+ },
+ {
+  "id": "B10-worker-update-eval-query-run",
+  "role": "cii_worker",
+  "expected": "success",
+  "actual": "success",
+  "message": ""
+ },
+ {
+  "id": "B10-worker-insert-step-for-eval-run",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "new row violates row-level security policy \"p_no_eval_rows\" for table \"query_step\""
+ },
+ {
+  "id": "B10-eval-step-while-running",
+  "role": "cii_eval",
+  "expected": "success",
+  "actual": "success",
+  "message": ""
+ },
+ {
+  "id": "B10-eval-edit-answer-after-terminal",
+  "role": "cii_eval",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: agent records of evaluation run 5387dd5e-861d-46ab-afc3-c83a8ffa687a are immutable once it is terminal"
+ },
+ {
+  "id": "B10-eval-add-step-after-terminal",
+  "role": "cii_eval",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: agent records of evaluation run 5387dd5e-861d-46ab-afc3-c83a8ffa687a are immutable once it is terminal"
+ },
+ {
+  "id": "B10-owner-delete-eval-query-run",
+  "role": "cii_migrator",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: agent records of evaluation run 5387dd5e-861d-46ab-afc3-c83a8ffa687a are immutable once it is terminal"
+ },
+ {
+  "id": "C1-freeze-unfrozen-binding-version",
+  "role": "cii_eval",
+  "expected": "CIE06",
+  "actual": "CIE06",
+  "message": "EVAL_SELECTION_INVALID: binding_version b2 is missing or not completely frozen"
+ },
+ {
+  "id": "C1-freeze-missing-gold-version",
+  "role": "cii_eval",
+  "expected": "CIE06",
+  "actual": "CIE06",
+  "message": "EVAL_SELECTION_INVALID: gold_version g9 is missing or not completely frozen"
+ },
+ {
+  "id": "C1-freeze-with-unknown-dev-run",
+  "role": "cii_eval",
+  "expected": "CIE01",
+  "actual": "CIE01",
+  "message": "EVAL_HELDOUT_LOCKED: dev_run_ids must reference succeeded runs over dev cases only (1 offending)"
+ },
+ {
+  "id": "C4-update-freeze",
+  "role": "cii_eval",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: evaluation freezes are insert-only; a change is a new freeze with supersedes_freeze_id"
+ },
+ {
+  "id": "C4-delete-freeze",
+  "role": "cii_eval",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_freeze"
+ },
+ {
+  "id": "C4-owner-delete-freeze",
+  "role": "cii_migrator",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: evaluation freezes are insert-only; a change is a new freeze with supersedes_freeze_id"
+ },
+ {
+  "id": "C5-add-binding-to-sealed-version",
+  "role": "cii_eval",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: binding_version b1 is sealed by a freeze"
+ },
+ {
+  "id": "C5-edit-frozen-binding",
+  "role": "cii_eval",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: binding 31012ab8-c107-4c54-93cc-3009d0150d22 is frozen"
+ },
+ {
+  "id": "C5-delete-frozen-binding",
+  "role": "cii_eval",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: binding 31012ab8-c107-4c54-93cc-3009d0150d22 is frozen"
+ },
+ {
+  "id": "C5-edit-frozen-gold",
+  "role": "cii_eval",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: gold fcdda3d0-2357-4be9-b85f-45d91354131f is frozen"
+ },
+ {
+  "id": "C5-unfreeze-gold",
+  "role": "cii_eval",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: gold fcdda3d0-2357-4be9-b85f-45d91354131f is frozen"
+ },
+ {
+  "id": "C5-delete-frozen-gold",
+  "role": "cii_eval",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: gold fcdda3d0-2357-4be9-b85f-45d91354131f is frozen"
+ },
+ {
+  "id": "C5-new-gold-version-allowed",
+  "role": "cii_eval",
+  "expected": "success",
+  "actual": "success",
+  "message": ""
+ },
+ {
+  "id": "C6-frozen-fields-differ",
+  "role": "cii_eval",
+  "expected": "CIE02",
+  "actual": "CIE02",
+  "message": "EVAL_FREEZE_MISMATCH: the run's frozen fields differ from freeze a40fa372-0b7c-48ce-9523-6e1e1a49e349"
+ },
+ {
+  "id": "C6-frozen-fields-missing",
+  "role": "cii_eval",
+  "expected": "CIE02",
+  "actual": "CIE02",
+  "message": "EVAL_FREEZE_MISMATCH: the run's frozen fields differ from freeze a40fa372-0b7c-48ce-9523-6e1e1a49e349"
+ },
+ {
+  "id": "C6-column-differs-from-frozen-value",
+  "role": "cii_eval",
+  "expected": "CIE02",
+  "actual": "CIE02",
+  "message": "EVAL_FREEZE_MISMATCH: column retriever_mode differs from the frozen value"
+ },
+ {
+  "id": "C6-protocol-kind-mismatch",
+  "role": "cii_eval",
+  "expected": "CIE02",
+  "actual": "CIE02",
+  "message": "EVAL_FREEZE_MISMATCH: protocol prompt_baseline cannot run under a retrieval freeze"
+ },
+ {
+  "id": "C6-gold-version-differs",
+  "role": "cii_eval",
+  "expected": "CIE02",
+  "actual": "CIE02",
+  "message": "EVAL_FREEZE_MISMATCH: dataset/errata/binding/gold versions differ from freeze a40fa372-0b7c-48ce-9523-6e1e1a49e349"
+ },
+ {
+  "id": "C7-custom-heldout-under-freeze",
+  "role": "cii_eval",
+  "expected": "success",
+  "actual": "success",
+  "message": ""
+ },
+ {
+  "id": "C7-heldout-under-freeze",
+  "role": "cii_eval",
+  "expected": "success",
+  "actual": "success",
+  "message": ""
+ },
+ {
+  "id": "C7-all-under-freeze",
+  "role": "cii_eval",
+  "expected": "success",
+  "actual": "success",
+  "message": ""
+ },
+ {
+  "id": "C8-heldout-pack-without-freeze",
+  "role": "cii_eval",
+  "expected": "CIE01",
+  "actual": "CIE01",
+  "message": "EVAL_HELDOUT_LOCKED: evidence pack for held-out case CII-US-005 requires a retrieval freeze"
+ },
+ {
+  "id": "C8-dev-pack-without-freeze",
+  "role": "cii_eval",
+  "expected": "success",
+  "actual": "success",
+  "message": ""
+ },
+ {
+  "id": "C8-heldout-pack-under-freeze",
+  "role": "cii_eval",
+  "expected": "success",
+  "actual": "success",
+  "message": ""
+ },
+ {
+  "id": "C8-update-pack",
+  "role": "cii_eval",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: evidence packs are insert-only"
+ },
+ {
+  "id": "C8-delete-pack",
+  "role": "cii_eval",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evidence_pack"
+ },
+ {
+  "id": "C9-owner-edit-frozen-gold",
+  "role": "cii_migrator",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: gold eed2c1ce-67ae-4b7a-9d50-0e96ae698fb4 is frozen"
+ },
+ {
+  "id": "C9-owner-truncate-runs",
+  "role": "cii_migrator",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: TRUNCATE of cii.evaluation_run is not allowed"
+ },
+ {
+  "id": "C9-owner-truncate-audit",
+  "role": "cii_migrator",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: TRUNCATE of cii.evaluation_audit_log is not allowed"
+ },
+ {
+  "id": "C9-owner-edit-audit",
+  "role": "cii_migrator",
+  "expected": "CIE03",
+  "actual": "CIE03",
+  "message": "EVAL_IMMUTABLE: evaluation_audit_log is append-only"
+ },
+ {
+  "id": "C9-owner-insert-case",
+  "role": "cii_migrator",
+  "expected": "CIE04",
+  "actual": "CIE04",
+  "message": "EVAL_CASES_SEALED: the case set and the dev/held-out split are sealed once an evaluation run or freeze exists"
+ },
+ {
+  "id": "C10-run-after-superuser-tampering",
+  "role": "cii_eval",
+  "expected": "CIE05",
+  "actual": "CIE05",
+  "message": "EVAL_FREEZE_TAMPERED: frozen evaluation data changed since freeze a40fa372-0b7c-48ce-9523-6e1e1a49e349"
+ },
+ {
+  "id": "C10-run-after-restoration",
+  "role": "cii_eval",
+  "expected": "success",
+  "actual": "success",
+  "message": ""
+ },
+ {
+  "id": "C11-eval-delete-audit",
+  "role": "cii_eval",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_audit_log"
+ },
+ {
+  "id": "C11-worker-read-audit",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_audit_log"
+ },
+ {
+  "id": "C11-eval-read-audit",
+  "role": "cii_eval",
+  "expected": "success",
+  "actual": "success",
+  "message": ""
+ },
+ {
+  "id": "D1-eval-insert-run-after-downgrade",
+  "role": "cii_eval",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_run"
+ },
+ {
+  "id": "D1-worker-insert-run-after-downgrade",
+  "role": "cii_worker",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_run"
+ },
+ {
+  "id": "D1-eval-update-case-after-downgrade",
+  "role": "cii_eval",
+  "expected": "42501",
+  "actual": "42501",
+  "message": "permission denied for table evaluation_case"
+ },
+ {
+  "id": "D1-eval-read-after-downgrade",
+  "role": "cii_eval",
+  "expected": "success",
+  "actual": "success",
+  "message": ""
+ }
+]
