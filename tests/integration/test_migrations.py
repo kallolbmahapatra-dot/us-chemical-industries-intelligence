@@ -5,9 +5,9 @@ from __future__ import annotations
 import secrets
 
 import pytest
-from sqlalchemy import text
 from psycopg.errors import RaiseException
-from sqlalchemy.exc import DBAPIError, ProgrammingError
+from sqlalchemy import text
+from sqlalchemy.exc import ProgrammingError
 
 from cii.platform.migrations import (
     LAST_SEALED_REVISION,
