@@ -101,6 +101,10 @@ GRANT CREATE ON DATABASE postgres TO cii_migrator;
 GRANT CONNECT ON DATABASE postgres TO cii_migrator, cii_worker, cii_app, cii_eval;
 ```
 
+After the roles are created, the administrator role `postgres` is a member of each of them (observed in production,
+granted by `supabase_admin`). Migration `0014` accepts such administrative memberships; it aborts only if a CII role
+is a member of another CII role, so never `GRANT` one CII role to another.
+
 Do **not** copy the local bootstrap's `REVOKE ALL ON DATABASE ... FROM PUBLIC`: it is correct for a private local database,
 but Supabase's shared `postgres` database may be relied on by Supabase's own roles (confirm in its documentation).
 
@@ -130,8 +134,10 @@ itself, and the deployment does not run them.
 
 **Review procedure (before approval):**
 
-1. `db/migrations/sql/0001` to `0014` are byte-identical copies of the sealed v0.9.3 DDL (a test compares the bytes);
-   review only `0015_backend_runtime_additions`, `0016_reference_location_codes_us` and `0017_read_model_view_privileges`.
+1. `db/migrations/sql/0001` to `0014` are byte-identical copies of the sealed v0.9.4 DDL (a test compares the bytes);
+   v0.9.4 differs from v0.9.3 only in the role-membership precondition of `0014` (C-14,
+   `architecture-design/v0.9.4/REVISION_NOTES_0.9.4.md`), which rejects a membership only between two CII roles. Review
+   that change and `0015_backend_runtime_additions`, `0016_reference_location_codes_us` and `0017_read_model_view_privileges`.
 2. Note that `0016` is forward-only and the down scripts of `0014`, `0015` and `0017` are development-only: on a live database the
    rollback is a **restore from backup** (`ROLLBACK_PROCEDURE.md` section 4), so a tested backup is a precondition of the run.
 3. Run the migrations against a **disposable** Supabase project or the local stack first (the local stack in section 1 applies

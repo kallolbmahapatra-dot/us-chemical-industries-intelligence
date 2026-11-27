@@ -5,7 +5,7 @@ for example ``postgresql://postgres@127.0.0.1:54329/postgres``. The integration 
 when it is not set, so the default unit run needs no database. The host must be a loopback address:
 these tests create and drop databases and roles and must never reach a shared or hosted server.
 
-What the harness does (the same steps as the sealed harness ``architecture-design/v0.9.3/tests/db/
+What the harness does (the same steps as the sealed harness ``architecture-design/v0.9.4/tests/db/
 pgharness.py``, driven through the real migration runner instead of ``psql``):
 
 1. creates the four CII roles if they are missing (login, no superuser/createrole/bypassrls);

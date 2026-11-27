@@ -3,8 +3,10 @@
 The schema is applied by Alembic revisions under ``db/migrations/versions``. Every revision runs
 one SQL file from ``db/migrations/sql`` verbatim:
 
-* ``0001`` … ``0014`` are byte-identical copies of the sealed v0.9.3 DDL
-  (``architecture-design/v0.9.3/sql``). They are never edited here; a test compares the bytes.
+* ``0001`` … ``0014`` are byte-identical copies of the sealed v0.9.4 DDL
+  (``architecture-design/v0.9.4/sql``). They are never edited here; a test compares the bytes.
+  v0.9.4 differs from v0.9.3 only in the role-membership precondition of ``0014`` (C-14):
+  ``0001`` … ``0013`` and the ``0014`` downgrade are byte-identical in both packages.
 * ``0015`` onwards are additive migrations owned by the implementation (ADR-0017 decisions).
 
 Why the SQL is executed through the driver connection and not through ``sqlalchemy.text``: the
@@ -39,7 +41,7 @@ from cii.platform.db import DatabaseConfig
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 MIGRATIONS_ROOT = REPOSITORY_ROOT / "db" / "migrations"
 SQL_DIR = MIGRATIONS_ROOT / "sql"
-SEALED_SQL_DIR = REPOSITORY_ROOT / "architecture-design" / "v0.9.3" / "sql"
+SEALED_SQL_DIR = REPOSITORY_ROOT / "architecture-design" / "v0.9.4" / "sql"
 # The Alembic bookkeeping table lives outside the application schema: migration 0013 grants the
 # worker role write access to every table that exists in ``cii`` when it runs, and the migration
 # history must not be writable by an application role.

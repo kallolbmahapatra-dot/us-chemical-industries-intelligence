@@ -16,8 +16,15 @@ BEGIN
              AND (rolsuper OR rolbypassrls OR rolcreaterole)) THEN
     RAISE EXCEPTION '0014: application roles must not be SUPERUSER, BYPASSRLS or CREATEROLE';
   END IF;
-  IF EXISTS (SELECT 1 FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.roleid
-             WHERE r.rolname IN ('cii_migrator','cii_worker','cii_app','cii_eval')) THEN
+  -- Package 0.9.4 (C-14): reject a membership only when the granted role AND the member role are both CII roles.
+  -- A non-CII administrative role that is a member of a CII role is not rejected: on Supabase, postgres is a member of
+  -- the CII roles (granted by supabase_admin), and PostgreSQL >= 16 records such a membership for any non-superuser
+  -- CREATEROLE role that creates a role.
+  IF EXISTS (SELECT 1 FROM pg_auth_members m
+             JOIN pg_roles granted_role ON granted_role.oid = m.roleid
+             JOIN pg_roles member_role  ON member_role.oid  = m.member
+             WHERE granted_role.rolname IN ('cii_migrator','cii_worker','cii_app','cii_eval')
+               AND member_role.rolname  IN ('cii_migrator','cii_worker','cii_app','cii_eval')) THEN
     RAISE EXCEPTION '0014: CII roles must not be members of one another';
   END IF;
   IF EXISTS (SELECT 1 FROM cii.evaluation_run) OR EXISTS (SELECT 1 FROM cii.evaluation_freeze) THEN

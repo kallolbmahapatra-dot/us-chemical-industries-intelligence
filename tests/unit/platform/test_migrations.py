@@ -32,7 +32,7 @@ def _sealed_names() -> list[str]:
 
 
 def test_the_sealed_ddl_is_shipped_byte_for_byte() -> None:
-    """0001-0014 are copies of the sealed v0.9.3 SQL; an edit to a copy fails here."""
+    """0001-0014 are copies of the sealed v0.9.4 SQL; an edit to a copy fails here."""
     names = _sealed_names()
     assert len([name for name in names if not name.endswith(".down.sql")]) == 14
     for name in names:
