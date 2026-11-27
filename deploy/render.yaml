@@ -22,7 +22,7 @@ services:
     runtime: docker
     dockerfilePath: ./docker/Dockerfile.production
     dockerContext: .
-    plan: starter # PAID. Owner approval required before this is applied.
+    plan: free # $0 compute; accepts Free-tier sleep and resource limits.
     region: singapore # near Qdrant (Seoul) and IIT; confirm against the Supabase project's region
     numInstances: 1 # must stay 1 (see above)
     healthCheckPath: /_stcore/health
