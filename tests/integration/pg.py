@@ -101,12 +101,7 @@ def ensure_roles(admin: Connection) -> None:
             )
     # Model Supabase's administrative connection role: it may inherit the CII roles.
     # This is intentionally the reverse of a CII role inheriting another CII role.
-    admin.execute(
-        text(
-            "GRANT cii_migrator, cii_worker, cii_app, cii_eval "
-            "TO CURRENT_USER WITH ADMIN OPTION"
-        )
-    )
+    admin.execute(text("GRANT cii_migrator, cii_worker, cii_app, cii_eval TO CURRENT_USER"))
 
 
 def create_template(superuser_url: URL) -> str:
