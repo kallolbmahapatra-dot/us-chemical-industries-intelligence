@@ -168,6 +168,13 @@ def test_0014_allows_supabase_admin_membership_and_rejects_cii_membership(
                 connection.execute(text("SET ROLE cii_migrator"))
                 upgrade(connection, "0014")
 
+        # Remove the intermediary path before proving that 0014 now succeeds.
+        with engine.begin() as connection:
+            connection.execute(text(f"REVOKE {bridge} FROM cii_worker"))
+            connection.execute(text(f"REVOKE cii_eval FROM {bridge}"))
+            connection.execute(text(f"DROP ROLE {bridge}"))
+        bridge_created = False
+
         # With the prohibited memberships removed, 0014 succeeds.
         with engine.begin() as connection:
             connection.execute(text("SET ROLE cii_migrator"))
