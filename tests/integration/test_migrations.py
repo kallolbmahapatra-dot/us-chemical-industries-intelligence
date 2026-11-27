@@ -133,7 +133,7 @@ def test_0014_allows_supabase_admin_membership_and_rejects_cii_membership(
             connection.execute(text("SET ROLE cii_migrator"))
             upgrade(connection, "0013")
         with engine.connect() as connection:
-            admin_role = connection.execute(text("SELECT current_user")).scalar_one()
+            admin_role = connection.execute(text("SELECT session_user")).scalar_one()
             assert connection.execute(
                 text(
                     "SELECT count(*) FROM pg_auth_members m "
@@ -149,10 +149,9 @@ def test_0014_allows_supabase_admin_membership_and_rejects_cii_membership(
         with engine.begin() as connection:
             connection.execute(text("GRANT cii_eval TO cii_worker"))
         direct_grant_added = True
-        with pytest.raises(DBAPIError, match="must not inherit another CII role"):
-            with engine.begin() as connection:
-                connection.execute(text("SET ROLE cii_migrator"))
-                upgrade(connection, "0014")
+        with pytest.raises(DBAPIError, match="must not inherit another CII role"), engine.begin() as connection:
+            connection.execute(text("SET ROLE cii_migrator"))
+            upgrade(connection, "0014")
         with engine.begin() as connection:
             connection.execute(text("REVOKE cii_eval FROM cii_worker"))
         direct_grant_added = False
