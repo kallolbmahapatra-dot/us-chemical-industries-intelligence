@@ -30,9 +30,17 @@ from collections.abc import Mapping
 from uuid import UUID
 
 from cii.app_services.composition import Application
+from cii.catalogue.discovery import BulkDiscoveryOutcome
 from cii.contracts.availability import AvailabilityScope
-from cii.contracts.enums import ErrorCode, JobType
+from cii.contracts.enums import (
+    DiscoverySourceKind,
+    ErrorCode,
+    IndustryClassification,
+    JobSubjectType,
+    JobType,
+)
 from cii.contracts.errors import CIIError, ToolInputError
+from cii.contracts.ids import issuer_id_for
 from cii.contracts.issuer import DiscoverySource
 from cii.contracts.jobs import (
     AvailabilityRefreshPayload,
@@ -42,6 +50,7 @@ from cii.contracts.jobs import (
     IndexActivatePayload,
     IndexBuildPayload,
     IntegrityCheckPayload,
+    JobSpec,
     LeasedJob,
     RetentionGcPayload,
     SubmissionsRefreshPayload,
@@ -97,10 +106,31 @@ class JobHandlers:
         self._app.discovery.refresh_issuer(payload.cik, history_since=payload.history_since)
 
     def discovery_run(self, job: LeasedJob) -> None:
+        """Run discovery; after a stored bulk run, queue availability for new or changed issuers.
+
+        ADR-0006 step 8: one ``availability_refresh`` job for the research-eligible candidates
+        that the run created or changed, with ``download_test = False`` (submissions and Company
+        Facts only; document smoke tests stay with the scheduled availability refresh).
+        """
         payload = parse_job_payload(job.job_type, job.payload)
         assert isinstance(payload, DiscoveryRunPayload)
-        self._app.discovery.run_discovery(
-            DiscoverySource(kind=payload.source_kind), dry_run=payload.dry_run
+        if payload.source_kind is not DiscoverySourceKind.bulk_submissions_zip:
+            self._app.discovery.run_discovery(
+                DiscoverySource(kind=payload.source_kind), dry_run=payload.dry_run
+            )
+            return
+        outcome = self._app.discovery.run_bulk_census(dry_run=payload.dry_run)
+        targets = availability_targets(outcome)
+        if payload.dry_run or not targets:
+            return
+        self._app.jobs.enqueue(
+            JobSpec(
+                job_type=JobType.availability_refresh,
+                subject_type=JobSubjectType.global_,
+                idempotency_key=f"availability_refresh:discovery:{outcome.summary.run_id}",
+                requested_by="scheduler",
+                payload={"issuer_ids": [str(i) for i in targets], "download_test": False},
+            )
         )
 
     def filing_ingest(self, job: LeasedJob) -> None:
@@ -159,6 +189,16 @@ class JobHandlers:
         _log.info("integrity check checked=%d verified=%d", report.checked, report.verified)
 
 
+def availability_targets(outcome: BulkDiscoveryOutcome) -> list[UUID]:
+    """Research-eligible candidates that a stored bulk run created or changed (ADR-0006 step 8)."""
+    return [
+        issuer_id_for(c.cik)
+        for c in outcome.candidates
+        if c.outcome in ("new", "changed")
+        and c.classification_after in (IndustryClassification.core, IndustryClassification.adjacent)
+    ]
+
+
 def _serving_corpus(app: Application) -> UUID | None:
     if app.index_service is None:
         return None
@@ -188,4 +228,4 @@ def job_handlers(app: Application) -> Mapping[JobType, JobHandler]:
     return table
 
 
-__all__ = ["JobHandlers", "job_handlers"]
+__all__ = ["JobHandlers", "availability_targets", "job_handlers"]

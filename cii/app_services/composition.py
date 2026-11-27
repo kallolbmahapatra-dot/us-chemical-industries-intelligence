@@ -67,6 +67,7 @@ from cii.app_services.status import ProviderConfiguration, SystemStatusService, 
 from cii.catalogue.availability import RuleBasedAvailabilityService
 from cii.catalogue.discovery import RuleBasedDiscoveryService
 from cii.catalogue.eligibility import RuleBasedEligibilityService
+from cii.catalogue.location_codes import load_seed_location_codes
 from cii.catalogue.pg_repo import PostgresCatalogueReadModel, PostgresCatalogueRepository
 from cii.catalogue.query import RepositoryCatalogueQuery
 from cii.catalogue.readmodel import InMemoryCatalogueReadModel
@@ -415,7 +416,8 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
             PostgresCatalogueReadModel(database)
         )
     else:
-        catalogue_repo = InMemoryCatalogueRepository()
+        # The US seed of migration 0016, so that an offline catalogue resolves US domicile too.
+        catalogue_repo = InMemoryCatalogueRepository(load_seed_location_codes())
         read_model = InMemoryCatalogueReadModel(catalogue_repo, filings=filings, facts=facts)
     catalogue = RepositoryCatalogueQuery(
         read_model=read_model, repo=catalogue_repo, filings=filings, clock=clock
@@ -478,6 +480,7 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
         availability_rules=availability_rules,
         clock=clock,
         candidate_ciks=tuple(overrides.candidate_ciks),
+        bulk_staging_dir=work / "sec-bulk",  # census ZIP staging; deleted after each run
     )
     chunk_texts = ArtifactChunkTextReader(documents, artifacts)
     token_counter = overrides.token_counter or build_token_counter(settings)
