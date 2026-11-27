@@ -12,9 +12,11 @@ on:
       - "docs/**"
       - "remediation/**"
       - "integration/**" # stacked PRs that target the integration branch
+      - "deployment/**" # production-hosting validation PRs
   push:
     branches:
       - implementation/m1-foundation
+      - "fix/**" # run full CI, including disposable PostgreSQL, for corrective fixes
 
 permissions:
   contents: read
