@@ -1,0 +1,56 @@
+# CII trace schema — PROPOSED v1.0.0 (ADR-0012, L §7). Vendor-neutral; mapped to Langfuse or the local sink.
+version: "1.0.0"
+status: proposed
+content_policy_levels:
+  ids_only: "identifiers, codes, counts, timings only"
+  redacted_truncated: "plus redacted texts truncated to the limits below (default)"
+  full_local: "full redacted texts; allowed only for the local sink in dev"
+never_traced: [secrets, ca_material, raw_user_text_before_redaction, reasoning_blocks, http_auth_headers, connection_strings]
+limits_chars: {query: 500, answer_excerpt: 1000, tool_free_text_arg: 300, evidence_text_per_item: 600, generation_output: 2000}
+
+traces:
+  cii.query:
+    id: query_run_id
+    attributes: [env, origin, graph_version, prompt_strategy, model_id, index_id, chunker_id, corpus_manifest_id,
+                 eval_run_id, case_id, policy_decision, intent, plan_source, status, step_count, repairs,
+                 tool_call_count, warning_codes, latency_ms, session_ref_hmac]
+    input: {query_text_redacted: str}
+    output: {status: str, answer_excerpt: str, citation_count: int}
+  cii.job:
+    id: job_id
+    attributes: [job_type, subject_type, subject_key, status, attempts, duration_ms, sec_requests, error_code]
+
+spans:
+  node.ingress:     [step_no, status, duration_ms, input_digest, output_digest, error_code, pii_found, injection_signals]
+  node.policy_gate: [step_no, status, duration_ms, decision, source, rule_ids]
+  node.planner:     [step_no, status, duration_ms, plan_source, intent, steps, validation_errors]
+  node.executor:    [step_no, status, duration_ms, tool_calls, evidence_items, calculations, broadened]
+  node.synthesizer: [step_no, status, duration_ms, strategy, repair]
+  node.critic:      [step_no, status, duration_ms, verdict, violation_codes, violation_digest]
+  node.finalize:    [step_no, status, duration_ms, final_status, citations]
+  tool.*:           [call_id, args_summary, status, error_code, duration_ms, result_summary]
+  retrieval.dense:  [k, candidates, top_ids_ranks_scores, latency_ms]
+  retrieval.lexical: [k, mode, candidates, top_ids_ranks_scores, latency_ms]
+  retrieval.fusion: [rrf_k, fused, collapsed_duplicates, final_ids]
+  calc.*:           [calc_key, metric_id, status, value, unit, warnings]
+  critic.checks:    [rule_results, verdict]
+
+generations:
+  llm.*:
+    attributes: [model_id, purpose, prompt_ref, max_tokens, temperature_sent, json_mode_sent, finish_reason,
+                 prompt_tokens, completion_tokens, tokens_estimated, latency_ms, raw_reasoning_present]
+    prompt_ref_format: "{prompt_id}@{version}#{sha256}"
+    messages: per_content_policy          # system prompt referenced by prompt_ref, never copied
+    output: sanitized_truncated
+
+scores:
+  names: [recall_at_5, recall_at_10, mrr_at_10, citation_validity, citation_precision_auto, citation_coverage,
+          calc_correct, policy_correct, abstention_correct, latency_ms]
+  attach_to: cii.query
+  require: eval_run_id
+
+redaction:
+  stages: [cii_redactor_before_adapter, sdk_mask_hook_at_export]
+  patterns: [configured_secret_values, bearer_tokens, api_key_like, aws_style_keys, connection_strings, pem_blocks,
+             email, phone, card_like_numbers]
+  replacement: "[REDACTED:{kind}]"

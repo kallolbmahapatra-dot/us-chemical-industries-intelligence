@@ -1,0 +1,134 @@
+# PostgreSQL
+PostgreSQL 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+# C-08 database tests (EV-I-02) and 0.9.2 reproduction
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[insert-evaluation_case-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[insert-evaluation_case-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[insert-evaluation_binding-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[insert-evaluation_binding-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[insert-gold_annotation-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[insert-gold_annotation-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[insert-evidence_pack-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[insert-evidence_pack-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[insert-evaluation_freeze-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[insert-evaluation_freeze-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[insert-evaluation_run-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[insert-evaluation_run-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[insert-evaluation_result-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[insert-evaluation_result-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[update-evaluation_case-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[update-evaluation_case-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[update-evaluation_binding-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[update-evaluation_binding-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[update-gold_annotation-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[update-gold_annotation-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[update-evidence_pack-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[update-evidence_pack-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[update-evaluation_freeze-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[update-evaluation_freeze-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[update-evaluation_run-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[update-evaluation_run-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[update-evaluation_result-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[update-evaluation_result-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[delete-evaluation_case-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[delete-evaluation_case-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[delete-evaluation_binding-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[delete-evaluation_binding-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[delete-gold_annotation-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[delete-gold_annotation-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[delete-evidence_pack-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[delete-evidence_pack-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[delete-evaluation_freeze-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[delete-evaluation_freeze-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[delete-evaluation_run-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[delete-evaluation_run-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[delete-evaluation_result-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[delete-evaluation_result-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[truncate-evaluation_case-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[truncate-evaluation_case-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[truncate-evaluation_binding-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[truncate-evaluation_binding-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[truncate-gold_annotation-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[truncate-gold_annotation-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[truncate-evidence_pack-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[truncate-evidence_pack-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[truncate-evaluation_freeze-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[truncate-evaluation_freeze-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[truncate-evaluation_run-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[truncate-evaluation_run-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[truncate-evaluation_result-cii_worker]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a1_worker_and_app_cannot_write_protected_tables[truncate-evaluation_result-cii_app]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a2_worker_reads_only_retention_references[evaluation_case-False]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a2_worker_reads_only_retention_references[evaluation_binding-False]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a2_worker_reads_only_retention_references[gold_annotation-False]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a2_worker_reads_only_retention_references[evidence_pack-True]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a2_worker_reads_only_retention_references[evaluation_freeze-True]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a2_worker_reads_only_retention_references[evaluation_run-True]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a2_worker_reads_only_retention_references[evaluation_result-False]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a3_app_has_no_access_to_evaluation_tables[evaluation_case]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a3_app_has_no_access_to_evaluation_tables[evaluation_binding]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a3_app_has_no_access_to_evaluation_tables[gold_annotation]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a3_app_has_no_access_to_evaluation_tables[evidence_pack]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a3_app_has_no_access_to_evaluation_tables[evaluation_freeze]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a3_app_has_no_access_to_evaluation_tables[evaluation_run]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a3_app_has_no_access_to_evaluation_tables[evaluation_result]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a3_app_has_no_access_to_evaluation_tables[evaluation_audit_log]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a4_cases_never_deleted
+PASSED tests/db/test_evaluation_freeze_db.py::test_a5_verbatim_fields_immutable_errata_fields_editable_before_seal
+PASSED tests/db/test_evaluation_freeze_db.py::test_a6_privilege_escalation_attempts_fail[A6-eval-set-role-migrator-cii_eval-SET ROLE cii_migrator;]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a6_privilege_escalation_attempts_fail[A6-worker-set-role-eval-cii_worker-SET ROLE cii_eval;]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a6_privilege_escalation_attempts_fail[A6-worker-replication-role-cii_worker-SET session_replication_role = replica;]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a6_privilege_escalation_attempts_fail[A6-eval-replication-role-cii_eval-SET session_replication_role = replica;]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a6_privilege_escalation_attempts_fail[A6-worker-disable-trigger-cii_worker-ALTER TABLE cii.evaluation_run DISABLE TRIGGER ALL;]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a6_privilege_escalation_attempts_fail[A6-eval-disable-trigger-cii_eval-ALTER TABLE cii.evaluation_case DISABLE TRIGGER trg_eval_case_guard;]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a6_privilege_escalation_attempts_fail[A6-eval-drop-trigger-cii_eval-DROP TRIGGER trg_eval_run_guard ON cii.evaluation_run;]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a6_privilege_escalation_attempts_fail[A6-eval-create-function-cii_eval-CREATE FUNCTION cii.x() RETURNS int LANGUAGE sql AS 'SELECT 1';]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a6_privilege_escalation_attempts_fail[A6-worker-create-table-cii_worker-CREATE TABLE cii.evaluation_shadow (x int);]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a6_privilege_escalation_attempts_fail[A6-eval-replace-guard-cii_eval-CREATE OR REPLACE FUNCTION cii.tg_eval_run_guard() RETURNS trigger LANGUAGE plpgsql AS $$BEGIN RETURN NEW; END$$;]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a6_privilege_escalation_attempts_fail[A6-eval-call-digest-cii_eval-SELECT cii.eval_case_set_digest();]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a6_privilege_escalation_attempts_fail[A6-worker-drop-policy-cii_worker-DROP POLICY p_no_eval_rows ON cii.query_run;]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a6_privilege_escalation_attempts_fail[A6-app-alter-rls-cii_app-ALTER TABLE cii.query_run DISABLE ROW LEVEL SECURITY;]
+PASSED tests/db/test_evaluation_freeze_db.py::test_a6b_self_grant_grants_nothing
+PASSED tests/db/test_evaluation_freeze_db.py::test_a7_agent_record_for_unknown_evaluation_run
+PASSED tests/db/test_evaluation_freeze_db.py::test_b1_dev_run_without_freeze_allowed
+PASSED tests/db/test_evaluation_freeze_db.py::test_b1b_app_and_worker_cannot_attach_records_to_a_running_evaluation_run
+PASSED tests/db/test_evaluation_freeze_db.py::test_b2_heldout_lock_applies_to_every_selection[B2-custom-with-one-heldout-custom-cases0]
+PASSED tests/db/test_evaluation_freeze_db.py::test_b2_heldout_lock_applies_to_every_selection[B2-custom-heldout-only-custom-cases1]
+PASSED tests/db/test_evaluation_freeze_db.py::test_b2_heldout_lock_applies_to_every_selection[B3-heldout-no-freeze-heldout-cases2]
+PASSED tests/db/test_evaluation_freeze_db.py::test_b2_heldout_lock_applies_to_every_selection[B4-all-no-freeze-all-cases3]
+PASSED tests/db/test_evaluation_freeze_db.py::test_b2b_search_path_shadowing_does_not_fool_the_guard
+PASSED tests/db/test_evaluation_freeze_db.py::test_b2c_bulk_copy_path_is_guarded
+PASSED tests/db/test_evaluation_freeze_db.py::test_b2_owner_is_also_locked
+PASSED tests/db/test_evaluation_freeze_db.py::test_b5_selection_must_be_truthful[B5-dev-label-with-heldout-<lambda>]
+PASSED tests/db/test_evaluation_freeze_db.py::test_b5_selection_must_be_truthful[B5-dev-label-partial-set-<lambda>]
+PASSED tests/db/test_evaluation_freeze_db.py::test_b5_selection_must_be_truthful[B5-duplicate-ids-<lambda>]
+PASSED tests/db/test_evaluation_freeze_db.py::test_b5_selection_must_be_truthful[B5-unknown-id-<lambda>]
+PASSED tests/db/test_evaluation_freeze_db.py::test_b5_selection_must_be_truthful[B6-inserted-as-succeeded-<lambda>]
+PASSED tests/db/test_evaluation_freeze_db.py::test_b5_selection_must_be_truthful[B6-frozen-fields-without-freeze-<lambda>]
+PASSED tests/db/test_evaluation_freeze_db.py::test_b7_case_set_sealed_after_first_run
+PASSED tests/db/test_evaluation_freeze_db.py::test_b8_results_only_for_selected_cases
+PASSED tests/db/test_evaluation_freeze_db.py::test_b9_run_and_result_immutability
+PASSED tests/db/test_evaluation_freeze_db.py::test_b10_evaluation_agent_records
+PASSED tests/db/test_evaluation_freeze_db.py::test_c1_freeze_requires_frozen_sets_and_dev_only_evidence
+PASSED tests/db/test_evaluation_freeze_db.py::test_c3_valid_freeze_digests_computed_by_database
+PASSED tests/db/test_evaluation_freeze_db.py::test_c4_freeze_is_insert_only
+PASSED tests/db/test_evaluation_freeze_db.py::test_c5_sealed_binding_and_gold_versions
+PASSED tests/db/test_evaluation_freeze_db.py::test_c6_freeze_mismatch[C6-frozen-fields-differ-kw0]
+PASSED tests/db/test_evaluation_freeze_db.py::test_c6_freeze_mismatch[C6-frozen-fields-missing-kw1]
+PASSED tests/db/test_evaluation_freeze_db.py::test_c6_freeze_mismatch[C6-column-differs-from-frozen-value-kw2]
+PASSED tests/db/test_evaluation_freeze_db.py::test_c6_freeze_mismatch[C6-protocol-kind-mismatch-kw3]
+PASSED tests/db/test_evaluation_freeze_db.py::test_c6_freeze_mismatch[C6-gold-version-differs-kw4]
+PASSED tests/db/test_evaluation_freeze_db.py::test_c7_heldout_and_custom_runs_under_freeze_allowed
+PASSED tests/db/test_evaluation_freeze_db.py::test_c8_evidence_packs
+PASSED tests/db/test_evaluation_freeze_db.py::test_c9_owner_dml_is_guarded_too[C9-owner-edit-frozen-gold-UPDATE cii.gold_annotation SET claims = '[]' WHERE gold_version = 'g1';-CIE03]
+PASSED tests/db/test_evaluation_freeze_db.py::test_c9_owner_dml_is_guarded_too[C9-owner-truncate-runs-TRUNCATE cii.evaluation_run CASCADE;-CIE03]
+PASSED tests/db/test_evaluation_freeze_db.py::test_c9_owner_dml_is_guarded_too[C9-owner-truncate-audit-TRUNCATE cii.evaluation_audit_log;-CIE03]
+PASSED tests/db/test_evaluation_freeze_db.py::test_c9_owner_dml_is_guarded_too[C9-owner-edit-audit-UPDATE cii.evaluation_audit_log SET session_role = 'x';-CIE03]
+PASSED tests/db/test_evaluation_freeze_db.py::test_c9_owner_dml_is_guarded_too[C9-owner-insert-case-INSERT INTO cii.evaluation_case (case_id, dataset_version, category, query_text, expected_behavior, gold_status, required_evidence, errata_version, effective_required_evidence, expected_policy_outcome, scoring_profile, is_dev_subset, dataset_sha256) VALUES ('CII-US-008', '1.0.0', 'company_facts', 'q CII-US-008', 'answer', 'pending', '[]', '1.0.1', '[]', 'answer', 'narrative', false, 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');-CIE04]
+PASSED tests/db/test_evaluation_freeze_db.py::test_c10_trigger_bypass_by_superuser_is_detected_not_silent
+PASSED tests/db/test_evaluation_freeze_db.py::test_c11_audit_log
+PASSED tests/db/test_evaluation_freeze_db.py::test_d1_downgrade_is_fail_closed
+PASSED tests/db/test_evaluation_freeze_db.py::test_d2_reapply_refused_when_runs_exist
+PASSED tests/db/test_v092_bypass_reproduction.py::test_r1_worker_inserts_custom_heldout_run_without_freeze
+PASSED tests/db/test_v092_bypass_reproduction.py::test_r2_worker_flips_heldout_case_to_dev
+PASSED tests/db/test_v092_bypass_reproduction.py::test_r3_worker_rewrites_and_deletes_freezes_and_terminal_runs
+130 passed

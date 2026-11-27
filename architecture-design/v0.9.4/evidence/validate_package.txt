@@ -1,0 +1,12 @@
+[PASS] inventory: required files present
+[PASS] JSON and YAML files parse
+[PASS] markdown links and package path references resolve
+[PASS] letter-section references resolve to headings
+[PASS] referenced spec files exist in specs/
+[PASS] enumeration consistency: conventions = DDL = specs = contracts = reference models
+[PASS] retired Rule 12b-25 values absent outside historical context
+[PASS] sql/ equals a fresh extraction of E §3 (15 files)
+[PASS] version labels name package 0.9.3 (README, Q, A, manifest)
+[PASS] Mermaid blocks well-formed (25 blocks; static check)
+
+SUMMARY: 10 passed, 0 failed
