@@ -89,7 +89,7 @@ class BulkZipPolicy:
     max_total_uncompressed_bytes: int = 20 * GIB
     max_compression_ratio: int = 200
     max_entries: int = 5_000_000
-    sic_scan_bytes: int = 64 * 1024
+    sic_scan_bytes: int = 8 * 1024
 
     def __post_init__(self) -> None:
         values = (
