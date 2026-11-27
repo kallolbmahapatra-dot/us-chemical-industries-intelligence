@@ -16,9 +16,28 @@ BEGIN
              AND (rolsuper OR rolbypassrls OR rolcreaterole)) THEN
     RAISE EXCEPTION '0014: application roles must not be SUPERUSER, BYPASSRLS or CREATEROLE';
   END IF;
-  IF EXISTS (SELECT 1 FROM pg_auth_members m JOIN pg_roles r ON r.oid = m.roleid
-             WHERE r.rolname IN ('cii_migrator','cii_worker','cii_app','cii_eval')) THEN
-    RAISE EXCEPTION '0014: CII roles must not be members of one another';
+  -- Reject a CII role inheriting another CII role, including through intermediary roles.
+  -- Do not reject the inverse administrative grants used by Supabase: e.g. `postgres` may
+  -- be a member of cii_migrator/cii_worker/cii_app/cii_eval. In pg_auth_members, `member`
+  -- inherits `roleid`, so traversal starts at CII roles and follows member -> granted role.
+  IF EXISTS (
+    WITH RECURSIVE cii_membership_path(member_oid, granted_oid, visited) AS (
+      SELECT m.member, m.roleid, ARRAY[m.member, m.roleid]
+      FROM pg_auth_members m
+      JOIN pg_roles member_role ON member_role.oid = m.member
+      WHERE member_role.rolname IN ('cii_migrator','cii_worker','cii_app','cii_eval')
+      UNION ALL
+      SELECT path.member_oid, m.roleid, path.visited || m.roleid
+      FROM cii_membership_path path
+      JOIN pg_auth_members m ON m.member = path.granted_oid
+      WHERE NOT m.roleid = ANY(path.visited)
+    )
+    SELECT 1
+    FROM cii_membership_path path
+    JOIN pg_roles granted_role ON granted_role.oid = path.granted_oid
+    WHERE granted_role.rolname IN ('cii_migrator','cii_worker','cii_app','cii_eval')
+  ) THEN
+    RAISE EXCEPTION '0014: a CII role must not inherit another CII role, directly or through intermediary roles';
   END IF;
   IF EXISTS (SELECT 1 FROM cii.evaluation_run) OR EXISTS (SELECT 1 FROM cii.evaluation_freeze) THEN
     RAISE EXCEPTION '0014: must be applied before the first evaluation run or freeze (M6 entry gate)';

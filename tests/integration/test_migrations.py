@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import secrets
+
 import pytest
 from sqlalchemy import text
-from sqlalchemy.exc import ProgrammingError
+from sqlalchemy.exc import DBAPIError, ProgrammingError
 
 from cii.platform.migrations import (
     LAST_SEALED_REVISION,
@@ -113,6 +115,73 @@ def test_upgrade_is_idempotent_and_stepwise_from_an_empty_database(pg_empty: PgD
     finally:
         engine.dispose()
     assert ADDITIVE_TABLES <= _tables(pg_empty)
+
+
+
+def test_0014_allows_supabase_admin_membership_and_rejects_cii_membership(
+    pg_empty: PgDatabase,
+) -> None:
+    """Administrative role -> CII role is valid; direct/transitive CII -> CII is not."""
+    engine = pg_empty.engine()
+    bridge = f"cii_test_bridge_{secrets.token_hex(4)}"
+    bridge_created = False
+    direct_grant_added = False
+    try:
+        # ensure_roles() grants the disposable server's administrative login membership in
+        # the CII roles. Applying through 0013 proves those grants do not block the 0014 gate.
+        with engine.begin() as connection:
+            connection.execute(text("SET ROLE cii_migrator"))
+            upgrade(connection, "0013")
+        with engine.connect() as connection:
+            admin_role = connection.execute(text("SELECT current_user")).scalar_one()
+            assert connection.execute(
+                text(
+                    "SELECT count(*) FROM pg_auth_members m "
+                    "JOIN pg_roles granted ON granted.oid = m.roleid "
+                    "JOIN pg_roles member ON member.oid = m.member "
+                    "WHERE member.rolname = :admin_role "
+                    "AND granted.rolname IN ('cii_migrator','cii_worker','cii_app','cii_eval')"
+                ),
+                {"admin_role": admin_role},
+            ).scalar_one() == 4
+
+        # Direct CII-to-CII membership must make 0014 fail closed.
+        with engine.begin() as connection:
+            connection.execute(text("GRANT cii_eval TO cii_worker"))
+        direct_grant_added = True
+        with pytest.raises(DBAPIError, match="must not inherit another CII role"):
+            with engine.begin() as connection:
+                connection.execute(text("SET ROLE cii_migrator"))
+                upgrade(connection, "0014")
+        with engine.begin() as connection:
+            connection.execute(text("REVOKE cii_eval FROM cii_worker"))
+        direct_grant_added = False
+
+        # A path through an intermediary role must be rejected as well.
+        with engine.begin() as connection:
+            connection.execute(text(f"CREATE ROLE {bridge} NOLOGIN"))
+            connection.execute(text(f"GRANT cii_eval TO {bridge}"))
+            connection.execute(text(f"GRANT {bridge} TO cii_worker"))
+        bridge_created = True
+        with pytest.raises(DBAPIError, match="must not inherit another CII role"):
+            with engine.begin() as connection:
+                connection.execute(text("SET ROLE cii_migrator"))
+                upgrade(connection, "0014")
+
+        # With the prohibited memberships removed, 0014 succeeds.
+        with engine.begin() as connection:
+            connection.execute(text("SET ROLE cii_migrator"))
+            upgrade(connection, "0014")
+    finally:
+        if direct_grant_added:
+            with engine.begin() as connection:
+                connection.execute(text("REVOKE cii_eval FROM cii_worker"))
+        if bridge_created:
+            with engine.begin() as connection:
+                connection.execute(text(f"REVOKE {bridge} FROM cii_worker"))
+                connection.execute(text(f"REVOKE cii_eval FROM {bridge}"))
+                connection.execute(text(f"DROP ROLE {bridge}"))
+        engine.dispose()
 
 
 def test_reference_data_migration_is_forward_only(pg_db: PgDatabase) -> None:
