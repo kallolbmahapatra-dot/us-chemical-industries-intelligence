@@ -15,7 +15,6 @@ from cii.catalogue.discovery import (
     resolve_domicile,
     ticker_pairs,
 )
-from cii.catalogue.models import NotImplementedInPhaseError
 from cii.contracts.enums import (
     DiscoveryPresence,
     DiscoverySourceKind,
@@ -417,11 +416,20 @@ def test_a_run_where_everything_fails_is_failed() -> None:
     assert world.discovery.run_discovery(SUBMISSIONS).status is RunLifecycleStatus.failed
 
 
-def test_bulk_zip_discovery_is_not_implemented_in_this_phase() -> None:
+def test_bulk_zip_discovery_downloads_through_the_sec_client_and_records_a_refusal() -> None:
+    # D-7 is implemented (ADR-0006): the bulk source no longer raises NotImplementedInPhaseError.
+    # Its full behaviour is covered by test_bulk_discovery.py; here the dispatch and the refusal.
     world = make_world()
-    with pytest.raises(NotImplementedInPhaseError) as caught:
+    world.sec.bulk_zip = SecError(
+        ErrorCode.SEC_EGRESS_LOCK_HELD, retryable=False, user_message="not authorized"
+    )
+    with pytest.raises(SecError) as caught:
         world.discovery.run_discovery(
             DiscoverySource(kind=DiscoverySourceKind.bulk_submissions_zip)
         )
-    assert caught.value.retryable is False
-    assert caught.value.details["reason"] == "not_implemented_in_this_phase"
+    assert caught.value.code is ErrorCode.SEC_EGRESS_LOCK_HELD
+    assert world.sec.calls == [("bulk_submissions", "")]
+    runs = list(world.repo._runs.values())
+    assert len(runs) == 1 and runs[0].status is RunLifecycleStatus.failed
+    assert runs[0].error is not None and runs[0].error["code"] == "SEC_EGRESS_LOCK_HELD"
+    assert world.repo.list_issuers() == []

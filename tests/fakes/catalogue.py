@@ -12,9 +12,10 @@ All CIKs, names and accessions are synthetic.
 
 from __future__ import annotations
 
+import io
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, BinaryIO
 from uuid import UUID
@@ -74,6 +75,10 @@ _STAGES = StageStatusSet(
     validate=StageStatus.not_requested,
     index=StageStatus.not_requested,
 )
+
+
+BULK_URL = "https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip"
+BULK_RETRIEVED_AT = datetime(2026, 11, 25, 9, 0, tzinfo=UTC)
 
 
 def sec_not_found() -> SecError:
@@ -231,6 +236,9 @@ class FakeSecClient:
     pages: dict[str, SubmissionsPage] = field(default_factory=dict)
     companyfacts: dict[str, CompanyFactsDoc | CIIError] = field(default_factory=dict)
     calls: list[tuple[str, str]] = field(default_factory=list)
+    # The census ZIP: bytes served by ``download_bulk_submissions`` (or a scripted error).
+    bulk_zip: bytes | CIIError | None = None
+    bulk_downloads: list[Path] = field(default_factory=list)
 
     def get_submissions(
         self, cik: str, *, max_age: timedelta | None = None
@@ -288,7 +296,28 @@ class FakeSecClient:
         raise AssertionError("not used by the catalogue")
 
     def download_bulk_submissions(self, dest_dir: Path) -> SecDownload:
-        raise AssertionError("not used by the catalogue")
+        """Writes the scripted ZIP to a random name in ``dest_dir``, like ``HttpSecClient``."""
+        self.calls.append(("bulk_submissions", ""))
+        if self.bulk_zip is None:
+            raise sec_not_found()
+        if isinstance(self.bulk_zip, CIIError):
+            raise self.bulk_zip
+        if not dest_dir.is_dir():
+            raise ValueError("dest_dir must be an existing directory")
+        path = dest_dir / f"sec-bulk-{len(self.bulk_downloads):04d}"
+        path.write_bytes(self.bulk_zip)
+        self.bulk_downloads.append(path)
+        return SecDownload(
+            url=BULK_URL,
+            http_status=200,
+            retrieved_at=BULK_RETRIEVED_AT,
+            etag='"synthetic-etag"',
+            last_modified="Wed, 25 Nov 2026 08:00:00 GMT",
+            content_type="application/zip",
+            byte_size=len(self.bulk_zip),
+            sha256=sha256_hex(self.bulk_zip),
+            staging_path=path,
+        )
 
 
 # --- registries -----------------------------------------------------------------------------
@@ -396,6 +425,8 @@ class FakeFilingRegistry:
 class FakeArtifactRegistry:
     artifacts: dict[UUID, SourceArtifact] = field(default_factory=dict)
     fail: bool = False
+    original_bytes: dict[UUID, bytes] = field(default_factory=dict)
+    derived_bytes: dict[UUID, bytes] = field(default_factory=dict)
 
     def register_original(
         self,
@@ -441,8 +472,43 @@ class FakeArtifactRegistry:
         self.artifacts[artifact_id] = artifact
         return artifact
 
-    def register_original_bytes(self, content: bytes, **kwargs: Any) -> SourceArtifact:
-        raise AssertionError("not used by the catalogue")
+    def register_original_bytes(
+        self,
+        content: bytes,
+        *,
+        provenance: HttpProvenance,
+        artifact_type: ArtifactType,
+        issuer_id: UUID | None,
+        document_name: str,
+    ) -> SourceArtifact:
+        if self.fail:
+            raise StorageError(
+                ErrorCode.STORE_WRITE_FAILED, retryable=True, user_message="Store failed."
+            )
+        digest = sha256_hex(content)
+        artifact_id = original_artifact_id(provenance.sec_source_url, digest)
+        artifact = SourceArtifact(
+            artifact_id=artifact_id,
+            artifact_class=ArtifactClass.original,
+            artifact_type=artifact_type,
+            filing_id=None,
+            issuer_id=issuer_id,
+            document_name=document_name,
+            sec_document_type=None,
+            http=provenance,
+            producer=None,
+            derived_from_artifact_id=None,
+            mime_type=provenance.content_type or "application/octet-stream",
+            byte_size=len(content),
+            sha256=digest,
+            revision=1,
+            supersedes_artifact_id=None,
+            status=ArtifactStatus.stored,
+            primary_location=None,
+        )
+        self.artifacts[artifact_id] = artifact
+        self.original_bytes[artifact_id] = bytes(content)
+        return artifact
 
     def register_derived(
         self,
@@ -487,6 +553,7 @@ class FakeArtifactRegistry:
             primary_location=None,
         )
         self.artifacts[artifact_id] = artifact
+        self.derived_bytes[artifact_id] = bytes(content)
         return artifact
 
     def get(self, artifact_id: UUID) -> SourceArtifact:
@@ -503,7 +570,12 @@ class FakeArtifactRegistry:
         ]
 
     def open_bytes(self, artifact_id: UUID, *, verify: bool = False) -> BinaryIO:
-        raise AssertionError("not used by the catalogue")
+        data = self.original_bytes.get(artifact_id, self.derived_bytes.get(artifact_id))
+        if data is None:
+            raise StorageError(
+                ErrorCode.STORE_WRITE_FAILED, retryable=False, user_message="No such artifact."
+            )
+        return io.BytesIO(data)
 
     def verify(self, artifact_id: UUID) -> Any:
         raise AssertionError("not used by the catalogue")
