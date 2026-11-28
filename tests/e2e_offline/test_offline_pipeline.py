@@ -91,10 +91,13 @@ def exercise_api(app: Application, chat: FakeChatModel) -> None:
     with TestClient(create_app(build_container(app))) as client:
         status = client.get(f"{API}/status").json()
         assert status["chat_available"] is True
-        # The PostgreSQL harness connects without TLS, so its health check reports the database
-        # as degraded and the status page lists calculations as unavailable (tests/integration/
-        # pg.py); the calculation endpoints below are exercised in both variants all the same.
-        assert status["calculations_available"] is (app.database is None)
+        # Calculations are listed as available exactly when the database component is healthy.
+        # The PostgreSQL harness may or may not negotiate TLS (CI's Alpine server has none; a
+        # Debian server offers it by default), so the expectation follows the reported health
+        # instead of assuming one; the calculation endpoints below are exercised either way.
+        database = next(c for c in status["components"] if c["component"] == "database")
+        healthy = app.database is None or database["state"] in ("available", "not_configured")
+        assert status["calculations_available"] is healthy
 
         # The in-memory catalogue has no EDGAR location codes (PostgreSQL seeds the US ones in
         # migration 0016), so there the issuer's domicile is unknown and the default list, which
