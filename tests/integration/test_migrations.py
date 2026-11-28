@@ -267,6 +267,29 @@ def test_the_ui_role_cannot_write_pipeline_tables(pg_db: PgDatabase) -> None:
         engine.dispose()
 
 
+def test_foreign_location_reference_rows_are_seeded(pg_db: PgDatabase) -> None:
+    """0018: a foreign incorporation code resolves to a non-US jurisdiction (never NULL, never US)."""
+    engine = pg_db.engine("cii_app")
+    try:
+        with engine.connect() as connection:
+            rows = {
+                code: tuple(rest)
+                for code, *rest in connection.execute(
+                    text(
+                        "SELECT code, name, iso_country, is_us_state_or_dc, is_us_territory "
+                        "FROM cii.ref_edgar_location_code WHERE code IN ('L2', 'E9', 'A6', 'X0', 'X1', 'XX')"
+                    )
+                )
+            }
+    finally:
+        engine.dispose()
+    assert rows["L2"] == ("IRELAND", "IE", False, False)
+    assert rows["E9"] == ("CAYMAN ISLANDS", "KY", False, False)
+    assert rows["A6"] == ("ONTARIO, CANADA", "CA", False, False)
+    assert rows["X0"] == ("UNITED KINGDOM", "GB", False, False)
+    assert "X1" not in rows and "XX" not in rows  # country-level US and UNKNOWN stay undeterminable
+
+
 def test_us_location_reference_rows_are_seeded(pg_db: PgDatabase) -> None:
     engine = pg_db.engine("cii_app")
     try:
@@ -285,5 +308,7 @@ def test_us_location_reference_rows_are_seeded(pg_db: PgDatabase) -> None:
             ).one()
     finally:
         engine.dispose()
-    assert (states, territories) == (51, 5)
+    # 0016: 50 states + DC, 5 USPS territory codes; 0018 adds SEC's country-style codes for American
+    # Samoa, the Northern Mariana Islands and the US Minor Outlying Islands.
+    assert (states, territories) == (51, 8)
     assert tuple(delaware) == ("Delaware", "US", True)

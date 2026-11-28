@@ -76,7 +76,7 @@ class CatalogueRepositoryConformance:
             incorporation_jurisdiction="Delaware",
             incorporation_country="US",
             us_domiciled=True,
-            domicile_rule_version="domicile.v1.1",
+            domicile_rule_version="domicile.v1+header_fallback",
             sec_reporting_status=SecReportingStatus.active,
             last_periodic_filing_date=date(2026, 11, 1),
             fiscal_year_end_mmdd="1231",

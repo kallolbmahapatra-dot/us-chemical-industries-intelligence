@@ -267,7 +267,7 @@ def resolve_domicile(
 ) -> Domicile:
     """G §4.6 (D-08). Unknown codes are not stored (FK to the reference table) and give None.
 
-    ``header_state`` (domicile.v1.1) is the issuer's own ``STATE OF INCORPORATION`` from its most
+    ``header_state`` (domicile.v1+header_fallback) is the issuer's own ``STATE OF INCORPORATION`` from its most
     recent stored SGML filing header. It is used only when the submissions document has no
     incorporation code: SEC leaves ``stateOfIncorporation`` empty for some domestic filers (observed
     2026-11-28: Mosaic, Avient, Kronos Worldwide, Element Solutions, Coty, Arq), which hid them

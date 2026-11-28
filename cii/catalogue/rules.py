@@ -48,6 +48,14 @@ def _read_yaml(path: Path) -> Any:
     return data
 
 
+# The sealed eligibility rules (config is a byte-for-byte copy of the spec) define domicile as the
+# incorporation code. The implementation also reads that code from the issuer's own SGML filing
+# header when SEC's submissions document leaves ``stateOfIncorporation`` empty (observed for Mosaic,
+# Kronos, Coty and others). The suffix records that in every issuer's ``domicile_rule_version``
+# without editing the sealed configuration.
+DOMICILE_IMPLEMENTATION = "+header_fallback"
+
+
 @dataclass(frozen=True)
 class SicDefault:
     business_category: BusinessCategory
@@ -173,7 +181,7 @@ def eligibility_rules_from_mapping(raw: Any) -> EligibilityRules:
             evidence_min_items=int(manual["evidence_min_items"]),
             sticky_manual=bool(manual["sticky"]),
             material_change_triggers=frozenset(str(t) for t in manual["material_change_triggers"]),
-            domicile_rule_version=str(raw["domicile"]["rule_version"]),
+            domicile_rule_version=f'{raw["domicile"]["rule_version"]}{DOMICILE_IMPLEMENTATION}',
             reason_codes=frozenset(str(c) for c in raw["reason_codes"]),
         )
         if tuple(r.rule_id for r in hard_rules) != KNOWN_HARD_RULES:

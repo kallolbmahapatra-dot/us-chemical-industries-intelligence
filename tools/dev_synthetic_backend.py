@@ -109,19 +109,32 @@ class SyntheticChatModel:
         return f"{sentence} [{label}]."
 
 
+_LOCATION_SEEDS = ("0016_reference_location_codes_us.sql", "0018_reference_location_codes_foreign.sql")
+_LOCATION_ROW = re.compile(r"\('([A-Z0-9]{2})', '((?:[^']|'')+)', (?:'([A-Z]{2})'|NULL), (true|false), (true|false)\)")
+
+
 def _seed_us_location_codes(app: object) -> int:
-    """Give the in-memory catalogue the US EDGAR location codes that migration 0016 seeds in
-    PostgreSQL, parsed from that migration, so domicile resolves the same way in both modes."""
+    """Give the in-memory catalogue the EDGAR location codes that migrations 0016 (US) and 0018
+    (Canadian and foreign) seed in PostgreSQL, parsed from those migrations, so domicile resolves
+    the same way in both modes."""
     from cii.catalogue.models import LocationCode
 
-    sql = (ROOT / "db" / "migrations" / "sql" / "0016_reference_location_codes_us.sql").read_text(encoding="utf-8")
-    rows = re.findall(r"\('([A-Z0-9]{2})', '([^']+)', '([A-Z]{2})', (true|false), (true|false)\)", sql)
     codes = getattr(app.catalogue_repo, "_codes", None)
     if not isinstance(codes, dict):  # a PostgreSQL repository reads the seeded table itself
         return 0
-    for code, name, iso, state, territory in rows:
-        codes[code] = LocationCode(code=code, name=name, iso_country=iso, is_us_state_or_dc=state == "true", is_us_territory=territory == "true")
-    return len(rows)
+    count = 0
+    for seed in _LOCATION_SEEDS:
+        sql = (ROOT / "db" / "migrations" / "sql" / seed).read_text(encoding="utf-8")
+        for code, name, iso, state, territory in _LOCATION_ROW.findall(sql):
+            codes.setdefault(
+                code,
+                LocationCode(
+                    code=code, name=name.replace("''", "'"), iso_country=iso or None,
+                    is_us_state_or_dc=state == "true", is_us_territory=territory == "true",
+                ),
+            )
+            count += 1
+    return count
 
 
 def build(work: Path) -> object:

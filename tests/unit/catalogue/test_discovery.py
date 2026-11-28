@@ -111,7 +111,7 @@ def test_domicile_from_the_reference_table() -> None:
 
 def test_an_empty_submissions_code_falls_back_to_the_filing_header_state() -> None:
     # SEC leaves stateOfIncorporation empty for some domestic filers (e.g. Mosaic, Avient); their
-    # SGML filing headers still state the incorporation (domicile.v1.1).
+    # SGML filing headers still state the incorporation (domicile.v1+header_fallback).
     doc = submissions_doc(cik(1), state_of_incorporation="")
     resolved = resolve_domicile(doc, CODES.get, header_state="de")
     assert resolved.us_domiciled is True and resolved.incorporation_code == "DE"
@@ -244,7 +244,7 @@ def test_refresh_issuer_builds_the_issuer_from_submissions() -> None:
     assert issuer.sec_reporting_status is SecReportingStatus.active
     assert issuer.last_periodic_filing_date == date(2026, 11, 1)
     assert issuer.exchange_listing_status is ExchangeListingStatus.listed
-    assert issuer.us_domiciled is True and issuer.domicile_rule_version == "domicile.v1.1"
+    assert issuer.us_domiciled is True and issuer.domicile_rule_version == "domicile.v1+header_fallback"
     assert issuer.fiscal_year_end_mmdd == "1231"
     assert issuer.classification is IndustryClassification.core
     assert issuer.current_decision is not None
