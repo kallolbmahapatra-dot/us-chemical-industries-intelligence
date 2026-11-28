@@ -531,6 +531,33 @@ def test_import_is_one_transaction_all_or_nothing_and_idempotent(tmp_path: Path)
     assert len(world.repo.list_decisions(generic)) == 2
 
 
+def test_a_corrected_evidence_note_is_imported_as_a_new_decision(tmp_path: Path) -> None:
+    """Same classification, category and rationale, better evidence: the record must carry it."""
+    world, generic, _consumer, _resins = review_world()
+    out = tmp_path / "review.csv"
+    world.eligibility.export_review_queue(out, include_spot_check=False)
+    rows = read_csv(out)[:1]
+    rows[0].update(
+        decision_classification="core",
+        decision_business_category="specialty_chemicals",
+        rationale="Specialty additives per 10-K Item 1 review.",
+        evidence_note='SEC 10-K, Item 1: "We are a leading global company with a broad portfolio."',
+    )
+    assert world.eligibility.import_reviews(write_csv(tmp_path / "v1.csv", rows), "alice").imported == 1
+    first = world.repo.list_decisions(generic)[-1]
+    rows[0]["evidence_note"] = 'SEC 10-K, Item 1: "We manufacture surfactants and defoamers at three plants."'
+    summary = world.eligibility.import_reviews(write_csv(tmp_path / "v2.csv", rows), "alice")
+    assert (summary.imported, summary.skipped) == (1, 0)
+    latest = world.repo.list_decisions(generic)[-1]
+    assert latest.supersedes_decision_id == first.decision_id
+    assert (latest.classification, latest.business_category, latest.rationale) == (
+        first.classification, first.business_category, first.rationale,
+    )
+    assert [e.note for e in latest.evidence] == [rows[0]["evidence_note"]]
+    again = world.eligibility.import_reviews(write_csv(tmp_path / "v2.csv", rows), "alice")
+    assert (again.imported, again.skipped) == (0, 1)  # unchanged evidence: still idempotent
+
+
 def test_import_rejects_unknown_ciks_values_and_duplicates(tmp_path: Path) -> None:
     world, *_ = review_world()
     base = dict.fromkeys(REVIEW_COLUMNS, "")

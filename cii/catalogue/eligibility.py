@@ -714,6 +714,7 @@ class RuleBasedEligibilityService:
             if issuer.current_decision_id
             else None
         )
+        evidence = [EvidenceRef(kind="reviewer_note", note=note[:500])]
         if (
             current is not None
             and current.decision_basis is DecisionBasis.manual
@@ -721,6 +722,9 @@ class RuleBasedEligibilityService:
             and current.business_category is category
             and current.rationale == rationale
             and current.decided_by == decided_by
+            # a corrected evidence note is a new decision too: the record must show the evidence
+            # the reviewer relies on now (append-only; it supersedes the previous decision)
+            and list(current.evidence) == evidence
         ):
             return None, None
         cmd = ManualDecisionCommand(
@@ -728,7 +732,7 @@ class RuleBasedEligibilityService:
             classification=classification,
             business_category=category,
             rationale=rationale,
-            evidence=[EvidenceRef(kind="reviewer_note", note=note[:500])],
+            evidence=evidence,
             reviewer=reviewer,
         )
         return None, DecisionWrite(decision=self._manual_decision(issuer, cmd))

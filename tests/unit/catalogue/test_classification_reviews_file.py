@@ -135,3 +135,65 @@ def test_relationships_carry_sec_evidence(relationship) -> None:  # type: ignore
     assert relationship.subject_cik != relationship.object_cik
     assert _SEC_URL.fullmatch(relationship.evidence_url)
     assert len(relationship.evidence_quote) >= 40
+
+
+# --- PR #31 review, Correction C: evidence that substantiates the decision ----------------------
+
+RECONCILIATION = RECORD.parent / "classification_evidence_reconciliation_20261129.json"
+
+
+def test_the_committed_reviews_import_cleanly_and_idempotently(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    """The bootstrap's import over a catalogue that holds every reviewed issuer: no row is refused."""
+    from cii.catalogue.eligibility import RuleBasedEligibilityService
+    from cii.catalogue.repo import InMemoryCatalogueRepository
+    from tests.unit.catalogue.support import US_CODES, issuer_record
+
+    rows = _rows()
+    repo = InMemoryCatalogueRepository(US_CODES)
+    for row in rows:
+        repo.save_issuer(issuer_record(row["cik"], row["name"], current_sic=row["current_sic"] or None))
+    service = RuleBasedEligibilityService(repo, load_eligibility_rules())
+    summary = service.import_reviews(REVIEWS, "cii-operator")
+    assert summary.errors == []
+    assert (summary.rows_read, summary.imported) == (len(rows), len(rows))
+    for row in rows:
+        issuer = repo.find_issuer_by_cik(row["cik"])
+        assert issuer is not None and issuer.current_decision_id is not None
+        decision = repo.get_decision(issuer.current_decision_id)
+        assert decision is not None
+        assert (decision.classification.value, decision.business_category.value) == (
+            row["decision_classification"], row["decision_business_category"],
+        )
+        assert [e.note for e in decision.evidence] == [row["evidence_note"]]  # kept whole (<= 500)
+    again = service.import_reviews(REVIEWS, "cii-operator")
+    assert (again.imported, again.skipped, again.errors) == (0, len(rows), [])
+
+
+def test_the_evidence_reconciliation_matches_the_review_rows() -> None:
+    """The seven decisions the review named, and six more found by a keyword scan: precise quotes of
+    the same filing, decision unchanged."""
+    reconciliation = json.loads(RECONCILIATION.read_text(encoding="utf-8"))["decisions"]
+    by_cik = {r["cik"]: r for r in _rows()}
+    record = {e["cik"]: e for e in json.loads(RECORD.read_text(encoding="utf-8"))}
+    nominations = {n.cik: n for n in load_nominations(load_eligibility_rules())}
+    assert {d["company"] for d in reconciliation} == {
+        "CSW INDUSTRIALS, INC.", "COMPASS MINERALS INTERNATIONAL INC", "Purebase Corp",
+        "TETRA TECHNOLOGIES INC", "Mativ Holdings, Inc.", "BIOLARGO, INC.", "ASP Isotopes Inc.",
+        "ECOLAB INC.", "DOW CHEMICAL CO /DE/", "VALHI INC /DE/", "Westlake Chemical Partners LP",
+        "ENTEGRIS INC", "Qnity Electronics, Inc.",
+    }
+    for decision in reconciliation:
+        row = by_cik[decision["cik"]]
+        assert (decision["classification"], decision["business_category"]) == (
+            row["decision_classification"], row["decision_business_category"],
+        )
+        assert decision["sec_accession"] in row["evidence_note"]
+        assert decision["sec_filing_url"] == row["latest_10k_url"] == record[decision["cik"]]["evidence_url"]
+        assert decision["verification_result"].startswith("verified verbatim")
+        quotes = [q["quote"] for q in decision["verified_quotes"]]
+        assert all(len(q) >= 40 and f'"{q}"' in row["evidence_note"] for q in quotes), decision["company"]
+        assert record[decision["cik"]]["evidence_quote"] == quotes[0]
+        assert record[decision["cik"]]["supporting_quotes"] == quotes[1:]
+        assert decision["previous_quote"] != quotes[0]  # the broad quote no longer carries the decision
+        if decision["cik"] in nominations:
+            assert nominations[decision["cik"]].evidence_quote == quotes[0]
