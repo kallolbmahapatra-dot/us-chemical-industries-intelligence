@@ -13,7 +13,9 @@ What it does, in order (each step's result is kept for the status page and print
    hosting network, so this is where they can be verified;
 2. ``cii.cli.bootstrap.run_bootstrap`` (seed discovery, availability with Company Facts, filing
    ingestion, serving index create/build/verify/activate);
-3. one research question through the real agent (retrieval + chat), recording its outcome.
+3. the queued jobs (UI refresh requests and the ingest/index jobs they chain), since the Free plan
+   runs no background worker;
+4. one research question through the real agent (retrieval + chat), recording its outcome.
 
 Status page on ``$PORT``: ``/_stcore/health`` (the platform health check), ``/bootstrap/status``
 (JSON) and ``/`` (a short notice). No secret, prompt or document text is ever served; the research
@@ -200,6 +202,40 @@ def _smoke_research(
         app.close()
 
 
+def _drain_jobs(env: Mapping[str, str], state: BootstrapState, *, max_jobs: int = 500) -> None:
+    """Run the queued jobs (UI refresh requests and the refresh chain they start).
+
+    The Free plan has no background worker, so a refresh requested from the UI waits in the
+    queue; running this role processes it (availability -> ingest of a new 10-K -> index build).
+    """
+    import socket
+
+    from cii.app_services.composition import build_application
+    from cii.app_services.jobs import job_handlers
+    from cii.config import Settings
+    from cii.platform.jobs.worker import Worker
+
+    app = build_application(Settings.from_env(env))
+    try:
+        worker = Worker(
+            app.jobs,
+            job_handlers(app),
+            worker_id=f"bootstrap:{socket.gethostname()}"[:60],
+            events=app.job_events,
+        )
+        runs = worker.run_until_idle(max_jobs=max_jobs)
+        summary = {
+            "event": "jobs_drained",
+            "ran": len(runs),
+            "succeeded": sum(1 for r in runs if r.outcome.outcome == "succeeded"),
+            "failed": sum(1 for r in runs if r.outcome.outcome == "failed"),
+            "retry": sum(1 for r in runs if r.outcome.outcome == "retry"),
+        }
+        state.add(summary)
+    finally:
+        app.close()
+
+
 def _work(env: dict[str, str], state: BootstrapState) -> None:
     from cii.cli import bootstrap as loader
     from cii.contracts.enums import FormFamily
@@ -226,6 +262,8 @@ def _work(env: dict[str, str], state: BootstrapState) -> None:
             state.set(report=report.as_dict())
         finally:
             app.close()
+        state.set(phase="draining_jobs")
+        _drain_jobs(env, state)
         state.set(phase="research_smoke")
         question = env.get("CII_BOOTSTRAP_SMOKE_QUESTION", "").strip() or DEFAULT_SMOKE_QUESTION
         cik = env.get("CII_BOOTSTRAP_SMOKE_CIK", "").strip() or DEFAULT_SMOKE_CIK

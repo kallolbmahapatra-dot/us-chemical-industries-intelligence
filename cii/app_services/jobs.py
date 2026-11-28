@@ -10,6 +10,13 @@ cannot run: index jobs need the indexing service (Qdrant store, embeddings and t
 layout). Nothing here bypasses a live-operation gate: SEC egress, artifact uploads and Qdrant
 writes are refused inside the adapters the services were built with.
 
+Refresh chain (Fix 6): an ``availability_refresh`` that finds a publishable issuer's latest
+original 10-K not yet ingested queues its ``filing_ingest``; a successful ``filing_ingest`` queues
+an ``index_build`` of that filing for the serving index. Without the chain a refresh registered new
+filings but never made them searchable. Every chained job carries an idempotency key, so a rerun
+never queues duplicates. A ``filing_ingest`` whose outcome reports an error now FAILS (it used to
+be recorded as succeeded, which hid the failure from the status page).
+
 Not handled in this phase (no handler, so such jobs stay queued): ``companyfacts_refresh`` (the
 availability refresh loads company facts itself), ``integrity_check``, ``retention_gc``,
 ``eval_run`` and ``preflight`` (owner-run CLI).
@@ -23,8 +30,16 @@ from uuid import UUID
 
 from cii.app_services.composition import Application
 from cii.contracts.availability import AvailabilityScope
-from cii.contracts.enums import ErrorCode, JobType
-from cii.contracts.errors import ToolInputError
+from cii.contracts.enums import (
+    ErrorCode,
+    FormFamily,
+    JobSubjectType,
+    JobType,
+    PublishedTier,
+    StageStatus,
+)
+from cii.contracts.errors import CIIError, ToolInputError
+from cii.contracts.filing import FilingQuery
 from cii.contracts.issuer import DiscoverySource
 from cii.contracts.jobs import (
     AvailabilityRefreshPayload,
@@ -33,6 +48,7 @@ from cii.contracts.jobs import (
     FilingReparsePayload,
     IndexActivatePayload,
     IndexBuildPayload,
+    JobSpec,
     LeasedJob,
     SubmissionsRefreshPayload,
     parse_job_payload,
@@ -40,6 +56,7 @@ from cii.contracts.jobs import (
 from cii.platform.jobs.worker import JobHandler
 
 _log = logging.getLogger(__name__)
+_PUBLISHABLE = (PublishedTier.A, PublishedTier.B)
 
 
 def _unknown_issuer(issuer_id: UUID) -> ToolInputError:
@@ -77,7 +94,9 @@ class JobHandlers:
             if record is None:
                 raise _unknown_issuer(issuer_id)
             app.discovery.refresh_issuer(record.cik)
-            app.availability.evaluate(issuer_id, download_test=payload.download_test)
+            result = app.availability.evaluate(issuer_id, download_test=payload.download_test)
+            if result.published_tier in _PUBLISHABLE:
+                self._queue_latest_ingest(issuer_id, requested_by=f"chain:{job.job_id}")
 
     def submissions_refresh(self, job: LeasedJob) -> None:
         payload = parse_job_payload(job.job_type, job.payload)
@@ -94,7 +113,55 @@ class JobHandlers:
     def filing_ingest(self, job: LeasedJob) -> None:
         payload = parse_job_payload(job.job_type, job.payload)
         assert isinstance(payload, FilingIngestPayload)
-        self._app.ingestion.ingest_filing(payload.filing_id, options=payload.options)
+        outcome = self._app.ingestion.ingest_filing(payload.filing_id, options=payload.options)
+        if outcome.error_code is not None:
+            raise CIIError(
+                outcome.error_code,
+                retryable=False,
+                user_message="The filing could not be processed.",
+                details={"failure": "ingest_stage_failed", "stage": str(outcome.last_successful_stage)},
+            )
+        self._queue_index_build(payload.filing_id, requested_by=f"chain:{job.job_id}")
+
+    # --- refresh chain -----------------------------------------------------------------------
+
+    def _queue_latest_ingest(self, issuer_id: UUID, *, requested_by: str) -> None:
+        filings = self._app.filings.list_filings(
+            FilingQuery(issuer_ids=[issuer_id], form_families=[FormFamily.form_10k], limit=10)
+        )
+        latest = next((f for f in filings if not f.is_amendment), None)
+        if latest is None or latest.stage_status.parse is StageStatus.succeeded:
+            return
+        self._app.jobs.enqueue(
+            JobSpec(
+                job_type=JobType.filing_ingest,
+                subject_type=JobSubjectType.filing,
+                subject_key=latest.accession_number,
+                idempotency_key=f"filing_ingest:{latest.accession_number}",
+                requested_by=requested_by,
+                payload={"filing_id": str(latest.filing_id)},
+            )
+        )
+
+    def _queue_index_build(self, filing_id: UUID, *, requested_by: str) -> None:
+        service = self._app.index_service
+        if service is None:
+            return
+        try:
+            serving = service.serving_index()
+        except CIIError:
+            return  # no serving index yet: the bootstrap builds and activates the first one
+        filing = self._app.filings.get_filing(filing_id)
+        self._app.jobs.enqueue(
+            JobSpec(
+                job_type=JobType.index_build,
+                subject_type=JobSubjectType.index,
+                subject_key=serving.index_id,
+                idempotency_key=f"index_build:{serving.index_id}:{filing.accession_number}",
+                requested_by=requested_by,
+                payload={"index_id": serving.index_id, "scope": {"filing_ids": [str(filing_id)]}},
+            )
+        )
 
     def filing_reparse(self, job: LeasedJob) -> None:
         payload = parse_job_payload(job.job_type, job.payload)
