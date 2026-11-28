@@ -36,7 +36,7 @@ from cii.ingestion.models import (
 )
 
 SECTIONER_NAME = "cii.ingestion.sectioner"
-SECTIONER_VERSION = "1.0.0"
+SECTIONER_VERSION = "1.1.0"  # 1.1.0: combined and plural 10-K item headings
 
 TOC_MIN_RUN = 6
 TOC_REGION_PERCENT = 15
@@ -142,7 +142,7 @@ def toc_link_targets(doc: NormalizedDocument, item_in_context: re.Pattern[str]) 
     targets = anchor_targets(doc)
     content = doc.content_blocks
     position_of = {block.index: position for position, block in enumerate(content)}
-    found: dict[int, str] = {}
+    linked: list[tuple[int, str]] = []  # (target block index, item), in TOC order
     for block in content:
         if block.char_start * 100 > TOC_REGION_PERCENT * total:
             break
@@ -151,9 +151,17 @@ def toc_link_targets(doc: NormalizedDocument, item_in_context: re.Pattern[str]) 
             target = targets.get(link.target)
             if match is None or target is None:
                 continue
-            start = position_of[target]
-            for candidate in content[start : start + TOC_TARGET_LOOKAHEAD + 1]:
-                found.setdefault(candidate.index, match.group(1).lower())
+            linked.append((target, match.group(1).lower()))
+    # Sectioner 1.1.0: the block a link points at exactly is assigned first, so the look-ahead of
+    # one item's link cannot claim the next item's own heading when the section between them is a
+    # one-paragraph stub (1.0.0 labelled "Item 1A" with item 1 and lost the anchor).
+    found: dict[int, str] = {}
+    for target, item in linked:
+        found.setdefault(target, item)
+    for target, item in linked:
+        start = position_of[target]
+        for candidate in content[start + 1 : start + TOC_TARGET_LOOKAHEAD + 1]:
+            found.setdefault(candidate.index, item)
     return found
 
 

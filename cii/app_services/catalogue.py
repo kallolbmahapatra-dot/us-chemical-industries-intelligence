@@ -47,9 +47,9 @@ from cii.contracts.ids import cik10, issuer_id_for
 from cii.contracts.issuer import CatalogueEntry, IssuerRef
 from cii.contracts.jobs import JobRef, JobSpec, JobStatusView
 from cii.finance.api import CalculationEngine, MetricCatalogue
-from cii.finance.request_cache import request_cache
 from cii.platform.clock import Clock, SystemClock
 from cii.platform.jobs.queue import JobQueue
+from cii.platform.request_cache import request_cache
 from cii.registry.api import ArtifactRegistry, FilingRegistry
 
 REFRESH_BUCKET_MINUTES = 15

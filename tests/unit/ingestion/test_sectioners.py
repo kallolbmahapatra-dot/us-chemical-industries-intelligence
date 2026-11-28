@@ -302,3 +302,60 @@ def test_sectioning_is_deterministic() -> None:
     first = sectioned("synthetic_10k.htm", FormFamily.form_10k)[1]
     second = sectioned("synthetic_10k.htm", FormFamily.form_10k)[1]
     assert first == second
+
+
+@pytest.mark.parametrize(
+    "item_one",
+    [
+        "Items 1 and 2. Business and Properties.",  # LyondellBasell FY2025 10-K
+        "Items 1. and 2. Business and Properties",  # its table-of-contents spelling
+        "Items 1. Business",  # Gevo FY2025 10-K
+    ],
+)
+def test_combined_and_plural_item_headings_start_item_one(item_one: str) -> None:
+    # sectioner 1.0.0 matched neither form, so the business description fell into 10K.COVER
+    doc, result = run(
+        html(
+            heading("Annual report cover"),
+            body(800),
+            heading(item_one),
+            body(6000),
+            heading("Item 1A. Risk Factors"),
+            body(6000),
+            heading("Item 7. Management's Discussion and Analysis"),
+            body(6000),
+            heading("Item 8. Financial Statements"),
+            body(6000),
+        )
+    )
+    assert codes(result) == ["10K.COVER", "10K.ITEM_1", "10K.ITEM_1A", "10K.ITEM_7", "10K.ITEM_8"]
+    item1 = result.sections[1]
+    assert doc.text[item1.char_start : item1.char_end].startswith(item_one)
+    assert result.confidence is Confidence.high
+
+
+def test_a_word_that_only_starts_with_item_is_not_a_heading() -> None:
+    _doc, result = run(html(heading("Itemized costs 1. Overview"), body(6000)))
+    assert "10K.ITEM_1" not in codes(result)
+
+
+def test_toc_link_targets_are_never_suppressed_as_a_table_of_contents() -> None:
+    # A short 10-K whose Items 1A to 5 are stubs (Blue Biofuels FY2025): seven body headings inside
+    # 3 % of the text look like a TOC run. They are the targets of the document's own TOC links, so
+    # they are body headings; sectioner 1.0.0 discarded Items 1 to 5 with them.
+    items = [("1", "Business", 9000), ("1A", "Risk Factors", 60), ("1B", "Unresolved Staff Comments", 40),
+             ("1C", "Cybersecurity", 300), ("2", "Properties", 300), ("3", "Legal Proceedings", 200),
+             ("4", "Mine Safety Disclosures", 40), ("5", "Market for Common Equity", 200)]
+    toc = "".join(f'<p><a href="#i{n.lower()}">Item {n}. {title}</a></p>' for n, title, _ in items)
+    parts = [f'<p id="i{n.lower()}"><b>ITEM {n}. {title.upper()}</b></p>' + body(size) for n, title, size in items]
+    _doc, result = run(
+        html(
+            heading("Annual report cover"), body(1500), toc, *parts,
+            heading("Item 7. Management's Discussion and Analysis"), body(40000),
+            heading("Item 8. Financial Statements"), body(60000),
+        )
+    )
+    found = codes(result)
+    for n, _title, _size in items:
+        assert f"10K.ITEM_{n}" in found, found
+    assert result.confidence is Confidence.high

@@ -1,4 +1,4 @@
-"""Request-scoped memoization of read-only lookups in the finance path (Fix 6: performance).
+"""Request-scoped memoization of read-only lookups (Fix 6: finance-path performance).
 
 The Financial analysis page asks for every catalogue metric over five fiscal periods: about 125
 calculations per request. Profiling (2026-11-28, Dow Inc.) showed they need only five distinct

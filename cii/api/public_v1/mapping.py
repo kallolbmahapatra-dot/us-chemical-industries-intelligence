@@ -41,6 +41,7 @@ from cii.contracts.app_views import (
 )
 from cii.contracts.calc import CalculationResult, MetricDefinition
 from cii.contracts.citations import Citation
+from cii.contracts.completeness import IndexCompleteness
 from cii.contracts.data_warning import DataWarning
 from cii.contracts.enums import (
     ArtifactClass,
@@ -62,7 +63,6 @@ from cii.contracts.enums import (
 from cii.contracts.filing import Filing, SourceArtifact
 from cii.contracts.issuer import CatalogueEntry
 from cii.contracts.jobs import JobStatusView
-from cii.indexing.completeness import IndexCompleteness
 
 DECIMAL_PLACES = 10
 _QUANT = Decimal(1).scaleb(-DECIMAL_PLACES)

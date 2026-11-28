@@ -49,6 +49,7 @@ from uuid import UUID
 
 from pydantic import ValidationError
 
+from cii.contracts.completeness import UNEMBEDDABLE_REASONS, IndexCompleteness, completeness_of
 from cii.contracts.documents import Chunk, ChunkText, DenseUnitPlan
 from cii.contracts.enums import (
     ChunkIndexStatus,
@@ -74,7 +75,6 @@ from cii.contracts.payload import (
     PayloadV1,
     PointRecord,
 )
-from cii.indexing.completeness import UNEMBEDDABLE_REASONS, IndexCompleteness, completeness_of
 from cii.indexing.models import DenseConfig, EntryResult, IndexManifest
 from cii.indexing.payload import PayloadBuildError, build_payload, ordered_issuers
 from cii.indexing.repo import IndexRepository

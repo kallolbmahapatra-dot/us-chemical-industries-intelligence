@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from cii.finance.request_cache import active, memo, request_cache
+from cii.platform.request_cache import active, memo, request_cache
 
 
 def test_outside_a_request_every_lookup_runs() -> None:

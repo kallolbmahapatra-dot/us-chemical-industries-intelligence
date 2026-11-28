@@ -55,8 +55,8 @@ from cii.contracts.issuer import (
     SicObservation,
     TickerObservation,
 )
-from cii.finance.request_cache import memo
 from cii.platform.clock import Clock, SystemClock
+from cii.platform.request_cache import memo
 from cii.registry.api import FilingRegistry
 
 RESEARCH_READY_MAX = 12  # ADR-0017 D-04: the existing maximum of 12 research-ready issuers

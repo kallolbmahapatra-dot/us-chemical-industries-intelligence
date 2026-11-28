@@ -68,7 +68,7 @@ from cii.contracts.facts import PeriodSpec
 from cii.contracts.filing import Filing
 from cii.contracts.ids import issuer_id_for
 from cii.contracts.issuer import CatalogueEntry
-from cii.finance.request_cache import request_cache
+from cii.platform.request_cache import request_cache
 
 _log = logging.getLogger(__name__)
 

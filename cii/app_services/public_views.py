@@ -26,6 +26,7 @@ from uuid import UUID
 from cii.catalogue.api import CatalogueQuery
 from cii.catalogue.query import is_research_ready
 from cii.contracts.app_views import CatalogueSearch, IssuerProfile
+from cii.contracts.completeness import IndexCompleteness
 from cii.contracts.documents import Chunk, DocumentSection
 from cii.contracts.enums import (
     ArtifactType,
@@ -40,7 +41,6 @@ from cii.contracts.facts import FactQuery
 from cii.contracts.filing import Filing, FilingQuery, SourceArtifact
 from cii.contracts.issuer import CatalogueEntry
 from cii.contracts.jobs import JobStatusView
-from cii.indexing.completeness import IndexCompleteness
 from cii.ingestion.api import ChunkQuery, ChunkTextReader
 from cii.platform.jobs.queue import JobQueue
 from cii.registry.api import ArtifactRegistry, FilingRegistry

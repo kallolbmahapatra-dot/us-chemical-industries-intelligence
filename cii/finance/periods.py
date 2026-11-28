@@ -41,7 +41,7 @@ from cii.contracts.errors import CalculationError
 from cii.contracts.facts import FactQuery, FinancialFact, PeriodSpec, ResolvedPeriod
 from cii.contracts.filing import Filing, FilingQuery
 from cii.finance.api import PeriodResolver
-from cii.finance.request_cache import memo
+from cii.platform.request_cache import memo
 from cii.registry.api import FilingRegistry
 from cii.xbrl.api import FactService
 

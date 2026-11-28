@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from cii.indexing.completeness import IndexCompleteness, completeness_of
+from cii.contracts.completeness import IndexCompleteness, completeness_of
 
 
 @pytest.mark.parametrize(

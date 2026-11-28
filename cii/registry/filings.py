@@ -67,8 +67,8 @@ from cii.contracts.sec_payloads import (
     SubmissionsPage,
     SubmissionsRecent,
 )
-from cii.finance.request_cache import memo
 from cii.platform.clock import Clock
+from cii.platform.request_cache import memo
 from cii.registry.api import FilingIssuerLinks, FilingRegistry
 from cii.registry.archive import plan_archive_candidates
 from cii.registry.models import (

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from api_contract.models import filings as wf
 from cii.api.public_v1 import mapping as m
+from cii.contracts.completeness import IndexCompleteness
 from cii.contracts.enums import StageStatus
-from cii.indexing.completeness import IndexCompleteness
 from tests.unit.indexing.builders import make_filing
 
 

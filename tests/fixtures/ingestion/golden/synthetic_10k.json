@@ -125,7 +125,7 @@
         "heading_path": [
           "Item 1C. Cybersecurity"
         ],
-        "method": "item_heading_regex",
+        "method": "toc_anchor",
         "page_hint": "page 5 (approximate)",
         "title": "Item 1C. Cybersecurity"
       },
@@ -139,7 +139,7 @@
         "heading_path": [
           "Item 2. Properties"
         ],
-        "method": "item_heading_regex",
+        "method": "toc_anchor",
         "page_hint": "page 5 (approximate)",
         "title": "Item 2. Properties"
       },
@@ -153,7 +153,7 @@
         "heading_path": [
           "ITEM 3. LEGAL PROCEEDINGS"
         ],
-        "method": "item_heading_regex",
+        "method": "toc_anchor",
         "page_hint": "page 5 (approximate)",
         "title": "ITEM 3. LEGAL PROCEEDINGS"
       },
@@ -169,7 +169,7 @@
         "heading_path": [
           "Item 4. Mine Safety Disclosures"
         ],
-        "method": "item_heading_regex",
+        "method": "toc_anchor",
         "page_hint": "page 5 (approximate)",
         "title": "Item 4. Mine Safety Disclosures"
       },
@@ -183,7 +183,7 @@
         "heading_path": [
           "Item 5. Market for Registrant's Common Equity"
         ],
-        "method": "item_heading_regex",
+        "method": "toc_anchor",
         "page_hint": "page 6 (approximate)",
         "title": "Item 5. Market for Registrant's Common Equity"
       },
@@ -197,7 +197,7 @@
         "heading_path": [
           "Item 7. Management's Discussion and Analysis"
         ],
-        "method": "item_heading_regex",
+        "method": "toc_anchor",
         "page_hint": "page 6 (approximate)",
         "title": "Item 7. Management's Discussion and Analysis"
       },
@@ -225,7 +225,7 @@
         "heading_path": [
           "Item 8. Financial Statements and Supplementary Data"
         ],
-        "method": "item_heading_regex",
+        "method": "toc_anchor",
         "page_hint": "page 7 (approximate)",
         "title": "Item 8. Financial Statements and Supplementary Data"
       },
@@ -256,7 +256,7 @@
         "heading_path": [
           "Item 10. Directors, Executive Officers and Corporate Governance"
         ],
-        "method": "item_heading_regex",
+        "method": "toc_anchor",
         "page_hint": null,
         "title": "Item 10. Directors, Executive Officers and Corporate Governance"
       },

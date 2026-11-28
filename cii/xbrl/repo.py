@@ -34,8 +34,8 @@ from sqlalchemy.engine import Connection
 
 from cii.contracts.enums import FactSourceKind, FactStatus, PeriodType
 from cii.contracts.facts import FactQuery, FinancialFact
-from cii.finance.request_cache import memo
 from cii.platform.db import TransactionalDatabase
+from cii.platform.request_cache import memo
 from cii.xbrl.models import StoredFact, UpsertCounts
 
 
