@@ -205,6 +205,22 @@ def _hmac_key(env: Mapping[str, str], key: str) -> str | None:
     return value
 
 
+def _ciks(env: Mapping[str, str], key: str) -> tuple[str, ...]:
+    """Comma-separated CIKs (up to ten digits each), zero-padded, duplicates removed."""
+    raw = _optional(env, key)
+    if raw is None:
+        return ()
+    ciks: list[str] = []
+    for part in raw.split(","):
+        value = part.strip()
+        if not value:
+            continue
+        if not value.isdigit() or len(value) > 10:
+            raise ConfigurationError(f"{key} must list CIKs of up to ten digits")
+        ciks.append(value.zfill(10))
+    return tuple(dict.fromkeys(ciks))
+
+
 DENSE_LAYOUTS = ("multivector_maxsim", "single_vector")
 
 
@@ -263,6 +279,8 @@ class Settings:
     # Measured context window of the chat model (preflight, H §7). No default: the research
     # agent is not built until it is known.
     iit_chat_max_context_tokens: int | None = None
+    # Qwen3 thinking mode off (the ``/no_think`` soft switch); default on for Qwen3 models.
+    iit_chat_disable_thinking: bool = False
     # Object storage (ADR-0017 D-07: Supabase Storage through its S3-compatible API).
     object_store_provider: str = "s3"
     object_store_endpoint_url: str | None = None
@@ -299,6 +317,9 @@ class Settings:
     # The backend's original HTTP routes, kept under /api/internal/v1 during the ADR-0018 transition.
     # Default: on outside production, off in production.
     api_internal_routes_enabled: bool = True
+    # Discovery seed universe (operator bootstrap): CIKs that discovery scans in addition to known
+    # and nominated issuers. Each still passes the eligibility rules; empty means none.
+    discovery_seed_ciks: tuple[str, ...] = ()
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:
@@ -330,6 +351,13 @@ class Settings:
                 default="https://103.42.50.41:1034/v1",
             ),
             iit_model=_required(source, "CII_IIT_MODEL", default="Qwen/Qwen3-8B"),
+            iit_chat_disable_thinking=_flag(
+                source,
+                "CII_IIT_CHAT_DISABLE_THINKING",
+                default=_required(source, "CII_IIT_MODEL", default="Qwen/Qwen3-8B")
+                .lower()
+                .startswith("qwen/qwen3"),
+            ),
             iit_embedding_base_url=_https_url(
                 source,
                 "CII_IIT_EMBEDDING_BASE_URL",
@@ -475,6 +503,7 @@ class Settings:
             api_internal_routes_enabled=_flag(
                 source, "CII_API_INTERNAL_ROUTES_ENABLED", default=environment != "production"
             ),
+            discovery_seed_ciks=_ciks(source, "CII_DISCOVERY_SEED_CIKS"),
         )
 
     @property

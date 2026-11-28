@@ -98,7 +98,7 @@ def test_config_from_settings_maps_values_and_hides_key() -> None:
     assert config.base_url == "https://103.42.50.41:1034/v1"
     assert config.model == "Qwen/Qwen3-8B"
     assert config.connect_timeout_s == 7.0
-    assert config.capabilities == ChatCapabilities()
+    assert config.capabilities == ChatCapabilities(disable_thinking=True)  # Qwen3 default
     assert IIT_TEST_KEY not in repr(config)
 
 
@@ -180,6 +180,26 @@ def test_optional_parameters_are_sent_only_when_capabilities_allow() -> None:
     body = json.loads(recorder.requests[0].content)
     assert body["temperature"] == 0.2
     assert body["response_format"] == {"type": "json_object"}
+
+
+def test_qwen3_thinking_is_switched_off_on_the_last_user_turn_when_configured() -> None:
+    model, recorder = make_model(
+        json_response(completion_payload()),
+        capabilities=ChatCapabilities(disable_thinking=True),
+    )
+    model.complete(chat_request())
+    messages = json.loads(recorder.requests[0].content)["messages"]
+    assert messages[0] == {"role": "system", "content": "You answer from evidence only."}
+    assert messages[1] == {"role": "user", "content": "Summarize the risk factors.\n/no_think"}
+
+
+def test_thinking_is_switched_off_by_default_for_qwen3_models_only() -> None:
+    base = {"CII_SEC_USER_AGENT_ORG": "CII", "CII_SEC_USER_AGENT_EMAIL": "ops@cii-test.dev"}
+    assert Settings.from_env(base).iit_chat_disable_thinking is True
+    other = Settings.from_env({**base, "CII_IIT_MODEL": "meta/llama-3"})
+    assert other.iit_chat_disable_thinking is False
+    forced = Settings.from_env({**base, "CII_IIT_CHAT_DISABLE_THINKING": "false"})
+    assert forced.iit_chat_disable_thinking is False
 
 
 def test_headers_carry_bearer_auth_and_no_vendor_telemetry(monkeypatch) -> None:

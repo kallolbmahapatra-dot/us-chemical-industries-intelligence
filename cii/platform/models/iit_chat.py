@@ -77,6 +77,12 @@ class ChatCapabilities:
 
     temperature_supported: bool = False
     json_mode_supported: bool = False
+    # Qwen3 thinks by default. CII's output caps (classifier 50, planner 400, synthesis 700 tokens)
+    # sit inside the provider's 8,192-token window, and a reasoning trace can spend the whole cap,
+    # leaving an empty answer after the <think> block is stripped. When set, the documented Qwen3
+    # soft switch ``/no_think`` is appended to the last user turn. It is plain prompt text, so no
+    # server can reject it (unlike the vLLM-only ``chat_template_kwargs``).
+    disable_thinking: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,8 +125,27 @@ class IITChatConfig:
             api_key=settings.iit_api_key,
             ca_bundle_path=settings.iit_ca_bundle_path,
             connect_timeout_s=float(settings.iit_connect_timeout_seconds),
-            capabilities=capabilities or ChatCapabilities(),
+            capabilities=capabilities
+            or ChatCapabilities(disable_thinking=settings.iit_chat_disable_thinking),
         )
+
+
+NO_THINK_SWITCH = "/no_think"
+
+
+def _with_no_think(messages: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Append the Qwen3 ``/no_think`` soft switch to the last user turn (else the last turn)."""
+    if not messages:
+        return messages
+    target = max(
+        (i for i, m in enumerate(messages) if m.get("role") == "user"), default=len(messages) - 1
+    )
+    content = messages[target].get("content")
+    if not isinstance(content, str) or content.rstrip().endswith(NO_THINK_SWITCH):
+        return messages
+    updated = list(messages)
+    updated[target] = {**messages[target], "content": f"{content.rstrip()}\n{NO_THINK_SWITCH}"}
+    return updated
 
 
 def _strip_vendor_headers(request: httpx.Request) -> None:
@@ -368,12 +393,15 @@ class IITChatModel:
         return self._config.model in self.available_models()
 
     def _request_body(self, req: ChatRequest) -> dict[str, Any]:
+        messages = [{"role": m.role, "content": m.content} for m in req.messages]
+        capabilities = self._config.capabilities
+        if capabilities.disable_thinking:
+            messages = _with_no_think(messages)
         body: dict[str, Any] = {
             "model": self._config.model,
-            "messages": [{"role": m.role, "content": m.content} for m in req.messages],
+            "messages": messages,
             "max_tokens": req.max_tokens,
         }
-        capabilities = self._config.capabilities
         if req.temperature is not None and capabilities.temperature_supported:
             body["temperature"] = req.temperature
         if req.json_mode and capabilities.json_mode_supported:
