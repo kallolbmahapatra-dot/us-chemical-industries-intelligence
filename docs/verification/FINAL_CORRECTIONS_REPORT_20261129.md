@@ -544,9 +544,17 @@ mean the owner has approved the decision; none of the 13 is approved by this rev
 
 The description said GitHub Actions would not run on the PR, carried the counts of the first capstone run, pointed
 to the capstone report, and its report link was malformed. It was replaced (the description only; title, labels,
-reviewers, base and state untouched). It now states that CI is enabled and has run, links this report with a
-working link, gives the current counts, and states that migration 0018 has not been applied to production, that
-nothing was deployed, and that the owner-review items are not approved. It links the CI run of the PR head.
+reviewers, base and state untouched). It now states that CI is enabled and has run, links this report, gives the
+current counts, and states that migration 0018 has not been applied to production, that nothing was deployed, and
+that the owner-review items are not approved. It links the CI run of the PR head.
+
+The report links are repository-relative (`../blob/<head branch>/docs/verification/...`). The cause of the
+malformed link was found while replacing the description: the GitHub integration used by this work rewrites an
+absolute link to a repository file into broken Markdown (the URL wrapped in backticks), on every attempt and
+whatever the link text; links to Actions runs are not affected. The relative links are stored well-formed (read
+back from the API). How GitHub renders them on the PR page was not observed, because the repository is not
+publicly readable from this environment; the owner should confirm them with one click. The file paths are also
+given in plain text in the description.
 
 ### 14.4 Migration 0018
 
