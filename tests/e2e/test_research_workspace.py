@@ -1,6 +1,8 @@
-"""Research workspace: advisory gate, scope, submission, progress, structured answers, evidence, follow-ups."""
+"""The assistant (chat): advisory gate, scope, submission, progress, cited answers with inline sources, follow-ups."""
 
 from __future__ import annotations
+
+from types import SimpleNamespace
 
 from tests.ui_support import accept_advisory, all_text, cik_of, goto, html_text, pick_companies
 
@@ -30,8 +32,8 @@ def ask(app, question):
 # ------------------------------------------------------------------------------------------ gate
 def test_composer_is_disabled_until_the_advisory_is_accepted(app):
     open_research(app, "MRDP", accept=False)
-    assert app.chat_input(key="cii-composer").disabled
-    assert "Accept the visitor advisory above to enable questions" in all_text(app)
+    composer = app.chat_input(key="cii-composer")
+    assert composer.disabled and composer.proto.placeholder == "Accept the notice above to ask"  # says why, in place
     assert app.button(key="cii-adv-res-accept").disabled  # needs the explicit checkbox first
     app.checkbox(key="cii-adv-res-agree").check().run()
     assert not app.button(key="cii-adv-res-accept").disabled and app.chat_input(key="cii-composer").disabled
@@ -53,8 +55,22 @@ def test_gate_explains_what_is_processed_and_never_claims_zero_data(app):
 def test_acceptance_is_recorded_for_the_current_advisory_version_only(app, env):
     open_research(app, "MRDP")
     sid = app.session_state["cii.visitor"].session_id
-    assert env.mock._sessions[sid]["accepted"] == env.client.get_advisory().data.version
-    assert any("accepted" in e.label.lower() for e in app.expander)
+    version = env.client.get_advisory().data.version
+    assert env.mock._sessions[sid]["accepted"] == version
+    # the gate leaves the conversation; the accepted version stays one tap from the full notice
+    assert "Before your first question" not in all_text(app)
+    assert [p.proto.label for p in app.get("page_link")] == [f"Visitor advisory accepted (version {version})"]
+
+
+def test_the_gate_keeps_the_warning_processors_and_retention_in_view(app):
+    # The chat's gate is compact (it must fit a phone screen with its accept control), but what a visitor agrees to
+    # is not hidden: the warning, who processes a question and the retention status are outside the expander.
+    open_research(app, accept=False)
+    gate = app.chat_message[-1]
+    shown = " ".join(str(m.value) for m in gate.markdown if not any(m in e.markdown for e in gate.expander)) + " ".join(str(h.value) for h in gate.get("html"))
+    assert "Your question is sent to an external inference service" in shown
+    assert "IIT inference service, Qdrant Cloud, Supabase" in shown and "not yet documented" in shown
+    assert "Draft" in shown and [e.label for e in gate.expander] == ["What is processed, and by whom"]
 
 
 def test_advisory_page_shows_the_same_notice(app):
@@ -64,10 +80,50 @@ def test_advisory_page_shows_the_same_notice(app):
 
 
 # ------------------------------------------------------------------------------------------ scope
-def test_no_selection_in_selected_scope_disables_the_composer(app):
+def test_a_first_question_needs_no_company_selection(app):
+    # A chatbot answers on arrival: with nothing picked, a question covers every research-ready issuer (D-04 order).
     open_research(app)
-    assert app.chat_input(key="cii-composer").disabled
-    assert "No research-ready company in scope" in _html(app)
+    assert app.radio(key="cii-res-scope").value == "industry" and not app.chat_input(key="cii-composer").disabled
+    assert "All research-ready companies · 12" in _html(app)
+    ask(app, RISK_Q)
+    req = app.session_state["cii.turns"][0].request
+    assert req.scope == "industry" and req.selected_ciks == [] and len(app.session_state["cii.turns"][0].answer.context.effective) == 12
+
+
+def test_only_my_companies_without_a_selection_disables_the_composer_and_offers_the_way_out(app):
+    open_research(app)
+    app.radio(key="cii-res-scope").set_value("selected").run()
+    composer = app.chat_input(key="cii-composer")
+    assert composer.disabled and composer.proto.placeholder == "Pick a company to ask"
+    assert "No research-ready company in scope" in _html(app) and "No company in scope" in _html(app)
+    app.button(key="cii-res-use-all").click().run()
+    assert app.radio(key="cii-res-scope").value == "industry" and not app.chat_input(key="cii-composer").disabled
+
+
+def test_companies_can_be_picked_without_leaving_the_chat(app):
+    open_research(app)
+    app.multiselect(key="cii-chat-picker").set_value([cik_of("PNCB"), cik_of("MRDP")]).run()
+    assert app.session_state["cii.selection"] == [cik_of("PNCB"), cik_of("MRDP")]
+    assert app.radio(key="cii-res-scope").value == "selected"  # picking companies focuses the answers on them
+    assert "Pinnacle Cleaning Brands, Meridian Polymer Holdings" in _html(app)
+    ask(app, RISK_Q)
+    req = app.session_state["cii.turns"][0].request
+    assert req.scope == "selected" and req.selected_ciks == [cik_of("PNCB"), cik_of("MRDP")]
+
+
+def test_removing_every_picked_company_returns_to_all_companies(app):
+    open_research(app)
+    app.multiselect(key="cii-chat-picker").set_value([cik_of("MRDP")]).run()
+    assert app.radio(key="cii-res-scope").value == "selected"
+    app.sidebar.button(key=f"cii-remove-{cik_of('MRDP')}").click().run()
+    assert app.session_state["cii.selection"] == [] and app.radio(key="cii-res-scope").value == "industry"
+    assert not app.chat_input(key="cii-composer").disabled
+
+
+def test_the_chat_picker_offers_research_ready_issuers_only(app, env):
+    open_research(app)
+    ready = {i.cik for i in env.client.list_all_issuers() if i.research_ready}
+    assert set(app.multiselect(key="cii-chat-picker").options) and len(app.multiselect(key="cii-chat-picker").options) == len(ready)
 
 
 def test_industry_scope_without_selection_covers_twelve_issuers(app):
@@ -124,9 +180,20 @@ def test_suggested_question_is_submitted_when_clicked(app):
     assert len(app.session_state["cii.turns"]) == 1 and "raw-material" in app.session_state["cii.turns"][0].question
 
 
-def test_suggestions_are_disabled_before_acceptance(app):
+def test_starter_questions_appear_once_the_advisory_is_accepted(app):
+    # Before acceptance the gate is the only thing to act on (and a first visit fits one screen); no dead buttons.
     open_research(app, "MRDP", accept=False)
-    assert app.button(key="cii-sugg-feedstock_risk").disabled
+    assert not [b for b in app.button if b.key and b.key.startswith("cii-sugg-")]
+    accept_advisory(app)
+    starters = [b for b in app.button if b.key and b.key.startswith("cii-sugg-")]
+    assert len(starters) == 4 and not any(b.disabled for b in starters)
+
+
+def test_starter_questions_leave_once_the_conversation_starts(app):
+    open_research(app, "MRDP")
+    ask(app, RISK_Q)
+    assert not [b for b in app.button if b.key and b.key.startswith("cii-sugg-")]
+    assert "What would you like to know?" not in _html(app)
 
 
 def test_calculated_values_are_labelled_and_show_inputs_and_formula(app):
@@ -183,14 +250,37 @@ def test_source_section_can_be_previewed_from_a_citation(app):
     assert "Synthetic demonstration text" in all_text(app) and "Item 1A" in all_text(app)
 
 
-def test_evidence_picker_switches_between_answers(app):
+def test_every_answer_carries_its_own_sources(app):
+    # Sources sit under the answer they support (no side panel, no picker), so two answers show two source lists.
     open_research(app, "MRDP")
     ask(app, RISK_Q)
     ask(app, "Compare gross and operating margins for the latest fiscal year.")
-    pick = app.selectbox(key="cii-res-evidence-pick")
-    assert len(pick.options) == 2 and pick.value == 1
-    pick.set_value(0).run()
-    assert any("[E1]" in e.label.replace("\\", "") and "10-K" in e.label for e in app.expander)
+    first, second = (m for m in app.chat_message if m.name == "assistant")
+    for message, answer in ((first, app.session_state["cii.turns"][0].answer), (second, app.session_state["cii.turns"][1].answer)):
+        sources = [e.label.replace("\\", "") for e in message.expander if e.label.replace("\\", "").startswith("[")]
+        assert len(sources) == len(answer.citations) >= 1
+        assert f"**Sources** · {len(answer.citations)} citation" in " ".join(m.value for m in message.markdown)
+    assert any("[E1]" in e.label.replace("\\", "") and "10-K" in e.label for e in first.expander)
+
+
+def test_a_warning_reported_for_several_issuers_is_shown_once_and_names_them():
+    from api_contract.models.common import DataWarning
+    from app.components.answer import merged_warnings
+
+    stale = "Availability was last confirmed more than 48 hours ago; recent filings may be missing."
+
+    answer = SimpleNamespace(
+        warnings=[
+            DataWarning(code="STALE_AVAILABILITY", message=stale, cik=cik_of("MRDP")),
+            DataWarning(code="EVIDENCE_BROADENED", message="Search filters were widened to find enough evidence.", severity="info"),
+            DataWarning(code="STALE_AVAILABILITY", message=stale, cik=cik_of("HLCN")),
+            DataWarning(code="STALE_AVAILABILITY", message=stale, cik=cik_of("MRDP")),
+        ]
+    )
+    merged = merged_warnings(answer)  # type: ignore[arg-type]
+    assert list(merged) == [("caution", "STALE_AVAILABILITY", stale), ("info", "EVIDENCE_BROADENED", "Search filters were widened to find enough evidence.")]
+    assert merged[("caution", "STALE_AVAILABILITY", stale)] == [cik_of("MRDP"), cik_of("HLCN")]
+    assert merged[("info", "EVIDENCE_BROADENED", "Search filters were widened to find enough evidence.")] == []
 
 
 # ------------------------------------------------------------------------------------------ refusal / abstention
@@ -292,11 +382,12 @@ def test_industry_answer_reports_the_applied_context_and_order(app):
     assert "Evidence Broadened" in _html(app)
 
 
-def test_clear_conversation_resets_turns(app):
+def test_new_chat_resets_the_conversation(app):
     open_research(app, "MRDP")
+    assert app.button(key="cii-res-clear").disabled  # nothing to clear yet
     ask(app, RISK_Q)
     app.button(key="cii-res-clear").click().run()
-    assert app.session_state["cii.turns"] == []
+    assert app.session_state["cii.turns"] == [] and "What would you like to know?" in _html(app)
 
 
 def test_composer_enforces_the_question_length_limit(app):

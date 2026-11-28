@@ -1,14 +1,16 @@
-"""Every page renders in mock mode, with provenance, the disclaimer and the global selection panel."""
+"""Every page renders in mock mode, with provenance, the disclaimer and the global selection panel.
+
+The assistant (chat) is the landing page; the other pages are the data behind it."""
 
 from __future__ import annotations
 
 import pytest
 
-from tests.ui_support import all_text, goto
+from tests.ui_support import accept_advisory, all_text, goto
 
 PAGES = {
     "dashboard": "Research dashboard",
-    "research": "Research workspace",
+    "research": "CII Assistant",
     "explorer": "Issuer explorer",
     "issuer": "Issuer detail",
     "comparison": "Company comparison",
@@ -19,8 +21,26 @@ PAGES = {
 }
 
 
-def test_entry_point_opens_the_dashboard(app):
-    assert [t.value for t in app.title] == ["Research dashboard"]
+def test_entry_point_opens_the_assistant(app):
+    # ADR-0017 D-01: the product is a public chatbot. A visitor lands on the chat, with the composer on the page.
+    assert [t.value for t in app.title] == ["CII Assistant"]
+    assert app.chat_input(key="cii-composer") is not None
+    assert "What would you like to know?" in " ".join(str(h.value) for h in app.get("html"))
+
+
+def test_new_chat_in_the_sidebar_clears_the_conversation_and_returns_to_the_assistant(app):
+    accept_advisory(app)
+    app.chat_input(key="cii-composer").set_value("What raw-material and energy-cost risks are identified?").run()
+    first_conversation = app.session_state["cii.turns"][0].request.conversation_id
+    goto(app, "dashboard")
+    app.sidebar.button(key="cii-new-chat").click().run()
+    assert not app.exception
+    assert [t.value for t in app.title] == ["CII Assistant"] and app.session_state["cii.turns"] == []
+    # AppTest tracks the page it was last told to open, not the one the script switched to; a browser follows the
+    # switch by itself. Point the harness at the assistant before typing.
+    goto(app, "research")
+    app.chat_input(key="cii-composer").set_value("Summarise material legal proceedings.").run()
+    assert app.session_state["cii.turns"][0].request.conversation_id != first_conversation
 
 
 @pytest.mark.parametrize(("page", "title"), PAGES.items())

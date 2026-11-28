@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 188 40" width="188" height="40" role="img" aria-label="Chemical Industries Intelligence">
+  <defs>
+    <linearGradient id="m" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#257de0"/>
+      <stop offset="1" stop-color="#0e3d7e"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="3" width="34" height="34" rx="8" fill="url(#m)"/>
+  <text x="17" y="25" text-anchor="middle" textLength="17" lengthAdjust="spacingAndGlyphs" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="800" fill="#ffffff">CII</text>
+  <g font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="14.5" font-weight="700" fill="#14202e">
+    <text x="44" y="17" textLength="141" lengthAdjust="spacingAndGlyphs">Chemical Industries</text>
+    <text x="44" y="35" textLength="83" lengthAdjust="spacingAndGlyphs">Intelligence</text>
+  </g>
+</svg>

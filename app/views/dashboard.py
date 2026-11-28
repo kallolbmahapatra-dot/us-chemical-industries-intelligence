@@ -42,8 +42,9 @@ tiers = [
     ("Unavailable (tier C)", "unavailable", cat.unavailable, "Not offered for research"),
     ("Review required", "review", cat.review_required, "Awaiting classification review"),
 ]
-for row in (universe, tiers):
-    cols = st.columns(len(row))
+for name, row in (("universe", universe), ("tiers", tiers)):
+    with st.container(key=f"cii-tiles-{name}"):  # two across on a phone (see components.css)
+        cols = st.columns(len(row))
     for col, (label, key, measure, note) in zip(cols, row, strict=True):
         with col, st.container(key=f"cii-kpi-{key}"):
             value = measure_text(measure)
@@ -63,7 +64,7 @@ freshness[2].markdown(f"**Data generated**  \n{plain(fmt_et(dash.meta.generated_
 left, right = st.columns([2, 3], gap="large")
 with left:
     st.subheader("Filing coverage")
-    st.caption("Trailing 365 days. 'Indexed' filings are searchable by the research workspace.")
+    st.caption("Trailing 365 days. 'Indexed' filings are searchable by the assistant.")
     cov = pd.DataFrame(
         [
             {"Form": c.form.value, "Tracked": c.filings_tracked.value, "Indexed": c.filings_indexed.value, "Issuers with filing": c.issuers_with_filing.value}
@@ -87,7 +88,8 @@ left, right = st.columns([2, 3], gap="large")
 with left:
     st.subheader("Ingestion")
     ing = data.ingestion
-    m = st.columns(3)
+    with st.container(key="cii-metrics-ingestion"):
+        m = st.columns(3)
     m[0].metric("Running", measure_text(ing.running))
     m[1].metric("Queued", measure_text(ing.queued))
     m[2].metric("Failed (24 h)", measure_text(ing.failed_24h))
@@ -100,7 +102,8 @@ with right:
     act = data.research_activity
     st.subheader(f"Research activity · last {act.window_days} days")
     st.caption("Aggregate counts only. No questions or visitor identifiers are shown or stored here.")
-    a = st.columns(5)
+    with st.container(key="cii-metrics-activity"):
+        a = st.columns(5)
     for col, (label, measure) in zip(a, [("Questions", act.queries), ("Answered", act.answered), ("Abstained", act.abstained), ("Refused", act.refused), ("Failed", act.failed)], strict=True):
         col.metric(label, measure_text(measure), help=measure.reason)
     if act.by_day:
@@ -115,7 +118,8 @@ with right:
 # ------------------------------------------------------------------------------------------ health
 st.subheader("System health")
 st.caption("A component marked 'Not checked' has not been probed; that is different from healthy.")
-health_cols = st.columns(4)
+with st.container(key="cii-health"):
+    health_cols = st.columns(4)
 for n, comp in enumerate(data.health):
     with health_cols[n % 4]:
         render_chips(health_chip(comp.state))

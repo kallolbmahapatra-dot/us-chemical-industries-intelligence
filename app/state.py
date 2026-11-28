@@ -93,14 +93,24 @@ def selection() -> list[str]:
 
 
 def set_selection(ciks: list[str]) -> None:
-    _set("selection", list(dict.fromkeys(ciks)))
+    chosen = list(dict.fromkeys(ciks))
+    _set("selection", chosen)
+    if not chosen and st.session_state.get(_K + "scope") == "selected":
+        _set("scope", None)  # nothing picked any more: fall back to the default below instead of an empty scope
 
 
 def scope() -> Scope:
-    return _get("scope", "selected")
+    """What a question covers. The visitor's explicit choice wins; without one, the assistant answers from the
+    companies they picked, or from every research-ready company when they picked none (so a first question
+    never needs a detour through the catalogue)."""
+    chosen = st.session_state.get(_K + "scope")
+    if chosen in ("selected", "industry"):
+        return chosen  # type: ignore[no-any-return]
+    return "selected" if selection() else "industry"
 
 
-def set_scope(value: Scope) -> None:
+def set_scope(value: Scope | None) -> None:
+    """Record an explicit choice; ``None`` returns to the default described in :func:`scope`."""
     _set("scope", value)
 
 
@@ -133,8 +143,11 @@ def add_turn(turn: Turn) -> None:
     del items[:-20]  # bounded: keep the last 20 turns of this browser session
 
 
-def clear_turns() -> None:
+def new_conversation() -> None:
+    """Start a fresh chat: no turns, no queued question, and a new conversation id for the backend."""
     _set("turns", [])
+    _set("pending_question", None)
+    st.session_state.pop(_K + "conversation_id", None)
 
 
 def conversation_id() -> str:

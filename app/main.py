@@ -1,5 +1,7 @@
 """CII Streamlit entry point: page config, theme, navigation and the global selection panel.
 
+The assistant (``views/research.py``) is the landing page; the other pages are the data behind its answers.
+
 Run from the repository root:  ``uv run streamlit run app/main.py``  (set ``CII_UI_API_MODE=live`` and
 ``CII_API_BASE_URL`` to use a real backend; the default is the synthetic mock backend).
 
@@ -10,6 +12,7 @@ Boundary: ``app/`` talks to the backend only through ``app.api.client.CiiApiClie
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 
 import streamlit as st
 
@@ -23,7 +26,8 @@ st.set_page_config(
     page_title="CII · Chemical Industries Intelligence",
     page_icon=":material/science:",
     layout="wide",
-    initial_sidebar_state="expanded",
+    # "auto": open beside the chat on a desktop, closed on a phone (where an open sidebar would cover the page).
+    initial_sidebar_state="auto",
     menu_items={
         "Get help": None,
         "Report a bug": None,
@@ -31,11 +35,12 @@ st.set_page_config(
     },
 )
 
+BRAND_DIR = Path(__file__).resolve().parent / "theme" / "brand"
+
+# The assistant is the product and the landing page; every other page is supporting data behind it.
+ASSISTANT = st.Page("views/research.py", title="Assistant", icon=":material/forum:", url_path="research", default=True)
 PAGES = {
-    "Overview": [
-        st.Page("views/dashboard.py", title="Research dashboard", icon=":material/space_dashboard:", url_path="dashboard", default=True),
-        st.Page("views/research.py", title="Research workspace", icon=":material/forum:", url_path="research"),
-    ],
+    "": [ASSISTANT],
     "Companies": [
         st.Page("views/explorer.py", title="Issuer explorer", icon=":material/apartment:", url_path="explorer"),
         st.Page("views/issuer.py", title="Issuer detail", icon=":material/domain:", url_path="issuer"),
@@ -44,7 +49,8 @@ PAGES = {
         st.Page("views/comparison.py", title="Company comparison", icon=":material/compare_arrows:", url_path="comparison"),
         st.Page("views/financials.py", title="Financial analysis", icon=":material/query_stats:", url_path="financials"),
     ],
-    "Evidence": [
+    "Data & evidence": [
+        st.Page("views/dashboard.py", title="Coverage dashboard", icon=":material/space_dashboard:", url_path="dashboard"),
         st.Page("views/filings.py", title="Filings & evidence", icon=":material/description:", url_path="filings"),
     ],
     "System": [
@@ -71,16 +77,14 @@ if _ui.trusted_proxy_hops > 0 or _ui.diagnose_forwarded_for:
     except Exception:  # noqa: BLE001 - no connection context: forward no address rather than fail the page
         visitor_address.bind(None)
 
-# Navigation is declared once here and drawn by hand below so the brand and the selection panel can sit around it.
-current = st.navigation(PAGES, position="hidden")
+# Streamlit's own sidebar navigation, not hand-drawn page links: it is the one that closes the drawer after a tap on a
+# phone, marks the current page for assistive technology and handles the keyboard. The brand sits above it as the
+# logo (white on the navy rail; the dark variant shows in the top bar while the sidebar is closed, e.g. on a phone).
+current = st.navigation(PAGES, position="sidebar", expanded=True)
 inject_theme()
+st.logo(str(BRAND_DIR / "cii-wordmark-light.svg"), size="large", icon_image=str(BRAND_DIR / "cii-wordmark-dark.svg"))
 
 with st.sidebar:
-    st.html(
-        '<div class="cii-brand"><div class="cii-brand-mark" aria-hidden="true">CII</div>'
-        '<div><div class="cii-brand-name">Chemical Industries Intelligence</div>'
-        '<div class="cii-brand-sub">US SEC research terminal</div></div></div>'
-    )
     caps = state.capabilities()
     if caps is None:
         st.html(chip_html("Backend unreachable", "bad"))
@@ -88,10 +92,9 @@ with st.sidebar:
         st.html(chip_html("Demo mode · synthetic data", "demo", title="Every figure on every page is fictional."))
     else:
         st.html(chip_html("Live data", "live"))
-    for group, pages in PAGES.items():
-        st.html(f'<div class="cii-nav-group">{group}</div>')
-        for page in pages:
-            st.page_link(page)
+    if st.button("New chat", key="cii-new-chat", icon=":material/add_comment:", width="stretch"):
+        state.new_conversation()
+        st.switch_page(ASSISTANT)
     st.divider()
     selection.render_panel(state.catalogue_index())
     st.divider()
