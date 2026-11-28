@@ -295,7 +295,16 @@ Tools: `tools/local_census.py` (local pipeline, refresh chain, API server), `too
 
 Tests: new or extended in `tests/unit/{catalogue,cli,agents,guardrails}`, `tests/integration_app`, `tests/e2e`.
 
-Not changed: database migrations (none added), the sealed rules v1.1, the planner v2, the finance engine.
+Database migrations: **migration 0018 is included in this PR** (correction of 2026-11-28: an earlier version of this
+line said no migration was added, which contradicted the diff). `db/migrations/sql/0018_reference_location_codes_foreign.sql`
+and its Alembic revision `db/migrations/versions/0018_reference_location_codes_foreign.py` (revision `0018`, down revision
+`0017`, forward-only) came with the first remediation branch. It only inserts 253 SEC EDGAR Canadian-province and country
+codes into `cii.ref_edgar_location_code` (`ON CONFLICT (code) DO NOTHING`; no existing row is changed), so that a
+foreign-incorporated issuer resolves to `us_domiciled = false` instead of "not determined". It has been applied to local
+and CI disposable databases only, never to production. Details and execution evidence:
+`docs/verification/FINAL_CORRECTIONS_REPORT_20261129.md`, Correction D.
+
+Not changed: the sealed rules v1.1, the planner v2, the finance engine.
 
 ## 10. Commits and branches
 

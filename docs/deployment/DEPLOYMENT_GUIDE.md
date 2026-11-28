@@ -131,11 +131,13 @@ itself, and the deployment does not run them.
 **Review procedure (before approval):**
 
 1. `db/migrations/sql/0001` to `0014` are byte-identical copies of the sealed v0.9.3 DDL (a test compares the bytes);
-   review only `0015_backend_runtime_additions`, `0016_reference_location_codes_us` and `0017_read_model_view_privileges`.
-2. Note that `0016` is forward-only and the down scripts of `0014`, `0015` and `0017` are development-only: on a live database the
+   review only `0015_backend_runtime_additions`, `0016_reference_location_codes_us`, `0017_read_model_view_privileges` and
+   `0018_reference_location_codes_foreign` (reference data only: 253 SEC EDGAR Canadian-province and country codes inserted
+   with `ON CONFLICT (code) DO NOTHING`; no existing row changes).
+2. Note that `0016` and `0018` are forward-only and the down scripts of `0014`, `0015` and `0017` are development-only: on a live database the
    rollback is a **restore from backup** (`ROLLBACK_PROCEDURE.md` section 4), so a tested backup is a precondition of the run.
 3. Run the migrations against a **disposable** Supabase project or the local stack first (the local stack in section 1 applies
-   them to head `0017`; this was run during the preparation of this branch).
+   them to head `0018`; `0018` has been applied only to local and CI disposable databases).
 4. Take a backup first (`BACKUP_AND_RECOVERY.md`).
 
 **Run (after approval):**
@@ -162,6 +164,8 @@ both variables afterwards. Check with `alembic current`.
 * The production database was migrated to `0017` as `cii_migrator` through the Supabase SQL API (`SET ROLE cii_migrator`,
   the same SQL files, and the `cii_meta.alembic_version` row Alembic writes), so later `alembic upgrade` runs continue from
   `0017`. The `cii_app`, `cii_worker` and `cii_migrator` passwords must match the URLs configured on the service.
+* `0018` (PR #31) has **not** been applied to production. It must be applied, with the procedure above, before the census
+  bootstrap: without it foreign-incorporated issuers are reported as "domicile not determined" instead of foreign.
 
 ### Loading the corpus (the `bootstrap` role)
 

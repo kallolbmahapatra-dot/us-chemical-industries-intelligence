@@ -61,13 +61,14 @@ settings by name and contacts nothing.
 
 | Revision | `downgrade()` |
 |---|---|
+| `0018` foreign reference location codes | **forward-only**: raises `NotImplementedError` (additive reference rows only) |
 | `0017` read-model view privileges | runs `0017...down.sql`; marked "development only" |
 | `0016` reference location codes | **forward-only**: raises `NotImplementedError`, which also blocks downgrading past it |
 | `0015` backend runtime additions | runs `0015...down.sql`; "development only; never run against a database that holds data" |
 | `0014` evaluation freeze enforcement (sealed) | runs `0014...down.sql`; same warning |
 | `0001` to `0013` | sealed schema; no production downgrade is defined |
 
-So once the database is at `0016` or later, Alembic cannot step back below `0016`, and the down scripts exist for development
+So once the database is at `0016` or later, Alembic cannot step back below `0016` (at `0018`, not below `0018`), and the down scripts exist for development
 and disposable databases only.
 
 1. **Do not roll back a migration unless the application cannot work with it.** The migrations after the sealed schema are
