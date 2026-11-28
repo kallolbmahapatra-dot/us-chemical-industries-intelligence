@@ -115,5 +115,13 @@ class CatalogueQuery(Protocol):
         CIK ascending. Used to choose an industry scope when there are more than the cap."""
         ...
 
+    def research_ready_companies(self) -> dict[UUID, UUID]:
+        """Each research-ready issuer and the research-ready issuer that represents its company.
+
+        Issuers are one company only on confirmed evidence (``cii.catalogue.companies``): filers of
+        the same 10-K, an approved relationship, or a confirmed same-company record; never on names.
+        An issuer that maps to itself stands alone or represents its company."""
+        ...
+
 
 __all__ = ["AvailabilityService", "CatalogueQuery", "DiscoveryService", "EligibilityService"]

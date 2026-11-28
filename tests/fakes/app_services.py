@@ -137,6 +137,9 @@ class FakeCatalogueQuery:
     def research_ready_entries(self) -> list[Any]:
         return list(self._entries.values())
 
+    def research_ready_companies(self) -> dict[UUID, UUID]:
+        return {issuer_id: issuer_id for issuer_id in self._entries}
+
 
 class FakeAvailability:
     def __init__(self, results: dict[UUID, AvailabilityResult] | None = None) -> None:

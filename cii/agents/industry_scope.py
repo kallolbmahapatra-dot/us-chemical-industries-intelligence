@@ -12,11 +12,17 @@ embedding call, no model call), keeping every issuer's best passage score. The p
 matches after the visitor's own selection; D-04's recency order still fills what is left and is the
 whole answer when the catalogue fits the cap, the question matches nothing or retrieval fails.
 The cap, the retrieval contract and the session filters are unchanged.
+
+A company occupies one position. Issuers that are one company (``CatalogueQuery.
+research_ready_companies``: co-registrants of one 10-K, an approved relationship, a confirmed
+same-company record) are grouped before the limit is applied; the company keeps the place of its
+best-matching issuer, and that issuer, whose filings matched, is the one that enters the scope. Its
+passages are still cited to their own issuer and filing.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from uuid import UUID
 
 from cii.contracts.agent import QueryFilters
@@ -35,12 +41,17 @@ def rank_by_relevance(
     filters: QueryFilters,
     *,
     limit: int,
+    company_of: Mapping[UUID, UUID] | None = None,
 ) -> list[UUID]:
-    """Up to ``limit`` of ``candidates`` whose indexed filings match ``query_text`` best.
+    """Up to ``limit`` of ``candidates`` whose indexed filings match ``query_text`` best, at most
+    one per company.
 
     Issuers without any matching passage are not returned. Ties keep the candidates' order (the
-    caller passes them in D-04 order, so the more recent filer wins a tie). A batch whose retrieval
-    fails is skipped: relevance is an improvement over the default order, never a new way to fail.
+    caller passes them in D-04 order, so the more recent filer wins a tie); between two issuers of
+    one company the company's representative wins a tie. ``company_of`` maps an issuer to the issuer
+    representing its company; an issuer it does not name is a company of its own. The limit is
+    applied after grouping. A batch whose retrieval fails is skipped: relevance is an improvement
+    over the default order, never a new way to fail.
     """
     text = query_text.strip()[:QUERY_MAX_CHARS]
     if limit < 1 or not text or not candidates:
@@ -76,7 +87,21 @@ def rank_by_relevance(
             value = float(score) if score is not None else float(item.scores.rrf_score)
             if value > best.get(issuer_id, 0.0):
                 best[issuer_id] = value
-    ranked = sorted(best, key=lambda issuer_id: (-best[issuer_id], order[issuer_id]))
+    groups = company_of or {}
+
+    def company(issuer_id: UUID) -> UUID:
+        return groups.get(issuer_id, issuer_id)
+
+    def within_company(issuer_id: UUID) -> tuple[float, bool, int]:
+        # best passage first; a tie inside a company goes to its representative, then D-04 order
+        return (-best[issuer_id], company(issuer_id) != issuer_id, order[issuer_id])
+
+    chosen: dict[UUID, UUID] = {}  # company -> its best-matching issuer
+    for issuer_id in best:
+        current = chosen.get(company(issuer_id))
+        if current is None or within_company(issuer_id) < within_company(current):
+            chosen[company(issuer_id)] = issuer_id
+    ranked = sorted(chosen.values(), key=lambda issuer_id: (-best[issuer_id], order[issuer_id]))
     return ranked[:limit]
 
 

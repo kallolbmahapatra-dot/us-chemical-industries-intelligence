@@ -141,3 +141,101 @@ def test_the_visitors_selection_stays_first_and_counts_toward_the_cap() -> None:
     lexical = [r for r in retriever.requests if r.mode == "lexical"]
     assert all(selected.issuer_id not in r.filters.issuer_ids for r in lexical)
     assert h.catalogue.scope_calls == [[selected.issuer_id, ISSUERS[29].issuer_id]]
+
+
+# --- one company, one position (PR #31 review, Correction A) ------------------------------------
+#
+# ISSUERS[1] is a co-registrant of ISSUERS[0] (one combined 10-K) and ISSUERS[13] a subsidiary that is
+# recorded as part of ISSUERS[0]: three SEC issuers, one company, represented by ISSUERS[0].
+REPRESENTATIVE, CO_REGISTRANT, SUBSIDIARY = ISSUERS[0], ISSUERS[1], ISSUERS[13]
+ONE_COMPANY = {
+    REPRESENTATIVE.issuer_id: REPRESENTATIVE.issuer_id,
+    CO_REGISTRANT.issuer_id: REPRESENTATIVE.issuer_id,
+    SUBSIDIARY.issuer_id: REPRESENTATIVE.issuer_id,
+}
+
+
+def test_relevance_keeps_one_issuer_per_company_and_applies_the_limit_after_grouping() -> None:
+    scores = {
+        REPRESENTATIVE.issuer_id: 9.0, CO_REGISTRANT.issuer_id: 9.0, SUBSIDIARY.issuer_id: 9.0,
+        ISSUERS[5].issuer_id: 8.0, ISSUERS[20].issuer_id: 7.0, ISSUERS[25].issuer_id: 6.0,
+    }
+    retriever = ScoringRetriever(scores)
+    before = rank_by_relevance(retriever, "pigment", _ids(ISSUERS), QueryFilters(), limit=3)
+    assert before == [REPRESENTATIVE.issuer_id, CO_REGISTRANT.issuer_id, SUBSIDIARY.issuer_id]  # one company
+    after = rank_by_relevance(retriever, "pigment", _ids(ISSUERS), QueryFilters(), limit=3, company_of=ONE_COMPANY)
+    assert after == [REPRESENTATIVE.issuer_id, ISSUERS[5].issuer_id, ISSUERS[20].issuer_id]  # three companies
+
+
+def test_the_best_matching_member_represents_its_company_in_a_relevance_scope() -> None:
+    """The subsidiary's own 10-K matches the question best: it, not the parent, enters the scope."""
+    scores = {REPRESENTATIVE.issuer_id: 2.0, SUBSIDIARY.issuer_id: 9.0, ISSUERS[5].issuer_id: 5.0}
+    ranked = rank_by_relevance(
+        ScoringRetriever(scores), "pigment", _ids(ISSUERS), QueryFilters(), limit=5, company_of=ONE_COMPANY
+    )
+    assert ranked == [SUBSIDIARY.issuer_id, ISSUERS[5].issuer_id]
+
+
+def test_a_tie_inside_a_company_goes_to_its_representative_and_ties_between_companies_keep_d04_order() -> None:
+    candidates = [CO_REGISTRANT.issuer_id, ISSUERS[2].issuer_id, REPRESENTATIVE.issuer_id, ISSUERS[3].issuer_id]
+    scores = {issuer_id: 4.0 for issuer_id in candidates}
+    ranked = rank_by_relevance(
+        ScoringRetriever(scores), "pigment", candidates, QueryFilters(), limit=5, company_of=ONE_COMPANY
+    )
+    # the company keeps its representative and sorts at the representative's own D-04 position
+    assert ranked == [ISSUERS[2].issuer_id, REPRESENTATIVE.issuer_id, ISSUERS[3].issuer_id]
+
+
+def _pigment_answer(ref: IssuerRef) -> str:
+    return f"{ref.name} describes titanium dioxide pigment production [E1]."
+
+
+def test_an_industry_scope_gives_a_company_one_position_and_cites_the_issuer_it_kept() -> None:
+    """30 research-ready issuers that are 28 companies; the three-issuer company matches best."""
+    scores = {REPRESENTATIVE.issuer_id: 9.0, CO_REGISTRANT.issuer_id: 9.0, SUBSIDIARY.issuer_id: 9.0}
+    scores |= {ISSUERS[n].issuer_id: 8.0 - n / 10 for n in range(2, 13)}
+    retriever = ScoringRetriever(scores)
+    h = Harness(
+        chat_script=["not json", "not json", _pigment_answer(REPRESENTATIVE)],
+        entries=[entry(ref) for ref in ISSUERS],
+        retriever=retriever,  # type: ignore[arg-type]
+        companies=ONE_COMPANY,
+    )
+    env = h.run("What are the common themes across the industry in titanium dioxide pigment production?", [])
+    assert env.status is RunStatus.completed
+    industry = next(r for r in retriever.requests if r.mode == "hybrid")
+    scope = list(industry.filters.issuer_ids)
+    assert len(scope) == INDUSTRY_SCOPE_MAX_ISSUERS
+    assert len({ONE_COMPANY.get(i, i) for i in scope}) == INDUSTRY_SCOPE_MAX_ISSUERS  # 12 distinct companies
+    assert REPRESENTATIVE.issuer_id in scope
+    assert CO_REGISTRANT.issuer_id not in scope and SUBSIDIARY.issuer_id not in scope
+    # the relevance pass chose eleven more companies, not the two other issuers of the first one
+    assert h.catalogue.scope_calls == [[REPRESENTATIVE.issuer_id, *(ISSUERS[n].issuer_id for n in range(2, 13))]]
+    # the citation names the issuer whose passage was used, with that issuer's filing
+    assert env.citations and env.citations[0].issuer.issuer_id == REPRESENTATIVE.issuer_id
+    assert env.citations[0].accession_number is not None
+    assert env.citations[0].accession_number.startswith(REPRESENTATIVE.cik)
+
+
+def test_a_selected_company_is_not_searched_again_through_its_other_issuers() -> None:
+    selected = [CO_REGISTRANT, REPRESENTATIVE]  # the visitor picked two issuers of one company
+    scores = {SUBSIDIARY.issuer_id: 99.0} | {ISSUERS[n].issuer_id: 9.0 - n / 10 for n in range(2, 13)}
+    retriever = ScoringRetriever(scores)
+    h = Harness(
+        chat_script=["not json", "not json", _pigment_answer(CO_REGISTRANT)],
+        entries=[entry(ref) for ref in ISSUERS],
+        retriever=retriever,  # type: ignore[arg-type]
+        companies=ONE_COMPANY,
+    )
+    env = h.run("How does the industry as a whole describe pigment production?", selected)
+    assert env.status is RunStatus.completed
+    lexical = [r for r in retriever.requests if r.mode == "lexical"]
+    searched = {i for r in lexical for i in r.filters.issuer_ids}
+    assert not searched & set(ONE_COMPANY)  # no issuer of the selected company is searched again
+    # one company selected -> eleven free positions (not ten), filled by eleven other companies
+    (call,) = h.catalogue.scope_calls
+    assert call[:2] == _ids(selected) and len(call) == 2 + 11
+    industry = next(r for r in retriever.requests if r.mode == "hybrid")
+    assert industry.filters.issuer_ids[0] == CO_REGISTRANT.issuer_id
+    assert REPRESENTATIVE.issuer_id not in industry.filters.issuer_ids
+    assert len(industry.filters.issuer_ids) == INDUSTRY_SCOPE_MAX_ISSUERS

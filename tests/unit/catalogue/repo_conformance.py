@@ -295,6 +295,42 @@ class CatalogueRepositoryConformance:
         assert stored.status is RelationshipStatus.confirmed
         assert repo.list_relationships(a.issuer_id) == [stored]
 
+    def test_confirmed_relationships_lists_only_confirmed_records(
+        self, repo: CatalogueRepository
+    ) -> None:
+        a, b, c = issuer_record(cik(1010)), issuer_record(cik(1011)), issuer_record(cik(1012))
+        for rec in (a, b, c):
+            repo.save_issuer(rec)
+        base = RelationshipRecord(
+            relationship_id=UUID(int=811),
+            subject_issuer_id=a.issuer_id,
+            object_issuer_id=b.issuer_id,
+            relationship_type=RelationshipType.co_registrant_with,
+            status=RelationshipStatus.confirmed,
+            basis="manual",
+            recorded_by="owner",
+            recorded_at=NOW,
+        )
+        repo.save_relationship(base)
+        repo.save_relationship(
+            replace(
+                base,
+                relationship_id=UUID(int=812),
+                object_issuer_id=c.issuer_id,
+                status=RelationshipStatus.proposed,
+            )
+        )
+        repo.save_relationship(
+            replace(
+                base,
+                relationship_id=UUID(int=813),
+                subject_issuer_id=c.issuer_id,
+                relationship_type=RelationshipType.duplicate_of,
+                status=RelationshipStatus.rejected,
+            )
+        )
+        assert [r.relationship_id for r in repo.list_confirmed_relationships()] == [UUID(int=811)]
+
     def test_discovery_run_round_trip(self, repo: CatalogueRepository) -> None:
         run = DiscoveryRunRecord(
             run_id=UUID(int=901),

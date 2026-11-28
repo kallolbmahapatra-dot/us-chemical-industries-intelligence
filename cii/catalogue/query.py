@@ -16,18 +16,33 @@ Guarantees:
 * ``research_ready_scope`` implements ADR-0017 D-04: user-selected research-ready issuers first
   in the user's order, then the remaining research-ready issuers by most recent qualifying filing
   date (``latest_tracked_filing_date``: the latest 10-K, 10-Q or selected 8-K in the availability
-  window), ties by CIK ascending; at most ``min(limit, 12)``.
+  window), ties by CIK ascending; at most ``min(limit, 12)``;
+* a company occupies one research-scope position: research-ready issuers that are one company
+  (``cii.catalogue.companies``: co-registrants of one 10-K, an approved relationship, a confirmed
+  same-company record) are grouped before the limit is applied. A visitor-selected issuer stands for
+  its company; otherwise the company's representative (the first filer of its combined report, or
+  the parent) takes the place of its first-ordered member. Filings and citations stay with their
+  own issuer.
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from uuid import UUID
 
 from cii.catalogue.availability import filing_ref
+from cii.catalogue.companies import (
+    ApprovedRelationship,
+    FilerOfFiling,
+    approved_links,
+    co_registrant_links,
+    confirmed_record_links,
+    group_companies,
+    load_approved_relationships,
+)
 from cii.catalogue.models import CatalogueRow
 from cii.catalogue.normalize import core_name_tokens, normalized_name, text_tokens
 from cii.catalogue.readmodel import CatalogueReadModel
@@ -41,6 +56,7 @@ from cii.contracts.app_views import (
 )
 from cii.contracts.enums import (
     ErrorCode,
+    FormFamily,
     IndustryClassification,
     PublishedTier,
     SecReportingStatus,
@@ -150,12 +166,19 @@ class RepositoryCatalogueQuery:
         filings: FilingRegistry | None = None,
         clock: Clock | None = None,
         stale_after_hours: int = 48,
+        approved_relationships: Sequence[ApprovedRelationship] | None = None,
     ) -> None:
         self._read = read_model
         self._repo = repo
         self._filings = filings
         self._clock = clock or SystemClock()
         self._stale_hours = stale_after_hours
+        # config/issuer_relationships.v1.csv unless a caller passes its own list
+        self._approved = (
+            tuple(approved_relationships)
+            if approved_relationships is not None
+            else load_approved_relationships()
+        )
 
     # --- entries --------------------------------------------------------------------------
 
@@ -365,13 +388,52 @@ class RepositoryCatalogueQuery:
                 retryable=False,
                 user_message="The issuer limit must be at least 1.",
             )
-        return order_research_ready(self._entries(), selected, limit)
+        entries = self._entries()
+        companies = self._research_ready_companies([e for e in entries if is_research_ready(e)])
+        return order_research_ready(entries, selected, limit, company_of=companies)
 
     def discovered_count(self) -> int:
         return len(self._repo.list_issuers())
 
     def research_ready_entries(self) -> list[CatalogueEntry]:
         return sorted((e for e in self._entries() if is_research_ready(e)), key=_recency)
+
+    def research_ready_companies(self) -> dict[UUID, UUID]:
+        return self._research_ready_companies([e for e in self._entries() if is_research_ready(e)])
+
+    def _research_ready_companies(self, ready: Sequence[CatalogueEntry]) -> dict[UUID, UUID]:
+        """Each research-ready issuer and the issuer that represents its company (one per request)."""
+        return memo(("research_ready_companies",), lambda: self._companies(ready))
+
+    def _companies(self, ready: Sequence[CatalogueEntry]) -> dict[UUID, UUID]:
+        cik_of = {e.issuer.issuer_id: e.issuer.cik for e in ready}
+        if len(cik_of) < 2:
+            return {issuer_id: issuer_id for issuer_id in cik_of}
+        links = [
+            *co_registrant_links(self._annual_report_filers(list(cik_of)), cik_of),
+            *approved_links(self._approved, {cik: issuer_id for issuer_id, cik in cik_of.items()}),
+            *confirmed_record_links(self._repo.list_confirmed_relationships(), cik_of),
+        ]
+        company_of, _applied = group_companies(cik_of, links)
+        return company_of
+
+    def _annual_report_filers(self, issuer_ids: list[UUID]) -> list[FilerOfFiling[UUID]]:
+        """Every catalogued filer of the issuers' 10-Ks (``filing_issuer``), for co-registrants."""
+        if self._filings is None:
+            return []
+        filings = self._filings.list_filings(
+            FilingQuery(issuer_ids=issuer_ids, form_families=[FormFamily.form_10k])
+        )
+        return [
+            FilerOfFiling(
+                accession_number=filing.accession_number,
+                filing_date=filing.filing_date,
+                issuer=link.issuer_id,
+                header_filer_ordinal=link.header_filer_ordinal,
+            )
+            for filing in filings
+            for link in filing.linked_issuers
+        ]
 
     # --- mentions -------------------------------------------------------------------------
 
@@ -457,19 +519,39 @@ def _select_spans(found: list[tuple[int, int, IssuerRef, str]]) -> list[IssuerMe
 
 
 def order_research_ready(
-    entries: Sequence[CatalogueEntry], selected: Sequence[UUID], limit: int
+    entries: Sequence[CatalogueEntry],
+    selected: Sequence[UUID],
+    limit: int,
+    *,
+    company_of: Mapping[UUID, UUID] | None = None,
 ) -> list[CatalogueEntry]:
-    """ADR-0017 D-04 ordering over research-ready entries (pure)."""
+    """ADR-0017 D-04 ordering over research-ready entries, one position per company (pure).
+
+    ``company_of`` maps an issuer to the issuer that represents its company
+    (``cii.catalogue.companies``); an issuer it does not name is a company of its own. The first
+    selected member of a company stands for it. Among the rest, a company takes the place of its
+    first member in D-04 order and is represented by its representative when that one is
+    research-ready. The limit is applied after grouping, so a company never uses two positions.
+    """
     cap = max(0, min(limit, RESEARCH_READY_MAX))
     ready = {e.issuer.issuer_id: e for e in entries if is_research_ready(e)}
+    groups = company_of or {}
+
+    def company(issuer_id: UUID) -> UUID:
+        return groups.get(issuer_id, issuer_id)
+
     ordered: list[CatalogueEntry] = []
+    taken: set[UUID] = set()
     for issuer_id in selected:
         entry = ready.get(issuer_id)
-        if entry is not None and entry not in ordered:
+        if entry is not None and company(issuer_id) not in taken:
             ordered.append(entry)
-    chosen = {e.issuer.issuer_id for e in ordered}
-    rest = [e for e in ready.values() if e.issuer.issuer_id not in chosen]
-    ordered.extend(sorted(rest, key=_recency))
+            taken.add(company(issuer_id))
+    for entry in sorted(ready.values(), key=_recency):
+        key = company(entry.issuer.issuer_id)
+        if key not in taken:
+            ordered.append(ready.get(key, entry))
+            taken.add(key)
     return ordered[:cap]
 
 

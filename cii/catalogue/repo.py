@@ -41,7 +41,7 @@ from cii.catalogue.models import (
     TickerObservationRecord,
     TickerPlan,
 )
-from cii.contracts.enums import ErrorCode, IndustryClassification
+from cii.contracts.enums import ErrorCode, IndustryClassification, RelationshipStatus
 from cii.contracts.errors import StorageError
 from cii.contracts.issuer import EligibilityDecision
 
@@ -90,6 +90,10 @@ class CatalogueRepository(Protocol):
 
     # relationships
     def list_relationships(self, issuer_id: UUID) -> list[RelationshipRecord]: ...
+
+    def list_confirmed_relationships(self) -> list[RelationshipRecord]:
+        """Every ``confirmed`` relationship, oldest first (one read for the whole catalogue)."""
+        ...
 
     def save_relationship(self, rec: RelationshipRecord) -> None: ...
 
@@ -256,6 +260,13 @@ class InMemoryCatalogueRepository:
                 r
                 for r in self._relationships.values()
                 if issuer_id in (r.subject_issuer_id, r.object_issuer_id)
+            ]
+        return sorted(rows, key=lambda r: (r.recorded_at, str(r.relationship_id)))
+
+    def list_confirmed_relationships(self) -> list[RelationshipRecord]:
+        with self._lock:
+            rows = [
+                r for r in self._relationships.values() if r.status is RelationshipStatus.confirmed
             ]
         return sorted(rows, key=lambda r: (r.recorded_at, str(r.relationship_id)))
 

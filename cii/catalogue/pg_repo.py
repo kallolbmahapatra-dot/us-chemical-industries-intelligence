@@ -582,6 +582,16 @@ class PostgresCatalogueRepository:
             ).all()
         return [_relationship_from_row(row) for row in rows]
 
+    def list_confirmed_relationships(self) -> list[RelationshipRecord]:
+        with self._db.transaction() as conn:
+            rows = conn.execute(
+                text(
+                    f"SELECT {_RELATIONSHIP_COLUMNS} FROM cii.issuer_relationship "
+                    "WHERE status = 'confirmed' ORDER BY recorded_at, relationship_id"
+                )
+            ).all()
+        return [_relationship_from_row(row) for row in rows]
+
     def save_relationship(self, rec: RelationshipRecord) -> None:
         with self._db.transaction() as conn:
             conn.execute(

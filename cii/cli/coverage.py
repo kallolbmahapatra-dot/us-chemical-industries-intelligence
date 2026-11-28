@@ -20,23 +20,30 @@ with a quote from the subsidiary's own 10-K. Nothing is inferred from names.
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import sys
 from collections import Counter, defaultdict
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from cii.catalogue.companies import (
+    APPROVED_RELATIONSHIPS_FILE,
+    ApprovedRelationship,
+    FilerOfFiling,
+    approved_links,
+    co_registrant_links,
+    group_companies,
+    load_approved_relationships,
+)
 from cii.contracts.completeness import completeness_of
 
 Row = Mapping[str, Any]
 Query = Callable[[str, Mapping[str, Any]], Sequence[Row]]
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
-RELATIONSHIPS_FILE = REPOSITORY_ROOT / "config" / "issuer_relationships.v1.csv"
+RELATIONSHIPS_FILE = APPROVED_RELATIONSHIPS_FILE
 _TIERS = ("A", "B")
 _PUBLIC = ("core", "adjacent")
 
@@ -75,30 +82,13 @@ WHERE c.chunker_id = :chunker_id AND c.status = 'active'
 """
 
 
-@dataclass(frozen=True)
-class Relationship:
-    subject_cik: str
-    object_cik: str
-    relationship_type: str
-    evidence_url: str
-    evidence_quote: str
+# The approved relationships and their loader live with the one definition of a distinct company
+# (``cii.catalogue.companies``), which the research scope applies too.
+Relationship = ApprovedRelationship
 
 
 def load_relationships(path: Path = RELATIONSHIPS_FILE) -> list[Relationship]:
-    if not path.is_file():
-        return []
-    with path.open(encoding="utf-8", newline="") as handle:
-        return [
-            Relationship(
-                subject_cik=row["subject_cik"].strip().zfill(10),
-                object_cik=row["object_cik"].strip().zfill(10),
-                relationship_type=row["relationship_type"].strip(),
-                evidence_url=row["evidence_url"].strip(),
-                evidence_quote=row["evidence_quote"].strip(),
-            )
-            for row in csv.DictReader(handle)
-            if (row.get("subject_cik") or "").strip()
-        ]
+    return list(load_approved_relationships(path))
 
 
 def _is_eligible(row: Row) -> bool:
@@ -129,62 +119,39 @@ def _exclusion_reason(decision: Row | None) -> str:
 def _distinct(
     eligible: Sequence[Row], filings: Sequence[Row], relationships: Sequence[Relationship]
 ) -> tuple[dict[Any, Any], list[dict[str, str]]]:
-    """Each eligible issuer's company (the issuer that represents it), and why two are one company."""
+    """Each eligible issuer's company (the issuer that represents it), and why two are one company.
+
+    The rules are ``cii.catalogue.companies``: co-registrants of one 10-K, then the approved
+    relationships; the research scope groups issuers with the same functions.
+    """
     by_id = {r["issuer_id"]: r for r in eligible}
-    by_cik = {r["cik"]: r for r in eligible}
-    # union-find over eligible issuers
-    parent = {issuer_id: issuer_id for issuer_id in by_id}
-
-    def find(x: Any) -> Any:
-        while parent[x] != x:
-            parent[x] = parent[parent[x]]
-            x = parent[x]
-        return x
-
-    def union(keep: Any, fold: Any) -> None:
-        parent[find(fold)] = find(keep)
-
-    duplicates: list[dict[str, str]] = []
-    filers: dict[str, dict[Any, int]] = defaultdict(dict)  # accession -> issuer -> header filer ordinal
-    dates: dict[str, Any] = {}
-    for f in filings:
-        if f["form_family"] == "10-K" and f["issuer_id"] in by_id:
-            filers[f["accession_number"]][f["issuer_id"]] = f.get("header_filer_ordinal") or 99
-            dates[f["accession_number"]] = f["filing_date"]
-    for accession in sorted(filers, key=lambda a: (dates[a], a), reverse=True):  # latest combined 10-K first
-        ordinals = filers[accession]
-        if len(ordinals) < 2:
-            continue
-        # the first filer named in the combined report's SEC header represents the company
-        keep, *others = sorted(ordinals, key=lambda i: (ordinals[i], by_id[i]["cik"]))
-        for other in others:
-            if find(other) == find(keep):
-                continue
-            union(keep, other)
-            duplicates.append(
-                {
-                    "cik": by_id[other]["cik"],
-                    "name": by_id[other]["current_name"],
-                    "same_company_as": by_id[keep]["current_name"],
-                    "basis": "co_registrant",
-                    "evidence": f"files the same 10-K ({accession}, filed {dates[accession]})",
-                }
-            )
-    for rel in relationships:
-        subject, obj = by_cik.get(rel.subject_cik), by_cik.get(rel.object_cik)
-        if subject is None or obj is None or find(subject["issuer_id"]) == find(obj["issuer_id"]):
-            continue
-        union(obj["issuer_id"], subject["issuer_id"])
-        duplicates.append(
-            {
-                "cik": subject["cik"],
-                "name": subject["current_name"],
-                "same_company_as": obj["current_name"],
-                "basis": rel.relationship_type,
-                "evidence": f'"{rel.evidence_quote}" ({rel.evidence_url})',
-            }
+    cik_of = {issuer_id: row["cik"] for issuer_id, row in by_id.items()}
+    filers = [
+        FilerOfFiling(
+            accession_number=f["accession_number"],
+            filing_date=f["filing_date"],
+            issuer=f["issuer_id"],
+            header_filer_ordinal=f.get("header_filer_ordinal"),
         )
-    return {issuer_id: find(issuer_id) for issuer_id in by_id}, duplicates
+        for f in filings
+        if f["form_family"] == "10-K" and f["issuer_id"] in by_id
+    ]
+    links = [
+        *co_registrant_links(filers, cik_of),
+        *approved_links(relationships, {row["cik"]: issuer_id for issuer_id, row in by_id.items()}),
+    ]
+    company_of, applied = group_companies(by_id, links)
+    duplicates = [
+        {
+            "cik": by_id[link.fold]["cik"],
+            "name": by_id[link.fold]["current_name"],
+            "same_company_as": by_id[link.keep]["current_name"],
+            "basis": link.basis,
+            "evidence": link.evidence,
+        }
+        for link in applied
+    ]
+    return company_of, duplicates
 
 
 def _discovery_source(row: Row) -> str:

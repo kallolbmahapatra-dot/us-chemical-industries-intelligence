@@ -315,8 +315,16 @@ def metric(metric_id: str, name: str, basis: PeriodBasis = PeriodBasis.FY) -> Me
 
 
 class FakeCatalogue:
-    def __init__(self, entries: Iterable[CatalogueEntry], *, aliases: dict[str, list[UUID]] | None = None) -> None:
+    def __init__(
+        self,
+        entries: Iterable[CatalogueEntry],
+        *,
+        aliases: dict[str, list[UUID]] | None = None,
+        companies: dict[UUID, UUID] | None = None,
+    ) -> None:
         self.entries = {e.issuer.issuer_id: e for e in entries}
+        # issuer -> the issuer representing its company (confirmed same-company relationships)
+        self.companies: dict[UUID, UUID] = companies or {}
         self.aliases: dict[str, list[UUID]] = aliases or {}
         for e in self.entries.values():
             first = e.issuer.name.split()[0]
@@ -359,12 +367,25 @@ class FakeCatalogue:
     def research_ready_entries(self) -> list[CatalogueEntry]:
         return [e for e in self.entries.values() if e.research_readiness in ("indexed", "facts_only")]
 
+    def research_ready_companies(self) -> dict[UUID, UUID]:
+        return {
+            e.issuer.issuer_id: self.companies.get(e.issuer.issuer_id, e.issuer.issuer_id)
+            for e in self.research_ready_entries()
+        }
+
     def research_ready_scope(self, selected: Sequence[UUID], *, limit: int = 12) -> list[CatalogueEntry]:
         self.scope_calls.append(list(selected))
         ready = [e for e in self.entries.values() if e.research_readiness in ("indexed", "facts_only")]
         first = [self.entries[i] for i in selected if i in self.entries]
         rest = [e for e in ready if e not in first]
-        return (first + rest)[:limit]
+        ordered: list[CatalogueEntry] = []
+        taken: set[UUID] = set()
+        for entry in first + rest:  # one position per company, before the limit (as the real query)
+            company = self.companies.get(entry.issuer.issuer_id, entry.issuer.issuer_id)
+            if company not in taken:
+                taken.add(company)
+                ordered.append(entry)
+        return ordered[:limit]
 
 
 class FakeRegistry:
@@ -693,12 +714,14 @@ class Harness:
     validator: FakeCitationValidator = field(default_factory=FakeCitationValidator)
     repo: Any = field(default_factory=InMemoryQueryRunRepository)
     registry: FakeRegistry = field(default_factory=FakeRegistry)
+    # issuer -> the issuer representing its company (confirmed same-company relationships)
+    companies: dict[UUID, UUID] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         self.clock = FixedClock(T0)
         self.fake_chat = FakeChatModel(self.chat_script)
         self.chat = ClockedChat(self.fake_chat, self.clock, self.chat_advance_s)
-        self.catalogue = FakeCatalogue(self.entries)
+        self.catalogue = FakeCatalogue(self.entries, companies=self.companies)
         if self.retriever is None:
             self.retriever = FakeRetriever()
         self.builder = FakeCitationBuilder()

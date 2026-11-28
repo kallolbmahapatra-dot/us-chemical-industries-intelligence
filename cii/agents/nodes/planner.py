@@ -10,6 +10,8 @@ Industry research: the scope becomes ``CatalogueQuery.research_ready_scope(selec
 (ADR-0017 D-04 ordering, D-37 cap) once the plan's intent is known (I §4.2). When the catalogue has
 more research-ready issuers than the cap, the issuers whose indexed filings match the question best
 (``cii.agents.industry_scope``) come after the visitor's selection and before the recency fill.
+Positions are counted in distinct companies: issuers that are one company (co-registrants of one
+10-K, an approved relationship, a confirmed same-company record) are grouped before the cap applies.
 """
 
 from __future__ import annotations
@@ -51,27 +53,39 @@ from cii.contracts.model_gateway import ChatMessage
 
 
 def _relevant_issuers(services: AgentServices, run: RunContext, selected: list[UUID]) -> list[UUID]:
-    """The best-matching research-ready issuers for this question, when not all of them fit."""
-    free = INDUSTRY_SCOPE_MAX_ISSUERS - len(selected)
-    if free < 1:
-        return []
+    """The best-matching research-ready issuers for this question, when not all of them fit.
+
+    Positions are counted in distinct companies (``research_ready_companies``): a company already
+    selected takes no further position, and one company never takes two.
+    """
     try:
         ready = services.tools.catalogue.research_ready_entries()
+        companies = services.tools.catalogue.research_ready_companies()
     except CIIError:
+        return []
+
+    def company(issuer_id: UUID) -> UUID:
+        return companies.get(issuer_id, issuer_id)
+
+    selected_companies = {company(issuer_id) for issuer_id in selected}
+    free = INDUSTRY_SCOPE_MAX_ISSUERS - len(selected_companies)
+    if free < 1:
         return []
     candidates = [
         entry.issuer.issuer_id
         for entry in ready
-        if entry.research_readiness == "indexed" and entry.issuer.issuer_id not in selected
+        if entry.research_readiness == "indexed"
+        and company(entry.issuer.issuer_id) not in selected_companies
     ]
-    if len(candidates) <= free:
-        return []  # everything fits: the D-04 order alone decides
+    if len({company(issuer_id) for issuer_id in candidates}) <= free:
+        return []  # every company fits: the D-04 order alone decides
     return rank_by_relevance(
         services.tools.retriever,
         run.redacted_text,
         candidates,
         run.request.filters,
         limit=free,
+        company_of=companies,
     )
 
 
