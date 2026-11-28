@@ -55,6 +55,7 @@ from cii.contracts.issuer import (
     SicObservation,
     TickerObservation,
 )
+from cii.finance.request_cache import memo
 from cii.platform.clock import Clock, SystemClock
 from cii.registry.api import FilingRegistry
 
@@ -173,6 +174,9 @@ class RepositoryCatalogueQuery:
         return issuer.issuer_id
 
     def get_entry(self, ref: UUID | str) -> CatalogueEntry:
+        return memo(("entry", str(ref)), lambda: self._get_entry(ref))
+
+    def _get_entry(self, ref: UUID | str) -> CatalogueEntry:
         issuer_id = self._resolve_id(ref)
         row = self._read.row(issuer_id)
         if row is None:

@@ -47,6 +47,7 @@ from cii.contracts.ids import cik10, issuer_id_for
 from cii.contracts.issuer import CatalogueEntry, IssuerRef
 from cii.contracts.jobs import JobRef, JobSpec, JobStatusView
 from cii.finance.api import CalculationEngine, MetricCatalogue
+from cii.finance.request_cache import request_cache
 from cii.platform.clock import Clock, SystemClock
 from cii.platform.jobs.queue import JobQueue
 from cii.registry.api import ArtifactRegistry, FilingRegistry
@@ -268,6 +269,12 @@ class FinanceAppService:
     def calculate(
         self, cik: str, metric_ids: Sequence[str], period: PeriodSpec, **request: object
     ) -> list[CalculationResult]:
+        with request_cache():
+            return self._calculate(cik, metric_ids, period, **request)
+
+    def _calculate(
+        self, cik: str, metric_ids: Sequence[str], period: PeriodSpec, **request: object
+    ) -> list[CalculationResult]:
         _canonical, issuer_id = issuer_id_of_cik(cik)
         self._catalogue.get_entry(issuer_id)
         return [
@@ -280,6 +287,12 @@ class FinanceAppService:
         ]
 
     def compare(
+        self, ciks: Sequence[str], metric_ids: Sequence[str], period: PeriodSpec, alignment: str
+    ) -> ComparisonResult:
+        with request_cache():
+            return self._compare(ciks, metric_ids, period, alignment)
+
+    def _compare(
         self, ciks: Sequence[str], metric_ids: Sequence[str], period: PeriodSpec, alignment: str
     ) -> ComparisonResult:
         issuer_ids = [issuer_id_of_cik(cik)[1] for cik in ciks]

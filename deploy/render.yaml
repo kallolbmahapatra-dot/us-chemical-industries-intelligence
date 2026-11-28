@@ -40,10 +40,9 @@ services:
       # deployment (docs/deployment/DEPLOYMENT_GUIDE.md, "Visitor address") and change it here.
       - key: CII_UI_TRUSTED_PROXY_HOPS
         value: "1" # measured on Render 2026-11-28: one X-Forwarded-For entry per ordinary visit
-      # The financial series computes every metric for five periods (~125 deterministic
-      # calculations); on the 0.15-CPU Free instance that exceeds the 20 s default.
-      - key: CII_UI_API_TIMEOUT_S
-        value: "90"
+      # CII_UI_API_TIMEOUT_S is left at its 20 s default: the financial series (~125 calculations)
+      # used to need ~2,000 queries; request-scoped memoization (cii/finance/request_cache.py) cut it
+      # to ~370 (5.7 s -> 0.7 s locally), so no timeout increase is needed.
       # ---- owner decisions (D06 dense units, measured chat window) ------------------------------
       - key: CII_IIT_CHAT_MAX_CONTEXT_TOKENS
         value: "8192" # provider-documented combined window (IIT Track B guide)

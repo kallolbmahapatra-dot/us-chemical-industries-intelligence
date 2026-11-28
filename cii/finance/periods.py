@@ -41,6 +41,7 @@ from cii.contracts.errors import CalculationError
 from cii.contracts.facts import FactQuery, FinancialFact, PeriodSpec, ResolvedPeriod
 from cii.contracts.filing import Filing, FilingQuery
 from cii.finance.api import PeriodResolver
+from cii.finance.request_cache import memo
 from cii.registry.api import FilingRegistry
 from cii.xbrl.api import FactService
 
@@ -168,6 +169,14 @@ class FactBackedPeriodResolver:
         self, issuer_id: UUID, spec: PeriodSpec, basis: PeriodBasis
     ) -> ResolvedPeriod:
         """Resolve ``spec`` for a metric of ``basis`` (H §10.5 table and the INSTANT rule)."""
+        return memo(
+            ("period", issuer_id, spec.model_dump_json(), basis.value),
+            lambda: self._resolve_for_basis(issuer_id, spec, basis),
+        )
+
+    def _resolve_for_basis(
+        self, issuer_id: UUID, spec: PeriodSpec, basis: PeriodBasis
+    ) -> ResolvedPeriod:
         kind = spec.kind
         if basis is PeriodBasis.FY:
             if kind in ("latest_quarter", "fiscal_quarter"):

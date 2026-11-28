@@ -68,6 +68,7 @@ from cii.contracts.facts import PeriodSpec
 from cii.contracts.filing import Filing
 from cii.contracts.ids import issuer_id_for
 from cii.contracts.issuer import CatalogueEntry
+from cii.finance.request_cache import request_cache
 
 _log = logging.getLogger(__name__)
 
@@ -809,6 +810,11 @@ class PublicApi:
         return results[0] if results else "NO_RESULT"
 
     def series(self, request: Request, body: wa.SeriesRequest) -> Response:
+        # ~125 calculations share periods, facts and filings: one request-scoped cache (Fix 6)
+        with request_cache():
+            return self._series(request, body)
+
+    def _series(self, request: Request, body: wa.SeriesRequest) -> Response:
         definitions = self._definitions()
         unknown = [mid for mid in body.metric_ids if mid not in definitions]
         if unknown:

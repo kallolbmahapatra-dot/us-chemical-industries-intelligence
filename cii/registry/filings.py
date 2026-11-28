@@ -67,6 +67,7 @@ from cii.contracts.sec_payloads import (
     SubmissionsPage,
     SubmissionsRecent,
 )
+from cii.finance.request_cache import memo
 from cii.platform.clock import Clock
 from cii.registry.api import FilingIssuerLinks, FilingRegistry
 from cii.registry.archive import plan_archive_candidates
@@ -208,10 +209,16 @@ class FilingRegistryService:
         return row
 
     def get_filing(self, ref: UUID | str) -> Filing:
+        return memo(("filing", str(ref)), lambda: self._get_filing(ref))
+
+    def _get_filing(self, ref: UUID | str) -> Filing:
         with self._store.unit() as unit:
             return self._load(unit, self._row(unit, ref))
 
     def list_filings(self, q: FilingQuery) -> list[Filing]:
+        return memo(("filings", q.model_dump_json()), lambda: self._list_filings(q))
+
+    def _list_filings(self, q: FilingQuery) -> list[Filing]:
         with self._store.unit() as unit:
             rows = unit.query(q)
             ids = [row.filing_id for row in rows]
