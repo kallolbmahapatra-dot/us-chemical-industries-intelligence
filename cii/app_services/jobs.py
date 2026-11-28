@@ -17,6 +17,17 @@ filings but never made them searchable. Every chained job carries an idempotency
 never queues duplicates. A ``filing_ingest`` whose outcome reports an error now FAILS (it used to
 be recorded as succeeded, which hid the failure from the status page).
 
+Second eligibility pass (as the bootstrap's step 3b; PR #31 review, Correction B): a new issuer is
+first classified from its SIC and name, before any 10-K is stored, so its Item 1 (Business) excerpt
+can only be read once its 10-K is ingested. After a successful ingest, ``filing_ingest`` therefore
+re-evaluates eligibility for every catalogued issuer of the filing from the stored Item 1 (no SEC
+request; a manual decision stays sticky unless the rules' material-change triggers fire),
+re-evaluates availability when the stored tier was computed for a different classification, and
+queues the ``index_build`` only when at least one issuer of the filing is publishable afterwards
+(core or adjacent, SEC-active, tier A or B). An issuer that the second pass sends to review is
+never indexed for research. As in the bootstrap, a refresh also ingests the latest 10-K of an issuer
+awaiting classification review: its Item 1 is the evidence the review and the rules need.
+
 Not handled in this phase (no handler, so such jobs stay queued): ``companyfacts_refresh`` (the
 availability refresh loads company facts itself), ``integrity_check``, ``retention_gc``,
 ``eval_run`` and ``preflight`` (owner-run CLI).
@@ -31,11 +42,14 @@ from uuid import UUID
 from cii.app_services.composition import Application
 from cii.contracts.availability import AvailabilityScope
 from cii.contracts.enums import (
+    AvailabilityReason,
     ErrorCode,
     FormFamily,
+    IndustryClassification,
     JobSubjectType,
     JobType,
     PublishedTier,
+    SecReportingStatus,
     StageStatus,
 )
 from cii.contracts.errors import CIIError, ToolInputError
@@ -57,6 +71,9 @@ from cii.platform.jobs.worker import JobHandler
 
 _log = logging.getLogger(__name__)
 _PUBLISHABLE = (PublishedTier.A, PublishedTier.B)
+# The bootstrap ingests these too: an issuer awaiting review needs its Item 1 as evidence.
+_INGEST_TIERS = (*_PUBLISHABLE, PublishedTier.REVIEW_REQUIRED)
+_RESEARCH_CLASSES = (IndustryClassification.core, IndustryClassification.adjacent)
 
 
 def _unknown_issuer(issuer_id: UUID) -> ToolInputError:
@@ -95,7 +112,7 @@ class JobHandlers:
                 raise _unknown_issuer(issuer_id)
             app.discovery.refresh_issuer(record.cik)
             result = app.availability.evaluate(issuer_id, download_test=payload.download_test)
-            if result.published_tier in _PUBLISHABLE:
+            if result.published_tier in _INGEST_TIERS:
                 self._queue_latest_ingest(issuer_id, requested_by=f"chain:{job.job_id}")
 
     def submissions_refresh(self, job: LeasedJob) -> None:
@@ -121,7 +138,52 @@ class JobHandlers:
                 user_message="The filing could not be processed.",
                 details={"failure": "ingest_stage_failed", "stage": str(outcome.last_successful_stage)},
             )
+        filing = self._app.filings.get_filing(payload.filing_id)
+        publishable = [
+            link.issuer_id for link in filing.linked_issuers if self._publishable(link.issuer_id)
+        ]
+        if not publishable:
+            _log.info(
+                "filing ingested, not indexed: no issuer of filing_id=%s is publishable after "
+                "the second eligibility pass",
+                payload.filing_id,
+            )
+            return
         self._queue_index_build(payload.filing_id, requested_by=f"chain:{job.job_id}")
+
+    # --- second eligibility pass -------------------------------------------------------------
+
+    def _publishable(self, issuer_id: UUID) -> bool:
+        """Re-evaluate one issuer after its filing was ingested; True when it may be indexed.
+
+        Eligibility reads the Item 1 excerpt of the issuer's newest ingested 10-K from the document
+        store (``Item1ExcerptProvider``); it appends a decision only when the outcome changed, and
+        leaves a sticky manual decision alone. Availability runs again only when the latest
+        successful run was computed for a different classification (a changed decision, or a retry
+        after the previous attempt stopped between the two steps), so a retry neither repeats the
+        SEC requests of an availability run nor appends a second decision.
+        """
+        app = self._app
+        app.eligibility.evaluate(issuer_id)
+        issuer = app.catalogue_repo.get_issuer(issuer_id)
+        if issuer is None:
+            return False
+        latest = app.catalogue_repo.latest_successful_availability(issuer_id)
+        under_review = issuer.classification is IndustryClassification.review_required
+        computed_for_review = (
+            latest is not None
+            and AvailabilityReason.CLASSIFICATION_REVIEW in latest.result.failure_reasons
+        )
+        stale = latest is None or computed_for_review != under_review
+        if stale and (under_review or issuer.classification in _RESEARCH_CLASSES):
+            tier = app.availability.evaluate(issuer_id, download_test=True).published_tier
+        else:
+            tier = latest.result.published_tier if latest is not None else PublishedTier.C
+        return (
+            issuer.classification in _RESEARCH_CLASSES
+            and issuer.sec_reporting_status is SecReportingStatus.active
+            and tier in _PUBLISHABLE
+        )
 
     # --- refresh chain -----------------------------------------------------------------------
 
