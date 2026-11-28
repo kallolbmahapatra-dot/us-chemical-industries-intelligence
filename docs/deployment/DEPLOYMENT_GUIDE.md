@@ -151,6 +151,38 @@ docker run --rm \
 `CII_MIGRATION_CONFIRM_DATABASE` must equal the database name in the URL, or nothing runs. The URL is never printed. Unset
 both variables afterwards. Check with `alembic current`.
 
+**Supabase specifics (found on the first live run, 2026-11-27/28):**
+
+* On Supabase `postgres` is not a superuser; creating the CII roles gives it ADMIN membership in each of them (PostgreSQL
+  16+). The v0.9.3 precondition of `0014` rejected *any* membership of a CII role and failed; the whole chain runs in one
+  transaction, so `0001`-`0013` rolled back with it and the database had no `cii` schema at all. The v0.9.4 `0014` rejects
+  only a CII role inheriting another CII role (directly or transitively).
+* The application's statement timeout is now also applied with `SET` on every connection: the session pooler accepts but
+  does not forward the `options` startup parameter.
+* The production database was migrated to `0017` as `cii_migrator` through the Supabase SQL API (`SET ROLE cii_migrator`,
+  the same SQL files, and the `cii_meta.alembic_version` row Alembic writes), so later `alembic upgrade` runs continue from
+  `0017`. The `cii_app`, `cii_worker` and `cii_migrator` passwords must match the URLs configured on the service.
+
+### Loading the corpus (the `bootstrap` role)
+
+A fresh database has no issuers, and research chat needs a serving retrieval index. `cii.cli.bootstrap` runs the whole
+pipeline once: discovery over `config/discovery_seed_issuers.v1.yaml` (eligibility rules still apply), the reviewed
+classifications in `config/classification_reviews.v1.csv`, availability with Company Facts, ingestion of the latest 10-K
+of every publishable issuer, then the serving index (create, build, verify, activate). It is idempotent and resumable.
+
+On the Free instance it must run alone (the web role already uses most of the 512 MB), so it is a container role:
+
+1. Set the D06 values, the chat window, the three live gates and `CII_WORKER_DATABASE_URL` (see `deploy/render.yaml`),
+   then set `CII_CONTAINER_ROLE=bootstrap` and deploy. The site shows "CII is loading SEC data" meanwhile.
+2. Follow `https://<service>/bootstrap/status` (JSON). It first runs read-only checks (PostgreSQL, IIT models, one chat
+   completion, one embedding), then the load, then one research question through the agent. 18 issuers took 30 minutes
+   (2026-11-28: 18 10-Ks, 3,734 vectors verified and activated; research smoke answered with 7 citations).
+3. When `phase` is `finished`, delete `CII_CONTAINER_ROLE` and deploy again (web role). Polling the status page also keeps
+   the Free instance from sleeping during the load.
+
+Optional: `CII_BOOTSTRAP_FORMS=10-K,10-Q`, `CII_BOOTSTRAP_PER_FORM`, `CII_BOOTSTRAP_MAX_ISSUERS`. To add issuers, extend
+the seed file (and the review CSV for any the rules send to review) and run the role again.
+
 ## 6. G4: secrets
 
 Follow the checklist in `SECURITY_CHECKLIST.md` section 2. In short: every secret and certificate goes **only** into the

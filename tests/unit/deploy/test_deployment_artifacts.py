@@ -15,7 +15,12 @@ DOCKERFILE = REPO_ROOT / "docker" / "Dockerfile.production"
 COMPOSE = REPO_ROOT / "compose.production.yaml"
 RENDER = REPO_ROOT / "deploy" / "render.yaml"
 DOCS = REPO_ROOT / "docs" / "deployment"
-SECRET_NAME = re.compile(r"(KEY|SECRET|TOKEN|PASSWORD|PASSCODE|_PEM|DATABASE_URL|CREDENTIAL)", re.IGNORECASE)
+# TOKEN as a credential (API_TOKEN, ...), not a token count or the tokenizer (MAX_CONTEXT_TOKENS,
+# DENSE_UNIT_TOKEN_BUDGET, BGE_TOKENIZER_PATH), which are non-secret configuration.
+SECRET_NAME = re.compile(
+    r"(KEY|SECRET|TOKEN(?!S\b|IZER|_BUDGET)|PASSWORD|PASSCODE|_PEM|DATABASE_URL|CREDENTIAL)",
+    re.IGNORECASE,
+)
 
 REQUIRED_DOCS = (
     "DEPLOYMENT_ARCHITECTURE.md",
