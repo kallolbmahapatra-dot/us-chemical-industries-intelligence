@@ -65,6 +65,7 @@ from cii.contracts.enums import (
     DataTier,
     DownloadTestStatus,
     ErrorCode,
+    ExchangeListingStatus,
     ExpectedCoverageStatus,
     IndustryClassification,
     LateNoticeOutcome,
@@ -1087,6 +1088,12 @@ class RuleBasedAvailabilityService:
                 and rel.relationship_type in _IDENTITY_REVIEW_TYPES
             ):
                 return True
+        # A Form 25/25-NSE delists ONE class of securities. Exchanges file it routinely when an
+        # issuer's notes are redeemed while its common stock stays listed (observed: Eastman
+        # Chemical, 25-NSE by the NYSE on 2026-11-23, EMN still listed on NYSE). It only raises an
+        # identity question when the latest submissions snapshot no longer shows a listing.
+        if issuer.exchange_listing_status is ExchangeListingStatus.listed:
+            return False
         periodic = [f.filing_date for f in filings if f.form in _PERIODIC_FOR_DELIST]
         latest_periodic = max(periodic) if periodic else None
         return any(

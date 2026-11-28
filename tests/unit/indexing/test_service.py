@@ -549,3 +549,41 @@ def test_refresh_payload_issuers_is_gated_and_reports_unresolved_filings() -> No
         h.service.refresh_payload_issuers([filing.filing_id])
     assert excinfo.value.details["failure"] == "writes_not_authorized"
     assert len(h.server.requests) == before
+
+
+@pytest.mark.parametrize(
+    "reason",
+    [DenseUnitReason.over_limit_no_safe_split, DenseUnitReason.over_limit_table_row],
+)
+def test_a_chunk_the_planner_can_never_embed_does_not_fail_its_filing(
+    reason: DenseUnitReason,
+) -> None:
+    # Observed on Dow Inc.'s 10-K: 252 of 253 chunks planned, one over-limit sentence. The filing
+    # stays searchable through its other chunks and counts as indexed for research readiness.
+    h, _ = built()
+    h.service.verify("c2_v1_e1")
+    h.service.activate("c2_v1_e1")
+    h.registry.stage_calls.clear()
+    filing = make_filing(accession="0000067890-25-000004", ciks=(BETA,))
+    ok_chunk, long_chunk = h.add(filing, ["Good chunk.", "One very long sentence."])
+    h.planner.plans[long_chunk.chunk.chunk_id] = make_plan(long_chunk, unprocessable=reason)
+    built_summary = h.service.build("c2_v1_e1", IndexScope(filing_ids=[filing.filing_id]))
+    assert built_summary.failed == 1
+    recorded = {filing_id: status for filing_id, _stage, status, _v in h.registry.stage_calls}
+    assert recorded == {filing.filing_id: StageStatus.succeeded}
+    assert str(ok_chunk.chunk.chunk_id) in h.points()
+
+
+def test_a_filing_whose_every_chunk_is_unembeddable_is_failed() -> None:
+    h, _ = built()
+    h.service.verify("c2_v1_e1")
+    h.service.activate("c2_v1_e1")
+    h.registry.stage_calls.clear()
+    filing = make_filing(accession="0000067890-25-000005", ciks=(BETA,))
+    (only,) = h.add(filing, ["One very long sentence."])
+    h.planner.plans[only.chunk.chunk_id] = make_plan(
+        only, unprocessable=DenseUnitReason.over_limit_no_safe_split
+    )
+    h.service.build("c2_v1_e1", IndexScope(filing_ids=[filing.filing_id]))
+    recorded = {filing_id: status for filing_id, _stage, status, _v in h.registry.stage_calls}
+    assert recorded == {filing.filing_id: StageStatus.failed}

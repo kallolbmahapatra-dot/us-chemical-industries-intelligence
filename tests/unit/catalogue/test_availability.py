@@ -350,7 +350,13 @@ def test_review_required_classification_publishes_review_required() -> None:
 
 def test_identity_review_from_a_delisting_or_a_proposed_relationship() -> None:
     world = make_world()
-    delisted = ready_issuer(world, 1, filings=[*history(), FilingSpec("25-NSE", date(2026, 11, 5))])
+    delisted = ready_issuer(
+        world,
+        1,
+        filings=[*history(), FilingSpec("25-NSE", date(2026, 11, 5))],
+        tickers=(),
+        exchanges=(),
+    )
     result = world.availability.evaluate(delisted)
     assert result.published_tier is PublishedTier.REVIEW_REQUIRED
     assert R.IDENTITY_REVIEW in result.failure_reasons
@@ -368,6 +374,15 @@ def test_identity_review_from_a_delisting_or_a_proposed_relationship() -> None:
         )
     )
     assert world.availability.evaluate(merged).published_tier is PublishedTier.REVIEW_REQUIRED
+
+
+def test_a_25_nse_for_another_security_class_of_a_still_listed_issuer_needs_no_review() -> None:
+    # Exchanges file 25-NSE when notes are redeemed; the common stock stays listed.
+    world = make_world()
+    listed = ready_issuer(world, 3, filings=[*history(), FilingSpec("25-NSE", date(2026, 11, 5))])
+    result = world.availability.evaluate(listed)
+    assert R.IDENTITY_REVIEW not in result.failure_reasons
+    assert result.published_tier is PublishedTier.A
 
 
 # --- expected coverage --------------------------------------------------------------------------

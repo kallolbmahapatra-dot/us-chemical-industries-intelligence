@@ -52,6 +52,7 @@ from pydantic import ValidationError
 from cii.contracts.documents import Chunk, ChunkText, DenseUnitPlan
 from cii.contracts.enums import (
     ChunkIndexStatus,
+    DenseUnitReason,
     ErrorCode,
     IndexStatus,
     PipelineStage,
@@ -95,6 +96,14 @@ from cii.sec.api import SecUrls
 _log = logging.getLogger(__name__)
 _RETRY_STATUSES = (ChunkIndexStatus.pending, ChunkIndexStatus.failed)
 _BUILDABLE = (IndexStatus.building, IndexStatus.ready)
+# Planner outcomes that depend only on the chunk text: rebuilding can never embed such a chunk.
+_UNEMBEDDABLE_REASONS = frozenset(
+    {
+        DenseUnitReason.over_limit_no_safe_split.value,
+        DenseUnitReason.over_limit_table_row.value,
+        DenseUnitReason.empty_input.value,
+    }
+)
 
 
 @runtime_checkable
@@ -683,8 +692,20 @@ class IndexServiceImpl:
             chunk_ids = self._scope_chunks(manifest, [filing_id])
             if not chunk_ids:
                 continue
+            entries = self._repo.entries(index_id, chunk_ids=chunk_ids)
+            upserted = sum(1 for e in entries if e.status is ChunkIndexStatus.upserted)
+            # A chunk the approved planner can never embed (D-02 item 7: no truncation) is a
+            # property of the text, not a failure of the build. One such chunk (e.g. a single
+            # 600-token sentence in a 250-chunk 10-K) must not keep the whole filing out of
+            # research; every other chunk is searchable. Configuration gaps, embedding and
+            # storage failures still fail the filing.
+            unembeddable = sum(
+                1
+                for e in entries
+                if e.status is ChunkIndexStatus.failed and e.error_code in _UNEMBEDDABLE_REASONS
+            )
             counts = self._repo.status_counts(index_id, chunk_ids=chunk_ids)
-            if counts[ChunkIndexStatus.upserted] == len(chunk_ids):
+            if upserted and upserted + unembeddable == len(chunk_ids):
                 self._filings.set_stage_status(
                     filing_id,
                     PipelineStage.index,
