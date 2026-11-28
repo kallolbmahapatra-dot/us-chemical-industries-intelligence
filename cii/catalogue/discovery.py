@@ -21,8 +21,10 @@ Guarantees:
 
 * ``bulk_submissions_zip`` (ADR-0006 decision 1, the census): one download of SEC's nightly
   ``submissions.zip``; every ``CIK##########.json`` entry is scanned, a cheap byte scan of its
-  ``"sic"`` value decides whether it is parsed (known and nominated CIKs are always parsed, and an
-  entry without a ``"sic"`` key is parsed so the optimisation never decides eligibility alone);
+  ``"sic"`` value decides whether it is parsed (known and nominated CIKs are always parsed, and
+  an entry without a ``"sic"`` key is parsed so the optimisation never decides eligibility alone);
+  the ZIP is read with the streaming reader ``cii.catalogue.bulk_zip`` (``zipfile`` would hold
+  its ~1M-entry central directory, ~790 MB, in memory);
   each candidate's raw entry is registered as a ``bulk_candidate_extract`` artifact and applied
   exactly like an API response; known issuers absent from the ZIP become
   ``missing_from_latest_run``. The ZIP itself is deleted after the run.
@@ -40,7 +42,6 @@ import json
 import re
 import shutil
 import tempfile
-import zipfile
 from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
@@ -51,6 +52,7 @@ from zoneinfo import ZoneInfo
 
 from pydantic import ValidationError
 
+from cii.catalogue.bulk_zip import ZipEntry, iter_entries, read_entry
 from cii.catalogue.eligibility import RuleBasedEligibilityService
 from cii.catalogue.models import (
     AliasRecord,
@@ -125,12 +127,9 @@ MAX_BULK_ENTRIES = 3_000_000
 # --- pure helpers ------------------------------------------------------------------------------
 
 
-def _entry_within_limits(info: zipfile.ZipInfo) -> bool:
+def _entry_within_limits(info: ZipEntry) -> bool:
     """ZIP safety (G §3.6): bounded uncompressed size and compression ratio per entry."""
-    if info.file_size > MAX_BULK_ENTRY_BYTES:
-        return False
-    ratio = info.file_size / info.compress_size if info.compress_size else 0.0
-    return ratio <= MAX_BULK_COMPRESSION_RATIO
+    return info.file_size <= MAX_BULK_ENTRY_BYTES and info.ratio <= MAX_BULK_COMPRESSION_RATIO
 
 
 def plan_ticker_update(
@@ -592,10 +591,12 @@ class RuleBasedDiscoveryService:
                 last_modified=download.last_modified,
                 retrieved_at=download.retrieved_at.isoformat(),
             )
-            with zipfile.ZipFile(download.staging_path) as archive:
-                for info in archive.infolist()[:MAX_BULK_ENTRIES]:
-                    match = _BULK_ENTRY.fullmatch(info.filename)
-                    if match is None or info.is_dir():
+            with open(download.staging_path, "rb") as archive:
+                for index, info in enumerate(iter_entries(archive)):
+                    if index >= MAX_BULK_ENTRIES:
+                        break
+                    match = _BULK_ENTRY.fullmatch(info.name)
+                    if match is None:
                         continue
                     counts["scanned"] += 1
                     cik = match.group(1)
@@ -604,7 +605,11 @@ class RuleBasedDiscoveryService:
                         counts["failed"] += 1
                         continue
                     is_known = cik in known or cik in nominated
-                    raw = archive.read(info)
+                    try:
+                        raw = read_entry(archive, info)
+                    except ValueError:
+                        counts["failed"] += 1
+                        continue
                     if not is_known:
                         scanned = _BULK_SIC.search(raw)
                         if scanned is not None:
