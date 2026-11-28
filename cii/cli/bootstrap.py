@@ -72,7 +72,10 @@ SEED_FILE = REPOSITORY_ROOT / "config" / "discovery_seed_issuers.v1.yaml"
 # (G §4.8 review CSV, imported with ``EligibilityService.import_reviews``).
 REVIEWS_FILE = REPOSITORY_ROOT / "config" / "classification_reviews.v1.csv"
 REVIEWER = "cii-operator"
-DEFAULT_INDEX_ID = "c2_v1_e1"
+# Index generation of the current dense-unit planner. c2_v1_e1 was built with
+# dense_unit_planner_v1; planner v2 (over-long sentences/rows split further) needs a new generation,
+# so its plans are never mixed with v1 plans in one collection.
+DEFAULT_INDEX_ID = "c2_v1_e2"
 # The chunker whose chunks are cited (cii.app_services.public_views.PREFERRED_CHUNKERS[0]).
 DEFAULT_CHUNKER_ID = "c2_section_recursive_v1"
 # Qdrant BM25 parameters recorded on the manifest (read back by the hybrid retriever).

@@ -63,7 +63,10 @@ from cii.ingestion.models import DenseUnitPlanRecord, DenseUnitRecord
 from cii.ingestion.repo import DenseUnitRepository
 from cii.platform.models.tokenizer import SERVICE_MAX_MODEL_TOKENS, TokenCounter
 
-PLANNER_VERSION = "dense_unit_planner_v1"
+# v2 (2026-11-28): over-long sentences and table rows are split further at clause, comma and word
+# boundaries instead of failing the plan (see _fitting_atoms). A new planner version needs a new
+# index generation: plans and manifests of v1 are never mixed with v2.
+PLANNER_VERSION = "dense_unit_planner_v2"
 SERIALIZER_VERSION = "dense_serializer_v1"
 
 _PIPE_ROW = re.compile(r"^\| .* \|$")
@@ -146,10 +149,35 @@ def _sentences(text: str, start: int, end: int) -> list[Span]:
     return spans
 
 
+_SENTENCE_LEVEL = "sentence"
+# v2 fallback boundaries, coarsest first: a boundary sits AFTER the punctuation and its spaces.
+_BOUNDARIES = {
+    "clause": re.compile(r"[;:]\s+"),
+    "comma": re.compile(r",\s+"),
+    "word": re.compile(r"\s+"),
+}
+_FALLBACK_LEVELS = ("clause", "comma", "word")
+
+
+def _boundary_spans(text: str, start: int, end: int, pattern: re.Pattern[str]) -> list[Span]:
+    """Trimmed spans of ``text[start:end]`` cut after every match of ``pattern``."""
+    spans: list[Span] = []
+    position = start
+    for match in pattern.finditer(text, start, end):
+        span = trim(text, position, match.end())
+        if span[1] > span[0]:
+            spans.append(span)
+        position = match.end()
+    span = trim(text, position, end)
+    if span[1] > span[0]:
+        spans.append(span)
+    return spans
+
+
 @dataclass(frozen=True, slots=True)
 class _Atom:
     span: Span
-    kind: str  # paragraph | sentence | header | row
+    kind: str  # paragraph | sentence | header | row | fragment (v2 split of an over-long atom)
 
 
 class _OverLimit(Exception):
@@ -317,16 +345,10 @@ class TokenBudgetDenseUnitPlanner:
             )
         starts: list[int] = []
         current: Span | None = None
-        for atom in atoms:
+        for atom in self._fitting_atoms(serializer, atoms):
             if current is not None and self._fits(serializer, current[0], atom.span[1]):
                 current = (current[0], atom.span[1])
                 continue
-            if not self._fits(serializer, *atom.span):
-                raise _OverLimit(
-                    DenseUnitReason.over_limit_table_row
-                    if atom.kind in ("row", "header")
-                    else DenseUnitReason.over_limit_no_safe_split
-                )
             starts.append(atom.span[0])
             current = atom.span
         if not starts:
@@ -334,6 +356,61 @@ class TokenBudgetDenseUnitPlanner:
         starts[0] = 0
         bounds = starts + [total]
         return [(bounds[i], bounds[i + 1]) for i in range(len(starts))]
+
+
+    def _fitting_atoms(
+        self, serializer: DenseSerializerV1, atoms: Sequence[_Atom]
+    ) -> list[_Atom]:
+        """Atoms that each fit the budget; v2 splits an over-long sentence or row further.
+
+        v1 failed the whole plan when one sentence or table row exceeded the budget (D-02 item 7).
+        On real 10-Ks that is a forward-looking-statements paragraph written as ONE ~2,500-character
+        sentence of risk factors separated by semicolons (Dow, DuPont, RPM), or a bullet list the
+        filer laid out inside one table cell (Albemarle). v2 splits such an atom at clause
+        boundaries (``;``/``:``), then commas, then word boundaries -- rows first at sentence
+        boundaries -- so the spans stay contiguous and nothing is truncated. Only a single
+        "word" longer than the budget remains unprocessable.
+        """
+        out: list[_Atom] = []
+        for atom in atoms:
+            if self._fits(serializer, *atom.span):
+                out.append(atom)
+                continue
+            row = atom.kind in ("row", "header")
+            levels = (_SENTENCE_LEVEL, *_FALLBACK_LEVELS) if row else _FALLBACK_LEVELS
+            pieces = self._split_further(serializer, atom.span, levels)
+            if pieces is None:
+                raise _OverLimit(
+                    DenseUnitReason.over_limit_table_row
+                    if row
+                    else DenseUnitReason.over_limit_no_safe_split
+                )
+            out.extend(_Atom(piece, "fragment") for piece in pieces)
+        return out
+
+    def _split_further(
+        self, serializer: DenseSerializerV1, span: Span, levels: Sequence[str]
+    ) -> list[Span] | None:
+        if not levels:
+            return None
+        text = serializer.text
+        level, rest = levels[0], levels[1:]
+        if level == _SENTENCE_LEVEL:
+            parts = _sentences(text, span[0], span[1])
+        else:
+            parts = _boundary_spans(text, span[0], span[1], _BOUNDARIES[level])
+        if len(parts) <= 1:
+            return self._split_further(serializer, span, rest)
+        out: list[Span] = []
+        for part in parts:
+            if self._fits(serializer, *part):
+                out.append(part)
+                continue
+            deeper = self._split_further(serializer, part, rest)
+            if deeper is None:
+                return None
+            out.extend(deeper)
+        return out
 
 
 def _verify(chunk: Chunk, text: ChunkText) -> None:
