@@ -19,7 +19,7 @@ Conventions applied consistently:
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from decimal import ROUND_HALF_EVEN, Decimal, localcontext
 from typing import Literal, cast
 from uuid import UUID
@@ -1127,15 +1127,22 @@ def answer_blocks(
     labels: dict[int, str],
     calculation_ids: dict[str, str],
     cik_by_issuer: dict[UUID, str],
+    *,
+    calculation_by_citation: Mapping[int, str] | None = None,
 ) -> tuple[list[wr.AnswerBlock], list[str]]:
     """Typed statements of the answer, plus its policy notes.
 
     ``labels`` maps the Markdown's ``[n]`` markers to public citation labels; a fact whose marker has
     no public citation keeps the statement with no label, which the UI shows as unverified.
-    ``calculation_ids`` maps a metric display name to the id of its engine result, so a
-    deterministic engine line points at its calculation. Missing-data and conflict warnings are
-    added as ``missing_evidence`` and ``contradiction`` statements.
+    ``calculation_ids`` maps the opening of a deterministic engine line ("<metric>, <issuer>,
+    <period>:") to the id of its engine result. A model-written sentence in the calculated part
+    points at the calculation its own ``[n]`` marker cites (``calculation_by_citation``: citation
+    number to calculation id; the critic has already checked its figures against that evidence).
+    A statement that resolves to no calculation, or to two different ones, keeps no id and the UI
+    shows it as unverified. Missing-data and conflict warnings are added as ``missing_evidence``
+    and ``contradiction`` statements.
     """
+    by_citation = calculation_by_citation or {}
     if envelope.status is not RunStatus.completed:
         # Abstentions, clarifications and refusals carry a fixed template, not model text: only its
         # "What is missing" statements become blocks; the rest is the abstention (see ``abstention``).
@@ -1152,7 +1159,10 @@ def answer_blocks(
         cited = [labels[n] for n in dict.fromkeys(numbers) if n in labels]
         calculation_id = None
         if kind == "calculation":
-            calculation_id = next((cid for name, cid in calculation_ids.items() if text.startswith(name)), None)
+            calculation_id = next((cid for prefix, cid in calculation_ids.items() if text.startswith(prefix)), None)
+            if calculation_id is None:
+                linked = {by_citation[n] for n in numbers if n in by_citation}
+                calculation_id = linked.pop() if len(linked) == 1 else None
         blocks.append(
             wr.AnswerBlock(
                 kind=kind,

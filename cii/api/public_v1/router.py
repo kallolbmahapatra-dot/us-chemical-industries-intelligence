@@ -1052,8 +1052,21 @@ class PublicApi:
             for r in envelope.calculations
             if r.issuer_id in names and r.metric_id in definitions
         ]
-        calculation_ids = {calc.label: calc.calculation_id for calc in calculations}
-        blocks, notes = m.answer_blocks(envelope, labels, calculation_ids, cik_by_issuer)
+        # One key per engine result: the agent's deterministic engine line starts with
+        # "<metric>, <issuer>, <period>:". Keying by the metric label alone collided when an answer
+        # had the same metric for two periods (FY2024 and FY2025 revenue), and both lines then
+        # pointed at the last calculation.
+        calculation_ids = {
+            f"{definitions[r.metric_id].label}, {names[r.issuer_id][1]}, {r.period_label}:": str(r.calc_id)
+            for r in envelope.calculations
+            if r.issuer_id in names and r.metric_id in definitions
+        }
+        calculation_by_citation = {
+            item.citation_no: str(item.calc_id) for item in envelope.citations if item.calc_id is not None
+        }
+        blocks, notes = m.answer_blocks(
+            envelope, labels, calculation_ids, cik_by_issuer, calculation_by_citation=calculation_by_citation
+        )
         requested = list(self._memo.get(run_id) or ())
         if not requested:
             for issuer_id in requested_ids:
