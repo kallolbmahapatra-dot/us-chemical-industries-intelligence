@@ -269,8 +269,9 @@ Integration notes:
 
 ## 9. Changed files
 
-Compared with the deployed branch: 123 files, about 64,100 lines added (roughly 50,000 of them evidence JSON and
-coverage reports). Compared with the remediation branch: 67 files.
+Compared with the deployed branch (this includes the first remediation, PR #29): 154 files, about 67,800 lines added.
+Of these about 30,300 are evidence under `docs/verification`, about 32,400 are tests and test fixtures, and about
+5,200 are code, configuration and documentation. Compared with the remediation branch: 98 files.
 
 Backend:
 
@@ -306,8 +307,8 @@ Not changed: database migrations (none added), the sealed rules v1.1, the planne
 
 Commits of this work, oldest first: `d5ddef8` rules v1.2, supplemental SICs, nominations, reviews · `cfa9015` merge
 of PR #30 · `ebc2242` touch targets, browser journey · `067dc44` verification tools, stable OpenAPI export ·
-`a4fb8f2` relevance-based industry scope · `40141b1` chat-first scope fixes, honest counters · and the final
-evidence and report commits. No commit was rewritten and nothing was force-pushed.
+`a4fb8f2` relevance-based industry scope · `40141b1` chat-first scope fixes, honest counters · `a17c50e` final
+evidence, report, dashboard refresh time. No commit was rewritten and nothing was force-pushed.
 
 ## 11. Test results
 
