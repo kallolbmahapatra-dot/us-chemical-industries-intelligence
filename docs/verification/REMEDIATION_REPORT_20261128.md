@@ -105,7 +105,7 @@ Other runs (scripts outside the repository):
 
 | Run | Result |
 |---|---|
-| Full suite | **5,752 passed, 0 failed, 0 skipped** (177.9 s), before the last two small commits. The affected groups were re-run after them: 464 + 112 passed. |
+| Full suite (final branch state) | **5,761 passed, 0 failed, 0 skipped** (174.3 s) |
 | ruff (CI scope), mypy strict `cii`, OpenAPI/contract checks | all pass |
 | 1 Discovery and coverage | 55 passed |
 | 2 SEC retrieval, metadata, sections | 244 passed |
