@@ -53,8 +53,13 @@ def render_notice(adv: Advisory) -> None:
     render_processors(adv)
 
 
-def render_gate(adv: Advisory, *, key: str) -> bool:
-    """Show the notice and an acceptance control. Returns True when this session has accepted the advisory."""
+def render_gate(adv: Advisory, *, key: str, compact: bool = False) -> bool:
+    """Show the notice and an acceptance control. Returns True when this session has accepted the advisory.
+
+    ``compact`` is the chat's form: the warning, who processes a question and how long it is kept stay in view, the
+    itemised detail sits one tap away, and the acceptance control stays on screen (also on a phone). The advisory
+    page keeps the full notice open.
+    """
     client = state.client()
     visitor = state.visitor()
     if state.advisory_accepted(adv.version):
@@ -68,9 +73,17 @@ def render_gate(adv: Advisory, *, key: str) -> bool:
             chip(f"Version {adv.version}", "neutral"),
             chip("Draft — retention not yet verified", "warn") if adv.status == "draft" else chip("Final", "ok"),
         )
-        render_processors(adv)
-        with st.expander("Read the full notice", icon=":material/article:"):
-            render_sections(adv)
+        if compact:
+            who = ", ".join(plain(p.name) for p in adv.processors) or "not listed"
+            kept = plain(adv.retention) if adv.retention else "not yet documented. Do not assume visitor data is deleted on any schedule."
+            st.markdown(f"**Processed by:** {who}.  \n**Retention:** {kept}")
+            with st.expander("What is processed, and by whom", icon=":material/article:"):
+                render_processors(adv)
+                render_sections(adv)
+        else:
+            render_processors(adv)
+            with st.expander("Read the full notice", icon=":material/article:"):
+                render_sections(adv)
         agreed = st.checkbox(adv.acceptance_label, key=f"{key}-agree")
         if st.button("Accept and continue", key=f"{key}-accept", type="primary", disabled=not agreed, icon=":material/check:"):
             try:

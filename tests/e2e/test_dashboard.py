@@ -2,7 +2,15 @@
 
 from __future__ import annotations
 
-from tests.ui_support import all_text, html_text
+import pytest
+
+from tests.ui_support import all_text, goto, html_text
+
+
+@pytest.fixture
+def app(app):
+    """The dashboard is a data page behind the assistant (the landing page), so every test opens it first."""
+    return goto(app, "dashboard")
 
 
 def _metrics(app) -> dict[str, str]:
@@ -56,6 +64,7 @@ def test_backend_failure_shows_a_friendly_panel_and_retry(env):
     client, _, _ = make_client(faults={"getDashboard": lambda: ApiConnectionError("The CII service could not be reached. Check that the backend is running, then try again.")})
     at = new_app(client)
     at.run()
+    at.switch_page("views/dashboard.py").run()
     assert not at.exception
     assert any("The dashboard is unavailable" in e.value for e in at.error)
     assert at.button(key="cii-dash-retry")

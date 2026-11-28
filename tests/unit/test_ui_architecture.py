@@ -134,4 +134,34 @@ def test_ui_has_no_file_upload_widget_and_no_unbounded_polling_in_pages():
 
 def test_entry_point_documents_the_boundary():
     text = (APP / "main.py").read_text(encoding="utf-8")
-    assert "imports nothing from ``cii``" in text and "position=\"hidden\"" in text
+    assert "imports nothing from ``cii``" in text
+
+
+def test_navigation_is_streamlits_own_sidebar_navigation():
+    # Hand-drawn st.page_link entries leave the drawer open over the page after a tap on a phone; only Streamlit's
+    # own sidebar navigation closes it. The sidebar also starts closed on a phone ("auto"), never forced open.
+    text = (APP / "main.py").read_text(encoding="utf-8")
+    assert 'position="sidebar"' in text and 'position="hidden"' not in text
+    assert 'initial_sidebar_state="auto"' in text and "st.page_link(" not in text
+
+
+def test_brand_assets_are_local_inert_svg_outside_the_public_static_directory():
+    # st.logo serves these through Streamlit's media endpoint; app/static stays fonts-only (see the test above).
+    files = sorted((APP / "theme" / "brand").glob("*"))
+    assert [p.name for p in files] == ["cii-wordmark-dark.svg", "cii-wordmark-light.svg"]
+    for p in files:
+        # The SVG namespace declaration is an identifier, not a fetched resource; nothing else may name a host.
+        text = p.read_text(encoding="utf-8").lower().replace('xmlns="http://www.w3.org/2000/svg"', "")
+        assert "<script" not in text and "href" not in text and "http://" not in text and "https://" not in text, p.name
+        assert "foreignobject" not in text and not re.search(r"\son\w+\s*=", text), p.name
+        assert p.stat().st_size < 4_000
+
+
+def test_the_composer_is_pinned_and_the_chat_is_the_default_page():
+    # st.chat_input pins to the bottom of the viewport only when it is called outside every container, i.e. at
+    # module level of the page. Inside a column or container it renders inline and scrolls away.
+    research = (APP / "views" / "research.py").read_text(encoding="utf-8")
+    assert re.search(r"^typed = st\.chat_input\(", research, flags=re.MULTILINE)
+    main = (APP / "main.py").read_text(encoding="utf-8")
+    assert re.search(r'st\.Page\("views/research\.py"[^)]*default=True', main)
+    assert not re.search(r'st\.Page\("views/dashboard\.py"[^)]*default=True', main)

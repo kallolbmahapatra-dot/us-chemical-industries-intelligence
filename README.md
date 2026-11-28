@@ -71,7 +71,7 @@ Configuration is read from process environment variables. The repository's `.env
 
 ## Streamlit research workspace
 
-Nine pages — research dashboard, issuer explorer, issuer detail, research workspace, company comparison, financial analysis, filings & evidence, system & data status, visitor advisory — in a self-hosted-font, institutional terminal theme. The UI never computes a financial value, never holds a provider credential, and makes only HTTP calls to the CII backend API through one client (`app/api/client.py`).
+The application opens on the **assistant**, a chat (ADR-0017 D-01: an anonymous public chatbot): starter questions, a composer pinned to the bottom of the screen, cited answers with their sources listed underneath, and a *Scope & filters* menu for picking companies and filing filters without leaving the conversation. With no company picked, a question covers every research-ready issuer (D-04 order), so a first question needs no set-up beyond accepting the visitor advisory. Eight supporting pages sit behind the assistant — issuer explorer, issuer detail, company comparison, financial analysis, coverage dashboard, filings & evidence, system & data status, visitor advisory — in a self-hosted-font, institutional theme. The layout is responsive: on a phone the sidebar starts closed and closes again after navigation, the chat uses the full width, fields are sized so iOS does not zoom, and tiles and metrics reflow instead of overflowing. The UI never computes a financial value, never holds a provider credential, and makes only HTTP calls to the CII backend API through one client (`app/api/client.py`).
 
 ```bash
 uv sync --locked --extra dev --extra ui

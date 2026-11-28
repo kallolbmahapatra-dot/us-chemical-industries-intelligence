@@ -16,6 +16,7 @@ from app import state
 from app.domain.ordering import apply_selection, plan_research_context
 
 PICKER_KEY = "cii-picker"
+CHAT_PICKER_KEY = "cii-chat-picker"
 
 
 def _push_to_picker() -> None:
@@ -55,13 +56,41 @@ def label_for(issuer: IssuerSummary) -> str:
     return f"{issuer.name} · {ticker} · CIK {issuer.cik}"
 
 
+def on_chat_picker_change() -> None:
+    """The assistant's own picker. Picking companies focuses the answers on them; clearing it returns to all."""
+    desired = list(st.session_state.get(CHAT_PICKER_KEY, []))
+    chosen = apply_selection(state.selection(), desired, cap=state.cap())
+    state.set_selection(chosen)
+    state.set_scope("selected" if chosen else None)
+    _push_to_picker()
+
+
+def render_chat_picker(index: dict[str, IssuerSummary]) -> None:
+    """A compact company picker for the assistant, so choosing companies never means leaving the chat."""
+    sel = [c for c in state.selection() if c in index]
+    ready = sorted((i for i in index.values() if i.research_ready), key=lambda i: i.name.lower())
+    options = list(dict.fromkeys([*sel, *[i.cik for i in ready]]))
+    cap = state.cap()
+    st.session_state[CHAT_PICKER_KEY] = sel  # keep the widget in step with the ordered selection
+    st.multiselect(
+        "Companies",
+        options=options,
+        format_func=lambda c: label_for(index[c]),
+        key=CHAT_PICKER_KEY,
+        max_selections=cap,
+        on_change=on_chat_picker_change,
+        placeholder="Search by name, ticker or CIK",
+        help=f"Research-ready companies only, at most {cap}. The Issuer explorer lists every issuer and why some cannot be picked.",
+    )
+
+
 def render_panel(index: dict[str, IssuerSummary]) -> None:
     """Sidebar panel: the ordered selection, per-issuer remove buttons, and what a question would cover."""
     sel = state.selection()
     cap = state.cap()
     st.markdown(f"**Selected companies** · {len(sel)}/{cap}")
     if not sel:
-        st.caption("None yet. Choose companies in the Issuer explorer, or ask an industry-wide question.")
+        st.caption("None picked, so questions cover every research-ready company. Pick some under Scope & filters in the assistant, or in the Issuer explorer.")
         return
     for n, cik in enumerate(sel, start=1):
         issuer = index.get(cik)

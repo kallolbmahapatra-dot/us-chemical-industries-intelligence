@@ -26,13 +26,18 @@ code { background: var(--cii-surface-2); color: var(--cii-ink-2); border-radius:
 [data-testid="stSidebar"] * { color: #e6edf6; }
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"], [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: #b4c2d4 !important; }
 [data-testid="stSidebar"] a { color: #e6edf6; }
-/* Chips keep their own ink on their own tint, also inside the sidebar */
-[data-testid="stSidebar"] .cii-chip, [data-testid="stSidebar"] .cii-chip * { color: inherit; }
+/* Chips keep their own ink on their own tint, also inside the sidebar. The rail's light text (the rule above) must
+   not leak into a chip: on a pale tint it is unreadable. Every chip kind restates its ink here, because
+   "[stSidebar] *" outranks the plain ".cii-chip-KIND" rule (tests/unit/test_ui_theme.py checks the list is complete). */
+[data-testid="stSidebar"] .cii-chip * { color: inherit; }
 [data-testid="stSidebar"] .cii-chip-demo { color: var(--cii-demo); }
-[data-testid="stSidebarNav"] a, [data-testid="stSidebarNavLink"] { border-radius: var(--cii-radius); }
-[data-testid="stSidebarNavLink"], [data-testid="stPageLink-NavLink"] { border-radius: var(--cii-radius); }
-[data-testid="stPageLink-NavLink"][aria-current="page"] { background: rgba(255, 255, 255, 0.16); font-weight: 650; }
-[data-testid="stSidebarNavSeparator"], [data-testid="stSidebarNav"] span[data-testid="stHeader"] { color: #9fb2c9; }
+[data-testid="stSidebar"] .cii-chip-live, [data-testid="stSidebar"] .cii-chip-ok { color: var(--cii-success); }
+[data-testid="stSidebar"] .cii-chip-cached { color: var(--cii-cached); }
+[data-testid="stSidebar"] .cii-chip-stale, [data-testid="stSidebar"] .cii-chip-warn { color: var(--cii-warning); }
+[data-testid="stSidebar"] .cii-chip-bad { color: var(--cii-error); }
+[data-testid="stSidebar"] .cii-chip-info { color: var(--cii-info); }
+[data-testid="stSidebar"] .cii-chip-unavailable, [data-testid="stSidebar"] .cii-chip-neutral { color: var(--cii-ink-2); }
+[data-testid="stPageLink-NavLink"] { border-radius: var(--cii-radius); }
 [data-testid="stSidebar"] hr { border-color: rgba(255, 255, 255, 0.14); }
 [data-testid="stSidebar"] .stButton button { background: transparent; border: 1px solid rgba(255, 255, 255, 0.35); color: #e6edf6; }
 [data-testid="stSidebar"] .stButton button:hover { background: rgba(255, 255, 255, 0.1); border-color: #fff; }

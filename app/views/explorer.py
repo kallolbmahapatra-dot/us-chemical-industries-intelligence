@@ -62,7 +62,7 @@ with st.expander("Filters", expanded=True, icon=":material/filter_alt:"):
         key="cii-ex-forms",
         help="Only issuers with at least one filing of every chosen form in the trailing 365 days.",
     )
-    ready_only = st.toggle("Research-ready only", key="cii-ex-ready", help="Parsed, indexed and available to the research workspace.")
+    ready_only = st.toggle("Research-ready only", key="cii-ex-ready", help="Parsed, indexed and available to the assistant.")
 
 filters = IssuerFilters(
     q=query or None,
