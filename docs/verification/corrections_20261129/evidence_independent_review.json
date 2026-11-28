@@ -1,0 +1,678 @@
+{
+ "what": "Independent re-verification of the 13 classification evidence corrections of PR #31 (Correction C)",
+ "date": "2026-11-28",
+ "method": {
+  "identity": "SEC's submissions record of each issuer (data.sec.gov/submissions/CIK##########.json, downloaded for this review) must list the accession as a 10-K with the recorded filing date and the URL's document as the primary document.",
+  "quotes": "Each filing was downloaded again from sec.gov and read with Python's standard html.parser (the corrections were made with lxml). Text was collected per block element, so 'blocks_spanned' = 1 means the quote lies inside one paragraph or cell. Whitespace runs, non-breaking and zero-width spaces count as one space. 'heading_before_quote' is the last 'Item N' heading before the quote.",
+  "rationale": "Each rationale was read against its quotes; every detail not in a quoted passage was looked up in the same filing, and each filing was searched for statements that contradict the rationale.",
+  "import": "tests/unit/catalogue/test_classification_reviews_file.py::test_the_corrected_rows_supersede_the_earlier_decisions_and_a_reimport_changes_nothing"
+ },
+ "summary": {
+  "decisions": 13,
+  "requested": 7,
+  "additional": 6,
+  "identity_verified": 13,
+  "quotes": 22,
+  "quotes_verbatim_within_one_block": 22,
+  "classifications_changed": 0,
+  "rationales_supported": 12,
+  "rationales_qualified_owner_decision_required": [
+   "ASP Isotopes Inc."
+  ],
+  "unresolved_filings_or_quotes": []
+ },
+ "decisions": [
+  {
+   "cik": "0001624794",
+   "company": "CSW INDUSTRIALS, INC.",
+   "group": "requested by the review",
+   "classification": "adjacent",
+   "business_category": "adhesives_sealants",
+   "classification_changed": false,
+   "changed_fields": [
+    "evidence_note"
+   ],
+   "sec_accession": "0001624794-26-000027",
+   "filing_date": "2026-05-26",
+   "sec_filing_url": "https://www.sec.gov/Archives/edgar/data/1624794/000162479426000027/cswi-20260331.htm",
+   "identity": {
+    "sec_record_cik": "0001624794",
+    "sec_record_name": "CSW INDUSTRIALS, INC.",
+    "name_in_review": "CSW INDUSTRIALS, INC.",
+    "accession_in_issuers_sec_record": true,
+    "form": "10-K",
+    "filing_date_in_sec_record": "2026-05-26",
+    "filing_date_matches": true,
+    "primary_document_matches_url": true,
+    "report_period": "2026-03-31",
+    "url_accession_matches": true,
+    "url_directory_cik": "0001624794",
+    "url_in_issuers_own_directory": true
+   },
+   "quotes": [
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 1,
+     "heading_before_quote": "Item 1",
+     "recorded_section": "Item 1",
+     "chars": 213,
+     "quote_start": "Our Specialized Reliability Solutions segment manufactures a",
+     "quote": "Our Specialized Reliability Solutions segment manufactures and supplies highly specialized consumables that impart or enhance properties such as lubricity, anti-seize qualities, friction, sealing and heat control."
+    },
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 3,
+     "heading_before_quote": "Item 1",
+     "recorded_section": "Item 1",
+     "chars": 235,
+     "quote_start": "mechanical products for heating, ventilation, air conditioni",
+     "quote": "mechanical products for heating, ventilation, air conditioning and refrigeration (\"HVAC/R\"), plumbing products, grilles, registers and diffusers (\"GRD\"), building safety solutions and high-performance specialty lubricants and sealants."
+    }
+   ],
+   "rationale_review": "supported",
+   "rationale_review_note": "The quotes show CSW manufactures chemical consumables next to HVAC/R, plumbing and building products. 'Not principal' is not in the quoted sentences; it is consistent with Item 7's segment table (Specialized Reliability Solutions net revenues $160.1M, against $810.3M Contractor Solutions and $119.9M Engineered Building Solutions, year ended 2026-03-31). The second quote begins mid-sentence (the filing's words 'Our products include' precede it).",
+   "owner_review": "Requested correction. Confirm."
+  },
+  {
+   "cik": "0001227654",
+   "company": "COMPASS MINERALS INTERNATIONAL INC",
+   "group": "requested by the review",
+   "classification": "adjacent",
+   "business_category": "agricultural_chemicals",
+   "classification_changed": false,
+   "changed_fields": [
+    "evidence_note"
+   ],
+   "sec_accession": "0001227654-26-000098",
+   "filing_date": "2026-11-25",
+   "sec_filing_url": "https://www.sec.gov/Archives/edgar/data/1227654/000122765426000098/cmp-20260930.htm",
+   "identity": {
+    "sec_record_cik": "0001227654",
+    "sec_record_name": "COMPASS MINERALS INTERNATIONAL INC",
+    "name_in_review": "COMPASS MINERALS INTERNATIONAL INC",
+    "accession_in_issuers_sec_record": true,
+    "form": "10-K",
+    "filing_date_in_sec_record": "2026-11-25",
+    "filing_date_matches": true,
+    "primary_document_matches_url": true,
+    "report_period": "2026-09-30",
+    "url_accession_matches": true,
+    "url_directory_cik": "0001227654",
+    "url_in_issuers_own_directory": true
+   },
+   "quotes": [
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 1,
+     "heading_before_quote": "Item 1",
+     "recorded_section": "Item 1",
+     "chars": 202,
+     "quote_start": "Our Plant Nutrition segment produces and markets SOP product",
+     "quote": "Our Plant Nutrition segment produces and markets SOP products in various grades domestically and internationally to distributors and retailers of crop inputs, as well as growers and for industrial uses."
+    },
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 1,
+     "heading_before_quote": "Item 1",
+     "recorded_section": "Item 1",
+     "chars": 147,
+     "quote_start": "Through our Salt segment, we produce, market and sell salt (",
+     "quote": "Through our Salt segment, we produce, market and sell salt (sodium chloride) and magnesium chloride in North America and sodium chloride in the UK."
+    }
+   ],
+   "rationale_review": "supported",
+   "rationale_review_note": "The quotes show the Plant Nutrition segment produces SOP fertilizer products and the Salt segment produces salt and magnesium chloride. The uses named in the rationale are in Item 1 ('consumer, industrial, chemical and agricultural applications').",
+   "owner_review": "Requested correction. Confirm."
+  },
+  {
+   "cik": "0001575858",
+   "company": "Purebase Corp",
+   "group": "requested by the review",
+   "classification": "adjacent",
+   "business_category": "agricultural_chemicals",
+   "classification_changed": false,
+   "changed_fields": [
+    "evidence_note",
+    "rationale"
+   ],
+   "sec_accession": "0001493152-26-011296",
+   "filing_date": "2026-03-18",
+   "sec_filing_url": "https://www.sec.gov/Archives/edgar/data/1575858/000149315226011296/form10-k.htm",
+   "identity": {
+    "sec_record_cik": "0001575858",
+    "sec_record_name": "Purebase Corp",
+    "name_in_review": "Purebase Corp",
+    "accession_in_issuers_sec_record": true,
+    "form": "10-K",
+    "filing_date_in_sec_record": "2026-03-18",
+    "filing_date_matches": true,
+    "primary_document_matches_url": true,
+    "report_period": "2025-11-30",
+    "url_accession_matches": true,
+    "url_directory_cik": "0001575858",
+    "url_in_issuers_own_directory": true
+   },
+   "quotes": [
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 1,
+     "heading_before_quote": "Item 1",
+     "recorded_section": "Item 1",
+     "chars": 366,
+     "quote_start": "We have developed products derived from mineralized material",
+     "quote": "We have developed products derived from mineralized materials of leonardite, kaolin clay, laterite, and other natural minerals. These mineral and soil amendments are used to protect crops, plants and fruits from the sun and winter damage, to provide nutrients to plants, and to improve dormancy and soil ecology to help farmers increase the yields of their harvests."
+    }
+   ],
+   "rationale_review": "supported",
+   "rationale_review_note": "The quote shows mineral soil amendments that protect crops and provide plant nutrients. 'Sells' is in Item 8 ('The Company derives revenues from the sale of its agricultural products'). Size, for the owner: revenue $285,435 in the year ended 2025-11-30, four customers were 100% of it, and the filing reports substantial doubt about the company's ability to continue as a going concern.",
+   "owner_review": "Requested correction. Confirm; the inclusion of a company of this size is the judgment call already listed in the capstone report §1.4."
+  },
+  {
+   "cik": "0000844965",
+   "company": "TETRA TECHNOLOGIES INC",
+   "group": "requested by the review",
+   "classification": "adjacent",
+   "business_category": "industrial_inorganic",
+   "classification_changed": false,
+   "changed_fields": [
+    "evidence_note"
+   ],
+   "sec_accession": "0000844965-26-000015",
+   "filing_date": "2026-02-25",
+   "sec_filing_url": "https://www.sec.gov/Archives/edgar/data/844965/000084496526000015/tti-20251231.htm",
+   "identity": {
+    "sec_record_cik": "0000844965",
+    "sec_record_name": "TETRA TECHNOLOGIES INC",
+    "name_in_review": "TETRA TECHNOLOGIES INC",
+    "accession_in_issuers_sec_record": true,
+    "form": "10-K",
+    "filing_date_in_sec_record": "2026-02-25",
+    "filing_date_matches": true,
+    "primary_document_matches_url": true,
+    "report_period": "2025-12-31",
+    "url_accession_matches": true,
+    "url_directory_cik": "0000844965",
+    "url_in_issuers_own_directory": true
+   },
+   "quotes": [
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 1,
+     "heading_before_quote": "Item 1",
+     "recorded_section": "Item 1",
+     "chars": 217,
+     "quote_start": "The Completion Fluids & Products Segment manufactures liquid",
+     "quote": "The Completion Fluids & Products Segment manufactures liquid and dry calcium chloride and liquid calcium bromide, zinc bromide, zinc calcium bromide, and sodium bromide for distribution, primarily into energy markets."
+    },
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 2,
+     "heading_before_quote": "Item 1",
+     "recorded_section": "Item 1",
+     "chars": 122,
+     "quote_start": "Our Water & Flowback Services Segment provides onshore oil a",
+     "quote": "Our Water & Flowback Services Segment provides onshore oil and gas operators with comprehensive water management services."
+    }
+   ],
+   "rationale_review": "supported",
+   "rationale_review_note": "The quotes show one segment manufactures calcium chloride and bromide brines and the other provides oilfield water services. 'Ultra-pure zinc bromide' is in Item 1 ('TETRA PureFlow, an ultra-pure zinc bromide'), not in the quoted sentence.",
+   "owner_review": "Requested correction. Confirm."
+  },
+  {
+   "cik": "0001000623",
+   "company": "Mativ Holdings, Inc.",
+   "group": "requested by the review",
+   "classification": "adjacent",
+   "business_category": "plastics_conversion",
+   "classification_changed": false,
+   "changed_fields": [
+    "evidence_note"
+   ],
+   "sec_accession": "0001000623-26-000016",
+   "filing_date": "2026-02-26",
+   "sec_filing_url": "https://www.sec.gov/Archives/edgar/data/1000623/000100062326000016/matv-20251231.htm",
+   "identity": {
+    "sec_record_cik": "0001000623",
+    "sec_record_name": "Mativ Holdings, Inc.",
+    "name_in_review": "Mativ Holdings, Inc.",
+    "accession_in_issuers_sec_record": true,
+    "form": "10-K",
+    "filing_date_in_sec_record": "2026-02-26",
+    "filing_date_matches": true,
+    "primary_document_matches_url": true,
+    "report_period": "2025-12-31",
+    "url_accession_matches": true,
+    "url_directory_cik": "0001000623",
+    "url_in_issuers_own_directory": true
+   },
+   "quotes": [
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 1,
+     "heading_before_quote": "Item 1",
+     "recorded_section": "Item 1",
+     "chars": 233,
+     "quote_start": "As a specialty materials manufacturing company, Mativ’s prim",
+     "quote": "As a specialty materials manufacturing company, Mativ’s primary processes consist of taking basic inputs, such as fibers, resins and chemicals, to create highly engineered media, such as nonwovens, films, specialty paper and netting."
+    },
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 1,
+     "heading_before_quote": "Item 1",
+     "recorded_section": "Item 1",
+     "chars": 169,
+     "quote_start": "We manufacture an extensive product portfolio that includes ",
+     "quote": "We manufacture an extensive product portfolio that includes highly-engineered polymer, resin and fiber-based substrates, nets, films, adhesive tapes and other nonwovens."
+    }
+   ],
+   "rationale_review": "supported",
+   "rationale_review_note": "The quotes show Mativ converts fibers, resins and chemicals into films, nets, nonwovens and adhesive tapes. The end uses named in the rationale are in Item 1 (segments: filtration media, advanced films; tapes, labels, liners, packaging and healthcare).",
+   "owner_review": "Requested correction. Confirm."
+  },
+  {
+   "cik": "0000880242",
+   "company": "BIOLARGO, INC.",
+   "group": "requested by the review",
+   "classification": "adjacent",
+   "business_category": "soaps_detergents_cleaning",
+   "classification_changed": false,
+   "changed_fields": [
+    "evidence_note"
+   ],
+   "sec_accession": "0001437749-26-006926",
+   "filing_date": "2026-03-04",
+   "sec_filing_url": "https://www.sec.gov/Archives/edgar/data/880242/000143774926006926/blgo20251231_10k.htm",
+   "identity": {
+    "sec_record_cik": "0000880242",
+    "sec_record_name": "BIOLARGO, INC.",
+    "name_in_review": "BIOLARGO, INC.",
+    "accession_in_issuers_sec_record": true,
+    "form": "10-K",
+    "filing_date_in_sec_record": "2026-03-04",
+    "filing_date_matches": true,
+    "primary_document_matches_url": true,
+    "report_period": "2025-12-31",
+    "url_accession_matches": true,
+    "url_directory_cik": "0000880242",
+    "url_in_issuers_own_directory": true
+   },
+   "quotes": [
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 1,
+     "heading_before_quote": "Item 1",
+     "recorded_section": "Item 1",
+     "chars": 139,
+     "quote_start": "ONM Environmental, Inc., which manufactures, markets, sells ",
+     "quote": "ONM Environmental, Inc., which manufactures, markets, sells and distributes our odor and volatile organic compound (\"VOC\") control products"
+    },
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 1,
+     "heading_before_quote": "Item 1A",
+     "recorded_section": "Item 1A",
+     "chars": 77,
+     "quote_start": "our CupriDyne Clean product line which accounts for 76% of o",
+     "quote": "our CupriDyne Clean product line which accounts for 76% of our total revenue."
+    }
+   ],
+   "rationale_review": "supported",
+   "rationale_review_note": "The quotes show the subsidiary manufactures odor and VOC control products and that the CupriDyne Clean line is 76% of revenue. The first quote is a clause of a list (it ends with a semicolon in the filing). The engineering services named in the rationale are in Item 1 (BioLargo Engineering, Science & Technologies, 70% owned). Size: total revenue $7.8M in 2025 ($17.8M in 2024).",
+   "owner_review": "Requested correction. Confirm."
+  },
+  {
+   "cik": "0001921865",
+   "company": "ASP Isotopes Inc.",
+   "group": "requested by the review",
+   "classification": "adjacent",
+   "business_category": "industrial_gases",
+   "classification_changed": false,
+   "changed_fields": [
+    "evidence_note",
+    "rationale"
+   ],
+   "sec_accession": "0001193125-26-151294",
+   "filing_date": "2026-04-10",
+   "sec_filing_url": "https://www.sec.gov/Archives/edgar/data/1921865/000119312526151294/aspi-20251231.htm",
+   "identity": {
+    "sec_record_cik": "0001921865",
+    "sec_record_name": "ASP Isotopes Inc.",
+    "name_in_review": "ASP Isotopes Inc.",
+    "accession_in_issuers_sec_record": true,
+    "form": "10-K",
+    "filing_date_in_sec_record": "2026-04-10",
+    "filing_date_matches": true,
+    "primary_document_matches_url": true,
+    "report_period": "2025-12-31",
+    "url_accession_matches": true,
+    "url_directory_cik": "0001921865",
+    "url_in_issuers_own_directory": true
+   },
+   "quotes": [
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 1,
+     "heading_before_quote": "Item 1",
+     "recorded_section": "Item 1",
+     "chars": 206,
+     "quote_start": "In addition, in January 2026, we acquired Renergen, which is",
+     "quote": "In addition, in January 2026, we acquired Renergen, which is South Africa’s leading onshore natural gas explorer and the first integrated producer of both liquid helium and LNG (as discussed further below)."
+    },
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 2,
+     "heading_before_quote": "Item 1",
+     "recorded_section": "Item 1",
+     "chars": 161,
+     "quote_start": "We commenced commercial production of enriched isotopes at b",
+     "quote": "We commenced commercial production of enriched isotopes at both of our ASP enrichment facilities located in Pretoria, South Africa during the first half of 2025."
+    },
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 1,
+     "heading_before_quote": "Item 1A",
+     "recorded_section": "Item 1A",
+     "chars": 62,
+     "quote_start": "we have not yet produced any commercial quantities of isotop",
+     "quote": "we have not yet produced any commercial quantities of isotopes"
+    }
+   ],
+   "rationale_review": "qualified: owner decision required",
+   "rationale_review_note": "The quotes are verbatim, but the first rationale ('produces enriched isotopes') overstated the filing as a whole: its risk factors say no commercial quantities of isotopes have been produced and no isotope revenue earned, first commercial shipments are targeted for 2026, and Renergen (the helium and LNG producer behind the industrial_gases category) was acquired on 2026-01-06, after the fiscal year the 10-K reports on. The rationale and the evidence note now say so; the classification was not changed.",
+   "owner_review": "Requested correction. DECISION REQUIRED: is an industrial-gas business acquired after the reporting period, next to a development-stage isotope business, enough for adjacent / industrial_gases?"
+  },
+  {
+   "cik": "0000031462",
+   "company": "ECOLAB INC.",
+   "group": "additional (found by this work, not requested)",
+   "classification": "adjacent",
+   "business_category": "soaps_detergents_cleaning",
+   "classification_changed": false,
+   "changed_fields": [
+    "evidence_note"
+   ],
+   "sec_accession": "0001104659-26-018357",
+   "filing_date": "2026-02-23",
+   "sec_filing_url": "https://www.sec.gov/Archives/edgar/data/31462/000110465926018357/ecl-20251231x10k.htm",
+   "identity": {
+    "sec_record_cik": "0000031462",
+    "sec_record_name": "ECOLAB INC.",
+    "name_in_review": "ECOLAB INC.",
+    "accession_in_issuers_sec_record": true,
+    "form": "10-K",
+    "filing_date_in_sec_record": "2026-02-23",
+    "filing_date_matches": true,
+    "primary_document_matches_url": true,
+    "report_period": "2025-12-31",
+    "url_accession_matches": true,
+    "url_directory_cik": "0000031462",
+    "url_in_issuers_own_directory": true
+   },
+   "quotes": [
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 1,
+     "heading_before_quote": "Item 2",
+     "recorded_section": "Item 2",
+     "chars": 205,
+     "quote_start": "Our manufacturing facilities produce chemical products and e",
+     "quote": "Our manufacturing facilities produce chemical products and equipment for all our operating segments, although Pest Elimination purchases the majority of their products and equipment from outside suppliers."
+    },
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 1,
+     "heading_before_quote": "Item 1",
+     "recorded_section": "Item 1",
+     "chars": 142,
+     "quote_start": "We believe we are one of the leading suppliers of cleaning a",
+     "quote": "We believe we are one of the leading suppliers of cleaning and sanitizing products to the global QSR market and the global food retail market."
+    }
+   ],
+   "rationale_review": "supported",
+   "rationale_review_note": "The quotes show Ecolab's facilities produce chemical products and that it supplies cleaning and sanitizing products. Item 1 adds: 'We manufacture most of our products and related equipment in Company-operated manufacturing facilities.'",
+   "owner_review": "ADDITIONAL (not requested). Owner approval of the evidence change required."
+  },
+  {
+   "cik": "0000029915",
+   "company": "DOW CHEMICAL CO /DE/",
+   "group": "additional (found by this work, not requested)",
+   "classification": "core",
+   "business_category": "plastics_resins_elastomers",
+   "classification_changed": false,
+   "changed_fields": [
+    "evidence_note"
+   ],
+   "sec_accession": "0001751788-26-000018",
+   "filing_date": "2026-02-03",
+   "sec_filing_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm",
+   "identity": {
+    "sec_record_cik": "0000029915",
+    "sec_record_name": "DOW CHEMICAL CO /DE/",
+    "name_in_review": "DOW CHEMICAL CO /DE/",
+    "accession_in_issuers_sec_record": true,
+    "form": "10-K",
+    "filing_date_in_sec_record": "2026-02-03",
+    "filing_date_matches": true,
+    "primary_document_matches_url": true,
+    "report_period": "2025-12-31",
+    "url_accession_matches": true,
+    "url_directory_cik": "0001751788",
+    "url_in_issuers_own_directory": false
+   },
+   "quotes": [
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 1,
+     "heading_before_quote": "Item 1",
+     "recorded_section": "Item 1",
+     "chars": 96,
+     "quote_start": "The business is a recognized leader in the production, marke",
+     "quote": "The business is a recognized leader in the production, marketing and innovation of polyethylene."
+    },
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 1,
+     "heading_before_quote": "Item 1",
+     "recorded_section": "Item 1",
+     "chars": 215,
+     "quote_start": "Dow Inc. operates all of its businesses through TDCC, a whol",
+     "quote": "Dow Inc. operates all of its businesses through TDCC, a wholly owned subsidiary, which was incorporated in 1947 under Delaware law and is the successor to a Michigan corporation, of the same name, organized in 1897."
+    }
+   ],
+   "rationale_review": "supported",
+   "rationale_review_note": "The first quote's subject ('The business') is Packaging and Specialty Plastics, named in the preceding sentence of the same paragraph. The filing is the combined Dow report: SEC lists the accession in the records of both Dow Inc. and The Dow Chemical Company; its URL is in Dow Inc.'s directory.",
+   "owner_review": "ADDITIONAL (not requested). Owner approval of the evidence change required."
+  },
+  {
+   "cik": "0000059255",
+   "company": "VALHI INC /DE/",
+   "group": "additional (found by this work, not requested)",
+   "classification": "core",
+   "business_category": "industrial_inorganic",
+   "classification_changed": false,
+   "changed_fields": [
+    "evidence_note",
+    "rationale"
+   ],
+   "sec_accession": "0001104659-26-025847",
+   "filing_date": "2026-03-10",
+   "sec_filing_url": "https://www.sec.gov/Archives/edgar/data/59255/000110465926025847/vhl-20251231x10k.htm",
+   "identity": {
+    "sec_record_cik": "0000059255",
+    "sec_record_name": "VALHI INC /DE/",
+    "name_in_review": "VALHI INC /DE/",
+    "accession_in_issuers_sec_record": true,
+    "form": "10-K",
+    "filing_date_in_sec_record": "2026-03-10",
+    "filing_date_matches": true,
+    "primary_document_matches_url": true,
+    "report_period": "2025-12-31",
+    "url_accession_matches": true,
+    "url_directory_cik": "0000059255",
+    "url_in_issuers_own_directory": true
+   },
+   "quotes": [
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 1,
+     "heading_before_quote": "Item 1",
+     "recorded_section": "Item 1",
+     "chars": 164,
+     "quote_start": "Our Chemicals Segment is operated through our majority contr",
+     "quote": "Our Chemicals Segment is operated through our majority control of Kronos. Kronos is a leading global producer and marketer of value-added titanium dioxide pigments."
+    }
+   ],
+   "rationale_review": "supported",
+   "rationale_review_note": "The quote shows Valhi's Chemicals Segment is Kronos's titanium dioxide pigment production. The reworded rationale no longer says 'principal'; the filing's segment table would support it (2025 net sales $2,077.0M in total, of which component products $158.3M and real estate $59.3M, leaving about $1,859M for chemicals), so the owner may restore the word.",
+   "owner_review": "ADDITIONAL (not requested). Owner approval of the evidence and rationale change required."
+  },
+  {
+   "cik": "0001604665",
+   "company": "Westlake Chemical Partners LP",
+   "group": "additional (found by this work, not requested)",
+   "classification": "core",
+   "business_category": "industrial_organic",
+   "classification_changed": false,
+   "changed_fields": [
+    "evidence_note"
+   ],
+   "sec_accession": "0001604665-26-000010",
+   "filing_date": "2026-03-04",
+   "sec_filing_url": "https://www.sec.gov/Archives/edgar/data/1604665/000160466526000010/wlkp-20251231.htm",
+   "identity": {
+    "sec_record_cik": "0001604665",
+    "sec_record_name": "Westlake Chemical Partners LP",
+    "name_in_review": "Westlake Chemical Partners LP",
+    "accession_in_issuers_sec_record": true,
+    "form": "10-K",
+    "filing_date_in_sec_record": "2026-03-04",
+    "filing_date_matches": true,
+    "primary_document_matches_url": true,
+    "report_period": "2025-12-31",
+    "url_accession_matches": true,
+    "url_directory_cik": "0001604665",
+    "url_in_issuers_own_directory": true
+   },
+   "quotes": [
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 1,
+     "heading_before_quote": "Item 1",
+     "recorded_section": "Item 1",
+     "chars": 311,
+     "quote_start": "OpCo's assets are comprised of three ethylene production fac",
+     "quote": "OpCo's assets are comprised of three ethylene production facilities, which primarily convert ethane into ethylene and have an aggregate annual capacity of approximately 3.7 billion pounds, and a 200-mile ethylene pipeline. OpCo derives substantially all of its revenue from these ethylene production facilities."
+    }
+   ],
+   "rationale_review": "supported",
+   "rationale_review_note": "The quote shows OpCo's business is ethylene production. The ownership and control named in the rationale are in Item 1 ('Because we own OpCo's general partner, we have control over all of OpCo's assets and operations' and Westlake's 40.1% interest); that sentence is the evidence of config/issuer_relationships.v1.csv, not of this note.",
+   "owner_review": "ADDITIONAL (not requested). Owner approval of the evidence change required."
+  },
+  {
+   "cik": "0001101302",
+   "company": "ENTEGRIS INC",
+   "group": "additional (found by this work, not requested)",
+   "classification": "adjacent",
+   "business_category": "specialty_chemicals",
+   "classification_changed": false,
+   "changed_fields": [
+    "evidence_note"
+   ],
+   "sec_accession": "0001101302-26-000012",
+   "filing_date": "2026-02-11",
+   "sec_filing_url": "https://www.sec.gov/Archives/edgar/data/1101302/000110130226000012/entg-20251231.htm",
+   "identity": {
+    "sec_record_cik": "0001101302",
+    "sec_record_name": "ENTEGRIS INC",
+    "name_in_review": "ENTEGRIS INC",
+    "accession_in_issuers_sec_record": true,
+    "form": "10-K",
+    "filing_date_in_sec_record": "2026-02-11",
+    "filing_date_matches": true,
+    "primary_document_matches_url": true,
+    "report_period": "2025-12-31",
+    "url_accession_matches": true,
+    "url_directory_cik": "0001101302",
+    "url_in_issuers_own_directory": true
+   },
+   "quotes": [
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 1,
+     "heading_before_quote": "Item 1",
+     "recorded_section": "Item 1",
+     "chars": 195,
+     "quote_start": "Our portfolio of critical materials includes advanced deposi",
+     "quote": "Our portfolio of critical materials includes advanced deposition materials, implant gases, CMP slurries, formulated cleaning chemistries, selective etch chemistries and high-purity wet chemicals."
+    }
+   ],
+   "rationale_review": "supported",
+   "rationale_review_note": "The quote lists deposition materials, implant gases, CMP slurries and formulated chemistries. The filtration and materials-handling products named in the rationale are in Item 1 ('advanced materials, materials handling and purification capabilities').",
+   "owner_review": "ADDITIONAL (not requested). Owner approval of the evidence change required."
+  },
+  {
+   "cik": "0002058873",
+   "company": "Qnity Electronics, Inc.",
+   "group": "additional (found by this work, not requested)",
+   "classification": "adjacent",
+   "business_category": "specialty_chemicals",
+   "classification_changed": false,
+   "changed_fields": [
+    "evidence_note"
+   ],
+   "sec_accession": "0002058873-26-000010",
+   "filing_date": "2026-02-26",
+   "sec_filing_url": "https://www.sec.gov/Archives/edgar/data/2058873/000205887326000010/q-20251231.htm",
+   "identity": {
+    "sec_record_cik": "0002058873",
+    "sec_record_name": "Qnity Electronics, Inc.",
+    "name_in_review": "Qnity Electronics, Inc.",
+    "accession_in_issuers_sec_record": true,
+    "form": "10-K",
+    "filing_date_in_sec_record": "2026-02-26",
+    "filing_date_matches": true,
+    "primary_document_matches_url": true,
+    "report_period": "2025-12-31",
+    "url_accession_matches": true,
+    "url_directory_cik": "0002058873",
+    "url_in_issuers_own_directory": true
+   },
+   "quotes": [
+    {
+     "verbatim": true,
+     "blocks_spanned": 1,
+     "occurrences": 1,
+     "heading_before_quote": "Item 1",
+     "recorded_section": "Item 1",
+     "chars": 261,
+     "quote_start": "For Qnity, our focus lies in delivering high-purity material",
+     "quote": "For Qnity, our focus lies in delivering high-purity materials (pads and slurries for chemical mechanical planarization, photoresists, cleaning chemistries, etchants) that meet the increasingly stringent demands of performance, energy efficiency and reliability."
+    }
+   ],
+   "rationale_review": "supported",
+   "rationale_review_note": "The quote lists CMP pads and slurries, photoresists, cleaning chemistries and etchants. Laminates (copper clad laminates), about 40 manufacturing sites and the separation from DuPont on 2025-11-01 are in Item 1, not in the quoted sentence.",
+   "owner_review": "ADDITIONAL (not requested). Owner approval of the evidence change required."
+  }
+ ]
+}

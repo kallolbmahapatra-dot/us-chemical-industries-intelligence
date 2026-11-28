@@ -169,15 +169,37 @@
     {
      "section": "Item 1",
      "quote": "We commenced commercial production of enriched isotopes at both of our ASP enrichment facilities located in Pretoria, South Africa during the first half of 2025."
+    },
+    {
+     "section": "Item 1A",
+     "quote": "we have not yet produced any commercial quantities of isotopes"
     }
    ],
-   "rationale": "ASP Isotopes produces enriched isotopes (commercial production began in 2025) and, through Renergen acquired in January 2026, liquid helium and LNG; an advanced-materials and industrial-gas business adjacent to chemicals.",
-   "rationale_supported_by_quote": "ASP Isotopes owns Renergen, a producer of liquid helium (an industrial gas), and itself produces enriched isotopes commercially since 2025: industrial_gases, adjacent. The earlier quote cut the first sentence short and did not show ASP's own production.",
-   "verification_result": "verified verbatim in the cited filing; decision unchanged",
+   "rationale": "ASP Isotopes owns Renergen (acquired January 2026), an integrated producer of liquid helium and LNG, and reports that commercial production of enriched isotopes began in 2025, although its risk factors say it has not yet produced commercial quantities of isotopes; an industrial-gas and advanced-materials business adjacent to chemicals.",
+   "rationale_supported_by_quote": "Renergen's liquid helium is the industrial gas behind the category (industrial_gases, adjacent), and the filing says commercial isotope production commenced in 2025. The same filing qualifies both: Renergen was acquired on 2026-01-06, after the fiscal year the 10-K reports on, and the risk factors say no commercial quantities of isotopes have been produced and no isotope revenue earned. The first version of this rationale ('produces enriched isotopes') overstated the filing and was qualified in the independent review; the decision itself is left to the owner.",
+   "verification_result": "verified verbatim in the cited filing; decision unchanged; rationale qualified by the filing's own risk factors: owner decision required",
    "nominated": false,
    "previous_quote": "we acquired Renergen, which is South Africa’s leading onshore natural gas explorer and the first integrated producer of both liquid helium and LNG",
-   "previous_rationale": null,
-   "previous_note": "SEC 10-K 0001193125-26-151294 (filed 2026-04-10), Item 1: \"we acquired Renergen, which is South Africa’s leading onshore natural gas explorer and the first integrated producer of both liquid helium and LNG\" https://www.sec.gov/Archives/edgar/data/1921865/000119312526151294/aspi-20251231.htm"
+   "previous_rationale": "ASP Isotopes produces enriched isotopes (commercial production began in 2025) and, through Renergen acquired in January 2026, liquid helium and LNG; an advanced-materials and industrial-gas business adjacent to chemicals.",
+   "previous_note": "SEC 10-K 0001193125-26-151294 (filed 2026-04-10), Item 1: \"we acquired Renergen, which is South Africa’s leading onshore natural gas explorer and the first integrated producer of both liquid helium and LNG\" https://www.sec.gov/Archives/edgar/data/1921865/000119312526151294/aspi-20251231.htm",
+   "qualifying_statements": [
+    {
+     "section": "Item 1A",
+     "quote": "To date, we have completed the construction of one isotope enrichment facility, but we have not yet produced any commercial quantities of isotopes and we have not yet demonstrated the ability to produce any isotope in commercial quantities using ASP technology."
+    },
+    {
+     "section": "Item 1A",
+     "quote": "We have no products approved for commercial sale and have not generated any revenue to date attributable to isotopes (and only limited revenues attributable to PET Labs), and we continue to incur significant research and development and other expenses related to our ongoing operations."
+    },
+    {
+     "section": "Item 1",
+     "quote": "We are targeting initial commercial shipments of enriched C-14 in mid-2026."
+    },
+    {
+     "section": "Item 8",
+     "quote": "On January 6, 2026, the Company completed the acquisition of Renergen"
+    }
+   ]
   },
   {
    "cik": "0000031462",

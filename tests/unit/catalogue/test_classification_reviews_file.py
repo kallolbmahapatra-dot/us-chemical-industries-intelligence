@@ -197,3 +197,73 @@ def test_the_evidence_reconciliation_matches_the_review_rows() -> None:
         assert decision["previous_quote"] != quotes[0]  # the broad quote no longer carries the decision
         if decision["cik"] in nominations:
             assert nominations[decision["cik"]].evidence_quote == quotes[0]
+
+
+def test_the_corrected_rows_supersede_the_earlier_decisions_and_a_reimport_changes_nothing(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    """A catalogue that imported the reviews before the evidence corrections imports the current file.
+
+    The earlier file is rebuilt from the reconciliation record (each corrected row's previous note and,
+    where it changed, previous rationale). Exactly the corrected rows are imported again; each new
+    decision supersedes the earlier one with the same classification and category; the earlier
+    decisions are kept (append-only); a further import changes nothing.
+    """
+    from cii.catalogue.eligibility import RuleBasedEligibilityService
+    from cii.catalogue.repo import InMemoryCatalogueRepository
+    from tests.unit.catalogue.support import US_CODES, issuer_record
+
+    rows = _rows()
+    corrected = {d["cik"]: d for d in json.loads(RECONCILIATION.read_text(encoding="utf-8"))["decisions"]}
+    earlier_rows = []
+    for row in rows:
+        earlier = dict(row)
+        if row["cik"] in corrected:
+            earlier["evidence_note"] = corrected[row["cik"]]["previous_note"]
+            if corrected[row["cik"]]["previous_rationale"] is not None:
+                earlier["rationale"] = corrected[row["cik"]]["previous_rationale"]
+            assert earlier != row
+        earlier_rows.append(earlier)
+    earlier_file = tmp_path / "reviews_before_the_corrections.csv"
+    with earlier_file.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(earlier_rows)
+
+    repo = InMemoryCatalogueRepository(US_CODES)
+    for row in rows:
+        repo.save_issuer(issuer_record(row["cik"], row["name"], current_sic=row["current_sic"] or None))
+    service = RuleBasedEligibilityService(repo, load_eligibility_rules())
+
+    def current(cik: str):  # type: ignore[no-untyped-def]
+        issuer = repo.find_issuer_by_cik(cik)
+        assert issuer is not None and issuer.current_decision_id is not None
+        decision = repo.get_decision(issuer.current_decision_id)
+        assert decision is not None
+        return decision
+
+    first = service.import_reviews(earlier_file, "cii-operator")
+    assert (first.imported, first.errors) == (len(rows), [])
+    before = {row["cik"]: current(row["cik"]) for row in rows}
+
+    second = service.import_reviews(REVIEWS, "cii-operator")
+    assert (second.imported, second.skipped, second.errors) == (len(corrected), len(rows) - len(corrected), [])
+    evidence_only = set()
+    for row in rows:
+        old, new = before[row["cik"]], current(row["cik"])
+        if row["cik"] not in corrected:
+            assert new.decision_id == old.decision_id  # untouched
+            continue
+        assert new.decision_id != old.decision_id and new.supersedes_decision_id == old.decision_id
+        assert (new.classification, new.business_category) == (old.classification, old.business_category)
+        assert [e.note for e in new.evidence] == [row["evidence_note"]] != [e.note for e in old.evidence]
+        assert new.rationale == row["rationale"]
+        if corrected[row["cik"]]["previous_rationale"] is None:
+            assert new.rationale == old.rationale
+            evidence_only.add(row["cik"])
+        issuer = repo.find_issuer_by_cik(row["cik"])
+        assert issuer is not None
+        assert [d.decision_id for d in repo.list_decisions(issuer.issuer_id)] == [old.decision_id, new.decision_id]
+    assert len(corrected) == 13 and len(evidence_only) == 10  # three also had their rationale reworded
+
+    third = service.import_reviews(REVIEWS, "cii-operator")
+    assert (third.imported, third.skipped, third.errors) == (0, len(rows), [])
+    assert all(current(row["cik"]).decision_id != before[row["cik"]].decision_id for row in rows if row["cik"] in corrected)
