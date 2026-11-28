@@ -22,10 +22,11 @@ first classified from its SIC and name, before any 10-K is stored, so its Item 1
 can only be read once its 10-K is ingested. After a successful ingest, ``filing_ingest`` therefore
 re-evaluates eligibility for every catalogued issuer of the filing from the stored Item 1 (no SEC
 request; a manual decision stays sticky unless the rules' material-change triggers fire),
-re-evaluates availability when the stored tier was computed for a different classification, and
-queues the ``index_build`` only when at least one issuer of the filing is publishable afterwards
-(core or adjacent, SEC-active, tier A or B). An issuer that the second pass sends to review is
-never indexed for research. As in the bootstrap, a refresh also ingests the latest 10-K of an issuer
+re-evaluates availability when the stored run and the issuer disagree on the one thing availability
+reads from the classification (under review or not; see ``_publishable``), and queues the
+``index_build`` only when at least one issuer of the filing is publishable afterwards (core or
+adjacent, SEC-active, tier A or B). An issuer that the second pass sends to review is never indexed
+for research. As in the bootstrap, a refresh also ingests the latest 10-K of an issuer
 awaiting classification review: its Item 1 is the evidence the review and the rules need.
 
 Not handled in this phase (no handler, so such jobs stay queued): ``companyfacts_refresh`` (the
@@ -158,10 +159,19 @@ class JobHandlers:
 
         Eligibility reads the Item 1 excerpt of the issuer's newest ingested 10-K from the document
         store (``Item1ExcerptProvider``); it appends a decision only when the outcome changed, and
-        leaves a sticky manual decision alone. Availability runs again only when the latest
-        successful run was computed for a different classification (a changed decision, or a retry
-        after the previous attempt stopped between the two steps), so a retry neither repeats the
-        SEC requests of an availability run nor appends a second decision.
+        leaves a sticky manual decision alone.
+
+        Availability reads the classification in exactly one way: ``review_required`` or not. That
+        sets the published tier to ``REVIEW_REQUIRED`` and adds the ``CLASSIFICATION_REVIEW`` reason
+        (``cii.catalogue.availability``: ``published_tier`` and ``_evaluate``); core, adjacent and
+        excluded issuers get identical results, and business category and domicile are not read at
+        all. Its other inputs (SEC reporting status, filings, Company Facts, listing status) are not
+        changed by an eligibility decision. So the latest successful run is still valid unless it
+        and the issuer disagree on "under review": then, and only then, availability runs again
+        (the issuer entered or left review, or a retry follows an attempt that stopped between the
+        two steps). A change between core and adjacent keeps the stored run. An excluded issuer is
+        never evaluated here, as in the bootstrap and the scheduled refresh; it is not publishable
+        whatever its tier. A retry therefore adds neither an availability run nor a decision.
         """
         app = self._app
         app.eligibility.evaluate(issuer_id)

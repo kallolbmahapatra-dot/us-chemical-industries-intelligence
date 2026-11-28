@@ -30,6 +30,7 @@ from cii.app_services.jobs import JobHandlers, job_handlers
 from cii.catalogue.eligibility import SPOT_CHECK_CODE
 from cii.cli import bootstrap
 from cii.contracts.enums import (
+    AvailabilityReason,
     BusinessCategory,
     DecisionBasis,
     ErrorCode,
@@ -122,10 +123,14 @@ class Onboarded:
         assert issuer is not None
         return issuer.classification
 
-    def tier(self) -> PublishedTier:
+    def availability(self) -> Any:
         latest = self.app.catalogue_repo.latest_successful_availability(ISSUER2_ID)
         assert latest is not None
-        return latest.result.published_tier
+        return latest.result
+
+    def tier(self) -> PublishedTier:
+        tier: PublishedTier = self.availability().published_tier
+        return tier
 
     def research_ready(self) -> bool:
         return self.app.catalogue.get_entry(ISSUER2_ID).chat_enabled
@@ -137,6 +142,28 @@ class Onboarded:
         return sum(1 for path in self.sec.paths if path == f"/api/xbrl/companyfacts/CIK{CIK2}.json")
 
 
+class AvailabilityRuns:
+    """Every ``availability.evaluate`` of the application, in order (installed before the refresh)."""
+
+    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        self._monkeypatch = monkeypatch
+        self.results: list[Any] = []
+
+    def install(self, app: Application) -> None:
+        evaluate = app.availability.evaluate
+
+        def recording(issuer_id: Any, **kwargs: Any) -> Any:
+            result = evaluate(issuer_id, **kwargs)
+            self.results.append(result)
+            return result
+
+        self._monkeypatch.setattr(app.availability, "evaluate", recording)
+
+    @property
+    def tiers(self) -> list[PublishedTier]:
+        return [result.published_tier for result in self.results]
+
+
 @contextmanager
 def incremental(
     tmp_path: Path,
@@ -144,8 +171,12 @@ def incremental(
     tenk: Transform | None = None,
     sic: str | None = None,
     before_refresh: Callable[[Application], None] | None = None,
+    after_refresh: Callable[[Application], None] | None = None,
 ) -> Iterator[Onboarded]:
-    """Issuer 1 bootstrapped with an active serving index; issuer 2 then onboarded by worker jobs."""
+    """Issuer 1 bootstrapped with an active serving index; issuer 2 then onboarded by worker jobs.
+
+    ``after_refresh`` runs between the ``availability_refresh`` job and the ``filing_ingest`` it
+    queued (a reviewer's decision arriving while the ingest waits in the queue)."""
     fakes = scenario.providers(tmp_path, candidate_ciks=(scenario.CIK,))
     serve_issuer2(fakes.sec, tenk=tenk, sic=sic)
     app = build_application(scenario.settings(tmp_path / "work"), overrides=fakes.overrides(None))
@@ -157,7 +188,13 @@ def incremental(
         if before_refresh is not None:
             before_refresh(app)
         enqueue(app, JobType.availability_refresh, CIK2, {"issuer_ids": [str(ISSUER2_ID)]})
-        runs = worker.run_until_idle(max_jobs=10)
+        if after_refresh is None:
+            runs = worker.run_until_idle(max_jobs=10)
+        else:
+            runs = worker.run_until_idle(max_jobs=1)
+            assert [r.job.job_type for r in runs] == [JobType.availability_refresh]
+            after_refresh(app)
+            runs += worker.run_until_idle(max_jobs=10)
         yield Onboarded(app=app, sec=fakes.sec, worker=worker, runs=runs)
     finally:
         app.close()
@@ -227,8 +264,11 @@ def test_item1_evidence_that_triggers_review_keeps_the_new_issuer_out_of_researc
 # --- case 2: Item 1 confirms the business -------------------------------------------------------
 
 
-def test_item1_evidence_that_confirms_the_business_is_applied_and_the_issuer_is_indexed(tmp_path: Path) -> None:
-    with incremental(tmp_path, tenk=with_item1(GASES)) as world:
+def test_item1_evidence_that_confirms_the_business_is_applied_and_the_issuer_is_indexed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runs = AvailabilityRuns(monkeypatch)
+    with incremental(tmp_path, tenk=with_item1(GASES), before_refresh=runs.install) as world:
         assert world.kinds == [JobType.availability_refresh, JobType.filing_ingest, JobType.index_build]
         assert all(run.outcome.outcome == "succeeded" for run in world.runs)
         first, second = world.decisions()
@@ -237,7 +277,10 @@ def test_item1_evidence_that_confirms_the_business_is_applied_and_the_issuer_is_
         assert any(e.kind == "keyword" and "item1_excerpt" in (e.note or "") for e in second.evidence)
         assert world.tier() is PublishedTier.A
         assert world.indexed() and world.research_ready()
-        # the classification did not change, so availability did not run again: no extra SEC request
+        # the new decision is still core (not under review), so the refresh's availability run stands:
+        # availability was evaluated once. (Counted directly: the SEC client caches Company Facts for
+        # 24 hours, so the number of requests alone could not show it.)
+        assert runs.tiers == [PublishedTier.A]
         assert world.companyfacts_requests() == 1
 
 
@@ -323,16 +366,21 @@ def test_a_manual_decision_without_a_material_change_survives_the_second_pass(tm
 # --- case 5: a retried ingestion job duplicates nothing -------------------------------------------
 
 
-def test_running_the_same_ingestion_again_appends_and_queues_nothing_new(tmp_path: Path) -> None:
-    with incremental(tmp_path, tenk=with_item1(GASES)) as world:
+def test_running_the_same_ingestion_again_appends_and_queues_nothing_new(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runs = AvailabilityRuns(monkeypatch)
+    with incremental(tmp_path, tenk=with_item1(GASES), before_refresh=runs.install) as world:
         job = next(run.job for run in world.runs if run.job.job_type is JobType.filing_ingest)
         decisions = len(world.decisions())
         tenk = world.app.filings.get_filing(TENK2)
         chunks = len(world.app.documents.chunks_for_filing(tenk.filing_id, scenario.CHUNKER_ID))
         downloads = sum(1 for path in world.sec.paths if path == TENK2_DOCUMENT)
         facts_requests = world.companyfacts_requests()
+        evaluations = len(runs.results)
         JobHandlers(world.app).filing_ingest(job)  # the same job, run again (a retry)
         assert len(world.decisions()) == decisions
+        assert len(runs.results) == evaluations == 1  # no availability run beyond the refresh's
         assert len(world.jobs(JobType.index_build)) == 1  # same idempotency key: no second build
         assert len(world.app.documents.chunks_for_filing(tenk.filing_id, scenario.CHUNKER_ID)) == chunks
         assert sum(1 for path in world.sec.paths if path == TENK2_DOCUMENT) == downloads
@@ -371,6 +419,93 @@ def test_a_retry_after_an_interrupted_second_pass_finishes_it_without_a_second_d
         assert len(world.decisions()) == 2  # no second review decision
         assert world.tier() is PublishedTier.REVIEW_REQUIRED  # availability finally re-ran
         assert world.jobs(JobType.index_build) == [] and not world.research_ready()
+
+
+# --- which classification changes re-run availability ----------------------------------------------
+#
+# Availability reads the classification in one place: ``review_required`` or not (published tier and
+# the CLASSIFICATION_REVIEW reason; tests/unit/catalogue/test_availability.py::
+# test_classification_affects_availability_only_through_review_required). The second pass therefore
+# re-runs availability when the stored run and the issuer disagree on that, and never for a change
+# between core and adjacent. The decision below arrives while the ingest waits in the queue.
+
+
+def _decide(classification: IndustryClassification, category: BusinessCategory) -> Callable[[Application], None]:
+    def record(app: Application) -> None:
+        app.eligibility.record_manual_decision(
+            ManualDecisionCommand(
+                issuer_id=ISSUER2_ID,
+                classification=classification,
+                business_category=category,
+                rationale="Reviewed from the issuer's annual report, Item 1.",
+                evidence=[EvidenceRef(kind="reviewer_note", note="synthetic 10-K, Item 1")],
+                reviewer="test",
+            )
+        )
+
+    return record
+
+
+def _retry_ingest(world: Onboarded) -> None:
+    job = next(run.job for run in world.runs if run.job.job_type is JobType.filing_ingest)
+    JobHandlers(world.app).filing_ingest(job)
+
+
+def test_a_change_between_core_and_adjacent_keeps_the_stored_availability(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runs = AvailabilityRuns(monkeypatch)
+    to_adjacent = _decide(C.adjacent, BusinessCategory.paints_coatings)
+    with incremental(tmp_path, before_refresh=runs.install, after_refresh=to_adjacent) as world:
+        assert world.kinds == [JobType.availability_refresh, JobType.filing_ingest, JobType.index_build]
+        assert all(run.outcome.outcome == "succeeded" for run in world.runs)
+        assert world.classification() is C.adjacent
+        # availability ran once, for the refresh, when the issuer was core: that run still stands
+        assert runs.tiers == [PublishedTier.A]
+        assert world.availability().run_id == runs.results[0].run_id
+        assert world.indexed() and world.research_ready()
+
+
+def test_leaving_review_reruns_availability_once_and_the_issuer_is_indexed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """SIC 2800 sends the issuer to review; the reviewer decides it while the ingest is queued."""
+    runs = AvailabilityRuns(monkeypatch)
+    to_core = _decide(C.core, BusinessCategory.specialty_chemicals)
+    with incremental(tmp_path, sic="2800", before_refresh=runs.install, after_refresh=to_core) as world:
+        assert world.kinds == [JobType.availability_refresh, JobType.filing_ingest, JobType.index_build]
+        # the refresh's run was computed while the issuer was under review, so the second pass ran
+        # availability again, once, and that run publishes the issuer
+        assert runs.tiers == [PublishedTier.REVIEW_REQUIRED, PublishedTier.A]
+        first, second = runs.results
+        assert AvailabilityReason.CLASSIFICATION_REVIEW in first.failure_reasons
+        assert AvailabilityReason.CLASSIFICATION_REVIEW not in second.failure_reasons
+        assert world.availability().run_id == second.run_id
+        assert world.companyfacts_requests() == 1  # the re-run read Company Facts from the 24 h cache
+        assert world.classification() is C.core and world.indexed() and world.research_ready()
+        _retry_ingest(world)  # a retry finds the stored run current: no third availability run
+        assert len(runs.results) == 2
+        assert len(world.jobs(JobType.index_build)) == 1
+
+
+@pytest.mark.parametrize("sic", [None, "2800"], ids=["was-core", "was-under-review"])
+def test_an_issuer_excluded_before_the_second_pass_is_not_indexed_or_reevaluated(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, sic: str | None
+) -> None:
+    """Excluded issuers are never evaluated for availability (as in the bootstrap and the scheduled
+    refresh): the second pass does not evaluate one and never indexes its filing."""
+    runs = AvailabilityRuns(monkeypatch)
+    to_excluded = _decide(C.excluded, BusinessCategory.diversified_limited_chemical)
+    with incremental(tmp_path, sic=sic, before_refresh=runs.install, after_refresh=to_excluded) as world:
+        assert world.kinds == [JobType.availability_refresh, JobType.filing_ingest]
+        assert all(run.outcome.outcome == "succeeded" for run in world.runs)
+        assert world.classification() is C.excluded
+        assert world.app.filings.get_filing(TENK2).stage_status.parse is StageStatus.succeeded
+        assert len(runs.results) == 1  # the refresh's run only: nothing was evaluated again
+        assert world.jobs(JobType.index_build) == []
+        assert not world.indexed() and not world.research_ready()
+        _retry_ingest(world)
+        assert len(runs.results) == 1 and world.jobs(JobType.index_build) == []
 
 
 # --- bootstrap and incremental onboarding agree ---------------------------------------------------
