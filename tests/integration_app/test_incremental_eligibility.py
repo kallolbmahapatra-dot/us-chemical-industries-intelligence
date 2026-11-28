@@ -27,6 +27,7 @@ import pytest
 
 from cii.app_services.composition import Application, build_application
 from cii.app_services.jobs import JobHandlers, job_handlers
+from cii.catalogue.eligibility import SPOT_CHECK_CODE
 from cii.cli import bootstrap
 from cii.contracts.enums import (
     BusinessCategory,
@@ -193,7 +194,9 @@ def outcome(app: Application) -> dict[str, Any]:
     return {
         "classification": decision.classification,
         "business_category": decision.business_category,
-        "reason_codes": sorted(decision.reason_codes),
+        # SPOT_CHECK is the rules' random review sample (10%, seeded by the discovery run id, which only
+        # the bootstrap has); the rules exclude it when comparing outcomes, and so does this test
+        "reason_codes": sorted(c for c in decision.reason_codes if c != SPOT_CHECK_CODE),
         "published_tier": latest.result.published_tier,
         "indexed": app.filings.get_filing(TENK2).stage_status.index is StageStatus.succeeded,
         "research_ready": app.catalogue.get_entry(ISSUER2_ID).chat_enabled,
