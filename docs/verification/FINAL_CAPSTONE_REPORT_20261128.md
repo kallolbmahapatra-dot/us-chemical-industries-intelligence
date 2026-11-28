@@ -378,7 +378,7 @@ Not validated here (requires the external services):
 * The deployed site. It keeps its current catalogue until the steps below are run.
 
 To bring the deployed site to this universe, the owner would: merge the PR; apply migration 0018 (it came with the first remediation
-and has run only on local databases); run the bootstrap in census mode (`CII_BOOTSTRAP_CENSUS=true`), which also
+and has run only on local and CI disposable databases, never on production); run the bootstrap in census mode (`CII_BOOTSTRAP_CENSUS=true`), which also
 imports the nominations and reviews; and let it build and activate index generation `c2_v1_e2`. Locally the run took
 31.5 minutes, 20 of them embedding 17,211 chunks on CPU; the embedding provider's rate limits decide the duration in
 production. See `docs/deployment/DEPLOYMENT_GUIDE.md`.
