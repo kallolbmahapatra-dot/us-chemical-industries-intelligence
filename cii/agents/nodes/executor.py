@@ -37,7 +37,7 @@ from cii.agents.tools import (
 )
 from cii.agents.tools.base import model_warnings
 from cii.agents.tools.context import ToolScope
-from cii.contracts.agent import AgentState, ErrorRecord, PlanStep, ToolCallRecord
+from cii.contracts.agent import AgentState, ErrorRecord, PlanStep, QueryFilters, ToolCallRecord
 from cii.contracts.app_views import ProgressStage
 from cii.contracts.calc import CalculationResult, ComparisonResult
 from cii.contracts.data_warning import DataWarning
@@ -220,16 +220,19 @@ def _maybe_broaden(
     ex: _Run, step: PlanStep, args: RetrievalRequest, response: ToolResponse[Any]
 ) -> ToolResponse[Any]:
     data = response.data
+    # The retrieval service broadens on its own, but only its section and date filters; it keeps
+    # the fiscal-year, report-period and accession filters that this ``b1`` retry drops. Its
+    # ``broadened`` flag therefore stops ``b1`` only when ``b1`` would change nothing more.
     insufficient = (response.error is not None and response.error.code in _BROADEN_CODES) or (
         isinstance(data, RetrievalResult)
         and hybrid_retrieve.insufficient(data)
-        and not data.diagnostics.broadened
+        and (not data.diagnostics.broadened or _beyond_service_broadening(args, ex.state.filters))
     )
     if not insufficient or ex.broadened or not ex.can_dispatch():
         return response
     ex.broadened = True
     broader = ex.dispatch(
-        ToolName.hybrid_retrieve, "b1", hybrid_retrieve.broaden(args), step.step_id,
+        ToolName.hybrid_retrieve, "b1", hybrid_retrieve.broaden(args, ex.state.filters), step.step_id,
         partial=_retrieval_partial,
     )
     ex.warn(WarningCode.EVIDENCE_BROADENED, "Retrieval filters were broadened to find evidence.")
@@ -239,6 +242,13 @@ def _maybe_broaden(
         ex.fail(response.error.code, response.error.message, retryable=response.error.retryable)
         return broader
     return response
+
+
+def _beyond_service_broadening(args: RetrievalRequest, visitor: QueryFilters) -> bool:
+    """Whether ``b1`` would drop a filter the service's own broadening kept (never a visitor's)."""
+    filters = args.filters
+    planner_years = set(filters.fiscal_years or ()) - set(visitor.fiscal_years or ())
+    return bool(planner_years or filters.accessions or filters.report_period_from or filters.report_period_to)
 
 
 def _collect(ex: _Run, step: PlanStep, tool: ToolName, data: Any) -> None:

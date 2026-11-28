@@ -220,6 +220,28 @@ def test_insufficient_retrieval_is_broadened_once_then_abstains_with_reasons() -
     assert "**What is available:** Dow Inc.: latest tracked 10-K filed 2026-02-01" in env.answer_markdown
 
 
+def test_b1_still_runs_when_the_service_broadened_but_kept_a_fiscal_year_filter() -> None:
+    # The retrieval service's own broadening keeps fiscal-year filters; its "broadened" flag must
+    # not stop the agent's b1 retry, the only step that drops a wrong fiscal year.
+    plan = plan_json("company_fact", [retrieve_step("s1", [DOW.cik], fiscal_years=[2024])])
+    empty = retrieval_result([], sufficient=False, broadened=True)
+    h = Harness(chat_script=[plan, GOOD], retriever=FakeRetriever([empty]))
+    env = h.run("How does Dow describe feedstock risk?")
+    calls = [c.call_id for c in h.steps(env.query_run_id)[3].tool_calls]
+    assert calls == ["s1", "b1"]
+    assert h.retriever.requests[0].filters.fiscal_years == [2024]
+    assert h.retriever.requests[1].filters.fiscal_years is None
+    assert env.status is RunStatus.completed
+
+
+def test_no_b1_when_the_service_broadening_already_covered_every_filter() -> None:
+    empty = retrieval_result([], sufficient=False, broadened=True)
+    h = Harness(chat_script=[RISK_PLAN], retriever=FakeRetriever([empty, empty]))
+    env = h.run(RISK_Q)
+    assert [c.call_id for c in h.steps(env.query_run_id)[3].tool_calls] == ["s1"]
+    assert env.status is RunStatus.abstained
+
+
 def test_critic_strips_uncited_and_unsupported_number_sentences_after_the_repair() -> None:
     bad = GOOD + " Margins reached 99.9% in fiscal 2025 [E1]. Dow's outlook is bright."
     still_bad = GOOD + " Margins reached 99.9% in fiscal 2025 [E1]. Dow reported a bright outlook."
