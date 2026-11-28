@@ -1,7 +1,7 @@
 // Browser check of the chat-first UI at desktop, tablet and phone widths (Workflow D).
 //
 //   node tools/ui_browser_check.js --url http://127.0.0.1:8501 --out /path/to/screenshots [--company "Dow"]
-//       [--question "..."] [--company-question "..."] [--label mock|live]
+//       [--question "..."] [--company-question "..."] [--label mock|live] [--only desktop|tablet|mobile]
 //
 // Needs Playwright with Chromium (`require('playwright')`). For every viewport it walks the same visitor
 // journey against a running `streamlit run app/main.py` (mock or live backend) and records measurements:
@@ -30,6 +30,7 @@ const QUESTION = opt('question', 'What environmental and regulatory risks do che
 const COMPANY = opt('company', '');
 const COMPANY_QUESTION = opt('company-question', 'What are the main risk factors this company describes?');
 const WAIT_ANSWER_MS = Number(opt('answer-timeout', '120000'));
+const ONLY = opt('only', ''); // desktop | tablet | mobile: run one viewport
 
 // The phone and the tablet use real device user agents: Streamlit decides from the user agent (not the width)
 // whether its navigation closes the sidebar drawer after a tap, so a desktop browser resized to 390px would
@@ -162,7 +163,9 @@ async function run(viewport, browser) {
   check('answer: no chat message is clipped', l.clippedMessages === 0, { messages: l.messages, clipped: l.clippedMessages });
   check('answer: composer still pinned inside the viewport', l.composerInViewport, l.composer);
   await shot('03-industry-answer');
-  await page.screenshot({ path: path.join(dir, '03-industry-answer-full.png'), fullPage: true });
+  // No full-page screenshot in the middle of the journey: under phone emulation Playwright resizes the page for
+  // it, and the next tap then jumps back to the end of the conversation (measured; a visitor's own scrolling and
+  // a browser's viewport resize do not). The one full-page screenshot is the journey's last action.
 
   // 4. scope and filters, company question ---------------------------------------------------------
   const menu = page.locator('.st-key-cii-res-menu button:visible').first();
@@ -202,6 +205,12 @@ async function run(viewport, browser) {
   check('company question: no horizontal overflow', !l.horizontalOverflow, l);
   check('company question: no chat message is clipped', l.clippedMessages === 0, { messages: l.messages, clipped: l.clippedMessages });
   check('company question: two exchanges in the conversation', l.messages >= 4, { messages: l.messages });
+  // Show the company exchange itself: bring the visitor's last question to the top of the viewport.
+  await page.evaluate(() => {
+    const asked = [...document.querySelectorAll('[class*="st-key-cii-msg-user-"]')].pop();
+    if (asked) asked.scrollIntoView({ block: 'start' });
+  });
+  await page.waitForTimeout(400);
   await shot('06-company-answer');
   if (viewport.phone) {
     const targets = await touchTargets(page);
@@ -256,11 +265,11 @@ async function run(viewport, browser) {
   fs.mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch();
   const results = [];
-  for (const viewport of VIEWPORTS) {
+  for (const viewport of VIEWPORTS.filter((v) => !ONLY || v.name === ONLY)) {
     try {
       results.push(await run(viewport, browser));
     } catch (error) {
-      results.push({ viewport, label: LABEL, checks: [{ name: 'journey completed', ok: false, detail: String(error).slice(0, 400) }] });
+      results.push({ viewport, label: LABEL, checks: [{ name: 'journey completed', ok: false, detail: String(error).slice(0, 2500) }] });
     }
   }
   await browser.close();

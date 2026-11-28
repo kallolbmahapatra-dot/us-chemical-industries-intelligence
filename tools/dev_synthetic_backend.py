@@ -49,6 +49,7 @@ _SCOPE_CIK = re.compile(r"CIK ([0-9]{10})")
 _QUESTION = re.compile(r"<<QUESTION>>(.*?)<<END QUESTION>>", re.DOTALL)
 _ANSWER_PASSAGES = 3
 _NOTHING = "Limitations: the indexed filings in scope contain no passage for this question."
+_PAGE_FURNITURE = re.compile(r"^(?:[0-9]{1,3}\s+)?Table of Contents\s+", re.IGNORECASE)  # a page header inside the passage
 _REPAIR_SENTENCE = re.compile(r"^- Sentence ([0-9]+):", re.MULTILINE)
 _STOPWORDS = frozenset(
     ["a", "an", "and", "are", "as", "at", "be", "by", "company", "companies", "describe", "described", "describes", "disclose", "disclosed", "discloses", "do", "does", "for", "from", "has", "have", "how", "in", "is", "it", "its", "of", "on", "or", "selected", "the", "their", "them", "these", "they", "this", "to", "was", "what", "which", "who", "why", "with"]
@@ -133,9 +134,9 @@ class SyntheticChatModel:
 
 
 def _without_heading(sentence: str) -> str:
-    """``sentence`` without a leading run of three or more upper-case words (a section heading the
-    passage text carries in front of its first sentence)."""
-    words = sentence.strip().split()
+    """``sentence`` without a leading page header or run of three or more upper-case words (a section
+    heading the passage text carries in front of its first sentence)."""
+    words = _PAGE_FURNITURE.sub("", sentence.strip()).split()
     lead = 0
     while lead < len(words) and words[lead].isupper() and any(c.isalpha() for c in words[lead]):
         lead += 1

@@ -1719,6 +1719,7 @@ components:
             type: string
           - type: 'null'
           default: null
+          description: The latest successful availability check of any listed issuer.
           title: Last Refresh At
         eligible:
           $ref: '#/components/schemas/Measure'

@@ -1,0 +1,829 @@
+{
+ "what": "Workflow C on real SEC data: one bootstrap run of the application pipeline (cii.cli.bootstrap through tools/local_census.py bootstrap), rules v1.2, census discovery from the SEC bulk submissions archive, then the refresh chain through the job queue (refresh_chain.jsonl).",
+ "date": "2026-11-28",
+ "environment": {
+  "sec": "real SEC EDGAR over HTTPS (census: a copy of submissions.zip downloaded the same day)",
+  "database": "local PostgreSQL 16, migrations applied by the application",
+  "object_store": "local directory (stand-in for Cloudflare R2)",
+  "vector_store": "in-process stand-in with the Qdrant HTTP API of the test double (NOT the live Qdrant service)",
+  "embeddings": "ONNX all-MiniLM-L6-v2, 384 dimensions (stand-in, NOT the production embedding provider)",
+  "chat": "none during the pipeline run"
+ },
+ "stages": [
+  {
+   "event": "nominations_applied",
+   "elapsed_s": 9.1,
+   "listed": 16,
+   "added": 16,
+   "failed": 0
+  },
+  {
+   "event": "discovery_started",
+   "elapsed_s": 9.1,
+   "source": "bulk_submissions_zip"
+  },
+  {
+   "event": "discovery_finished",
+   "elapsed_s": 316.4,
+   "status": "succeeded",
+   "counts": {
+    "scanned": 994712,
+    "candidates": 1355,
+    "new": 1339,
+    "changed": 0,
+    "missing": 0,
+    "failed": 0,
+    "invalid": 0,
+    "by_sic": {
+     "0100": 1,
+     "1311": 1,
+     "1400": 2,
+     "2200": 1,
+     "2400": 1,
+     "2611": 1,
+     "2621": 2,
+     "2800": 95,
+     "2810": 82,
+     "2820": 33,
+     "2821": 89,
+     "2840": 49,
+     "2842": 36,
+     "2844": 131,
+     "2851": 44,
+     "2860": 259,
+     "2870": 120,
+     "2890": 103,
+     "2891": 15,
+     "2911": 1,
+     "2990": 11,
+     "3080": 49,
+     "3081": 26,
+     "3086": 19,
+     "3089": 136,
+     "3470": 1,
+     "3674": 1,
+     "3728": 1,
+     "5030": 1,
+     "5080": 1,
+     "5160": 42,
+     "5200": 1
+    },
+    "excluded_by_sic_codes": 432,
+    "excluded_by_sic_filers": 993357
+   }
+  },
+  {
+   "event": "classification_reviews_imported",
+   "elapsed_s": 316.9,
+   "rows": 154,
+   "imported": 154,
+   "skipped": 0,
+   "errors": []
+  },
+  {
+   "event": "evaluation_universe",
+   "elapsed_s": 316.9,
+   "issuers": 108
+  },
+  {
+   "event": "index_created",
+   "elapsed_s": 694.4,
+   "index_id": "c2_v1_e2",
+   "collection": "cii_prod_c2_v1_e2"
+  },
+  {
+   "event": "index_queued",
+   "elapsed_s": 695.6,
+   "chunks": 17211
+  },
+  {
+   "event": "index_build_round",
+   "elapsed_s": 1887.6,
+   "round": 1,
+   "upserted": 17211,
+   "failed": 0,
+   "pending": 0,
+   "total": 17211
+  },
+  {
+   "event": "index_verified",
+   "elapsed_s": 1888.6,
+   "ok": true,
+   "points": 17211,
+   "expected": 17211,
+   "payload_mismatches": 0,
+   "text_hash_mismatches": 0
+  },
+  {
+   "event": "index_activated",
+   "elapsed_s": 1892.9,
+   "index_id": "c2_v1_e2",
+   "status": "ready",
+   "serving": true
+  },
+  {
+   "event": "bootstrap_finished",
+   "elapsed_s": 1892.9,
+   "report": {
+    "nominated": 16,
+    "discovered": 1355,
+    "evaluated": 108,
+    "publishable": 106,
+    "filings_selected": 107,
+    "filings_ingested": 107,
+    "filings_failed": 0,
+    "index_status": "ready",
+    "index_upserted": 17211,
+    "index_failed": 0,
+    "errors": []
+   }
+  }
+ ],
+ "availability": {
+  "issuers_evaluated": 119,
+  "by_tier": {
+   "A": 108,
+   "B": 9,
+   "C": 1,
+   "REVIEW_REQUIRED": 1
+  },
+  "companyfacts": {
+   "ok": 119
+  },
+  "reasons": {
+   "CORE_CONCEPT_MISSING": 9,
+   "PERIOD_INCONSISTENT": 4,
+   "NO_PERIODIC_IN_WINDOW": 1,
+   "QUARTERLY_OVERDUE": 3,
+   "NT_EXTENSION_NOT_APPLIED": 3,
+   "PARSE_SMOKE_FAILED": 1
+  }
+ },
+ "filings_ingested_in_bootstrap": {
+  "issuer_filing_pairs": 107,
+  "distinct_accessions": 104,
+  "by_form": {
+   "10-K": 107
+  },
+  "filing_dates": [
+   "2026-01-22",
+   "2026-11-25"
+  ],
+  "filings": [
+   {
+    "cik": "0000002969",
+    "form": "10-K",
+    "accession": "0000002969-26-000050",
+    "filing_date": "2026-11-19"
+   },
+   {
+    "cik": "0000005981",
+    "form": "10-K",
+    "accession": "0001193125-26-108593",
+    "filing_date": "2026-03-16"
+   },
+   {
+    "cik": "0000009326",
+    "form": "10-K",
+    "accession": "0000009326-26-000007",
+    "filing_date": "2026-02-20"
+   },
+   {
+    "cik": "0000016040",
+    "form": "10-K",
+    "accession": "0001193125-26-469897",
+    "filing_date": "2026-11-20"
+   },
+   {
+    "cik": "0000021076",
+    "form": "10-K",
+    "accession": "0000021076-26-000034",
+    "filing_date": "2026-08-07"
+   },
+   {
+    "cik": "0000021665",
+    "form": "10-K",
+    "accession": "0000021665-26-000006",
+    "filing_date": "2026-02-23"
+   },
+   {
+    "cik": "0000029915",
+    "form": "10-K",
+    "accession": "0001751788-26-000018",
+    "filing_date": "2026-02-03"
+   },
+   {
+    "cik": "0000030554",
+    "form": "10-K",
+    "accession": "0001755672-26-000004",
+    "filing_date": "2026-02-12"
+   },
+   {
+    "cik": "0000031462",
+    "form": "10-K",
+    "accession": "0001104659-26-018357",
+    "filing_date": "2026-02-23"
+   },
+   {
+    "cik": "0000037785",
+    "form": "10-K",
+    "accession": "0000037785-26-000041",
+    "filing_date": "2026-02-27"
+   },
+   {
+    "cik": "0000039368",
+    "form": "10-K",
+    "accession": "0001437749-26-001767",
+    "filing_date": "2026-01-22"
+   },
+   {
+    "cik": "0000041719",
+    "form": "10-K",
+    "accession": "0001140361-26-045710",
+    "filing_date": "2026-11-25"
+   },
+   {
+    "cik": "0000046250",
+    "form": "10-K",
+    "accession": "0000046250-26-000018",
+    "filing_date": "2026-05-13"
+   },
+   {
+    "cik": "0000051253",
+    "form": "10-K",
+    "accession": "0000051253-26-000006",
+    "filing_date": "2026-02-27"
+   },
+   {
+    "cik": "0000059255",
+    "form": "10-K",
+    "accession": "0001104659-26-025847",
+    "filing_date": "2026-03-10"
+   },
+   {
+    "cik": "0000060714",
+    "form": "10-K",
+    "accession": "0001193125-26-076810",
+    "filing_date": "2026-02-26"
+   },
+   {
+    "cik": "0000074303",
+    "form": "10-K",
+    "accession": "0000074303-26-000027",
+    "filing_date": "2026-02-20"
+   },
+   {
+    "cik": "0000076267",
+    "form": "10-K",
+    "accession": "0001437749-26-018900",
+    "filing_date": "2026-05-29"
+   },
+   {
+    "cik": "0000079879",
+    "form": "10-K",
+    "accession": "0000079879-26-000046",
+    "filing_date": "2026-02-19"
+   },
+   {
+    "cik": "0000080424",
+    "form": "10-K",
+    "accession": "0000080424-26-000103",
+    "filing_date": "2026-08-04"
+   },
+   {
+    "cik": "0000081362",
+    "form": "10-K",
+    "accession": "0001628280-26-010694",
+    "filing_date": "2026-02-23"
+   },
+   {
+    "cik": "0000084748",
+    "form": "10-K",
+    "accession": "0000084748-26-000007",
+    "filing_date": "2026-02-19"
+   },
+   {
+    "cik": "0000089800",
+    "form": "10-K",
+    "accession": "0000089800-26-000008",
+    "filing_date": "2026-02-19"
+   },
+   {
+    "cik": "0000094049",
+    "form": "10-K",
+    "accession": "0001193125-26-074976",
+    "filing_date": "2026-02-26"
+   },
+   {
+    "cik": "0000095953",
+    "form": "10-K",
+    "accession": "0000095953-26-000040",
+    "filing_date": "2026-03-03"
+   },
+   {
+    "cik": "0000100726",
+    "form": "10-K",
+    "accession": "0000100726-26-000012",
+    "filing_date": "2026-08-26"
+   },
+   {
+    "cik": "0000100790",
+    "form": "10-K",
+    "accession": "0000029915-26-000004",
+    "filing_date": "2026-02-03"
+   },
+   {
+    "cik": "0000101295",
+    "form": "10-K",
+    "accession": "0001171843-26-001973",
+    "filing_date": "2026-03-27"
+   },
+   {
+    "cik": "0000105132",
+    "form": "10-K",
+    "accession": "0000105132-26-000091",
+    "filing_date": "2026-10-26"
+   },
+   {
+    "cik": "0000110621",
+    "form": "10-K",
+    "accession": "0001193125-26-312142",
+    "filing_date": "2026-07-22"
+   },
+   {
+    "cik": "0000310142",
+    "form": "10-K",
+    "accession": "0001140361-26-005311",
+    "filing_date": "2026-02-13"
+   },
+   {
+    "cik": "0000313927",
+    "form": "10-K",
+    "accession": "0001193125-26-048139",
+    "filing_date": "2026-02-12"
+   },
+   {
+    "cik": "0000717605",
+    "form": "10-K",
+    "accession": "0001193125-26-046377",
+    "filing_date": "2026-02-11"
+   },
+   {
+    "cik": "0000738214",
+    "form": "10-K",
+    "accession": "0001437749-26-008289",
+    "filing_date": "2026-03-16"
+   },
+   {
+    "cik": "0000744187",
+    "form": "10-K",
+    "accession": "0000930413-26-000937",
+    "filing_date": "2026-03-30"
+   },
+   {
+    "cik": "0000778164",
+    "form": "10-K",
+    "accession": "0001213900-26-027687",
+    "filing_date": "2026-03-13"
+   },
+   {
+    "cik": "0000822663",
+    "form": "10-K",
+    "accession": "0001753926-26-000464",
+    "filing_date": "2026-03-10"
+   },
+   {
+    "cik": "0000825542",
+    "form": "10-K",
+    "accession": "0000825542-26-000066",
+    "filing_date": "2026-11-24"
+   },
+   {
+    "cik": "0000844965",
+    "form": "10-K",
+    "accession": "0000844965-26-000015",
+    "filing_date": "2026-02-25"
+   },
+   {
+    "cik": "0000875582",
+    "form": "10-K",
+    "accession": "0001171843-26-007589",
+    "filing_date": "2026-11-19"
+   },
+   {
+    "cik": "0000880242",
+    "form": "10-K",
+    "accession": "0001437749-26-006926",
+    "filing_date": "2026-03-04"
+   },
+   {
+    "cik": "0000883107",
+    "form": "10-K",
+    "accession": "0001999371-26-007345",
+    "filing_date": "2026-03-31"
+   },
+   {
+    "cik": "0000885462",
+    "form": "10-K",
+    "accession": "0001193805-26-001105",
+    "filing_date": "2026-08-17"
+   },
+   {
+    "cik": "0000891014",
+    "form": "10-K",
+    "accession": "0000891014-26-000067",
+    "filing_date": "2026-02-20"
+   },
+   {
+    "cik": "0000894556",
+    "form": "10-K",
+    "accession": "0001683168-26-002356",
+    "filing_date": "2026-03-30"
+   },
+   {
+    "cik": "0000915389",
+    "form": "10-K",
+    "accession": "0000915389-26-000013",
+    "filing_date": "2026-02-13"
+   },
+   {
+    "cik": "0000915913",
+    "form": "10-K",
+    "accession": "0000915913-26-000018",
+    "filing_date": "2026-02-11"
+   },
+   {
+    "cik": "0000925528",
+    "form": "10-K",
+    "accession": "0001104659-26-028445",
+    "filing_date": "2026-03-16"
+   },
+   {
+    "cik": "0000928054",
+    "form": "10-K",
+    "accession": "0000928054-26-000020",
+    "filing_date": "2026-03-16"
+   },
+   {
+    "cik": "0001000623",
+    "form": "10-K",
+    "accession": "0001000623-26-000016",
+    "filing_date": "2026-02-26"
+   },
+   {
+    "cik": "0001001250",
+    "form": "10-K",
+    "accession": "0001001250-26-000041",
+    "filing_date": "2026-08-19"
+   },
+   {
+    "cik": "0001006028",
+    "form": "10-K",
+    "accession": "0001493152-26-049272",
+    "filing_date": "2026-10-29"
+   },
+   {
+    "cik": "0001024305",
+    "form": "10-K",
+    "accession": "0001024305-26-000048",
+    "filing_date": "2026-08-20"
+   },
+   {
+    "cik": "0001054905",
+    "form": "10-K",
+    "accession": "0001193125-26-056502",
+    "filing_date": "2026-02-18"
+   },
+   {
+    "cik": "0001069394",
+    "form": "10-K",
+    "accession": "0001493152-26-016796",
+    "filing_date": "2026-04-15"
+   },
+   {
+    "cik": "0001089748",
+    "form": "10-K",
+    "accession": "0001437749-26-004524",
+    "filing_date": "2026-02-18"
+   },
+   {
+    "cik": "0001096056",
+    "form": "10-K",
+    "accession": "0001096056-26-000015",
+    "filing_date": "2026-02-24"
+   },
+   {
+    "cik": "0001096752",
+    "form": "10-K",
+    "accession": "0001628280-26-073923",
+    "filing_date": "2026-11-13"
+   },
+   {
+    "cik": "0001101302",
+    "form": "10-K",
+    "accession": "0001101302-26-000012",
+    "filing_date": "2026-02-11"
+   },
+   {
+    "cik": "0001106861",
+    "form": "10-K",
+    "accession": "0001214659-26-004694",
+    "filing_date": "2026-04-15"
+   },
+   {
+    "cik": "0001122976",
+    "form": "10-K",
+    "accession": "0001122976-26-000039",
+    "filing_date": "2026-02-17"
+   },
+   {
+    "cik": "0001145986",
+    "form": "10-K",
+    "accession": "0001193125-26-106453",
+    "filing_date": "2026-03-13"
+   },
+   {
+    "cik": "0001227654",
+    "form": "10-K",
+    "accession": "0001227654-26-000098",
+    "filing_date": "2026-11-25"
+   },
+   {
+    "cik": "0001257640",
+    "form": "10-K",
+    "accession": "0001104659-26-025219",
+    "filing_date": "2026-03-09"
+   },
+   {
+    "cik": "0001262823",
+    "form": "10-K",
+    "accession": "0001262823-26-000016",
+    "filing_date": "2026-02-26"
+   },
+   {
+    "cik": "0001282637",
+    "form": "10-K",
+    "accession": "0001282637-26-000005",
+    "filing_date": "2026-02-12"
+   },
+   {
+    "cik": "0001285785",
+    "form": "10-K",
+    "accession": "0001285785-26-000017",
+    "filing_date": "2026-02-27"
+   },
+   {
+    "cik": "0001306830",
+    "form": "10-K",
+    "accession": "0001306830-26-000031",
+    "filing_date": "2026-02-24"
+   },
+   {
+    "cik": "0001307954",
+    "form": "10-K",
+    "accession": "0001437749-26-004524",
+    "filing_date": "2026-02-18"
+   },
+   {
+    "cik": "0001309402",
+    "form": "10-K",
+    "accession": "0001309402-26-000019",
+    "filing_date": "2026-02-10"
+   },
+   {
+    "cik": "0001315257",
+    "form": "10-K",
+    "accession": "0001315257-26-000012",
+    "filing_date": "2026-02-26"
+   },
+   {
+    "cik": "0001324404",
+    "form": "10-K",
+    "accession": "0001324404-26-000007",
+    "filing_date": "2026-02-25"
+   },
+   {
+    "cik": "0001337298",
+    "form": "10-K",
+    "accession": "0001437749-26-008411",
+    "filing_date": "2026-03-16"
+   },
+   {
+    "cik": "0001371451",
+    "form": "10-K",
+    "accession": "0001628280-26-002999",
+    "filing_date": "2026-01-22"
+   },
+   {
+    "cik": "0001392380",
+    "form": "10-K",
+    "accession": "0001392380-26-000006",
+    "filing_date": "2026-03-05"
+   },
+   {
+    "cik": "0001421461",
+    "form": "10-K",
+    "accession": "0001421461-26-000008",
+    "filing_date": "2026-03-05"
+   },
+   {
+    "cik": "0001425292",
+    "form": "10-K",
+    "accession": "0001425292-26-000011",
+    "filing_date": "2026-02-18"
+   },
+   {
+    "cik": "0001489393",
+    "form": "10-K",
+    "accession": "0001489393-26-000012",
+    "filing_date": "2026-02-20"
+   },
+   {
+    "cik": "0001504678",
+    "form": "10-K",
+    "accession": "0001437749-26-018576",
+    "filing_date": "2026-05-27"
+   },
+   {
+    "cik": "0001515156",
+    "form": "10-K",
+    "accession": "0001515156-26-000021",
+    "filing_date": "2026-03-10"
+   },
+   {
+    "cik": "0001519061",
+    "form": "10-K",
+    "accession": "0001104659-26-027518",
+    "filing_date": "2026-03-13"
+   },
+   {
+    "cik": "0001530804",
+    "form": "10-K",
+    "accession": "0001530804-26-000006",
+    "filing_date": "2026-02-20"
+   },
+   {
+    "cik": "0001575858",
+    "form": "10-K",
+    "accession": "0001493152-26-011296",
+    "filing_date": "2026-03-18"
+   },
+   {
+    "cik": "0001590714",
+    "form": "10-K",
+    "accession": "0001590714-26-000018",
+    "filing_date": "2026-02-18"
+   },
+   {
+    "cik": "0001597672",
+    "form": "10-K",
+    "accession": "0001597672-26-000010",
+    "filing_date": "2026-03-05"
+   },
+   {
+    "cik": "0001600033",
+    "form": "10-K",
+    "accession": "0001600033-26-000020",
+    "filing_date": "2026-05-21"
+   },
+   {
+    "cik": "0001604665",
+    "form": "10-K",
+    "accession": "0001604665-26-000010",
+    "filing_date": "2026-03-04"
+   },
+   {
+    "cik": "0001609804",
+    "form": "10-K",
+    "accession": "0001628280-26-008601",
+    "filing_date": "2026-02-17"
+   },
+   {
+    "cik": "0001616862",
+    "form": "10-K",
+    "accession": "0001628280-26-008008",
+    "filing_date": "2026-02-13"
+   },
+   {
+    "cik": "0001624794",
+    "form": "10-K",
+    "accession": "0001624794-26-000027",
+    "filing_date": "2026-05-26"
+   },
+   {
+    "cik": "0001627223",
+    "form": "10-K",
+    "accession": "0001193125-26-065201",
+    "filing_date": "2026-02-24"
+   },
+   {
+    "cik": "0001653477",
+    "form": "10-K",
+    "accession": "0001653477-26-000014",
+    "filing_date": "2026-02-26"
+   },
+   {
+    "cik": "0001666700",
+    "form": "10-K",
+    "accession": "0001666700-26-000013",
+    "filing_date": "2026-02-17"
+   },
+   {
+    "cik": "0001673985",
+    "form": "10-K",
+    "accession": "0001673985-26-000008",
+    "filing_date": "2026-02-20"
+   },
+   {
+    "cik": "0001674862",
+    "form": "10-K",
+    "accession": "0001193125-26-469716",
+    "filing_date": "2026-11-20"
+   },
+   {
+    "cik": "0001680378",
+    "form": "10-K",
+    "accession": "0001628280-26-017384",
+    "filing_date": "2026-03-13"
+   },
+   {
+    "cik": "0001707925",
+    "form": "10-K",
+    "accession": "0001628280-26-011430",
+    "filing_date": "2026-02-25"
+   },
+   {
+    "cik": "0001708035",
+    "form": "10-K",
+    "accession": "0001708035-26-000053",
+    "filing_date": "2026-02-27"
+   },
+   {
+    "cik": "0001751788",
+    "form": "10-K",
+    "accession": "0001751788-26-000018",
+    "filing_date": "2026-02-03"
+   },
+   {
+    "cik": "0001755672",
+    "form": "10-K",
+    "accession": "0001755672-26-000004",
+    "filing_date": "2026-02-12"
+   },
+   {
+    "cik": "0001830033",
+    "form": "10-K",
+    "accession": "0001193125-26-076801",
+    "filing_date": "2026-02-26"
+   },
+   {
+    "cik": "0001842939",
+    "form": "10-K",
+    "accession": "0001193125-26-134698",
+    "filing_date": "2026-03-31"
+   },
+   {
+    "cik": "0001880319",
+    "form": "10-K",
+    "accession": "0001880319-26-000013",
+    "filing_date": "2026-02-26"
+   },
+   {
+    "cik": "0001921865",
+    "form": "10-K",
+    "accession": "0001193125-26-151294",
+    "filing_date": "2026-04-10"
+   },
+   {
+    "cik": "0002013745",
+    "form": "10-K",
+    "accession": "0002013745-26-000007",
+    "filing_date": "2026-02-27"
+   },
+   {
+    "cik": "0002058873",
+    "form": "10-K",
+    "accession": "0002058873-26-000010",
+    "filing_date": "2026-02-26"
+   },
+   {
+    "cik": "0002064953",
+    "form": "10-K",
+    "accession": "0002064953-26-000008",
+    "filing_date": "2026-02-19"
+   }
+  ]
+ },
+ "after_refresh_chain": {
+  "note": "Core Molding (reclassified to adjacent after the bootstrap) and two Dow 10-Q filings went through the job queue; see refresh_chain.jsonl.",
+  "index_points": 17499,
+  "chunks_expected_in_serving_index": 17499,
+  "chunks_not_indexed_by_design": {
+   "count": 33,
+   "why": "the one filing of the issuer still awaiting a classification decision (CS Diagnostics) is parsed but not indexed"
+  },
+  "filings_parsed": 107,
+  "filings_indexed": 106,
+  "filings_with_error": 0
+ }
+}

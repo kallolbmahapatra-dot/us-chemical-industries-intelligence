@@ -60,7 +60,9 @@ class CatalogueCounts(ApiModel):
     partial: Measure
     unavailable: Measure
     review_required: Measure
-    last_refresh_at: datetime | None = None
+    last_refresh_at: datetime | None = Field(
+        default=None, description="The latest successful availability check of any listed issuer."
+    )
     # Company counts at each step of the corpus, reported separately (glossary §7). Defaults keep a
     # newer UI working against an older API: the count is shown as unavailable, never as zero.
     eligible: Measure = Field(

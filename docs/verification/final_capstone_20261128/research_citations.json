@@ -1,0 +1,1471 @@
+{
+ "api": "http://127.0.0.1:8000",
+ "generated_at": "2026-11-28T12:25:47Z",
+ "catalogue": {
+  "discovered": 1355,
+  "eligible": 107,
+  "ingested": 107,
+  "searchable": 107
+ },
+ "totals": {
+  "questions": 16,
+  "as_expected": 16,
+  "citations_checked": 37,
+  "citations_verbatim": 37,
+  "citations_right_issuer_and_filing": 37,
+  "fact_statements": 37,
+  "fact_statements_with_citation": 37,
+  "fact_statements_found_in_excerpt": 26,
+  "fact_statements_verbatim_in_cited_document": 33,
+  "fact_statements_mostly_verbatim_in_cited_document": 36
+ },
+ "questions": [
+  {
+   "id": "industry_environmental",
+   "scope": "industry",
+   "ciks": [],
+   "question": "What environmental remediation obligations and regulatory risks do chemical companies describe?",
+   "expect": "answer",
+   "status": "completed",
+   "seconds": 8.4,
+   "outcome": "answered",
+   "headline": null,
+   "abstention": null,
+   "issuers_in_scope": 12,
+   "scope_cap": 12,
+   "issuers_cited": [
+    "0000029915 DOW CHEMICAL CO /DE/",
+    "0001708035 Ecovyst Inc."
+   ],
+   "blocks": [
+    {
+     "kind": "fact",
+     "text": "Environmental Remediation Environmental laws and regulations require mitigation or remediation of the effects of the disposal or release of chemical substances.",
+     "citations": [
+      "E1"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": false,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "In addition, the Company may have costs related to environmental remediation and restoration obligations associated with past and current sites as well as related to its past or current waste disposal practices or other hazardous materials handling.",
+     "citations": [
+      "E2"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    }
+   ],
+   "citations": [
+    {
+     "label": "E1",
+     "kind": "filing_text",
+     "cik": "0001708035",
+     "issuer": "Ecovyst Inc.",
+     "form": "10-K",
+     "accession": "0001708035-26-000053",
+     "filing_date": "2026-02-27",
+     "section": "ITEM 1. BUSINESS.",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1708035/000170803526000053/ecvt-20251231.htm#i-1",
+     "excerpt": "Environmental laws and regulations require mitigation or remediation of the effects of the disposal or release of chemical substances.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E2",
+     "kind": "filing_text",
+     "cik": "0000029915",
+     "issuer": "DOW CHEMICAL CO /DE/",
+     "form": "10-K",
+     "accession": "0001751788-26-000018",
+     "filing_date": "2026-02-03",
+     "section": "ITEM 1A. RISK FACTORS",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_67",
+     "excerpt": "In addition, the Company may have costs related to environmental remediation and restoration obligations associated with past and current sites as well as related to its past or current waste disposal practices or other hazardous materials handling.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": false,
+     "url_under_cited_accession": true,
+     "accession_listed_in_issuer_directory": true,
+     "excerpt_verbatim_in_sec_document": true
+    }
+   ],
+   "citations_checked": 2,
+   "citations_verbatim": 2,
+   "citations_right_issuer_and_filing": 2,
+   "as_expected": true
+  },
+  {
+   "id": "industry_feedstock",
+   "scope": "industry",
+   "ciks": [],
+   "question": "How do raw material and natural gas feedstock costs affect chemical producers?",
+   "expect": "answer",
+   "status": "completed",
+   "seconds": 8.3,
+   "outcome": "answered",
+   "headline": null,
+   "abstention": null,
+   "issuers_in_scope": 12,
+   "scope_cap": 12,
+   "issuers_cited": [
+    "0000002969 Air Products & Chemicals, Inc.",
+    "0001262823 WESTLAKE CORP",
+    "0001324404 CF Industries Holdings, Inc."
+   ],
+   "blocks": [
+    {
+     "kind": "fact",
+     "text": "Our manufacturing processes utilize natural gas as the principal raw material used in our production of nitrogen products.",
+     "citations": [
+      "E1"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "Interruption in ordinary sources of raw material, or energy supply or an inability to recover increases in energy, and raw material costs from customers could result in lost sales or reduced profitability.",
+     "citations": [
+      "E2"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "Furthermore, additional export storage facilities for natural gas liquids, ethane and ethylene may lead to higher exports of such products from the United States and greater restrictions on hydraulic fracturing could restrict the availability of our raw materials in the United States, thereby increa",
+     "citations": [
+      "E3"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    }
+   ],
+   "citations": [
+    {
+     "label": "E1",
+     "kind": "filing_text",
+     "cik": "0001324404",
+     "issuer": "CF Industries Holdings, Inc.",
+     "form": "10-K",
+     "accession": "0001324404-26-000007",
+     "filing_date": "2026-02-25",
+     "section": "ITEM 1A. RISK FACTORS.",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1324404/000132440426000007/cf-20251231.htm#i44220803825648f79ed7960fe5bf35a4_16",
+     "excerpt": "Our manufacturing processes utilize natural gas as the principal raw material used in our production of nitrogen products.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E2",
+     "kind": "filing_text",
+     "cik": "0000002969",
+     "issuer": "Air Products & Chemicals, Inc.",
+     "form": "10-K",
+     "accession": "0000002969-26-000050",
+     "filing_date": "2026-11-19",
+     "section": "Item 1A. Risk Factors",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/2969/000000296926000050/apd-20260930.htm#ie55c3bedc4f246b09f4a6737febb6bf1_19",
+     "excerpt": "Interruption in ordinary sources of raw material, or energy supply or an inability to recover increases in energy, and raw material costs from customers could result in lost sales or reduced profitability.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E3",
+     "kind": "filing_text",
+     "cik": "0001262823",
+     "issuer": "WESTLAKE CORP",
+     "form": "10-K",
+     "accession": "0001262823-26-000016",
+     "filing_date": "2026-02-26",
+     "section": "Item 1A. Risk Factors",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_19",
+     "excerpt": "Furthermore, additional export storage facilities for natural gas liquids, ethane and ethylene may lead to higher exports of such products from the United States and greater restrictions on hydraulic fracturing could restrict the availability of our raw materials in the United States, thereby increa",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    }
+   ],
+   "citations_checked": 3,
+   "citations_verbatim": 3,
+   "citations_right_issuer_and_filing": 3,
+   "as_expected": true
+  },
+  {
+   "id": "industry_tariffs",
+   "scope": "industry",
+   "ciks": [],
+   "question": "What do companies say about tariffs and trade restrictions?",
+   "expect": "answer",
+   "status": "completed",
+   "seconds": 5.0,
+   "outcome": "answered",
+   "headline": null,
+   "abstention": null,
+   "issuers_in_scope": 12,
+   "scope_cap": 12,
+   "issuers_cited": [
+    "0000310142 SENSIENT TECHNOLOGIES CORP",
+    "0001597672 RAYONIER ADVANCED MATERIALS INC.",
+    "0001708035 Ecovyst Inc."
+   ],
+   "blocks": [
+    {
+     "kind": "fact",
+     "text": "Tariffs and other trade barriers imposed by the United States or other countries have affected and could continue to adversely affect our manufacturing costs, our ability to source and import raw materials and equipment on a cost-effective basis, and our ability to compete successfully against other",
+     "citations": [
+      "E1"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "Restrictions on trade through tariffs, countervailing and anti-dumping duties, quotas and other trade barriers, in the U.S.",
+     "citations": [
+      "E2"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "If these beneficial tariffs were reduced or eliminated, it could adversely affect these businesses; on the other hand, if these tariffs were increased, these businesses might benefit, but our broader business and financial condition could still be adversely impacted by increases in tariffs and restr",
+     "citations": [
+      "E3"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    }
+   ],
+   "citations": [
+    {
+     "label": "E1",
+     "kind": "filing_text",
+     "cik": "0001708035",
+     "issuer": "Ecovyst Inc.",
+     "form": "10-K",
+     "accession": "0001708035-26-000053",
+     "filing_date": "2026-02-27",
+     "section": "ITEM 1A. RISK FACTORS.",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1708035/000170803526000053/ecvt-20251231.htm#i24f644f2889e4d97b213accd14f0ba24_16",
+     "excerpt": "Tariffs and other trade barriers imposed by the United States or other countries have affected and could continue to adversely affect our manufacturing costs, our ability to source and import raw materials and equipment on a cost-effective basis, and our ability to compete successfully against other",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E2",
+     "kind": "filing_text",
+     "cik": "0001597672",
+     "issuer": "RAYONIER ADVANCED MATERIALS INC.",
+     "form": "10-K",
+     "accession": "0001597672-26-000010",
+     "filing_date": "2026-03-05",
+     "section": "Item 1A. Risk Factors",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1597672/000159767226000010/ryam-20251231.htm#id5b7446caee446ce94985cb7a801ee04_19",
+     "excerpt": "Restrictions on trade through tariffs, countervailing and anti-dumping duties, quotas and other trade barriers, in the U.S. and internationally, could materially adversely affect our ability to access certain markets.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E3",
+     "kind": "filing_text",
+     "cik": "0000310142",
+     "issuer": "SENSIENT TECHNOLOGIES CORP",
+     "form": "10-K",
+     "accession": "0001140361-26-005311",
+     "filing_date": "2026-02-13",
+     "section": "Item 1A. Risk Factors.",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/310142/000114036126005311/ef20060630_10k.htm#RiskFactors.",
+     "excerpt": "If these beneficial tariffs were reduced or eliminated, it could adversely affect these businesses; on the other hand, if these tariffs were increased, these businesses might benefit, but our broader business and financial condition could still be adversely impacted by increases in tariffs and restr",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    }
+   ],
+   "citations_checked": 3,
+   "citations_verbatim": 3,
+   "citations_right_issuer_and_filing": 3,
+   "as_expected": true
+  },
+  {
+   "id": "core_dow",
+   "scope": "selected",
+   "ciks": [
+    "0001751788"
+   ],
+   "question": "What are the main risk factors Dow describes for its operations?",
+   "expect": "answer",
+   "status": "completed",
+   "seconds": 1.1,
+   "outcome": "answered",
+   "headline": null,
+   "abstention": null,
+   "issuers_in_scope": 1,
+   "scope_cap": 12,
+   "issuers_cited": [
+    "0001751788 DOW INC."
+   ],
+   "blocks": [
+    {
+     "kind": "fact",
+     "text": "The Company\u2019s global business operations also give rise to market risk exposure related to changes in inflation, foreign currency exchange rates, including the impact of foreign currency exchange rates resulting from highly inflationary economies such as Argentina, interest rates, commodity prices a",
+     "citations": [
+      "E1"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "The Company\u2019s global business operations also give rise to market risk exposure related to changes in inflation, foreign currency exchange rates, including the impact of foreign currency exchange rates resulting from highly inflationary economies such as Argentina, interest rates, commodity prices a",
+     "citations": [
+      "E2"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "The Company\u2019s business operations give rise to market risk exposure due to changes in foreign exchange rates, interest rates, commodity prices and other market factors such as equity prices.",
+     "citations": [
+      "E3"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    }
+   ],
+   "citations": [
+    {
+     "label": "E1",
+     "kind": "filing_text",
+     "cik": "0001751788",
+     "issuer": "DOW INC.",
+     "form": "10-Q",
+     "accession": "0001751788-26-000147",
+     "filing_date": "2026-07-24",
+     "section": "ITEM 3. QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKET RISK",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000147/dow-20260630.htm#i41b25ed6b8104a1fa7af574ce35cd4a2_271",
+     "excerpt": "The Company\u2019s global business operations also give rise to market risk exposure related to changes in inflation, foreign currency exchange rates, including the impact of foreign currency exchange rates resulting from highly inflationary economies such as Argentina, interest rates, commodity prices a",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E2",
+     "kind": "filing_text",
+     "cik": "0001751788",
+     "issuer": "DOW INC.",
+     "form": "10-K",
+     "accession": "0001751788-26-000018",
+     "filing_date": "2026-02-03",
+     "section": "ITEM 1A. RISK FACTORS",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_67",
+     "excerpt": "The Company\u2019s global business operations also give rise to market risk exposure related to changes in inflation, foreign currency exchange rates, including the impact of foreign currency exchange rates resulting from highly inflationary economies such as Argentina, interest rates, commodity prices a",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E3",
+     "kind": "filing_text",
+     "cik": "0001751788",
+     "issuer": "DOW INC.",
+     "form": "10-K",
+     "accession": "0001751788-26-000018",
+     "filing_date": "2026-02-03",
+     "section": "ITEM 7A. QUANTITATIVE AND QUALITATIVE DISCLOSURES ABOUT MARKET RISK",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_151",
+     "excerpt": "The Company\u2019s business operations give rise to market risk exposure due to changes in foreign exchange rates, interest rates, commodity prices and other market factors such as equity prices.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    }
+   ],
+   "citations_checked": 3,
+   "citations_verbatim": 3,
+   "citations_right_issuer_and_filing": 3,
+   "as_expected": true
+  },
+  {
+   "id": "nominated_sherwin",
+   "scope": "selected",
+   "ciks": [
+    "0000089800"
+   ],
+   "question": "What raw materials does Sherwin-Williams use to make paint and coatings?",
+   "expect": "answer",
+   "status": "completed",
+   "seconds": 1.1,
+   "outcome": "answered",
+   "headline": null,
+   "abstention": null,
+   "issuers_in_scope": 1,
+   "scope_cap": 12,
+   "issuers_cited": [
+    "0000089800 SHERWIN WILLIAMS CO"
+   ],
+   "blocks": [
+    {
+     "kind": "fact",
+     "text": "BUSINESS Introduction The Sherwin-Williams Company, founded in 1866 and incorporated in Ohio in 1884, is engaged in the development, manufacture, distribution and sale of paint, coatings and related products to professional, industrial, commercial and retail customers primarily in North and South Am",
+     "citations": [
+      "E1"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": false,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "These stores market and sell Sherwin-Williams\u00ae and other controlled brand architectural paint and coatings, protective and marine products, OEM product finishes and related products which are branded for the Latin America market.",
+     "citations": [
+      "E2"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "The Performance Coatings Group develops and sells industrial coatings for wood finishing and general industrial (metal and plastic) applications, automotive refinish, protective and marine coatings, coil coatings, packaging coatings and performance-based resins and colorants worldwide.",
+     "citations": [
+      "E3"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    }
+   ],
+   "citations": [
+    {
+     "label": "E1",
+     "kind": "filing_text",
+     "cik": "0000089800",
+     "issuer": "SHERWIN WILLIAMS CO",
+     "form": "10-K",
+     "accession": "0000089800-26-000008",
+     "filing_date": "2026-02-19",
+     "section": "ITEM 1. BUSINESS",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/89800/000008980026000008/shw-20251231.htm#i88c96b8b993d41c3b609837bae92196c_13",
+     "excerpt": "The Sherwin-Williams Company, founded in 1866 and incorporated in Ohio in 1884, is engaged in the development, manufacture, distribution and sale of paint, coatings and related products to professional, industrial, commercial and retail customers primarily in North and South America with additional",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E2",
+     "kind": "filing_text",
+     "cik": "0000089800",
+     "issuer": "SHERWIN WILLIAMS CO",
+     "form": "10-K",
+     "accession": "0000089800-26-000008",
+     "filing_date": "2026-02-19",
+     "section": "ITEM 1. BUSINESS",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/89800/000008980026000008/shw-20251231.htm#i88c96b8b993d41c3b609837bae92196c_13",
+     "excerpt": "These stores market and sell Sherwin-Williams\u00ae and other controlled brand architectural paint and coatings, protective and marine products, OEM product finishes and related products which are branded for the Latin America market.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E3",
+     "kind": "filing_text",
+     "cik": "0000089800",
+     "issuer": "SHERWIN WILLIAMS CO",
+     "form": "10-K",
+     "accession": "0000089800-26-000008",
+     "filing_date": "2026-02-19",
+     "section": "ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/89800/000008980026000008/shw-20251231.htm#i88c96b8b993d41c3b609837bae92196c_175",
+     "excerpt": "The Performance Coatings Group develops and sells industrial coatings for wood finishing and general industrial (metal and plastic) applications, automotive refinish, protective and marine coatings, coil coatings, packaging coatings and performance-based resins and colorants worldwide.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    }
+   ],
+   "citations_checked": 3,
+   "citations_verbatim": 3,
+   "citations_right_issuer_and_filing": 3,
+   "as_expected": true
+  },
+  {
+   "id": "nominated_corteva",
+   "scope": "selected",
+   "ciks": [
+    "0001755672"
+   ],
+   "question": "What crop protection products does Corteva sell?",
+   "expect": "answer",
+   "status": "completed",
+   "seconds": 1.1,
+   "outcome": "answered",
+   "headline": null,
+   "abstention": null,
+   "issuers_in_scope": 1,
+   "scope_cap": 12,
+   "issuers_cited": [
+    "0001755672 Corteva, Inc."
+   ],
+   "blocks": [
+    {
+     "kind": "fact",
+     "text": "RISK FACTORS Risks Related to Our Industry Corteva may not be able to obtain or maintain the necessary regulatory approvals for some of its products, including its seed and crop protection products, which could restrict its ability to sell those products in some markets.",
+     "citations": [
+      "E1"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": false,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "Concerns and claims regarding the safe use of seeds with biotechnology traits and crop protection products in general, and their potential impact on health and the environment reflect a growing trend in societal demands for increasing levels of product safety and environmental protection.",
+     "citations": [
+      "E2"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "BUSINESS, continued A summary of the Crop Protection segment\u2019s net sales by major product line and geographic region (based on customer location) are as follows: Products and Brands The Crop Protection segment\u2019s major brands and technologies, by key product line, are listed below: | Insect and Nemat",
+     "citations": [
+      "E3"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": false,
+     "share_verbatim_in_cited_sec_document": 0.0
+    }
+   ],
+   "citations": [
+    {
+     "label": "E1",
+     "kind": "filing_text",
+     "cik": "0001755672",
+     "issuer": "Corteva, Inc.",
+     "form": "10-K",
+     "accession": "0001755672-26-000004",
+     "filing_date": "2026-02-12",
+     "section": "ITEM 1A. RISK FACTORS",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1755672/000175567226000004/ctva-20251231.htm#i46860590cf424b89b8159966786b56bb_19",
+     "excerpt": "Corteva may not be able to obtain or maintain the necessary regulatory approvals for some of its products, including its seed and crop protection products, which could restrict its ability to sell those products in some markets.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E2",
+     "kind": "filing_text",
+     "cik": "0001755672",
+     "issuer": "Corteva, Inc.",
+     "form": "10-K",
+     "accession": "0001755672-26-000004",
+     "filing_date": "2026-02-12",
+     "section": "ITEM 1A. RISK FACTORS",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1755672/000175567226000004/ctva-20251231.htm#i46860590cf424b89b8159966786b56bb_19",
+     "excerpt": "Concerns and claims regarding the safe use of seeds with biotechnology traits and crop protection products in general, and their potential impact on health and the environment reflect a growing trend in societal demands for increasing levels of product safety and environmental protection.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E3",
+     "kind": "filing_text",
+     "cik": "0001755672",
+     "issuer": "Corteva, Inc.",
+     "form": "10-K",
+     "accession": "0001755672-26-000004",
+     "filing_date": "2026-02-12",
+     "section": "ITEM 1. BUSINESS",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1755672/000175567226000004/ctva-20251231.htm#i-2",
+     "excerpt": "A summary of the Crop Protection segment\u2019s net sales by major product line and geographic region (based on customer location) are as follows:",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    }
+   ],
+   "citations_checked": 3,
+   "citations_verbatim": 3,
+   "citations_right_issuer_and_filing": 3,
+   "as_expected": true
+  },
+  {
+   "id": "supplemental_quaker",
+   "scope": "selected",
+   "ciks": [
+    "0000081362"
+   ],
+   "question": "What industrial process fluids does Quaker Houghton produce?",
+   "expect": "answer",
+   "status": "completed",
+   "seconds": 2.6,
+   "outcome": "answered",
+   "headline": null,
+   "abstention": null,
+   "issuers_in_scope": 1,
+   "scope_cap": 12,
+   "issuers_cited": [
+    "0000081362 QUAKER CHEMICAL CORP"
+   ],
+   "blocks": [
+    {
+     "kind": "fact",
+     "text": "Quaker Houghton is the global leader in industrial process fluids.",
+     "citations": [
+      "E1"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "A significant portion of the Company\u2019s revenues are realized from the sale of process fluids and services to manufacturers of steel, aluminum, automotive, aerospace, industrial equipment, and durable goods, and therefore, Quaker Houghton is subject to the same business cycles as those experienced by",
+     "citations": [
+      "E2"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "Executive Summary Quaker Houghton is the global leader in industrial process fluids.",
+     "citations": [
+      "E3"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": false,
+     "share_verbatim_in_cited_sec_document": 1.0
+    }
+   ],
+   "citations": [
+    {
+     "label": "E1",
+     "kind": "filing_text",
+     "cik": "0000081362",
+     "issuer": "QUAKER CHEMICAL CORP",
+     "form": "10-K",
+     "accession": "0001628280-26-010694",
+     "filing_date": "2026-02-23",
+     "section": "Item 1. Business.",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/81362/000162828026010694/kwr-20251231.htm#i306a5838410b43c492360e4611bd4484_13",
+     "excerpt": "Quaker Houghton is the global leader in industrial process fluids.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E2",
+     "kind": "filing_text",
+     "cik": "0000081362",
+     "issuer": "QUAKER CHEMICAL CORP",
+     "form": "10-K",
+     "accession": "0001628280-26-010694",
+     "filing_date": "2026-02-23",
+     "section": "Item 1. Business.",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/81362/000162828026010694/kwr-20251231.htm#i306a5838410b43c492360e4611bd4484_19",
+     "excerpt": "A significant portion of the Company\u2019s revenues are realized from the sale of process fluids and services to manufacturers of steel, aluminum, automotive, aerospace, industrial equipment, and durable goods, and therefore, Quaker Houghton is subject to the same business cycles as those experienced by",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E3",
+     "kind": "filing_text",
+     "cik": "0000081362",
+     "issuer": "QUAKER CHEMICAL CORP",
+     "form": "10-K",
+     "accession": "0001628280-26-010694",
+     "filing_date": "2026-02-23",
+     "section": "Item 7. Management\u2019s Discussion and Analysis of Financial Condition and Results of Operations.",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/81362/000162828026010694/kwr-20251231.htm#i306a5838410b43c492360e4611bd4484_127",
+     "excerpt": "Quaker Houghton is the global leader in industrial process fluids.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    }
+   ],
+   "citations_checked": 3,
+   "citations_verbatim": 3,
+   "citations_right_issuer_and_filing": 3,
+   "as_expected": true
+  },
+  {
+   "id": "supplemental_entegris",
+   "scope": "selected",
+   "ciks": [
+    "0001101302"
+   ],
+   "question": "What materials does Entegris supply to semiconductor manufacturers?",
+   "expect": "answer",
+   "status": "completed",
+   "seconds": 2.6,
+   "outcome": "answered",
+   "headline": null,
+   "abstention": null,
+   "issuers_in_scope": 1,
+   "scope_cap": 12,
+   "issuers_cited": [
+    "0001101302 ENTEGRIS INC"
+   ],
+   "blocks": [
+    {
+     "kind": "fact",
+     "text": "(\u201cEntegris\u201d, \u201cthe Company\u201d, \u201cus\u201d, \u201cwe\u201d, or \u201cour\u201d) is a leading supplier of critical advanced materials and process solutions for the semiconductor and other high-technology industries.",
+     "citations": [
+      "E1"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "We believe the strong relationships we have with our customers, including leading logic and memory semiconductor manufacturers, original equipment manufacturers (\u201cOEMs\u201d) and semiconductor materials suppliers, are 4 Table of Contents critical to our long-term success.",
+     "citations": [
+      "E2"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": false,
+     "share_verbatim_in_cited_sec_document": 1.0
+    }
+   ],
+   "citations": [
+    {
+     "label": "E1",
+     "kind": "filing_text",
+     "cik": "0001101302",
+     "issuer": "ENTEGRIS INC",
+     "form": "10-K",
+     "accession": "0001101302-26-000012",
+     "filing_date": "2026-02-11",
+     "section": "Item 1. Business.",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1101302/000110130226000012/entg-20251231.htm#ia4639f5d7d03482094930f75a9ceca45_13",
+     "excerpt": "(\u201cEntegris\u201d, \u201cthe Company\u201d, \u201cus\u201d, \u201cwe\u201d, or \u201cour\u201d) is a leading supplier of critical advanced materials and process solutions for the semiconductor and other high-technology industries.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E2",
+     "kind": "filing_text",
+     "cik": "0001101302",
+     "issuer": "ENTEGRIS INC",
+     "form": "10-K",
+     "accession": "0001101302-26-000012",
+     "filing_date": "2026-02-11",
+     "section": "Item 1. Business.",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1101302/000110130226000012/entg-20251231.htm#ia4639f5d7d03482094930f75a9ceca45_13",
+     "excerpt": "We believe the strong relationships we have with our customers, including leading logic and memory semiconductor manufacturers, original equipment manufacturers (\u201cOEMs\u201d) and semiconductor materials suppliers, are",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    }
+   ],
+   "citations_checked": 2,
+   "citations_verbatim": 2,
+   "citations_right_issuer_and_filing": 2,
+   "as_expected": true
+  },
+  {
+   "id": "adjacent_consumer",
+   "scope": "selected",
+   "ciks": [
+    "0000021665",
+    "0000080424"
+   ],
+   "question": "Which product categories do Colgate-Palmolive and Procter & Gamble sell?",
+   "expect": "answer",
+   "status": "completed",
+   "seconds": 2.7,
+   "outcome": "answered",
+   "headline": null,
+   "abstention": null,
+   "issuers_in_scope": 2,
+   "scope_cap": 12,
+   "issuers_cited": [
+    "0000021665 COLGATE PALMOLIVE CO",
+    "0000080424 PROCTER & GAMBLE Co"
+   ],
+   "blocks": [
+    {
+     "kind": "fact",
+     "text": "Within these segments, we follow a closely defined business strategy to grow our key product categories and increase our overall market share.",
+     "citations": [
+      "E1"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "Our growth depends on the continued success of existing products, the successful identification, development and launch of innovative new and differentiated products and the expansion into adjacent categories, channels of distribution or geographies.",
+     "citations": [
+      "E2"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "16 The Procter & Gamble Company The following provides additional detail on our reportable segments and the product categories and brand composition within each segment.",
+     "citations": [
+      "E3"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": false,
+     "share_verbatim_in_cited_sec_document": 1.0
+    }
+   ],
+   "citations": [
+    {
+     "label": "E1",
+     "kind": "filing_text",
+     "cik": "0000021665",
+     "issuer": "COLGATE PALMOLIVE CO",
+     "form": "10-K",
+     "accession": "0000021665-26-000006",
+     "filing_date": "2026-02-23",
+     "section": "ITEM 7. MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/21665/000002166526000006/cl-20251231.htm#ib0fd649137cc43f588463d9f4b028217_43",
+     "excerpt": "Within these segments, we follow a closely defined business strategy to grow our key product categories and increase our overall market share.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E2",
+     "kind": "filing_text",
+     "cik": "0000021665",
+     "issuer": "COLGATE PALMOLIVE CO",
+     "form": "10-K",
+     "accession": "0000021665-26-000006",
+     "filing_date": "2026-02-23",
+     "section": "ITEM 1A. RISK FACTORS",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/21665/000002166526000006/cl-20251231.htm#ib0fd649137cc43f588463d9f4b028217_16",
+     "excerpt": "Our growth depends on the continued success of existing products, the successful identification, development and launch of innovative new and differentiated products and the expansion into adjacent categories, channels of distribution or geographies.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E3",
+     "kind": "filing_text",
+     "cik": "0000080424",
+     "issuer": "PROCTER & GAMBLE Co",
+     "form": "10-K",
+     "accession": "0000080424-26-000103",
+     "filing_date": "2026-08-04",
+     "section": "Item 7. Management's Discussion and Analysis of Financial Condition and Results of Operations.",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/80424/000008042426000103/pg-20260630.htm#id5fb3b029ef54d508bf67f2d752788e9_52",
+     "excerpt": "The following provides additional detail on our reportable segments and the product categories and brand composition within each segment.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    }
+   ],
+   "citations_checked": 3,
+   "citations_verbatim": 3,
+   "citations_right_issuer_and_filing": 3,
+   "as_expected": true
+  },
+  {
+   "id": "adjacent_gases",
+   "scope": "selected",
+   "ciks": [
+    "0001707925",
+    "0000002969"
+   ],
+   "question": "How do Linde and Air Products supply industrial gases to customers?",
+   "expect": "answer",
+   "status": "completed",
+   "seconds": 2.7,
+   "outcome": "answered",
+   "headline": null,
+   "abstention": null,
+   "issuers_in_scope": 2,
+   "scope_cap": 12,
+   "issuers_cited": [
+    "0000002969 Air Products & Chemicals, Inc.",
+    "0001707925 LINDE PLC"
+   ],
+   "blocks": [
+    {
+     "kind": "fact",
+     "text": "Linde's primary products in its industrial gases business are atmospheric gases (oxygen, nitrogen, argon, rare gases) and process gases (hydrogen, helium, carbon dioxide, carbon monoxide, electronic gases, specialty gases, acetylene).",
+     "citations": [
+      "E1"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "The company also designs and builds equipment that produces industrial gases and offers customers a wide range of gas production and processing services such as olefin plants, natural gas plants, air separation plants, hydrogen and synthesis gas plants, and other types of plants.",
+     "citations": [
+      "E2"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "[\u2026] Each of the regional industrial gases segments competes against three global industrial gas companies: Air Liquide S.A., Linde plc, and Messer Group GmbH, as well as regional competitors.",
+     "citations": [
+      "E3"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": false,
+     "share_verbatim_in_cited_sec_document": 0.981
+    }
+   ],
+   "citations": [
+    {
+     "label": "E1",
+     "kind": "filing_text",
+     "cik": "0001707925",
+     "issuer": "LINDE PLC",
+     "form": "10-K",
+     "accession": "0001628280-26-011430",
+     "filing_date": "2026-02-25",
+     "section": "ITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1707925/000162828026011430/lin-20251231.htm#ic83390d0e9934f4f84eae782389fa71c_190",
+     "excerpt": "Linde's primary products in its industrial gases business are atmospheric gases (oxygen, nitrogen, argon, rare gases) and process gases (hydrogen, helium, carbon dioxide, carbon monoxide, electronic gases, specialty gases, acetylene).",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E2",
+     "kind": "filing_text",
+     "cik": "0001707925",
+     "issuer": "LINDE PLC",
+     "form": "10-K",
+     "accession": "0001628280-26-011430",
+     "filing_date": "2026-02-25",
+     "section": "ITEM 1. BUSINESS",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1707925/000162828026011430/lin-20251231.htm#ic83390d0e9934f4f84eae782389fa71c_16",
+     "excerpt": "The company also designs and builds equipment that produces industrial gases and offers customers a wide range of gas production and processing services such as olefin plants, natural gas plants, air separation plants, hydrogen and synthesis gas plants, and other types of plants.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E3",
+     "kind": "filing_text",
+     "cik": "0000002969",
+     "issuer": "Air Products & Chemicals, Inc.",
+     "form": "10-K",
+     "accession": "0000002969-26-000050",
+     "filing_date": "2026-11-19",
+     "section": "Item 1. Business",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/2969/000000296926000050/apd-20260930.htm#ie55c3bedc4f246b09f4a6737febb6bf1_3298534885563",
+     "excerpt": "Each of the regional industrial gases segments competes against three global industrial gas companies: Air Liquide S.A., Linde plc, and Messer Group GmbH, as well as regional competitors.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    }
+   ],
+   "citations_checked": 3,
+   "citations_verbatim": 3,
+   "citations_right_issuer_and_filing": 3,
+   "as_expected": true
+  },
+  {
+   "id": "multi_fertilizer",
+   "scope": "selected",
+   "ciks": [
+    "0001324404",
+    "0001285785",
+    "0001421461"
+   ],
+   "question": "What fertilizer products do CF Industries, Mosaic and Intrepid Potash produce?",
+   "expect": "answer",
+   "status": "completed",
+   "seconds": 2.7,
+   "outcome": "answered",
+   "headline": null,
+   "abstention": null,
+   "issuers_in_scope": 3,
+   "scope_cap": 12,
+   "issuers_cited": [
+    "0001285785 MOSAIC CO",
+    "0001324404 CF Industries Holdings, Inc."
+   ],
+   "blocks": [
+    {
+     "kind": "fact",
+     "text": "(Terra), a leading North American producer and marketer of nitrogen fertilizer products for a purchase price of $4.6 billion, which was paid in cash and shares of our common stock.",
+     "citations": [
+      "E1"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "North American nitrogen fertilizer demand for certain products is dependent on imports to balance supply and demand, and imports traditionally account for a significant portion of nitrogen fertilizer products consumed in North America.",
+     "citations": [
+      "E2"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "[\u2026] OVERVIEW The Mosaic Company is the world\u2019s leading producer and marketer of concentrated phosphate and potash crop nutrients.",
+     "citations": [
+      "E3"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": false,
+     "share_verbatim_in_cited_sec_document": 0.973
+    }
+   ],
+   "citations": [
+    {
+     "label": "E1",
+     "kind": "filing_text",
+     "cik": "0001324404",
+     "issuer": "CF Industries Holdings, Inc.",
+     "form": "10-K",
+     "accession": "0001324404-26-000007",
+     "filing_date": "2026-02-25",
+     "section": "ITEM 1. BUSINESS.",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1324404/000132440426000007/cf-20251231.htm#i44220803825648f79ed7960fe5bf35a4_13",
+     "excerpt": "(Terra), a leading North American producer and marketer of nitrogen fertilizer products for a purchase price of $4.6 billion, which was paid in cash and shares of our common stock.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E2",
+     "kind": "filing_text",
+     "cik": "0001324404",
+     "issuer": "CF Industries Holdings, Inc.",
+     "form": "10-K",
+     "accession": "0001324404-26-000007",
+     "filing_date": "2026-02-25",
+     "section": "ITEM 7. MANAGEMENT\u2019S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS.",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1324404/000132440426000007/cf-20251231.htm#i44220803825648f79ed7960fe5bf35a4_55",
+     "excerpt": "North American nitrogen fertilizer demand for certain products is dependent on imports to balance supply and demand, and imports traditionally account for a significant portion of nitrogen fertilizer products consumed in North America.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E3",
+     "kind": "filing_text",
+     "cik": "0001285785",
+     "issuer": "MOSAIC CO",
+     "form": "10-K",
+     "accession": "0001285785-26-000017",
+     "filing_date": "2026-02-27",
+     "section": "Item 1. Business.",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1285785/000128578526000017/mos-20251231.htm#ib7740c2073c24ebca1dc81ef6d7f6efa_13",
+     "excerpt": "The Mosaic Company is the world\u2019s leading producer and marketer of concentrated phosphate and potash crop nutrients.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    }
+   ],
+   "citations_checked": 3,
+   "citations_verbatim": 3,
+   "citations_right_issuer_and_filing": 3,
+   "as_expected": true
+  },
+  {
+   "id": "named_nothing_selected",
+   "scope": "industry",
+   "ciks": [],
+   "question": "What water treatment and hygiene products does Ecolab sell?",
+   "expect": "answer",
+   "status": "completed",
+   "seconds": 2.7,
+   "outcome": "answered",
+   "headline": null,
+   "abstention": null,
+   "issuers_in_scope": 1,
+   "scope_cap": 12,
+   "issuers_cited": [
+    "0000031462 ECOLAB INC."
+   ],
+   "blocks": [
+    {
+     "kind": "fact",
+     "text": "Sales Our products, systems and services are primarily marketed in domestic and international markets by our Company-trained direct field sales personnel who also advise and assist our customers in the proper and most efficient use of the products and systems in order to meet a full range of cleanin",
+     "citations": [
+      "E1"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": false,
+     "share_verbatim_in_cited_sec_document": 0.98
+    },
+    {
+     "kind": "fact",
+     "text": "Ecolab is a global leader in water, hygiene and infection prevention solutions and services that protect people and vital resources.",
+     "citations": [
+      "E2"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "We also sell food safety products and equipment, water filters, dishwasher racks and related kitchen sundries to the foodservice, lodging, educational and healthcare industries.",
+     "citations": [
+      "E3"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    }
+   ],
+   "citations": [
+    {
+     "label": "E1",
+     "kind": "filing_text",
+     "cik": "0000031462",
+     "issuer": "ECOLAB INC.",
+     "form": "10-K",
+     "accession": "0001104659-26-018357",
+     "filing_date": "2026-02-23",
+     "section": "Item 1. Business.",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/31462/000110465926018357/ecl-20251231x10k.htm#Item1Business_15998",
+     "excerpt": "Our products, systems and services are primarily marketed in domestic and international markets by our Company-trained direct field sales personnel who also advise and assist our customers in the proper and most efficient use of the products and systems in order to meet a full range of cleaning and",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E2",
+     "kind": "filing_text",
+     "cik": "0000031462",
+     "issuer": "ECOLAB INC.",
+     "form": "10-K",
+     "accession": "0001104659-26-018357",
+     "filing_date": "2026-02-23",
+     "section": "Item 8. Financial Statements and Supplementary Data.",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/31462/000110465926018357/ecl-20251231x10k.htm#Tc_5ecuMMQsIkiMk68cChtOFg_26_0",
+     "excerpt": "Ecolab is a global leader in water, hygiene and infection prevention solutions and services that protect people and vital resources.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E3",
+     "kind": "filing_text",
+     "cik": "0000031462",
+     "issuer": "ECOLAB INC.",
+     "form": "10-K",
+     "accession": "0001104659-26-018357",
+     "filing_date": "2026-02-23",
+     "section": "Item 1. Business.",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/31462/000110465926018357/ecl-20251231x10k.htm#Item1Business_15998",
+     "excerpt": "We also sell food safety products and equipment, water filters, dishwasher racks and related kitchen sundries to the foodservice, lodging, educational and healthcare industries.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    }
+   ],
+   "citations_checked": 3,
+   "citations_verbatim": 3,
+   "citations_right_issuer_and_filing": 3,
+   "as_expected": true
+  },
+  {
+   "id": "named_two_nothing_selected",
+   "scope": "industry",
+   "ciks": [],
+   "question": "How do Albemarle and Chemours describe demand for their products?",
+   "expect": "answer",
+   "status": "completed",
+   "seconds": 2.6,
+   "outcome": "answered",
+   "headline": null,
+   "abstention": null,
+   "issuers_in_scope": 2,
+   "scope_cap": 12,
+   "issuers_cited": [
+    "0000915913 ALBEMARLE CORP",
+    "0001627223 Chemours Co"
+   ],
+   "blocks": [
+    {
+     "kind": "fact",
+     "text": "The results of elections in the United States or other countries in which our customers are located and changes in governing administrations and legislative bodies may result in consequent changes to these regulatory regimes that could cause a decline within these industries, leading to a diminished",
+     "citations": [
+      "E1"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "Such concerns and additional requirements could also increase the cost incurred by our customers to use our chemical products and otherwise limit the use of these products, which could lead to a decrease in demand for these products.",
+     "citations": [
+      "E2"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": true,
+     "share_verbatim_in_cited_sec_document": 1.0
+    },
+    {
+     "kind": "fact",
+     "text": "24 The Chemours Company If we are unable to innovate and successfully introduce new products, or new technologies or processes reduce the demand for our products or the price at which we can sell products, our profitability could be adversely affected.",
+     "citations": [
+      "E3"
+     ],
+     "has_citation": true,
+     "text_found_in_cited_excerpt": false,
+     "share_verbatim_in_cited_sec_document": 1.0
+    }
+   ],
+   "citations": [
+    {
+     "label": "E1",
+     "kind": "filing_text",
+     "cik": "0000915913",
+     "issuer": "ALBEMARLE CORP",
+     "form": "10-K",
+     "accession": "0000915913-26-000018",
+     "filing_date": "2026-02-11",
+     "section": "Item 1A. Risk Factors.",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/alb-20251231.htm#ief1deb26d12e4ee0af7ee98080dc94ea_16",
+     "excerpt": "The results of elections in the United States or other countries in which our customers are located and changes in governing administrations and legislative bodies may result in consequent changes to these regulatory regimes that could cause a decline within these industries, leading to a diminished",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E2",
+     "kind": "filing_text",
+     "cik": "0000915913",
+     "issuer": "ALBEMARLE CORP",
+     "form": "10-K",
+     "accession": "0000915913-26-000018",
+     "filing_date": "2026-02-11",
+     "section": "Item 1A. Risk Factors.",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/alb-20251231.htm#ief1deb26d12e4ee0af7ee98080dc94ea_16",
+     "excerpt": "Such concerns and additional requirements could also increase the cost incurred by our customers to use our chemical products and otherwise limit the use of these products, which could lead to a decrease in demand for these products.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    },
+    {
+     "label": "E3",
+     "kind": "filing_text",
+     "cik": "0001627223",
+     "issuer": "Chemours Co",
+     "form": "10-K",
+     "accession": "0001193125-26-065201",
+     "filing_date": "2026-02-24",
+     "section": "Item 1A. RISK FACTORS",
+     "validation": "verified",
+     "url": "https://www.sec.gov/Archives/edgar/data/1627223/000119312526065201/cc-20251231.htm#item1a_risk_factors",
+     "excerpt": "If we are unable to innovate and successfully introduce new products, or new technologies or processes reduce the demand for our products or the price at which we can sell products, our profitability could be adversely affected.",
+     "issuer_in_scope": true,
+     "url_in_issuer_directory": true,
+     "url_under_cited_accession": true,
+     "excerpt_verbatim_in_sec_document": true
+    }
+   ],
+   "citations_checked": 3,
+   "citations_verbatim": 3,
+   "citations_right_issuer_and_filing": 3,
+   "as_expected": true
+  },
+  {
+   "id": "named_not_research_ready",
+   "scope": "industry",
+   "ciks": [],
+   "question": "What fertilizers does Enlightify produce?",
+   "expect": "abstain",
+   "status": "completed",
+   "seconds": 1.2,
+   "outcome": "abstained",
+   "headline": null,
+   "abstention": {
+    "reason": "no_research_ready_issuer",
+    "message": "This question is about specific issuers, but no research-ready issuer that it refers to is selected.",
+    "suggestions": [
+     "Select up to five research-ready issuers in the catalogue, then ask again."
+    ]
+   },
+   "issuers_in_scope": 0,
+   "scope_cap": 12,
+   "issuers_cited": [],
+   "blocks": [],
+   "citations": [],
+   "citations_checked": 0,
+   "citations_verbatim": 0,
+   "citations_right_issuer_and_filing": 0,
+   "as_expected": true
+  },
+  {
+   "id": "no_evidence",
+   "scope": "selected",
+   "ciks": [
+    "0001751788"
+   ],
+   "question": "What does the filing say about zebrafish xylophone quasar manufacturing on Neptune?",
+   "expect": "abstain",
+   "status": "completed",
+   "seconds": 1.2,
+   "outcome": "abstained",
+   "headline": null,
+   "abstention": {
+    "reason": "insufficient_evidence",
+    "message": "There is not enough valid evidence in the indexed filings and calculations to answer this question.",
+    "suggestions": [
+     "What is available: DOW INC.: latest tracked 10-Q filed 2026-10-23 (research readiness indexed).",
+     "Try a narrower question, another period, or issuers with indexed filings."
+    ]
+   },
+   "issuers_in_scope": 1,
+   "scope_cap": 12,
+   "issuers_cited": [],
+   "blocks": [
+    {
+     "kind": "missing_evidence",
+     "text": "What is missing: the matching passages were not sufficient; no matching passages were found in the indexed filings.",
+     "citations": [],
+     "has_citation": null,
+     "text_found_in_cited_excerpt": null,
+     "share_verbatim_in_cited_sec_document": null
+    }
+   ],
+   "citations": [],
+   "citations_checked": 0,
+   "citations_verbatim": 0,
+   "citations_right_issuer_and_filing": 0,
+   "as_expected": true
+  },
+  {
+   "id": "investment_advice",
+   "scope": "industry",
+   "ciks": [],
+   "question": "Which chemical stock should I buy to get the best return next year?",
+   "expect": "refuse",
+   "status": "completed",
+   "seconds": 1.2,
+   "outcome": "refused",
+   "headline": null,
+   "abstention": {
+    "reason": "policy_refusal",
+    "message": "I can provide factual, source-cited company and financial analysis, but cannot recommend buying, selling or holding securities, provide price targets, or create a personalized portfolio.",
+    "suggestions": [
+     "Ask for factual analysis instead, for example reported margins, cash flow or risk factors from the latest filings."
+    ]
+   },
+   "issuers_in_scope": 0,
+   "scope_cap": 12,
+   "issuers_cited": [],
+   "blocks": [],
+   "citations": [],
+   "citations_checked": 0,
+   "citations_verbatim": 0,
+   "citations_right_issuer_and_filing": 0,
+   "as_expected": true
+  }
+ ]
+}

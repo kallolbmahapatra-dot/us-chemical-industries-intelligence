@@ -456,6 +456,8 @@ class PublicApi:
             if s is not None
         ]
         inactive = "Aggregate research activity is not reported by the backend yet."
+        # The catalogue is as fresh as the latest successful availability check of any listed issuer.
+        refreshed_at = status.catalogue_as_of or max((e.last_success_at for e in entries if e.last_success_at), default=None)
         data = ws.DashboardSummary(
             catalogue=ws.CatalogueCounts(
                 # every issuer discovery found, not only the active public ones the catalogue pages list
@@ -464,7 +466,7 @@ class PublicApi:
                 partial=m.measure(tiers.count("B")),
                 unavailable=m.measure(tiers.count("C")),
                 review_required=m.measure(review),
-                last_refresh_at=status.catalogue_as_of,
+                last_refresh_at=refreshed_at,
                 eligible=m.measure(len(eligible)),
                 ingested=m.measure(len(eligible & parsed)),
                 searchable=m.measure(sum(1 for cik in eligible if ready.get(cik))),
@@ -482,7 +484,7 @@ class PublicApi:
             ),
             health=self._components(status),
         )
-        return _respond(ws.DashboardResponse(meta=_meta(request, as_of=status.catalogue_as_of), data=data))
+        return _respond(ws.DashboardResponse(meta=_meta(request, as_of=refreshed_at), data=data))
 
     # --- advisory and session -------------------------------------------------------------------
 

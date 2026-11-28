@@ -143,6 +143,9 @@ def test_the_dashboard_counts_every_discovered_issuer_not_only_the_public_ones(t
     with full_stack(tmp_path, two_issuers=True) as stack:
         before = stack.client.get_dashboard().data.catalogue
         assert (before.total_discovered.value, before.eligible.value, before.searchable.value) == (2, 2, 2)
+        # "latest catalogue refresh" is the latest successful availability check, never "never" with data
+        checked = [i.last_availability_check_at for i in stack.client.list_all_issuers() if i.last_availability_check_at]
+        assert checked and before.last_refresh_at == max(checked)
         stack.app.eligibility.record_manual_decision(
             ManualDecisionCommand(
                 issuer_id=ISSUER2_ID,
