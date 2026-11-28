@@ -13,6 +13,9 @@ on:
       - "remediation/**"
       - "integration/**" # stacked PRs that target the integration branch
       - "deployment/**" # production-hosting validation PRs
+      # The deployed integration branch. PRs into it (e.g. #31) were not validated because it was
+      # missing from this list, so no check ran or reported a status on them.
+      - claude/zen-pascal-ay5u12
   push:
     branches:
       - implementation/m1-foundation
