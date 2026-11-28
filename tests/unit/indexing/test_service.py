@@ -594,7 +594,7 @@ def test_filing_completeness_reports_partial_with_counts_from_the_serving_index(
     h.service.verify("c2_v1_e1")
     h.service.activate("c2_v1_e1")
     filing = make_filing(accession="0000067890-25-000006", ciks=(BETA,))
-    ok_chunk, long_chunk = h.add(filing, ["Good chunk.", "One very long sentence."])
+    _ok_chunk, long_chunk = h.add(filing, ["Good chunk.", "One very long sentence."])
     h.planner.plans[long_chunk.chunk.chunk_id] = make_plan(
         long_chunk, unprocessable=DenseUnitReason.over_limit_no_safe_split
     )
