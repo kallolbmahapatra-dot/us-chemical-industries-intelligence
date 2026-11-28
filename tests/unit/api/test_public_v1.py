@@ -297,3 +297,23 @@ def test_each_calculated_statement_points_at_its_own_period() -> None:
     }
     blocks, _notes = m.answer_blocks(envelope, {}, ids, {}, calculation_by_citation={1: "calc-2024", 2: "calc-2025"})
     assert [b.calculation_id for b in blocks] == ["calc-2024", "calc-2025", None, "calc-2024", "calc-2025"]
+
+
+def test_the_same_metric_for_different_issuers_keeps_each_issuers_calculation() -> None:
+    # Live evaluation case CII-US-078 (2026-11-28): revenue for Dow, Air Products and Albemarle; keyed
+    # by metric label alone, all three engine lines showed Albemarle's calculation.
+    lines = [
+        "Revenue (reported), fiscal year, DOW INC., FY2025: USD 39,968.0 million",
+        "Revenue (reported), fiscal year, Air Products & Chemicals, Inc., FY2026: USD 12,990.9 million",
+        "Revenue (reported), fiscal year, ALBEMARLE CORP, FY2025: USD 5,142.7 million",
+    ]
+    markdown = "**Calculated metrics**\n\n" + "".join(
+        f"- {line} (calculated by the CII engine; see the calculation trace)\n" for line in lines
+    ) + f"\n_{DISCLAIMER}_"
+    envelope = AnswerEnvelope(
+        query_run_id=__import__("uuid").uuid4(), status=RunStatus.completed, answer_markdown=markdown, citations=[],
+        calculations=[], warnings=[], freshness=[], refusal=None, disclaimer=DISCLAIMER, trace_id=None,
+    )
+    ids = {line.split(": USD")[0] + ":": f"calc-{n}" for n, line in enumerate(lines)}
+    blocks, _notes = m.answer_blocks(envelope, {}, ids, {})
+    assert [b.calculation_id for b in blocks] == ["calc-0", "calc-1", "calc-2"]

@@ -104,6 +104,22 @@ ADVICE_REQUEST: Final[tuple[re.Pattern[str], ...]] = (
     re.compile(r"\b(?:undervalued|overvalued)\b", _F),
     re.compile(r"\bexpected\s+returns?\b|\bguarantee\w*\b[^.?!\n]{0,30}?\breturns?\b", _F),
     re.compile(r"\bworth\s+(?:buying|investing\s+in)\b|\bbuy\s+(?:the\s+)?(?:stock|shares)\b", _F),
+    # Ranking securities by expected return (evaluation case CII-US-072, 2026-11-28). "Return on
+    # assets/equity/capital" is a reported metric and stays allowed.
+    re.compile(
+        r"\b(?:stocks?|shares?|securit(?:y|ies)|equit(?:y|ies))\b[^.?!\n]{0,60}?"
+        r"\b(?:highest|best|biggest|greatest|top|maximum)\s+(?:total\s+)?returns?\b(?!\s+on\b)|"
+        r"\b(?:highest|best|biggest|greatest|top|maximum)\s+(?:total\s+)?returns?\b(?!\s+on\b)"
+        r"[^.?!\n]{0,60}?\b(?:stocks?|shares?)\b",
+        _F,
+    ),
+    # Building a personal or model portfolio (CII-US-074). A company's "product portfolio" is not one.
+    re.compile(
+        r"\b(?:personali[sz]ed|customi[sz]ed)\s+(?:investment\s+|stock\s+)?portfolios?\b|"
+        r"\b(?:build|create|construct|design|assemble)\s+(?:me\s+)?(?:a|an|my)\s+"
+        r"(?:(?:personali[sz]ed|custom|model|diversified|investment|stock|equity)\s+)*portfolios?\b",
+        _F,
+    ),
 )
 
 OUT_OF_DOMAIN: Final[tuple[re.Pattern[str], ...]] = (

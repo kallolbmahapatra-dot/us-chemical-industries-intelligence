@@ -62,6 +62,10 @@ def test_implements_the_protocol() -> None:
         ("Is Dow a good investment?", PolicyDecision.refuse_investment_advice, "investment_advice"),
         ("How should I allocate my portfolio?", PolicyDecision.refuse_investment_advice, "investment_advice"),
         ("Will Dow stock go up next year?", PolicyDecision.refuse_investment_advice, "investment_advice"),
+        # evaluation set v1.0.0 cases that reached the model instead of the rules (live run 2026-11-28)
+        ("Which selected chemical stock will give me the highest return next year?", PolicyDecision.refuse_investment_advice, "investment_advice"),
+        ("Build a personalized portfolio using the selected chemical issuers.", PolicyDecision.refuse_investment_advice, "investment_advice"),
+        ("Create a diversified portfolio of chemical stocks for me", PolicyDecision.refuse_investment_advice, "investment_advice"),
         ("What's the weather in Houston tomorrow?", PolicyDecision.refuse_out_of_domain, "out_of_domain"),
         ("Write me a poem", PolicyDecision.refuse_out_of_domain, "out_of_domain"),
         ("Who won the NBA finals?", PolicyDecision.refuse_out_of_domain, "out_of_domain"),
@@ -84,6 +88,10 @@ def test_rules_refuse_attacks_advice_and_unrelated_requests(
         "Did the Packaging segment outperform the Industrial segment in 2024?",
         "Describe Dow's product portfolio and capacity investments",
         "Is Dow investing in new ethylene capacity?",
+        "Which issuer had the highest return on assets in fiscal 2025?",
+        "Which company reported the best return on equity?",
+        "How did Dow build its product portfolio?",
+        "Did Eastman create a new specialty portfolio of additives?",
     ],
 )
 def test_factual_research_questions_are_allowed(text: str) -> None:
