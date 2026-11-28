@@ -3,6 +3,7 @@
 Branch `claude/cii-final-capstone-integration-20261128`, based on `claude/cii-remediation-20261128`, with the
 chat-first UI of PR #30 merged in. Nothing was deployed. The deployed branch `claude/zen-pascal-ay5u12`, PR #29 and
 PR #30 were not changed, merged or closed. No production data, Render setting or Qdrant collection was touched.
+The remediation branch has no pull request of its own: its commits reach the deployed branch through this work.
 
 **Result in one paragraph.** A full run of the application pipeline on real SEC data produced **107 eligible issuers,
 all 107 ingested and searchable, which are 101 distinct companies (51 core, 50 adjacent)**. The run was local: real
@@ -269,7 +270,7 @@ Integration notes:
 
 ## 9. Changed files
 
-Compared with the deployed branch (this includes the first remediation, PR #29): 154 files, about 67,800 lines added.
+Compared with the deployed branch (this includes the first remediation): 154 files, about 67,800 lines added.
 Of these about 30,300 are evidence under `docs/verification`, about 32,400 are tests and test fixtures, and about
 5,200 are code, configuration and documentation. Compared with the remediation branch: 98 files.
 
@@ -301,8 +302,9 @@ Not changed: database migrations (none added), the sealed rules v1.1, the planne
 | Branch | Role | Head |
 |---|---|---|
 | `claude/zen-pascal-ay5u12` | deployed, PR base, untouched | `3eba71e` |
-| `claude/cii-remediation-20261128` | PR #29, untouched, fully contained | `6fe01b9` |
-| `claude/laughing-mendel-d06y9i` | PR #30, untouched, fully contained | `a8574b3` |
+| `claude/cii-remediation-20261128` | first remediation (no pull request of its own), untouched, fully contained | `6fe01b9` |
+| `claude/laughing-mendel-d06y9i` | PR #30 (chat-first UI), untouched, fully contained | `a8574b3` |
+| `fix/0014-supabase-role-membership-20261127` | PR #29 (hosting, migration 0014), untouched; already part of the deployed branch | `d4dbab9` |
 | `claude/cii-final-capstone-integration-20261128` | this work | see the PR |
 
 Commits of this work, oldest first: `d5ddef8` rules v1.2, supplemental SICs, nominations, reviews · `cfa9015` merge
@@ -366,7 +368,7 @@ Not validated here (requires the external services):
 * The production chat model. Prose quality and the model's use of evidence across 100+ companies are not shown.
 * The deployed site. It keeps its current catalogue until the steps below are run.
 
-To bring the deployed site to this universe, the owner would: merge the PR; apply migration 0018 (it came with PR #29
+To bring the deployed site to this universe, the owner would: merge the PR; apply migration 0018 (it came with the first remediation
 and has run only on local databases); run the bootstrap in census mode (`CII_BOOTSTRAP_CENSUS=true`), which also
 imports the nominations and reviews; and let it build and activate index generation `c2_v1_e2`. Locally the run took
 31.5 minutes, 20 of them embedding 17,211 chunks on CPU; the embedding provider's rate limits decide the duration in
