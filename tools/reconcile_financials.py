@@ -187,7 +187,10 @@ def reconcile(app: Any, cik: str, years: list[int], sec: SecFacts) -> list[dict[
             try:
                 result = app.finance.calculate(cik, [metric], PeriodSpec(kind="fiscal_year", fiscal_year=year))[0]
             except Exception as exc:  # noqa: BLE001 - recorded, never hidden
-                rows.append({"cik": cik, "year": year, "metric": metric, "status": "error", "error": type(exc).__name__})
+                rows.append(
+                    {"cik": cik, "year": year, "metric": metric, "status": "error", "error": type(exc).__name__,
+                     "error_detail": str(getattr(exc, "user_message", "") or exc)[:200], "inputs": [], "value": None}
+                )
                 continue
             trace = result.trace
             inputs: list[dict[str, Any]] = []
@@ -254,7 +257,7 @@ def revenue_crosscheck(rows: list[dict[str, Any]], sec: SecFacts) -> list[dict[s
     """Every common revenue tag SEC reports for the engine's revenue period, from 10-K filings."""
     out: list[dict[str, Any]] = []
     for row in rows:
-        if row["metric"] != "revenue_fy" or not row["inputs"] or not row["inputs"][0].get("period"):
+        if row["metric"] != "revenue_fy" or not row.get("inputs") or not row["inputs"][0].get("period"):
             continue
         start, end = row["inputs"][0]["period"].split("..")
         reported: dict[str, list[str]] = {}
@@ -294,12 +297,15 @@ def main() -> int:
         DatabaseConfig(url="postgresql://cii_app:x@db.invalid.example:5432/postgres"),
         engine_factory=lambda *a, **k: engine,
     )
-    env = {"CII_ENVIRONMENT": "local", "CII_SEC_USER_AGENT_ORG": "cii-reconciliation", "CII_SEC_USER_AGENT_EMAIL": "kallol.mahapatra@outlook.com"}
+    # SEC fair access: the operator's contact details, from the same variables the application uses.
+    org = os.environ.get("CII_SEC_USER_AGENT_ORG", "cii-reconciliation")
+    email = os.environ.get("CII_SEC_USER_AGENT_EMAIL", "kallol.mahapatra@outlook.com")
+    env = {"CII_ENVIRONMENT": "local", "CII_SEC_USER_AGENT_ORG": org, "CII_SEC_USER_AGENT_EMAIL": email}
     application = build_application(Settings.from_env(env), overrides=Overrides(database=database))
     application.finance = FinanceAppService(  # type: ignore[attr-defined]
         application.engine, application.metrics, application.catalogue, summary=application.standard_metrics
     )
-    user_agent = "cii-reconciliation kallol.mahapatra@outlook.com"
+    user_agent = f"{org} {email}"
     years = [int(y) for y in args.years.split(",")]
     report: dict[str, Any] = {"companies": []}
     for cik in args.cik:
@@ -310,9 +316,12 @@ def main() -> int:
         )
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(report, indent=1, default=str), encoding="utf-8")
-    totals = {"computed": 0, "source_ok": 0, "calc_ok": 0, "no_value": 0}
+    totals = {"computed": 0, "source_ok": 0, "calc_ok": 0, "no_value": 0, "errors": 0}
     for company in report["companies"]:
         for row in company["metrics"]:
+            if row.get("status") == "error":
+                totals["errors"] += 1  # an exception is reported, never counted as "no value"
+                continue
             if row.get("value") is None:
                 totals["no_value"] += 1
                 continue

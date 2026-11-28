@@ -393,6 +393,18 @@ def _apply_nominations(
     emit("nominations_applied", listed=len(nominations), added=added, failed=failed)
 
 
+def import_classification_reviews(app: Application) -> BootstrapReport:
+    """Import the committed review decisions for every catalogued issuer (idempotent).
+
+    The same step the bootstrap runs after discovery, for a caller that only refreshes issuers
+    (a newly reviewed issuer becomes eligible without a full discovery run).
+    """
+    report = BootstrapReport()
+    catalogued = {issuer.cik for issuer in app.catalogue_repo.list_issuers()}
+    _import_reviews(app, catalogued, lambda _event, **_fields: None, report)
+    return report
+
+
 def _import_reviews(
     app: Application, catalogued: set[str], emit: Callable[..., None], report: BootstrapReport
 ) -> None:

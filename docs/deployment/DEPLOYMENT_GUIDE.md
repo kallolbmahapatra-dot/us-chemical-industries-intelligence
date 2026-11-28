@@ -166,9 +166,17 @@ both variables afterwards. Check with `alembic current`.
 ### Loading the corpus (the `bootstrap` role)
 
 A fresh database has no issuers, and research chat needs a serving retrieval index. `cii.cli.bootstrap` runs the whole
-pipeline once: discovery over `config/discovery_seed_issuers.v1.yaml` (eligibility rules still apply), the reviewed
-classifications in `config/classification_reviews.v1.csv`, availability with Company Facts, ingestion of the latest 10-K
-of every publishable issuer, then the serving index (create, build, verify, activate). It is idempotent and resumable.
+pipeline once: the nominated issuers of `config/issuer_nominations.v1.csv`, discovery (the seed list
+`config/discovery_seed_issuers.v1.yaml`, or SEC's whole census with `CII_BOOTSTRAP_CENSUS=true`; the eligibility rules
+`config/eligibility_rules.v1.2.yaml` still apply), the reviewed classifications in `config/classification_reviews.v1.csv`,
+availability with Company Facts, ingestion of the latest 10-K of every publishable issuer, then the serving index
+(create, build, verify, activate). It is idempotent and resumable.
+
+The seed list loads 18 issuers (plus the nominated ones). **The full universe (107 eligible issuers, 101 distinct
+companies in the local run of 2026-11-28) needs the census:** set `CII_BOOTSTRAP_CENSUS=true` for the bootstrap role. The
+census downloads SEC's 1.5 GB `submissions.zip` to the working directory and scans it in bounded memory; allow about an
+hour and a half on the Free instance (the local run: 5 minutes discovery, 6 minutes evaluation and ingestion of 108
+filings, then the index build, whose speed depends on the embedding service).
 
 On the Free instance it must run alone (the web role already uses most of the 512 MB), so it is a container role:
 
@@ -180,8 +188,9 @@ On the Free instance it must run alone (the web role already uses most of the 51
 3. When `phase` is `finished`, delete `CII_CONTAINER_ROLE` and deploy again (web role). Polling the status page also keeps
    the Free instance from sleeping during the load.
 
-Optional: `CII_BOOTSTRAP_FORMS=10-K,10-Q`, `CII_BOOTSTRAP_PER_FORM`, `CII_BOOTSTRAP_MAX_ISSUERS`. To add issuers, extend
-the seed file (and the review CSV for any the rules send to review) and run the role again.
+Optional: `CII_BOOTSTRAP_FORMS=10-K,10-Q`, `CII_BOOTSTRAP_PER_FORM`, `CII_BOOTSTRAP_MAX_ISSUERS`. To add an issuer whose
+SEC SIC is inside the discovery scope, add its evidence-backed row to the review CSV; for one outside every discovery
+SIC, add it to the nominations file as well (a nomination only makes it a candidate). Then run the role again.
 
 ## 6. G4: secrets
 

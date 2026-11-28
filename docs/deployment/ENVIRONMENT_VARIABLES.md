@@ -152,7 +152,7 @@ The UI process never receives any variable of sections 2 to 8: the entrypoint gi
 | `CII_WORK_DIR` | config | – | Process-private scratch directory for SEC staging and response cache (`/tmp/cii-work` in the image). |
 | `CII_WORKER_HEARTBEAT_FILE` | config | – | The worker's liveness file (`/tmp/cii-worker.heartbeat`). |
 | `CII_WORKER_DATABASE_URL` | **secret** | bootstrap | `bootstrap` role only: the `cii_worker` connection (ingestion writes tables `cii_app` may only read). Replaces `CII_DATABASE_URL` in that process. |
-| `CII_BOOTSTRAP_CENSUS` | config | – | `bootstrap` role: `true` discovers the issuer universe from SEC's bulk `submissions.zip` census (ADR-0006); default `false` uses the seed CIK list. |
+| `CII_BOOTSTRAP_CENSUS` | config | – | `bootstrap` role: `true` discovers the issuer universe from SEC's bulk `submissions.zip` census (ADR-0006: SIC 2800-2899 without pharmaceuticals, plus the supplemental SICs of `config/eligibility_rules.v1.2.yaml`); default `false` uses the seed CIK list. The nominated issuers of `config/issuer_nominations.v1.csv` are applied in both modes. Needed for the full 100+ company universe. |
 | `CII_BOOTSTRAP_FORMS` | config | – | `bootstrap` role: form families to ingest per issuer, `10-K` (default) and/or `10-Q`. |
 | `CII_BOOTSTRAP_PER_FORM` | config | – | `bootstrap` role: most recent original filings per form family (default 1). |
 | `CII_BOOTSTRAP_MAX_ISSUERS` | config | – | `bootstrap` role: limit on issuers evaluated (default: every seed issuer). |

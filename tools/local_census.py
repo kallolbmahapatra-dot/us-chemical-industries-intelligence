@@ -1,6 +1,7 @@
 """Run the whole CII pipeline locally over real SEC data, then serve or report on the result.
 
     python tools/local_census.py bootstrap --db cii_census --work /path/to/work [--census-zip FILE]
+    python tools/local_census.py refresh   --db cii_census --work /path/to/work --cik 0001026655
     python tools/local_census.py serve     --db cii_census --work /path/to/work --port 8000
     python tools/local_census.py coverage  --db cii_census --out-dir docs/verification/coverage_x
 
@@ -82,7 +83,9 @@ class _FileStream(httpx.SyncByteStream):
 class SecTransport(httpx.BaseTransport):
     """Real HTTPS to SEC (through ``HTTPS_PROXY`` when set); the census ZIP may come from disk."""
 
-    def __init__(self, census_zip: Path | None) -> None:
+    def __init__(self, census_zip: Path | None, *, archive_outage: bool = False) -> None:
+        # archive_outage simulates SEC's document archive answering 503 (refresh command: failure handling)
+        self._archive_outage = archive_outage
         ca = os.environ.get("SSL_CERT_FILE") or os.environ.get("REQUESTS_CA_BUNDLE")
         context = ssl.create_default_context(cafile=ca) if ca and Path(ca).exists() else ssl.create_default_context()
         self._real = httpx.HTTPTransport(proxy=os.environ.get("HTTPS_PROXY") or None, verify=context, retries=2)
@@ -94,6 +97,8 @@ class SecTransport(httpx.BaseTransport):
             modified = time.strftime("%a, %d %b %Y %H:%M:%S GMT", time.gmtime(stat.st_mtime))
             headers = {"content-type": "application/zip", "content-length": str(stat.st_size), "last-modified": modified}
             return httpx.Response(200, headers=headers, stream=_FileStream(self._zip), request=request)
+        if self._archive_outage and request.url.path.startswith("/Archives/edgar/data/"):
+            return httpx.Response(503, headers={"content-type": "text/plain"}, content=b"simulated outage", request=request)
         return self._real.handle_request(request)
 
     def close(self) -> None:
@@ -336,7 +341,7 @@ def settings_env(work: Path, *, extra: dict[str, str] | None = None) -> dict[str
 
 
 def build(db: Any, work: Path, *, role: str, embedder_kind: str, model_dir: Path | None, census_zip: Path | None,
-          chat: bool, candidate_ciks: Sequence[str] = ()) -> tuple[Any, LocalQdrant]:
+          chat: bool, candidate_ciks: Sequence[str] = (), archive_outage: bool = False) -> tuple[Any, LocalQdrant]:
     from cii.app_services.composition import ObjectStoreBinding, Overrides, build_application
     from cii.app_services.providers import StorageTarget
     from cii.config import Settings
@@ -354,7 +359,7 @@ def build(db: Any, work: Path, *, role: str, embedder_kind: str, model_dir: Path
         chat_model = SyntheticChatModel()
     overrides = Overrides(
         database=db.database(role),
-        sec_transport=SecTransport(census_zip),
+        sec_transport=SecTransport(census_zip, archive_outage=archive_outage),
         chat=chat_model,
         embedder=build_embedder(embedder_kind, model_dir),
         vector_store=qdrant.store(authorized=True),
@@ -404,6 +409,63 @@ def cmd_bootstrap(args: argparse.Namespace) -> int:
         app.close()
     print(json.dumps({"event": "local_census_finished", "report": report.as_dict()}, default=str))
     return 0 if not report.errors else 1
+
+
+def cmd_refresh(args: argparse.Namespace) -> int:
+    """The refresh chain on real data: availability_refresh -> filing_ingest -> index_build.
+
+    Imports the committed review decisions first (so a newly reviewed issuer can become eligible),
+    queues an availability refresh per ``--cik`` exactly as the API's refresh request does, then runs
+    the real worker until the queue is idle and prints one line per job run. ``--only`` restricts the
+    job types this run handles; ``--simulate-archive-outage`` makes SEC's document archive answer 503,
+    to show that a failed ingest is reported as failed and retried (60 s back-off) rather than hidden.
+    """
+    from cii.app_services.jobs import job_handlers
+    from cii.cli.bootstrap import import_classification_reviews
+    from cii.contracts.enums import JobSubjectType, JobType
+    from cii.contracts.ids import issuer_id_for
+    from cii.contracts.jobs import JobSpec
+    from cii.platform.jobs.worker import Worker
+
+    work = Path(args.work)
+    db = ensure_database(args.db)
+    app, qdrant = build(db, work, role="cii_worker", embedder_kind=args.embedder,
+                        model_dir=Path(args.model_dir) if args.model_dir else None, census_zip=None, chat=False,
+                        archive_outage=args.simulate_archive_outage)
+    try:
+        reviews = import_classification_reviews(app)
+        print(json.dumps({"event": "reviews_imported", "errors": reviews.errors}), flush=True)
+        for raw in args.cik or []:
+            cik = raw.strip().zfill(10)
+            ref = app.jobs.enqueue(JobSpec(
+                job_type=JobType.availability_refresh, subject_type=JobSubjectType.issuer, subject_key=cik,
+                idempotency_key=f"local-refresh:{cik}:{int(time.time()) // 60}", requested_by="local-census",
+                payload={"issuer_ids": [str(issuer_id_for(cik))], "download_test": True},
+            ))
+            print(json.dumps({"event": "refresh_requested", "cik": cik, "job_id": str(ref.job_id), "deduplicated": ref.deduplicated}), flush=True)
+        handlers = dict(job_handlers(app))
+        if args.only:
+            wanted = {JobType(name.strip()) for name in args.only.split(",") if name.strip()}
+            handlers = {job_type: handler for job_type, handler in handlers.items() if job_type in wanted}
+        worker = Worker(app.jobs, handlers, worker_id="local-census", events=app.job_events)
+        runs = worker.run_until_idle(max_jobs=args.max_jobs)
+        for run in runs:
+            error = run.outcome.error
+            print(json.dumps({
+                "event": "job_run", "job_type": run.job.job_type.value, "subject": run.job.subject_key,
+                "attempt": run.job.attempts, "outcome": run.outcome.outcome,
+                "error_code": error.code.value if error else None, "retryable": error.retryable if error else None,
+                "retry_after_s": run.outcome.retry_after_s,
+            }), flush=True)
+        jobs = app.jobs.list_jobs(requested_by=None, limit=20)
+        print(json.dumps({"event": "queue_after", "jobs": [
+            {"job_type": j.job_type.value, "subject": j.subject_key, "status": j.status.value, "attempts": j.attempts,
+             "last_error": j.last_error.code.value if j.last_error else None} for j in jobs
+        ]}), flush=True)
+    finally:
+        qdrant.save(work / STORE_FILE)
+        app.close()
+    return 0
 
 
 def cmd_serve(args: argparse.Namespace) -> int:
@@ -471,6 +533,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     boot.add_argument("--index-id", default="c2_v1_e2")
     boot.add_argument("--verbose", action="store_true")
     boot.set_defaults(run=cmd_bootstrap)
+
+    refresh = sub.add_parser("refresh", help="run the refresh -> ingest -> index job chain for issuers")
+    common(refresh)
+    providers(refresh)
+    refresh.add_argument("--cik", action="append", help="issuer to refresh (repeatable)")
+    refresh.add_argument("--only", default=None, help="comma-separated job types this run handles (default: all)")
+    refresh.add_argument("--simulate-archive-outage", action="store_true", help="SEC document archive answers 503")
+    refresh.add_argument("--max-jobs", type=int, default=200)
+    refresh.set_defaults(run=cmd_refresh)
 
     serve = sub.add_parser("serve", help="serve the public API over the local database and index")
     common(serve)
