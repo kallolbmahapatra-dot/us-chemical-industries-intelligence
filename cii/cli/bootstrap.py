@@ -1,0 +1,420 @@
+"""Operator bootstrap: load the issuer corpus end to end and activate a serving index.
+
+``python -m cii.cli.bootstrap [--forms 10-K] [--per-form 1] [--max-issuers N] [--skip-index]``
+
+Why this exists: the application has every step of the pipeline (discovery, availability with the
+XBRL Company Facts load, filing ingestion, index creation, build, verification and activation) but
+no production caller strings them together. Discovery only scans the CIKs it is given, nothing
+enqueues the first jobs, and ``create_index``/``verify``/``activate`` were reachable from tests only,
+so a fresh deployment could never get a serving index and research chat stayed off.
+
+This command runs the same sequence as the full-application test
+(``tests/integration_app/second_issuer.py::run_two_issuer_pipeline``) over real issuers:
+
+1. discovery over the seed universe (``config/discovery_seed_issuers.v1.yaml``, or
+   ``CII_DISCOVERY_SEED_CIKS``); the normal SIC eligibility rules still decide who is a candidate;
+2. availability for every discovered issuer (download smoke test and Company Facts -> facts);
+3. ingestion of the most recent ``--per-form`` filings of each ``--forms`` family per issuer
+   whose published tier is A or B;
+4. the serving index: create (idempotent), queue every ingested filing, build until nothing is
+   pending, verify, activate.
+
+Every step is idempotent (content-addressed artifacts, deterministic ids, resumable builds), so a
+rerun after an interruption continues where the previous run stopped. Every live-operation gate
+still applies: without ``CII_SEC_EGRESS_AUTHORIZED``, the write-authorized bucket and the
+write-authorized collection the corresponding step is refused with its gate's error.
+
+Progress is reported as one JSON object per line on stdout (``event`` plus counts); no secret,
+document text or prompt is printed. The final line has ``"event": "bootstrap_finished"``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import dataclasses
+import hashlib
+import json
+import logging
+import sys
+import tempfile
+import time
+from collections.abc import Callable, Sequence
+from pathlib import Path
+from typing import Any
+from uuid import UUID
+
+import yaml
+
+from cii.app_services.composition import Application, build_application, secret_values
+from cii.config import ConfigurationError, Settings
+from cii.contracts.enums import (
+    DiscoverySourceKind,
+    FormFamily,
+    IndexPurpose,
+    IndexStatus,
+    PublishedTier,
+)
+from cii.contracts.errors import CIIError
+from cii.contracts.filing import FilingQuery
+from cii.contracts.ids import issuer_id_for
+from cii.contracts.indexing import IndexManifestRecord, IndexScope, IndexSpec
+from cii.contracts.issuer import DiscoverySource
+from cii.observability.logging import configure_logging
+
+_log = logging.getLogger(__name__)
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+SEED_FILE = REPOSITORY_ROOT / "config" / "discovery_seed_issuers.v1.yaml"
+# Operator classification decisions for seed issuers the eligibility rules route to human review
+# (G §4.8 review CSV, imported with ``EligibilityService.import_reviews``).
+REVIEWS_FILE = REPOSITORY_ROOT / "config" / "classification_reviews.v1.csv"
+REVIEWER = "cii-operator"
+DEFAULT_INDEX_ID = "c2_v1_e1"
+# The chunker whose chunks are cited (cii.app_services.public_views.PREFERRED_CHUNKERS[0]).
+DEFAULT_CHUNKER_ID = "c2_section_recursive_v1"
+# Qdrant BM25 parameters recorded on the manifest (read back by the hybrid retriever).
+LEXICAL_CONFIG: dict[str, Any] = {
+    "tokenizer": "word",
+    "lowercase": True,
+    "stemmer": "snowball_english",
+    "stopwords": "english",
+    "k": 1.2,
+    "b": 0.75,
+}
+# H §3 canary: a fixed text embedded once when the index is created. The hash of its vector
+# (rounded, so float noise does not change it) is recorded on the manifest; re-embedding the same
+# text later and comparing the hash detects a silent model change at the provider.
+CANARY_TEXT = (
+    "CII embedding canary: a US chemical company reports net sales, segment operating income "
+    "and cash flow from operations in its annual report on Form 10-K."
+)
+_PUBLISHABLE = (PublishedTier.A, PublishedTier.B)
+_MAX_BUILD_ROUNDS = 50
+
+Progress = Callable[[dict[str, Any]], None]
+
+
+def _print_progress(event: dict[str, Any]) -> None:
+    print(json.dumps(event, default=str), flush=True)
+
+
+def load_seed_ciks(path: Path = SEED_FILE) -> tuple[str, ...]:
+    """The CIKs of the seed file, zero-padded to ten digits, in file order without duplicates."""
+    document = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    entries = document.get("ciks") or []
+    ciks: list[str] = []
+    for entry in entries:
+        raw = str(entry["cik"] if isinstance(entry, dict) else entry).strip()
+        if not raw.isdigit() or len(raw) > 10:
+            raise ConfigurationError(f"{path.name}: a CIK must be up to ten digits")
+        ciks.append(raw.zfill(10))
+    return tuple(dict.fromkeys(ciks))
+
+
+def canary_hash(vector: Sequence[float]) -> str:
+    rounded = ",".join(f"{value:.4f}" for value in vector)
+    return hashlib.sha256(rounded.encode("ascii")).hexdigest()
+
+
+@dataclasses.dataclass(frozen=True, slots=True)
+class BootstrapPlan:
+    forms: tuple[FormFamily, ...] = (FormFamily.form_10k,)
+    per_form: int = 1
+    max_issuers: int | None = None
+    build_index: bool = True
+    index_id: str = DEFAULT_INDEX_ID
+    chunker_id: str = DEFAULT_CHUNKER_ID
+
+
+@dataclasses.dataclass
+class BootstrapReport:
+    discovered: int = 0
+    evaluated: int = 0
+    publishable: int = 0
+    filings_selected: int = 0
+    filings_ingested: int = 0
+    filings_failed: int = 0
+    index_status: str | None = None
+    index_upserted: int = 0
+    index_failed: int = 0
+    errors: list[str] = dataclasses.field(default_factory=list)
+
+    def as_dict(self) -> dict[str, Any]:
+        return dataclasses.asdict(self)
+
+
+def _error_slug(exc: CIIError) -> str:
+    failure = exc.details.get("failure") if isinstance(exc.details, dict) else None
+    return f"{exc.code.value}" + (f":{failure}" if failure else "")
+
+
+def run_bootstrap(
+    app: Application,
+    plan: BootstrapPlan,
+    *,
+    seed_ciks: Sequence[str],
+    progress: Progress = _print_progress,
+) -> BootstrapReport:
+    report = BootstrapReport()
+    started = time.monotonic()
+
+    def emit(event: str, **fields: Any) -> None:
+        progress({"event": event, "elapsed_s": round(time.monotonic() - started, 1), **fields})
+
+    # 1. discovery ---------------------------------------------------------------------------
+    emit("discovery_started", seeds=len(seed_ciks))
+    summary = app.discovery.run_discovery(DiscoverySource(kind=DiscoverySourceKind.submissions_api))
+    emit("discovery_finished", counts=summary.counts)
+    known = {issuer.cik: issuer for issuer in app.catalogue_repo.list_issuers()}
+    _import_reviews(app, set(known), emit, report)
+    ciks = [cik for cik in seed_ciks if cik in known]
+    report.discovered = len(ciks)
+    if plan.max_issuers is not None:
+        ciks = ciks[: plan.max_issuers]
+
+    # 2. availability (download test + Company Facts) ------------------------------------------
+    publishable: list[tuple[str, UUID]] = []
+    for cik in ciks:
+        issuer_id = issuer_id_for(cik)
+        try:
+            result = app.availability.evaluate(issuer_id, download_test=True)
+        except CIIError as exc:
+            report.errors.append(f"availability {cik}: {_error_slug(exc)}")
+            emit("availability_failed", cik=cik, error=_error_slug(exc))
+            continue
+        report.evaluated += 1
+        emit(
+            "availability_evaluated",
+            cik=cik,
+            tier=result.published_tier.value,
+            companyfacts=result.companyfacts_status.value,
+            reasons=[reason.value for reason in result.failure_reasons][:5],
+        )
+        if result.published_tier in _PUBLISHABLE:
+            publishable.append((cik, issuer_id))
+    report.publishable = len(publishable)
+
+    # 3. ingestion -----------------------------------------------------------------------------
+    ingested: list[UUID] = []
+    for cik, issuer_id in publishable:
+        for family in plan.forms:
+            filings = app.filings.list_filings(
+                FilingQuery(issuer_ids=[issuer_id], form_families=[family], limit=25)
+            )
+            originals = [filing for filing in filings if not filing.is_amendment]
+            for filing in originals[: plan.per_form]:
+                report.filings_selected += 1
+                try:
+                    outcome = app.ingestion.ingest_filing(filing.filing_id)
+                except CIIError as exc:
+                    report.filings_failed += 1
+                    report.errors.append(f"ingest {filing.accession_number}: {_error_slug(exc)}")
+                    emit(
+                        "ingest_failed",
+                        cik=cik,
+                        accession=filing.accession_number,
+                        error=_error_slug(exc),
+                    )
+                    continue
+                if outcome.error_code is not None:
+                    report.filings_failed += 1
+                    report.errors.append(f"ingest {filing.accession_number}: {outcome.error_code}")
+                    emit(
+                        "ingest_failed",
+                        cik=cik,
+                        accession=filing.accession_number,
+                        error=str(outcome.error_code),
+                    )
+                    continue
+                report.filings_ingested += 1
+                ingested.append(filing.filing_id)
+                emit(
+                    "filing_ingested",
+                    cik=cik,
+                    form=filing.form,
+                    accession=filing.accession_number,
+                    filing_date=filing.filing_date.isoformat(),
+                )
+
+    # 4. serving index -------------------------------------------------------------------------
+    if not plan.build_index:
+        emit("bootstrap_finished", report=report.as_dict())
+        return report
+    service = app.index_service
+    if service is None:
+        reason = app.unavailable.get("retrieval", "retrieval is not configured")
+        report.errors.append(f"index: {reason}")
+        emit("index_unavailable", reason=reason)
+        emit("bootstrap_finished", report=report.as_dict())
+        return report
+    if "dense_units" in app.unavailable:
+        # Building without the budget and tokenizer would store permanently unprocessable plans.
+        report.errors.append("index: " + app.unavailable["dense_units"])
+        emit("index_unavailable", reason=app.unavailable["dense_units"])
+        emit("bootstrap_finished", report=report.as_dict())
+        return report
+    try:
+        _build_serving_index(app, plan, ingested, report, emit)
+    except CIIError as exc:
+        report.errors.append(f"index: {_error_slug(exc)}")
+        emit("index_failed", error=_error_slug(exc))
+    emit("bootstrap_finished", report=report.as_dict())
+    return report
+
+
+def _import_reviews(
+    app: Application, catalogued: set[str], emit: Callable[..., None], report: BootstrapReport
+) -> None:
+    """Import the operator's reviewed classifications for catalogued issuers (idempotent)."""
+    if not REVIEWS_FILE.is_file():
+        return
+    with REVIEWS_FILE.open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        fields = list(reader.fieldnames or [])
+        rows = [row for row in reader if (row.get("cik") or "").strip().zfill(10) in catalogued]
+    if not rows:
+        return
+    with tempfile.TemporaryDirectory(prefix="cii-reviews-") as directory:
+        path = Path(directory) / "reviews.csv"
+        with path.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n")
+            writer.writeheader()
+            writer.writerows(rows)
+        summary = app.eligibility.import_reviews(path, REVIEWER)
+    emit(
+        "classification_reviews_imported",
+        rows=summary.rows_read,
+        imported=summary.imported,
+        skipped=summary.skipped,
+        errors=summary.errors[:5],
+    )
+    report.errors.extend(f"reviews: {error}" for error in summary.errors)
+
+
+def _build_serving_index(
+    app: Application,
+    plan: BootstrapPlan,
+    filing_ids: Sequence[UUID],
+    report: BootstrapReport,
+    emit: Callable[..., None],
+) -> None:
+    service = app.index_service
+    assert service is not None and app.embedder is not None
+    existing: IndexManifestRecord | None
+    try:
+        existing = service.get_index(plan.index_id)
+    except CIIError:
+        existing = None  # index_unknown: create it
+    if existing is None:
+        canary = app.embedder.embed([CANARY_TEXT], purpose="preflight")
+        spec = IndexSpec(
+            index_id=plan.index_id,
+            purpose=IndexPurpose.serving,
+            chunker_id=plan.chunker_id,
+            embedding_model_id=app.settings.iit_embedding_model,
+            embedding_dim=canary.dimension,
+            embedding_canary_hash=canary_hash(canary.vectors[0]),
+            lexical_config=LEXICAL_CONFIG,
+        )
+        record = service.create_index(spec)
+        emit("index_created", index_id=record.index_id, collection=record.qdrant_collection)
+    else:
+        emit("index_exists", index_id=plan.index_id, status=existing.status.value)
+    queued = service.enqueue_work_items(plan.index_id, filing_ids) if filing_ids else 0
+    emit("index_queued", chunks=queued)
+    for round_number in range(1, _MAX_BUILD_ROUNDS + 1):
+        built = service.build(plan.index_id, IndexScope())
+        report.index_upserted, report.index_failed = built.upserted, built.failed
+        emit(
+            "index_build_round",
+            round=round_number,
+            upserted=built.upserted,
+            failed=built.failed,
+            pending=built.pending,
+            total=built.chunks_total,
+        )
+        if built.pending == 0:
+            break
+    verification = service.verify(plan.index_id)
+    emit(
+        "index_verified",
+        ok=verification.ok,
+        points=verification.point_count,
+        expected=verification.expected_point_count,
+        payload_mismatches=verification.payload_mismatches,
+        text_hash_mismatches=verification.text_hash_mismatches,
+    )
+    if not verification.ok:
+        report.index_status = "verification_failed"
+        report.errors.append("index: verification failed")
+        return
+    service.activate(plan.index_id)
+    serving = service.serving_index()
+    report.index_status = serving.status.value
+    emit(
+        "index_activated",
+        index_id=serving.index_id,
+        status=serving.status.value,
+        serving=serving.is_serving_active,
+    )
+    if serving.status is not IndexStatus.ready:
+        report.errors.append(f"index: status {serving.status.value} after activation")
+
+
+def build_bootstrap_application(env: dict[str, str] | None = None) -> tuple[Application, tuple[str, ...]]:
+    settings = Settings.from_env(env)
+    seeds = settings.discovery_seed_ciks or load_seed_ciks()
+    if not settings.discovery_seed_ciks:
+        settings = dataclasses.replace(settings, discovery_seed_ciks=seeds)
+    return build_application(settings), seeds
+
+
+def _parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="cii-bootstrap", description=__doc__.splitlines()[0])
+    parser.add_argument("--forms", default="10-K", help="comma-separated form families (10-K,10-Q)")
+    parser.add_argument("--per-form", type=int, default=1, help="filings per form family (1-8)")
+    parser.add_argument("--max-issuers", type=int, default=None, help="limit the issuers evaluated")
+    parser.add_argument("--skip-index", action="store_true", help="stop after ingestion")
+    parser.add_argument("--index-id", default=DEFAULT_INDEX_ID)
+    return parser
+
+
+def plan_from_args(args: argparse.Namespace) -> BootstrapPlan:
+    forms = tuple(FormFamily(part.strip()) for part in args.forms.split(",") if part.strip())
+    if not forms or not all(f in (FormFamily.form_10k, FormFamily.form_10q) for f in forms):
+        raise ConfigurationError("--forms must name 10-K and/or 10-Q")
+    if not 1 <= args.per_form <= 8:
+        raise ConfigurationError("--per-form must be between 1 and 8")
+    return BootstrapPlan(
+        forms=forms,
+        per_form=args.per_form,
+        max_issuers=args.max_issuers,
+        build_index=not args.skip_index,
+        index_id=args.index_id,
+    )
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = _parser().parse_args(argv)
+    try:
+        plan = plan_from_args(args)
+        app, seeds = build_bootstrap_application()
+    except ConfigurationError as exc:
+        print(json.dumps({"event": "configuration_error", "message": str(exc)}), file=sys.stderr)
+        return 78
+    configure_logging(
+        app.settings.log_level,
+        secret_values=secret_values(app.settings),
+        production=app.settings.environment == "production",
+        stream=sys.stderr,
+    )
+    try:
+        report = run_bootstrap(app, plan, seed_ciks=seeds)
+    finally:
+        app.close()
+    return 0 if not report.errors else 1
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())

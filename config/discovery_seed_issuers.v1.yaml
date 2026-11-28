@@ -1,0 +1,31 @@
+# Seed universe for SEC discovery (operator bootstrap, cii/cli/bootstrap.py).
+#
+# Discovery only scans the CIKs it is given (plus issuers already known or nominated); it does not crawl
+# EDGAR's full company list. This file names the initial candidates. Each one still passes through the
+# normal eligibility rules (config/eligibility_rules.v1.1.proposed.yaml: SIC 2800-2899 except 2833-2836),
+# so a CIK listed here is a candidate, never an override.
+#
+# Selection (checked against data.sec.gov submissions on 2026-11-27): US-incorporated issuers in SIC
+# 2800-2899 that file 10-K reports. Excluded on purpose: SIC outside the range (Sherwin-Williams 5200,
+# Corteva 0100, Ashland 5160, Quaker 2990), foreign-domiciled filers (LyondellBasell, Linde, Axalta,
+# Tronox), and filers without a recent 10-K in the submissions window (PPG).
+version: discovery_seed_issuers.v1
+ciks:
+  - { cik: "0001751788", ticker: DOW, name: Dow Inc. }
+  - { cik: "0000915389", ticker: EMN, name: Eastman Chemical Co }
+  - { cik: "0001306830", ticker: CE, name: Celanese Corp }
+  - { cik: "0000002969", ticker: APD, name: "Air Products & Chemicals, Inc." }
+  - { cik: "0001666700", ticker: DD, name: "DuPont de Nemours, Inc." }
+  - { cik: "0000915913", ticker: ALB, name: Albemarle Corp }
+  - { cik: "0000031462", ticker: ECL, name: Ecolab Inc. }
+  - { cik: "0000051253", ticker: IFF, name: International Flavors & Fragrances Inc }
+  - { cik: "0001307954", ticker: HUN, name: Huntsman Corp }
+  - { cik: "0000074303", ticker: OLN, name: Olin Corp }
+  - { cik: "0001262823", ticker: WLK, name: Westlake Corp }
+  - { cik: "0001627223", ticker: CC, name: Chemours Co }
+  - { cik: "0001324404", ticker: CF, name: "CF Industries Holdings, Inc." }
+  - { cik: "0000037785", ticker: FMC, name: FMC Corp }
+  - { cik: "0000110621", ticker: RPM, name: RPM International Inc }
+  - { cik: "0000016040", ticker: CBT, name: Cabot Corp }
+  - { cik: "0000094049", ticker: SCL, name: Stepan Co }
+  - { cik: "0001282637", ticker: NEU, name: NewMarket Corp }

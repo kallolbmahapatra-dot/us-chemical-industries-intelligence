@@ -6,6 +6,7 @@ Roles
     ``ui``      the UI alone, talking to an https API (``CII_API_BASE_URL``)
     ``worker``  the job worker (no port; heartbeat file for the health probe)
     ``check``   review the configuration and exit; contacts nothing
+    ``bootstrap`` one-shot corpus load (discovery -> serving index) with a status page on ``$PORT``
     ``alembic`` run an operator-chosen alembic command (migrations are never automatic)
 
 Every role first turns ``CII_*_PEM`` variables into private certificate files
@@ -178,6 +179,16 @@ def run_worker(env: dict[str, str]) -> int:
     os.execvpe(sys.executable, [sys.executable, "-m", "cii.cli.worker"], env)
 
 
+def run_bootstrap(env: dict[str, str]) -> int:
+    """One-shot corpus load with a status page on $PORT (``cii.deploy.bootstrap_role``)."""
+    from cii.deploy import bootstrap_role
+
+    env.update(materialize_pem_files(env))
+    port = _port(env, "PORT", DEFAULT_UI_PORT)
+    os.chdir(REPOSITORY_ROOT)
+    return bootstrap_role.run(env, port=port)
+
+
 def run_check(env: dict[str, str]) -> int:
     settings = _prepare(env, role="web", guard=False)  # report every finding instead of stopping
     findings = review_settings(settings, env, role="web")
@@ -203,7 +214,7 @@ def run_alembic(env: dict[str, str], args: Sequence[str]) -> int:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
-    roles = ("web", "api", "ui", "worker", "check", "alembic")
+    roles = ("web", "api", "ui", "worker", "check", "alembic", "bootstrap")
     if not args or args[0] not in roles:
         print("usage: python -m cii.deploy.entrypoint {" + "|".join(roles) + "} [args]", file=sys.stderr)
         return 2
@@ -220,6 +231,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return run_worker(env)
         if role == "check":
             return run_check(env)
+        if role == "bootstrap":
+            return run_bootstrap(env)
         return run_alembic(env, rest)
     except (ConfigurationError, PemError) as exc:  # messages name variables, never values
         print(json.dumps({"event": "configuration_error", "message": str(exc)}), file=sys.stderr)

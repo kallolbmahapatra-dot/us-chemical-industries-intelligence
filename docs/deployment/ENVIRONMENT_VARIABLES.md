@@ -32,6 +32,7 @@ The two services never share a key or a certificate. Neither variable group fall
 |---|---|---|---|
 | `CII_IIT_BASE_URL` | config | – | Chat base URL; default is the group's documented endpoint. HTTPS only. |
 | `CII_IIT_MODEL` | config | – | `Qwen/Qwen3-8B` (default). |
+| `CII_IIT_CHAT_DISABLE_THINKING` | config | – | Appends Qwen3's `/no_think` soft switch to the last user turn so a reasoning trace cannot spend the small output caps. Default `true` for `Qwen/Qwen3*` models, else `false`. |
 | `CII_IIT_API_KEY` | **yes** | F | Chat group key. Without it, research chat is off. |
 | `CII_IIT_CA_BUNDLE_PATH` | cert | F | Path to the chat CA file. In the container prefer `CII_IIT_CA_BUNDLE_PEM`. |
 | `CII_IIT_CA_BUNDLE_PEM` | cert | F | PEM text (or base64 of it) of the **chat** CA. The entrypoint writes it to a private `0600` file and sets the path variable. Set this or the path, never both. |
@@ -108,6 +109,7 @@ TLS verification is always on; there is no setting to turn it off.
 |---|---|---|---|
 | `CII_SEC_EGRESS_AUTHORIZED` | config | – | **Live gate.** `false` by default: no SEC request is made. Set to `true` only with the owner's approval. |
 | `CII_SEC_REQUESTS_PER_SECOND` | config | – | Shared limiter, default 5, maximum 9 (below the SEC limit). |
+| `CII_DISCOVERY_SEED_CIKS` | config | – | Comma-separated CIKs discovery scans besides known and nominated issuers (each still passes the eligibility rules). Empty by default; the bootstrap uses `config/discovery_seed_issuers.v1.yaml` when unset. |
 
 ## 8. Public API (anonymous visitors, advisory, limits)
 
@@ -148,3 +150,8 @@ The UI process never receives any variable of sections 2 to 8: the entrypoint gi
 | `CII_RUNTIME_SECRETS_DIR` | config | – | Where the entrypoint writes certificate files (`/run/cii`, mode 0700). |
 | `CII_WORK_DIR` | config | – | Process-private scratch directory for SEC staging and response cache (`/tmp/cii-work` in the image). |
 | `CII_WORKER_HEARTBEAT_FILE` | config | – | The worker's liveness file (`/tmp/cii-worker.heartbeat`). |
+| `CII_WORKER_DATABASE_URL` | **secret** | bootstrap | `bootstrap` role only: the `cii_worker` connection (ingestion writes tables `cii_app` may only read). Replaces `CII_DATABASE_URL` in that process. |
+| `CII_BOOTSTRAP_FORMS` | config | – | `bootstrap` role: form families to ingest per issuer, `10-K` (default) and/or `10-Q`. |
+| `CII_BOOTSTRAP_PER_FORM` | config | – | `bootstrap` role: most recent original filings per form family (default 1). |
+| `CII_BOOTSTRAP_MAX_ISSUERS` | config | – | `bootstrap` role: limit on issuers evaluated (default: every seed issuer). |
+| `CII_BOOTSTRAP_SMOKE_QUESTION`, `CII_BOOTSTRAP_SMOKE_CIK` | config | – | `bootstrap` role: the research question asked once after activation, and the issuer it is scoped to (default Dow Inc.). |
