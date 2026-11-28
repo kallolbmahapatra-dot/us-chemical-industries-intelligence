@@ -739,6 +739,7 @@ def build_container(app: Application, *, expose_docs: bool = True) -> ServiceCon
         app.chunk_texts,
         app.jobs,
         facts=app.facts,
+        completeness=app.index_service.filing_completeness if app.index_service else None,
     )
     return ServiceContainer(
         sessions=sessions,

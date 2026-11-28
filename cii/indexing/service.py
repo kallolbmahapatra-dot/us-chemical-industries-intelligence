@@ -52,7 +52,6 @@ from pydantic import ValidationError
 from cii.contracts.documents import Chunk, ChunkText, DenseUnitPlan
 from cii.contracts.enums import (
     ChunkIndexStatus,
-    DenseUnitReason,
     ErrorCode,
     IndexStatus,
     PipelineStage,
@@ -75,6 +74,7 @@ from cii.contracts.payload import (
     PayloadV1,
     PointRecord,
 )
+from cii.indexing.completeness import UNEMBEDDABLE_REASONS, IndexCompleteness, completeness_of
 from cii.indexing.models import DenseConfig, EntryResult, IndexManifest
 from cii.indexing.payload import PayloadBuildError, build_payload, ordered_issuers
 from cii.indexing.repo import IndexRepository
@@ -96,14 +96,7 @@ from cii.sec.api import SecUrls
 _log = logging.getLogger(__name__)
 _RETRY_STATUSES = (ChunkIndexStatus.pending, ChunkIndexStatus.failed)
 _BUILDABLE = (IndexStatus.building, IndexStatus.ready)
-# Planner outcomes that depend only on the chunk text: rebuilding can never embed such a chunk.
-_UNEMBEDDABLE_REASONS = frozenset(
-    {
-        DenseUnitReason.over_limit_no_safe_split.value,
-        DenseUnitReason.over_limit_table_row.value,
-        DenseUnitReason.empty_input.value,
-    }
-)
+_UNEMBEDDABLE_REASONS = UNEMBEDDABLE_REASONS
 
 
 @runtime_checkable
@@ -714,6 +707,27 @@ class IndexServiceImpl:
                 )
             elif counts[ChunkIndexStatus.failed]:
                 self._filings.set_stage_status(filing_id, PipelineStage.index, StageStatus.failed)
+
+    def filing_completeness(self, filing_ids: Sequence[UUID]) -> dict[UUID, IndexCompleteness]:
+        """Per filing: how many of its serving-chunker chunks are searchable in the serving index.
+
+        Empty when no index is serving. Computed from ``chunk_index_entry`` -- the rows ``verify``
+        reconciles with the Qdrant point count -- so filing status, chunk counts and the serving
+        index agree by construction.
+        """
+        manifest = self._repo.serving_manifest()
+        if manifest is None:
+            return {}
+        out: dict[UUID, IndexCompleteness] = {}
+        for filing_id in dict.fromkeys(filing_ids):
+            chunk_ids = self._scope_chunks(manifest, [filing_id])
+            entries = self._repo.entries(manifest.record.index_id, chunk_ids=chunk_ids) if chunk_ids else []
+            out[filing_id] = completeness_of(
+                manifest.record.index_id,
+                len(chunk_ids),
+                ((entry.status.value, entry.error_code) for entry in entries),
+            )
+        return out
 
     def retire(self, index_id: IndexId, *, drop_collection: bool) -> None:
         manifest = self._manifest(index_id)

@@ -4650,6 +4650,7 @@ components:
       - pending
       - running
       - succeeded
+      - partial
       - failed
       - skipped
       title: StageState

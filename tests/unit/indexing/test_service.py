@@ -587,3 +587,25 @@ def test_a_filing_whose_every_chunk_is_unembeddable_is_failed() -> None:
     h.service.build("c2_v1_e1", IndexScope(filing_ids=[filing.filing_id]))
     recorded = {filing_id: status for filing_id, _stage, status, _v in h.registry.stage_calls}
     assert recorded == {filing.filing_id: StageStatus.failed}
+
+
+def test_filing_completeness_reports_partial_with_counts_from_the_serving_index() -> None:
+    h, _ = built()
+    h.service.verify("c2_v1_e1")
+    h.service.activate("c2_v1_e1")
+    filing = make_filing(accession="0000067890-25-000006", ciks=(BETA,))
+    ok_chunk, long_chunk = h.add(filing, ["Good chunk.", "One very long sentence."])
+    h.planner.plans[long_chunk.chunk.chunk_id] = make_plan(
+        long_chunk, unprocessable=DenseUnitReason.over_limit_no_safe_split
+    )
+    h.service.build("c2_v1_e1", IndexScope(filing_ids=[filing.filing_id]))
+    result = h.service.filing_completeness([filing.filing_id])[filing.filing_id]
+    assert (result.total_chunks, result.upserted, result.unembeddable) == (2, 1, 1)
+    assert result.state == "partial"  # stage status says done; the filing is NOT fully indexed
+    assert result.reasons == ("over_limit_no_safe_split",)
+    assert len(h.points()) >= result.upserted  # the counts come from the same entries verify uses
+
+
+def test_filing_completeness_is_empty_without_a_serving_index() -> None:
+    h, fixtures = built()
+    assert h.service.filing_completeness([fixtures[0].chunk.filing_id]) == {}

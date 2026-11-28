@@ -18,7 +18,7 @@ the catalogue views read it whole and filter in memory, exactly as the catalogue
 from __future__ import annotations
 
 import logging
-from collections.abc import Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 from uuid import UUID
@@ -33,12 +33,14 @@ from cii.contracts.enums import (
     FormFamily,
     IndustryClassification,
     PublishedTier,
+    StageStatus,
 )
 from cii.contracts.errors import CIIError
 from cii.contracts.facts import FactQuery
 from cii.contracts.filing import Filing, FilingQuery, SourceArtifact
 from cii.contracts.issuer import CatalogueEntry
 from cii.contracts.jobs import JobStatusView
+from cii.indexing.completeness import IndexCompleteness
 from cii.ingestion.api import ChunkQuery, ChunkTextReader
 from cii.platform.jobs.queue import JobQueue
 from cii.registry.api import ArtifactRegistry, FilingRegistry
@@ -86,6 +88,7 @@ class PublicReadService:
         chunk_texts: ChunkTextReader | None,
         jobs: JobQueue,
         facts: FactService | None = None,
+        completeness: Callable[[Sequence[UUID]], Mapping[UUID, IndexCompleteness]] | None = None,
     ) -> None:
         self._catalogue = catalogue
         self._filings = filings
@@ -94,6 +97,22 @@ class PublicReadService:
         self._chunk_texts = chunk_texts
         self._jobs = jobs
         self._facts = facts
+        self._completeness = completeness
+
+    # --- index completeness (serving index chunk entries) ----------------------------------------
+
+    def index_completeness(self, filings: Sequence[Filing]) -> dict[UUID, IndexCompleteness]:
+        """Completeness of the filings that reached the index stage (others are not started)."""
+        if self._completeness is None:
+            return {}
+        reached = [f.filing_id for f in filings if f.stage_status.index is not StageStatus.not_requested]
+        if not reached:
+            return {}
+        try:
+            return dict(self._completeness(reached))
+        except CIIError:
+            _log.warning("index completeness unavailable")
+            return {}
 
     # --- catalogue ------------------------------------------------------------------------------
 

@@ -16,6 +16,8 @@ class StageState(StrEnum):
     PENDING = "pending"
     RUNNING = "running"
     SUCCEEDED = "succeeded"
+    # Some but not all of the filing's chunks are searchable (the stage message gives the counts).
+    PARTIAL = "partial"
     FAILED = "failed"
     SKIPPED = "skipped"
 

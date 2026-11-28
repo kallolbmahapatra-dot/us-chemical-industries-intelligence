@@ -593,7 +593,14 @@ class PublicApi:
         public = self.public
         profile = public.profile(entry.issuer.issuer_id)
         filings = public.filings(issuer_ids=[entry.issuer.issuer_id])
-        data = m.issuer_detail(entry, profile, research_ready=public.research_ready(entry), filings=filings)
+        partial = sum(1 for c in public.index_completeness(filings).values() if c.state == "partial")
+        data = m.issuer_detail(
+            entry,
+            profile,
+            research_ready=public.research_ready(entry),
+            filings=filings,
+            partially_indexed=partial,
+        )
         return _respond(wi.IssuerDetailResponse(meta=_meta(request, as_of=entry.last_success_at), data=data))
 
     # --- filings --------------------------------------------------------------------------------
@@ -609,6 +616,7 @@ class PublicApi:
             filings = public.filings(issuer_ids=issuer_ids, form_families=families, filed_from=q.filed_from, filed_to=q.filed_to)
         wanted_forms = {f.value for f in q.form}
         wanted_processing = set(q.processing)
+        completeness = public.index_completeness(filings)
         rows: list[wf.FilingSummary] = []
         for filing in filings:
             if wanted_forms and filing.form not in wanted_forms:
@@ -618,7 +626,12 @@ class PublicApi:
             entry = entries.get(cik)
             if entry is None:
                 continue  # filings of issuers outside the public catalogue are not listed
-            summary = m.filing_summary(filing, issuer_name=entry.issuer.name, cik=cik)
+            summary = m.filing_summary(
+                filing,
+                issuer_name=entry.issuer.name,
+                cik=cik,
+                completeness=completeness.get(filing.filing_id),
+            )
             if summary is None or (wanted_processing and summary.processing not in wanted_processing):
                 continue
             rows.append(summary)
@@ -650,6 +663,7 @@ class PublicApi:
             chunk_count=chunk_count,
             fact_count=public.xbrl_fact_count(filing, entry.issuer.issuer_id),
             has_xbrl_instance=public.has_xbrl_instance(artifacts),
+            completeness=public.index_completeness([filing]).get(filing.filing_id),
         )
         if detail is None:
             raise PublicApiError(ApiErrorCode.not_found)

@@ -62,6 +62,7 @@ from cii.contracts.enums import (
 from cii.contracts.filing import Filing, SourceArtifact
 from cii.contracts.issuer import CatalogueEntry
 from cii.contracts.jobs import JobStatusView
+from cii.indexing.completeness import IndexCompleteness
 
 DECIMAL_PLACES = 10
 _QUANT = Decimal(1).scaleb(-DECIMAL_PLACES)
@@ -336,6 +337,7 @@ def issuer_detail(
     *,
     research_ready: bool,
     filings: Sequence[Filing],
+    partially_indexed: int = 0,
 ) -> wi.IssuerDetail:
     sic, sic_description = _current_sic(profile)
     fields = _summary_fields(entry, profile, research_ready, sic, sic_description)
@@ -385,6 +387,8 @@ def issuer_detail(
     ingestion: Literal["complete", "partial", "in_progress", "failed", "not_started"]
     if in_progress:
         ingestion = "in_progress"
+    elif partially_indexed:
+        ingestion = "partial"
     elif tracked and indexed >= tracked:
         ingestion = "complete"
     elif failed:
@@ -489,9 +493,18 @@ def sic_pair(profile: IssuerProfile | None) -> tuple[str, str]:
 # --- filings ------------------------------------------------------------------------------------
 
 
-def processing(filing: Filing) -> Literal["complete", "partial", "in_progress", "failed", "not_started"]:
+def processing(
+    filing: Filing, completeness: IndexCompleteness | None = None
+) -> Literal["complete", "partial", "in_progress", "failed", "not_started"]:
+    """Overall state of a filing. Indexing is judged by the serving index's chunk entries when
+    known (``completeness``): a filing with unembedded or failed chunks is ``partial``, never
+    ``complete``."""
     stages = filing.stage_status
     states = (stages.fetch, stages.parse, stages.validate, stages.index)
+    if StageStatus.failed in (stages.fetch, stages.parse, stages.validate):
+        return "failed"
+    if completeness is not None and completeness.state != "not_started":
+        return completeness.state
     if StageStatus.failed in states:
         return "failed"
     if stages.index is StageStatus.succeeded:
@@ -503,6 +516,23 @@ def processing(filing: Filing) -> Literal["complete", "partial", "in_progress", 
     return "not_started"
 
 
+_COMPLETENESS_STAGE: dict[str, wf.StageState] = {
+    "complete": wf.StageState.SUCCEEDED,
+    "partial": wf.StageState.PARTIAL,
+    "in_progress": wf.StageState.RUNNING,
+    "failed": wf.StageState.FAILED,
+}
+
+
+def _index_stage(
+    status: StageStatus, completeness: IndexCompleteness | None
+) -> tuple[wf.StageState, str | None]:
+    """Embedded/indexed stage state from the serving index's chunk entries when known."""
+    if completeness is None or completeness.state == "not_started":
+        return _STAGE_STATE[status], None
+    return _COMPLETENESS_STAGE[completeness.state], completeness.message()
+
+
 def filing_cik(filing: Filing, preferred: str | None = None) -> str:
     linked = [link.cik for link in filing.linked_issuers]
     if preferred and preferred in linked:
@@ -512,7 +542,13 @@ def filing_cik(filing: Filing, preferred: str | None = None) -> str:
     return filing.archive_cik or filing.submitter_cik
 
 
-def filing_summary(filing: Filing, *, issuer_name: str, cik: str) -> wf.FilingSummary | None:
+def filing_summary(
+    filing: Filing,
+    *,
+    issuer_name: str,
+    cik: str,
+    completeness: IndexCompleteness | None = None,
+) -> wf.FilingSummary | None:
     form = form_code(filing.form)
     if form is None:
         return None
@@ -528,7 +564,7 @@ def filing_summary(filing: Filing, *, issuer_name: str, cik: str) -> wf.FilingSu
         items=list(filing.items)[:20],
         sec_document_url=filing.sec_primary_document_url,
         sec_index_url=filing.sec_filing_index_url,
-        processing=processing(filing),
+        processing=processing(filing, completeness),
     )
 
 
@@ -589,8 +625,11 @@ def filing_detail(
     chunk_count: int,
     fact_count: int | None,
     has_xbrl_instance: bool,
+    completeness: IndexCompleteness | None = None,
 ) -> wf.FilingDetail | None:
-    summary = filing_summary(filing, issuer_name=issuer_name, cik=cik)
+    summary = filing_summary(
+        filing, issuer_name=issuer_name, cik=cik, completeness=completeness
+    )
     if summary is None:
         return None
     originals = [a for a in artifacts if a.artifact_class is ArtifactClass.original]
@@ -609,6 +648,7 @@ def filing_detail(
     )
     chunked = wf.StageState.SUCCEEDED if chunk_count else _STAGE_STATE[stages.validate]
     index_ready = stages.index is StageStatus.succeeded
+    index_state, index_message = _index_stage(stages.index, completeness)
     return wf.FilingDetail(
         **summary.model_dump(),
         stages=[
@@ -617,8 +657,8 @@ def filing_detail(
             wf.ProcessingStage(stage="parsed", state=_STAGE_STATE[stages.parse]),
             wf.ProcessingStage(stage="xbrl_extracted", state=xbrl_state, message=xbrl_message),
             wf.ProcessingStage(stage="chunked", state=chunked, message=f"{chunk_count} canonical chunks." if chunk_count else None),
-            wf.ProcessingStage(stage="embedded", state=_STAGE_STATE[stages.index]),
-            wf.ProcessingStage(stage="indexed", state=_STAGE_STATE[stages.index]),
+            wf.ProcessingStage(stage="embedded", state=index_state, message=index_message),
+            wf.ProcessingStage(stage="indexed", state=index_state, message=index_message),
         ],
         artifacts=[artifact_view(a) for a in originals],
         sections=[section_view(s, filing) for s in sections],

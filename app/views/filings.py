@@ -109,8 +109,8 @@ with left:
                     st.caption(f"{plain(ex.data.label)} · locator {code(ex.data.locator)}" + (" · excerpt truncated" if ex.data.truncated else "") + (f" · {len(ex.data.chunk_ids)} chunk(s)" if ex.data.chunk_ids else ""))
 with right:
     st.markdown("**Processing stages**")
-    glyph = {"succeeded": "✓", "running": "●", "pending": "○", "failed": "✕", "skipped": "–"}
-    st.markdown("\n".join(f"- {glyph[s.state.value]} **{plain(s.stage.replace('_', ' '))}** — {plain(s.state.value)}" + (f" · {plain(fmt_et(s.completed_at))}" if s.completed_at else "") for s in f.stages))
+    glyph = {"succeeded": "✓", "partial": "◐", "running": "●", "pending": "○", "failed": "✕", "skipped": "–"}
+    st.markdown("\n".join(f"- {glyph[s.state.value]} **{plain(s.stage.replace('_', ' '))}** — {plain(s.state.value)}" + (f" · {plain(fmt_et(s.completed_at))}" if s.completed_at else "") + (f" · {plain(s.message)}" if s.message else "") for s in f.stages))
     st.markdown("**XBRL**")
     st.caption(f"{'Available' if f.xbrl.available else 'Not available'} · {f.xbrl.fact_count:,} fact(s)" + (f" · taxonomy {plain(f.xbrl.taxonomy)}" if f.xbrl.taxonomy else ""))
     st.caption(f"{f.chunk_count:,} canonical chunk(s)")
