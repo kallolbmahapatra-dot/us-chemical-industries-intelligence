@@ -258,7 +258,13 @@ def _work(env: dict[str, str], state: BootstrapState) -> None:
                 per_form=int(env.get("CII_BOOTSTRAP_PER_FORM", "1") or 1),
                 max_issuers=int(max_issuers) if max_issuers else None,
             )
-            report = loader.run_bootstrap(app, plan, seed_ciks=seeds, progress=state.add)
+            report = loader.run_bootstrap(
+                app,
+                plan,
+                seed_ciks=seeds,
+                progress=state.add,
+                nominations=loader.load_bootstrap_nominations(),
+            )
             state.set(report=report.as_dict())
         finally:
             app.close()

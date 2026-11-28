@@ -1,6 +1,6 @@
 """Deterministic eligibility rules engine and ``EligibilityService`` (ADR-0007; G §4.7, §4.8).
 
-Rules come from ``config/eligibility_rules.v1.1.proposed.yaml`` (``cii.catalogue.rules``). The
+Rules come from ``config/eligibility_rules.v1.2.yaml`` (``cii.catalogue.rules``). The
 engine is a pure function of the issuer's observed SEC data; no model is ever asked (F §1).
 
 Order of evaluation (every step is recorded in ``rule_trace``):
@@ -514,6 +514,12 @@ class RuleBasedEligibilityService:
             raise _input_invalid(
                 "A manual decision needs evidence.", min_items=self._rules.evidence_min_items
             )
+        if not self._rules.manual_outcome_allowed(cmd.business_category, cmd.classification):
+            raise _input_invalid(
+                "That classification is not a permitted outcome for the business category.",
+                classification=cmd.classification.value,
+                business_category=cmd.business_category.value,
+            )
         return EligibilityDecision(
             decision_id=self._new_id(),
             issuer_id=issuer.issuer_id,
@@ -688,6 +694,12 @@ class RuleBasedEligibilityService:
             category = BusinessCategory((row.get("decision_business_category") or "").strip())
         except ValueError:
             return f"row {line}: unknown business category", None
+        if not self._rules.manual_outcome_allowed(category, classification):
+            problem = (
+                f"row {line}: {classification.value} is not a permitted outcome for "
+                f"{category.value}"
+            )
+            return problem, None
         rationale = (row.get("rationale") or "").strip()
         if len(rationale) < self._rules.rationale_min_chars:
             return (

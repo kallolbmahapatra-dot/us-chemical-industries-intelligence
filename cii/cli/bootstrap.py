@@ -11,8 +11,10 @@ so a fresh deployment could never get a serving index and research chat stayed o
 This command runs the same sequence as the full-application test
 (``tests/integration_app/second_issuer.py::run_two_issuer_pipeline``) over real issuers:
 
-1. discovery over the seed universe (``config/discovery_seed_issuers.v1.yaml``, or
-   ``CII_DISCOVERY_SEED_CIKS``); the normal SIC eligibility rules still decide who is a candidate;
+1. nominations (``config/issuer_nominations.v1.csv``: issuers whose SEC SIC is outside every
+   discovery range, each with its filing evidence), then discovery over the seed universe
+   (``config/discovery_seed_issuers.v1.yaml``, or ``CII_DISCOVERY_SEED_CIKS``) or, with ``--census``,
+   over SEC's bulk submissions; the normal eligibility rules still decide who is a candidate;
 2. availability for every discovered issuer (download smoke test and Company Facts -> facts);
 3. ingestion of the most recent ``--per-form`` filings of each ``--forms`` family per issuer
    whose published tier is A or B;
@@ -47,8 +49,10 @@ from uuid import UUID
 import yaml
 
 from cii.app_services.composition import Application, build_application, secret_values
+from cii.catalogue.rules import Nomination, load_eligibility_rules, load_nominations
 from cii.config import ConfigurationError, Settings
 from cii.contracts.enums import (
+    DiscoveryPresence,
     DiscoverySourceKind,
     FormFamily,
     IndexPurpose,
@@ -137,6 +141,7 @@ class BootstrapPlan:
 
 @dataclasses.dataclass
 class BootstrapReport:
+    nominated: int = 0
     discovered: int = 0
     evaluated: int = 0
     publishable: int = 0
@@ -163,12 +168,18 @@ def run_bootstrap(
     *,
     seed_ciks: Sequence[str],
     progress: Progress = _print_progress,
+    nominations: Sequence[Nomination] = (),
 ) -> BootstrapReport:
+    """Run the pipeline. ``nominations`` are the issuers of ``load_bootstrap_nominations()``; the
+    entry points pass them, a caller with its own universe (a test, a dry run) passes none."""
     report = BootstrapReport()
     started = time.monotonic()
 
     def emit(event: str, **fields: Any) -> None:
         progress({"event": event, "elapsed_s": round(time.monotonic() - started, 1), **fields})
+
+    # 0. nominations: issuers outside every discovery SIC become candidates (never an override) ---
+    _apply_nominations(app, nominations, emit, report)
 
     # 1. discovery ---------------------------------------------------------------------------
     if plan.census:
@@ -260,11 +271,20 @@ def _evaluation_universe(
 ) -> list[str]:
     """Issuers whose availability is evaluated: every active operating candidate not excluded.
 
-    Census runs evaluate the whole catalogue; seed runs keep their seed order. Inactive issuers,
-    non-operating entities and excluded classifications are reported, never evaluated.
+    Census runs evaluate the whole catalogue; seed runs keep their seed order, followed by the
+    nominated issuers. Inactive issuers, non-operating entities and excluded classifications are
+    reported, never evaluated.
     """
     issuers = {issuer.cik: issuer for issuer in app.catalogue_repo.list_issuers()}
-    order = list(seed_ciks) if not plan.census else sorted(issuers)
+    if plan.census:
+        order = sorted(issuers)
+    else:
+        nominated = sorted(
+            cik
+            for cik, issuer in issuers.items()
+            if issuer.discovery_presence is DiscoveryPresence.nominated
+        )
+        order = list(dict.fromkeys([*seed_ciks, *nominated]))
     universe: list[str] = []
     for cik in order:
         issuer = issuers.get(cik)
@@ -336,6 +356,41 @@ def _ingest_latest(
                 filing_date=filing.filing_date.isoformat(),
             )
     return ingested
+
+
+def load_bootstrap_nominations() -> tuple[Nomination, ...]:
+    """The nominated issuers named by the loaded eligibility rules (config/issuer_nominations.v1.csv)."""
+    return load_nominations(load_eligibility_rules())
+
+
+def _apply_nominations(
+    app: Application,
+    nominations: Sequence[Nomination],
+    emit: Callable[..., None],
+    report: BootstrapReport,
+) -> None:
+    """Nominate every listed issuer that is not yet a nominated candidate (idempotent).
+
+    A nomination reads the issuer's SEC submissions and stores it with ``discovery_presence =
+    nominated``; discovery then refreshes it like any known issuer. Its classification is still
+    decided by the eligibility rules and the evidence-backed review, never by the nomination.
+    """
+    if not nominations:
+        return
+    known = {issuer.cik: issuer for issuer in app.catalogue_repo.list_issuers()}
+    added = failed = 0
+    for nomination in nominations:
+        existing = known.get(nomination.cik)
+        if existing is not None and existing.discovery_presence is DiscoveryPresence.nominated:
+            continue
+        try:
+            app.discovery.nominate(nomination.cik, nomination.rationale, nomination.reviewer)
+            added += 1
+        except CIIError as exc:
+            failed += 1
+            report.errors.append(f"nomination {nomination.cik}: {_error_slug(exc)}")
+    report.nominated = len(nominations) - failed
+    emit("nominations_applied", listed=len(nominations), added=added, failed=failed)
 
 
 def _import_reviews(
@@ -491,7 +546,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         stream=sys.stderr,
     )
     try:
-        report = run_bootstrap(app, plan, seed_ciks=seeds)
+        report = run_bootstrap(
+            app, plan, seed_ciks=seeds, nominations=load_bootstrap_nominations()
+        )
     finally:
         app.close()
     return 0 if not report.errors else 1

@@ -8,6 +8,8 @@ SEC is a MockTransport, Qdrant and the embedding model are fakes.
 
 from __future__ import annotations
 
+import csv
+import dataclasses
 import json
 from pathlib import Path
 from typing import Any
@@ -15,11 +17,21 @@ from typing import Any
 import pytest
 
 from cii.app_services.composition import build_application
+from cii.catalogue.eligibility import REVIEW_COLUMNS
+from cii.catalogue.rules import Nomination
 from cii.cli import bootstrap
 from cii.config import ConfigurationError
-from cii.contracts.enums import FormFamily, IndexStatus, StageStatus
+from cii.contracts.enums import (
+    BusinessCategory,
+    DiscoveryPresence,
+    FormFamily,
+    IndexStatus,
+    IndustryClassification,
+    StageStatus,
+)
 from cii.deploy.bootstrap_role import BootstrapState, route
 from tests.e2e_offline import scenario
+from tests.integration_app import second_issuer
 
 
 def test_seed_file_lists_ten_digit_ciks_without_duplicates() -> None:
@@ -80,6 +92,96 @@ def test_the_bootstrap_takes_a_fresh_deployment_to_a_serving_index(tmp_path: Pat
         )
         assert again.errors == []
         assert again.index_status == IndexStatus.ready.value
+    finally:
+        app.close()
+
+
+def test_the_committed_nominations_are_what_the_entry_points_apply() -> None:
+    nominations = bootstrap.load_bootstrap_nominations()
+    assert len(nominations) >= 10
+    assert all(len(n.cik) == 10 and n.cik.isdigit() for n in nominations)
+    assert len({n.cik for n in nominations}) == len(nominations)
+
+
+def test_a_nominated_issuer_is_a_candidate_that_only_a_review_can_make_eligible(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An issuer SEC lists outside every discovery SIC: nominated, evaluated, decided by review."""
+    outside = second_issuer.submissions2()
+    outside["sic"], outside["sicDescription"] = "5200", "Retail-Building Materials, Hardware, Garden Supply"
+    monkeypatch.setattr(second_issuer, "submissions2", lambda: outside)
+    providers = scenario.providers(tmp_path, candidate_ciks=())
+    second_issuer.add_second_issuer(providers.sec)
+    settings = scenario.settings(tmp_path / "work", extra={"CII_DISCOVERY_SEED_CIKS": scenario.CIK})
+    app = build_application(settings, overrides=providers.overrides(None))
+    nomination = Nomination(
+        cik=second_issuer.CIK2,
+        name=second_issuer.NAME2,
+        sec_sic="5200",
+        rationale="Its annual report describes a coatings manufacturer.",
+        evidence_accession=second_issuer.TENK2,
+        evidence_url="https://www.sec.gov/Archives/edgar/data/9990003/000999000326000010/syn-20251231.htm",
+        evidence_quote="A synthetic passage that describes the manufacture of coatings.",
+        reviewer="cii-operator",
+        date="2026-11-28",
+    )
+    not_at_sec = dataclasses.replace(nomination, cik="0009990099")
+    plan = bootstrap.BootstrapPlan(index_id=scenario.INDEX_ID)
+    events: list[dict[str, Any]] = []
+    try:
+        report = bootstrap.run_bootstrap(
+            app, plan, seed_ciks=settings.discovery_seed_ciks, progress=events.append,
+            nominations=(nomination, not_at_sec),
+        )
+        # a nomination that SEC does not know is reported, never silently dropped
+        assert report.nominated == 1
+        assert [e for e in report.errors if e.startswith("nomination")] == ["nomination 0009990099: SEC_HTTP_404:not_found"]
+        assert events[0]["event"] == "nominations_applied"
+        assert (events[0]["listed"], events[0]["added"], events[0]["failed"]) == (2, 1, 1)
+        issuer = app.catalogue_repo.get_issuer(second_issuer.ISSUER2_ID)
+        assert issuer is not None and issuer.discovery_presence is DiscoveryPresence.nominated
+        # the nomination is not an approval: the rules send the issuer to review
+        assert issuer.classification is IndustryClassification.review_required
+        decision = app.catalogue_repo.get_decision(issuer.current_decision_id)  # type: ignore[arg-type]
+        assert decision is not None and "NOMINATED" in decision.reason_codes
+        assert (report.discovered, report.evaluated, report.publishable) == (2, 2, 1)
+
+        # the evidence-backed review decides; a rerun then publishes and indexes the issuer
+        reviews = tmp_path / "reviews.csv"
+        with reviews.open("w", encoding="utf-8", newline="") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(REVIEW_COLUMNS), lineterminator="\n")
+            writer.writeheader()
+            writer.writerow(
+                {
+                    **dict.fromkeys(REVIEW_COLUMNS, ""),
+                    "cik": second_issuer.CIK2,
+                    "decision_classification": "adjacent",
+                    "decision_business_category": "paints_coatings",
+                    "rationale": nomination.rationale,
+                    "evidence_note": f'SEC 10-K {second_issuer.TENK2}: "{nomination.evidence_quote}"',
+                }
+            )
+        monkeypatch.setattr(bootstrap, "REVIEWS_FILE", reviews)
+        again = bootstrap.run_bootstrap(
+            app, plan, seed_ciks=settings.discovery_seed_ciks, progress=lambda _event: None,
+            nominations=(nomination,),
+        )
+        assert again.errors == [] and again.publishable == 2
+        issuer = app.catalogue_repo.get_issuer(second_issuer.ISSUER2_ID)
+        assert issuer is not None and issuer.discovery_presence is DiscoveryPresence.nominated
+        assert (issuer.classification, issuer.business_category) == (
+            IndustryClassification.adjacent, BusinessCategory.paints_coatings,
+        )
+        tenk2 = app.filings.get_filing(second_issuer.TENK2)
+        assert tenk2.stage_status.index is StageStatus.succeeded  # searchable
+
+        # a third run does not nominate again, so the manual decision is not reopened
+        third = bootstrap.run_bootstrap(
+            app, plan, seed_ciks=settings.discovery_seed_ciks, progress=lambda _event: None,
+            nominations=(nomination,),
+        )
+        assert third.errors == [] and third.publishable == 2
+        assert app.catalogue_repo.get_issuer(second_issuer.ISSUER2_ID).classification is IndustryClassification.adjacent  # type: ignore[union-attr]
     finally:
         app.close()
 

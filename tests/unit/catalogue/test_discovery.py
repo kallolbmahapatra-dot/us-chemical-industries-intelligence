@@ -474,6 +474,39 @@ def test_the_bulk_census_discovers_every_in_range_filer_from_one_download() -> N
     assert run.source_metadata["byte_size"] > 0
 
 
+def test_the_census_finds_supplemental_sic_filers_and_refreshes_nominated_issuers() -> None:
+    """D-06: supplemental SICs are candidates sent to review; any other SIC needs a nomination."""
+    world = make_world()
+    plastics, distributor, lubricants, retailer, nominated = (cik(n) for n in (71, 72, 73, 74, 75))
+    history = [FilingSpec("10-K", date(2026, 2, 20), date(2025, 12, 31))]
+    world.sec.submissions[nominated] = submissions_doc(nominated, sic="5200", filings=periodic_history())
+    world.discovery.nominate(nominated, "Its annual report describes a paint manufacturer.", "cii-operator")
+    world.sec.bulk_entries = {
+        f"CIK{plastics}.json": _entry(plastics, sic="3089", filings=history),
+        f"CIK{distributor}.json": _entry(distributor, sic="5160", filings=history),
+        f"CIK{lubricants}.json": _entry(lubricants, sic="2990", filings=history),
+        f"CIK{retailer}.json": _entry(retailer, sic="5200", filings=history),  # same SIC, not nominated
+        f"CIK{nominated}.json": _entry(nominated, sic="5200", filings=history),
+    }
+    summary = world.discovery.run_discovery(BULK)
+    assert summary.status is RunLifecycleStatus.succeeded
+    assert summary.counts["candidates"] == 4 and summary.counts["new"] == 3
+    assert summary.counts["by_sic"] == {"2990": 1, "3089": 1, "5160": 1, "5200": 1}
+    assert summary.counts["excluded_by_sic"] == {"5200": 1}
+    assert world.repo.find_issuer_by_cik(retailer) is None  # an unrelated SIC is never stored
+    for found in (plastics, distributor, lubricants):
+        issuer = world.repo.find_issuer_by_cik(found)
+        assert issuer is not None and issuer.classification is IndustryClassification.review_required
+        decision = world.repo.get_decision(issuer.current_decision_id)  # type: ignore[arg-type]
+        assert decision is not None and "SUPPLEMENTAL_SIC" in decision.reason_codes
+    kept = world.repo.find_issuer_by_cik(nominated)
+    assert kept is not None and kept.discovery_presence is DiscoveryPresence.nominated
+    assert kept.classification is IndustryClassification.review_required  # a candidate, not approved
+    run = world.repo.get_discovery_run(summary.run_id)
+    assert run is not None
+    assert run.discovery_config["supplemental_sics"] == ["2990", "3080", "3081", "3086", "3089", "5160"]
+
+
 def test_the_census_reevaluates_known_issuers_and_marks_absent_ones_missing() -> None:
     world = make_world(candidates=[cik(41), cik(42)])
     history = [FilingSpec("10-K", date(2026, 2, 20), date(2025, 12, 31))]
