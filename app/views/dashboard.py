@@ -31,7 +31,7 @@ cat = data.catalogue
 # Company universe, one step at a time: each count is a subset of the one before it, so a gap between
 # "eligible" and "searchable" is visible rather than hidden behind a single readiness number.
 universe = [
-    ("Discovered issuers", "discovered", cat.total_discovered, "Found through SEC EDGAR discovery"),
+    ("Discovered issuers", "discovered", cat.total_discovered, "Every SEC registrant discovery found, any status"),
     ("Eligible companies", "eligible", cat.eligible, "Core or adjacent, SEC-active, tier A or B"),
     ("Ingested", "ingested", cat.ingested, "Eligible, with at least one filing parsed"),
     ("Searchable", "searchable", cat.searchable, "Eligible, with filings in the search index"),

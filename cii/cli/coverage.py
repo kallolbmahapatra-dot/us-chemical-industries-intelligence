@@ -128,8 +128,8 @@ def _exclusion_reason(decision: Row | None) -> str:
 
 def _distinct(
     eligible: Sequence[Row], filings: Sequence[Row], relationships: Sequence[Relationship]
-) -> tuple[int, list[dict[str, str]]]:
-    """Eligible issuers that are the same company as another eligible issuer, and why."""
+) -> tuple[dict[Any, Any], list[dict[str, str]]]:
+    """Each eligible issuer's company (the issuer that represents it), and why two are one company."""
     by_id = {r["issuer_id"]: r for r in eligible}
     by_cik = {r["cik"]: r for r in eligible}
     # union-find over eligible issuers
@@ -184,7 +184,15 @@ def _distinct(
                 "evidence": f'"{rel.evidence_quote}" ({rel.evidence_url})',
             }
         )
-    return len({find(i) for i in by_id}), duplicates
+    return {issuer_id: find(issuer_id) for issuer_id in by_id}, duplicates
+
+
+def _discovery_source(row: Row) -> str:
+    """How the issuer entered the catalogue: nominated, a supplemental SIC, or the chemical SIC range."""
+    if row.get("discovery_presence") == "nominated":
+        return "nominated"
+    sic = str(row.get("current_sic") or "")
+    return "sic_2800_2899" if sic[:2] == "28" else "supplemental_sic"
 
 
 def build_report(query: Query, *, relationships: Sequence[Relationship] = ()) -> dict[str, Any]:
@@ -204,7 +212,13 @@ def build_report(query: Query, *, relationships: Sequence[Relationship] = ()) ->
     eligible_ids = {r["issuer_id"] for r in eligible}
     parsed = {f["issuer_id"] for f in filings if f["parse_status"] == "succeeded"}
     searchable = [r for r in eligible if r["research_readiness"] == "indexed"]
-    distinct, duplicates = _distinct(eligible, filings, relationships)
+    company_of, duplicates = _distinct(eligible, filings, relationships)
+    distinct = len(set(company_of.values()))
+    by_issuer_id = {r["issuer_id"]: r for r in eligible}
+    representatives = [by_issuer_id[issuer_id] for issuer_id in sorted(set(company_of.values()), key=str)]
+    searchable_ids = {r["issuer_id"] for r in searchable}
+    distinct_ingested = len({company_of[i] for i in eligible_ids & parsed})
+    distinct_searchable = len({company_of[i] for i in searchable_ids})
     eligible_us = [r for r in eligible if r["us_domiciled"] is True]
 
     # completeness of every ingested filing in the serving index
@@ -288,6 +302,12 @@ def build_report(query: Query, *, relationships: Sequence[Relationship] = ()) ->
                 "name": r["current_name"],
                 "tickers": list(r["tickers"] or []),
                 "sic": r["current_sic"],
+                "discovery_source": _discovery_source(r),
+                "same_company_as": (
+                    by_issuer_id[company_of[r["issuer_id"]]]["current_name"]
+                    if r["issuer_id"] in company_of and company_of[r["issuer_id"]] != r["issuer_id"]
+                    else None
+                ),
                 "classification": r["classification"],
                 "business_category": r["business_category"],
                 "decision_basis": decision.get("decision_basis"),
@@ -330,6 +350,12 @@ def build_report(query: Query, *, relationships: Sequence[Relationship] = ()) ->
             "ingested": len(eligible_ids & parsed),
             "searchable": len(searchable),
             "distinct_eligible_companies": distinct,
+            # a company is represented by one issuer (the first filer of a combined report, or the parent)
+            "distinct_by_classification": _count(representatives, "classification"),
+            "distinct_ingested_companies": distinct_ingested,
+            "distinct_searchable_companies": distinct_searchable,
+            "eligible_by_business_category": _count(eligible, "classification", "business_category"),
+            "eligible_by_discovery_source": dict(Counter(_discovery_source(r) for r in eligible)),
         },
         "same_company": duplicates,
         "filings": {
@@ -358,17 +384,24 @@ def render_markdown(report: Mapping[str, Any], *, title: str = "CII corpus cover
         "",
         "| Step | Companies | Rule |",
         "|---|---:|---|",
-        f"| Discovered | {f['discovered']} | issuers in the catalogue (SEC SIC 2800-2899 census or seed) |",
+        f"| Discovered | {f['discovered']} | issuers in the catalogue (SEC census of the discovery SICs, nominations or seed) |",
         f"| Active operating | {f['active_operating']} | SEC-active periodic filer, entity type operating |",
         f"| Core or adjacent, active | {f['core_or_adjacent_active']} | eligibility classification |",
         f"| **Eligible** | **{f['eligible']}** | core/adjacent, active, availability tier A or B |",
         f"| Eligible, US-domiciled | {f['eligible_us_domiciled']} | incorporated in a US state or DC |",
         f"| **Ingested** | **{f['ingested']}** | eligible, at least one filing parsed |",
         f"| **Searchable** | **{f['searchable']}** | eligible, at least one filing in the serving index |",
-        f"| Distinct eligible companies | {f['distinct_eligible_companies']} | co-registrants and evidenced subsidiaries counted once |",
+        f"| **Distinct eligible companies** | **{f['distinct_eligible_companies']}** | co-registrants and evidenced subsidiaries counted once |",
+        f"| Distinct companies, ingested | {f['distinct_ingested_companies']} | of the distinct eligible companies |",
+        f"| Distinct companies, searchable | {f['distinct_searchable_companies']} | of the distinct eligible companies |",
         "",
-        (f"Eligible by classification: {f['eligible_by_classification']}; by tier: {f['eligible_by_tier']}; "
-        f"by domicile: {f['eligible_by_domicile']}."),
+        (f"Eligible issuers by classification: {f['eligible_by_classification']}; distinct companies by classification: "
+        f"{f['distinct_by_classification']}; by tier: {f['eligible_by_tier']}; by domicile: {f['eligible_by_domicile']}; "
+        f"by discovery source: {f['eligible_by_discovery_source']}."),
+        "",
+        "| Classification / business category | Eligible issuers |",
+        "|---|---:|",
+        *[f"| {key.replace('/', ' / ')} | {count} |" for key, count in f["eligible_by_business_category"].items()],
         "",
     ]
     if report["same_company"]:
@@ -419,14 +452,15 @@ def render_markdown(report: Mapping[str, Any], *, title: str = "CII corpus cover
         "",
         "## Companies (SEC-active; core, adjacent and review-required)",
         "",
-        "| CIK | Company | Tickers | SIC | Classification | Basis | Tier | Domicile | Eligible | Latest 10-K | Ingested | Indexed | Searchable |",
-        "|---|---|---|---|---|---|---|---|---|---|---:|---:|---|",
+        "| CIK | Company | Tickers | SIC | Found by | Classification | Category | Basis | Tier | Domicile | Eligible | Latest 10-K | Ingested | Indexed | Searchable | Same company as |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---:|---:|---|---|",
     ]
     for c in report["companies"]:
         lines.append(
-            f"| {c['cik']} | {c['name']} | {', '.join(c['tickers'])} | {c['sic']} | {c['classification']} | "
-            f"{c['decision_basis'] or ''} | {c['tier'] or ''} | {c['domicile']} | {'yes' if c['eligible'] else 'no'} | "
-            f"{c['latest_10k'] or ''} | {c['filings_ingested']} | {c['filings_indexed']} | {'yes' if c['searchable'] else 'no'} |"
+            f"| {c['cik']} | {c['name']} | {', '.join(c['tickers'])} | {c['sic']} | {c['discovery_source']} | {c['classification']} | "
+            f"{c['business_category']} | {c['decision_basis'] or ''} | {c['tier'] or ''} | {c['domicile']} | "
+            f"{'yes' if c['eligible'] else 'no'} | {c['latest_10k'] or ''} | {c['filings_ingested']} | {c['filings_indexed']} | "
+            f"{'yes' if c['searchable'] else 'no'} | {c['same_company_as'] or ''} |"
         )
     lines.append("")
     return "\n".join(lines)

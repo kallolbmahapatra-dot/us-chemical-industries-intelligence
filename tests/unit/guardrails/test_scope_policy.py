@@ -117,19 +117,50 @@ def test_issuer_specific_question_without_research_ready_scope_needs_clarificati
     result = decide("What risk factors does the company disclose?", scope=[])
     assert result.decision is PolicyDecision.clarify  # type: ignore[attr-defined]
     assert result.template_key == "clarify_scope"  # type: ignore[attr-defined]
+    assert result.rule_ids == ["clarify.no_research_ready_scope"]  # type: ignore[attr-defined]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "What do companies say about tariffs and trade restrictions?",
+        "How are raw material costs described in the latest annual reports?",
+        "What environmental remediation obligations are disclosed?",
+    ],
+)
+def test_a_question_with_nothing_selected_that_names_no_company_is_allowed(text: str) -> None:
+    """Chat first: the planner answers it from the research-ready catalogue (industry research)."""
+    result = decide(text, scope=[])
+    assert result.decision is PolicyDecision.allow  # type: ignore[attr-defined]
+    assert result.template_key is None  # type: ignore[attr-defined]
 
 
 def test_mention_outside_the_scope_needs_clarification() -> None:
     text = "What does LyondellBasell disclose about EPA matters?"
     result = decide(text, scope=[DOW], mentions=[mention(LYB, 10, 24)])
     assert result.decision is PolicyDecision.clarify  # type: ignore[attr-defined]
+    nothing_selected = decide(text, scope=[], mentions=[mention(LYB, 10, 24)])  # named, not research-ready
+    assert nothing_selected.rule_ids == ["clarify.mention_outside_scope"]  # type: ignore[attr-defined]
 
 
 def test_ambiguous_mention_needs_clarification() -> None:
     text = "What does Dow disclose about risks?"
     other = IssuerRef(issuer_id=uuid4(), cik="0000000123", name="Dow Other Co")
+    mentions = [mention(DOW, 10, 13), mention(other, 10, 13)]
+    for scope in ([], [LYB]):
+        result = decide(text, scope=scope, mentions=mentions)
+        assert result.template_key == "clarify_ambiguous_issuer"  # type: ignore[attr-defined]
+
+
+def test_the_selection_settles_a_name_that_several_companies_share() -> None:
+    """Dow is selected: "Dow" means the selected company, whatever namesakes the catalogue holds."""
+    text = "What does Dow disclose about risks?"
+    other = IssuerRef(issuer_id=uuid4(), cik="0000000123", name="Dow Other Co")
     result = decide(text, scope=[DOW], mentions=[mention(DOW, 10, 13), mention(other, 10, 13)])
-    assert result.template_key == "clarify_ambiguous_issuer"  # type: ignore[attr-defined]
+    assert result.decision is PolicyDecision.allow  # type: ignore[attr-defined]
+    assert result.rule_ids == ["domain.signal"]  # type: ignore[attr-defined]
+    both = decide(text, scope=[DOW, other], mentions=[mention(DOW, 10, 13), mention(other, 10, 13)])
+    assert both.decision is PolicyDecision.allow  # type: ignore[attr-defined]
 
 
 @pytest.mark.parametrize(

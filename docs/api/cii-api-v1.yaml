@@ -1703,6 +1703,8 @@ components:
       properties:
         total_discovered:
           $ref: '#/components/schemas/Measure'
+          description: Issuers found by SEC discovery (census, seed list or nomination), whatever their SEC status
+            and classification. The catalogue pages list only the active issuers of a public classification.
         research_ready:
           $ref: '#/components/schemas/Measure'
         partial:
@@ -4268,7 +4270,10 @@ components:
           default: selected
           description: '''selected'': only the listed issuers. ''industry'': selected first, then fill to the cap
             from the remaining research-ready issuers: when more of them exist than fit, the ones whose indexed
-            filings match the question best; then by latest qualifying filing date, CIK ascending.'
+            filings match the question best; then by latest qualifying filing date, CIK ascending. With no research-ready
+            issuer listed, a question that names research-ready issuers (at most five, each name one company) is
+            answered from those, and a question that names none from the research-ready catalogue as for ''industry'';
+            the answer''s context reports the issuers used.'
           enum:
           - selected
           - industry

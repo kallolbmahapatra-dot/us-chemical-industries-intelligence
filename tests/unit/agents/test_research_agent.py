@@ -34,6 +34,8 @@ from tests.fakes.agents import (
     Harness,
     calculation,
     chunk,
+    entry,
+    issuer,
     new_id,
     plan_json,
     retrieval_result,
@@ -469,6 +471,50 @@ def test_metadata_only_selection_needs_clarification() -> None:
     env = h.run("What risks does the company disclose?", [METAONLY])
     assert env.status is RunStatus.needs_clarification
     assert env.refusal.template_key == "clarify_scope"
+
+
+def test_a_question_that_names_a_research_ready_company_needs_no_selection() -> None:
+    """Chat first: nothing is picked, the question names Dow, so Dow is the question's scope."""
+    h = Harness(chat_script=[RISK_PLAN, GOOD])
+    env = h.run(RISK_Q, [])
+    assert env.status is RunStatus.completed
+    assert h.repo.get(env.query_run_id).scope_issuer_ids == [DOW.issuer_id]
+    assert h.retriever.requests[0].filters.issuer_ids == [DOW.issuer_id]
+    assert h.catalogue.scope_calls == []  # issuer research, not a fill from the catalogue
+    assert env.citations and env.citations[0].issuer.issuer_id == DOW.issuer_id
+
+
+def test_a_named_company_that_cannot_be_researched_is_not_replaced_by_others() -> None:
+    """Nothing picked and the named issuer has no indexed filing: ask, never answer from other companies."""
+    h = Harness()
+    env = h.run("What does Metadata disclose about operations?", [])
+    assert env.status is RunStatus.needs_clarification
+    assert env.refusal.template_key == "clarify_scope"
+    assert h.retriever.requests == [] and h.fake_chat.requests == []
+    mixed = Harness().run("How do Dow and Metadata describe feedstock costs?", [])  # one of two is not ready
+    assert mixed.status is RunStatus.needs_clarification
+
+
+def test_a_name_two_companies_share_is_settled_by_the_selection_only() -> None:
+    namesake = issuer("Dow Legacy Holdings Corp", "0000000555")
+    entries = [entry(DOW, tickers=["DOW"]), entry(LYB), entry(namesake)]
+    unselected = Harness(entries=entries).run(RISK_Q, [])
+    assert unselected.status is RunStatus.needs_clarification
+    assert unselected.refusal.template_key == "clarify_ambiguous_issuer"
+    h = Harness(chat_script=[RISK_PLAN, GOOD], entries=entries)
+    env = h.run(RISK_Q, [DOW])
+    assert env.status is RunStatus.completed
+    assert h.retriever.requests[0].filters.issuer_ids == [DOW.issuer_id]
+
+
+def test_a_question_with_nothing_selected_and_no_company_named_is_industry_research() -> None:
+    """No industry keyword is needed: with nothing picked the research-ready catalogue is the scope."""
+    answer = "LyondellBasell reported revenue of $38.1 billion for fiscal 2025 [E2]."
+    h = Harness(chat_script=["not json", "not json", answer])
+    env = h.run("What do companies say about tariffs and trade restrictions?", [])
+    assert env.status is RunStatus.completed
+    assert h.catalogue.scope_calls == [[]]
+    assert set(h.retriever.requests[0].filters.issuer_ids) == {DOW.issuer_id, LYB.issuer_id}
 
 
 def test_p2_json_is_rendered_into_the_same_draft_shape() -> None:

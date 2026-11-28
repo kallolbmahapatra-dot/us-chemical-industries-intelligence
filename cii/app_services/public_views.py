@@ -116,6 +116,10 @@ class PublicReadService:
 
     # --- catalogue ------------------------------------------------------------------------------
 
+    def discovered_count(self) -> int:
+        """Every issuer discovery has found, including the inactive and excluded ones no page lists."""
+        return self._catalogue.discovered_count()
+
     def entries(self) -> list[CatalogueEntry]:
         """Every active, evaluated issuer of a public classification, any domicile and tier."""
         found: list[CatalogueEntry] = []

@@ -491,3 +491,20 @@ def test_every_research_ready_issuer_is_listed_without_the_cap_in_recency_order(
     assert len(entries) > RESEARCH_READY_MAX
     # the capped scope is a prefix of it when nothing is selected
     assert world.query.research_ready_scope([]) == entries[:RESEARCH_READY_MAX]
+
+
+def test_a_namesake_that_no_longer_reports_is_not_a_mention() -> None:
+    """A census catalogue holds deregistered namesakes; they must not make a live name ambiguous."""
+    world = make_world()
+    live = add(world, 5001, "Halden plc", tickers=("HLD",))
+    add(world, 5002, "Halden Inc", status=SecReportingStatus.deregistered)
+    add(world, 5003, "Halden Gases Co", status=SecReportingStatus.inactive)
+    never = add(world, 5004, "Orrin Fertilizers Inc", status=SecReportingStatus.never_periodic)
+    add(world, 5005, "Orrin Fertilizers Holdings Inc")
+    assert spans(world.query.resolve_mentions("How does Halden supply gases?", [])) == [("Halden", cik(5001))]
+    named = world.query.resolve_mentions("Halden Gases and CIK 5002", [])  # neither reports any more
+    assert [(m.matched_text, m.issuer.issuer_id) for m in named] == [("Halden", live)]
+    # the short name belongs to an entity that never filed a periodic report: nobody is named
+    assert world.query.resolve_mentions("What does Orrin Fertilizers produce?", []) == []
+    # an explicit scope is matched as given, whatever the issuers' reporting status
+    assert spans(world.query.resolve_mentions("Orrin Fertilizers", [never])) == [("Orrin Fertilizers", cik(5004))]

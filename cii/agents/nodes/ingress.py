@@ -9,6 +9,10 @@
   selection holds at most five issuers (D-35, ``INPUT_TOO_MANY_ISSUERS``).
 * Issuer mentions are resolved by deterministic alias matching (``CatalogueQuery.resolve_mentions``
   over the whole catalogue: ``within=[]``).
+* Nothing selected and the question names research-ready issuers (each name one company, at most
+  five): those issuers are the question's selection, so "What does Dow say about tariffs?" needs no
+  detour through the catalogue. A name that is ambiguous or not research-ready adopts nothing; the
+  scope policy then asks for clarification.
 No model call; ~1 s budget.
 """
 
@@ -17,13 +21,19 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import Any
 
-from cii.agents.nodes.common import AgentServices, add_error, remember_entries, terminal
+from cii.agents.nodes.common import (
+    RESEARCH_READY,
+    AgentServices,
+    add_error,
+    remember_entries,
+    terminal,
+)
 from cii.agents.runtime import RunContext
 from cii.contracts.agent import SELECTION_MAX_ISSUERS, AgentState, InputCheck
 from cii.contracts.app_views import ProgressStage
 from cii.contracts.enums import ErrorCode, RunStatus
 from cii.contracts.errors import CIIError
-from cii.contracts.issuer import CatalogueEntry
+from cii.contracts.issuer import CatalogueEntry, IssuerMention
 
 _INPUT_TEMPLATES = {
     ErrorCode.INPUT_EMPTY: "input_empty",
@@ -47,6 +57,28 @@ def _invalid(
         result["input_check"] = check
         result["user_text"] = check.normalized_text
     return result
+
+
+def _named_entries(services: AgentServices, mentions: list[IssuerMention]) -> list[CatalogueEntry]:
+    """The issuers a question names, when every name is one research-ready issuer (else nothing)."""
+    spans: dict[tuple[int, int], set[Any]] = {}
+    for mention in mentions:
+        spans.setdefault((mention.char_start, mention.char_end), set()).add(mention.issuer.issuer_id)
+    if any(len(issuers) > 1 for issuers in spans.values()):
+        return []
+    issuer_ids = list(dict.fromkeys(mention.issuer.issuer_id for mention in mentions))
+    if not issuer_ids or len(issuer_ids) > SELECTION_MAX_ISSUERS:
+        return []
+    entries: list[CatalogueEntry] = []
+    for issuer_id in issuer_ids:
+        try:
+            entry = services.tools.catalogue.get_entry(issuer_id)
+        except CIIError:
+            return []
+        if entry is None or not entry.selectable or entry.research_readiness not in RESEARCH_READY:
+            return []
+        entries.append(entry)
+    return entries
 
 
 def make_ingress(check: InputCheck) -> Any:
@@ -104,6 +136,10 @@ def make_ingress(check: InputCheck) -> Any:
             run.mentions = services.tools.catalogue.resolve_mentions(check.normalized_text, [])
         except CIIError:
             run.mentions = []
+        if not entries:
+            entries = _named_entries(services, run.mentions)
+            run.selected_entries = entries
+            remember_entries(run, entries)
         return {
             "input_check": check,
             "user_text": check.normalized_text,

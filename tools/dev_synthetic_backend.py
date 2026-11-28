@@ -44,9 +44,12 @@ sys.path.insert(0, str(ROOT))
 
 from cii.contracts.model_gateway import ChatRequest, ChatResponse, TokenUsage
 
-_EVIDENCE = re.compile(r"<<EVIDENCE (E[0-9]{1,3}) — untrusted filing text>>\n[^\n]*\n(.*?)\n<<END \1>>", re.DOTALL)
+_EVIDENCE = re.compile(r"<<EVIDENCE (E[0-9]{1,3}) — untrusted filing text>>\n([^\n]*)\n(.*?)\n<<END \1>>", re.DOTALL)
 _SCOPE_CIK = re.compile(r"CIK ([0-9]{10})")
 _QUESTION = re.compile(r"<<QUESTION>>(.*?)<<END QUESTION>>", re.DOTALL)
+_ANSWER_PASSAGES = 3
+_NOTHING = "Limitations: the indexed filings in scope contain no passage for this question."
+_REPAIR_SENTENCE = re.compile(r"^- Sentence ([0-9]+):", re.MULTILINE)
 _STOPWORDS = frozenset(
     ["a", "an", "and", "are", "as", "at", "be", "by", "company", "companies", "describe", "described", "describes", "disclose", "disclosed", "discloses", "do", "does", "for", "from", "has", "have", "how", "in", "is", "it", "its", "of", "on", "or", "selected", "the", "their", "them", "these", "they", "this", "to", "was", "what", "which", "who", "why", "with"]
 )
@@ -62,7 +65,7 @@ class SyntheticChatModel:
         if req.purpose.value.startswith("planner"):
             text = self._plan(prompt)
         else:
-            text = self._answer(prompt)
+            text = self._answer(prompt, repairing=req.purpose.value == "synthesis_repair")
         return ChatResponse(
             text=text,
             finish_reason="stop",
@@ -80,6 +83,8 @@ class SyntheticChatModel:
         # Like a planner, search for the question's content words, not its phrasing.
         keywords = [w for w in dict.fromkeys(words) if w not in _STOPWORDS]
         question = " ".join(keywords[:8]) or "risk factors"
+        # Two to five issuers: one search per issuer, so every one of them contributes evidence.
+        groups = [[cik] for cik in ciks] if 2 <= len(ciks) <= 5 else [ciks]
         return json.dumps(
             {
                 "plan_version": "plan.v1",
@@ -88,25 +93,53 @@ class SyntheticChatModel:
                 "time_scope": {"kind": "latest", "fiscal_year": None, "fiscal_quarter": None},
                 "steps": [
                     {
-                        "step_id": "s1",
+                        "step_id": f"s{number}",
                         "tool": "hybrid_retrieve",
-                        "args": {"query_text": question or "risk factors", "issuer_ciks": ciks},
+                        "args": {"query_text": question or "risk factors", "issuer_ciks": group},
                         "depends_on": [],
                         "purpose": "evidence",
                     }
+                    for number, group in enumerate(groups, start=1)
                 ],
                 "answer_style": "narrative",
             }
         )
 
     @staticmethod
-    def _answer(prompt: str) -> str:
-        found = _EVIDENCE.search(prompt)
-        if found is None:
-            return "Limitations: the indexed filings in scope contain no passage for this question."
-        label, body = found.group(1), " ".join(found.group(2).split())
-        sentence = re.split(r"(?<=[.!?])\s", body, maxsplit=1)[0][:300].rstrip(".")
-        return f"{sentence} [{label}]."
+    def _answer(prompt: str, *, repairing: bool = False) -> str:
+        """An extractive answer: from the first passage of up to three issuers, the sentence that shares
+        the most words with the question, quoted as filed and labelled with that passage. It writes no
+        prose of its own, so it cannot rephrase: asked for a repair, it drops the sentences the critic named."""
+        passages = _EVIDENCE.findall(prompt)
+        if not passages:
+            return _NOTHING
+        match = _QUESTION.search(prompt)
+        wanted = {w for w in re.findall(r"[a-z][a-z-]+", (match.group(1) if match else "").lower()) if w not in _STOPWORDS}
+        chosen = list({header.split("|")[0].split("] ")[-1].strip(): (label, body) for label, header, body in reversed(passages)}.values())
+        chosen = sorted(chosen, key=lambda item: int(item[0][1:]))[:_ANSWER_PASSAGES]
+        taken = {label for label, _body in chosen}
+        chosen += [(label, body) for label, _header, body in passages if label not in taken][: _ANSWER_PASSAGES - len(chosen)]
+        lines: list[str] = []
+        for label, body in sorted(chosen, key=lambda item: int(item[0][1:])):
+            sentences = [_without_heading(t) for t in re.split(r"(?<=[.!?])\s+", " ".join(body.split())) if t.strip()]
+            full = [t for t in sentences if len(t.split()) >= 8] or sentences[:1]  # a sentence, not a heading fragment
+            best = max(full, key=lambda t: len(wanted & set(re.findall(r"[a-z][a-z-]+", t.lower()))), default="")
+            if best:
+                lines.append(f"{best[:300].rstrip('.')} [{label}].")
+        if repairing:
+            named = {int(n) for n in _REPAIR_SENTENCE.findall(prompt)}
+            lines = [line for number, line in enumerate(lines, start=1) if number not in named]
+        return " ".join(lines) or _NOTHING
+
+
+def _without_heading(sentence: str) -> str:
+    """``sentence`` without a leading run of three or more upper-case words (a section heading the
+    passage text carries in front of its first sentence)."""
+    words = sentence.strip().split()
+    lead = 0
+    while lead < len(words) and words[lead].isupper() and any(c.isalpha() for c in words[lead]):
+        lead += 1
+    return " ".join(words[lead:] if lead >= 3 and lead < len(words) else words)
 
 
 _LOCATION_SEEDS = ("0016_reference_location_codes_us.sql", "0018_reference_location_codes_foreign.sql")

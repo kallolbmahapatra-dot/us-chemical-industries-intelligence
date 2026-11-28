@@ -11,7 +11,8 @@ Guarantees:
 * ``search`` applies the J §3.1 filters (excluded and review-required issuers only when their
   classification is requested), sorts by name then CIK (stable) and paginates;
 * ``resolve_mentions`` is deterministic alias matching (CIK, ticker, current and former names)
-  within a scope; it never calls a model; an ambiguous span yields one mention per issuer;
+  within a scope, or, without one, over the catalogued issuers that still report to the SEC; it
+  never calls a model; an ambiguous span yields one mention per issuer;
 * ``research_ready_scope`` implements ADR-0017 D-04: user-selected research-ready issuers first
   in the user's order, then the remaining research-ready issuers by most recent qualifying filing
   date (``latest_tracked_filing_date``: the latest 10-K, 10-Q or selected 8-K in the availability
@@ -125,6 +126,11 @@ def entry_from_row(row: CatalogueRow, *, now: datetime, stale_after_hours: int) 
 def is_research_ready(entry: CatalogueEntry) -> bool:
     """Glossary §7: selectable and at least one indexed filing."""
     return entry.selectable and entry.research_readiness == "indexed"
+
+
+_NOT_REPORTING = frozenset(
+    {SecReportingStatus.inactive, SecReportingStatus.deregistered, SecReportingStatus.never_periodic}
+)
 
 
 @dataclass(frozen=True)
@@ -361,6 +367,9 @@ class RepositoryCatalogueQuery:
             )
         return order_research_ready(self._entries(), selected, limit)
 
+    def discovered_count(self) -> int:
+        return len(self._repo.list_issuers())
+
     def research_ready_entries(self) -> list[CatalogueEntry]:
         return sorted((e for e in self._entries() if is_research_ready(e)), key=_recency)
 
@@ -368,7 +377,14 @@ class RepositoryCatalogueQuery:
 
     def resolve_mentions(self, text: str, within: list[UUID]) -> list[IssuerMention]:
         scope = set(within)
-        issuers = [i for i in self._repo.list_issuers() if not scope or i.issuer_id in scope]
+        # Over the whole catalogue only issuers that still report can be meant: a census catalogue
+        # holds many deregistered namesakes and former subsidiaries ("Linde Inc" next to "Linde
+        # plc"), and a question about a company is about the one that files today.
+        issuers = [
+            i
+            for i in self._repo.list_issuers()
+            if (i.issuer_id in scope if scope else i.sec_reporting_status not in _NOT_REPORTING)
+        ]
         refs = {
             i.issuer_id: IssuerRef(issuer_id=i.issuer_id, cik=i.cik, name=i.current_name)
             for i in issuers

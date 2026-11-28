@@ -353,6 +353,9 @@ class FakeCatalogue:
                     )
         return found
 
+    def discovered_count(self) -> int:
+        return len(self.entries)
+
     def research_ready_entries(self) -> list[CatalogueEntry]:
         return [e for e in self.entries.values() if e.research_readiness in ("indexed", "facts_only")]
 

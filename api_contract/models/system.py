@@ -52,7 +52,10 @@ _NOT_REPORTED = "Not reported by this API version."
 
 
 class CatalogueCounts(ApiModel):
-    total_discovered: Measure
+    total_discovered: Measure = Field(
+        description="Issuers found by SEC discovery (census, seed list or nomination), whatever their SEC status "
+        "and classification. The catalogue pages list only the active issuers of a public classification."
+    )
     research_ready: Measure
     partial: Measure
     unavailable: Measure

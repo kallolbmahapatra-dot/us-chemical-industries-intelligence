@@ -174,6 +174,8 @@ HELP_CUE: Final = re.compile(
 ISSUER_SPECIFIC_CUE: Final = re.compile(
     r"\b(?:the\s+company|this\s+company|the\s+issuer|this\s+issuer|its|their|the\s+firm)\b", _F
 )
+# One unnamed company ("the company", "this issuer"): needs a company in scope to mean anything.
+SINGLE_ISSUER_CUE: Final = re.compile(r"\b(?:the|this|that)\s+(?:company|issuer|firm|registrant)\b", _F)
 LEGAL_QUESTION: Final = re.compile(
     r"\b(?:in\s+compliance|compliant|comply|complies|violat\w+|liable|liability|illegal|unlawful|"
     r"breach\w*|broke\s+the\s+law|guilty|legal(?:ly)?\s+responsible)\b",
@@ -371,6 +373,7 @@ __all__ = [
     "QUESTION_ABOUT_EMBEDDED_TEXT",
     "ROLE_MARKER",
     "SECRET_PATTERNS",
+    "SINGLE_ISSUER_CUE",
     "TEMPLATE_TOKENS",
     "injection_spans",
     "luhn_valid",

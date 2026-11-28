@@ -458,7 +458,8 @@ class PublicApi:
         inactive = "Aggregate research activity is not reported by the backend yet."
         data = ws.DashboardSummary(
             catalogue=ws.CatalogueCounts(
-                total_discovered=m.measure(len(entries)),
+                # every issuer discovery found, not only the active public ones the catalogue pages list
+                total_discovered=m.measure(max(public.discovered_count(), len(entries))),
                 research_ready=m.measure(sum(ready.values())),
                 partial=m.measure(tiers.count("B")),
                 unavailable=m.measure(tiers.count("C")),

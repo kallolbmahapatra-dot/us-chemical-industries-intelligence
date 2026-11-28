@@ -135,8 +135,9 @@ def test_filing_index_states_come_from_the_serving_index_entries() -> None:
 def test_markdown_shows_every_funnel_step_and_the_company_table() -> None:
     catalogue, issuers, filings, decisions = _world()
     text = render_markdown(build_report(_query(catalogue, issuers, filings, decisions, [])), title="T")
-    for label in ("| **Eligible** | **5**", "| **Ingested** | **4**", "| **Searchable** | **4**", "Distinct eligible companies | 4"):
+    for label in ("| **Eligible** | **5**", "| **Ingested** | **4**", "| **Searchable** | **4**", "| **Distinct eligible companies** | **4**"):
         assert label in text
+    assert "| Distinct companies, searchable | 3 |" in text  # FACTS ONLY CO is eligible but not searchable
     assert "| 0000000003 | REVIEW CO |" in text  # review-required issuers are listed, marked not eligible
     assert "GONE CO" not in text  # not SEC-active
 
@@ -170,3 +171,32 @@ def test_co_registrants_across_years_are_counted_once_and_keep_the_first_header_
     [dup] = report["same_company"]
     assert (dup["name"], dup["same_company_as"]) == ("HUNTSMAN INTERNATIONAL LLC", "Huntsman CORP")
     assert "0001437749-26-004524" in dup["evidence"]  # the latest combined report is cited
+
+
+def test_distinct_companies_are_split_by_classification_source_and_searchability() -> None:
+    """The core versus adjacent breakdown counts a company once, by the issuer that represents it."""
+    parent = _issuer("0000059255", "VALHI INC", cls="core")
+    kronos = _issuer("0001257640", "KRONOS WORLDWIDE INC", cls="core")
+    paint = _issuer("0000089800", "SYNTHETIC PAINT CO", cls="adjacent")
+    paint.update(current_sic="5200", discovery_presence="nominated", business_category="paints_coatings")
+    molder = _issuer("0001026655", "SYNTHETIC COMPOUNDS INC", cls="adjacent", readiness="facts_only")
+    molder.update(current_sic="3089", business_category="plastics_conversion")
+    catalogue = [parent, kronos, paint, molder]
+    filings = [
+        _filing(parent, "0000059255-26-000010"), _filing(kronos, "0001257640-26-000011"),
+        _filing(paint, "0000089800-26-000008"), _filing(molder, "0001026655-26-000009", parsed=False),
+    ]
+    relationship = Relationship("0001257640", "0000059255", "subsidiary_of", "https://www.sec.gov/x.htm", "majority-owned subsidiary")
+    report = build_report(_query(catalogue, catalogue, filings, [], []), relationships=[relationship])
+    funnel = report["funnel"]
+    assert (funnel["eligible"], funnel["distinct_eligible_companies"]) == (4, 3)
+    assert funnel["eligible_by_classification"] == {"adjacent": 2, "core": 2}
+    assert funnel["distinct_by_classification"] == {"adjacent": 2, "core": 1}  # Valhi and Kronos are one core company
+    assert (funnel["distinct_ingested_companies"], funnel["distinct_searchable_companies"]) == (2, 2)
+    assert funnel["eligible_by_discovery_source"] == {"sic_2800_2899": 2, "nominated": 1, "supplemental_sic": 1}
+    assert funnel["eligible_by_business_category"]["adjacent/paints_coatings"] == 1
+    rows = {c["cik"]: c for c in report["companies"]}
+    assert rows["0001257640"]["same_company_as"] == "VALHI INC" and rows["0000059255"]["same_company_as"] is None
+    assert rows["0000089800"]["discovery_source"] == "nominated" and rows["0001026655"]["discovery_source"] == "supplemental_sic"
+    text = render_markdown(report, title="T")
+    assert "| adjacent / plastics_conversion | 1 |" in text and "| VALHI INC |" in text

@@ -111,7 +111,10 @@ class ResearchRequest(RequestModel):
         default="selected",
         description="'selected': only the listed issuers. 'industry': selected first, then fill to the cap "
         "from the remaining research-ready issuers: when more of them exist than fit, the ones whose indexed "
-        "filings match the question best; then by latest qualifying filing date, CIK ascending.",
+        "filings match the question best; then by latest qualifying filing date, CIK ascending. With no "
+        "research-ready issuer listed, a question that names research-ready issuers (at most five, each name one "
+        "company) is answered from those, and a question that names none from the research-ready catalogue as "
+        "for 'industry'; the answer's context reports the issuers used.",
     )
     filters: ResearchFilters = Field(default_factory=ResearchFilters)
     mode: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]{1,30}$")
