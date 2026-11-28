@@ -60,8 +60,17 @@ class SystemStatusService:
         clock: Clock | None = None,
         cache_s: float = 30.0,
         monotonic: Callable[[], float] = time.monotonic,
+        serving_index: Callable[[], bool] | None = None,
+        research_unavailable: str | None = None,
     ) -> None:
         self._providers = providers
+        # ``serving_index`` re-checks whether a serving index exists (cached like the database
+        # probe): an index activated after the process started must be noticed without a restart.
+        self._serving_index = serving_index
+        self._serving_cached: tuple[float, bool] | None = None
+        # The composition root's own reason why research is off: status must never report chat
+        # as available while ``ask`` refuses it.
+        self._research_unavailable = research_unavailable
         self._mode = mode
         self._database = database
         self._catalogue_as_of = catalogue_as_of
@@ -70,6 +79,22 @@ class SystemStatusService:
         self._monotonic = monotonic
         self._lock = threading.Lock()
         self._cached: tuple[float, ComponentStatus] | None = None
+
+    def _serving_index_known(self) -> bool:
+        if self._serving_index is None:
+            return self._providers.serving_index_known
+        now = self._monotonic()
+        with self._lock:
+            cached = self._serving_cached
+            if cached is not None and now - cached[0] < self._cache_s:
+                return cached[1]
+        try:
+            known = bool(self._serving_index())
+        except Exception:  # noqa: BLE001 - an unanswerable probe means "not known"
+            known = False
+        with self._lock:
+            self._serving_cached = (now, known)
+        return known
 
     def _database_status(self) -> ComponentStatus:
         now = self._monotonic()
@@ -168,8 +193,11 @@ class SystemStatusService:
             reasons.append("the model services are not configured")
         if not providers.vector_store_configured:
             reasons.append("the retrieval index is not configured")
-        if not providers.serving_index_known:
+        if not self._serving_index_known():
             reasons.append("no retrieval index is serving yet")
+        if self._research_unavailable and not reasons:
+            reasons.append(self._research_unavailable.removeprefix(
+                "Research chat is unavailable: ").rstrip("."))
         database_ok = components[0].state in ("available", "not_configured")
         return SystemStatus(
             mode=self._mode,

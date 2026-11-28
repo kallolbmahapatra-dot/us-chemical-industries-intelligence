@@ -455,7 +455,7 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
         eligibility_rules=eligibility_rules,
         availability_rules=availability_rules,
         clock=clock,
-        candidate_ciks=tuple(overrides.candidate_ciks),
+        candidate_ciks=tuple(overrides.candidate_ciks) or settings.discovery_seed_ciks,
     )
     chunk_texts = ArtifactChunkTextReader(documents, artifacts)
     token_counter = overrides.token_counter or build_token_counter(settings)
@@ -721,6 +721,8 @@ def build_container(app: Application, *, expose_docs: bool = True) -> ServiceCon
         mode=ServiceMode.live,
         database=app.database if isinstance(app.database, SqlAlchemyDatabase) else None,
         clock=app.clock,
+        serving_index=lambda: _serving_index_known(app),
+        research_unavailable=app.unavailable.get("research"),
     )
     public = PublicReadService(
         app.catalogue,
