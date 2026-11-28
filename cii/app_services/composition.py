@@ -67,6 +67,7 @@ from cii.app_services.status import ProviderConfiguration, SystemStatusService, 
 from cii.catalogue.availability import RuleBasedAvailabilityService
 from cii.catalogue.discovery import RuleBasedDiscoveryService
 from cii.catalogue.eligibility import RuleBasedEligibilityService
+from cii.catalogue.item1 import Item1ExcerptProvider
 from cii.catalogue.pg_repo import PostgresCatalogueReadModel, PostgresCatalogueRepository
 from cii.catalogue.query import RepositoryCatalogueQuery
 from cii.catalogue.readmodel import InMemoryCatalogueReadModel
@@ -404,8 +405,13 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
     )
     eligibility_rules = load_eligibility_rules()
     availability_rules = load_availability_rules()
+    item1_excerpts = Item1ExcerptProvider(filings)
     eligibility = RuleBasedEligibilityService(
-        catalogue_repo, eligibility_rules, clock=clock, filings=filings
+        catalogue_repo,
+        eligibility_rules,
+        clock=clock,
+        filings=filings,
+        item1_excerpts=item1_excerpts,
     )
 
     # --- documents and ingestion -------------------------------------------------------------------
@@ -458,6 +464,7 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
         candidate_ciks=tuple(overrides.candidate_ciks) or settings.discovery_seed_ciks,
     )
     chunk_texts = ArtifactChunkTextReader(documents, artifacts)
+    item1_excerpts.bind(documents, chunk_texts)
     token_counter = overrides.token_counter or build_token_counter(settings)
     planner = TokenBudgetDenseUnitPlanner(
         token_counter,

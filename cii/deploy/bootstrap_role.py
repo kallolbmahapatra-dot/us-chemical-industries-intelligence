@@ -217,6 +217,7 @@ def _work(env: dict[str, str], state: BootstrapState) -> None:
             )
             max_issuers = env.get("CII_BOOTSTRAP_MAX_ISSUERS", "").strip()
             plan = loader.BootstrapPlan(
+                census=env.get("CII_BOOTSTRAP_CENSUS", "").strip().lower() in ("1", "true", "yes"),
                 forms=forms or (FormFamily.form_10k,),
                 per_form=int(env.get("CII_BOOTSTRAP_PER_FORM", "1") or 1),
                 max_issuers=int(max_issuers) if max_issuers else None,

@@ -71,7 +71,9 @@ manual_decisions:
   material_change_triggers: [sic_changed, entity_type_changed, relationship_merged_into, relationship_duplicate_of, nomination_added]
 
 domicile:                                                 # D-08
-  rule_version: "domicile.v1"
+  rule_version: "domicile.v1.1"
+  # v1.1: when submissions has no stateOfIncorporation, the issuer's own STATE OF INCORPORATION from its
+  # latest stored SGML filing header is used (SEC leaves the submissions field empty for some domestic filers).
   us_domiciled: "incorporation code maps to a US state or DC"
   us_territories_flag: true                               # PR, GU, VI, AS, MP reported separately
   reference_table: cii.ref_edgar_location_code            # snapshot of SEC EDGAR state and country codes

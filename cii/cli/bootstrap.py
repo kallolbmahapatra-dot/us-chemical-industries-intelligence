@@ -53,7 +53,9 @@ from cii.contracts.enums import (
     FormFamily,
     IndexPurpose,
     IndexStatus,
+    IndustryClassification,
     PublishedTier,
+    SecReportingStatus,
 )
 from cii.contracts.errors import CIIError
 from cii.contracts.filing import FilingQuery
@@ -90,6 +92,7 @@ CANARY_TEXT = (
     "and cash flow from operations in its annual report on Form 10-K."
 )
 _PUBLISHABLE = (PublishedTier.A, PublishedTier.B)
+_INGEST_TIERS = (*_PUBLISHABLE, PublishedTier.REVIEW_REQUIRED)
 _MAX_BUILD_ROUNDS = 50
 
 Progress = Callable[[dict[str, Any]], None]
@@ -119,6 +122,8 @@ def canary_hash(vector: Sequence[float]) -> str:
 
 @dataclasses.dataclass(frozen=True, slots=True)
 class BootstrapPlan:
+    # census: discover from SEC's bulk submissions.zip (ADR-0006); False: the seed CIK list
+    census: bool = False
     forms: tuple[FormFamily, ...] = (FormFamily.form_10k,)
     per_form: int = 1
     max_issuers: int | None = None
@@ -163,79 +168,63 @@ def run_bootstrap(
         progress({"event": event, "elapsed_s": round(time.monotonic() - started, 1), **fields})
 
     # 1. discovery ---------------------------------------------------------------------------
-    emit("discovery_started", seeds=len(seed_ciks))
-    summary = app.discovery.run_discovery(DiscoverySource(kind=DiscoverySourceKind.submissions_api))
-    emit("discovery_finished", counts=summary.counts)
+    if plan.census:
+        emit("discovery_started", source="bulk_submissions_zip")
+        summary = app.discovery.run_discovery(
+            DiscoverySource(kind=DiscoverySourceKind.bulk_submissions_zip)
+        )
+    else:
+        emit("discovery_started", source="submissions_api", seeds=len(seed_ciks))
+        summary = app.discovery.run_discovery(
+            DiscoverySource(kind=DiscoverySourceKind.submissions_api)
+        )
+    emit("discovery_finished", status=summary.status.value, counts=summary.counts)
     known = {issuer.cik: issuer for issuer in app.catalogue_repo.list_issuers()}
     _import_reviews(app, set(known), emit, report)
-    ciks = [cik for cik in seed_ciks if cik in known]
-    report.discovered = len(ciks)
+    ciks = _evaluation_universe(app, plan, seed_ciks)
+    report.discovered = len(known)
     if plan.max_issuers is not None:
         ciks = ciks[: plan.max_issuers]
+    emit("evaluation_universe", issuers=len(ciks))
 
     # 2. availability (download test + Company Facts) ------------------------------------------
-    publishable: list[tuple[str, UUID]] = []
-    for cik in ciks:
+    tiers = {cik: _evaluate(app, cik, report, emit) for cik in ciks}
+    report.evaluated = sum(1 for tier in tiers.values() if tier is not None)
+
+    # 3. ingestion: publishable issuers, plus issuers awaiting classification review (their Item 1
+    #    is the evidence for the review and for the keyword signals) ------------------------------
+    to_ingest = [cik for cik, tier in tiers.items() if tier in _INGEST_TIERS]
+    ingested_by_cik: dict[str, list[UUID]] = {}
+    for cik in to_ingest:
+        ingested_by_cik[cik] = _ingest_latest(app, plan, cik, report, emit)
+
+    # 3b. eligibility again, now with the Item 1 excerpt; then availability for changed issuers,
+    #     and domicile for issuers whose submissions omit it (their headers are now stored) -------
+    for cik in to_ingest:
         issuer_id = issuer_id_for(cik)
         try:
-            result = app.availability.evaluate(issuer_id, download_test=True)
+            decision = app.eligibility.evaluate(issuer_id)
         except CIIError as exc:
-            report.errors.append(f"availability {cik}: {_error_slug(exc)}")
-            emit("availability_failed", cik=cik, error=_error_slug(exc))
+            report.errors.append(f"eligibility {cik}: {_error_slug(exc)}")
             continue
-        report.evaluated += 1
-        emit(
-            "availability_evaluated",
-            cik=cik,
-            tier=result.published_tier.value,
-            companyfacts=result.companyfacts_status.value,
-            reasons=[reason.value for reason in result.failure_reasons][:5],
-        )
-        if result.published_tier in _PUBLISHABLE:
-            publishable.append((cik, issuer_id))
-    report.publishable = len(publishable)
-
-    # 3. ingestion -----------------------------------------------------------------------------
-    ingested: list[UUID] = []
-    for cik, issuer_id in publishable:
-        for family in plan.forms:
-            filings = app.filings.list_filings(
-                FilingQuery(issuer_ids=[issuer_id], form_families=[family], limit=25)
+        issuer = app.catalogue_repo.get_issuer(issuer_id)
+        unknown_domicile = issuer is not None and issuer.us_domiciled is None
+        if unknown_domicile:
+            try:
+                app.discovery.refresh_issuer(cik)
+            except CIIError as exc:
+                report.errors.append(f"domicile {cik}: {_error_slug(exc)}")
+        if decision is not None or unknown_domicile:
+            emit(
+                "eligibility_reevaluated",
+                cik=cik,
+                classification=decision.classification.value if decision else None,
+                reasons=list(decision.reason_codes)[:5] if decision else [],
             )
-            originals = [filing for filing in filings if not filing.is_amendment]
-            for filing in originals[: plan.per_form]:
-                report.filings_selected += 1
-                try:
-                    outcome = app.ingestion.ingest_filing(filing.filing_id)
-                except CIIError as exc:
-                    report.filings_failed += 1
-                    report.errors.append(f"ingest {filing.accession_number}: {_error_slug(exc)}")
-                    emit(
-                        "ingest_failed",
-                        cik=cik,
-                        accession=filing.accession_number,
-                        error=_error_slug(exc),
-                    )
-                    continue
-                if outcome.error_code is not None:
-                    report.filings_failed += 1
-                    report.errors.append(f"ingest {filing.accession_number}: {outcome.error_code}")
-                    emit(
-                        "ingest_failed",
-                        cik=cik,
-                        accession=filing.accession_number,
-                        error=str(outcome.error_code),
-                    )
-                    continue
-                report.filings_ingested += 1
-                ingested.append(filing.filing_id)
-                emit(
-                    "filing_ingested",
-                    cik=cik,
-                    form=filing.form,
-                    accession=filing.accession_number,
-                    filing_date=filing.filing_date.isoformat(),
-                )
+            tiers[cik] = _evaluate(app, cik, report, emit)
+    publishable = [cik for cik, tier in tiers.items() if tier in _PUBLISHABLE]
+    report.publishable = len(publishable)
+    ingested = [fid for cik in publishable for fid in ingested_by_cik.get(cik, [])]
 
     # 4. serving index -------------------------------------------------------------------------
     if not plan.build_index:
@@ -261,6 +250,89 @@ def run_bootstrap(
         emit("index_failed", error=_error_slug(exc))
     emit("bootstrap_finished", report=report.as_dict())
     return report
+
+
+def _evaluation_universe(
+    app: Application, plan: BootstrapPlan, seed_ciks: Sequence[str]
+) -> list[str]:
+    """Issuers whose availability is evaluated: every active operating candidate not excluded.
+
+    Census runs evaluate the whole catalogue; seed runs keep their seed order. Inactive issuers,
+    non-operating entities and excluded classifications are reported, never evaluated.
+    """
+    issuers = {issuer.cik: issuer for issuer in app.catalogue_repo.list_issuers()}
+    order = list(seed_ciks) if not plan.census else sorted(issuers)
+    universe: list[str] = []
+    for cik in order:
+        issuer = issuers.get(cik)
+        if issuer is None:
+            continue
+        if issuer.sec_reporting_status is not SecReportingStatus.active:
+            continue
+        if issuer.entity_type not in (None, "operating"):
+            continue
+        if issuer.classification is IndustryClassification.excluded:
+            continue
+        universe.append(cik)
+    return universe
+
+
+def _evaluate(
+    app: Application, cik: str, report: BootstrapReport, emit: Callable[..., None]
+) -> PublishedTier | None:
+    try:
+        result = app.availability.evaluate(issuer_id_for(cik), download_test=True)
+    except CIIError as exc:
+        report.errors.append(f"availability {cik}: {_error_slug(exc)}")
+        emit("availability_failed", cik=cik, error=_error_slug(exc))
+        return None
+    emit(
+        "availability_evaluated",
+        cik=cik,
+        tier=result.published_tier.value,
+        companyfacts=result.companyfacts_status.value,
+        reasons=[reason.value for reason in result.failure_reasons][:5],
+    )
+    return result.published_tier
+
+
+def _ingest_latest(
+    app: Application,
+    plan: BootstrapPlan,
+    cik: str,
+    report: BootstrapReport,
+    emit: Callable[..., None],
+) -> list[UUID]:
+    ingested: list[UUID] = []
+    issuer_id = issuer_id_for(cik)
+    for family in plan.forms:
+        filings = app.filings.list_filings(
+            FilingQuery(issuer_ids=[issuer_id], form_families=[family], limit=25)
+        )
+        originals = [filing for filing in filings if not filing.is_amendment]
+        for filing in originals[: plan.per_form]:
+            report.filings_selected += 1
+            error: str | None = None
+            try:
+                outcome = app.ingestion.ingest_filing(filing.filing_id)
+                error = str(outcome.error_code) if outcome.error_code is not None else None
+            except CIIError as exc:
+                error = _error_slug(exc)
+            if error is not None:
+                report.filings_failed += 1
+                report.errors.append(f"ingest {filing.accession_number}: {error}")
+                emit("ingest_failed", cik=cik, accession=filing.accession_number, error=error)
+                continue
+            report.filings_ingested += 1
+            ingested.append(filing.filing_id)
+            emit(
+                "filing_ingested",
+                cik=cik,
+                form=filing.form,
+                accession=filing.accession_number,
+                filing_date=filing.filing_date.isoformat(),
+            )
+    return ingested
 
 
 def _import_reviews(
@@ -376,6 +448,11 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--per-form", type=int, default=1, help="filings per form family (1-8)")
     parser.add_argument("--max-issuers", type=int, default=None, help="limit the issuers evaluated")
     parser.add_argument("--skip-index", action="store_true", help="stop after ingestion")
+    parser.add_argument(
+        "--census",
+        action="store_true",
+        help="discover from SEC's bulk submissions.zip instead of the seed CIK list (ADR-0006)",
+    )
     parser.add_argument("--index-id", default=DEFAULT_INDEX_ID)
     return parser
 
@@ -387,6 +464,7 @@ def plan_from_args(args: argparse.Namespace) -> BootstrapPlan:
     if not 1 <= args.per_form <= 8:
         raise ConfigurationError("--per-form must be between 1 and 8")
     return BootstrapPlan(
+        census=args.census,
         forms=forms,
         per_form=args.per_form,
         max_issuers=args.max_issuers,
