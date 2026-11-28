@@ -101,5 +101,10 @@ class CatalogueQuery(Protocol):
         issuers by most recent qualifying filing date, ties broken by CIK ascending."""
         ...
 
+    def research_ready_entries(self) -> list[CatalogueEntry]:
+        """Every research-ready issuer (no cap), most recent qualifying filing first, ties by
+        CIK ascending. Used to choose an industry scope when there are more than the cap."""
+        ...
+
 
 __all__ = ["AvailabilityService", "CatalogueQuery", "DiscoveryService", "EligibilityService"]

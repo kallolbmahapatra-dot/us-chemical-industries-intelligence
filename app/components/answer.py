@@ -217,7 +217,7 @@ def render_answer(
         for n, cik in enumerate(ctx.effective, start=1):
             f = names.get(cik)
             who = plain(f.issuer_name) if f else code(cik)
-            origin = "you selected" if cik in ctx.user_selected else "added by most recent filing"
+            origin = "you selected" if cik in ctx.user_selected else "added for this question"
             fresh = ""
             if f:
                 fresh = f" · latest filing {fmt_date(f.latest_filing_date)} · checked {plain(fmt_utc(f.availability_checked_at))}" + (" · **stale**" if f.stale else "")

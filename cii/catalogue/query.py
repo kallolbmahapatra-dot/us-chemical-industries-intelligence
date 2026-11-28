@@ -361,6 +361,9 @@ class RepositoryCatalogueQuery:
             )
         return order_research_ready(self._entries(), selected, limit)
 
+    def research_ready_entries(self) -> list[CatalogueEntry]:
+        return sorted((e for e in self._entries() if is_research_ready(e)), key=_recency)
+
     # --- mentions -------------------------------------------------------------------------
 
     def resolve_mentions(self, text: str, within: list[UUID]) -> list[IssuerMention]:
@@ -450,13 +453,14 @@ def order_research_ready(
             ordered.append(entry)
     chosen = {e.issuer.issuer_id for e in ordered}
     rest = [e for e in ready.values() if e.issuer.issuer_id not in chosen]
-
-    def recency(e: CatalogueEntry) -> tuple[int, int, str]:
-        filed: date | None = e.latest_tracked_filing_date
-        return (0 if filed else 1, -(filed.toordinal() if filed else 0), e.issuer.cik)
-
-    ordered.extend(sorted(rest, key=recency))
+    ordered.extend(sorted(rest, key=_recency))
     return ordered[:cap]
+
+
+def _recency(e: CatalogueEntry) -> tuple[int, int, str]:
+    """D-04 rules 2 and 3: most recent qualifying filing first, undated last, CIK ascending."""
+    filed: date | None = e.latest_tracked_filing_date
+    return (0 if filed else 1, -(filed.toordinal() if filed else 0), e.issuer.cik)
 
 
 __all__ = [

@@ -443,6 +443,15 @@ def cmd_refresh(args: argparse.Namespace) -> int:
                 payload={"issuer_ids": [str(issuer_id_for(cik))], "download_test": True},
             ))
             print(json.dumps({"event": "refresh_requested", "cik": cik, "job_id": str(ref.job_id), "deduplicated": ref.deduplicated}), flush=True)
+        for accession in args.ingest_accession or []:
+            filing = app.filings.get_filing(accession.strip())
+            ref = app.jobs.enqueue(JobSpec(
+                job_type=JobType.filing_ingest, subject_type=JobSubjectType.filing, subject_key=filing.accession_number,
+                idempotency_key=f"filing_ingest:{filing.accession_number}", requested_by="local-census",
+                payload={"filing_id": str(filing.filing_id)},
+            ))
+            print(json.dumps({"event": "ingest_requested", "accession": filing.accession_number, "form": filing.form,
+                              "job_id": str(ref.job_id), "deduplicated": ref.deduplicated}), flush=True)
         handlers = dict(job_handlers(app))
         if args.only:
             wanted = {JobType(name.strip()) for name in args.only.split(",") if name.strip()}
@@ -538,6 +547,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     common(refresh)
     providers(refresh)
     refresh.add_argument("--cik", action="append", help="issuer to refresh (repeatable)")
+    refresh.add_argument("--ingest-accession", action="append", help="queue the ingestion of this tracked filing (repeatable)")
     refresh.add_argument("--only", default=None, help="comma-separated job types this run handles (default: all)")
     refresh.add_argument("--simulate-archive-outage", action="store_true", help="SEC document archive answers 503")
     refresh.add_argument("--max-jobs", type=int, default=200)

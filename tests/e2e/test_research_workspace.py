@@ -134,6 +134,20 @@ def test_industry_scope_without_selection_covers_twelve_issuers(app):
     assert chips.count("1. ") >= 1 and "12. " in chips and "0 selected by you · 12 added by most recent filing · cap 12" in all_text(app)
 
 
+def test_a_catalogue_larger_than_the_cap_says_that_each_question_picks_its_own_companies(app):
+    """More research-ready companies than fit: the preview is the default, the question decides the rest."""
+    open_research(app)
+    app.radio(key="cii-res-scope").set_value("industry").run()
+    ready = len(app.multiselect(key="cii-chat-picker").options)  # the picker offers exactly the research-ready companies
+    text = all_text(app)
+    assert ready > 12
+    assert f"{ready} companies are research-ready." in text
+    assert "whose filings match the question best" in text
+    # choosing companies yourself needs no such note
+    app.radio(key="cii-res-scope").set_value("selected").run()
+    assert "whose filings match the question best; the answer" not in all_text(app)
+
+
 def test_scope_preview_names_issuers_in_selection_order_then_recency(app):
     open_research(app, "PNCB", "MRDP")
     app.radio(key="cii-res-scope").set_value("industry").run()
@@ -378,7 +392,7 @@ def test_industry_answer_reports_the_applied_context_and_order(app):
     assert ans.context.effective[0] == cik_of("PNCB") and len(ans.context.effective) == 12 and len(ans.context.added_by_recency) == 11
     exp = next(e for e in app.expander if e.label == "Scope and data freshness")
     text = " ".join(m.value for m in exp.markdown)
-    assert "12** issuer(s) covered (cap 12)" in text and "you selected" in text and "added by most recent filing" in text
+    assert "12** issuer(s) covered (cap 12)" in text and "you selected" in text and "added for this question" in text
     assert "Evidence Broadened" in _html(app)
 
 

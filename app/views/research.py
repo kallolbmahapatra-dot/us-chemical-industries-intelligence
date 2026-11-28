@@ -154,7 +154,8 @@ with st.container(key="cii-chat-toolbar", horizontal=True, vertical_alignment="c
             on_change=on_scope_change,
             help=(
                 f"A question covers at most {cap.max_research_ready_issuers} research-ready companies: the ones you pick first "
-                "(in your order); 'All' then fills the rest by most recent qualifying filing, ties by CIK."
+                "(in your order). 'All' then fills the rest: when more companies are research-ready than fit, with the ones "
+                "whose filings match your question best; otherwise by most recent qualifying filing, ties by CIK."
             ),
         )
         selection.render_chat_picker(index)
@@ -171,6 +172,13 @@ with st.container(key="cii-chat-toolbar", horizontal=True, vertical_alignment="c
                 + (f" {len(plan.not_research_ready)} selected issuer(s) are not research-ready and will be left out." if plan.not_research_ready else "")
                 + (f" {len(plan.over_cap)} selected issuer(s) exceed the cap." if plan.over_cap else "")
             )
+            ready_total = sum(1 for issuer in index.values() if issuer.research_ready)
+            if scope == "industry" and ready_total > plan.cap:
+                st.caption(
+                    f"{ready_total} companies are research-ready. For each question the assistant searches all of them and "
+                    "replaces the added ones above with the companies whose filings match the question best; the answer "
+                    "lists the companies it used."
+                )
         st.divider()
         st.markdown("**Filters**")
         c1, c2 = st.columns(2)

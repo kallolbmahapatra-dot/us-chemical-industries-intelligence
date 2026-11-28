@@ -4165,6 +4165,9 @@ components:
           title: User Selected
           type: array
         added_by_recency:
+          description: 'Issuers added to fill the scope (the name is historical): the best matches for the question
+            when the catalogue has more research-ready issuers than the cap, otherwise by latest qualifying filing
+            date.'
           items:
             pattern: ^[0-9]{10}$
             type: string
@@ -4264,7 +4267,8 @@ components:
         scope:
           default: selected
           description: '''selected'': only the listed issuers. ''industry'': selected first, then fill to the cap
-            from the remaining research-ready issuers by latest qualifying filing date, CIK ascending.'
+            from the remaining research-ready issuers: when more of them exist than fit, the ones whose indexed
+            filings match the question best; then by latest qualifying filing date, CIK ascending.'
           enum:
           - selected
           - industry

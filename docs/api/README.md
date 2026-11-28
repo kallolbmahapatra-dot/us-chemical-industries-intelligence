@@ -14,7 +14,7 @@
 
 1. **Success envelope:** `meta` plus `data`. Metadata carries API version, request ID, provenance, timestamps, notice and rate-limit information.
 2. **Evidence and values:** monetary and financial values are decimal strings; missing values remain null with explicit reasons. Research facts require validated citations. Model interpretation remains distinguishable from filing facts and deterministic calculations.
-3. **Issuer scope:** backend enforces the maximum of 12 and D-04 ordering (user selection order, then most recent qualifying filing date, then CIK ascending).
+3. **Issuer scope:** backend enforces the maximum of 12 and D-04 ordering (user selection order, then most recent qualifying filing date, then CIK ascending). When more research-ready issuers exist than fit and the question covers the industry, the issuers whose indexed filings match the question best are placed after the user's selection (`ResearchAnswer.context` reports the issuers used).
 4. **Research flow:** `POST /research/queries` returns 202; the UI polls `GET /research/queries/{query_id}` within the documented bounds. SSE is an optional extension, not a v1 requirement.
 5. **Session security:** the opaque session token is a bearer credential. It is sent only in `X-CII-Session`; never put it in a URL, path, query string or logs. Advisory acceptance is `POST /sessions/current/advisory-acceptance`.
 6. **Errors:** use the documented error envelope, safe bounded messages and HTTP 429 with `Retry-After`. Never echo credentials, submitted secret values, stack traces or upstream response bodies.

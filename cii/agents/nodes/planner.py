@@ -7,13 +7,17 @@ plan. A deadline or token budget that does not allow the planner call ends the r
 ``timed_out`` / ``budget_exhausted`` (I §5); quota exhaustion ends it as ``budget_exhausted``.
 
 Industry research: the scope becomes ``CatalogueQuery.research_ready_scope(selection, limit=12)``
-(ADR-0017 D-04 ordering, D-37 cap) once the plan's intent is known (I §4.2).
+(ADR-0017 D-04 ordering, D-37 cap) once the plan's intent is known (I §4.2). When the catalogue has
+more research-ready issuers than the cap, the issuers whose indexed filings match the question best
+(``cii.agents.industry_scope``) come after the visitor's selection and before the recency fill.
 """
 
 from __future__ import annotations
 
 from typing import Any
+from uuid import UUID
 
+from cii.agents.industry_scope import rank_by_relevance
 from cii.agents.nodes.common import (
     AgentServices,
     add_error,
@@ -46,11 +50,37 @@ from cii.contracts.issuer import CatalogueEntry, IssuerRef
 from cii.contracts.model_gateway import ChatMessage
 
 
+def _relevant_issuers(services: AgentServices, run: RunContext, selected: list[UUID]) -> list[UUID]:
+    """The best-matching research-ready issuers for this question, when not all of them fit."""
+    free = INDUSTRY_SCOPE_MAX_ISSUERS - len(selected)
+    if free < 1:
+        return []
+    try:
+        ready = services.tools.catalogue.research_ready_entries()
+    except CIIError:
+        return []
+    candidates = [
+        entry.issuer.issuer_id
+        for entry in ready
+        if entry.research_readiness == "indexed" and entry.issuer.issuer_id not in selected
+    ]
+    if len(candidates) <= free:
+        return []  # everything fits: the D-04 order alone decides
+    return rank_by_relevance(
+        services.tools.retriever,
+        run.redacted_text,
+        candidates,
+        run.request.filters,
+        limit=free,
+    )
+
+
 def _industry_entries(services: AgentServices, run: RunContext) -> list[CatalogueEntry]:
     selected = [entry.issuer.issuer_id for entry in run.selected_entries]
+    preferred = [*selected, *_relevant_issuers(services, run, selected)]
     try:
         entries = services.tools.catalogue.research_ready_scope(
-            selected, limit=INDUSTRY_SCOPE_MAX_ISSUERS
+            preferred, limit=INDUSTRY_SCOPE_MAX_ISSUERS
         )
     except CIIError:
         return []

@@ -131,6 +131,9 @@ class FakeCatalogueQuery:
     def research_ready_scope(self, selected: Sequence[UUID], *, limit: int = 12) -> list[Any]:
         return [self._entries[i] for i in selected if i in self._entries][:limit]
 
+    def research_ready_entries(self) -> list[Any]:
+        return list(self._entries.values())
+
 
 class FakeAvailability:
     def __init__(self, results: dict[UUID, AvailabilityResult] | None = None) -> None:

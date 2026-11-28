@@ -478,3 +478,16 @@ def test_clock_drives_staleness_in_entries() -> None:
     world.clock.advance(timedelta(hours=48))
     assert world.query.get_entry(issuer_id).is_stale
     assert issuer_id == issuer_id_for(cik(1))
+
+
+def test_every_research_ready_issuer_is_listed_without_the_cap_in_recency_order() -> None:
+    """The pool an industry question chooses from when there are more issuers than the cap."""
+    world, ids = d04_world()
+    add(world, 900, "Facts Only Corp", facts=True, tracked=date(2026, 12, 1))
+    add(world, 901, "Tier C Corp", indexed=True, tier=PublishedTier.C, tracked=date(2026, 12, 1))
+    add(world, 902, "Review Corp", indexed=True, classification=C.review_required)
+    entries = world.query.research_ready_entries()
+    assert [e.issuer.issuer_id for e in entries] == list(reversed(ids))  # all 15, most recent first
+    assert len(entries) > RESEARCH_READY_MAX
+    # the capped scope is a prefix of it when nothing is selected
+    assert world.query.research_ready_scope([]) == entries[:RESEARCH_READY_MAX]

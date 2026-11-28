@@ -110,7 +110,8 @@ class ResearchRequest(RequestModel):
     scope: Literal["selected", "industry"] = Field(
         default="selected",
         description="'selected': only the listed issuers. 'industry': selected first, then fill to the cap "
-        "from the remaining research-ready issuers by latest qualifying filing date, CIK ascending.",
+        "from the remaining research-ready issuers: when more of them exist than fit, the ones whose indexed "
+        "filings match the question best; then by latest qualifying filing date, CIK ascending.",
     )
     filters: ResearchFilters = Field(default_factory=ResearchFilters)
     mode: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]{1,30}$")
@@ -248,7 +249,11 @@ class ResearchContext(ApiModel):
     cap: int = Field(ge=1)
     effective: list[CIK] = Field(description="Issuers used, in the order applied.")
     user_selected: list[CIK] = Field(default_factory=list)
-    added_by_recency: list[CIK] = Field(default_factory=list)
+    added_by_recency: list[CIK] = Field(
+        default_factory=list,
+        description="Issuers added to fill the scope (the name is historical): the best matches for the question "
+        "when the catalogue has more research-ready issuers than the cap, otherwise by latest qualifying filing date.",
+    )
     excluded: list[ContextExclusion] = Field(default_factory=list)
 
 

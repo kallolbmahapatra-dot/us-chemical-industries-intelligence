@@ -353,6 +353,9 @@ class FakeCatalogue:
                     )
         return found
 
+    def research_ready_entries(self) -> list[CatalogueEntry]:
+        return [e for e in self.entries.values() if e.research_readiness in ("indexed", "facts_only")]
+
     def research_ready_scope(self, selected: Sequence[UUID], *, limit: int = 12) -> list[CatalogueEntry]:
         self.scope_calls.append(list(selected))
         ready = [e for e in self.entries.values() if e.research_readiness in ("indexed", "facts_only")]
