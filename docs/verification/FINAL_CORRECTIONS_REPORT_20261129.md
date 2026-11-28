@@ -9,6 +9,10 @@ This is a correction pass over PR #31, limited to the five corrections of the re
 redesigned, the UI redesign is untouched (no file under `app/` changed), nothing was merged or deployed, and no
 production service was read from or written to.
 
+**Independent final review (2026-11-28, after the correction pass).** A second, bounded pass re-checked this
+report against the code and the SEC filings. Its findings are in §14. Where it corrected a statement of this
+report, the statement was changed in place and is marked "(review)".
+
 ## 1. Starting point
 
 | | |
@@ -23,9 +27,11 @@ production service was read from or written to.
 
 | | |
 |---|---|
-| Final code head | `9fd734105d10a981057a845be7e6a06dce68cb1a` (last commit that changes code or tests) |
-| Report commit | the commit that adds this file, on top of `9fd7341`; its own CI run is linked from the PR checks |
-| PR #31 | open, not merged |
+| Code head of the correction pass | `9fd734105d10a981057a845be7e6a06dce68cb1a` |
+| Head after the correction pass | `bd402bacb9b1ebda6bf74a608aae85a843b1872a` (this report's first version; CI run 46184732670: success) |
+| (review) Final head with code, test or data changes | `dbb546d1d46aa6dd87b60b4d2e0386a48089af74` |
+| Report commit | the commit that last changes this file, on top of `dbb546d` (documentation only); its CI run is linked from the PR description |
+| PR #31 | open, not merged; head `claude/cii-final-capstone-integration-20261128`, base `claude/zen-pascal-ay5u12` at `3eba71e` |
 
 Commits of this pass (oldest first):
 
@@ -38,6 +44,10 @@ Commits of this pass (oldest first):
 | `41875ed` | C | classification evidence: precise verified quotes for 13 decisions; corrected evidence is re-imported |
 | `11d5486` | D | migration 0018 documented as part of the PR (report, deployment guide, rollback procedure) |
 | `9fd7341` | B | test fix: the consistency test ignores the random spot-check marker (found by CI) |
+| `bd402ba` | report | first version of this report and the evidence folder |
+| `bc43ab5` | B (review) | tests that pin which classification changes re-run availability; handler docstrings reworded (no code change) |
+| `bf2e7f8` | C (review) | ASP Isotopes rationale qualified; independent evidence review record; supersede-and-reimport test |
+| `dbb546d` | D (review) | capstone report: 0018 has run on local and CI disposable databases, never on production |
 
 ## 3. Files modified
 
@@ -158,9 +168,12 @@ After a successful ingest, for every catalogued issuer linked to the filing:
 1. eligibility is re-evaluated from the stored Item 1 (`Item1ExcerptProvider` reads the document store; **no SEC
    request**); a decision is appended only when the outcome changes; a sticky manual decision is left alone unless
    one of the rules' material-change triggers fires;
-2. availability is re-run only when the latest successful run was computed for a different classification (a
-   changed decision, or a retry after an attempt that stopped between the two steps). A retry therefore neither
-   repeats an availability run's SEC requests nor appends a second decision;
+2. (review: reworded, the behaviour is unchanged) availability is re-run only when the latest successful run and
+   the issuer disagree on whether the issuer is under review (`review_required`). That is the only way availability
+   reads the classification (§14.1), so it covers every case in which the stored run is no longer valid: the issuer
+   entered or left review, or a retry follows an attempt that stopped between the two steps. A change between core
+   and adjacent keeps the stored run; an excluded issuer is never evaluated. A retry therefore adds neither an
+   availability run nor a decision;
 3. the `index_build` is queued only if at least one issuer of the filing is core or adjacent, SEC-active and tier
    A or B afterwards; otherwise the job logs that the filing was ingested but not indexed.
 
@@ -178,15 +191,23 @@ its 10-K's Item 1 varied per case.
 | Case | Result |
 |---|---|
 | 1. Eligible by SIC, Item 1 triggers review ("shell company") | second decision `review_required` with `KW_SHELL`, availability re-run -> `REVIEW_REQUIRED`; filing ingested, **no** `index_build`, not research-ready |
-| 2. Item 1 confirms the business ("industrial gases") | new decision `core` with `KW_INDUSTRIAL_GAS` and keyword evidence from `item1_excerpt`; tier A; indexed; research-ready; no extra Company Facts request |
+| 2. Item 1 confirms the business ("industrial gases") | new decision `core` with `KW_INDUSTRIAL_GAS` and keyword evidence from `item1_excerpt`; tier A; indexed; research-ready; (review) availability evaluated exactly once, counted directly |
 | 3. Item 1 unavailable / ingestion fails | SIC 2800 issuer with no Item 1 section stays `review_required` (not promoted) and is not indexed; a failed ingest raises a non-retryable error with nothing evaluated or queued; a transient failure propagates for retry |
 | 4. Manual decision, no material change | manual `core` survives Item 1 "shell company"; nothing appended; indexed |
-| 5. Same ingestion job retried | no new decision, no new download, no new chunks, no second `index_build`, no new Company Facts request; a retry after an interrupted second pass completes it without a second decision |
+| 5. Same ingestion job retried | no new decision, no new download, no new chunks, no second `index_build`, (review) no further availability evaluation, counted directly; a retry after an interrupted second pass completes it without a second decision |
+| (review) Core -> adjacent while the ingest is queued | the stored availability run stands (one evaluation); indexed; research-ready |
+| (review) Leaving review while the ingest is queued (SIC 2800, then a reviewer's `core` decision) | availability re-run exactly once (`REVIEW_REQUIRED` -> A); indexed; a retry adds no third run and no second `index_build` |
+| (review) Excluded while the ingest is queued (from core, and from review) | not evaluated again; no `index_build`; not research-ready; a retry changes nothing |
 | Bootstrap vs incremental | identical classification, category, reason codes, tier, index state and research readiness for four Item 1 variants (fixture text, shell company, industrial gases, no Item 1 with SIC 2800) |
 
 Six of these fail on the previous handler. One parametrisation was flaky in its first form: `SPOT_CHECK` is the
 rules' random 10% review sample seeded by the discovery run id, which only the bootstrap has; CI caught it
 (run 46182211151) and the test now ignores that marker exactly as the rules' own comparison (`_comparable`) does.
+
+(review) Cases 2 and 5 first cited "no extra Company Facts request" as the evidence that availability was not re-run.
+That observation was true but proved nothing: the SEC client serves Company Facts from its cache for 24 hours
+(`config/sec_access_policy.v1.1.yaml`, `companyfacts_ttl_hours: 24`), so a second evaluation would not have made
+a request either. Both cases now count the evaluations themselves (§14.1).
 
 Known difference left as is: after its 3b pass the bootstrap also refreshes the SEC submissions of an issuer
 whose domicile is still unknown (one SEC request). The worker does not; the issuer's next scheduled refresh does
@@ -206,11 +227,15 @@ spaces as spaces). The update script refuses to write anything unless every quot
 
 Outcome:
 
-* **No classification or business category changed; the company universe is unchanged.** No filing contradicted a
-  decision, so none was sent to owner review.
-* Two rationales said more than the filing showed and now use the filing's terms: Purebase ("fertilizers" -> soil
-  amendments that provide plant nutrients and a crop sun protectant) and Valhi ("principal consolidated business" ->
-  "Chemicals Segment operated through its majority control of Kronos").
+* **No classification or business category changed; the company universe is unchanged.** (review) The first
+  version of this line added that no filing contradicted a decision and none was sent to owner review. That was
+  too strong: the independent review found that the ASP Isotopes rationale overstated its filing (§14.2). The
+  rationale was qualified, the classification was left as it was, and the decision is flagged for the owner.
+* Three rationales said more than the filing showed and now use the filing's terms: Purebase ("fertilizers" -> soil
+  amendments that provide plant nutrients and a crop sun protectant), Valhi ("principal consolidated business" ->
+  "Chemicals Segment operated through its majority control of Kronos") and, in the review, ASP Isotopes ("produces
+  enriched isotopes" -> reports that commercial production began in 2025, although its risk factors say it has not
+  yet produced commercial quantities).
 * The three nominated issuers among them (Mativ, TETRA, Compass) and Qnity carry the same new quote in
   `config/issuer_nominations.v1.csv`.
 * Import fix: a review row whose classification, category and rationale were unchanged but whose evidence note
@@ -232,7 +257,7 @@ Outcome:
 | 0000844965 | TETRA TECHNOLOGIES INC | adjacent | industrial_inorganic | 0000844965-26-000015 | 2026-02-25 | [10-K](https://www.sec.gov/Archives/edgar/data/844965/000084496526000015/tti-20251231.htm) | Item 1: “The Completion Fluids & Products Segment manufactures liquid and dry calcium chloride and liquid calcium bromide, zinc bromide, zinc calcium bromide, and sodium bromide for distribution, primarily into energy markets.”<br>Item 1: “Our Water & Flowback Services Segment provides onshore oil and gas operators with comprehensive water management services.” | TETRA manufactures inorganic chemicals (calcium chloride and the bromide clear brine fluids) in one segment and provides oilfield water services in the other: industrial_inorganic, adjacent. | Verified verbatim in the cited filing; decision unchanged |
 | 0001000623 | Mativ Holdings, Inc. | adjacent | plastics_conversion | 0001000623-26-000016 | 2026-02-26 | [10-K](https://www.sec.gov/Archives/edgar/data/1000623/000100062326000016/matv-20251231.htm) | Item 1: “As a specialty materials manufacturing company, Mativ’s primary processes consist of taking basic inputs, such as fibers, resins and chemicals, to create highly engineered media, such as nonwovens, films, specialty paper and netting.”<br>Item 1: “We manufacture an extensive product portfolio that includes highly-engineered polymer, resin and fiber-based substrates, nets, films, adhesive tapes and other nonwovens.” | Mativ converts resins, fibers and chemicals into films, nets, nonwovens and adhesive tapes: plastics_conversion, adjacent. | Verified verbatim in the cited filing; decision unchanged |
 | 0000880242 | BIOLARGO, INC. | adjacent | soaps_detergents_cleaning | 0001437749-26-006926 | 2026-03-04 | [10-K](https://www.sec.gov/Archives/edgar/data/880242/000143774926006926/blgo20251231_10k.htm) | Item 1: “ONM Environmental, Inc., which manufactures, markets, sells and distributes our odor and volatile organic compound ("VOC") control products”<br>Item 1A: “our CupriDyne Clean product line which accounts for 76% of our total revenue.” | BioLargo's subsidiary manufactures odor and VOC control products, and the CupriDyne Clean line is 76% of revenue: a specialty cleaning and odor-control chemicals maker (soaps_detergents_cleaning), adjacent. The earlier quote stopped mid-phrase ('...volatile organic compound'); it is now the complete clause. | Verified verbatim in the cited filing; decision unchanged |
-| 0001921865 | ASP Isotopes Inc. | adjacent | industrial_gases | 0001193125-26-151294 | 2026-04-10 | [10-K](https://www.sec.gov/Archives/edgar/data/1921865/000119312526151294/aspi-20251231.htm) | Item 1: “In addition, in January 2026, we acquired Renergen, which is South Africa’s leading onshore natural gas explorer and the first integrated producer of both liquid helium and LNG (as discussed further below).”<br>Item 1: “We commenced commercial production of enriched isotopes at both of our ASP enrichment facilities located in Pretoria, South Africa during the first half of 2025.” | ASP Isotopes owns Renergen, a producer of liquid helium (an industrial gas), and itself produces enriched isotopes commercially since 2025: industrial_gases, adjacent. The earlier quote cut the first sentence short and did not show ASP's own production. | Verified verbatim in the cited filing; decision unchanged |
+| 0001921865 | ASP Isotopes Inc. | adjacent | industrial_gases | 0001193125-26-151294 | 2026-04-10 | [10-K](https://www.sec.gov/Archives/edgar/data/1921865/000119312526151294/aspi-20251231.htm) | Item 1: “In addition, in January 2026, we acquired Renergen, which is South Africa’s leading onshore natural gas explorer and the first integrated producer of both liquid helium and LNG (as discussed further below).”<br>Item 1: “We commenced commercial production of enriched isotopes at both of our ASP enrichment facilities located in Pretoria, South Africa during the first half of 2025.”<br>Item 1A: “we have not yet produced any commercial quantities of isotopes” | Renergen's liquid helium is the industrial gas behind the category (industrial_gases, adjacent), and the filing says commercial isotope production commenced in 2025. The same filing qualifies both: Renergen was acquired on 2026-01-06, after the fiscal year the 10-K reports on, and the risk factors say no commercial quantities of isotopes have been produced and no isotope revenue earned. The first version of this rationale ('produces enriched isotopes') overstated the filing and was qualified in the independent review; the decision itself is left to the owner. | Verified verbatim in the cited filing; decision unchanged; **rationale qualified, owner decision required** |
 | 0000031462 | ECOLAB INC. | adjacent | soaps_detergents_cleaning | 0001104659-26-018357 | 2026-02-23 | [10-K](https://www.sec.gov/Archives/edgar/data/31462/000110465926018357/ecl-20251231x10k.htm) | Item 2: “Our manufacturing facilities produce chemical products and equipment for all our operating segments, although Pest Elimination purchases the majority of their products and equipment from outside suppliers.”<br>Item 1: “We believe we are one of the leading suppliers of cleaning and sanitizing products to the global QSR market and the global food retail market.” | Ecolab manufactures chemical products for its segments and sells cleaning and sanitizing products: a chemical formulator (soaps_detergents_cleaning), adjacent. | Verified verbatim in the cited filing; decision unchanged |
 | 0000029915 | DOW CHEMICAL CO /DE/ | core | plastics_resins_elastomers | 0001751788-26-000018 | 2026-02-03 | [10-K](https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm) | Item 1: “The business is a recognized leader in the production, marketing and innovation of polyethylene.”<br>Item 1: “Dow Inc. operates all of its businesses through TDCC, a wholly owned subsidiary, which was incorporated in 1947 under Delaware law and is the successor to a Michigan corporation, of the same name, organized in 1897.” | The combined report (filed by Dow Inc. and TDCC) describes polyethylene production (plastics_resins_elastomers, core), and states that all of Dow's businesses are operated through TDCC. | Verified verbatim in the cited filing; decision unchanged |
 | 0000059255 | VALHI INC /DE/ | core | industrial_inorganic | 0001104659-26-025847 | 2026-03-10 | [10-K](https://www.sec.gov/Archives/edgar/data/59255/000110465926025847/vhl-20251231x10k.htm) | Item 1: “Our Chemicals Segment is operated through our majority control of Kronos. Kronos is a leading global producer and marketer of value-added titanium dioxide pigments.” | Valhi's chemicals business is Kronos's TiO2 pigment production (industrial_inorganic, core). The earlier rationale called it the 'principal' business, which the quoted passage does not state, so the rationale now says only what the filing says (the decision is unchanged). | Verified verbatim in the cited filing; decision unchanged |
@@ -262,7 +287,7 @@ Inspection:
 | Included in the repository / PR | yes (both files, in the PR diff since the first remediation) |
 | Tested locally | `tests/integration/test_migrations.py`, 11 passed against local PostgreSQL 16.15, including `test_upgrade_is_idempotent_and_stepwise_from_an_empty_database`, `test_reference_data_migration_is_forward_only`, `test_foreign_location_reference_rows_are_seeded`; the same tests run in CI's `postgres-tests` job |
 | Applied to a local database | yes, a disposable local database (`cii_migration_check`, dropped afterwards) via `cii.platform.migrations.upgrade`: 0017 -> 0018, 56 -> 309 rows (+253); the 56 earlier rows byte-identical (md5 of all columns before and after); a second upgrade is a no-op. Also every local test database and the local census database of this pass |
-| Applied to production | **no**. Production stays at `0017` (deployment guide). It must be applied, owner-authorised, before the census bootstrap |
+| Applied to production | **no**: nothing in this work applied it to production. (review) Production's migration level was not queried (production access is out of bounds for this work); the deployment guide records production at `0017`. It must be applied, owner-authorised, before the census bootstrap |
 
 Corrected: `FINAL_CAPSTONE_REPORT_20261128.md` §9 (now states that 0018 is included and what it does),
 `docs/deployment/DEPLOYMENT_GUIDE.md` §5 (review list, forward-only, not applied to production) and
@@ -294,11 +319,14 @@ Every run below was triggered by the `pull_request` event of PR #31 (Python 3.12
 | [46180385760](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/46180385760) | `24efc11` | **success** | all four jobs |
 | [46182211151](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/46182211151) | `ea569df` | failure | `unit-tests`: 5,699 passed, 2 failed, 159 skipped: the spot-check flake of the new consistency test (fixed in `9fd7341`) |
 | [46183139241](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/46183139241), [46183299766](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/46183299766) | `41875ed`, `11d5486` | cancelled | superseded by a newer push (the workflow's `concurrency` cancels the older run) |
-| [46183416074](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/46183416074) | **`9fd7341`** (final code head) | **success** | `unit-tests`: 5,704 passed, 0 failed, 159 skipped, then ruff, strict mypy, three contract checks, compose validation; `postgres-tests` (PostgreSQL 16 service): **5,863 passed, 0 failed, 0 skipped**; `production-image`: build, non-root, start-up guard, probes, clean stop; `security-scans`: pip-audit and gitleaks (history and working tree) |
+| [46183416074](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/46183416074) | `9fd7341` (code head of the correction pass) | **success** | `unit-tests`: 5,704 passed, 0 failed, 159 skipped, then ruff, strict mypy, three contract checks, compose validation; `postgres-tests` (PostgreSQL 16 service): **5,863 passed, 0 failed, 0 skipped**; `production-image`: build, non-root, start-up guard, probes, clean stop; `security-scans`: pip-audit and gitleaks (history and working tree) |
+
+| [46184732670](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/46184732670) | `bd402ba` (first version of this report) | **success** | all four jobs; `unit-tests`: 5,704 passed, 159 skipped; `postgres-tests`: 5,863 passed, 0 skipped |
+| [46196743607](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/46196743607) | **`dbb546d`** (review; final head with code, test or data changes) | **success** | all four jobs; `unit-tests`: 5,710 passed, 0 failed, 159 skipped (every skip: no database in that job), then ruff, strict mypy, three contract checks, compose validation; `postgres-tests`: **5,869 passed, 0 failed, 0 skipped**; `production-image`; `security-scans` |
 
 The 159 skips of `unit-tests` are all "CII_TEST_DATABASE_URL is not set": the database conformance, migration,
 job-queue and PostgreSQL end-to-end tests, which the `postgres-tests` job runs (0 skipped there). The commit that
-adds this report changes only this file; its run is the PR's latest check (see the summary of this pass).
+last changes this report is documentation only; its run is linked from the PR description.
 
 ### Local verification
 
@@ -308,6 +336,7 @@ Environment: Linux container, Python 3.12.3 (`uv sync --locked --extra dev --ext
 | Command | Result |
 |---|---|
 | `CII_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:5432/postgres uv run --locked python -W error -m pytest -W error -q -rs` (head `9fd7341`) | **5,863 passed, 0 failed, 0 skipped** in 162 s |
+| (review) the same command at head `dbb546d` | **5,869 passed, 0 failed, 0 skipped** in 173 s (six tests added by the review); lock, ruff, strict mypy, the three contract checks and compose validation pass |
 | `uv lock --check` | pass |
 | `uv run --locked ruff check cii app tests tools api_contract` | pass |
 | `uv run --locked python -m mypy cii` (strict) | pass, 241 files |
@@ -358,6 +387,10 @@ counts or scopes). The census funnel above eligibility (994,712 SEC filers scann
 was not re-derived: this pass seeded discovery with the 107 eligible issuers instead of the 1.5 GB census download.
 The margin over 100 distinct companies is still one.
 
+(review) Two of the 101 are judgment calls that the evidence review puts before the owner: ASP Isotopes (decision
+required, §14.2) and Purebase (revenue of USD 285,435 and a going-concern statement; already listed among the very
+small companies in the capstone report §1.4). Excluding one of them would leave 100 distinct companies.
+
 ## 10. Financial and research regression results
 
 * Financial: the finance engine, metric catalogue and fact selection were not changed. All finance tests pass in
@@ -380,8 +413,12 @@ The margin over 100 distinct companies is still one.
 * The incremental worker does not refresh an unknown domicile right after ingestion (bootstrap does, with one SEC
   request); the next scheduled refresh does. Eligibility is unaffected.
 * Correction C covered the 7 named decisions and 6 found by a keyword scan. The scan is a heuristic; the other
-  core/adjacent quotes contain product or process terms but were not re-read one by one in this pass.
-* The PR description still says GitHub Actions will not run on this PR; that is no longer true (it was not edited).
+  core/adjacent quotes contain product or process terms but were not re-read one by one in this pass. (review) The
+  13 corrected decisions were re-verified independently (§14.2); the other 95 core or adjacent decisions were not
+  re-read in the review either. The ASP Isotopes finding shows the residual risk: a verbatim quote does not by
+  itself show that a rationale reflects the whole filing.
+* (review) The PR description said GitHub Actions would not run on this PR and carried the old counts. It was
+  replaced in the review (description only; §14.3).
 * Not validated here, as before: the live Qdrant service, the production embedding provider, the production chat
   model and the deployed site.
 
@@ -396,12 +433,190 @@ HTTPS (public filings) with a generic User-Agent. Nothing was deployed. Migratio
 
 PR #31 remains **open and unmerged**. The changes were pushed to its head branch only.
 
+## 14. Independent final review (2026-11-28)
+
+Scope: the points left open by the review of the correction pass. Starting state, confirmed before any edit: PR #31
+open and unmerged, head `bd402bacb9b1ebda6bf74a608aae85a843b1872a` (local and remote equal), base
+`claude/zen-pascal-ay5u12` at `3eba71e`, clean working tree, CI run 46184732670 on `bd402ba` with all four jobs
+successful (read from the GitHub API, not taken from the hand-off).
+
+### 14.1 Correction B: what availability depends on
+
+Question: this report said availability is re-run when the stored run "was computed for a different classification",
+while `JobHandlers._publishable` compares only whether the issuer is under review. Which is right?
+
+**Conclusion: the implementation is right and is retained without any change to executable code; the wording was
+loose and has been corrected** (§5 item 2 and the docstrings of `cii/app_services/jobs.py`; an AST comparison of that
+file with `bd402ba`, docstrings removed, is identical).
+
+| Question | Answer | Where |
+|---|---|---|
+| 1. Does availability depend on core vs adjacent? | **No.** The classification is read in two places, both as `is review_required`. `data_tier` does not read it at all. Core, adjacent and excluded issuers get identical results. | `cii/catalogue/availability.py`: `published_tier` (line 628), `_evaluate` (lines 812, 826), `data_tier` (line 610) |
+| 2. Does it depend on `review_required` vs not? | **Yes, and only on that.** Under review, the published tier is `REVIEW_REQUIRED` and the reasons include `CLASSIFICATION_REVIEW`; the data tier and every check are the same. | same; test `test_classification_affects_availability_only_through_review_required` |
+| 3. SEC-active status, domicile, tier, other inputs? | SEC reporting status: yes (reasons, and tiers A and B need `active`). Fiscal year end and filer category: yes (expected coverage). Submissions snapshot, filings in the window, download tests, Company Facts: yes. Identity review (a proposed `duplicate_of` / `merged_into` relationship, or a delisting form while not listed): yes. **Domicile and business category: not read.** The tier is an output. None of these inputs is changed by an eligibility decision, which writes only the classification, the category and the decision pointer. | `availability.py` lines 784-797, 818, 1083-1100; `cii/catalogue/repo.py` line 250, `pg_repo.py` (`UPDATE cii.issuer`) |
+| 4. Issuer moves between core and adjacent | The stored run stays valid. The handler does not re-run availability and publishes from the stored tier. | `jobs.py` line 187; test `test_a_change_between_core_and_adjacent_keeps_the_stored_availability` |
+| 5. Issuer enters or leaves review | Entering: availability re-runs, the tier becomes `REVIEW_REQUIRED`, the filing is not indexed (Case 1). Leaving: availability re-runs exactly once, the tier comes from the data again, the filing is indexed. Becoming excluded (from core or from review): not evaluated, not indexed. | tests `test_item1_evidence_that_triggers_review_...`, `test_leaving_review_reruns_availability_once_...`, `test_an_issuer_excluded_before_the_second_pass_...` |
+| 6. Can an interrupted or retried ingest duplicate availability work or index builds? | **No.** Index build: one idempotency key per index and accession, and `job.idempotency_key` is `UNIQUE`, so a second enqueue returns the existing job whatever its state. Availability: a retry after a completed pass finds the stored run in agreement and evaluates nothing; a retry after an interruption between the decision and availability evaluates once. | `jobs.py` line 232; `db/migrations/sql/0002_platform.sql` line 15; `cii/platform/jobs/queue.py`; Case 5 and the interrupted-retry test |
+
+Supporting facts checked:
+
+* The handler and the catalogue read the tier from the same place, the latest successful run (`cii/catalogue/readmodel.py`
+  line 86; `v_issuer_availability_current` in `0012_views.sql`), and `failure_reasons` round-trips through PostgreSQL
+  (repository conformance test, run in CI's `postgres-tests` job).
+* Excluded issuers: availability never evaluates them anywhere (the bootstrap's universe skips them,
+  `cii/cli/bootstrap.py` line 297; the scheduled refresh takes core and adjacent only, `availability.py` line 696),
+  and they are never public (`is_research_eligible`). An issuer that becomes excluded keeps its earlier stored run;
+  that is the existing behaviour of a manual exclusion as well, not something this handler introduced.
+* The bootstrap re-runs availability after any new 3b decision (`bootstrap.py` line 231), also when the class did
+  not change. That run produces the same tier and reasons; the worker skips it. Outcomes are equal (consistency test).
+
+Tests added or tightened (all in the suite; results in §14.5):
+
+* `tests/unit/catalogue/test_availability.py::test_classification_affects_availability_only_through_review_required`:
+  one issuer evaluated as core, adjacent (other category, foreign domicile) and excluded (domicile unknown): equal
+  results; as `review_required`: only `published_tier` and `failure_reasons` differ.
+* `tests/integration_app/test_incremental_eligibility.py`: the three transition tests of §5, with a reviewer's
+  decision arriving while the ingest waits in the queue; Cases 2 and 5 now count availability evaluations.
+* Both directions are pinned. With the staleness rule replaced by "always re-run", 4 tests fail (Case 2, Case 5, core
+  to adjacent, leaving review); with "never re-run", 4 tests fail (Case 1, the interrupted retry, leaving review,
+  the shell-company consistency case). Before the tightening, "always re-run" would have passed Cases 2 and 5.
+
+### 14.2 Correction C: independent verification of the 13 evidence corrections
+
+Method, deliberately different from the one that produced the corrections: every filing was downloaded again from
+sec.gov and read with Python's standard `html.parser`, block by block (the corrections used `lxml`); each issuer's
+identity was checked against SEC's own submissions record of that issuer (`data.sec.gov/submissions`); each
+rationale was read against its quotes and every detail not in a quoted passage was looked up in the same filing;
+each filing was searched for statements that contradict its rationale. Record:
+`docs/verification/corrections_20261129/evidence_independent_review.json`.
+
+| Check | Result |
+|---|---|
+| Filing identity: accession listed in the issuer's own SEC record as a 10-K, with the recorded filing date and document | 13 of 13 (The Dow Chemical Company's is the combined Dow report: the accession is in the SEC records of both registrants, the URL is in Dow Inc.'s directory) |
+| Quotes contiguous and verbatim | 22 of 22, each inside one paragraph or cell, each under the recorded Item heading |
+| Rationale supported, not overstated | 12 of 13. **ASP Isotopes: overstated, now qualified, owner decision required** |
+| Classification or category changed | 0 of 13 (10 changed evidence only; Purebase, Valhi and ASP Isotopes also changed rationale wording). The review file has 154 rows before and after; exactly these 13 rows differ from `e645a03` |
+| Evidence changes supersede and re-import is idempotent | Yes. A catalogue that imported the pre-correction file (rebuilt from the reconciliation; byte-identical to the `e645a03` file, checked against git) imports the current file: 13 imported, 141 skipped, 0 errors; each new decision supersedes the earlier one with the same classification and category; earlier decisions are kept; a third import: 0 imported, 154 skipped. Test `test_the_corrected_rows_supersede_the_earlier_decisions_and_a_reimport_changes_nothing` |
+| Unresolved filings or quotes | none |
+
+**ASP Isotopes (CIK 0001921865), the one finding.** The rationale said "produces enriched isotopes (commercial
+production began in 2025)". Item 1 does say "We commenced commercial production of enriched isotopes at both of our
+ASP enrichment facilities ... during the first half of 2025". The same 10-K also says, in Item 1A: "we have not yet
+produced any commercial quantities of isotopes and we have not yet demonstrated the ability to produce any isotope
+in commercial quantities using ASP technology", and "We have no products approved for commercial sale and have not
+generated any revenue to date attributable to isotopes (and only limited revenues attributable to PET Labs)"; first
+commercial shipments are targeted for 2026. Renergen, the liquid helium and LNG producer behind the
+`industrial_gases` category, was acquired on 2026-01-06, after the fiscal year the 10-K reports on. All of these
+passages were verified verbatim. Action taken: the rationale now states the qualification and the evidence note
+carries the risk-factor sentence. **The classification (adjacent / industrial_gases) was not changed:** the filing
+does not contradict that the company owns an industrial-gas producer, and whether that is enough is a decision for
+the owner, not for this review.
+
+#### Owner-review table
+
+**Seven corrections the review requested**
+
+| Company | Evidence verified | Classification changed? | Owner review |
+|---|---|---|---|
+| CSW INDUSTRIALS, INC. | Yes: 10-K 0001624794-26-000027 in the issuer's SEC record; 2 of 2 quote(s) verbatim. The quotes show CSW manufactures chemical consumables next to HVAC/R, plumbing and building products. 'Not principal' is not in the quoted sentences; it is consistent with Item 7's segment table (Specialized Reliability Solutions net revenues $160.1M, against $810.3M Contractor Solutions and $119.9M Engineered Building Solutions, year ended 2026-03-31). The second quote begins mid-sentence (the filing's words 'Our products include' precede it). | No (evidence only; stays adjacent / adhesives_sealants) | Requested correction. Confirm. |
+| COMPASS MINERALS INTERNATIONAL INC | Yes: 10-K 0001227654-26-000098 in the issuer's SEC record; 2 of 2 quote(s) verbatim. The quotes show the Plant Nutrition segment produces SOP fertilizer products and the Salt segment produces salt and magnesium chloride. The uses named in the rationale are in Item 1 ('consumer, industrial, chemical and agricultural applications'). | No (evidence only; stays adjacent / agricultural_chemicals) | Requested correction. Confirm. |
+| Purebase Corp | Yes: 10-K 0001493152-26-011296 in the issuer's SEC record; 1 of 1 quote(s) verbatim. The quote shows mineral soil amendments that protect crops and provide plant nutrients. 'Sells' is in Item 8 ('The Company derives revenues from the sale of its agricultural products'). Size, for the owner: revenue $285,435 in the year ended 2025-11-30, four customers were 100% of it, and the filing reports substantial doubt about the company's ability to continue as a going concern. | No (evidence and rationale wording; stays adjacent / agricultural_chemicals) | Requested correction. Confirm; the inclusion of a company of this size is the judgment call already listed in the capstone report §1.4. |
+| TETRA TECHNOLOGIES INC | Yes: 10-K 0000844965-26-000015 in the issuer's SEC record; 2 of 2 quote(s) verbatim. The quotes show one segment manufactures calcium chloride and bromide brines and the other provides oilfield water services. 'Ultra-pure zinc bromide' is in Item 1 ('TETRA PureFlow, an ultra-pure zinc bromide'), not in the quoted sentence. | No (evidence only; stays adjacent / industrial_inorganic) | Requested correction. Confirm. |
+| Mativ Holdings, Inc. | Yes: 10-K 0001000623-26-000016 in the issuer's SEC record; 2 of 2 quote(s) verbatim. The quotes show Mativ converts fibers, resins and chemicals into films, nets, nonwovens and adhesive tapes. The end uses named in the rationale are in Item 1 (segments: filtration media, advanced films; tapes, labels, liners, packaging and healthcare). | No (evidence only; stays adjacent / plastics_conversion) | Requested correction. Confirm. |
+| BIOLARGO, INC. | Yes: 10-K 0001437749-26-006926 in the issuer's SEC record; 2 of 2 quote(s) verbatim. The quotes show the subsidiary manufactures odor and VOC control products and that the CupriDyne Clean line is 76% of revenue. The first quote is a clause of a list (it ends with a semicolon in the filing). The engineering services named in the rationale are in Item 1 (BioLargo Engineering, Science & Technologies, 70% owned). Size: total revenue $7.8M in 2025 ($17.8M in 2024). | No (evidence only; stays adjacent / soaps_detergents_cleaning) | Requested correction. Confirm. |
+| ASP Isotopes Inc. | Yes: 10-K 0001193125-26-151294 in the issuer's SEC record; 3 of 3 quote(s) verbatim. The quotes are verbatim, but the first rationale ('produces enriched isotopes') overstated the filing as a whole: its risk factors say no commercial quantities of isotopes have been produced and no isotope revenue earned, first commercial shipments are targeted for 2026, and Renergen (the helium and LNG producer behind the industrial_gases category) was acquired on 2026-01-06, after the fiscal year the 10-K reports on. The rationale and the evidence note now say so; the classification was not changed. | No (evidence and rationale wording; stays adjacent / industrial_gases) | Requested correction. DECISION REQUIRED: is an industrial-gas business acquired after the reporting period, next to a development-stage isotope business, enough for adjacent / industrial_gases? |
+
+**Six additional corrections (not requested: owner approval required)**
+
+| Company | Evidence verified | Classification changed? | Owner review |
+|---|---|---|---|
+| ECOLAB INC. | Yes: 10-K 0001104659-26-018357 in the issuer's SEC record; 2 of 2 quote(s) verbatim. The quotes show Ecolab's facilities produce chemical products and that it supplies cleaning and sanitizing products. Item 1 adds: 'We manufacture most of our products and related equipment in Company-operated manufacturing facilities.' | No (evidence only; stays adjacent / soaps_detergents_cleaning) | ADDITIONAL (not requested). Owner approval of the evidence change required. |
+| DOW CHEMICAL CO /DE/ | Yes: 10-K 0001751788-26-000018 in the issuer's SEC record; 2 of 2 quote(s) verbatim. The first quote's subject ('The business') is Packaging and Specialty Plastics, named in the preceding sentence of the same paragraph. The filing is the combined Dow report: SEC lists the accession in the records of both Dow Inc. and The Dow Chemical Company; its URL is in Dow Inc.'s directory. | No (evidence only; stays core / plastics_resins_elastomers) | ADDITIONAL (not requested). Owner approval of the evidence change required. |
+| VALHI INC /DE/ | Yes: 10-K 0001104659-26-025847 in the issuer's SEC record; 1 of 1 quote(s) verbatim. The quote shows Valhi's Chemicals Segment is Kronos's titanium dioxide pigment production. The reworded rationale no longer says 'principal'; the filing's segment table would support it (2025 net sales $2,077.0M in total, of which component products $158.3M and real estate $59.3M, leaving about $1,859M for chemicals), so the owner may restore the word. | No (evidence and rationale wording; stays core / industrial_inorganic) | ADDITIONAL (not requested). Owner approval of the evidence and rationale change required. |
+| Westlake Chemical Partners LP | Yes: 10-K 0001604665-26-000010 in the issuer's SEC record; 1 of 1 quote(s) verbatim. The quote shows OpCo's business is ethylene production. The ownership and control named in the rationale are in Item 1 ('Because we own OpCo's general partner, we have control over all of OpCo's assets and operations' and Westlake's 40.1% interest); that sentence is the evidence of config/issuer_relationships.v1.csv, not of this note. | No (evidence only; stays core / industrial_organic) | ADDITIONAL (not requested). Owner approval of the evidence change required. |
+| ENTEGRIS INC | Yes: 10-K 0001101302-26-000012 in the issuer's SEC record; 1 of 1 quote(s) verbatim. The quote lists deposition materials, implant gases, CMP slurries and formulated chemistries. The filtration and materials-handling products named in the rationale are in Item 1 ('advanced materials, materials handling and purification capabilities'). | No (evidence only; stays adjacent / specialty_chemicals) | ADDITIONAL (not requested). Owner approval of the evidence change required. |
+| Qnity Electronics, Inc. | Yes: 10-K 0002058873-26-000010 in the issuer's SEC record; 1 of 1 quote(s) verbatim. The quote lists CMP pads and slurries, photoresists, cleaning chemistries and etchants. Laminates (copper clad laminates), about 40 manufacturing sites and the separation from DuPont on 2025-11-01 are in Item 1, not in the quoted sentence. | No (evidence only; stays adjacent / specialty_chemicals) | ADDITIONAL (not requested). Owner approval of the evidence change required. |
+
+"Evidence verified: Yes" means the filing identity and every quote were verified as described above. It does not
+mean the owner has approved the decision; none of the 13 is approved by this review.
+
+### 14.3 PR description
+
+The description said GitHub Actions would not run on the PR, carried the counts of the first capstone run, pointed
+to the capstone report, and its report link was malformed. It was replaced (the description only; title, labels,
+reviewers, base and state untouched). It now states that CI is enabled and has run, links this report with a
+working link, gives the current counts, and states that migration 0018 has not been applied to production, that
+nothing was deployed, and that the owner-review items are not approved. It links the CI run of the PR head.
+
+### 14.4 Migration 0018
+
+Re-inspected: the SQL file is one `INSERT ... ON CONFLICT (code) DO NOTHING` of 253 rows and nothing else; the
+Alembic revision is `0018` with `down_revision = "0017"` and a forward-only `downgrade`. The capstone report (§9),
+the deployment guide (§5) and the rollback procedure (§4) agree with the files and with each other. One sentence was
+corrected: the capstone report's deployment paragraph still said 0018 "has run only on local databases"; since CI
+was enabled, CI's disposable PostgreSQL service has run it too.
+
+| Status | |
+|---|---|
+| Included in the repository | yes |
+| Tested on a disposable local database | yes (`tests/integration/test_migrations.py`, 11 tests, in the suite of §14.5; and in CI's `postgres-tests` job) |
+| Applied locally | yes, to disposable local databases only (§7) |
+| Applied in production | **no. Production remains at migration 0017 according to the deployment guide; migration 0018 has not been applied.** Production was not queried or touched by this work, so its level is taken from the repository's record, not from an observation |
+
+### 14.5 Tests executed in the review
+
+Environment: Python 3.12.3, uv 0.11.32, PostgreSQL 16.15 on loopback (restarted for the review).
+
+| Command | Result |
+|---|---|
+| `pytest tests/integration_app/test_incremental_eligibility.py tests/unit/catalogue/test_availability.py` | 55 passed (16 + 39) |
+| Mutation "always re-run availability" / "never re-run", incremental suite | 4 failed, 12 passed / 4 failed, 12 passed; handler restored: 16 passed |
+| `pytest tests/unit/catalogue tests/unit/cli` (evidence import, reconciliation, eligibility, bootstrap, coverage) | 240 passed |
+| `tests/integration/test_migrations.py` (within the full suite, PostgreSQL) | 11 passed, 0 skipped |
+| Full suite, `CII_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:5432/postgres uv run --locked python -W error -m pytest -W error -q -rs`, head `dbb546d` | **5,869 passed, 0 failed, 0 skipped** in 173 s |
+| `uv lock --check`; `ruff check cii app tests tools api_contract`; `mypy cii` (strict, 241 files); the three contract checks; `docker compose -f compose.yaml config --quiet` | all pass |
+
+### 14.6 CI on the review's commits
+
+All runs were triggered by the `pull_request` event of PR #31 and read from the GitHub API and the job logs.
+
+| Run | Commit | Jobs | Tests |
+|---|---|---|---|
+| [46184732670](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/46184732670) | `bd402ba` (head at hand-off) | `unit-tests`, `postgres-tests`, `production-image`, `security-scans`: all success | `unit-tests` 5,704 passed, 159 skipped; `postgres-tests` 5,863 passed, 0 skipped |
+| [46196743607](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/46196743607) | `dbb546d` (the review's commits) | all four success | `unit-tests` 5,710 passed, 159 skipped (all "CII_TEST_DATABASE_URL is not set"); `postgres-tests` 5,869 passed, 0 skipped |
+
+The commit that carries this section changes documentation only. Its run is the PR's latest check and is linked
+from the PR description, which was updated after that run finished.
+
+### 14.7 Owner decisions and remaining risks
+
+1. **ASP Isotopes**: decide whether adjacent / industrial_gases stands (§14.2). The evidence is on record; the
+   classification is unchanged.
+2. **Six additional evidence corrections** not requested by the review need the owner's approval: Ecolab, The Dow
+   Chemical Company, Valhi, Westlake Chemical Partners, Entegris, Qnity. For Valhi the reworded rationale dropped
+   "principal"; the filing's segment table would support restoring it.
+3. **Universe margin**: 101 distinct companies, margin of one. ASP Isotopes and Purebase are judgment calls; excluding
+   one leaves 100.
+4. **Other decisions**: the 95 core or adjacent decisions outside these 13 were not re-read against their whole
+   filings. A verbatim quote alone does not rule out a qualification elsewhere in a filing, as ASP Isotopes shows.
+5. **Migration 0018** has to be applied to production, owner-authorised, before a census bootstrap there.
+
+### 14.8 Production and deployment
+
+The review made no production change and no deployment: no production database, Qdrant collection, Render setting,
+R2 bucket, secret or environment variable was read or written; migration 0018 was not applied to production; nothing
+was merged, released or published. What was read from outside: SEC EDGAR, public filings and public issuer records,
+with a generic User-Agent; GitHub, this repository's PR and Actions data. What was written outside this
+repository's branch: the description of PR #31. PR #31 remains open and unmerged.
+
 ## Unresolved
 
-Nothing of the five corrections is left open in code; these remain for the owner:
+(review) Nothing of the five corrections is left open in code. What remains is for the owner (details in §14.7):
 
-* the margin over 100 distinct companies is one (unchanged);
-* the six further evidence corrections (Ecolab, The Dow Chemical Company, Valhi, Westlake Chemical Partners,
-  Entegris, Qnity) go beyond the seven the review named and should be read by the owner like the others;
-* the PR description's statement that CI does not run on this PR is now out of date;
-* migration 0018 still has to be applied to production (owner-authorised) before the census bootstrap there.
+* **ASP Isotopes**: its classification (adjacent / industrial_gases) needs an owner decision; the rationale was
+  qualified, the classification was not changed.
+* **Six additional evidence corrections** (Ecolab, The Dow Chemical Company, Valhi, Westlake Chemical Partners,
+  Entegris, Qnity) were not requested by the review and need the owner's approval.
+* **The margin over 100 distinct companies is one**; ASP Isotopes and Purebase are among the judgment calls.
+* **The other 95 core or adjacent decisions** were not re-read against their whole filings.
+* **Migration 0018** has not been applied to production; it has to be, owner-authorised, before a census bootstrap there.
