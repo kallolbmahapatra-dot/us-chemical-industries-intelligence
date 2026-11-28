@@ -160,3 +160,31 @@ def test_event_messages_are_bounded_and_timestamps_must_be_aware() -> None:
     with pytest.raises(ValueError):
         JobEvent(stage=EventStage.fetch, event_type=EventType.started,
                  occurred_at=datetime(2026, 1, 1))
+
+
+def test_the_lease_is_renewed_while_a_long_job_runs() -> None:
+    # An index build outlives one lease; without renewal another worker's sweep would re-queue it.
+    import time as _time
+
+    clock = FixedClock(START)
+    queue = InMemoryJobQueue(clock)
+    renewals: list[int] = []
+    original = queue.heartbeat
+
+    def counting_heartbeat(job_id, worker_id, *, lease_s=300):  # type: ignore[no-untyped-def]
+        renewals.append(lease_s)
+        original(job_id, worker_id, lease_s=lease_s)
+
+    queue.heartbeat = counting_heartbeat  # type: ignore[method-assign]
+    worker = Worker(
+        queue,
+        {JobType.submissions_refresh: lambda _job: _time.sleep(2.5)},
+        worker_id="host:1",
+        lease_s=3,  # renewed every second
+    )
+    ref = queue.enqueue(spec())
+    run = worker.run_once()
+    assert run is not None and run.outcome.outcome == "succeeded"
+    assert len(renewals) >= 2 and set(renewals) == {3}
+    view = queue.get(ref.job_id)
+    assert view is not None and view.status is JobStatus.succeeded

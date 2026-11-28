@@ -20,6 +20,7 @@ by the composition root; one job runs at a time (G §11 concurrency).
 from __future__ import annotations
 
 import logging
+import threading
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
@@ -104,7 +105,7 @@ class Worker:
         )
         if job is None:
             return None
-        outcome = self._execute(job)
+        outcome = self._execute_leased(job)
         self._queue.complete(job.job_id, outcome, worker_id=self._worker_id)
         self._record(job, outcome)
         return JobRun(job=job, outcome=outcome)
@@ -118,6 +119,34 @@ class Worker:
                 break
             runs.append(run)
         return runs
+
+    def _execute_leased(self, job: LeasedJob) -> JobOutcome:
+        """Run the handler while renewing the lease every third of its length.
+
+        A long job (an index build embeds thousands of inputs) outlives one lease. Without renewal
+        another worker's ``sweep_expired`` re-queues it mid-run and this worker's ``complete``
+        then fails with a lost lease.
+        """
+        stop = threading.Event()
+        interval = max(1.0, self._lease_s / 3)
+
+        def renew() -> None:
+            while not stop.wait(interval):
+                try:
+                    self._queue.heartbeat(job.job_id, self._worker_id, lease_s=self._lease_s)
+                except CIIError as exc:
+                    _log.warning(
+                        "lease renewal failed job_id=%s code=%s", job.job_id, exc.code.value
+                    )
+                    return
+
+        renewer = threading.Thread(target=renew, name=f"lease-{job.job_id}", daemon=True)
+        renewer.start()
+        try:
+            return self._execute(job)
+        finally:
+            stop.set()
+            renewer.join(timeout=5)
 
     def _execute(self, job: LeasedJob) -> JobOutcome:
         handler = self._handlers[job.job_type]
