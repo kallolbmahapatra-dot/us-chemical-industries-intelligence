@@ -111,7 +111,7 @@ def test_phone_breakpoint_covers_the_layout_the_chat_and_touch():
         'stBottomBlockContainer',  # the pinned composer gets phone gutters and the home-indicator inset
         "env(safe-area-inset-bottom)",
         "font-size: 16px !important",  # a focused field under 16px makes iOS zoom the page
-        "min-height: 2.75rem",  # 44px touch targets
+        "min-height: 44px",  # touch targets, in pixels: the 15px base font makes 2.75rem only 41px
         '[class*="st-key-cii-tiles-"]',  # both dashboard tile rows: the universe and the tiers
         ".cii-chip { white-space: normal",
     ):

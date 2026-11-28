@@ -168,7 +168,9 @@
   /* iOS zooms the page when a focused field's text is under 16px; keep fields at 16px so the layout holds still */
   input, textarea, [data-baseweb="select"] input { font-size: 16px !important; }
   /* Thumb-sized targets (44px) */
-  .stButton button, .stDownloadButton button, .stLinkButton a, [data-testid="stPopoverButton"] { min-height: 2.75rem; }
+  /* 44px in pixels, not rem: the theme's base font size is 15px, so 2.75rem would be 41px (measured in a browser). */
+  .stButton button, .stDownloadButton button, .stLinkButton a, [data-testid="stPopoverButton"] { min-height: 44px; }
+  [data-testid="stChatInputSubmitButton"] { min-width: 44px; min-height: 44px; }
   [class*="st-key-cii-remove-"] button { min-height: 2.4rem; min-width: 2.4rem; }
 
   .cii-chip { white-space: normal; text-align: left; }
