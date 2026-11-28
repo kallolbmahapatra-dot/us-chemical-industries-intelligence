@@ -74,6 +74,22 @@ def test_an_unknown_role_is_a_usage_error() -> None:
     assert main([]) == 2
 
 
+def test_the_container_role_can_be_switched_by_configuration(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    called: list[str] = []
+    monkeypatch.setattr(entrypoint, "run_bootstrap", lambda env: called.append("bootstrap") or 0)
+    monkeypatch.setattr(entrypoint, "run_web", lambda env: called.append("web") or 0)
+    _environment(monkeypatch, {**SAFE, "CII_CONTAINER_ROLE": "bootstrap"})
+    assert main(["web"]) == 0
+    assert called == ["bootstrap"]
+    _environment(monkeypatch, {**SAFE, "CII_CONTAINER_ROLE": "alembic"})
+    assert main(["web"]) == 2  # migrations are never started by configuration
+    _environment(monkeypatch, {**SAFE, "CII_CONTAINER_ROLE": ""})
+    assert main(["web"]) == 0
+    assert called == ["bootstrap", "web"]
+
+
 def test_web_role_binds_the_api_to_loopback_and_hides_secrets_from_the_ui(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

@@ -147,6 +147,7 @@ The UI process never receives any variable of sections 2 to 8: the entrypoint gi
 
 | Variable | Secret? | Req. | Meaning and default |
 |---|---|---|---|
+| `CII_CONTAINER_ROLE` | config | – | Overrides the container's role argument (`web`, `api`, `ui`, `worker`, `check`, `bootstrap`); unset = the image command. Lets the role be switched by configuration on platforms without a per-service command. |
 | `CII_RUNTIME_SECRETS_DIR` | config | – | Where the entrypoint writes certificate files (`/run/cii`, mode 0700). |
 | `CII_WORK_DIR` | config | – | Process-private scratch directory for SEC staging and response cache (`/tmp/cii-work` in the image). |
 | `CII_WORKER_HEARTBEAT_FILE` | config | – | The worker's liveness file (`/tmp/cii-worker.heartbeat`). |

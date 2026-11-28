@@ -220,6 +220,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
     role, rest = args[0], args[1:]
     env = dict(os.environ)
+    # A platform without a per-service start command (or an operator) can switch the role by
+    # configuration: CII_CONTAINER_ROLE=bootstrap runs the one-shot load instead of the web role.
+    override = env.get("CII_CONTAINER_ROLE", "").strip()
+    if override:
+        if override not in roles or override == "alembic":
+            print(
+                json.dumps({"event": "configuration_error", "message": "CII_CONTAINER_ROLE is not a role"}),
+                file=sys.stderr,
+            )
+            return 2
+        role, rest = override, []
     try:
         if role == "web":
             return run_web(env)
