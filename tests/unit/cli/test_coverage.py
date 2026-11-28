@@ -24,12 +24,13 @@ def _issuer(cik: str, name: str, *, cls: str = "core", status: str = "active", t
 
 
 def _filing(issuer: Mapping[str, Any], accession: str, *, form: str = "10-K", parsed: bool = True,
-            filing_id: UUID | None = None, report: date = date(2025, 12, 31), error: str | None = None) -> dict[str, Any]:
+            filing_id: UUID | None = None, report: date = date(2025, 12, 31), error: str | None = None,
+            ordinal: int = 1) -> dict[str, Any]:
     return {
         "filing_id": filing_id or uuid4(), "accession_number": accession, "form": form, "form_family": form, "is_amendment": False,
         "filing_date": date(2026, 2, 1), "report_date": report, "fetch_status": "succeeded",
         "parse_status": "succeeded" if parsed else "not_requested", "index_status": "succeeded" if parsed else "not_requested",
-        "last_error_code": error, "quarantined": False, "issuer_id": issuer["issuer_id"],
+        "last_error_code": error, "quarantined": False, "issuer_id": issuer["issuer_id"], "header_filer_ordinal": ordinal,
     }
 
 
@@ -48,7 +49,7 @@ def _world() -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str,
     combined = uuid4()
     filings = [
         _filing(dow, "0001751788-26-000018", filing_id=combined),
-        _filing(tdcc, "0001751788-26-000018", filing_id=combined),  # one combined 10-K, two filers
+        _filing(tdcc, "0001751788-26-000018", filing_id=combined, ordinal=2),  # one combined 10-K, two filers
         _filing(ucc, "0000100790-26-000004"),
         _filing(linde, "0001707925-26-000007"),
         _filing(facts_only, "0000000001-26-000001", parsed=False, error="FETCH_FAILED"),
@@ -148,3 +149,24 @@ def test_relationships_file_is_read_with_padded_ciks(tmp_path: Path) -> None:
     )
     assert load_relationships(path) == [Relationship("0000100790", "0000029915", "subsidiary_of", "https://x", "quote")]
     assert load_relationships(tmp_path / "missing.csv") == []
+
+
+def test_co_registrants_across_years_are_counted_once_and_keep_the_first_header_filer() -> None:
+    # Huntsman Corp and Huntsman International file combined 10-Ks through a filing agent, so no
+    # CIK prefixes the accession; the first filer in the SEC header represents the company.
+    parent = _issuer("0001307954", "Huntsman CORP")
+    sub = _issuer("0001089748", "HUNTSMAN INTERNATIONAL LLC")
+    y25, y26 = uuid4(), uuid4()
+    filings = [
+        _filing(parent, "0001437749-25-004205", filing_id=y25, ordinal=2),
+        _filing(sub, "0001437749-25-004205", filing_id=y25, ordinal=1),
+        _filing(parent, "0001437749-26-004524", filing_id=y26, ordinal=1),
+        _filing(sub, "0001437749-26-004524", filing_id=y26, ordinal=2),
+    ]
+    filings[2]["filing_date"] = filings[3]["filing_date"] = date(2026, 2, 18)
+    filings[0]["filing_date"] = filings[1]["filing_date"] = date(2025, 2, 18)
+    report = build_report(_query([parent, sub], [parent, sub], filings, [], []))
+    assert report["funnel"]["distinct_eligible_companies"] == 1
+    [dup] = report["same_company"]
+    assert (dup["name"], dup["same_company_as"]) == ("HUNTSMAN INTERNATIONAL LLC", "Huntsman CORP")
+    assert "0001437749-26-004524" in dup["evidence"]  # the latest combined report is cited

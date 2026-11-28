@@ -61,7 +61,7 @@ FROM cii.issuer i JOIN cii.issuer_eligibility_decision d ON d.decision_id = i.cu
 _FILING_SQL = """
 SELECT f.filing_id, f.accession_number, f.form, f.form_family, f.is_amendment, f.filing_date,
        f.report_date, f.fetch_status, f.parse_status, f.index_status, f.last_error_code,
-       f.quarantined_at IS NOT NULL AS quarantined, fi.issuer_id
+       f.quarantined_at IS NOT NULL AS quarantined, fi.issuer_id, fi.header_filer_ordinal
 FROM cii.filing f JOIN cii.filing_issuer fi USING (filing_id)
 """
 _SERVING_SQL = """
@@ -145,21 +145,21 @@ def _distinct(
         parent[find(fold)] = find(keep)
 
     duplicates: list[dict[str, str]] = []
-    filers: dict[str, list[Any]] = defaultdict(list)
+    filers: dict[str, dict[Any, int]] = defaultdict(dict)  # accession -> issuer -> header filer ordinal
+    dates: dict[str, Any] = {}
     for f in filings:
         if f["form_family"] == "10-K" and f["issuer_id"] in by_id:
-            filers[f["accession_number"]].append(f["issuer_id"])
-    seen: set[tuple[Any, Any]] = set()
-    for accession, ids in sorted(filers.items(), reverse=True):  # latest combined 10-K first
-        unique = sorted(set(ids), key=lambda i: by_id[i]["cik"])
-        if len(unique) < 2:
+            filers[f["accession_number"]][f["issuer_id"]] = f.get("header_filer_ordinal") or 99
+            dates[f["accession_number"]] = f["filing_date"]
+    for accession in sorted(filers, key=lambda a: (dates[a], a), reverse=True):  # latest combined 10-K first
+        ordinals = filers[accession]
+        if len(ordinals) < 2:
             continue
-        # keep the issuer whose CIK prefixes the accession (the filer agent of the combined report)
-        keep = next((i for i in unique if accession.startswith(by_id[i]["cik"])), unique[0])
-        for other in unique:
-            if other == keep or (keep, other) in seen:
+        # the first filer named in the combined report's SEC header represents the company
+        keep, *others = sorted(ordinals, key=lambda i: (ordinals[i], by_id[i]["cik"]))
+        for other in others:
+            if find(other) == find(keep):
                 continue
-            seen.add((keep, other))
             union(keep, other)
             duplicates.append(
                 {
@@ -167,7 +167,7 @@ def _distinct(
                     "name": by_id[other]["current_name"],
                     "same_company_as": by_id[keep]["current_name"],
                     "basis": "co_registrant",
-                    "evidence": f"files the same 10-K ({accession})",
+                    "evidence": f"files the same 10-K ({accession}, filed {dates[accession]})",
                 }
             )
     for rel in relationships:
