@@ -1718,6 +1718,15 @@ components:
           - type: 'null'
           default: null
           title: Last Refresh At
+        eligible:
+          $ref: '#/components/schemas/Measure'
+          description: 'Selectable issuers: core or adjacent, SEC-active and availability tier A or B.'
+        ingested:
+          $ref: '#/components/schemas/Measure'
+          description: Eligible issuers with at least one filing fetched and parsed.
+        searchable:
+          $ref: '#/components/schemas/Measure'
+          description: Eligible issuers with at least one filing in the serving search index.
       required:
       - total_discovered
       - research_ready

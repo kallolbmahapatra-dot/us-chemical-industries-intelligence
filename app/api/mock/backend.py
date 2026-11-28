@@ -273,6 +273,11 @@ class MockBackend:
                 issuers_with_filing=available(len({r.seed.cik for r in rows})),
             ))
         latest = [self._filing_summary(r) for r in recs[:8]]
+        eligible = {
+            i.cik for i in issuers
+            if i.classification != Classification.REVIEW_REQUIRED and i.availability_tier.value in ("A", "B")
+        }
+        parsed = {r.seed.cik for r in recs if d.processing_state(r) in ("complete", "partial")}
         activity = ResearchActivity(
             window_days=7, queries=available(143), answered=available(97), abstained=available(31), refused=available(15),
             failed=unavailable("Failure counts are not instrumented yet."),
@@ -283,7 +288,9 @@ class MockBackend:
                 total_discovered=available(len(issuers)), research_ready=available(sum(1 for i in issuers if i.research_ready)),
                 partial=available(by_tier["B"]), unavailable=available(by_tier["C"]),
                 review_required=available(sum(1 for i in issuers if i.classification == Classification.REVIEW_REQUIRED)),
-                last_refresh_at=now - timedelta(hours=26)),
+                last_refresh_at=now - timedelta(hours=26),
+                eligible=available(len(eligible)), ingested=available(len(eligible & parsed)),
+                searchable=available(sum(1 for i in issuers if i.cik in eligible and i.research_ready))),
             coverage=coverage, ingestion=self._ingestion(), latest_filings=latest, research_activity=activity,
             health=self._components(),
         ), {}

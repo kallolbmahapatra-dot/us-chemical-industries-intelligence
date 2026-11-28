@@ -118,6 +118,9 @@ def test_workflow_1_open_application_without_login(tmp_path: Path, contract: dic
         assert status.embeddings.dimensions == 384 and status.embeddings.model == "bge-small-en-v1.5"
         dashboard = client.get_dashboard().data
         assert dashboard.catalogue.total_discovered.value == 1 and dashboard.catalogue.research_ready.value == 1
+        # the company universe step by step: eligible -> ingested (a filing parsed) -> searchable
+        counts = dashboard.catalogue
+        assert (counts.eligible.value, counts.ingested.value, counts.searchable.value) == (1, 1, 1)
         assert dashboard.research_activity.queries.availability.value == "unavailable"  # never shown as 0
         assert dashboard.latest_filings[0].accession == "0009990001-26-000050"
         assert_conforms(stack, contract)

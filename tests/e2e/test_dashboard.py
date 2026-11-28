@@ -59,3 +59,13 @@ def test_backend_failure_shows_a_friendly_panel_and_retry(env):
     assert not at.exception
     assert any("The dashboard is unavailable" in e.value for e in at.error)
     assert at.button(key="cii-dash-retry")
+
+
+def test_eligible_ingested_and_searchable_companies_are_shown_separately(app, env):
+    html = html_text(app)
+    dash = env.client.get_dashboard().data.catalogue
+    for label, measure in (("Eligible companies", dash.eligible), ("Ingested", dash.ingested), ("Searchable", dash.searchable)):
+        assert label.upper() in html.upper()
+        assert measure.value is not None and f">{measure.value}<" in html
+    # each step is a subset of the one before it
+    assert dash.total_discovered.value >= dash.eligible.value >= dash.ingested.value >= dash.searchable.value

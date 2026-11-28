@@ -20,6 +20,7 @@ from .common import (
     Measure,
     OpaqueId,
     RequestModel,
+    unavailable,
 )
 from .filings import FilingSummary
 from .research import ServiceLimits
@@ -47,6 +48,9 @@ class ComponentHealth(ApiModel):
 # ---------------------------------------------------------------------------------------- dashboard
 
 
+_NOT_REPORTED = "Not reported by this API version."
+
+
 class CatalogueCounts(ApiModel):
     total_discovered: Measure
     research_ready: Measure
@@ -54,6 +58,20 @@ class CatalogueCounts(ApiModel):
     unavailable: Measure
     review_required: Measure
     last_refresh_at: datetime | None = None
+    # Company counts at each step of the corpus, reported separately (glossary §7). Defaults keep a
+    # newer UI working against an older API: the count is shown as unavailable, never as zero.
+    eligible: Measure = Field(
+        default_factory=lambda: unavailable(_NOT_REPORTED),
+        description="Selectable issuers: core or adjacent, SEC-active and availability tier A or B.",
+    )
+    ingested: Measure = Field(
+        default_factory=lambda: unavailable(_NOT_REPORTED),
+        description="Eligible issuers with at least one filing fetched and parsed.",
+    )
+    searchable: Measure = Field(
+        default_factory=lambda: unavailable(_NOT_REPORTED),
+        description="Eligible issuers with at least one filing in the serving search index.",
+    )
 
 
 class FormCoverage(ApiModel):

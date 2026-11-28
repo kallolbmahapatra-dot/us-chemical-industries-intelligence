@@ -426,7 +426,15 @@ class PublicApi:
             for e in entries
             if e.classification is IndustryClassification.review_required or (e.published_tier is not None and e.published_tier.value == "REVIEW_REQUIRED")
         )
-        filings = [f for f in public.filings() if m.form_code(f.form) is not None]
+        all_filings = public.filings()
+        eligible = {e.issuer.cik for e in entries if e.selectable}
+        parsed = {
+            link.cik
+            for f in all_filings
+            if f.stage_status.parse is StageStatus.succeeded
+            for link in f.linked_issuers
+        }
+        filings = [f for f in all_filings if m.form_code(f.form) is not None]
         visible = set(names)
         filings = [f for f in filings if any(link.cik in visible for link in f.linked_issuers)]
         coverage: list[ws.FormCoverage] = []
@@ -456,6 +464,9 @@ class PublicApi:
                 unavailable=m.measure(tiers.count("C")),
                 review_required=m.measure(review),
                 last_refresh_at=status.catalogue_as_of,
+                eligible=m.measure(len(eligible)),
+                ingested=m.measure(len(eligible & parsed)),
+                searchable=m.measure(sum(1 for cik in eligible if ready.get(cik))),
             ),
             coverage=coverage,
             ingestion=self._ingestion(),

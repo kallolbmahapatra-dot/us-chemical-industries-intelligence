@@ -28,20 +28,28 @@ page_header("Research dashboard", "Coverage, freshness and activity across the U
 
 # ------------------------------------------------------------------------------------------ KPI row
 cat = data.catalogue
-tiles = [
-    ("Discovered issuers", cat.total_discovered, "Found through SEC EDGAR discovery"),
-    ("Research-ready", cat.research_ready, "Parsed, indexed and answerable"),
-    ("Partial (tier B)", cat.partial, "Some forms or concepts missing"),
-    ("Unavailable (tier C)", cat.unavailable, "Not offered for research"),
-    ("Review required", cat.review_required, "Awaiting classification review"),
+# Company universe, one step at a time: each count is a subset of the one before it, so a gap between
+# "eligible" and "searchable" is visible rather than hidden behind a single readiness number.
+universe = [
+    ("Discovered issuers", "discovered", cat.total_discovered, "Found through SEC EDGAR discovery"),
+    ("Eligible companies", "eligible", cat.eligible, "Core or adjacent, SEC-active, tier A or B"),
+    ("Ingested", "ingested", cat.ingested, "Eligible, with at least one filing parsed"),
+    ("Searchable", "searchable", cat.searchable, "Eligible, with filings in the search index"),
 ]
-cols = st.columns(len(tiles))
-for col, (label, measure, note) in zip(cols, tiles, strict=True):
-    with col, st.container(key=f"cii-kpi-{label.split()[0].lower()}"):
-        value = measure_text(measure)
-        cls = "cii-kpi-value" if measure.value is not None else "cii-kpi-na"
-        reason = f" — {plain(measure.reason)}" if measure.reason else ""
-        st.html(f'<div class="cii-kpi-label">{label}</div><div class="{cls}">{value}</div><div class="cii-kpi-note">{note}{reason}</div>')
+tiers = [
+    ("Research-ready", "research", cat.research_ready, "Parsed, indexed and answerable"),
+    ("Partial (tier B)", "partial", cat.partial, "Some forms or concepts missing"),
+    ("Unavailable (tier C)", "unavailable", cat.unavailable, "Not offered for research"),
+    ("Review required", "review", cat.review_required, "Awaiting classification review"),
+]
+for row in (universe, tiers):
+    cols = st.columns(len(row))
+    for col, (label, key, measure, note) in zip(cols, row, strict=True):
+        with col, st.container(key=f"cii-kpi-{key}"):
+            value = measure_text(measure)
+            cls = "cii-kpi-value" if measure.value is not None else "cii-kpi-na"
+            reason = f" — {plain(measure.reason)}" if measure.reason else ""
+            st.html(f'<div class="cii-kpi-label">{label}</div><div class="{cls}">{value}</div><div class="cii-kpi-note">{note}{reason}</div>')
 
 freshness = st.columns(3)
 freshness[0].markdown(f"**Latest catalogue refresh**  \n{plain(fmt_et(cat.last_refresh_at))} · {plain(relative(cat.last_refresh_at, dash.meta.generated_at))}")
