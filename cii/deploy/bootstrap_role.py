@@ -177,6 +177,28 @@ def _run_checks(env: Mapping[str, str], state: BootstrapState) -> None:
         state.add({"event": "provider_check", **result})
 
 
+def _qdrant_inventory(env: Mapping[str, str], state: BootstrapState) -> None:
+    """Read-only Qdrant capacity view (collections, points, indexed vectors); never a write."""
+    from cii.config import Settings
+    from cii.platform.vectorstore.qdrant import QdrantConfig, QdrantReadOnlyClient
+
+    try:
+        settings = Settings.from_env(env)
+        if not settings.qdrant_url:
+            result: dict[str, Any] = {"check": "qdrant-inventory", "status": "skipped"}
+        else:
+            with QdrantReadOnlyClient(QdrantConfig.from_settings(settings)) as client:
+                result = {
+                    "check": "qdrant-inventory",
+                    "status": "info",
+                    "details": {"collections": client.collections_inventory("cii_")},
+                }
+    except Exception as exc:  # noqa: BLE001 - an inventory failure must never stop a stage
+        result = {"check": "qdrant-inventory", "status": "error", "details": {"type": type(exc).__name__}}
+    state.checks.append(result)
+    state.add({"event": "provider_check", **result})
+
+
 def _smoke_research(
     env: Mapping[str, str], state: BootstrapState, question: str, cik: str
 ) -> None:
@@ -320,6 +342,7 @@ def _work(env: dict[str, str], state: BootstrapState) -> None:
         state.checks.append({"check": "platform_limits", "status": "info", "details": limits})
         state.add({"event": "platform_limits", **limits})
         _run_checks(env, state)
+        _qdrant_inventory(env, state)
         if stage == "preflight":
             state.set(phase="finished", finished_at=time.time())
             return

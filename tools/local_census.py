@@ -336,6 +336,11 @@ def settings_env(work: Path, *, extra: dict[str, str] | None = None) -> dict[str
         "CII_API_SESSION_QUESTIONS_PER_HOUR": "500",
         "CII_WORK_DIR": str(work / "work"),
     }
+    # Free-tier capacity settings (2026-11-30): pass through when the operator sets them, so a
+    # local run can measure the storage the production configuration would use.
+    for key in ("CII_INGEST_CHUNKERS", "CII_DISCOVERY_TRACK_INACTIVE_FILINGS"):
+        if os.environ.get(key):
+            env[key] = os.environ[key]
     env.update(extra or {})
     return env
 

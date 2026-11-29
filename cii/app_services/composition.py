@@ -443,7 +443,9 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
         documents=documents,
         events=job_events,
         clock=clock,
-        config=IngestionConfig(chunking=load_chunking_config()),
+        config=IngestionConfig(
+            chunking=load_chunking_config(), default_chunker_ids=settings.ingest_chunker_ids
+        ),
         dissemination=WeekdayDisseminationWindow(),
     )
     availability = RuleBasedAvailabilityService(
@@ -467,6 +469,7 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
         availability_rules=availability_rules,
         clock=clock,
         candidate_ciks=tuple(overrides.candidate_ciks) or settings.discovery_seed_ciks,
+        track_inactive_filings=settings.discovery_track_inactive_filings,
     )
     chunk_texts = ArtifactChunkTextReader(documents, artifacts)
     item1_excerpts.bind(documents, chunk_texts)

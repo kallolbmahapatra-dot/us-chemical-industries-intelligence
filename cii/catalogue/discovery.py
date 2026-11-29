@@ -393,7 +393,9 @@ class RuleBasedDiscoveryService:
         candidate_ciks: Sequence[str] | Callable[[], Sequence[str]] = (),
         id_factory: Callable[[], UUID] = uuid4,
         staging_dir: Path | None = None,
+        track_inactive_filings: bool = True,
     ) -> None:
+        self._track_inactive_filings = track_inactive_filings
         self._sec = sec
         self._repo = repo
         self._filings = filings
@@ -908,9 +910,12 @@ class RuleBasedDiscoveryService:
             ),
         )
         tracked = set(self._avail.tracked_forms)
-        self._filings.upsert_filings_from_submissions(
-            issuer_id, cik, doc, snapshot_id, tracked_forms=tracked
-        )
+        if status is not SecReportingStatus.active and not self._track_inactive_filings:
+            pages = []  # free-tier storage: no filing-row history for an issuer that is not SEC-active
+        else:
+            self._filings.upsert_filings_from_submissions(
+                issuer_id, cik, doc, snapshot_id, tracked_forms=tracked
+            )
         for page in pages:
             page_snapshot = (
                 page.snapshot_artifact_id
