@@ -1,0 +1,4478 @@
+{
+ "1": {
+  "number": 1,
+  "title": "feat: CII architecture v0.9.3 \u2014 targeted corrections",
+  "state": "closed",
+  "draft": false,
+  "merged": true,
+  "merge_commit_sha": "b199ec4bbf7c7b911131a1d98c70c8aeb8dd5adc",
+  "merged_at": "2026-11-23T14:16:09Z",
+  "closed_at": "2026-11-23T14:16:09Z",
+  "created_at": "2026-11-23T13:09:41Z",
+  "updated_at": "2026-11-23T14:16:09Z",
+  "base_ref": "main",
+  "head_ref": "architecture/revision-0.9.3",
+  "base_sha": "54d7b07a02ca23eb1c4537a9f6624a3b8440108f",
+  "head_sha": "be4d2c9d1bee8f831659c97689c8ed238a857835",
+  "base_branch_ref_on_origin_now": "b199ec4bbf7c7b911131a1d98c70c8aeb8dd5adc",
+  "base_sha_is_current_base_ref": false,
+  "head_branch_ref_on_origin": "be4d2c9d1bee8f831659c97689c8ed238a857835",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 6,
+  "github_changed_files": 103,
+  "github_additions": 18324,
+  "github_deletions": 0,
+  "github_mergeable": null,
+  "github_mergeable_state": "unknown",
+  "ancestry": {
+   "head_ancestor_of_rc": true,
+   "head_ancestor_of_zen_pascal": true,
+   "head_ancestor_of_main": true,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "content_presence": "fully present (head is ancestor of RC)"
+  },
+  "pr_own_files_vs_rc": {
+   "total": 103,
+   "identical_in_rc": 103,
+   "modified_later_in_rc": 0,
+   "deleted_later_in_rc": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_readded_in_rc": 0,
+   "modified_later_sample": [],
+   "deleted_later_sample": []
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 0,
+   "check_runs": [],
+   "workflow_runs_for_head_sha": [],
+   "summary": "none"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Introduces architecture package v0.9.3 as a targeted correction (C-05..C-13) to the preserved v0.9.2 baseline; owner approved v0.9.3 on 2026-11-23 as the controlling proposed baseline, subject to M1 preflight/acceptance gates.",
+  "body_status_statements": [
+   "Merged into main (merge commit b199ec4 = current main head)."
+  ],
+  "overlap_with_open_prs_top5": null,
+  "content_presence_overall": "fully present (head is an RC ancestor); all files unchanged"
+ },
+ "2": {
+  "number": 2,
+  "title": "D-26 approved forward-looking evaluation suite and D-38 reseal",
+  "state": "closed",
+  "draft": false,
+  "merged": true,
+  "merge_commit_sha": "859f128ec75d46e4de5592495f15ff1bd18618d1",
+  "merged_at": "2026-11-23T15:00:58Z",
+  "closed_at": "2026-11-23T15:00:58Z",
+  "created_at": "2026-11-23T14:52:18Z",
+  "updated_at": "2026-11-23T15:00:58Z",
+  "base_ref": "implementation/m1-foundation",
+  "head_ref": "review/d26-forward-looking-suite-d38",
+  "base_sha": "b199ec4bbf7c7b911131a1d98c70c8aeb8dd5adc",
+  "head_sha": "f223dda40ddcd2677bc81b6f58443d74977ce1ff",
+  "base_branch_ref_on_origin_now": "92f3dd1109d7877c9d1e23dc1e1f170bb37b6ad7",
+  "base_sha_is_current_base_ref": false,
+  "head_branch_ref_on_origin": "f223dda40ddcd2677bc81b6f58443d74977ce1ff",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 25,
+  "github_changed_files": 5,
+  "github_additions": 2759,
+  "github_deletions": 1,
+  "github_mergeable": null,
+  "github_mergeable_state": "unknown",
+  "ancestry": {
+   "head_ancestor_of_rc": false,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "commits_rc_to_head": 25,
+   "cherry_total": 25,
+   "cherry_equivalent_present": 0,
+   "cherry_not_present": 25,
+   "cherry_not_present_list": [
+    "1e34ad63893a720c43103bdc920d998c892aa50d Add supplemental forward-looking evaluation questions",
+    "fffdb6b750638077eab746b5fae0bbd25d10fd9e Document research rationale for forward-looking evaluation extension",
+    "4494a83bb1a5df6d5ad683a7d3b5dc233fc20b29 Propose D-26 forward-looking evaluation overlay v1.0.2",
+    "472ea115e7138e05d4cd415917e3252fecc3a140 D-38: reseal current master prompt checksum",
+    "3536f37d06755061f5ff66431bb2e682ed7b29d0 Document supplemental forward-looking evaluation protocol",
+    "c49cc9598a76cfbf59596332a1eba61f7c305452 Add supplemental forward-looking suite acceptance criteria",
+    "84bae836c031cd8b857971cdbad2dc8c750a68bb Record D-38 approval and update D-26 recommendation",
+    "4a035e90d2f7059548157aaffcf9f709889cd537 Record D-38 decision and revise D-26 recommendation",
+    "f816276e56acb80e95ecd291f6f97e65ab7f52bd Pin supplemental suite digest and dataset identity",
+    "13ebcf745fdbe2a6d3e7086918fbd3ac5c7168bb Pin supplemental suite version in evaluation inputs",
+    "668450d734d2c3a9224aa5b4665ddcb63d37a1dd Clarify supplemental suite freeze and versioning",
+    "6f3e68498bcc4ab12a4b6a072d5a1c3bf590eaec Keep supplemental suite approval status pending",
+    "5b733e1e340414c104e1088b276397a65575f793 Tighten regulatory outlook question to SEC-only evidence",
+    "2f5f598216f560625598a2f4a4fa7989ac1843c5 Refresh supplemental extension integrity digest",
+    "0b824ae446dc5a759278b5413899ad08af86de30 Preserve sealed v0.9.3 architecture package unchanged",
+    "444ca7501de04d0664d49e93f4d7e2b47be5903a Preserve sealed v0.9.3 architecture package unchanged",
+    "ee56b99c5732afaa2bdf299f0b781c003bdded51 Preserve sealed v0.9.3 architecture package unchanged",
+    "2cb2d253ab07583b5f0106b3464e115b9906cab8 Preserve sealed v0.9.3 architecture package unchanged",
+    "faf6a6508c5af46e98a4341f78b3fa93fe1fe144 Keep proposed D-26 overlay outside sealed v0.9.3 package",
+    "67e4b6167466328997ea58610bb37b3c972e9ab9 Add proposed D-26 evaluation overlay outside sealed architecture pack",
+    "f678fd15130bce7673ddcaccd592e4e7cc9f7ffd Clarify D-26 overlay path and preserve sealed architecture package",
+    "c29627cd089006ac8fc95cf2daa0b285f9feb56d Fix line breaks in D-26 rationale note",
+    "7f237f670f16e8243f10e76373d00743dee60f73 Record D-38 baseline checksum closeout evidence",
+    "76b1b0fb466ad24530004e1182c9d4942dccdf83 Record owner approval of D-26 evaluation extension",
+    "f223dda40ddcd2677bc81b6f58443d74977ce1ff Record D-26 owner approval in evaluation rationale"
+   ],
+   "merge_base_with_rc": "b199ec4bbf7c7b911131a1d98c70c8aeb8dd5adc",
+   "files_changed_mb_to_head": 5,
+   "files_identical_in_rc": 5,
+   "files_differing_from_rc": 0,
+   "files_absent_in_rc": 0,
+   "files_deleted_in_pr_but_present_in_rc": 0,
+   "files_present_but_different": 0,
+   "content_presence": "fully present",
+   "differing_files_sample": [],
+   "absent_in_rc_sample": [],
+   "present_but_different_sample": []
+  },
+  "pr_own_files_vs_rc": {
+   "total": 5,
+   "identical_in_rc": 5,
+   "absent_in_rc": 0,
+   "present_but_different": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_present_in_rc": 0,
+   "presence": "fully present",
+   "absent_sample": [],
+   "different_sample": [],
+   "removed_still_sample": []
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 0,
+   "check_runs": [],
+   "workflow_runs_for_head_sha": [],
+   "summary": "none"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Owner-approved D-26 forward-looking evaluation extension (20 supplemental cases CII-US-081..100) plus D-38 checksum reseal; targets implementation/m1-foundation, not main.",
+  "body_status_statements": [
+   "Merged (squash, merge commit 859f128) into implementation/m1-foundation."
+  ],
+  "overlap_with_open_prs_top5": null,
+  "content_presence_overall": "fully present (squash merge 859f128 is an RC ancestor; 5/5 files identical)"
+ },
+ "3": {
+  "number": 3,
+  "title": "Record D-32 SEC User-Agent contact value",
+  "state": "closed",
+  "draft": false,
+  "merged": true,
+  "merge_commit_sha": "92f3dd1109d7877c9d1e23dc1e1f170bb37b6ad7",
+  "merged_at": "2026-11-23T15:15:18Z",
+  "closed_at": "2026-11-23T15:15:18Z",
+  "created_at": "2026-11-23T15:10:44Z",
+  "updated_at": "2026-11-23T15:15:18Z",
+  "base_ref": "implementation/m1-foundation",
+  "head_ref": "chore/d32-sec-user-agent-contact",
+  "base_sha": "859f128ec75d46e4de5592495f15ff1bd18618d1",
+  "head_sha": "09dd591a3e6764a720541b308078ab2a38675847",
+  "base_branch_ref_on_origin_now": "92f3dd1109d7877c9d1e23dc1e1f170bb37b6ad7",
+  "base_sha_is_current_base_ref": false,
+  "head_branch_ref_on_origin": "09dd591a3e6764a720541b308078ab2a38675847",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 1,
+  "github_changed_files": 1,
+  "github_additions": 26,
+  "github_deletions": 0,
+  "github_mergeable": null,
+  "github_mergeable_state": "unknown",
+  "ancestry": {
+   "head_ancestor_of_rc": false,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "commits_rc_to_head": 1,
+   "cherry_total": 1,
+   "cherry_equivalent_present": 1,
+   "cherry_not_present": 0,
+   "cherry_not_present_list": [],
+   "merge_base_with_rc": "859f128ec75d46e4de5592495f15ff1bd18618d1",
+   "files_changed_mb_to_head": 1,
+   "files_identical_in_rc": 1,
+   "files_differing_from_rc": 0,
+   "files_absent_in_rc": 0,
+   "files_deleted_in_pr_but_present_in_rc": 0,
+   "files_present_but_different": 0,
+   "content_presence": "fully present",
+   "differing_files_sample": [],
+   "absent_in_rc_sample": [],
+   "present_but_different_sample": []
+  },
+  "pr_own_files_vs_rc": {
+   "total": 1,
+   "identical_in_rc": 1,
+   "absent_in_rc": 0,
+   "present_but_different": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_present_in_rc": 0,
+   "presence": "fully present",
+   "absent_sample": [],
+   "different_sample": [],
+   "removed_still_sample": []
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 0,
+   "check_runs": [],
+   "workflow_runs_for_head_sha": [],
+   "summary": "none"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Records the owner-supplied monitored SEC contact for D-32 (CII_SEC_UA_ORG / CII_SEC_UA_EMAIL); runtime wiring and live SEC preflight stated as pending.",
+  "body_status_statements": [
+   "Merged (squash, merge commit 92f3dd1) into implementation/m1-foundation."
+  ],
+  "overlap_with_open_prs_top5": null,
+  "content_presence_overall": "fully present (squash merge 92f3dd1 is an RC ancestor; 1/1 file identical)"
+ },
+ "4": {
+  "number": 4,
+  "title": "M1 foundation: provider configuration and Qdrant retrieval decision",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-23T16:28:44Z",
+  "updated_at": "2026-11-24T07:14:50Z",
+  "base_ref": "implementation/m1-foundation",
+  "head_ref": "feat/d39-qdrant-cloud-retrieval-decision",
+  "base_sha": "92f3dd1109d7877c9d1e23dc1e1f170bb37b6ad7",
+  "head_sha": "47e765825ac221908fbcca6b86c3d37f1fa25f18",
+  "base_branch_ref_on_origin_now": "92f3dd1109d7877c9d1e23dc1e1f170bb37b6ad7",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "47e765825ac221908fbcca6b86c3d37f1fa25f18",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 34,
+  "github_changed_files": 12,
+  "github_additions": 1293,
+  "github_deletions": 3,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": true,
+   "head_ancestor_of_zen_pascal": true,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "content_presence": "fully present (head is ancestor of RC)"
+  },
+  "pr_own_files_vs_rc": {
+   "total": 12,
+   "identical_in_rc": 2,
+   "modified_later_in_rc": 9,
+   "deleted_later_in_rc": 1,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_readded_in_rc": 0,
+   "modified_later_sample": [
+    ".env.example",
+    ".github/workflows/python-ci.yml",
+    "README.md",
+    "cii/config.py",
+    "cii/preflight.py",
+    "docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md",
+    "pyproject.toml",
+    "tests/test_config.py",
+    "tests/test_preflight.py"
+   ],
+   "deleted_later_sample": [
+    "docs/decisions/ADR-0004-qdrant-cloud-inference-and-retrieval.md"
+   ]
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 1,
+   "check_runs": [
+    {
+     "name": "unit-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45224434613",
+     "event": "pull_request"
+    }
+   ],
+   "workflow_runs_for_head_sha": [
+    {
+     "run_id": 45224434613,
+     "workflow": "Python CI",
+     "event": "pull_request",
+     "conclusion": "success",
+     "run_number": 18
+    }
+   ],
+   "summary": "success"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 1,
+   "comment_summaries": [
+    "Owner-account note (assistant-generated, 2026-11-24): retain ADR-0004 id, remove incorrect D-39 association; Qdrant Cloud E5 path is not a merged replacement; no merge/live ops authorized."
+   ]
+  },
+  "body_summary": "M1 foundation: ADR-0004 (D-39) for IIT chat + Qdrant Cloud E5 dense embeddings + Qdrant full-text BM25 + candidate RRF; M1 config/preflight foundation and tests; owner-approved Qdrant dev collection spec v1.0.1.",
+  "body_status_statements": [
+   "Draft.",
+   "Owner-requested review note: E5 path is not a merged replacement for the sealed baseline; no merge authorized."
+  ],
+  "overlap_with_open_prs_top5": [
+   {
+    "pr": 23,
+    "shared_files": 6
+   },
+   {
+    "pr": 22,
+    "shared_files": 6
+   },
+   {
+    "pr": 20,
+    "shared_files": 6
+   },
+   {
+    "pr": 5,
+    "shared_files": 5
+   },
+   {
+    "pr": 25,
+    "shared_files": 4
+   }
+  ],
+  "content_presence_overall": "fully present (head is an RC ancestor); 2/12 files unchanged since, 9 modified later, 1 deleted/moved later"
+ },
+ "5": {
+  "number": 5,
+  "title": "PR #5: Integration and persistence foundation (contracts, IIT chat, read-only Qdrant, PostgreSQL, storage port)",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-23T18:16:03Z",
+  "updated_at": "2026-11-24T08:19:46Z",
+  "base_ref": "feat/d39-qdrant-cloud-retrieval-decision",
+  "head_ref": "feat/pr5-integration-persistence-foundation",
+  "base_sha": "47e765825ac221908fbcca6b86c3d37f1fa25f18",
+  "head_sha": "1a33a2c1fe57f64bdc89a2ce9c3e79da8f1a8cf5",
+  "base_branch_ref_on_origin_now": "47e765825ac221908fbcca6b86c3d37f1fa25f18",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "1a33a2c1fe57f64bdc89a2ce9c3e79da8f1a8cf5",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 28,
+  "github_changed_files": 85,
+  "github_additions": 10002,
+  "github_deletions": 112,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": true,
+   "head_ancestor_of_zen_pascal": true,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "content_presence": "fully present (head is ancestor of RC)"
+  },
+  "pr_own_files_vs_rc": {
+   "total": 85,
+   "identical_in_rc": 52,
+   "modified_later_in_rc": 33,
+   "deleted_later_in_rc": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_readded_in_rc": 0,
+   "modified_later_sample": [
+    ".env.example",
+    ".github/workflows/python-ci.yml",
+    ".gitleaks.toml",
+    "cii/config.py",
+    "cii/contracts/__init__.py",
+    "cii/contracts/base.py",
+    "cii/contracts/enums.py",
+    "cii/contracts/ids.py",
+    "cii/contracts/model_gateway.py",
+    "cii/live_checks.py",
+    "cii/platform/db.py",
+    "cii/platform/models/gateway.py",
+    "cii/platform/models/iit_chat.py",
+    "cii/platform/objectstore/__init__.py",
+    "cii/platform/vectorstore/qdrant.py"
+   ],
+   "deleted_later_sample": []
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 2,
+   "check_runs": [
+    {
+     "name": "security-scans",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45354993452",
+     "event": "pull_request"
+    },
+    {
+     "name": "unit-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45354993452",
+     "event": "pull_request"
+    }
+   ],
+   "workflow_runs_for_head_sha": [
+    {
+     "run_id": 45354993452,
+     "workflow": "Python CI",
+     "event": "pull_request",
+     "conclusion": "success",
+     "run_number": 26
+    }
+   ],
+   "summary": "success"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 1,
+   "comment_summaries": [
+    "Owner-account note (2026-11-24): PR description head SHA was stale (84b9cc7 vs actual 660f08f); refresh description; keep draft."
+   ]
+  },
+  "body_summary": "Integration and persistence foundation for M1 (contracts, IIT chat, read-only Qdrant, PostgreSQL, storage port); stacked on PR #4; no live endpoint contacted.",
+  "body_status_statements": [
+   "'It stays a draft until an independent review.'",
+   "'Not ready to merge until the live evidence gates above and the PR #4 review are complete.'"
+  ],
+  "overlap_with_open_prs_top5": [
+   {
+    "pr": 23,
+    "shared_files": 24
+   },
+   {
+    "pr": 22,
+    "shared_files": 24
+   },
+   {
+    "pr": 20,
+    "shared_files": 11
+   },
+   {
+    "pr": 19,
+    "shared_files": 8
+   },
+   {
+    "pr": 25,
+    "shared_files": 5
+   }
+  ],
+  "content_presence_overall": "fully present (head is an RC ancestor); 52/85 files unchanged since, 33 modified later, 0 deleted/moved later"
+ },
+ "6": {
+  "number": 6,
+  "title": "Proposal: question understanding, intent resolution and conversational context architecture",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-23T19:30:45Z",
+  "updated_at": "2026-11-24T07:18:25Z",
+  "base_ref": "feat/d39-qdrant-cloud-retrieval-decision",
+  "head_ref": "feat/question-understanding-architecture",
+  "base_sha": "47e765825ac221908fbcca6b86c3d37f1fa25f18",
+  "head_sha": "c926a40a4de226c2d059b150ed6c6689dd1fa20b",
+  "base_branch_ref_on_origin_now": "47e765825ac221908fbcca6b86c3d37f1fa25f18",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "c926a40a4de226c2d059b150ed6c6689dd1fa20b",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 2,
+  "github_changed_files": 7,
+  "github_additions": 2237,
+  "github_deletions": 0,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": false,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "commits_rc_to_head": 2,
+   "cherry_total": 2,
+   "cherry_equivalent_present": 0,
+   "cherry_not_present": 2,
+   "cherry_not_present_list": [
+    "f8879ee6b9525936a84354a99a092911fdf77f1f docs: propose question understanding and context resolution architect",
+    "c926a40a4de226c2d059b150ed6c6689dd1fa20b docs: revise question understanding proposal after independent review"
+   ],
+   "merge_base_with_rc": "47e765825ac221908fbcca6b86c3d37f1fa25f18",
+   "files_changed_mb_to_head": 7,
+   "files_identical_in_rc": 0,
+   "files_differing_from_rc": 7,
+   "files_absent_in_rc": 7,
+   "files_deleted_in_pr_but_present_in_rc": 0,
+   "files_present_but_different": 0,
+   "content_presence": "missing",
+   "differing_files_sample": [
+    "docs/architecture-proposals/question-understanding/CLARIFICATION_POLICY.md",
+    "docs/architecture-proposals/question-understanding/CONVERSATION_CONTEXT_DESIGN.md",
+    "docs/architecture-proposals/question-understanding/INTENT_AND_ENTITY_TAXONOMY.md",
+    "docs/architecture-proposals/question-understanding/MILESTONE_AND_IMPLEMENTATION_MAPPING.md",
+    "docs/architecture-proposals/question-understanding/QUESTION_UNDERSTANDING_ARCHITECTURE.md",
+    "docs/architecture-proposals/question-understanding/ROBUSTNESS_EVALUATION_PLAN.md",
+    "docs/architecture-proposals/question-understanding/TRACEABILITY_MATRIX.md"
+   ],
+   "absent_in_rc_sample": [
+    "docs/architecture-proposals/question-understanding/CLARIFICATION_POLICY.md",
+    "docs/architecture-proposals/question-understanding/CONVERSATION_CONTEXT_DESIGN.md",
+    "docs/architecture-proposals/question-understanding/INTENT_AND_ENTITY_TAXONOMY.md",
+    "docs/architecture-proposals/question-understanding/MILESTONE_AND_IMPLEMENTATION_MAPPING.md",
+    "docs/architecture-proposals/question-understanding/QUESTION_UNDERSTANDING_ARCHITECTURE.md",
+    "docs/architecture-proposals/question-understanding/ROBUSTNESS_EVALUATION_PLAN.md",
+    "docs/architecture-proposals/question-understanding/TRACEABILITY_MATRIX.md"
+   ],
+   "present_but_different_sample": []
+  },
+  "pr_own_files_vs_rc": {
+   "total": 7,
+   "identical_in_rc": 0,
+   "absent_in_rc": 7,
+   "present_but_different": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_present_in_rc": 0,
+   "presence": "missing",
+   "absent_sample": [
+    "docs/architecture-proposals/question-understanding/CLARIFICATION_POLICY.md",
+    "docs/architecture-proposals/question-understanding/CONVERSATION_CONTEXT_DESIGN.md",
+    "docs/architecture-proposals/question-understanding/INTENT_AND_ENTITY_TAXONOMY.md",
+    "docs/architecture-proposals/question-understanding/MILESTONE_AND_IMPLEMENTATION_MAPPING.md",
+    "docs/architecture-proposals/question-understanding/QUESTION_UNDERSTANDING_ARCHITECTURE.md",
+    "docs/architecture-proposals/question-understanding/ROBUSTNESS_EVALUATION_PLAN.md",
+    "docs/architecture-proposals/question-understanding/TRACEABILITY_MATRIX.md"
+   ],
+   "different_sample": [],
+   "removed_still_sample": [],
+   "identical_blob_elsewhere_in_rc": [],
+   "same_basename_elsewhere_in_rc_count": 0
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 0,
+   "check_runs": [],
+   "workflow_runs_for_head_sha": [],
+   "summary": "none"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 2,
+   "comment_summaries": [
+    "Assistant technical recommendations for D-24/D-27/D-28/D-35/D-37 and QU decisions (not owner decisions).",
+    "Owner authorization (2026-11-24) to complete documentation-only revision of the seven proposal docs; keep draft."
+   ]
+  },
+  "body_summary": "Architecture proposal for question understanding / intent resolution / conversational context: seven Markdown docs under docs/architecture-proposals/question-understanding/ (revision 2).",
+  "body_status_statements": [
+   "'Nothing here is approved or implemented.'",
+   "'Draft: not for merge.'"
+  ],
+  "overlap_with_open_prs_top5": [],
+  "content_presence_overall": "missing (0/7 own files identical; 7 absent, 0 different)"
+ },
+ "7": {
+  "number": 7,
+  "title": "AMB-08: Qdrant architecture reconciliation \u2014 owner decision package",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-23T19:31:30Z",
+  "updated_at": "2026-11-24T08:19:55Z",
+  "base_ref": "feat/d39-qdrant-cloud-retrieval-decision",
+  "head_ref": "feat/amb08-qdrant-reconciliation",
+  "base_sha": "47e765825ac221908fbcca6b86c3d37f1fa25f18",
+  "head_sha": "5963dbd3177859f4acf8ea6ead2f05c74cc40135",
+  "base_branch_ref_on_origin_now": "47e765825ac221908fbcca6b86c3d37f1fa25f18",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "5963dbd3177859f4acf8ea6ead2f05c74cc40135",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 37,
+  "github_changed_files": 6,
+  "github_additions": 3196,
+  "github_deletions": 0,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": false,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "commits_rc_to_head": 37,
+   "cherry_total": 37,
+   "cherry_equivalent_present": 1,
+   "cherry_not_present": 36,
+   "cherry_not_present_list": [
+    "a951841e4242d3655cec441348d10e6e85abedeb docs(amb08): add Qdrant reconciliation owner decision package",
+    "b281f7c21c00be7e22ccd7998565731d93ad98ba docs(amb08): revise Qdrant reconciliation decision package (revision ",
+    "5a2c72160c384fb008fd1fafe0287e7dd26318d0 docs(amb08): final review against PR #5 660f08f; residency assessment",
+    "918f64d8bf940f06bfb2765b0498cff6671d5785 docs(amb08): record owner data-handling scope decision as D12-R (revi",
+    "dcfdab3ef4878133af5ccbfae5650ce4b1d4c15c docs(amb08): clarify D12-R query-redaction wording (revision 4.1)",
+    "c5b4e46820fcdb5e29edb91521d007e1cb9f507b docs(amb-08): record owner decision D08 option A",
+    "9b01f1ac6c2aabcdd42f89879f6c08292818105f docs(amb-08): reflect owner decision D08 option A",
+    "c9de847f31fc25c97b00f4405db5c302a355a844 docs(amb08): record D01 owner decision and visitor retention directio",
+    "5f9f4fa6d2f154aad8cd546b791bd4b479034b24 docs(amb08): summarize D01 owner decision and retention direction",
+    "d91e149992fe1a235541a216f6a4efdd2407e4e6 docs(amb08): record D02 integer date encoding decision",
+    "ee4ad86dbc52b116c8981534f179d96fa13258f0 docs(amb08): record D02 integer date encoding decision",
+    "6283ddafa4164efe26dc42ff5eb93908a7901461 docs(amb08): summarize D02 integer date encoding decision",
+    "ff2c756e2d88b3cdcfa0db2b8b0dabb15fdecb7b docs(amb08): record owner decision D03 payload.v1",
+    "49b30375bb4e2ccf3eb6eaad3b8f2c45c6f75fce docs(amb08): document D03 owner decision and version audit",
+    "01a289ad99d1d884e16fb2f6c7a9c475f43f536a docs(amb08): align decision register status after D03",
+    "32170ca2ae2c54a782fd95db72f80363361306fa docs(amb08): align owner brief revision and D03 count",
+    "09d697419c08a20ba11267c6df6761b9ebcbd7fe docs(amb08): record owner decision D04 point identity",
+    "eb8001c54e437b864bec176ef0604d079a99a4a6 docs(amb08): document D04 owner decision",
+    "45697efe04d9e6d50f40daa0b27f623a52f226a7 docs(amb08): align open decision status after D04",
+    "306c921b459388261c09028af58d9dc748369a57 docs(amb08): clean decision register status after D04",
+    "19031fe0543d46d9290dfa3df147f6e2d9c98847 docs(amb08): align owner brief D04 status and count",
+    "7aa9a76a56638e56b3d4041ced53978ab04a1bd1 docs(amb-08): record production-only D05 collection naming",
+    "cf10938b773aad40c358219d67db9a2961c0b88c docs(amb-08): record D05 owner decision in brief",
+    "73dfee4d645424a5f726711255a64fae2de456ff docs(amb-08): align D05 compatibility note with owner selection",
+    "cca5e3471773527d6cd7524638d6b0f33f982fa6 docs(amb-08): align naming analysis with D05 production decision",
+    "7f03cd1b07939ba9f82d32db23b169288ec50d19 docs(amb-08): record D05 mapping in traceability",
+    "34d7db60ab2c2f6fdae959b25b9db284f283fa32 docs(amb-08): align canonical payload proposal with D05",
+    "d5c0c77bad13a1d6bcc254c16d84a0b0d0b3ecf1 docs: reconcile AMB-08 D06/D07 owner directions",
+    "3d211e5ccb06967f64d9944fd7998e13d616ade6 docs: correct AMB-08 owner decision brief",
+    "af09cd73d377c380611a1538644b23021be49909 docs: clarify provider conflict in AMB-08 payload proposal"
+   ],
+   "merge_base_with_rc": "47e765825ac221908fbcca6b86c3d37f1fa25f18",
+   "files_changed_mb_to_head": 6,
+   "files_identical_in_rc": 0,
+   "files_differing_from_rc": 6,
+   "files_absent_in_rc": 6,
+   "files_deleted_in_pr_but_present_in_rc": 0,
+   "files_present_but_different": 0,
+   "content_presence": "missing",
+   "differing_files_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CANONICAL_PAYLOAD_PROPOSAL.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/COMPATIBILITY_AND_REBUILD_ANALYSIS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/EVIDENCE_LOG.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md"
+   ],
+   "absent_in_rc_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CANONICAL_PAYLOAD_PROPOSAL.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/COMPATIBILITY_AND_REBUILD_ANALYSIS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/EVIDENCE_LOG.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md"
+   ],
+   "present_but_different_sample": []
+  },
+  "pr_own_files_vs_rc": {
+   "total": 6,
+   "identical_in_rc": 0,
+   "absent_in_rc": 6,
+   "present_but_different": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_present_in_rc": 0,
+   "presence": "missing",
+   "absent_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CANONICAL_PAYLOAD_PROPOSAL.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/COMPATIBILITY_AND_REBUILD_ANALYSIS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/EVIDENCE_LOG.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md"
+   ],
+   "different_sample": [],
+   "removed_still_sample": [],
+   "identical_blob_elsewhere_in_rc": [],
+   "same_basename_elsewhere_in_rc_count": 0
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 0,
+   "check_runs": [],
+   "workflow_runs_for_head_sha": [],
+   "summary": "none"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 3,
+   "comment_summaries": [
+    "Owner-directed revision required: reconcile AMB-08 with PR #8 selections (D06 derived dense units, layout unselected, D07 phrase OFF).",
+    "Assistant recommendations for remaining AMB-08 choices (D01-A doc_status, D02-A YYYYMMDD ints, D03 payload.v2, ...).",
+    "Owner authorization (2026-11-24) for documentation-only completion; keep draft; no merge or live ops."
+   ]
+  },
+  "body_summary": "AMB-08 Qdrant reconciliation owner decision package under docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/ (revision 9); records D01-A..D05-A, D06 high-level dense-unit direction, D07 no-phrase direction, D08-A, D12-R. Docs only.",
+  "body_status_statements": [
+   "'AMB-08 is not fully resolved or approved as a whole.'",
+   "No embedding provider or physical layout selected."
+  ],
+  "overlap_with_open_prs_top5": [
+   {
+    "pr": 18,
+    "shared_files": 3
+   },
+   {
+    "pr": 10,
+    "shared_files": 3
+   }
+  ],
+  "content_presence_overall": "missing (0/6 own files identical; 6 absent, 0 different)"
+ },
+ "8": {
+  "number": 8,
+  "title": "Record owner decisions for M6 and M8",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-24T06:32:05Z",
+  "updated_at": "2026-11-24T08:16:55Z",
+  "base_ref": "main",
+  "head_ref": "docs/m6-m8-owner-decisions-20261124",
+  "base_sha": "b199ec4bbf7c7b911131a1d98c70c8aeb8dd5adc",
+  "head_sha": "e2d8d9beab652584d6cb8f185e914b8251152c7c",
+  "base_branch_ref_on_origin_now": "b199ec4bbf7c7b911131a1d98c70c8aeb8dd5adc",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "e2d8d9beab652584d6cb8f185e914b8251152c7c",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 2,
+  "github_changed_files": 1,
+  "github_additions": 145,
+  "github_deletions": 0,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": false,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "commits_rc_to_head": 2,
+   "cherry_total": 2,
+   "cherry_equivalent_present": 0,
+   "cherry_not_present": 2,
+   "cherry_not_present_list": [
+    "9153f47a513f1afb46e6f13ef936fc4a27eb3642 docs: record owner decisions for M6 and M8",
+    "e2d8d9beab652584d6cb8f185e914b8251152c7c docs: correct M6 owner-decision status classification"
+   ],
+   "merge_base_with_rc": "b199ec4bbf7c7b911131a1d98c70c8aeb8dd5adc",
+   "files_changed_mb_to_head": 1,
+   "files_identical_in_rc": 0,
+   "files_differing_from_rc": 1,
+   "files_absent_in_rc": 1,
+   "files_deleted_in_pr_but_present_in_rc": 0,
+   "files_present_but_different": 0,
+   "content_presence": "missing",
+   "differing_files_sample": [
+    "docs/decision-records/OWNER_DECISIONS_M6_M8_20261124.md"
+   ],
+   "absent_in_rc_sample": [
+    "docs/decision-records/OWNER_DECISIONS_M6_M8_20261124.md"
+   ],
+   "present_but_different_sample": []
+  },
+  "pr_own_files_vs_rc": {
+   "total": 1,
+   "identical_in_rc": 0,
+   "absent_in_rc": 1,
+   "present_but_different": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_present_in_rc": 0,
+   "presence": "missing",
+   "absent_sample": [
+    "docs/decision-records/OWNER_DECISIONS_M6_M8_20261124.md"
+   ],
+   "different_sample": [],
+   "removed_still_sample": [],
+   "identical_blob_elsewhere_in_rc": [],
+   "same_basename_elsewhere_in_rc_count": 0
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 0,
+   "check_runs": [],
+   "workflow_runs_for_head_sha": [],
+   "summary": "none"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Records the owner's six M6/M8 selections of 2026-11-24 (AMB08-D06 derived dense units, layout conditional, D07 no phrase matching, QU-D-02 context flag default off, D-37 12-issuer cap, QU-D-11 220-case robustness suite). Documentation-only, base = main.",
+  "body_status_statements": [
+   "'Draft for owner review.'"
+  ],
+  "overlap_with_open_prs_top5": [
+   {
+    "pr": 25,
+    "shared_files": 1
+   }
+  ],
+  "content_presence_overall": "missing (0/1 own files identical; 1 absent, 0 different)"
+ },
+ "9": {
+  "number": 9,
+  "title": "M8 skeleton: strict JSON extraction, plan.v1 state models and graph routing table",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-24T07:18:09Z",
+  "updated_at": "2026-11-24T07:53:31Z",
+  "base_ref": "feat/pr5-integration-persistence-foundation",
+  "head_ref": "feat/m8-agent-skeleton-json-extraction",
+  "base_sha": "e07c529c6b99460f0675a0800379c1649118be6e",
+  "head_sha": "eba60d19c57cdb0d8531cd1d416dc81c3585344d",
+  "base_branch_ref_on_origin_now": "1a33a2c1fe57f64bdc89a2ce9c3e79da8f1a8cf5",
+  "base_sha_is_current_base_ref": false,
+  "head_branch_ref_on_origin": "eba60d19c57cdb0d8531cd1d416dc81c3585344d",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 10,
+  "github_changed_files": 13,
+  "github_additions": 1480,
+  "github_deletions": 3,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": false,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "commits_rc_to_head": 10,
+   "cherry_total": 10,
+   "cherry_equivalent_present": 0,
+   "cherry_not_present": 10,
+   "cherry_not_present_list": [
+    "a2a05b6cccde8562d6ca26071d7f976ff1519734 Add M8 agent skeleton package",
+    "5cde5824733e734aa6a6a8154b22e45c608f261c Implement strict JSON-object extraction utility",
+    "56d78bbbadfa56fe396d276d76d7af2a27b48511 Test strict agent JSON extraction",
+    "0e95a5247e30fb363ff73d1ac39af78c00048849 refactor(agents): move the skeleton package to cii/agents (F \u00a71, M \u00a71",
+    "d0eb01c5c749ec51a6dfbf95d61ec663c1505720 fix(agents): close strictness and resource gaps in JSON-object extrac",
+    "1a3f2c8ae10c6b6e1c6f0a477d0fde903bd91193 feat(contracts): add the conventions \u00a73.6 agent enums Intent, RunStat",
+    "e1124bb6fd02aba18ac6a82c0b8ceaa100b17f89 feat(agents): add the I \u00a73 plan and control state models (plan.v1)",
+    "6f00f677357c918aa5025a9dd5a166e58ea8e318 feat(agents): add the I \u00a72/\u00a75 graph wiring as a deterministic routing",
+    "f85106bd8551ce0c32f95f83e7f2b717d08eaba3 test(agents): prove the skeleton cannot reach a provider and stays pr",
+    "eba60d19c57cdb0d8531cd1d416dc81c3585344d docs(agents): document the M8 pre-gate skeleton, its sources and its "
+   ],
+   "merge_base_with_rc": "e07c529c6b99460f0675a0800379c1649118be6e",
+   "files_changed_mb_to_head": 13,
+   "files_identical_in_rc": 2,
+   "files_differing_from_rc": 11,
+   "files_absent_in_rc": 4,
+   "files_deleted_in_pr_but_present_in_rc": 0,
+   "files_present_but_different": 7,
+   "content_presence": "partially present",
+   "differing_files_sample": [
+    "cii/agents/__init__.py",
+    "cii/agents/graph.py",
+    "cii/agents/json_extract.py",
+    "cii/agents/state.py",
+    "cii/contracts/enums.py",
+    "docs/implementation/m8-agent-skeleton.md",
+    "schemas/contracts.json",
+    "tests/unit/agents/test_graph.py",
+    "tests/unit/agents/test_skeleton_boundary.py",
+    "tests/unit/agents/test_state.py",
+    "tests/unit/contracts/test_enums.py"
+   ],
+   "absent_in_rc_sample": [
+    "docs/implementation/m8-agent-skeleton.md",
+    "tests/unit/agents/test_graph.py",
+    "tests/unit/agents/test_skeleton_boundary.py",
+    "tests/unit/agents/test_state.py"
+   ],
+   "present_but_different_sample": [
+    "cii/agents/__init__.py",
+    "cii/agents/graph.py",
+    "cii/agents/json_extract.py",
+    "cii/agents/state.py",
+    "cii/contracts/enums.py",
+    "schemas/contracts.json",
+    "tests/unit/contracts/test_enums.py"
+   ]
+  },
+  "pr_own_files_vs_rc": {
+   "total": 13,
+   "identical_in_rc": 2,
+   "absent_in_rc": 4,
+   "present_but_different": 7,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_present_in_rc": 0,
+   "presence": "partially present",
+   "absent_sample": [
+    "docs/implementation/m8-agent-skeleton.md",
+    "tests/unit/agents/test_graph.py",
+    "tests/unit/agents/test_skeleton_boundary.py",
+    "tests/unit/agents/test_state.py"
+   ],
+   "different_sample": [
+    "cii/agents/__init__.py",
+    "cii/agents/graph.py",
+    "cii/agents/json_extract.py",
+    "cii/agents/state.py",
+    "cii/contracts/enums.py",
+    "schemas/contracts.json",
+    "tests/unit/contracts/test_enums.py"
+   ],
+   "removed_still_sample": [],
+   "identical_blob_elsewhere_in_rc": [
+    [
+     "tests/unit/agents/test_graph.py",
+     "tests/unit/agents/test_graph_table.py"
+    ]
+   ],
+   "same_basename_elsewhere_in_rc_count": 3
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 2,
+   "check_runs": [
+    {
+     "name": "unit-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45351347500",
+     "event": "pull_request"
+    },
+    {
+     "name": "security-scans",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45351347500",
+     "event": "pull_request"
+    }
+   ],
+   "workflow_runs_for_head_sha": [
+    {
+     "run_id": 45351347500,
+     "workflow": "Python CI",
+     "event": "pull_request",
+     "conclusion": "success",
+     "run_number": 25
+    }
+   ],
+   "summary": "success"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "M8 pre-gate agent skeleton: strict JSON-object extraction, plan.v1 state models, deterministic graph routing table, conventions 3.6 enums; claims no M8 gate.",
+  "body_status_statements": [
+   "'Merge only after PR #5 (and PR #4 below it) are accepted, keeping the stack order.'",
+   "Base SHA e07c529 is stale: base branch feat/pr5-integration-persistence-foundation is now 1a33a2c."
+  ],
+  "overlap_with_open_prs_top5": [
+   {
+    "pr": 23,
+    "shared_files": 9
+   },
+   {
+    "pr": 22,
+    "shared_files": 9
+   },
+   {
+    "pr": 5,
+    "shared_files": 3
+   },
+   {
+    "pr": 20,
+    "shared_files": 1
+   }
+  ],
+  "content_presence_overall": "partially present (2/13 own files identical, 7 present but different, 4 absent; tests/unit/agents/test_graph.py identical to RC tests/unit/agents/test_graph_table.py)"
+ },
+ "10": {
+  "number": 10,
+  "title": "Record AMB-08 owner decisions and D06/D12 reconciliation",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-24T10:20:35Z",
+  "updated_at": "2026-11-24T11:17:11Z",
+  "base_ref": "feat/amb08-qdrant-reconciliation",
+  "head_ref": "docs/amb08-d09-d11-owner-decisions-20261124",
+  "base_sha": "5963dbd3177859f4acf8ea6ead2f05c74cc40135",
+  "head_sha": "f616de26e06972eb4a4c5e2fbf4fdc6d74928e27",
+  "base_branch_ref_on_origin_now": "5963dbd3177859f4acf8ea6ead2f05c74cc40135",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "f616de26e06972eb4a4c5e2fbf4fdc6d74928e27",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 22,
+  "github_changed_files": 3,
+  "github_additions": 227,
+  "github_deletions": 120,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": false,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": false
+  },
+  "rc_content": {
+   "commits_rc_to_head": 59,
+   "cherry_total": 59,
+   "cherry_equivalent_present": 1,
+   "cherry_not_present": 58,
+   "cherry_not_present_list": [
+    "a951841e4242d3655cec441348d10e6e85abedeb docs(amb08): add Qdrant reconciliation owner decision package",
+    "b281f7c21c00be7e22ccd7998565731d93ad98ba docs(amb08): revise Qdrant reconciliation decision package (revision ",
+    "5a2c72160c384fb008fd1fafe0287e7dd26318d0 docs(amb08): final review against PR #5 660f08f; residency assessment",
+    "918f64d8bf940f06bfb2765b0498cff6671d5785 docs(amb08): record owner data-handling scope decision as D12-R (revi",
+    "dcfdab3ef4878133af5ccbfae5650ce4b1d4c15c docs(amb08): clarify D12-R query-redaction wording (revision 4.1)",
+    "c5b4e46820fcdb5e29edb91521d007e1cb9f507b docs(amb-08): record owner decision D08 option A",
+    "9b01f1ac6c2aabcdd42f89879f6c08292818105f docs(amb-08): reflect owner decision D08 option A",
+    "c9de847f31fc25c97b00f4405db5c302a355a844 docs(amb08): record D01 owner decision and visitor retention directio",
+    "5f9f4fa6d2f154aad8cd546b791bd4b479034b24 docs(amb08): summarize D01 owner decision and retention direction",
+    "d91e149992fe1a235541a216f6a4efdd2407e4e6 docs(amb08): record D02 integer date encoding decision",
+    "ee4ad86dbc52b116c8981534f179d96fa13258f0 docs(amb08): record D02 integer date encoding decision",
+    "6283ddafa4164efe26dc42ff5eb93908a7901461 docs(amb08): summarize D02 integer date encoding decision",
+    "ff2c756e2d88b3cdcfa0db2b8b0dabb15fdecb7b docs(amb08): record owner decision D03 payload.v1",
+    "49b30375bb4e2ccf3eb6eaad3b8f2c45c6f75fce docs(amb08): document D03 owner decision and version audit",
+    "01a289ad99d1d884e16fb2f6c7a9c475f43f536a docs(amb08): align decision register status after D03",
+    "32170ca2ae2c54a782fd95db72f80363361306fa docs(amb08): align owner brief revision and D03 count",
+    "09d697419c08a20ba11267c6df6761b9ebcbd7fe docs(amb08): record owner decision D04 point identity",
+    "eb8001c54e437b864bec176ef0604d079a99a4a6 docs(amb08): document D04 owner decision",
+    "45697efe04d9e6d50f40daa0b27f623a52f226a7 docs(amb08): align open decision status after D04",
+    "306c921b459388261c09028af58d9dc748369a57 docs(amb08): clean decision register status after D04",
+    "19031fe0543d46d9290dfa3df147f6e2d9c98847 docs(amb08): align owner brief D04 status and count",
+    "7aa9a76a56638e56b3d4041ced53978ab04a1bd1 docs(amb-08): record production-only D05 collection naming",
+    "cf10938b773aad40c358219d67db9a2961c0b88c docs(amb-08): record D05 owner decision in brief",
+    "73dfee4d645424a5f726711255a64fae2de456ff docs(amb-08): align D05 compatibility note with owner selection",
+    "cca5e3471773527d6cd7524638d6b0f33f982fa6 docs(amb-08): align naming analysis with D05 production decision",
+    "7f03cd1b07939ba9f82d32db23b169288ec50d19 docs(amb-08): record D05 mapping in traceability",
+    "34d7db60ab2c2f6fdae959b25b9db284f283fa32 docs(amb-08): align canonical payload proposal with D05",
+    "d5c0c77bad13a1d6bcc254c16d84a0b0d0b3ecf1 docs: reconcile AMB-08 D06/D07 owner directions",
+    "3d211e5ccb06967f64d9944fd7998e13d616ade6 docs: correct AMB-08 owner decision brief",
+    "af09cd73d377c380611a1538644b23021be49909 docs: clarify provider conflict in AMB-08 payload proposal"
+   ],
+   "merge_base_with_rc": "47e765825ac221908fbcca6b86c3d37f1fa25f18",
+   "files_changed_mb_to_head": 6,
+   "files_identical_in_rc": 0,
+   "files_differing_from_rc": 6,
+   "files_absent_in_rc": 6,
+   "files_deleted_in_pr_but_present_in_rc": 0,
+   "files_present_but_different": 0,
+   "content_presence": "missing",
+   "differing_files_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CANONICAL_PAYLOAD_PROPOSAL.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/COMPATIBILITY_AND_REBUILD_ANALYSIS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/EVIDENCE_LOG.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md"
+   ],
+   "absent_in_rc_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CANONICAL_PAYLOAD_PROPOSAL.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/COMPATIBILITY_AND_REBUILD_ANALYSIS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/EVIDENCE_LOG.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md"
+   ],
+   "present_but_different_sample": []
+  },
+  "pr_own_files_vs_rc": {
+   "total": 3,
+   "identical_in_rc": 0,
+   "absent_in_rc": 3,
+   "present_but_different": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_present_in_rc": 0,
+   "presence": "missing",
+   "absent_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md"
+   ],
+   "different_sample": [],
+   "removed_still_sample": [],
+   "identical_blob_elsewhere_in_rc": [],
+   "same_basename_elsewhere_in_rc_count": 0
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 0,
+   "check_runs": [],
+   "workflow_runs_for_head_sha": [],
+   "summary": "none"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Records owner approvals of 2026-11-24 for AMB-08 D09-A, D10-B, D11-A1, D06 investigation directions and D12 provider/store reconciliation.",
+  "body_status_statements": [
+   "D08-A authorizes drafting only; complete texts need separate owner approval."
+  ],
+  "overlap_with_open_prs_top5": [
+   {
+    "pr": 18,
+    "shared_files": 3
+   },
+   {
+    "pr": 7,
+    "shared_files": 3
+   }
+  ],
+  "content_presence_overall": "missing (0/3 own files identical; 3 absent, 0 different)"
+ },
+ "11": {
+  "number": 11,
+  "title": "Prepare technical decision package for AMB-08 D06",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-24T10:27:01Z",
+  "updated_at": "2026-11-24T11:16:48Z",
+  "base_ref": "feat/amb08-qdrant-reconciliation",
+  "head_ref": "docs/amb08-d06-dense-unit-technical-package-20261124",
+  "base_sha": "5963dbd3177859f4acf8ea6ead2f05c74cc40135",
+  "head_sha": "76c8f4923bc861d908283fe459392fcef3afb5df",
+  "base_branch_ref_on_origin_now": "5963dbd3177859f4acf8ea6ead2f05c74cc40135",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "76c8f4923bc861d908283fe459392fcef3afb5df",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 5,
+  "github_changed_files": 1,
+  "github_additions": 434,
+  "github_deletions": 0,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": false,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": false
+  },
+  "rc_content": {
+   "commits_rc_to_head": 42,
+   "cherry_total": 42,
+   "cherry_equivalent_present": 1,
+   "cherry_not_present": 41,
+   "cherry_not_present_list": [
+    "a951841e4242d3655cec441348d10e6e85abedeb docs(amb08): add Qdrant reconciliation owner decision package",
+    "b281f7c21c00be7e22ccd7998565731d93ad98ba docs(amb08): revise Qdrant reconciliation decision package (revision ",
+    "5a2c72160c384fb008fd1fafe0287e7dd26318d0 docs(amb08): final review against PR #5 660f08f; residency assessment",
+    "918f64d8bf940f06bfb2765b0498cff6671d5785 docs(amb08): record owner data-handling scope decision as D12-R (revi",
+    "dcfdab3ef4878133af5ccbfae5650ce4b1d4c15c docs(amb08): clarify D12-R query-redaction wording (revision 4.1)",
+    "c5b4e46820fcdb5e29edb91521d007e1cb9f507b docs(amb-08): record owner decision D08 option A",
+    "9b01f1ac6c2aabcdd42f89879f6c08292818105f docs(amb-08): reflect owner decision D08 option A",
+    "c9de847f31fc25c97b00f4405db5c302a355a844 docs(amb08): record D01 owner decision and visitor retention directio",
+    "5f9f4fa6d2f154aad8cd546b791bd4b479034b24 docs(amb08): summarize D01 owner decision and retention direction",
+    "d91e149992fe1a235541a216f6a4efdd2407e4e6 docs(amb08): record D02 integer date encoding decision",
+    "ee4ad86dbc52b116c8981534f179d96fa13258f0 docs(amb08): record D02 integer date encoding decision",
+    "6283ddafa4164efe26dc42ff5eb93908a7901461 docs(amb08): summarize D02 integer date encoding decision",
+    "ff2c756e2d88b3cdcfa0db2b8b0dabb15fdecb7b docs(amb08): record owner decision D03 payload.v1",
+    "49b30375bb4e2ccf3eb6eaad3b8f2c45c6f75fce docs(amb08): document D03 owner decision and version audit",
+    "01a289ad99d1d884e16fb2f6c7a9c475f43f536a docs(amb08): align decision register status after D03",
+    "32170ca2ae2c54a782fd95db72f80363361306fa docs(amb08): align owner brief revision and D03 count",
+    "09d697419c08a20ba11267c6df6761b9ebcbd7fe docs(amb08): record owner decision D04 point identity",
+    "eb8001c54e437b864bec176ef0604d079a99a4a6 docs(amb08): document D04 owner decision",
+    "45697efe04d9e6d50f40daa0b27f623a52f226a7 docs(amb08): align open decision status after D04",
+    "306c921b459388261c09028af58d9dc748369a57 docs(amb08): clean decision register status after D04",
+    "19031fe0543d46d9290dfa3df147f6e2d9c98847 docs(amb08): align owner brief D04 status and count",
+    "7aa9a76a56638e56b3d4041ced53978ab04a1bd1 docs(amb-08): record production-only D05 collection naming",
+    "cf10938b773aad40c358219d67db9a2961c0b88c docs(amb-08): record D05 owner decision in brief",
+    "73dfee4d645424a5f726711255a64fae2de456ff docs(amb-08): align D05 compatibility note with owner selection",
+    "cca5e3471773527d6cd7524638d6b0f33f982fa6 docs(amb-08): align naming analysis with D05 production decision",
+    "7f03cd1b07939ba9f82d32db23b169288ec50d19 docs(amb-08): record D05 mapping in traceability",
+    "34d7db60ab2c2f6fdae959b25b9db284f283fa32 docs(amb-08): align canonical payload proposal with D05",
+    "d5c0c77bad13a1d6bcc254c16d84a0b0d0b3ecf1 docs: reconcile AMB-08 D06/D07 owner directions",
+    "3d211e5ccb06967f64d9944fd7998e13d616ade6 docs: correct AMB-08 owner decision brief",
+    "af09cd73d377c380611a1538644b23021be49909 docs: clarify provider conflict in AMB-08 payload proposal"
+   ],
+   "merge_base_with_rc": "47e765825ac221908fbcca6b86c3d37f1fa25f18",
+   "files_changed_mb_to_head": 7,
+   "files_identical_in_rc": 0,
+   "files_differing_from_rc": 7,
+   "files_absent_in_rc": 7,
+   "files_deleted_in_pr_but_present_in_rc": 0,
+   "files_present_but_different": 0,
+   "content_presence": "missing",
+   "differing_files_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CANONICAL_PAYLOAD_PROPOSAL.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/COMPATIBILITY_AND_REBUILD_ANALYSIS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/D06_DENSE_UNIT_TECHNICAL_DECISION_PACKAGE.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/EVIDENCE_LOG.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md"
+   ],
+   "absent_in_rc_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CANONICAL_PAYLOAD_PROPOSAL.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/COMPATIBILITY_AND_REBUILD_ANALYSIS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/D06_DENSE_UNIT_TECHNICAL_DECISION_PACKAGE.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/EVIDENCE_LOG.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md"
+   ],
+   "present_but_different_sample": []
+  },
+  "pr_own_files_vs_rc": {
+   "total": 1,
+   "identical_in_rc": 0,
+   "absent_in_rc": 1,
+   "present_but_different": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_present_in_rc": 0,
+   "presence": "missing",
+   "absent_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/D06_DENSE_UNIT_TECHNICAL_DECISION_PACKAGE.md"
+   ],
+   "different_sample": [],
+   "removed_still_sample": [],
+   "identical_blob_elsewhere_in_rc": [],
+   "same_basename_elsewhere_in_rc_count": 0
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 0,
+   "check_runs": [],
+   "workflow_runs_for_head_sha": [],
+   "summary": "none"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Technical decision package for the still-open AMB-08 D06 dense-unit contract, updated for the IIT BGE direction (Option B multivector investigation first, minimum splitting, explicit over-limit handling).",
+  "body_status_statements": [
+   "'These are not final D06 approval.'"
+  ],
+  "overlap_with_open_prs_top5": [],
+  "content_presence_overall": "missing (0/1 own files identical; 1 absent, 0 different)"
+ },
+ "12": {
+  "number": 12,
+  "title": "Reassess AMB-08 embeddings for IIT BGE and Qdrant BM25",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-24T10:36:18Z",
+  "updated_at": "2026-11-24T20:39:21Z",
+  "base_ref": "feat/amb08-qdrant-reconciliation",
+  "head_ref": "docs/amb08-iit-bge-bm25-reassessment-20261124",
+  "base_sha": "5963dbd3177859f4acf8ea6ead2f05c74cc40135",
+  "head_sha": "6427d902df2de055da4d16df372701955d69de28",
+  "base_branch_ref_on_origin_now": "5963dbd3177859f4acf8ea6ead2f05c74cc40135",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "6427d902df2de055da4d16df372701955d69de28",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 12,
+  "github_changed_files": 2,
+  "github_additions": 30,
+  "github_deletions": 0,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": false,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": false
+  },
+  "rc_content": {
+   "commits_rc_to_head": 49,
+   "cherry_total": 49,
+   "cherry_equivalent_present": 1,
+   "cherry_not_present": 48,
+   "cherry_not_present_list": [
+    "a951841e4242d3655cec441348d10e6e85abedeb docs(amb08): add Qdrant reconciliation owner decision package",
+    "b281f7c21c00be7e22ccd7998565731d93ad98ba docs(amb08): revise Qdrant reconciliation decision package (revision ",
+    "5a2c72160c384fb008fd1fafe0287e7dd26318d0 docs(amb08): final review against PR #5 660f08f; residency assessment",
+    "918f64d8bf940f06bfb2765b0498cff6671d5785 docs(amb08): record owner data-handling scope decision as D12-R (revi",
+    "dcfdab3ef4878133af5ccbfae5650ce4b1d4c15c docs(amb08): clarify D12-R query-redaction wording (revision 4.1)",
+    "c5b4e46820fcdb5e29edb91521d007e1cb9f507b docs(amb-08): record owner decision D08 option A",
+    "9b01f1ac6c2aabcdd42f89879f6c08292818105f docs(amb-08): reflect owner decision D08 option A",
+    "c9de847f31fc25c97b00f4405db5c302a355a844 docs(amb08): record D01 owner decision and visitor retention directio",
+    "5f9f4fa6d2f154aad8cd546b791bd4b479034b24 docs(amb08): summarize D01 owner decision and retention direction",
+    "d91e149992fe1a235541a216f6a4efdd2407e4e6 docs(amb08): record D02 integer date encoding decision",
+    "ee4ad86dbc52b116c8981534f179d96fa13258f0 docs(amb08): record D02 integer date encoding decision",
+    "6283ddafa4164efe26dc42ff5eb93908a7901461 docs(amb08): summarize D02 integer date encoding decision",
+    "ff2c756e2d88b3cdcfa0db2b8b0dabb15fdecb7b docs(amb08): record owner decision D03 payload.v1",
+    "49b30375bb4e2ccf3eb6eaad3b8f2c45c6f75fce docs(amb08): document D03 owner decision and version audit",
+    "01a289ad99d1d884e16fb2f6c7a9c475f43f536a docs(amb08): align decision register status after D03",
+    "32170ca2ae2c54a782fd95db72f80363361306fa docs(amb08): align owner brief revision and D03 count",
+    "09d697419c08a20ba11267c6df6761b9ebcbd7fe docs(amb08): record owner decision D04 point identity",
+    "eb8001c54e437b864bec176ef0604d079a99a4a6 docs(amb08): document D04 owner decision",
+    "45697efe04d9e6d50f40daa0b27f623a52f226a7 docs(amb08): align open decision status after D04",
+    "306c921b459388261c09028af58d9dc748369a57 docs(amb08): clean decision register status after D04",
+    "19031fe0543d46d9290dfa3df147f6e2d9c98847 docs(amb08): align owner brief D04 status and count",
+    "7aa9a76a56638e56b3d4041ced53978ab04a1bd1 docs(amb-08): record production-only D05 collection naming",
+    "cf10938b773aad40c358219d67db9a2961c0b88c docs(amb-08): record D05 owner decision in brief",
+    "73dfee4d645424a5f726711255a64fae2de456ff docs(amb-08): align D05 compatibility note with owner selection",
+    "cca5e3471773527d6cd7524638d6b0f33f982fa6 docs(amb-08): align naming analysis with D05 production decision",
+    "7f03cd1b07939ba9f82d32db23b169288ec50d19 docs(amb-08): record D05 mapping in traceability",
+    "34d7db60ab2c2f6fdae959b25b9db284f283fa32 docs(amb-08): align canonical payload proposal with D05",
+    "d5c0c77bad13a1d6bcc254c16d84a0b0d0b3ecf1 docs: reconcile AMB-08 D06/D07 owner directions",
+    "3d211e5ccb06967f64d9944fd7998e13d616ade6 docs: correct AMB-08 owner decision brief",
+    "af09cd73d377c380611a1538644b23021be49909 docs: clarify provider conflict in AMB-08 payload proposal"
+   ],
+   "merge_base_with_rc": "47e765825ac221908fbcca6b86c3d37f1fa25f18",
+   "files_changed_mb_to_head": 8,
+   "files_identical_in_rc": 0,
+   "files_differing_from_rc": 8,
+   "files_absent_in_rc": 8,
+   "files_deleted_in_pr_but_present_in_rc": 0,
+   "files_present_but_different": 0,
+   "content_presence": "missing",
+   "differing_files_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/ADR-0004-AMENDMENT-NOTE-IIT-BGE.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CANONICAL_PAYLOAD_PROPOSAL.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/COMPATIBILITY_AND_REBUILD_ANALYSIS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/EVIDENCE_LOG.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/IIT_BGE_BM25_PROVIDER_REASSESSMENT.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md"
+   ],
+   "absent_in_rc_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/ADR-0004-AMENDMENT-NOTE-IIT-BGE.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CANONICAL_PAYLOAD_PROPOSAL.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/COMPATIBILITY_AND_REBUILD_ANALYSIS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/EVIDENCE_LOG.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/IIT_BGE_BM25_PROVIDER_REASSESSMENT.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md"
+   ],
+   "present_but_different_sample": []
+  },
+  "pr_own_files_vs_rc": {
+   "total": 2,
+   "identical_in_rc": 0,
+   "absent_in_rc": 2,
+   "present_but_different": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_present_in_rc": 0,
+   "presence": "missing",
+   "absent_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/ADR-0004-AMENDMENT-NOTE-IIT-BGE.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/IIT_BGE_BM25_PROVIDER_REASSESSMENT.md"
+   ],
+   "different_sample": [],
+   "removed_still_sample": [],
+   "identical_blob_elsewhere_in_rc": [],
+   "same_basename_elsewhere_in_rc_count": 0
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 0,
+   "check_runs": [],
+   "workflow_runs_for_head_sha": [],
+   "summary": "none"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Records owner IIT provider direction (IIT Qwen/Qwen3-8B chat port 1034; IIT BAAI bge-small-en-v1.5 embeddings port 1035, 384-d), Qdrant full-text BM25 and RRF; adds a reassessment doc and an ADR-0004 amendment note.",
+  "body_status_statements": [
+   "'Draft for owner review.'",
+   "The two files at the PR head are now 15-line stubs whose Status lines say 'Superseded by the current ADR-0004 on the owner-directed cleanup branch' (i.e. PR #17's branch) and 'Superseded by the current owner-directed ADR and AMB-08 decision register' (PR #18's register). The PR body still describes the earlier detailed report."
+  ],
+  "overlap_with_open_prs_top5": [],
+  "content_presence_overall": "missing (0/2 own files identical; 2 absent, 0 different)"
+ },
+ "13": {
+  "number": 13,
+  "title": "Add offline D06 Option B semantic harness",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-24T11:31:10Z",
+  "updated_at": "2026-11-24T11:31:10Z",
+  "base_ref": "feat/amb08-qdrant-reconciliation",
+  "head_ref": "experiment/d06-option-b-offline-harness-20261124",
+  "base_sha": "5963dbd3177859f4acf8ea6ead2f05c74cc40135",
+  "head_sha": "826c54a2d5c8dda38919b5388faed60b6a97c20b",
+  "base_branch_ref_on_origin_now": "5963dbd3177859f4acf8ea6ead2f05c74cc40135",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "826c54a2d5c8dda38919b5388faed60b6a97c20b",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 3,
+  "github_changed_files": 3,
+  "github_additions": 196,
+  "github_deletions": 0,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": false,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": false
+  },
+  "rc_content": {
+   "commits_rc_to_head": 40,
+   "cherry_total": 40,
+   "cherry_equivalent_present": 1,
+   "cherry_not_present": 39,
+   "cherry_not_present_list": [
+    "a951841e4242d3655cec441348d10e6e85abedeb docs(amb08): add Qdrant reconciliation owner decision package",
+    "b281f7c21c00be7e22ccd7998565731d93ad98ba docs(amb08): revise Qdrant reconciliation decision package (revision ",
+    "5a2c72160c384fb008fd1fafe0287e7dd26318d0 docs(amb08): final review against PR #5 660f08f; residency assessment",
+    "918f64d8bf940f06bfb2765b0498cff6671d5785 docs(amb08): record owner data-handling scope decision as D12-R (revi",
+    "dcfdab3ef4878133af5ccbfae5650ce4b1d4c15c docs(amb08): clarify D12-R query-redaction wording (revision 4.1)",
+    "c5b4e46820fcdb5e29edb91521d007e1cb9f507b docs(amb-08): record owner decision D08 option A",
+    "9b01f1ac6c2aabcdd42f89879f6c08292818105f docs(amb-08): reflect owner decision D08 option A",
+    "c9de847f31fc25c97b00f4405db5c302a355a844 docs(amb08): record D01 owner decision and visitor retention directio",
+    "5f9f4fa6d2f154aad8cd546b791bd4b479034b24 docs(amb08): summarize D01 owner decision and retention direction",
+    "d91e149992fe1a235541a216f6a4efdd2407e4e6 docs(amb08): record D02 integer date encoding decision",
+    "ee4ad86dbc52b116c8981534f179d96fa13258f0 docs(amb08): record D02 integer date encoding decision",
+    "6283ddafa4164efe26dc42ff5eb93908a7901461 docs(amb08): summarize D02 integer date encoding decision",
+    "ff2c756e2d88b3cdcfa0db2b8b0dabb15fdecb7b docs(amb08): record owner decision D03 payload.v1",
+    "49b30375bb4e2ccf3eb6eaad3b8f2c45c6f75fce docs(amb08): document D03 owner decision and version audit",
+    "01a289ad99d1d884e16fb2f6c7a9c475f43f536a docs(amb08): align decision register status after D03",
+    "32170ca2ae2c54a782fd95db72f80363361306fa docs(amb08): align owner brief revision and D03 count",
+    "09d697419c08a20ba11267c6df6761b9ebcbd7fe docs(amb08): record owner decision D04 point identity",
+    "eb8001c54e437b864bec176ef0604d079a99a4a6 docs(amb08): document D04 owner decision",
+    "45697efe04d9e6d50f40daa0b27f623a52f226a7 docs(amb08): align open decision status after D04",
+    "306c921b459388261c09028af58d9dc748369a57 docs(amb08): clean decision register status after D04",
+    "19031fe0543d46d9290dfa3df147f6e2d9c98847 docs(amb08): align owner brief D04 status and count",
+    "7aa9a76a56638e56b3d4041ced53978ab04a1bd1 docs(amb-08): record production-only D05 collection naming",
+    "cf10938b773aad40c358219d67db9a2961c0b88c docs(amb-08): record D05 owner decision in brief",
+    "73dfee4d645424a5f726711255a64fae2de456ff docs(amb-08): align D05 compatibility note with owner selection",
+    "cca5e3471773527d6cd7524638d6b0f33f982fa6 docs(amb-08): align naming analysis with D05 production decision",
+    "7f03cd1b07939ba9f82d32db23b169288ec50d19 docs(amb-08): record D05 mapping in traceability",
+    "34d7db60ab2c2f6fdae959b25b9db284f283fa32 docs(amb-08): align canonical payload proposal with D05",
+    "d5c0c77bad13a1d6bcc254c16d84a0b0d0b3ecf1 docs: reconcile AMB-08 D06/D07 owner directions",
+    "3d211e5ccb06967f64d9944fd7998e13d616ade6 docs: correct AMB-08 owner decision brief",
+    "af09cd73d377c380611a1538644b23021be49909 docs: clarify provider conflict in AMB-08 payload proposal"
+   ],
+   "merge_base_with_rc": "47e765825ac221908fbcca6b86c3d37f1fa25f18",
+   "files_changed_mb_to_head": 9,
+   "files_identical_in_rc": 0,
+   "files_differing_from_rc": 9,
+   "files_absent_in_rc": 9,
+   "files_deleted_in_pr_but_present_in_rc": 0,
+   "files_present_but_different": 0,
+   "content_presence": "missing",
+   "differing_files_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CANONICAL_PAYLOAD_PROPOSAL.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/COMPATIBILITY_AND_REBUILD_ANALYSIS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/EVIDENCE_LOG.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md",
+    "experiments/d06-option-b-offline/README.md",
+    "experiments/d06-option-b-offline/d06_semantics.py",
+    "experiments/d06-option-b-offline/test_d06_semantics.py"
+   ],
+   "absent_in_rc_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CANONICAL_PAYLOAD_PROPOSAL.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/COMPATIBILITY_AND_REBUILD_ANALYSIS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/EVIDENCE_LOG.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md",
+    "experiments/d06-option-b-offline/README.md",
+    "experiments/d06-option-b-offline/d06_semantics.py",
+    "experiments/d06-option-b-offline/test_d06_semantics.py"
+   ],
+   "present_but_different_sample": []
+  },
+  "pr_own_files_vs_rc": {
+   "total": 3,
+   "identical_in_rc": 0,
+   "absent_in_rc": 3,
+   "present_but_different": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_present_in_rc": 0,
+   "presence": "missing",
+   "absent_sample": [
+    "experiments/d06-option-b-offline/README.md",
+    "experiments/d06-option-b-offline/d06_semantics.py",
+    "experiments/d06-option-b-offline/test_d06_semantics.py"
+   ],
+   "different_sample": [],
+   "removed_still_sample": [],
+   "identical_blob_elsewhere_in_rc": [],
+   "same_basename_elsewhere_in_rc_count": 1
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 0,
+   "check_runs": [],
+   "workflow_runs_for_head_sha": [],
+   "summary": "none"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Dependency-free offline reference harness for the D06 dense-unit experiment (B1 MaxSim, B2 prefetch+MaxSim, fixed-K Option A comparator); 9 synthetic tests.",
+  "body_status_statements": [
+   "No D06 layout decision or implementation authorization implied."
+  ],
+  "overlap_with_open_prs_top5": [],
+  "content_presence_overall": "missing (0/3 own files identical; 3 absent, 0 different)"
+ },
+ "14": {
+  "number": 14,
+  "title": "docs(ui): UI branch integration forensics (read-only analysis)",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-24T13:37:06Z",
+  "updated_at": "2026-11-24T13:37:06Z",
+  "base_ref": "feat/amb08-qdrant-reconciliation",
+  "head_ref": "docs/ui-integration-forensics-20261124",
+  "base_sha": "5963dbd3177859f4acf8ea6ead2f05c74cc40135",
+  "head_sha": "57448250ccdca7d43855e3ab43f61f425625c9fa",
+  "base_branch_ref_on_origin_now": "5963dbd3177859f4acf8ea6ead2f05c74cc40135",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "57448250ccdca7d43855e3ab43f61f425625c9fa",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 2,
+  "github_changed_files": 1,
+  "github_additions": 493,
+  "github_deletions": 0,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": false,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": false
+  },
+  "rc_content": {
+   "commits_rc_to_head": 39,
+   "cherry_total": 39,
+   "cherry_equivalent_present": 1,
+   "cherry_not_present": 38,
+   "cherry_not_present_list": [
+    "a951841e4242d3655cec441348d10e6e85abedeb docs(amb08): add Qdrant reconciliation owner decision package",
+    "b281f7c21c00be7e22ccd7998565731d93ad98ba docs(amb08): revise Qdrant reconciliation decision package (revision ",
+    "5a2c72160c384fb008fd1fafe0287e7dd26318d0 docs(amb08): final review against PR #5 660f08f; residency assessment",
+    "918f64d8bf940f06bfb2765b0498cff6671d5785 docs(amb08): record owner data-handling scope decision as D12-R (revi",
+    "dcfdab3ef4878133af5ccbfae5650ce4b1d4c15c docs(amb08): clarify D12-R query-redaction wording (revision 4.1)",
+    "c5b4e46820fcdb5e29edb91521d007e1cb9f507b docs(amb-08): record owner decision D08 option A",
+    "9b01f1ac6c2aabcdd42f89879f6c08292818105f docs(amb-08): reflect owner decision D08 option A",
+    "c9de847f31fc25c97b00f4405db5c302a355a844 docs(amb08): record D01 owner decision and visitor retention directio",
+    "5f9f4fa6d2f154aad8cd546b791bd4b479034b24 docs(amb08): summarize D01 owner decision and retention direction",
+    "d91e149992fe1a235541a216f6a4efdd2407e4e6 docs(amb08): record D02 integer date encoding decision",
+    "ee4ad86dbc52b116c8981534f179d96fa13258f0 docs(amb08): record D02 integer date encoding decision",
+    "6283ddafa4164efe26dc42ff5eb93908a7901461 docs(amb08): summarize D02 integer date encoding decision",
+    "ff2c756e2d88b3cdcfa0db2b8b0dabb15fdecb7b docs(amb08): record owner decision D03 payload.v1",
+    "49b30375bb4e2ccf3eb6eaad3b8f2c45c6f75fce docs(amb08): document D03 owner decision and version audit",
+    "01a289ad99d1d884e16fb2f6c7a9c475f43f536a docs(amb08): align decision register status after D03",
+    "32170ca2ae2c54a782fd95db72f80363361306fa docs(amb08): align owner brief revision and D03 count",
+    "09d697419c08a20ba11267c6df6761b9ebcbd7fe docs(amb08): record owner decision D04 point identity",
+    "eb8001c54e437b864bec176ef0604d079a99a4a6 docs(amb08): document D04 owner decision",
+    "45697efe04d9e6d50f40daa0b27f623a52f226a7 docs(amb08): align open decision status after D04",
+    "306c921b459388261c09028af58d9dc748369a57 docs(amb08): clean decision register status after D04",
+    "19031fe0543d46d9290dfa3df147f6e2d9c98847 docs(amb08): align owner brief D04 status and count",
+    "7aa9a76a56638e56b3d4041ced53978ab04a1bd1 docs(amb-08): record production-only D05 collection naming",
+    "cf10938b773aad40c358219d67db9a2961c0b88c docs(amb-08): record D05 owner decision in brief",
+    "73dfee4d645424a5f726711255a64fae2de456ff docs(amb-08): align D05 compatibility note with owner selection",
+    "cca5e3471773527d6cd7524638d6b0f33f982fa6 docs(amb-08): align naming analysis with D05 production decision",
+    "7f03cd1b07939ba9f82d32db23b169288ec50d19 docs(amb-08): record D05 mapping in traceability",
+    "34d7db60ab2c2f6fdae959b25b9db284f283fa32 docs(amb-08): align canonical payload proposal with D05",
+    "d5c0c77bad13a1d6bcc254c16d84a0b0d0b3ecf1 docs: reconcile AMB-08 D06/D07 owner directions",
+    "3d211e5ccb06967f64d9944fd7998e13d616ade6 docs: correct AMB-08 owner decision brief",
+    "af09cd73d377c380611a1538644b23021be49909 docs: clarify provider conflict in AMB-08 payload proposal"
+   ],
+   "merge_base_with_rc": "47e765825ac221908fbcca6b86c3d37f1fa25f18",
+   "files_changed_mb_to_head": 7,
+   "files_identical_in_rc": 0,
+   "files_differing_from_rc": 7,
+   "files_absent_in_rc": 7,
+   "files_deleted_in_pr_but_present_in_rc": 0,
+   "files_present_but_different": 0,
+   "content_presence": "missing",
+   "differing_files_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CANONICAL_PAYLOAD_PROPOSAL.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/COMPATIBILITY_AND_REBUILD_ANALYSIS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/EVIDENCE_LOG.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md",
+    "docs/ui/audits/UI_BRANCH_INTEGRATION_FORENSICS.md"
+   ],
+   "absent_in_rc_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CANONICAL_PAYLOAD_PROPOSAL.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/COMPATIBILITY_AND_REBUILD_ANALYSIS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/EVIDENCE_LOG.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md",
+    "docs/ui/audits/UI_BRANCH_INTEGRATION_FORENSICS.md"
+   ],
+   "present_but_different_sample": []
+  },
+  "pr_own_files_vs_rc": {
+   "total": 1,
+   "identical_in_rc": 0,
+   "absent_in_rc": 1,
+   "present_but_different": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_present_in_rc": 0,
+   "presence": "missing",
+   "absent_sample": [
+    "docs/ui/audits/UI_BRANCH_INTEGRATION_FORENSICS.md"
+   ],
+   "different_sample": [],
+   "removed_still_sample": [],
+   "identical_blob_elsewhere_in_rc": [],
+   "same_basename_elsewhere_in_rc_count": 0
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 0,
+   "check_runs": [],
+   "workflow_runs_for_head_sha": [],
+   "summary": "none"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Read-only forensic analysis of UI branch claude/clever-noether-d0dzb6 vs feat/amb08-qdrant-reconciliation; adds one doc (docs/ui/audits/UI_BRANCH_INTEGRATION_FORENSICS.md).",
+  "body_status_statements": [
+   "Read-only analysis; no code changed."
+  ],
+  "overlap_with_open_prs_top5": [],
+  "content_presence_overall": "missing (0/1 own files identical; 1 absent, 0 different)"
+ },
+ "15": {
+  "number": 15,
+  "title": "docs(ui): UI-01 contract gap register (audit and proposal)",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-24T13:48:22Z",
+  "updated_at": "2026-11-24T13:48:22Z",
+  "base_ref": "feat/amb08-qdrant-reconciliation",
+  "head_ref": "docs/ui-contract-gap-audit-20261124",
+  "base_sha": "5963dbd3177859f4acf8ea6ead2f05c74cc40135",
+  "head_sha": "0d3976321f05fd7a5d40725621aad4cd8443bc2d",
+  "base_branch_ref_on_origin_now": "5963dbd3177859f4acf8ea6ead2f05c74cc40135",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "0d3976321f05fd7a5d40725621aad4cd8443bc2d",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 1,
+  "github_changed_files": 1,
+  "github_additions": 780,
+  "github_deletions": 0,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": false,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": false
+  },
+  "rc_content": {
+   "commits_rc_to_head": 38,
+   "cherry_total": 38,
+   "cherry_equivalent_present": 1,
+   "cherry_not_present": 37,
+   "cherry_not_present_list": [
+    "a951841e4242d3655cec441348d10e6e85abedeb docs(amb08): add Qdrant reconciliation owner decision package",
+    "b281f7c21c00be7e22ccd7998565731d93ad98ba docs(amb08): revise Qdrant reconciliation decision package (revision ",
+    "5a2c72160c384fb008fd1fafe0287e7dd26318d0 docs(amb08): final review against PR #5 660f08f; residency assessment",
+    "918f64d8bf940f06bfb2765b0498cff6671d5785 docs(amb08): record owner data-handling scope decision as D12-R (revi",
+    "dcfdab3ef4878133af5ccbfae5650ce4b1d4c15c docs(amb08): clarify D12-R query-redaction wording (revision 4.1)",
+    "c5b4e46820fcdb5e29edb91521d007e1cb9f507b docs(amb-08): record owner decision D08 option A",
+    "9b01f1ac6c2aabcdd42f89879f6c08292818105f docs(amb-08): reflect owner decision D08 option A",
+    "c9de847f31fc25c97b00f4405db5c302a355a844 docs(amb08): record D01 owner decision and visitor retention directio",
+    "5f9f4fa6d2f154aad8cd546b791bd4b479034b24 docs(amb08): summarize D01 owner decision and retention direction",
+    "d91e149992fe1a235541a216f6a4efdd2407e4e6 docs(amb08): record D02 integer date encoding decision",
+    "ee4ad86dbc52b116c8981534f179d96fa13258f0 docs(amb08): record D02 integer date encoding decision",
+    "6283ddafa4164efe26dc42ff5eb93908a7901461 docs(amb08): summarize D02 integer date encoding decision",
+    "ff2c756e2d88b3cdcfa0db2b8b0dabb15fdecb7b docs(amb08): record owner decision D03 payload.v1",
+    "49b30375bb4e2ccf3eb6eaad3b8f2c45c6f75fce docs(amb08): document D03 owner decision and version audit",
+    "01a289ad99d1d884e16fb2f6c7a9c475f43f536a docs(amb08): align decision register status after D03",
+    "32170ca2ae2c54a782fd95db72f80363361306fa docs(amb08): align owner brief revision and D03 count",
+    "09d697419c08a20ba11267c6df6761b9ebcbd7fe docs(amb08): record owner decision D04 point identity",
+    "eb8001c54e437b864bec176ef0604d079a99a4a6 docs(amb08): document D04 owner decision",
+    "45697efe04d9e6d50f40daa0b27f623a52f226a7 docs(amb08): align open decision status after D04",
+    "306c921b459388261c09028af58d9dc748369a57 docs(amb08): clean decision register status after D04",
+    "19031fe0543d46d9290dfa3df147f6e2d9c98847 docs(amb08): align owner brief D04 status and count",
+    "7aa9a76a56638e56b3d4041ced53978ab04a1bd1 docs(amb-08): record production-only D05 collection naming",
+    "cf10938b773aad40c358219d67db9a2961c0b88c docs(amb-08): record D05 owner decision in brief",
+    "73dfee4d645424a5f726711255a64fae2de456ff docs(amb-08): align D05 compatibility note with owner selection",
+    "cca5e3471773527d6cd7524638d6b0f33f982fa6 docs(amb-08): align naming analysis with D05 production decision",
+    "7f03cd1b07939ba9f82d32db23b169288ec50d19 docs(amb-08): record D05 mapping in traceability",
+    "34d7db60ab2c2f6fdae959b25b9db284f283fa32 docs(amb-08): align canonical payload proposal with D05",
+    "d5c0c77bad13a1d6bcc254c16d84a0b0d0b3ecf1 docs: reconcile AMB-08 D06/D07 owner directions",
+    "3d211e5ccb06967f64d9944fd7998e13d616ade6 docs: correct AMB-08 owner decision brief",
+    "af09cd73d377c380611a1538644b23021be49909 docs: clarify provider conflict in AMB-08 payload proposal"
+   ],
+   "merge_base_with_rc": "47e765825ac221908fbcca6b86c3d37f1fa25f18",
+   "files_changed_mb_to_head": 7,
+   "files_identical_in_rc": 0,
+   "files_differing_from_rc": 7,
+   "files_absent_in_rc": 7,
+   "files_deleted_in_pr_but_present_in_rc": 0,
+   "files_present_but_different": 0,
+   "content_presence": "missing",
+   "differing_files_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CANONICAL_PAYLOAD_PROPOSAL.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/COMPATIBILITY_AND_REBUILD_ANALYSIS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/EVIDENCE_LOG.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md",
+    "docs/ui/audits/UI_CONTRACT_GAP_REGISTER.md"
+   ],
+   "absent_in_rc_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CANONICAL_PAYLOAD_PROPOSAL.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/COMPATIBILITY_AND_REBUILD_ANALYSIS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/EVIDENCE_LOG.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md",
+    "docs/ui/audits/UI_CONTRACT_GAP_REGISTER.md"
+   ],
+   "present_but_different_sample": []
+  },
+  "pr_own_files_vs_rc": {
+   "total": 1,
+   "identical_in_rc": 0,
+   "absent_in_rc": 1,
+   "present_but_different": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_present_in_rc": 0,
+   "presence": "missing",
+   "absent_sample": [
+    "docs/ui/audits/UI_CONTRACT_GAP_REGISTER.md"
+   ],
+   "different_sample": [],
+   "removed_still_sample": [],
+   "identical_blob_elsewhere_in_rc": [],
+   "same_basename_elsewhere_in_rc_count": 0
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 0,
+   "check_runs": [],
+   "workflow_runs_for_head_sha": [],
+   "summary": "none"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Audit of the UI-01 Streamlit implementation against the architecture: one file docs/ui/audits/UI_CONTRACT_GAP_REGISTER.md (17 defects, 14 architecture gaps, 14 unresolved decisions).",
+  "body_status_statements": [
+   "'This is an audit and a proposal. It approves nothing...'"
+  ],
+  "overlap_with_open_prs_top5": [],
+  "content_presence_overall": "missing (0/1 own files identical; 1 absent, 0 different)"
+ },
+ "16": {
+  "number": 16,
+  "title": "D06 Qdrant conformance and experiment plan (B1 / B2 / Option A) \u2014 investigation only",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-24T13:52:06Z",
+  "updated_at": "2026-11-24T13:52:06Z",
+  "base_ref": "feat/amb08-qdrant-reconciliation",
+  "head_ref": "experiment/d06-qdrant-conformance-20261124",
+  "base_sha": "5963dbd3177859f4acf8ea6ead2f05c74cc40135",
+  "head_sha": "8b0382bc0a6601c54db3d403c67f9c518fc2a9b8",
+  "base_branch_ref_on_origin_now": "5963dbd3177859f4acf8ea6ead2f05c74cc40135",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "8b0382bc0a6601c54db3d403c67f9c518fc2a9b8",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 1,
+  "github_changed_files": 7,
+  "github_additions": 2631,
+  "github_deletions": 0,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": false,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": false
+  },
+  "rc_content": {
+   "commits_rc_to_head": 38,
+   "cherry_total": 38,
+   "cherry_equivalent_present": 1,
+   "cherry_not_present": 37,
+   "cherry_not_present_list": [
+    "a951841e4242d3655cec441348d10e6e85abedeb docs(amb08): add Qdrant reconciliation owner decision package",
+    "b281f7c21c00be7e22ccd7998565731d93ad98ba docs(amb08): revise Qdrant reconciliation decision package (revision ",
+    "5a2c72160c384fb008fd1fafe0287e7dd26318d0 docs(amb08): final review against PR #5 660f08f; residency assessment",
+    "918f64d8bf940f06bfb2765b0498cff6671d5785 docs(amb08): record owner data-handling scope decision as D12-R (revi",
+    "dcfdab3ef4878133af5ccbfae5650ce4b1d4c15c docs(amb08): clarify D12-R query-redaction wording (revision 4.1)",
+    "c5b4e46820fcdb5e29edb91521d007e1cb9f507b docs(amb-08): record owner decision D08 option A",
+    "9b01f1ac6c2aabcdd42f89879f6c08292818105f docs(amb-08): reflect owner decision D08 option A",
+    "c9de847f31fc25c97b00f4405db5c302a355a844 docs(amb08): record D01 owner decision and visitor retention directio",
+    "5f9f4fa6d2f154aad8cd546b791bd4b479034b24 docs(amb08): summarize D01 owner decision and retention direction",
+    "d91e149992fe1a235541a216f6a4efdd2407e4e6 docs(amb08): record D02 integer date encoding decision",
+    "ee4ad86dbc52b116c8981534f179d96fa13258f0 docs(amb08): record D02 integer date encoding decision",
+    "6283ddafa4164efe26dc42ff5eb93908a7901461 docs(amb08): summarize D02 integer date encoding decision",
+    "ff2c756e2d88b3cdcfa0db2b8b0dabb15fdecb7b docs(amb08): record owner decision D03 payload.v1",
+    "49b30375bb4e2ccf3eb6eaad3b8f2c45c6f75fce docs(amb08): document D03 owner decision and version audit",
+    "01a289ad99d1d884e16fb2f6c7a9c475f43f536a docs(amb08): align decision register status after D03",
+    "32170ca2ae2c54a782fd95db72f80363361306fa docs(amb08): align owner brief revision and D03 count",
+    "09d697419c08a20ba11267c6df6761b9ebcbd7fe docs(amb08): record owner decision D04 point identity",
+    "eb8001c54e437b864bec176ef0604d079a99a4a6 docs(amb08): document D04 owner decision",
+    "45697efe04d9e6d50f40daa0b27f623a52f226a7 docs(amb08): align open decision status after D04",
+    "306c921b459388261c09028af58d9dc748369a57 docs(amb08): clean decision register status after D04",
+    "19031fe0543d46d9290dfa3df147f6e2d9c98847 docs(amb08): align owner brief D04 status and count",
+    "7aa9a76a56638e56b3d4041ced53978ab04a1bd1 docs(amb-08): record production-only D05 collection naming",
+    "cf10938b773aad40c358219d67db9a2961c0b88c docs(amb-08): record D05 owner decision in brief",
+    "73dfee4d645424a5f726711255a64fae2de456ff docs(amb-08): align D05 compatibility note with owner selection",
+    "cca5e3471773527d6cd7524638d6b0f33f982fa6 docs(amb-08): align naming analysis with D05 production decision",
+    "7f03cd1b07939ba9f82d32db23b169288ec50d19 docs(amb-08): record D05 mapping in traceability",
+    "34d7db60ab2c2f6fdae959b25b9db284f283fa32 docs(amb-08): align canonical payload proposal with D05",
+    "d5c0c77bad13a1d6bcc254c16d84a0b0d0b3ecf1 docs: reconcile AMB-08 D06/D07 owner directions",
+    "3d211e5ccb06967f64d9944fd7998e13d616ade6 docs: correct AMB-08 owner decision brief",
+    "af09cd73d377c380611a1538644b23021be49909 docs: clarify provider conflict in AMB-08 payload proposal"
+   ],
+   "merge_base_with_rc": "47e765825ac221908fbcca6b86c3d37f1fa25f18",
+   "files_changed_mb_to_head": 13,
+   "files_identical_in_rc": 0,
+   "files_differing_from_rc": 13,
+   "files_absent_in_rc": 13,
+   "files_deleted_in_pr_but_present_in_rc": 0,
+   "files_present_but_different": 0,
+   "content_presence": "missing",
+   "differing_files_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CANONICAL_PAYLOAD_PROPOSAL.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/COMPATIBILITY_AND_REBUILD_ANALYSIS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/EVIDENCE_LOG.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md",
+    "experiments/d06-qdrant-conformance/CONFORMANCE_AND_EXPERIMENT_PLAN.md",
+    "experiments/d06-qdrant-conformance/d06_fixture.py",
+    "experiments/d06-qdrant-conformance/d06_oracle.py",
+    "experiments/d06-qdrant-conformance/mutation_audit.py",
+    "experiments/d06-qdrant-conformance/results/synthetic_results_seed20261124.json",
+    "experiments/d06-qdrant-conformance/run_synthetic_experiments.py",
+    "experiments/d06-qdrant-conformance/test_d06_oracle.py"
+   ],
+   "absent_in_rc_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CANONICAL_PAYLOAD_PROPOSAL.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/COMPATIBILITY_AND_REBUILD_ANALYSIS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/EVIDENCE_LOG.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md",
+    "experiments/d06-qdrant-conformance/CONFORMANCE_AND_EXPERIMENT_PLAN.md",
+    "experiments/d06-qdrant-conformance/d06_fixture.py",
+    "experiments/d06-qdrant-conformance/d06_oracle.py",
+    "experiments/d06-qdrant-conformance/mutation_audit.py",
+    "experiments/d06-qdrant-conformance/results/synthetic_results_seed20261124.json",
+    "experiments/d06-qdrant-conformance/run_synthetic_experiments.py",
+    "experiments/d06-qdrant-conformance/test_d06_oracle.py"
+   ],
+   "present_but_different_sample": []
+  },
+  "pr_own_files_vs_rc": {
+   "total": 7,
+   "identical_in_rc": 0,
+   "absent_in_rc": 7,
+   "present_but_different": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_present_in_rc": 0,
+   "presence": "missing",
+   "absent_sample": [
+    "experiments/d06-qdrant-conformance/CONFORMANCE_AND_EXPERIMENT_PLAN.md",
+    "experiments/d06-qdrant-conformance/d06_fixture.py",
+    "experiments/d06-qdrant-conformance/d06_oracle.py",
+    "experiments/d06-qdrant-conformance/mutation_audit.py",
+    "experiments/d06-qdrant-conformance/results/synthetic_results_seed20261124.json",
+    "experiments/d06-qdrant-conformance/run_synthetic_experiments.py",
+    "experiments/d06-qdrant-conformance/test_d06_oracle.py"
+   ],
+   "different_sample": [],
+   "removed_still_sample": [],
+   "identical_blob_elsewhere_in_rc": [],
+   "same_basename_elsewhere_in_rc_count": 0
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 0,
+   "check_runs": [],
+   "workflow_runs_for_head_sha": [],
+   "summary": "none"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "D06 Option B Qdrant conformance and experiment plan plus minimal offline code under experiments/d06-qdrant-conformance/ (7 new files).",
+  "body_status_statements": [
+   "Title: 'investigation only'. 'D06 is not approved and no layout is selected.'"
+  ],
+  "overlap_with_open_prs_top5": [],
+  "content_presence_overall": "missing (0/7 own files identical; 7 absent, 0 different)"
+ },
+ "17": {
+  "number": 17,
+  "title": "Supersede dense inference direction with IIT BGE",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-24T20:36:58Z",
+  "updated_at": "2026-11-24T20:36:58Z",
+  "base_ref": "feat/pr5-integration-persistence-foundation",
+  "head_ref": "docs/iit-inference-authoritative-cleanup-20261125",
+  "base_sha": "1a33a2c1fe57f64bdc89a2ce9c3e79da8f1a8cf5",
+  "head_sha": "36296976f06653e0d0ac08951c4487ba748160d2",
+  "base_branch_ref_on_origin_now": "1a33a2c1fe57f64bdc89a2ce9c3e79da8f1a8cf5",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "36296976f06653e0d0ac08951c4487ba748160d2",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 11,
+  "github_changed_files": 8,
+  "github_additions": 174,
+  "github_deletions": 314,
+  "github_mergeable": true,
+  "github_mergeable_state": "unstable",
+  "ancestry": {
+   "head_ancestor_of_rc": true,
+   "head_ancestor_of_zen_pascal": true,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "content_presence": "fully present (head is ancestor of RC)"
+  },
+  "pr_own_files_vs_rc": {
+   "total": 8,
+   "identical_in_rc": 1,
+   "modified_later_in_rc": 5,
+   "deleted_later_in_rc": 1,
+   "removed_in_pr_and_absent_in_rc": 1,
+   "removed_in_pr_but_readded_in_rc": 0,
+   "modified_later_sample": [
+    "cii/config.py",
+    "cii/platform/vectorstore/qdrant.py",
+    "docs/implementation/pr5-integration-persistence-foundation.md",
+    "docs/infrastructure/qdrant-collection-spec.v2.0.0.md",
+    "docs/infrastructure/qdrant-dev-collection-spec.v1.0.1.md"
+   ],
+   "deleted_later_sample": [
+    "docs/decisions/ADR-0004-iit-inference-and-qdrant-retrieval.md"
+   ]
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 2,
+   "check_runs": [
+    {
+     "name": "security-scans",
+     "status": "completed",
+     "conclusion": "failure",
+     "run_id": "45482667930",
+     "event": "pull_request",
+     "failed_steps": [
+      "Scan history and working tree for secrets"
+     ]
+    },
+    {
+     "name": "unit-tests",
+     "status": "completed",
+     "conclusion": "failure",
+     "run_id": "45482667930",
+     "event": "pull_request",
+     "failed_steps": [
+      "Run unit tests (warnings are errors)"
+     ]
+    }
+   ],
+   "workflow_runs_for_head_sha": [
+    {
+     "run_id": 45482667930,
+     "workflow": "Python CI",
+     "event": "pull_request",
+     "conclusion": "failure",
+     "run_number": 27
+    }
+   ],
+   "summary": "failure"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Owner-directed reconciliation: replaces ADR-0004 with IIT Qwen chat + IIT BAAI bge-small-en-v1.5 embeddings; adds proposed Qdrant collection spec v2.0.0 (IIT embeddings, Qdrant vector search, full-text BM25 over lexical_text, RRF); v1.0.1 spec body replaced by a supersession notice; dense model default changed to BAAI/bge-small-en-v1.5.",
+  "body_status_statements": [
+   "New ADR-0004 text: 'This decision supersedes the previous dense-inference direction... No alternative dense inference provider is retained as an active option.'",
+   "v1.0.1 spec: 'Superseded on 2026-11-25 by the proposed Qdrant Collection Specification v2.0.0'.",
+   "No merge or production authorization implied."
+  ],
+  "overlap_with_open_prs_top5": [
+   {
+    "pr": 4,
+    "shared_files": 4
+   },
+   {
+    "pr": 20,
+    "shared_files": 3
+   },
+   {
+    "pr": 5,
+    "shared_files": 3
+   },
+   {
+    "pr": 19,
+    "shared_files": 2
+   },
+   {
+    "pr": 25,
+    "shared_files": 1
+   }
+  ],
+  "content_presence_overall": "fully present (head is an RC ancestor); 1/8 files unchanged since, 5 modified later, 1 deleted/moved later"
+ },
+ "18": {
+  "number": 18,
+  "title": "Consolidate AMB-08 around owner-selected IIT inference",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-24T20:39:22Z",
+  "updated_at": "2026-11-24T20:39:22Z",
+  "base_ref": "feat/amb08-qdrant-reconciliation",
+  "head_ref": "docs/iit-inference-cleanup-amb08-20261125",
+  "base_sha": "5963dbd3177859f4acf8ea6ead2f05c74cc40135",
+  "head_sha": "c40782f3577181145b33f09311b1eeebf13b2008",
+  "base_branch_ref_on_origin_now": "5963dbd3177859f4acf8ea6ead2f05c74cc40135",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "c40782f3577181145b33f09311b1eeebf13b2008",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 4,
+  "github_changed_files": 4,
+  "github_additions": 71,
+  "github_deletions": 1688,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": false,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": false
+  },
+  "rc_content": {
+   "commits_rc_to_head": 41,
+   "cherry_total": 41,
+   "cherry_equivalent_present": 1,
+   "cherry_not_present": 40,
+   "cherry_not_present_list": [
+    "a951841e4242d3655cec441348d10e6e85abedeb docs(amb08): add Qdrant reconciliation owner decision package",
+    "b281f7c21c00be7e22ccd7998565731d93ad98ba docs(amb08): revise Qdrant reconciliation decision package (revision ",
+    "5a2c72160c384fb008fd1fafe0287e7dd26318d0 docs(amb08): final review against PR #5 660f08f; residency assessment",
+    "918f64d8bf940f06bfb2765b0498cff6671d5785 docs(amb08): record owner data-handling scope decision as D12-R (revi",
+    "dcfdab3ef4878133af5ccbfae5650ce4b1d4c15c docs(amb08): clarify D12-R query-redaction wording (revision 4.1)",
+    "c5b4e46820fcdb5e29edb91521d007e1cb9f507b docs(amb-08): record owner decision D08 option A",
+    "9b01f1ac6c2aabcdd42f89879f6c08292818105f docs(amb-08): reflect owner decision D08 option A",
+    "c9de847f31fc25c97b00f4405db5c302a355a844 docs(amb08): record D01 owner decision and visitor retention directio",
+    "5f9f4fa6d2f154aad8cd546b791bd4b479034b24 docs(amb08): summarize D01 owner decision and retention direction",
+    "d91e149992fe1a235541a216f6a4efdd2407e4e6 docs(amb08): record D02 integer date encoding decision",
+    "ee4ad86dbc52b116c8981534f179d96fa13258f0 docs(amb08): record D02 integer date encoding decision",
+    "6283ddafa4164efe26dc42ff5eb93908a7901461 docs(amb08): summarize D02 integer date encoding decision",
+    "ff2c756e2d88b3cdcfa0db2b8b0dabb15fdecb7b docs(amb08): record owner decision D03 payload.v1",
+    "49b30375bb4e2ccf3eb6eaad3b8f2c45c6f75fce docs(amb08): document D03 owner decision and version audit",
+    "01a289ad99d1d884e16fb2f6c7a9c475f43f536a docs(amb08): align decision register status after D03",
+    "32170ca2ae2c54a782fd95db72f80363361306fa docs(amb08): align owner brief revision and D03 count",
+    "09d697419c08a20ba11267c6df6761b9ebcbd7fe docs(amb08): record owner decision D04 point identity",
+    "eb8001c54e437b864bec176ef0604d079a99a4a6 docs(amb08): document D04 owner decision",
+    "45697efe04d9e6d50f40daa0b27f623a52f226a7 docs(amb08): align open decision status after D04",
+    "306c921b459388261c09028af58d9dc748369a57 docs(amb08): clean decision register status after D04",
+    "19031fe0543d46d9290dfa3df147f6e2d9c98847 docs(amb08): align owner brief D04 status and count",
+    "7aa9a76a56638e56b3d4041ced53978ab04a1bd1 docs(amb-08): record production-only D05 collection naming",
+    "cf10938b773aad40c358219d67db9a2961c0b88c docs(amb-08): record D05 owner decision in brief",
+    "73dfee4d645424a5f726711255a64fae2de456ff docs(amb-08): align D05 compatibility note with owner selection",
+    "cca5e3471773527d6cd7524638d6b0f33f982fa6 docs(amb-08): align naming analysis with D05 production decision",
+    "7f03cd1b07939ba9f82d32db23b169288ec50d19 docs(amb-08): record D05 mapping in traceability",
+    "34d7db60ab2c2f6fdae959b25b9db284f283fa32 docs(amb-08): align canonical payload proposal with D05",
+    "d5c0c77bad13a1d6bcc254c16d84a0b0d0b3ecf1 docs: reconcile AMB-08 D06/D07 owner directions",
+    "3d211e5ccb06967f64d9944fd7998e13d616ade6 docs: correct AMB-08 owner decision brief",
+    "af09cd73d377c380611a1538644b23021be49909 docs: clarify provider conflict in AMB-08 payload proposal"
+   ],
+   "merge_base_with_rc": "47e765825ac221908fbcca6b86c3d37f1fa25f18",
+   "files_changed_mb_to_head": 7,
+   "files_identical_in_rc": 0,
+   "files_differing_from_rc": 7,
+   "files_absent_in_rc": 6,
+   "files_deleted_in_pr_but_present_in_rc": 0,
+   "files_present_but_different": 1,
+   "content_presence": "missing",
+   "differing_files_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CANONICAL_PAYLOAD_PROPOSAL.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/COMPATIBILITY_AND_REBUILD_ANALYSIS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CURRENT_DECISION_REGISTER.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/EVIDENCE_LOG.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md"
+   ],
+   "absent_in_rc_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CANONICAL_PAYLOAD_PROPOSAL.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/COMPATIBILITY_AND_REBUILD_ANALYSIS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/EVIDENCE_LOG.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md"
+   ],
+   "present_but_different_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CURRENT_DECISION_REGISTER.md"
+   ]
+  },
+  "pr_own_files_vs_rc": {
+   "total": 4,
+   "identical_in_rc": 0,
+   "absent_in_rc": 3,
+   "present_but_different": 1,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_present_in_rc": 0,
+   "presence": "missing",
+   "absent_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OPEN_DECISIONS.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/OWNER_DECISION_BRIEF.md",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/TRACEABILITY_MATRIX.md"
+   ],
+   "different_sample": [
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CURRENT_DECISION_REGISTER.md"
+   ],
+   "removed_still_sample": [],
+   "identical_blob_elsewhere_in_rc": [],
+   "same_basename_elsewhere_in_rc_count": 0
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 0,
+   "check_runs": [],
+   "workflow_runs_for_head_sha": [],
+   "summary": "none"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Consolidates AMB-08 guidance around owner-selected IIT inference: replaces verbose open-decision matrix / owner brief / traceability matrix with one CURRENT_DECISION_REGISTER.md; supersession/navigation records point to the authoritative ADR and v2.0.0 spec.",
+  "body_status_statements": [
+   "'documentation-only and draft pending cross-branch integration with PR #17.'"
+  ],
+  "overlap_with_open_prs_top5": [
+   {
+    "pr": 10,
+    "shared_files": 3
+   },
+   {
+    "pr": 7,
+    "shared_files": 3
+   },
+   {
+    "pr": 20,
+    "shared_files": 1
+   }
+  ],
+  "content_presence_overall": "missing (0/4 own files identical; 3 absent, 1 different)"
+ },
+ "19": {
+  "number": 19,
+  "title": "Implement IIT BGE embedding adapter",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-24T20:52:49Z",
+  "updated_at": "2026-11-24T21:43:27Z",
+  "base_ref": "docs/iit-inference-authoritative-cleanup-20261125",
+  "head_ref": "feat/iit-bge-embedding-adapter-20261125",
+  "base_sha": "36296976f06653e0d0ac08951c4487ba748160d2",
+  "head_sha": "1d2eb2bcd6cf7d77cad3a76538e02e30e88f6e7d",
+  "base_branch_ref_on_origin_now": "36296976f06653e0d0ac08951c4487ba748160d2",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "1d2eb2bcd6cf7d77cad3a76538e02e30e88f6e7d",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 24,
+  "github_changed_files": 12,
+  "github_additions": 1024,
+  "github_deletions": 22,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": true,
+   "head_ancestor_of_zen_pascal": true,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "content_presence": "fully present (head is ancestor of RC)"
+  },
+  "pr_own_files_vs_rc": {
+   "total": 12,
+   "identical_in_rc": 4,
+   "modified_later_in_rc": 8,
+   "deleted_later_in_rc": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_readded_in_rc": 0,
+   "modified_later_sample": [
+    ".env.example",
+    "cii/config.py",
+    "cii/contracts/model_gateway.py",
+    "cii/live_checks.py",
+    "cii/platform/models/iit_embeddings.py",
+    "docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/D06_DECISION_GATE_20261125.md",
+    "docs/implementation/iit-bge-embedding-adapter.md",
+    "tests/unit/platform/test_iit_embeddings.py"
+   ],
+   "deleted_later_sample": []
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 0,
+   "check_runs": [],
+   "workflow_runs_for_head_sha": [],
+   "summary": "none"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Implements the IIT BAAI bge-small-en-v1.5 embedding adapter (typed contracts, httpx adapter to /v1/embeddings, 384-d validation, opt-in synthetic check) and a D06 technical gate note.",
+  "body_status_statements": [
+   "'No PR merge is authorized by this draft.'"
+  ],
+  "overlap_with_open_prs_top5": [
+   {
+    "pr": 5,
+    "shared_files": 8
+   },
+   {
+    "pr": 23,
+    "shared_files": 6
+   },
+   {
+    "pr": 22,
+    "shared_files": 6
+   },
+   {
+    "pr": 20,
+    "shared_files": 6
+   },
+   {
+    "pr": 25,
+    "shared_files": 2
+   }
+  ],
+  "content_presence_overall": "fully present (head is an RC ancestor); 4/12 files unchanged since, 8 modified later, 0 deleted/moved later"
+ },
+ "20": {
+  "number": 20,
+  "title": "[Remediation] Apply owner decisions and harden M1 contracts",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-24T23:44:35Z",
+  "updated_at": "2026-11-25T12:01:58Z",
+  "base_ref": "feat/iit-bge-embedding-adapter-20261125",
+  "head_ref": "remediation/consolidated-audit-20261125",
+  "base_sha": "1d2eb2bcd6cf7d77cad3a76538e02e30e88f6e7d",
+  "head_sha": "4f9056368b1e64d5bb06c6293ced95beb2a943ce",
+  "base_branch_ref_on_origin_now": "1d2eb2bcd6cf7d77cad3a76538e02e30e88f6e7d",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "4f9056368b1e64d5bb06c6293ced95beb2a943ce",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 5,
+  "github_changed_files": 29,
+  "github_additions": 1423,
+  "github_deletions": 132,
+  "github_mergeable": true,
+  "github_mergeable_state": "unstable",
+  "ancestry": {
+   "head_ancestor_of_rc": true,
+   "head_ancestor_of_zen_pascal": true,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "content_presence": "fully present (head is ancestor of RC)"
+  },
+  "pr_own_files_vs_rc": {
+   "total": 29,
+   "identical_in_rc": 17,
+   "modified_later_in_rc": 12,
+   "deleted_later_in_rc": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_readded_in_rc": 0,
+   "modified_later_sample": [
+    ".env.example",
+    ".github/workflows/python-ci.yml",
+    ".gitleaks.toml",
+    "README.md",
+    "cii/contracts/model_gateway.py",
+    "cii/platform/models/iit_chat.py",
+    "cii/platform/models/iit_embeddings.py",
+    "cii/preflight.py",
+    "docs/decisions/ADR-0018-ui-backend-http-boundary.md",
+    "schemas/contracts.json",
+    "tests/unit/contracts/test_model_gateway_and_storage.py",
+    "tests/unit/platform/test_iit_embeddings.py"
+   ],
+   "deleted_later_sample": []
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 2,
+   "check_runs": [
+    {
+     "name": "unit-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45609906531",
+     "event": "pull_request"
+    },
+    {
+     "name": "security-scans",
+     "status": "completed",
+     "conclusion": "failure",
+     "run_id": "45609906531",
+     "event": "pull_request",
+     "failed_steps": [
+      "Scan history and working tree for secrets"
+     ]
+    }
+   ],
+   "workflow_runs_for_head_sha": [
+    {
+     "run_id": 45609906531,
+     "workflow": "Python CI",
+     "event": "pull_request",
+     "conclusion": "failure",
+     "run_number": 57
+    }
+   ],
+   "summary": "failure"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Stacked remediation on PR #19: records owner decisions D-01..D-07 of 2026-11-25 (anonymous public chatbot, D06 defaults, Qdrant v2.0.0, D-04 ordering, OpenAI SDK over HTTPX, Supabase Storage S3) and hardens M1 contracts/security.",
+  "body_status_statements": [
+   "'The PR remains draft and requires independent review; no merge is requested or performed.'"
+  ],
+  "overlap_with_open_prs_top5": [
+   {
+    "pr": 23,
+    "shared_files": 11
+   },
+   {
+    "pr": 22,
+    "shared_files": 11
+   },
+   {
+    "pr": 5,
+    "shared_files": 11
+   },
+   {
+    "pr": 19,
+    "shared_files": 6
+   },
+   {
+    "pr": 4,
+    "shared_files": 6
+   }
+  ],
+  "content_presence_overall": "fully present (head is an RC ancestor); 17/29 files unchanged since, 12 modified later, 0 deleted/moved later"
+ },
+ "21": {
+  "number": 21,
+  "title": "[UI] Streamlit research terminal against a documented HTTP API contract (mock + reference server)",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-25T11:45:42Z",
+  "updated_at": "2026-11-25T17:53:57Z",
+  "base_ref": "remediation/consolidated-audit-20261125",
+  "head_ref": "feat/ui-full-application-20261125",
+  "base_sha": "7b33303c62647825453e4a5597454215ce2aeabc",
+  "head_sha": "116bdd918429162360888f1443c998b41aad3818",
+  "base_branch_ref_on_origin_now": "4f9056368b1e64d5bb06c6293ced95beb2a943ce",
+  "base_sha_is_current_base_ref": false,
+  "head_branch_ref_on_origin": "116bdd918429162360888f1443c998b41aad3818",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 5,
+  "github_changed_files": 110,
+  "github_additions": 17591,
+  "github_deletions": 7,
+  "github_mergeable": true,
+  "github_mergeable_state": "unstable",
+  "ancestry": {
+   "head_ancestor_of_rc": true,
+   "head_ancestor_of_zen_pascal": true,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "content_presence": "fully present (head is ancestor of RC)"
+  },
+  "pr_own_files_vs_rc": {
+   "total": 110,
+   "identical_in_rc": 49,
+   "modified_later_in_rc": 52,
+   "deleted_later_in_rc": 9,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_readded_in_rc": 0,
+   "modified_later_sample": [
+    ".env.example",
+    ".github/workflows/python-ci.yml",
+    "README.md",
+    "app/api/backend.py",
+    "app/api/client.py",
+    "app/api/http_backend.py",
+    "app/api/mock/backend.py",
+    "app/api/mock/data.py",
+    "app/api/mock/finance.py",
+    "app/api/mock/http_adapter.py",
+    "app/api/mock/research.py",
+    "app/components/advisory.py",
+    "app/components/answer.py",
+    "app/components/chips.py",
+    "app/components/selection.py"
+   ],
+   "deleted_later_sample": [
+    "app/api/models/__init__.py",
+    "app/api/models/analysis.py",
+    "app/api/models/common.py",
+    "app/api/models/filings.py",
+    "app/api/models/issuers.py",
+    "app/api/models/research.py",
+    "app/api/models/system.py",
+    "app/api/openapi.py",
+    "app/api/routes.py"
+   ]
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 2,
+   "check_runs": [
+    {
+     "name": "security-scans",
+     "status": "completed",
+     "conclusion": "failure",
+     "run_id": "45607455324",
+     "event": "pull_request",
+     "failed_steps": [
+      "Scan history and working tree for secrets"
+     ]
+    },
+    {
+     "name": "unit-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45607455324",
+     "event": "pull_request"
+    }
+   ],
+   "workflow_runs_for_head_sha": [
+    {
+     "run_id": 45607455324,
+     "workflow": "Python CI",
+     "event": "pull_request",
+     "conclusion": "failure",
+     "run_number": 54
+    }
+   ],
+   "summary": "failure"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 3,
+   "comment_summaries": [
+    "Owner (2026-11-25): keep draft pending A1-A7 reconciliation, Gitleaks false-positive fix and green CI; do not merge.",
+    "Owner: A1-A7 contract questions and ADR-0018 now recorded on the remediation baseline; coordinate backend against the contract.",
+    "Owner: ADR-0018 resolved; UI v1 OpenAPI is canonical; security amendment POST /sessions/current/advisory-acceptance with token only in X-CII-Session; update routes/models/mock/tests."
+   ]
+  },
+  "body_summary": "Phase 1 UI: Streamlit research terminal (nine pages) against a documented HTTP API contract, with a mock backend and reference server; stacked on PR #20.",
+  "body_status_statements": [
+   "Draft; owner comments: keep draft, do not merge."
+  ],
+  "overlap_with_open_prs_top5": [
+   {
+    "pr": 23,
+    "shared_files": 101
+   },
+   {
+    "pr": 31,
+    "shared_files": 23
+   },
+   {
+    "pr": 30,
+    "shared_files": 18
+   },
+   {
+    "pr": 25,
+    "shared_files": 11
+   },
+   {
+    "pr": 22,
+    "shared_files": 7
+   }
+  ],
+  "content_presence_overall": "fully present (head is an RC ancestor); 49/110 files unchanged since, 52 modified later, 9 deleted/moved later"
+ },
+ "22": {
+  "number": 22,
+  "title": "Phase 2: backend implementation (offline-tested; UI integration pending)",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-25T17:15:01Z",
+  "updated_at": "2026-11-25T18:03:29Z",
+  "base_ref": "remediation/consolidated-audit-20261125",
+  "head_ref": "feat/backend-full-application-20261125",
+  "base_sha": "4f9056368b1e64d5bb06c6293ced95beb2a943ce",
+  "head_sha": "8c02e3e1d39545561b9e0a62e6cd8209897844df",
+  "base_branch_ref_on_origin_now": "4f9056368b1e64d5bb06c6293ced95beb2a943ce",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "8c02e3e1d39545561b9e0a62e6cd8209897844df",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 53,
+  "github_changed_files": 465,
+  "github_additions": 155310,
+  "github_deletions": 559,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": true,
+   "head_ancestor_of_zen_pascal": true,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "content_presence": "fully present (head is ancestor of RC)"
+  },
+  "pr_own_files_vs_rc": {
+   "total": 465,
+   "identical_in_rc": 386,
+   "modified_later_in_rc": 79,
+   "deleted_later_in_rc": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_readded_in_rc": 0,
+   "modified_later_sample": [
+    ".env.example",
+    ".github/workflows/python-ci.yml",
+    ".gitleaks.toml",
+    "README.md",
+    "cii/agents/answer.py",
+    "cii/agents/nodes/executor.py",
+    "cii/agents/nodes/ingress.py",
+    "cii/agents/nodes/planner.py",
+    "cii/agents/planning.py",
+    "cii/agents/tools/hybrid_retrieve.py",
+    "cii/api/__init__.py",
+    "cii/api/app.py",
+    "cii/api/errors.py",
+    "cii/api/openapi.py",
+    "cii/app_services/catalogue.py"
+   ],
+   "deleted_later_sample": []
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 2,
+   "check_runs": [
+    {
+     "name": "unit-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45671205414",
+     "event": "pull_request"
+    },
+    {
+     "name": "security-scans",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45671205414",
+     "event": "pull_request"
+    }
+   ],
+   "workflow_runs_for_head_sha": [
+    {
+     "run_id": 45671205414,
+     "workflow": "Python CI",
+     "event": "pull_request",
+     "conclusion": "success",
+     "run_number": 81
+    }
+   ],
+   "summary": "success"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Phase 2 backend runtime and offline end-to-end workflow on sealed v0.9.3 (SEC connector, registry, ingestion, finance engine, Qdrant adapter, hybrid retrieval, LangGraph agent, migrations 0015-0017, Supabase Storage, IIT adapters).",
+  "body_status_statements": [
+   "'Draft - not for merge without owner review.'",
+   "'This PR remains draft and is not ready to merge.'"
+  ],
+  "overlap_with_open_prs_top5": [
+   {
+    "pr": 23,
+    "shared_files": 465
+   },
+   {
+    "pr": 31,
+    "shared_files": 50
+   },
+   {
+    "pr": 5,
+    "shared_files": 24
+   },
+   {
+    "pr": 25,
+    "shared_files": 19
+   },
+   {
+    "pr": 20,
+    "shared_files": 11
+   }
+  ],
+  "content_presence_overall": "fully present (head is an RC ancestor); 386/465 files unchanged since, 79 modified later, 0 deleted/moved later"
+ },
+ "23": {
+  "number": 23,
+  "title": "[Integration] Phase 3: UI + backend as one application over the canonical API v1",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-25T21:07:41Z",
+  "updated_at": "2026-11-25T22:48:31Z",
+  "base_ref": "remediation/consolidated-audit-20261125",
+  "head_ref": "integration/full-application-20261125",
+  "base_sha": "4f9056368b1e64d5bb06c6293ced95beb2a943ce",
+  "head_sha": "683ada1bf88b57981676c63d0ad94c4095893aa3",
+  "base_branch_ref_on_origin_now": "4f9056368b1e64d5bb06c6293ced95beb2a943ce",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "683ada1bf88b57981676c63d0ad94c4095893aa3",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 68,
+  "github_changed_files": 608,
+  "github_additions": 174027,
+  "github_deletions": 563,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": true,
+   "head_ancestor_of_zen_pascal": true,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "content_presence": "fully present (head is ancestor of RC)"
+  },
+  "pr_own_files_vs_rc": {
+   "total": 608,
+   "identical_in_rc": 510,
+   "modified_later_in_rc": 98,
+   "deleted_later_in_rc": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_readded_in_rc": 0,
+   "modified_later_sample": [
+    ".dockerignore",
+    ".env.example",
+    ".github/workflows/python-ci.yml",
+    ".gitleaks.toml",
+    "README.md",
+    "api_contract/models/filings.py",
+    "api_contract/models/research.py",
+    "api_contract/models/system.py",
+    "app/api/http_backend.py",
+    "app/api/mock/backend.py",
+    "app/components/advisory.py",
+    "app/components/answer.py",
+    "app/components/selection.py",
+    "app/config.py",
+    "app/main.py"
+   ],
+   "deleted_later_sample": []
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 3,
+   "check_runs": [
+    {
+     "name": "postgres-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45716343395",
+     "event": "pull_request"
+    },
+    {
+     "name": "security-scans",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45716343395",
+     "event": "pull_request"
+    },
+    {
+     "name": "unit-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45716343395",
+     "event": "pull_request"
+    }
+   ],
+   "workflow_runs_for_head_sha": [
+    {
+     "run_id": 45716343395,
+     "workflow": "Python CI",
+     "event": "pull_request",
+     "conclusion": "success",
+     "run_number": 84
+    }
+   ],
+   "summary": "success"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Phase 3: integrates UI (#21) and backend (#22) into one application over canonical public API v1 (ADR-0018); shared api_contract/ package; one-command local stack.",
+  "body_status_statements": [
+   "'Nothing is deployed. This is not production-ready.' 'Do not merge without owner approval.'"
+  ],
+  "overlap_with_open_prs_top5": [
+   {
+    "pr": 22,
+    "shared_files": 465
+   },
+   {
+    "pr": 21,
+    "shared_files": 101
+   },
+   {
+    "pr": 31,
+    "shared_files": 78
+   },
+   {
+    "pr": 25,
+    "shared_files": 30
+   },
+   {
+    "pr": 5,
+    "shared_files": 24
+   }
+  ],
+  "content_presence_overall": "fully present (head is an RC ancestor); 510/608 files unchanged since, 98 modified later, 0 deleted/moved later"
+ },
+ "24": {
+  "number": 24,
+  "title": "[Hosting] Phase 4: production image, start-up guard, validator and deployment docs (nothing deployed)",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-25T23:42:06Z",
+  "updated_at": "2026-11-27T13:07:40Z",
+  "base_ref": "integration/full-application-20261125",
+  "head_ref": "deployment/production-hosting-20261125",
+  "base_sha": "683ada1bf88b57981676c63d0ad94c4095893aa3",
+  "head_sha": "090a7195e13a5e372f00024a59be4c7714b07432",
+  "base_branch_ref_on_origin_now": "683ada1bf88b57981676c63d0ad94c4095893aa3",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "090a7195e13a5e372f00024a59be4c7714b07432",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 3,
+  "github_changed_files": 48,
+  "github_additions": 5140,
+  "github_deletions": 15,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": true,
+   "head_ancestor_of_zen_pascal": true,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "content_presence": "fully present (head is ancestor of RC)"
+  },
+  "pr_own_files_vs_rc": {
+   "total": 48,
+   "identical_in_rc": 36,
+   "modified_later_in_rc": 12,
+   "deleted_later_in_rc": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_readded_in_rc": 0,
+   "modified_later_sample": [
+    ".github/workflows/python-ci.yml",
+    "README.md",
+    "app/main.py",
+    "cii/deploy/entrypoint.py",
+    "cii/deploy/supervisor.py",
+    "deploy/render.yaml",
+    "docs/deployment/DEPLOYMENT_GUIDE.md",
+    "docs/deployment/ENVIRONMENT_VARIABLES.md",
+    "docs/deployment/ROLLBACK_PROCEDURE.md",
+    "tests/unit/deploy/test_deployment_artifacts.py",
+    "tests/unit/deploy/test_entrypoint.py",
+    "tests/unit/deploy/test_supervisor.py"
+   ],
+   "deleted_later_sample": []
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 4,
+   "check_runs": [
+    {
+     "name": "security-scans",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "46004430502",
+     "event": "pull_request"
+    },
+    {
+     "name": "production-image",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "46004430502",
+     "event": "pull_request"
+    },
+    {
+     "name": "postgres-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "46004430502",
+     "event": "pull_request"
+    },
+    {
+     "name": "unit-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "46004430502",
+     "event": "pull_request"
+    }
+   ],
+   "workflow_runs_for_head_sha": [
+    {
+     "run_id": 46004430502,
+     "workflow": "Python CI",
+     "event": "pull_request",
+     "conclusion": "success",
+     "run_number": 103
+    }
+   ],
+   "summary": "success"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Phase 4 hosting: digest-pinned production Dockerfile, cii.deploy entrypoint/guard/supervisor, worker heartbeat, security headers, deployment docs; stacked on #23.",
+  "body_status_statements": [
+   "'Nothing is deployed.' 'Not merged and not to be merged without owner approval.'"
+  ],
+  "overlap_with_open_prs_top5": [
+   {
+    "pr": 25,
+    "shared_files": 16
+   },
+   {
+    "pr": 23,
+    "shared_files": 10
+   },
+   {
+    "pr": 31,
+    "shared_files": 7
+   },
+   {
+    "pr": 21,
+    "shared_files": 6
+   },
+   {
+    "pr": 22,
+    "shared_files": 5
+   }
+  ],
+  "content_presence_overall": "fully present (head is an RC ancestor); 36/48 files unchanged since, 12 modified later, 0 deleted/moved later"
+ },
+ "25": {
+  "number": 25,
+  "title": "[Closeout + launch engineering] M6\u2013M8 closeout, retention/integrity jobs, M6 tooling, CI 3.13 + image scan (nothing deployed)",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-26T20:37:23Z",
+  "updated_at": "2026-11-26T21:22:31Z",
+  "base_ref": "deployment/production-hosting-20261125",
+  "head_ref": "claude/awesome-bell-hchifv",
+  "base_sha": "8faa52e482034798382637c26f44e7b92304fe22",
+  "head_sha": "c19cae67b6798cd454cb3f0f8f163fc836905e85",
+  "base_branch_ref_on_origin_now": "090a7195e13a5e372f00024a59be4c7714b07432",
+  "base_sha_is_current_base_ref": false,
+  "head_branch_ref_on_origin": "c19cae67b6798cd454cb3f0f8f163fc836905e85",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 34,
+  "github_changed_files": 120,
+  "github_additions": 14242,
+  "github_deletions": 115,
+  "github_mergeable": false,
+  "github_mergeable_state": "dirty",
+  "ancestry": {
+   "head_ancestor_of_rc": false,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "commits_rc_to_head": 34,
+   "cherry_total": 33,
+   "cherry_equivalent_present": 0,
+   "cherry_not_present": 33,
+   "cherry_not_present_list": [
+    "129ea6b664cf685094123b4d0ac6528fff401d90 docs: record owner decisions for M6 and M8",
+    "041e7901c5c1ff677e0fda50c178a39aa4acb9bc docs: correct M6 owner-decision status classification",
+    "8badc4988bc678eaa9e438e7195ec41c982227a7 feat(evaluation): M6/M8 evaluation harness and EV-I-02 on the full mi",
+    "13a18fcc6f84afbbf27fa5620dd8515eadbb4cac feat(finance): LIN-02 lineage verifier and FIN-U-05 static no-float c",
+    "ff4287a46591786b3722965a6ae699dd4388e048 fix(guardrails): close prompt-injection gaps; add the SEC-T-01 corpus",
+    "f118c3bb2edd0e8ffb3e903a253d66e9951278f2 style(guardrails): drop formatter churn from the injection fix",
+    "c469d5f8840e9099a063ac1b0747676f60af4148 fix(api,ui): honest provenance, readiness and rate-limit headers; tig",
+    "7c3fa8b614637316d4b06306a38fe7a74bb72e54 docs: M6/M7/M8 closeout reports, traceability, blockers and test evid",
+    "2817626fb3e53b8878a8b4d6f59e2dad5696a824 fix(evaluation): exact selection arithmetic, freeze-bound parameters,",
+    "63e718f144798e6b3adf398db6167bed5a4f894c fix(finance): LIN-02 replays from the relational input rows; status a",
+    "6d603ba7e79345d8f14709644616eef6ef6c52f6 fix(guardrails): stop refusing research questions that mention secret",
+    "18e743e060c1ab5917f4a5ebd616bc2b93309264 fix(api): make the OpenAPI document independent of the Python version",
+    "b44e3603eacda4e8cfa1f867feff8fed5fc3af4b docs: independent closeout review; corrected matrix, register and rep",
+    "5711e3fdc961e74b5aad3cca735201513b613fdb docs: final test execution report after the independent review",
+    "be9259fb85d62ed81e1f912b048811e8b968a934 feat(jobs): retention_gc and integrity_check handlers with a daily sc",
+    "e50acbea1110c9265d44d0d1e5ce407bfee1dfa5 feat(worker): cross-service worker liveness through the database hear",
+    "14b9a1e4d7a68a6049d960445728231ac852a031 ci: validate claude/** pushes and PRs into deployment/**; Python 3.13",
+    "399b125530703dec008d189549e0b53d1dee98b3 feat(deploy): one-shot worker role and an approval-gated retention cr",
+    "6ef682d4eced273d84f5ac342807d509b0a26d5b ci: pin the 3.13 job's interpreter for every uv command",
+    "c73cc7755574e9e2a29326cc68c0e17fdf62ee85 feat(evaluation): PostgreSQL freeze service, evaluation runner and go",
+    "dd585c842ed4997f32ef35690cada36163ed8047 feat(evaluation): evidence-pack writer and P1-P3 prompting baseline e",
+    "847b74f2bdf37942661e4e6e0fbb6eadbae35342 feat(evaluation): production ranked retriever and LIN-01/LIN-03 check",
+    "ab9fcabcbb0fcf463101035af5e390ff0f6a2f33 test(evaluation): services on migrations 0001-0017 as cii_eval",
+    "5fb94f4b339849cb92422f78a3359222cb41628a fix(image): upgrade libzstd1 for CVE-2026-124851 in the runtime stage",
+    "7848fa35fe72f7ece313535d9198bb468c89e3e3 test(lineage): LIN-01, LIN-03 and IDX-I-06 on the composed offline ap",
+    "e4235da7e657f8986b3c0478826bf1e980de3b94 docs(evaluation): M6 evaluation tooling and lineage checks note",
+    "2f48b8565cb5f1263a31df1b47150870240d41f4 docs: launch report drafts (audit, M7, M8, RAG/LangGraph, data/DB/Qdr",
+    "695badbf90edfb76b5f1ba79f92d01d7b5d08856 fix(evaluation): reach other modules only through their public API",
+    "fb4f22a72e92b77d9bc1dbb2739be0fdcf726c6e docs: M6 final report, release-readiness summary, CI and image-scan e",
+    "dd5735a17179218886759881496ebefb14119e48 docs: test evidence and file-change register"
+   ],
+   "merge_base_with_rc": "8faa52e482034798382637c26f44e7b92304fe22",
+   "files_changed_mb_to_head": 120,
+   "files_identical_in_rc": 0,
+   "files_differing_from_rc": 120,
+   "files_absent_in_rc": 78,
+   "files_deleted_in_pr_but_present_in_rc": 0,
+   "files_present_but_different": 42,
+   "content_presence": "missing",
+   "differing_files_sample": [
+    ".env.example",
+    ".github/workflows/python-ci.yml",
+    ".gitleaks.toml",
+    ".python-version",
+    "README.md",
+    "app/components/charts.py",
+    "app/components/layout.py",
+    "app/components/sec_links.py",
+    "app/main.py",
+    "app/views/comparison.py",
+    "app/views/research.py",
+    "app/views/status.py",
+    "cii/agents/api.py",
+    "cii/api/errors.py",
+    "cii/api/public_v1/router.py"
+   ],
+   "absent_in_rc_sample": [
+    ".python-version",
+    "cii/cli/eval.py",
+    "cii/evaluation/__init__.py",
+    "cii/evaluation/adapters.py",
+    "cii/evaluation/api.py",
+    "cii/evaluation/baseline.py",
+    "cii/evaluation/dataset.py",
+    "cii/evaluation/errors.py",
+    "cii/evaluation/freeze.py",
+    "cii/evaluation/golds.py",
+    "cii/evaluation/lineage.py",
+    "cii/evaluation/metrics.py",
+    "cii/evaluation/packs.py",
+    "cii/evaluation/retrieval_experiment.py",
+    "cii/evaluation/robustness.py"
+   ],
+   "present_but_different_sample": [
+    ".env.example",
+    ".github/workflows/python-ci.yml",
+    ".gitleaks.toml",
+    "README.md",
+    "app/components/charts.py",
+    "app/components/layout.py",
+    "app/components/sec_links.py",
+    "app/main.py",
+    "app/views/comparison.py",
+    "app/views/research.py",
+    "app/views/status.py",
+    "cii/agents/api.py",
+    "cii/api/errors.py",
+    "cii/api/public_v1/router.py",
+    "cii/api/security.py"
+   ]
+  },
+  "pr_own_files_vs_rc": {
+   "total": 120,
+   "identical_in_rc": 0,
+   "absent_in_rc": 78,
+   "present_but_different": 42,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_present_in_rc": 0,
+   "presence": "missing",
+   "absent_sample": [
+    ".python-version",
+    "cii/cli/eval.py",
+    "cii/evaluation/__init__.py",
+    "cii/evaluation/adapters.py",
+    "cii/evaluation/api.py",
+    "cii/evaluation/baseline.py",
+    "cii/evaluation/dataset.py",
+    "cii/evaluation/errors.py",
+    "cii/evaluation/freeze.py",
+    "cii/evaluation/golds.py",
+    "cii/evaluation/lineage.py",
+    "cii/evaluation/metrics.py",
+    "cii/evaluation/packs.py",
+    "cii/evaluation/retrieval_experiment.py",
+    "cii/evaluation/robustness.py"
+   ],
+   "different_sample": [
+    ".env.example",
+    ".github/workflows/python-ci.yml",
+    ".gitleaks.toml",
+    "README.md",
+    "app/components/charts.py",
+    "app/components/layout.py",
+    "app/components/sec_links.py",
+    "app/main.py",
+    "app/views/comparison.py",
+    "app/views/research.py",
+    "app/views/status.py",
+    "cii/agents/api.py",
+    "cii/api/errors.py",
+    "cii/api/public_v1/router.py",
+    "cii/api/security.py"
+   ],
+   "removed_still_sample": [],
+   "identical_blob_elsewhere_in_rc": [
+    [
+     "tests/unit/evaluation/__init__.py",
+     "app/__init__.py"
+    ]
+   ],
+   "same_basename_elsewhere_in_rc_count": 23
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 10,
+   "check_runs": [
+    {
+     "name": "unit-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45897589200",
+     "event": "pull_request"
+    },
+    {
+     "name": "security-scans",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45897589200",
+     "event": "pull_request"
+    },
+    {
+     "name": "postgres-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45897589200",
+     "event": "pull_request"
+    },
+    {
+     "name": "production-image",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45897589200",
+     "event": "pull_request"
+    },
+    {
+     "name": "unit-tests-py313",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45897589200",
+     "event": "pull_request"
+    },
+    {
+     "name": "unit-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45897582820",
+     "event": "push"
+    },
+    {
+     "name": "production-image",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45897582820",
+     "event": "push"
+    },
+    {
+     "name": "security-scans",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45897582820",
+     "event": "push"
+    },
+    {
+     "name": "unit-tests-py313",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45897582820",
+     "event": "push"
+    },
+    {
+     "name": "postgres-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45897582820",
+     "event": "push"
+    }
+   ],
+   "workflow_runs_for_head_sha": [
+    {
+     "run_id": 45897589200,
+     "workflow": "Python CI",
+     "event": "pull_request",
+     "conclusion": "success",
+     "run_number": 98
+    },
+    {
+     "run_id": 45897582820,
+     "workflow": "Python CI",
+     "event": "push",
+     "conclusion": "success",
+     "run_number": 97
+    }
+   ],
+   "summary": "success"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "M6/M7/M8 closeout (14 commits of claude/pensive-fermi-ndfyta) plus launch engineering: retention_gc and integrity_check job handlers with a daily 07:00 ET schedule, DB-heartbeat worker liveness, M6 evaluation tooling (FreezeService, EvaluationRunner, eval CLI, P1-P3 baseline), CI py3.13 job and Trivy scan, zero-cost Render alignment (plan: free).",
+  "body_status_statements": [
+   "'Draft. Do not merge without owner approval. Nothing is deployed... No milestone is accepted.'",
+   "Status table: M6/M7/M8 IMPLEMENTED, TESTED_SYNTHETIC - acceptance BLOCKED; Launch REAL_LAUNCH_BLOCKED_BY_OWNER_APPROVAL.",
+   "GitHub mergeable_state = dirty (conflicts with current base 090a719)."
+  ],
+  "overlap_with_open_prs_top5": [
+   {
+    "pr": 23,
+    "shared_files": 30
+   },
+   {
+    "pr": 22,
+    "shared_files": 19
+   },
+   {
+    "pr": 31,
+    "shared_files": 16
+   },
+   {
+    "pr": 24,
+    "shared_files": 16
+   },
+   {
+    "pr": 21,
+    "shared_files": 11
+   }
+  ],
+  "content_presence_overall": "missing (0/120 own files identical; 78 absent, 42 different)"
+ },
+ "26": {
+  "number": 26,
+  "title": "[Test Fix] Make worker scheduler failure test independent of wall-clock time",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-27T12:10:24Z",
+  "updated_at": "2026-11-27T12:10:24Z",
+  "base_ref": "claude/awesome-bell-hchifv",
+  "head_ref": "claude/focused-cannon-vl5hxb",
+  "base_sha": "c19cae67b6798cd454cb3f0f8f163fc836905e85",
+  "head_sha": "894688caf23a714d97666be7dc70eed6dfd5fa35",
+  "base_branch_ref_on_origin_now": "c19cae67b6798cd454cb3f0f8f163fc836905e85",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "894688caf23a714d97666be7dc70eed6dfd5fa35",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 1,
+  "github_changed_files": 1,
+  "github_additions": 21,
+  "github_deletions": 2,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": false,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": false
+  },
+  "rc_content": {
+   "commits_rc_to_head": 35,
+   "cherry_total": 34,
+   "cherry_equivalent_present": 0,
+   "cherry_not_present": 34,
+   "cherry_not_present_list": [
+    "129ea6b664cf685094123b4d0ac6528fff401d90 docs: record owner decisions for M6 and M8",
+    "041e7901c5c1ff677e0fda50c178a39aa4acb9bc docs: correct M6 owner-decision status classification",
+    "8badc4988bc678eaa9e438e7195ec41c982227a7 feat(evaluation): M6/M8 evaluation harness and EV-I-02 on the full mi",
+    "13a18fcc6f84afbbf27fa5620dd8515eadbb4cac feat(finance): LIN-02 lineage verifier and FIN-U-05 static no-float c",
+    "ff4287a46591786b3722965a6ae699dd4388e048 fix(guardrails): close prompt-injection gaps; add the SEC-T-01 corpus",
+    "f118c3bb2edd0e8ffb3e903a253d66e9951278f2 style(guardrails): drop formatter churn from the injection fix",
+    "c469d5f8840e9099a063ac1b0747676f60af4148 fix(api,ui): honest provenance, readiness and rate-limit headers; tig",
+    "7c3fa8b614637316d4b06306a38fe7a74bb72e54 docs: M6/M7/M8 closeout reports, traceability, blockers and test evid",
+    "2817626fb3e53b8878a8b4d6f59e2dad5696a824 fix(evaluation): exact selection arithmetic, freeze-bound parameters,",
+    "63e718f144798e6b3adf398db6167bed5a4f894c fix(finance): LIN-02 replays from the relational input rows; status a",
+    "6d603ba7e79345d8f14709644616eef6ef6c52f6 fix(guardrails): stop refusing research questions that mention secret",
+    "18e743e060c1ab5917f4a5ebd616bc2b93309264 fix(api): make the OpenAPI document independent of the Python version",
+    "b44e3603eacda4e8cfa1f867feff8fed5fc3af4b docs: independent closeout review; corrected matrix, register and rep",
+    "5711e3fdc961e74b5aad3cca735201513b613fdb docs: final test execution report after the independent review",
+    "be9259fb85d62ed81e1f912b048811e8b968a934 feat(jobs): retention_gc and integrity_check handlers with a daily sc",
+    "e50acbea1110c9265d44d0d1e5ce407bfee1dfa5 feat(worker): cross-service worker liveness through the database hear",
+    "14b9a1e4d7a68a6049d960445728231ac852a031 ci: validate claude/** pushes and PRs into deployment/**; Python 3.13",
+    "399b125530703dec008d189549e0b53d1dee98b3 feat(deploy): one-shot worker role and an approval-gated retention cr",
+    "6ef682d4eced273d84f5ac342807d509b0a26d5b ci: pin the 3.13 job's interpreter for every uv command",
+    "c73cc7755574e9e2a29326cc68c0e17fdf62ee85 feat(evaluation): PostgreSQL freeze service, evaluation runner and go",
+    "dd585c842ed4997f32ef35690cada36163ed8047 feat(evaluation): evidence-pack writer and P1-P3 prompting baseline e",
+    "847b74f2bdf37942661e4e6e0fbb6eadbae35342 feat(evaluation): production ranked retriever and LIN-01/LIN-03 check",
+    "ab9fcabcbb0fcf463101035af5e390ff0f6a2f33 test(evaluation): services on migrations 0001-0017 as cii_eval",
+    "5fb94f4b339849cb92422f78a3359222cb41628a fix(image): upgrade libzstd1 for CVE-2026-124851 in the runtime stage",
+    "7848fa35fe72f7ece313535d9198bb468c89e3e3 test(lineage): LIN-01, LIN-03 and IDX-I-06 on the composed offline ap",
+    "e4235da7e657f8986b3c0478826bf1e980de3b94 docs(evaluation): M6 evaluation tooling and lineage checks note",
+    "2f48b8565cb5f1263a31df1b47150870240d41f4 docs: launch report drafts (audit, M7, M8, RAG/LangGraph, data/DB/Qdr",
+    "695badbf90edfb76b5f1ba79f92d01d7b5d08856 fix(evaluation): reach other modules only through their public API",
+    "fb4f22a72e92b77d9bc1dbb2739be0fdcf726c6e docs: M6 final report, release-readiness summary, CI and image-scan e",
+    "dd5735a17179218886759881496ebefb14119e48 docs: test evidence and file-change register"
+   ],
+   "merge_base_with_rc": "8faa52e482034798382637c26f44e7b92304fe22",
+   "files_changed_mb_to_head": 120,
+   "files_identical_in_rc": 0,
+   "files_differing_from_rc": 120,
+   "files_absent_in_rc": 78,
+   "files_deleted_in_pr_but_present_in_rc": 0,
+   "files_present_but_different": 42,
+   "content_presence": "missing",
+   "differing_files_sample": [
+    ".env.example",
+    ".github/workflows/python-ci.yml",
+    ".gitleaks.toml",
+    ".python-version",
+    "README.md",
+    "app/components/charts.py",
+    "app/components/layout.py",
+    "app/components/sec_links.py",
+    "app/main.py",
+    "app/views/comparison.py",
+    "app/views/research.py",
+    "app/views/status.py",
+    "cii/agents/api.py",
+    "cii/api/errors.py",
+    "cii/api/public_v1/router.py"
+   ],
+   "absent_in_rc_sample": [
+    ".python-version",
+    "cii/cli/eval.py",
+    "cii/evaluation/__init__.py",
+    "cii/evaluation/adapters.py",
+    "cii/evaluation/api.py",
+    "cii/evaluation/baseline.py",
+    "cii/evaluation/dataset.py",
+    "cii/evaluation/errors.py",
+    "cii/evaluation/freeze.py",
+    "cii/evaluation/golds.py",
+    "cii/evaluation/lineage.py",
+    "cii/evaluation/metrics.py",
+    "cii/evaluation/packs.py",
+    "cii/evaluation/retrieval_experiment.py",
+    "cii/evaluation/robustness.py"
+   ],
+   "present_but_different_sample": [
+    ".env.example",
+    ".github/workflows/python-ci.yml",
+    ".gitleaks.toml",
+    "README.md",
+    "app/components/charts.py",
+    "app/components/layout.py",
+    "app/components/sec_links.py",
+    "app/main.py",
+    "app/views/comparison.py",
+    "app/views/research.py",
+    "app/views/status.py",
+    "cii/agents/api.py",
+    "cii/api/errors.py",
+    "cii/api/public_v1/router.py",
+    "cii/api/security.py"
+   ]
+  },
+  "pr_own_files_vs_rc": {
+   "total": 1,
+   "identical_in_rc": 0,
+   "absent_in_rc": 1,
+   "present_but_different": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_present_in_rc": 0,
+   "presence": "missing",
+   "absent_sample": [
+    "tests/unit/platform/test_worker_cli.py"
+   ],
+   "different_sample": [],
+   "removed_still_sample": [],
+   "identical_blob_elsewhere_in_rc": [],
+   "same_basename_elsewhere_in_rc_count": 0
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 5,
+   "check_runs": [
+    {
+     "name": "production-image",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45980419943",
+     "event": "push"
+    },
+    {
+     "name": "unit-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45980419943",
+     "event": "push"
+    },
+    {
+     "name": "postgres-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45980419943",
+     "event": "push"
+    },
+    {
+     "name": "security-scans",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45980419943",
+     "event": "push"
+    },
+    {
+     "name": "unit-tests-py313",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "45980419943",
+     "event": "push"
+    }
+   ],
+   "workflow_runs_for_head_sha": [
+    {
+     "run_id": 45980419943,
+     "workflow": "Python CI",
+     "event": "push",
+     "conclusion": "success",
+     "run_number": 100
+    }
+   ],
+   "summary": "success"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Test-only fix stacked on #25: worker scheduler failure test made independent of wall-clock (FixedClock at 16:00 ET) plus a new 06:59 ET regression test; only tests/unit/platform/test_worker_cli.py changes.",
+  "body_status_statements": [
+   "'This PR is test-only. It does not change production scheduling behaviour. It must not be merged without owner review.'"
+  ],
+  "overlap_with_open_prs_top5": [
+   {
+    "pr": 25,
+    "shared_files": 1
+   }
+  ],
+  "content_presence_overall": "missing (0/1 own files identical; 1 absent, 0 different)"
+ },
+ "27": {
+  "number": 27,
+  "title": "[Docs] Render Free + UptimeRobot monitoring runbook",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-27T12:38:30Z",
+  "updated_at": "2026-11-27T12:38:30Z",
+  "base_ref": "claude/awesome-bell-hchifv",
+  "head_ref": "docs/render-uptimerobot-free-runbook-20261127",
+  "base_sha": "c19cae67b6798cd454cb3f0f8f163fc836905e85",
+  "head_sha": "b56f57f102e10d8addc2bac871ab292803fae1c3",
+  "base_branch_ref_on_origin_now": "c19cae67b6798cd454cb3f0f8f163fc836905e85",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "b56f57f102e10d8addc2bac871ab292803fae1c3",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 1,
+  "github_changed_files": 1,
+  "github_additions": 127,
+  "github_deletions": 0,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": false,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": false
+  },
+  "rc_content": {
+   "commits_rc_to_head": 35,
+   "cherry_total": 34,
+   "cherry_equivalent_present": 0,
+   "cherry_not_present": 34,
+   "cherry_not_present_list": [
+    "129ea6b664cf685094123b4d0ac6528fff401d90 docs: record owner decisions for M6 and M8",
+    "041e7901c5c1ff677e0fda50c178a39aa4acb9bc docs: correct M6 owner-decision status classification",
+    "8badc4988bc678eaa9e438e7195ec41c982227a7 feat(evaluation): M6/M8 evaluation harness and EV-I-02 on the full mi",
+    "13a18fcc6f84afbbf27fa5620dd8515eadbb4cac feat(finance): LIN-02 lineage verifier and FIN-U-05 static no-float c",
+    "ff4287a46591786b3722965a6ae699dd4388e048 fix(guardrails): close prompt-injection gaps; add the SEC-T-01 corpus",
+    "f118c3bb2edd0e8ffb3e903a253d66e9951278f2 style(guardrails): drop formatter churn from the injection fix",
+    "c469d5f8840e9099a063ac1b0747676f60af4148 fix(api,ui): honest provenance, readiness and rate-limit headers; tig",
+    "7c3fa8b614637316d4b06306a38fe7a74bb72e54 docs: M6/M7/M8 closeout reports, traceability, blockers and test evid",
+    "2817626fb3e53b8878a8b4d6f59e2dad5696a824 fix(evaluation): exact selection arithmetic, freeze-bound parameters,",
+    "63e718f144798e6b3adf398db6167bed5a4f894c fix(finance): LIN-02 replays from the relational input rows; status a",
+    "6d603ba7e79345d8f14709644616eef6ef6c52f6 fix(guardrails): stop refusing research questions that mention secret",
+    "18e743e060c1ab5917f4a5ebd616bc2b93309264 fix(api): make the OpenAPI document independent of the Python version",
+    "b44e3603eacda4e8cfa1f867feff8fed5fc3af4b docs: independent closeout review; corrected matrix, register and rep",
+    "5711e3fdc961e74b5aad3cca735201513b613fdb docs: final test execution report after the independent review",
+    "be9259fb85d62ed81e1f912b048811e8b968a934 feat(jobs): retention_gc and integrity_check handlers with a daily sc",
+    "e50acbea1110c9265d44d0d1e5ce407bfee1dfa5 feat(worker): cross-service worker liveness through the database hear",
+    "14b9a1e4d7a68a6049d960445728231ac852a031 ci: validate claude/** pushes and PRs into deployment/**; Python 3.13",
+    "399b125530703dec008d189549e0b53d1dee98b3 feat(deploy): one-shot worker role and an approval-gated retention cr",
+    "6ef682d4eced273d84f5ac342807d509b0a26d5b ci: pin the 3.13 job's interpreter for every uv command",
+    "c73cc7755574e9e2a29326cc68c0e17fdf62ee85 feat(evaluation): PostgreSQL freeze service, evaluation runner and go",
+    "dd585c842ed4997f32ef35690cada36163ed8047 feat(evaluation): evidence-pack writer and P1-P3 prompting baseline e",
+    "847b74f2bdf37942661e4e6e0fbb6eadbae35342 feat(evaluation): production ranked retriever and LIN-01/LIN-03 check",
+    "ab9fcabcbb0fcf463101035af5e390ff0f6a2f33 test(evaluation): services on migrations 0001-0017 as cii_eval",
+    "5fb94f4b339849cb92422f78a3359222cb41628a fix(image): upgrade libzstd1 for CVE-2026-124851 in the runtime stage",
+    "7848fa35fe72f7ece313535d9198bb468c89e3e3 test(lineage): LIN-01, LIN-03 and IDX-I-06 on the composed offline ap",
+    "e4235da7e657f8986b3c0478826bf1e980de3b94 docs(evaluation): M6 evaluation tooling and lineage checks note",
+    "2f48b8565cb5f1263a31df1b47150870240d41f4 docs: launch report drafts (audit, M7, M8, RAG/LangGraph, data/DB/Qdr",
+    "695badbf90edfb76b5f1ba79f92d01d7b5d08856 fix(evaluation): reach other modules only through their public API",
+    "fb4f22a72e92b77d9bc1dbb2739be0fdcf726c6e docs: M6 final report, release-readiness summary, CI and image-scan e",
+    "dd5735a17179218886759881496ebefb14119e48 docs: test evidence and file-change register"
+   ],
+   "merge_base_with_rc": "8faa52e482034798382637c26f44e7b92304fe22",
+   "files_changed_mb_to_head": 121,
+   "files_identical_in_rc": 0,
+   "files_differing_from_rc": 121,
+   "files_absent_in_rc": 79,
+   "files_deleted_in_pr_but_present_in_rc": 0,
+   "files_present_but_different": 42,
+   "content_presence": "missing",
+   "differing_files_sample": [
+    ".env.example",
+    ".github/workflows/python-ci.yml",
+    ".gitleaks.toml",
+    ".python-version",
+    "README.md",
+    "app/components/charts.py",
+    "app/components/layout.py",
+    "app/components/sec_links.py",
+    "app/main.py",
+    "app/views/comparison.py",
+    "app/views/research.py",
+    "app/views/status.py",
+    "cii/agents/api.py",
+    "cii/api/errors.py",
+    "cii/api/public_v1/router.py"
+   ],
+   "absent_in_rc_sample": [
+    ".python-version",
+    "cii/cli/eval.py",
+    "cii/evaluation/__init__.py",
+    "cii/evaluation/adapters.py",
+    "cii/evaluation/api.py",
+    "cii/evaluation/baseline.py",
+    "cii/evaluation/dataset.py",
+    "cii/evaluation/errors.py",
+    "cii/evaluation/freeze.py",
+    "cii/evaluation/golds.py",
+    "cii/evaluation/lineage.py",
+    "cii/evaluation/metrics.py",
+    "cii/evaluation/packs.py",
+    "cii/evaluation/retrieval_experiment.py",
+    "cii/evaluation/robustness.py"
+   ],
+   "present_but_different_sample": [
+    ".env.example",
+    ".github/workflows/python-ci.yml",
+    ".gitleaks.toml",
+    "README.md",
+    "app/components/charts.py",
+    "app/components/layout.py",
+    "app/components/sec_links.py",
+    "app/main.py",
+    "app/views/comparison.py",
+    "app/views/research.py",
+    "app/views/status.py",
+    "cii/agents/api.py",
+    "cii/api/errors.py",
+    "cii/api/public_v1/router.py",
+    "cii/api/security.py"
+   ]
+  },
+  "pr_own_files_vs_rc": {
+   "total": 1,
+   "identical_in_rc": 0,
+   "absent_in_rc": 1,
+   "present_but_different": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_present_in_rc": 0,
+   "presence": "missing",
+   "absent_sample": [
+    "docs/runbooks/RENDER_UPTIMEROBOT_FREE_RUNBOOK_20261127.md"
+   ],
+   "different_sample": [],
+   "removed_still_sample": [],
+   "identical_blob_elsewhere_in_rc": [],
+   "same_basename_elsewhere_in_rc_count": 0
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 0,
+   "check_runs": [],
+   "workflow_runs_for_head_sha": [],
+   "summary": "none"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Owner-facing runbook for Render Free hosting and proposed UptimeRobot Free monitoring (docs/runbooks/RENDER_UPTIMEROBOT_FREE_RUNBOOK_20261127.md); stacked on #25.",
+  "body_status_statements": [
+   "'Documentation only. Nothing is deployed or configured.'",
+   "'Do not merge without owner review.'"
+  ],
+  "overlap_with_open_prs_top5": [],
+  "content_presence_overall": "missing (0/1 own files identical; 1 absent, 0 different)"
+ },
+ "28": {
+  "number": 28,
+  "title": "[Deploy] Use Render Free plan for CII web service",
+  "state": "closed",
+  "draft": false,
+  "merged": true,
+  "merge_commit_sha": "090a7195e13a5e372f00024a59be4c7714b07432",
+  "merged_at": "2026-11-27T13:07:37Z",
+  "closed_at": "2026-11-27T13:07:37Z",
+  "created_at": "2026-11-27T13:06:31Z",
+  "updated_at": "2026-11-27T13:07:38Z",
+  "base_ref": "deployment/production-hosting-20261125",
+  "head_ref": "fix/render-free-plan-20261127",
+  "base_sha": "8faa52e482034798382637c26f44e7b92304fe22",
+  "head_sha": "f3651d6bba3addc7bd350367aa5efe3a7668ec90",
+  "base_branch_ref_on_origin_now": "090a7195e13a5e372f00024a59be4c7714b07432",
+  "base_sha_is_current_base_ref": false,
+  "head_branch_ref_on_origin": "f3651d6bba3addc7bd350367aa5efe3a7668ec90",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 1,
+  "github_changed_files": 1,
+  "github_additions": 1,
+  "github_deletions": 1,
+  "github_mergeable": null,
+  "github_mergeable_state": "unknown",
+  "ancestry": {
+   "head_ancestor_of_rc": false,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "commits_rc_to_head": 1,
+   "cherry_total": 1,
+   "cherry_equivalent_present": 1,
+   "cherry_not_present": 0,
+   "cherry_not_present_list": [],
+   "merge_base_with_rc": "8faa52e482034798382637c26f44e7b92304fe22",
+   "files_changed_mb_to_head": 1,
+   "files_identical_in_rc": 0,
+   "files_differing_from_rc": 1,
+   "files_absent_in_rc": 0,
+   "files_deleted_in_pr_but_present_in_rc": 0,
+   "files_present_but_different": 1,
+   "content_presence": "missing",
+   "differing_files_sample": [
+    "deploy/render.yaml"
+   ],
+   "absent_in_rc_sample": [],
+   "present_but_different_sample": [
+    "deploy/render.yaml"
+   ]
+  },
+  "pr_own_files_vs_rc": {
+   "total": 1,
+   "identical_in_rc": 0,
+   "absent_in_rc": 0,
+   "present_but_different": 1,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_present_in_rc": 0,
+   "presence": "missing",
+   "absent_sample": [],
+   "different_sample": [
+    "deploy/render.yaml"
+   ],
+   "removed_still_sample": []
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 0,
+   "check_runs": [],
+   "workflow_runs_for_head_sha": [],
+   "summary": "none"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Changes the Render cii-web service plan from paid starter to free; everything else in the Blueprint unchanged.",
+  "body_status_statements": [
+   "Body: 'Draft PR for review. No merge or deployment authorized.' - yet the PR was merged (squash, 090a719) into deployment/production-hosting-20261125 about 1 minute after creation."
+  ],
+  "overlap_with_open_prs_top5": null,
+  "content_presence_overall": "patch present (squash merge 090a719 is an RC ancestor; git cherry: equivalent); deploy/render.yaml later modified in RC (plan: free retained)"
+ },
+ "29": {
+  "number": 29,
+  "title": "[Hosting] Fix migration 0014 Supabase administrative role membership gate",
+  "state": "open",
+  "draft": true,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-27T17:58:43Z",
+  "updated_at": "2026-11-27T23:21:47Z",
+  "base_ref": "deployment/production-hosting-20261125",
+  "head_ref": "fix/0014-supabase-role-membership-20261127",
+  "base_sha": "090a7195e13a5e372f00024a59be4c7714b07432",
+  "head_sha": "d4dbab9c064185f94a597dec6b031838c7a3b0e3",
+  "base_branch_ref_on_origin_now": "090a7195e13a5e372f00024a59be4c7714b07432",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "d4dbab9c064185f94a597dec6b031838c7a3b0e3",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 12,
+  "github_changed_files": 113,
+  "github_additions": 18608,
+  "github_deletions": 8,
+  "github_mergeable": true,
+  "github_mergeable_state": "unstable",
+  "ancestry": {
+   "head_ancestor_of_rc": true,
+   "head_ancestor_of_zen_pascal": true,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "content_presence": "fully present (head is ancestor of RC)"
+  },
+  "pr_own_files_vs_rc": {
+   "total": 113,
+   "identical_in_rc": 111,
+   "modified_later_in_rc": 2,
+   "deleted_later_in_rc": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_readded_in_rc": 0,
+   "modified_later_sample": [
+    ".github/workflows/python-ci.yml",
+    "tests/integration/test_migrations.py"
+   ],
+   "deleted_later_sample": []
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 8,
+   "check_runs": [
+    {
+     "name": "production-image",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "46082076568",
+     "event": "pull_request"
+    },
+    {
+     "name": "postgres-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "46082076568",
+     "event": "pull_request"
+    },
+    {
+     "name": "security-scans",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "46082076568",
+     "event": "pull_request"
+    },
+    {
+     "name": "unit-tests",
+     "status": "completed",
+     "conclusion": "failure",
+     "run_id": "46082076568",
+     "event": "pull_request",
+     "failed_steps": [
+      "Lint"
+     ]
+    },
+    {
+     "name": "security-scans",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "46082071958",
+     "event": "push"
+    },
+    {
+     "name": "postgres-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "46082071958",
+     "event": "push"
+    },
+    {
+     "name": "production-image",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "46082071958",
+     "event": "push"
+    },
+    {
+     "name": "unit-tests",
+     "status": "completed",
+     "conclusion": "failure",
+     "run_id": "46082071958",
+     "event": "push",
+     "failed_steps": [
+      "Lint"
+     ]
+    }
+   ],
+   "workflow_runs_for_head_sha": [
+    {
+     "run_id": 46082076568,
+     "workflow": "Python CI",
+     "event": "pull_request",
+     "conclusion": "failure",
+     "run_number": 119
+    },
+    {
+     "run_id": 46082071958,
+     "workflow": "Python CI",
+     "event": "push",
+     "conclusion": "failure",
+     "run_number": 118
+    }
+   ],
+   "summary": "failure"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Versioned v0.9.4 correction for the Supabase administrative role-membership false positive in migration 0014: preserve v0.9.3, add proposed v0.9.4 package, change only the 0014 upgrade SQL, add migration-source and disposable-PostgreSQL regression tests.",
+  "body_status_statements": [
+   "'Please keep this PR in draft until those database checks and independent review are complete.'"
+  ],
+  "overlap_with_open_prs_top5": [
+   {
+    "pr": 23,
+    "shared_files": 5
+   },
+   {
+    "pr": 22,
+    "shared_files": 5
+   },
+   {
+    "pr": 31,
+    "shared_files": 2
+   },
+   {
+    "pr": 25,
+    "shared_files": 1
+   },
+   {
+    "pr": 24,
+    "shared_files": 1
+   }
+  ],
+  "content_presence_overall": "fully present (head is an RC ancestor); 111/113 files unchanged since, 2 modified later, 0 deleted/moved later"
+ },
+ "30": {
+  "number": 30,
+  "title": "[UI] Chat-first assistant, responsive layout, sidebar chip colour fix",
+  "state": "open",
+  "draft": false,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-28T07:50:23Z",
+  "updated_at": "2026-11-28T07:50:23Z",
+  "base_ref": "claude/zen-pascal-ay5u12",
+  "head_ref": "claude/laughing-mendel-d06y9i",
+  "base_sha": "3eba71e834cfbec574535883940de9d5a3c64d00",
+  "head_sha": "a8574b3e78b2b82a930b1ab92017f26583565411",
+  "base_branch_ref_on_origin_now": "3eba71e834cfbec574535883940de9d5a3c64d00",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "a8574b3e78b2b82a930b1ab92017f26583565411",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 1,
+  "github_changed_files": 20,
+  "github_additions": 787,
+  "github_deletions": 286,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": true,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "content_presence": "fully present (head is ancestor of RC)"
+  },
+  "pr_own_files_vs_rc": {
+   "total": 20,
+   "identical_in_rc": 12,
+   "modified_later_in_rc": 8,
+   "deleted_later_in_rc": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_readded_in_rc": 0,
+   "modified_later_sample": [
+    "app/components/answer.py",
+    "app/theme/components.css",
+    "app/views/dashboard.py",
+    "app/views/explorer.py",
+    "app/views/research.py",
+    "tests/e2e/test_dashboard.py",
+    "tests/e2e/test_research_workspace.py",
+    "tests/unit/test_ui_theme.py"
+   ],
+   "deleted_later_sample": []
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 0,
+   "check_runs": [],
+   "workflow_runs_for_head_sha": [],
+   "summary": "none"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "UI fixes against the live site: sidebar 'Live data' chip colour, chat-first assistant as default page, responsive/phone layout (640px breakpoint, 44px targets, Streamlit native navigation); one commit on 3eba71e; only app/, tests and one README paragraph.",
+  "body_status_statements": [
+   "No explicit draft/do-not-merge statement. Notes CI does not trigger for PRs into a claude/** base, so no workflow ran."
+  ],
+  "overlap_with_open_prs_top5": [
+   {
+    "pr": 31,
+    "shared_files": 20
+   },
+   {
+    "pr": 23,
+    "shared_files": 18
+   },
+   {
+    "pr": 21,
+    "shared_files": 18
+   },
+   {
+    "pr": 25,
+    "shared_files": 4
+   },
+   {
+    "pr": 24,
+    "shared_files": 2
+   }
+  ],
+  "content_presence_overall": "fully present (head is an RC ancestor); 12/20 files unchanged since, 8 modified later, 0 deleted/moved later"
+ },
+ "31": {
+  "number": 31,
+  "title": "[Capstone] 100+ company universe, functional remediation and chat-first UI (consolidated, nothing deployed)",
+  "state": "open",
+  "draft": false,
+  "merged": false,
+  "merge_commit_sha": null,
+  "merged_at": null,
+  "closed_at": null,
+  "created_at": "2026-11-28T12:54:15Z",
+  "updated_at": "2026-11-29T18:30:43Z",
+  "base_ref": "claude/zen-pascal-ay5u12",
+  "head_ref": "claude/cii-final-capstone-integration-20261128",
+  "base_sha": "3eba71e834cfbec574535883940de9d5a3c64d00",
+  "head_sha": "bb89e726c04e4381cc54224597dc95cdaab08ea2",
+  "base_branch_ref_on_origin_now": "3eba71e834cfbec574535883940de9d5a3c64d00",
+  "base_sha_is_current_base_ref": true,
+  "head_branch_ref_on_origin": "bb89e726c04e4381cc54224597dc95cdaab08ea2",
+  "head_branch_ref_equals_pr_head": true,
+  "fetched_refs_pull_head_equals_github_head": true,
+  "github_commits": 48,
+  "github_changed_files": 192,
+  "github_additions": 79203,
+  "github_deletions": 608,
+  "github_mergeable": true,
+  "github_mergeable_state": "clean",
+  "ancestry": {
+   "head_ancestor_of_rc": true,
+   "head_ancestor_of_zen_pascal": false,
+   "head_ancestor_of_main": false,
+   "base_sha_ancestor_of_rc": true
+  },
+  "rc_content": {
+   "content_presence": "fully present (head is ancestor of RC)"
+  },
+  "pr_own_files_vs_rc": {
+   "total": 192,
+   "identical_in_rc": 192,
+   "modified_later_in_rc": 0,
+   "deleted_later_in_rc": 0,
+   "removed_in_pr_and_absent_in_rc": 0,
+   "removed_in_pr_but_readded_in_rc": 0,
+   "modified_later_sample": [],
+   "deleted_later_sample": []
+  },
+  "ci": {
+   "combined_status_state": "pending",
+   "commit_statuses_count": 0,
+   "note_combined_status": "GitHub returns 'pending' when there are zero commit statuses; no commit statuses exist.",
+   "check_runs_total": 4,
+   "check_runs": [
+    {
+     "name": "unit-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "46295649489",
+     "event": "pull_request"
+    },
+    {
+     "name": "security-scans",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "46295649489",
+     "event": "pull_request"
+    },
+    {
+     "name": "production-image",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "46295649489",
+     "event": "pull_request"
+    },
+    {
+     "name": "postgres-tests",
+     "status": "completed",
+     "conclusion": "success",
+     "run_id": "46295649489",
+     "event": "pull_request"
+    }
+   ],
+   "workflow_runs_for_head_sha": [
+    {
+     "run_id": 46295649489,
+     "workflow": "Python CI",
+     "event": "pull_request",
+     "conclusion": "success",
+     "run_number": 133
+    }
+   ],
+   "summary": "success"
+  },
+  "reviews": {
+   "review_submissions": 0,
+   "review_states": [],
+   "review_threads": 0,
+   "unresolved_threads": 0,
+   "inline_review_comments": 0,
+   "issue_comments": 0,
+   "comment_summaries": []
+  },
+  "body_summary": "Consolidated PR into the deployed branch: functional remediation (claude/cii-remediation-20261128), PR #30 merged in, 100+ company universe expansion, review corrections A-E, owner decisions of 2026-11-29, and the capstone closure pass with live read-only validation.",
+  "body_status_statements": [
+   "'Not merged, not deployed.' '#29 and #30 were not changed, merged or closed.'",
+   "'Migration 0018 is part of this PR and has NOT been applied to production (production is at 0017).' 'Merging this is the owner's decision.'",
+   "Body 'Head:' line says 9b04564 (closure pass); actual PR head is bb89e72 (two later commits: d3494db, bb89e72)."
+  ],
+  "overlap_with_open_prs_top5": [
+   {
+    "pr": 23,
+    "shared_files": 78
+   },
+   {
+    "pr": 22,
+    "shared_files": 50
+   },
+   {
+    "pr": 21,
+    "shared_files": 23
+   },
+   {
+    "pr": 30,
+    "shared_files": 20
+   },
+   {
+    "pr": 25,
+    "shared_files": 16
+   }
+  ],
+  "content_presence_overall": "fully present (head is an RC ancestor); all files unchanged"
+ },
+ "_meta": {
+  "generated": "2026-11-29",
+  "repo": "kallolbmahapatra-dot/us-chemical-industries-intelligence",
+  "rc_branch": "claude/cii-final-capstone-integration-20261128",
+  "rc_head": "bb89e726c04e4381cc54224597dc95cdaab08ea2",
+  "zen_pascal_head": "3eba71e834cfbec574535883940de9d5a3c64d00",
+  "main_head": "b199ec4bbf7c7b911131a1d98c70c8aeb8dd5adc",
+  "method_notes": [
+   "PR metadata, files, reviews, comments, check runs, statuses and workflow runs fetched read-only via GitHub REST (GET) through the session proxy; MCP spot checks for #29/#31 check runs and #31 review threads matched.",
+   "Review threads via REST /pulls/{n}/ccr/review_threads (GraphQL unavailable in this session).",
+   "rc_content: for heads not ancestors of RC: rev-list RC..head, git cherry -v RC head, and per-file 'git diff --quiet head RC -- file' over merge-base(RC,head)..head.",
+   "pr_own_files_vs_rc: the same per-file comparison restricted to GitHub's changed-file list of the PR; for ancestor PRs it shows which files were modified/deleted later in the RC.",
+   "content_presence 'missing' means none of the changed files have identical content in the RC; file presence at other paths was checked by blob id and basename (no relocations found except trivial empty __init__.py and #9 tests/unit/agents/test_graph.py == RC tests/unit/agents/test_graph_table.py)."
+  ]
+ },
+ "_promotion_main_to_rc": {
+  "rev_list_count_main_to_rc": 247,
+  "rev_list_count_rc_to_main": 0,
+  "main_is_ancestor_of_rc": true,
+  "diff_stat_tail": "953 files changed, 324049 insertions(+), 15 deletions(-)",
+  "name_status_counts": {
+   "A": 949,
+   "M": 4
+  },
+  "modified_files": [
+   ".gitignore",
+   "README.md",
+   "SHA256SUMS.json",
+   "docs/PROJECT_SPECIFICATION.md"
+  ],
+  "top_level_dirs": {
+   "tests/": 298,
+   "cii/": 242,
+   "docs/": 145,
+   "architecture-design/": 107,
+   "app/": 53,
+   "db/": 40,
+   "config/": 18,
+   "api_contract/": 10,
+   "prompts/": 9,
+   "tools/": 8,
+   "docker/": 4,
+   "reports/": 3,
+   "schemas/": 2,
+   ".dockerignore": 1,
+   ".env.example": 1,
+   ".github/": 1,
+   ".gitignore": 1,
+   ".gitleaks.toml": 1,
+   ".streamlit/": 1,
+   "README.md": 1,
+   "SHA256SUMS.json": 1,
+   "alembic.ini": 1,
+   "compose.production.yaml": 1,
+   "compose.yaml": 1,
+   "deploy/": 1,
+   "pyproject.toml": 1,
+   "uv.lock": 1
+  },
+  "zen_pascal_to_rc": {
+   "rev_list_count": 48,
+   "diff_stat_tail": "192 files changed, 79203 insertions(+), 608 deletions(-)",
+   "zen_pascal_is_ancestor_of_rc": true
+  },
+  "main_to_zen_pascal_rev_list_count": 199
+ },
+ "_specific_checks": {
+  "pr29": {
+   "v0_9_4_package_in_rc": true,
+   "v0_9_4_file_count_in_rc": 107,
+   "pr29_v0_9_4_files_identical_in_rc": "107/107 (all architecture-design/v0.9.4 files in PR #29 are byte-identical in RC); PR #29 head d4dbab9 is an ancestor of both RC and zen-pascal",
+   "status_marked_proposed": true,
+   "status_evidence": [
+    "architecture-design/v0.9.4/README.md: 'Status: Proposed corrective revision - owner review required. ... The 0.9.3 owner approval is not represented as approval of 0.9.4.'",
+    "A_EXECUTIVE_SUMMARY.md: 'Package 0.9.4 is a proposed targeted correction to the Supabase role-membership precondition ... that approval does not approve v0.9.4.'"
+   ],
+   "migration_changed": "db/migrations/sql/0014_evaluation_freeze_enforcement.sql (upgrade only; +22/-3). Replaces the check that rejected ANY pg_auth_members row whose granted role is a CII role with a recursive traversal starting at CII roles that rejects only direct/transitive CII-role-to-CII-role inheritance, allowing Supabase admin (postgres) to be a member of CII roles. Also cii/platform/migrations.py SEALED_SQL_DIR v0.9.3 -> v0.9.4.",
+   "exact_change_present_in_rc": true,
+   "rc_evidence": "git diff --quiet pr/29 RC -- db/migrations/sql/0014_evaluation_freeze_enforcement.sql and cii/platform/migrations.py: identical. Only .github/workflows/python-ci.yml (+3) and tests/integration/test_migrations.py (+28/-3) differ (later edits in RC).",
+   "pr29_ci": "unit-tests failed on both push and pull_request runs at d4dbab9 - failing step is Lint (unit tests step passed); postgres-tests, security-scans, production-image succeeded."
+  },
+  "pr30": {
+   "head_ancestor_of_rc": true,
+   "merged_into_rc_by": "cfa9015 Merge the chat-first UI redesign (PR #30) into the capstone integration branch",
+   "files_identical_in_rc": 12,
+   "files_modified_later_in_rc": 8,
+   "total_files": 20,
+   "modified_later": [
+    "app/components/answer.py",
+    "app/theme/components.css",
+    "app/views/dashboard.py",
+    "app/views/explorer.py",
+    "app/views/research.py",
+    "tests/e2e/test_dashboard.py",
+    "tests/e2e/test_research_workspace.py",
+    "tests/unit/test_ui_theme.py"
+   ],
+   "line_retention_in_modified_files": "Of lines added by #30 in those 8 files, nearly all still occur in RC: answer.py 29/29, components.css 94/96, dashboard.py 7/9, explorer.py 1/1, research.py 268/269, test_dashboard.py 7/7, test_research_workspace.py 91/91, test_ui_theme.py 32/34.",
+   "conclusion": "Chat-first, mobile/responsive and theme changes are present in RC (merged, then further edited, e.g. ebc2242 true 44px touch targets, 40141b1 chat-first across census catalogue)."
+  },
+  "pr12_pr17": {
+   "pr12": "Body records owner IIT direction: IIT Qwen/Qwen3-8B chat (port 1034) + IIT BAAI bge-small-en-v1.5 embeddings (port 1035, 384-d), Qdrant full-text BM25, RRF; spec v1.0.1 remains governing until v2.0.0 approved. Its two files at head are now stubs marked \"Superseded\" pointing to ADR-0004 on PR #17's branch and to PR #18's CURRENT_DECISION_REGISTER. Not an ancestor of RC; neither file exists in RC.",
+   "pr17": "Replaces ADR-0004 (Qdrant Cloud Inference E5) with \"IIT Inference and Qdrant Retrieval\" (IIT Qwen3-8B chat + IIT BGE-small embeddings, application-side embedding validation, Qdrant BM25 over lexical_text, RRF); states it \"supersedes the previous dense-inference direction... No alternative dense inference provider is retained\"; v1.0.1 spec marked superseded by proposed v2.0.0. Ancestor of RC; in RC the ADR-0004 files were later moved to docs/archive/ (ADR-0004-iit-inference-and-qdrant-retrieval.20261125.md, ADR-0004-qdrant-cloud-inference-and-retrieval.20261123.md); spec v2.0.0 present (modified later).",
+   "pr17_ci": "security-scans failed (gitleaks step) and unit-tests failed (unit tests step)."
+  },
+  "pr25_pr26": {
+   "pr25_adds": "retention_gc handler (cii/platform/retention.py, sealed E7 rules, cii_worker, daily 07:00 ET, visitor deletion only when CII_RETENTION_VISITOR_DAYS set); integrity_check handler (cii/registry/integrity.py); MaintenanceScheduler (cii/platform/jobs/scheduler.py); DB heartbeat store (cii/platform/jobs/heartbeat_store.py); worker --once role; M6 evaluation package cii/evaluation/*; CI py3.13 + Trivy.",
+   "pr25_render_worker": "Does NOT add an active paid worker. deploy/render.yaml at #25 has only the web service on plan: free; a background worker (plan 0.5c-512mb, paid) and a cron job cii-retention (plan 0.5c-512mb, paid, schedule 15 12 * * *, worker --once) are present only as commented-out blocks marked NOT AVAILABLE UNDER THE $0 DECISION.",
+   "pr26_adds": "Test-only: tests/unit/platform/test_worker_cli.py (+21/-2): FixedClock at 16:00 ET for the failure test and a new 06:59 ET test; scheduler.py unchanged. No Render change.",
+   "present_in_rc": "No. #25/#26/#27 heads are not ancestors of RC; 0 of their files are identical in RC; RC lacks cii/platform/retention.py, cii/registry/integrity.py, cii/platform/jobs/scheduler.py, heartbeat_store.py, cii/evaluation/*. RC cii/app_services/jobs.py says integrity_check and retention_gc have no handler (\"such jobs stay queued\").",
+   "pr25_mergeable_state": "dirty"
+  },
+  "pr27": "Runbook for Render Free + UptimeRobot Free. It explains that a 5-minute UptimeRobot monitor would prevent Render Free 15-minute spin-down (acts as keep-awake) and explicitly says NOT to create/enable a 5-minute monitor against Render unless Render confirms in writing that the pattern is acceptable (cites Render AUP); until then accept sleep/cold starts, no scheduled pings/cron/keep-alive traffic; UptimeRobot setup steps conditional on written approval. No monitor created. Not in RC (no UptimeRobot mention anywhere in RC or zen-pascal).",
+  "d3494db": "d3494dba35f0973008beb9b2769affb5bef0ee97 (\"fix: residual period and routing defects found in the deployment readiness review\", 2026-11-29) IS an ancestor of the RC (first-parent, RC head~1). It is NOT an ancestor of zen-pascal."
+ }
+}
