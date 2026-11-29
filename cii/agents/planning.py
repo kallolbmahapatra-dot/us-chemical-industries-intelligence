@@ -31,11 +31,36 @@ from cii.contracts.tools import PLANNER_ARG_MODELS
 
 _F = re.IGNORECASE
 CATALOGUE = re.compile(
-    r"\b(?:catalog(?:ue)?|which\s+(?:issuers|companies)|how\s+many\s+(?:issuers|companies)|"
+    r"\b(?:catalog(?:ue)?|how\s+many\s+(?:issuers|companies)|"
     r"list\s+(?:the\s+|all\s+)?(?:issuers|companies)|covered|research[- ]ready|selectable|"
     r"available\s+(?:issuers|companies)|tracked\s+(?:issuers|companies)|data\s+tier)",
     _F,
 )
+# "Which companies ...?" is a catalogue question only when it asks nothing else ("Which companies
+# can I research?"). "Which companies describe producing titanium dioxide?" asks about the filings:
+# sent to catalogue_lookup it retrieved nothing and the answer abstained (live check 2026-11-29).
+WHICH_ISSUERS = re.compile(r"\bwhich\s+(?:issuers|companies)\b", _F)
+_CATALOGUE_WORDS = frozenset(
+    [
+        "which", "issuers", "companies", "are", "is", "can", "could", "do", "does", "i", "we", "you", "me",
+        "us", "my", "our", "cii", "the", "a", "an", "in", "on", "of", "for", "to", "there", "this", "here",
+        "be", "been", "currently", "now", "today", "right", "ask", "about", "query", "search", "select",
+        "pick", "choose", "research", "researched", "researchable", "included", "include", "supported",
+        "support", "offered", "offer", "available", "tracked", "track", "indexed", "searchable", "have",
+        "has", "data", "tool", "app", "service", "system", "corpus", "scope", "database", "list", "show",
+    ]
+)
+
+
+def is_catalogue_question(question: str) -> bool:
+    """Whether the question asks about the catalogue itself rather than about the filings."""
+    if CATALOGUE.search(question):
+        return True
+    if not WHICH_ISSUERS.search(question):
+        return False
+    return set(re.findall(r"[a-z]+", question.lower())) <= _CATALOGUE_WORDS
+
+
 HELP = re.compile(
     r"^\s*(?:help\b|what\s+can\s+you\s+do\b|how\s+do\s+(?:i|you)\s+(?:use|work)\b|"
     r"what\s+is\s+(?:cii|this\s+(?:tool|app|service))\b|what\s+do\s+you\s+do\b)",
@@ -207,7 +232,7 @@ def catalogue_plan(inputs: PlanningInputs) -> Plan:
 
 
 def fast_path(inputs: PlanningInputs) -> Plan | None:
-    if CATALOGUE.search(inputs.question):
+    if is_catalogue_question(inputs.question):
         return catalogue_plan(inputs)
     if HELP.search(inputs.question):
         return _plan(Intent.help, [], inputs.question, [])
@@ -240,14 +265,43 @@ def _retrieve(
     return _step(n, "hybrid_retrieve", args, purpose)
 
 
+# Reported line items the deterministic fallback recognises when the question names a fiscal year
+# ("Compare total revenue and net income of Dow and Eastman for fiscal year 2025"). The catalogue's
+# keywords cover only calculated metrics, so when the model's plan failed validation such a question
+# was answered from filing text, and live runs (2026-11-29) reported figures held as XBRL facts as
+# "not provided". Fallback only, and only with an explicit fiscal year: without one, "revenue" is as
+# likely the topic of a qualitative question as a request for the reported figure.
+_REPORTED_METRIC_KEYWORDS: dict[str, tuple[str, ...]] = {
+    "revenue_fy": ("total revenues", "total revenue", "revenues", "revenue", "net sales"),
+    "net_income_fy": ("net income", "net loss", "net earnings"),
+    "gross_profit_fy": ("gross profit",),
+    "operating_income_fy": ("operating income",),
+    "operating_cash_flow_fy": ("operating cash flow", "cash provided by operating activities"),
+    "total_assets": ("total assets",),
+    "total_liabilities": ("total liabilities",),
+}
+
+
+def _fallback_metrics(inputs: PlanningInputs) -> list[str]:
+    metrics = detect_metrics(inputs.question, inputs.keyword_map)
+    if metrics or not _FISCAL_YEAR.search(inputs.question):
+        return metrics
+    offered = {
+        metric: list(words)
+        for metric, words in _REPORTED_METRIC_KEYWORDS.items()
+        if metric in inputs.metric_basis  # only metrics the metric service offers
+    }
+    return detect_metrics(inputs.question, offered)
+
+
 def fallback_plan(inputs: PlanningInputs, *, industry_scope: list[IssuerRef] | None = None) -> Plan:
     question = inputs.question
-    if CATALOGUE.search(question):
+    if is_catalogue_question(question):
         return catalogue_plan(inputs)
     if HELP.search(question):
         return _plan(Intent.help, [], question, [])
     targets = inputs.targets
-    metrics = detect_metrics(question, inputs.keyword_map)
+    metrics = _fallback_metrics(inputs)
     comparison = bool(COMPARISON.search(question))
     if metrics and targets:
         if (comparison or len(targets) >= 2) and 2 <= len(targets) <= 5:

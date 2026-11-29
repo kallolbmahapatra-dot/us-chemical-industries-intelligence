@@ -522,3 +522,35 @@ def test_bootstrap_and_incremental_onboarding_reach_the_same_eligibility_outcome
     expected = bootstrapped(tmp_path / "bootstrap", tenk=tenk, sic=sic)
     with incremental(tmp_path / "incremental", tenk=tenk, sic=sic) as world:
         assert outcome(world.app) == expected
+
+
+def test_a_review_resolved_after_the_evidence_ingest_is_indexed_on_the_next_refresh(tmp_path: Path) -> None:
+    """Closure pass 2026-11-29 (review finding F2). Under review, the issuer's 10-K is ingested as
+    evidence and not indexed. When the review ends in core or adjacent after that ingest ran (the
+    usual order), the issuer's next refresh queues the index build that filing_ingest could not:
+    the filing is already parsed, so no second ingest runs and nothing else would index it."""
+    with incremental(tmp_path, sic="2800") as world:
+        assert world.kinds == [JobType.availability_refresh, JobType.filing_ingest]
+        assert world.classification() is C.review_required
+        assert world.app.filings.get_filing(TENK2).stage_status.parse is StageStatus.succeeded
+        assert world.jobs(JobType.index_build) == [] and not world.indexed()
+
+        _decide(C.core, BusinessCategory.specialty_chemicals)(world.app)  # the reviewer approves
+        enqueue(world.app, JobType.availability_refresh, CIK2, {"issuer_ids": [str(ISSUER2_ID)]})
+        world.worker.run_until_idle(max_jobs=10)
+        assert world.tier() is PublishedTier.A and world.classification() is C.core
+        assert len(world.jobs(JobType.index_build)) == 1
+        assert world.indexed() and world.research_ready()
+
+        # a later refresh adds neither an ingest nor a second index build
+        enqueue(world.app, JobType.availability_refresh, CIK2, {"issuer_ids": [str(ISSUER2_ID)]})
+        world.worker.run_until_idle(max_jobs=10)
+        assert len(world.jobs(JobType.index_build)) == 1 and len(world.jobs(JobType.filing_ingest)) == 1
+
+
+def test_an_issuer_that_stays_under_review_is_still_not_indexed_by_a_refresh(tmp_path: Path) -> None:
+    with incremental(tmp_path, sic="2800") as world:
+        assert world.classification() is C.review_required
+        enqueue(world.app, JobType.availability_refresh, CIK2, {"issuer_ids": [str(ISSUER2_ID)]})
+        world.worker.run_until_idle(max_jobs=10)
+        assert world.jobs(JobType.index_build) == [] and not world.indexed() and not world.research_ready()

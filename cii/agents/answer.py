@@ -22,7 +22,9 @@ contract candidate).
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+import re
+from collections.abc import Mapping, Sequence
+from datetime import date
 from uuid import UUID
 
 from cii.agents.drafts import sentence_with_labels
@@ -95,6 +97,51 @@ _DEFAULT_TEMPLATE: dict[RunStatus, str] = {
     RunStatus.needs_clarification: "clarify_scope",
 }
 INTERPRETATION_LABEL = "_Model interpretation of the cited facts, not a sourced fact or advice._"
+
+# A fiscal year the question names explicitly: "fiscal 2018", "FY2018", "the 2018 fiscal year",
+# "Westlake's 2018 annual report", "the 2018 10-K". A bare year ("its 2030 targets") is not one.
+_ASKED_FISCAL_YEAR = re.compile(
+    r"\b(?:fy|fiscal(?:\s+year)?)\s*'?((?:19|20)\d{2})\b"
+    r"|\b((?:19|20)\d{2})\s+(?:fiscal\s+year|annual\s+report|(?:form\s+)?10-?k)\b",
+    re.IGNORECASE,
+)
+
+
+def _annual_fiscal_year(period_end: date) -> int:
+    """The fiscal year an annual report's period end closes (a 52/53-week year ending in the
+    first days of January belongs to the year before)."""
+    return period_end.year - 1 if period_end.month == 1 and period_end.day <= 7 else period_end.year
+
+
+def period_gap_note(question: str, citations: Sequence[Citation]) -> str | None:
+    """A limitation when the question names a fiscal year that no cited annual report covers.
+
+    Live check 2026-11-29: asked what "Westlake's 2018 annual report" said, the model described the
+    fiscal 2025 10-K (the only one indexed) as the 2018 report. The citations showed the right period,
+    but nothing in the answer said that the period asked about was not in the evidence. Deterministic
+    text, written after the critic; the question's own years are the only input besides the citations.
+    """
+    asked = sorted({int(a or b) for a, b in _ASKED_FISCAL_YEAR.findall(question)})
+    ends = sorted(
+        {
+            c.report_period_end
+            for c in citations
+            if c.kind is EvidenceKind.chunk
+            and c.report_period_end is not None
+            and (c.form or "").upper().startswith("10-K")
+        }
+    )
+    if not asked or not ends:
+        return None
+    missing = [year for year in asked if year not in {_annual_fiscal_year(end) for end in ends}]
+    if not missing:
+        return None
+    asked_text = " and ".join(f"fiscal {year}" for year in missing)
+    periods = ", ".join(f"the fiscal year ended {end.isoformat()}" for end in ends)
+    return (
+        f"The question asks about {asked_text}, but no cited annual report covers it: the cited annual "
+        f"reports are for {periods}. Statements above describe those reports, not {asked_text}."
+    )
 
 
 def _footer() -> str:
@@ -180,6 +227,9 @@ def compose_completed(
     if interpretation:
         sections.append("**Interpretation**\n\n" + INTERPRETATION_LABEL + "\n\n" + "\n".join(interpretation))
     limitations = [line for line in draft.limitations if not any(ch.isdigit() for ch in line)]
+    gap = period_gap_note(state.user_text, citations)
+    if gap is not None:
+        limitations.insert(0, gap)
     if limitations:
         sections.append("**Limitations**\n\n" + "\n".join(f"- {line}" for line in limitations))
     sections.append(_footer())

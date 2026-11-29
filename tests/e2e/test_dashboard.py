@@ -73,7 +73,7 @@ def test_backend_failure_shows_a_friendly_panel_and_retry(env):
 def test_eligible_ingested_and_searchable_companies_are_shown_separately(app, env):
     html = html_text(app)
     dash = env.client.get_dashboard().data.catalogue
-    for label, measure in (("Eligible companies", dash.eligible), ("Ingested", dash.ingested), ("Searchable", dash.searchable)):
+    for label, measure in (("Eligible issuers", dash.eligible), ("Ingested", dash.ingested), ("Searchable", dash.searchable)):
         assert label.upper() in html.upper()
         assert measure.value is not None and f">{measure.value}<" in html
     # each step is a subset of the one before it
@@ -86,7 +86,7 @@ def test_the_universe_row_and_the_tier_row_are_both_shown_in_phone_ready_contain
 
     html = html_text(app).upper()
     for label in (
-        "Discovered issuers", "Eligible companies", "Ingested", "Searchable",  # the company universe, step by step
+        "Discovered issuers", "Eligible issuers", "Ingested", "Searchable",  # the company universe, step by step
         "Research-ready", "Partial (tier B)", "Unavailable (tier C)", "Review required",  # the availability tiers
     ):
         assert label.upper() in html, label

@@ -11,8 +11,9 @@ Guarantees:
 * ``search`` applies the J §3.1 filters (excluded and review-required issuers only when their
   classification is requested), sorts by name then CIK (stable) and paginates;
 * ``resolve_mentions`` is deterministic alias matching (CIK, ticker, current and former names)
-  within a scope, or, without one, over the catalogued issuers that still report to the SEC; it
-  never calls a model; an ambiguous span yields one mention per issuer;
+  within a scope, or, without one, over every catalogued issuer, where an issuer that no longer
+  reports to the SEC gives way to a reporting issuer matched by the same words; it never calls a
+  model; an ambiguous span yields one mention per issuer;
 * ``research_ready_scope`` implements ADR-0017 D-04: user-selected research-ready issuers first
   in the user's order, then the remaining research-ready issuers by most recent qualifying filing
   date (``latest_tracked_filing_date``: the latest 10-K, 10-Q or selected 8-K in the availability
@@ -439,14 +440,15 @@ class RepositoryCatalogueQuery:
 
     def resolve_mentions(self, text: str, within: list[UUID]) -> list[IssuerMention]:
         scope = set(within)
-        # Over the whole catalogue only issuers that still report can be meant: a census catalogue
-        # holds many deregistered namesakes and former subsidiaries ("Linde Inc" next to "Linde
-        # plc"), and a question about a company is about the one that files today.
-        issuers = [
-            i
-            for i in self._repo.list_issuers()
-            if (i.issuer_id in scope if scope else i.sec_reporting_status not in _NOT_REPORTING)
-        ]
+        # Over the whole catalogue, names are matched against every catalogued issuer so that the
+        # longest name the question actually uses wins ("Halden Gases" is not "Halden"). Issuers that
+        # no longer report only lose to a reporting issuer matched by the very same words: a census
+        # catalogue holds many deregistered namesakes ("Linde Inc" next to "Linde plc"), and a
+        # question about such a shared name is about the company that files today. A name only a
+        # non-reporting issuer carries stays a mention of it, so the question is clarified rather
+        # than answered about other companies.
+        issuers = [i for i in self._repo.list_issuers() if not scope or i.issuer_id in scope]
+        reporting = {i.issuer_id for i in issuers if i.sec_reporting_status not in _NOT_REPORTING}
         refs = {
             i.issuer_id: IssuerRef(issuer_id=i.issuer_id, cik=i.cik, name=i.current_name)
             for i in issuers
@@ -464,15 +466,18 @@ class RepositoryCatalogueQuery:
         names: list[_NameKey] = []
         for issuer in issuers:
             ref = refs[issuer.issuer_id]
-            for obs in self._repo.list_ticker_observations(issuer.issuer_id):
+            # Tickers and former names are read for scoped and reporting issuers. Outside a scope, an
+            # issuer that no longer reports is matched by its current name and CIK only: a census
+            # catalogue holds over a thousand of them, and each read is a database round trip.
+            full = bool(scope) or issuer.issuer_id in reporting
+            for obs in self._repo.list_ticker_observations(issuer.issuer_id) if full else []:
                 if obs.is_current:
                     bucket = tickers.setdefault(obs.ticker, [])
                     if ref not in bucket:
                         bucket.append(ref)
             seen: set[tuple[str, ...]] = set()
-            for alias_name in [issuer.current_name] + [
-                a.name for a in self._repo.list_aliases(issuer.issuer_id)
-            ]:
+            former = [a.name for a in self._repo.list_aliases(issuer.issuer_id)] if full else []
+            for alias_name in [issuer.current_name, *former]:
                 core = core_name_tokens(alias_name)
                 if not core or core in seen:
                     continue
@@ -497,7 +502,11 @@ class RepositoryCatalogueQuery:
                     begin, end = window[0][1], window[-1][2]
                     found.append((begin, end, key.issuer, text[begin:end]))
 
-        return _select_spans(found)
+        mentions = _select_spans(found)
+        if scope:
+            return mentions
+        reporting_names = {key.tokens for key in names if key.issuer.issuer_id in reporting}
+        return _prefer_reporting(mentions, reporting, reporting_names)
 
 
 def _select_spans(found: list[tuple[int, int, IssuerRef, str]]) -> list[IssuerMention]:
@@ -516,6 +525,29 @@ def _select_spans(found: list[tuple[int, int, IssuerRef, str]]) -> list[IssuerMe
                 issuer=ref, matched_text=matched, char_start=start, char_end=end
             )
     return sorted(mentions.values(), key=lambda m: (m.char_start, m.char_end, m.issuer.cik))
+
+
+def _prefer_reporting(
+    mentions: list[IssuerMention], reporting: set[UUID], reporting_names: set[tuple[str, ...]]
+) -> list[IssuerMention]:
+    """Keep a mention of an issuer that no longer reports only when nothing live can be meant.
+
+    It is dropped when a reporting issuer shares its span, and when the matched words begin the
+    name of a reporting issuer: "Eastman" is the whole name of the former "Eastman Co" but more
+    likely short for "Eastman Chemical". A CIK names one issuer and is always kept.
+    """
+    live_spans = {(m.char_start, m.char_end) for m in mentions if m.issuer.issuer_id in reporting}
+
+    def abbreviates_a_live_name(m: IssuerMention) -> bool:
+        words = tuple(token for token, _start, _end in text_tokens(m.matched_text))
+        return any(len(name) > len(words) and name[: len(words)] == words for name in reporting_names)
+
+    return [
+        m
+        for m in mentions
+        if m.issuer.issuer_id in reporting
+        or ((m.char_start, m.char_end) not in live_spans and not abbreviates_a_live_name(m))
+    ]
 
 
 def order_research_ready(

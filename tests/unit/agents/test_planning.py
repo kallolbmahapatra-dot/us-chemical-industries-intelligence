@@ -8,6 +8,7 @@ from cii.agents.planning import (
     detect_period,
     fallback_plan,
     fast_path,
+    is_catalogue_question,
     parse_plan,
     validate_plan,
 )
@@ -60,6 +61,29 @@ def test_fast_path_handles_catalogue_and_help_questions() -> None:
     assert fast_path(inputs("help", [])).intent is Intent.help  # type: ignore[union-attr]
 
 
+def test_which_companies_is_a_catalogue_question_only_when_it_asks_nothing_else() -> None:
+    """Closure pass 2026-11-29: on the deployed application, "Which companies describe producing
+    titanium dioxide, ...?" was routed to catalogue_lookup, retrieved nothing and abstained."""
+    for question in ("Which companies can I research?", "Which issuers are available?", "Which companies?"):
+        assert is_catalogue_question(question), question
+        assert fast_path(inputs(question, [])).intent is Intent.catalogue_question  # type: ignore[union-attr]
+    research = (
+        "Which companies describe producing titanium dioxide, and what do they say about the market for it?",
+        "Which companies have PFAS liabilities?",
+        "Which issuers mention chlor-alkali capacity?",
+    )
+    for question in research:
+        assert not is_catalogue_question(question), question
+        assert fast_path(inputs(question, [])) is None  # the model plans it
+        plan = fallback_plan(inputs(question, []), industry_scope=[DOW, LYB])  # or the fallback
+        assert plan.intent is Intent.industry_research
+        assert [s.tool for s in plan.steps] == ["hybrid_retrieve"]
+        assert plan.steps[0].args["issuer_ciks"] == [DOW.cik, LYB.cik]
+    # the other catalogue phrasings are unchanged
+    assert is_catalogue_question("How many companies are covered?")
+    assert is_catalogue_question("List all issuers")
+
+
 def test_fallback_templates_follow_keyword_intent() -> None:
     risk = fallback_plan(inputs("What environmental risks are disclosed?", [DOW, LYB]))
     assert risk.intent is Intent.risk_regulatory and len(risk.steps) == 2
@@ -107,3 +131,38 @@ def test_parse_errors_never_echo_model_output() -> None:
     assert plan is None and errors == ["output: output is not valid JSON (line 1, column 1)"]
     plan, errors = parse_plan('{"plan_version": "plan.v2"}')
     assert plan is None and all("plan." in e for e in errors)
+
+
+def test_the_fallback_calculates_reported_line_items_only_for_an_explicit_fiscal_year() -> None:
+    """Closure pass 2026-11-29: when the model's plan failed validation, "Compare total revenue and
+    net income of Dow and Eastman for fiscal year 2025" was answered from filing text and Eastman's
+    figures, held as XBRL facts, were reported as "not provided"."""
+    basis = {"revenue_fy": PeriodBasis.FY, "net_income_fy": PeriodBasis.FY, "current_ratio": PeriodBasis.INSTANT}
+
+    def plan_for(question: str, scope: list) -> object:  # type: ignore[type-arg]
+        return fallback_plan(
+            PlanningInputs(question=question, query_text=question, scope=list(scope), mentions=[],
+                           metric_basis=basis, keyword_map=KEYWORD_MAP)
+        )
+
+    comparison = plan_for("Compare total revenue and net income of Dow and LYB for fiscal year 2025.", [DOW, LYB])
+    assert comparison.intent is Intent.comparison  # type: ignore[attr-defined]
+    assert comparison.steps[0].tool == "compare_metrics"  # type: ignore[attr-defined]
+    assert comparison.steps[0].args["metric_ids"] == ["revenue_fy", "net_income_fy"]  # type: ignore[attr-defined]
+    assert comparison.steps[0].args["period"] == {"kind": "fiscal_year", "fiscal_year": 2025}  # type: ignore[attr-defined]
+
+    single = plan_for("What was Dow's revenue in fiscal 2018, and how does it compare with fiscal 2025?", [DOW])
+    assert single.intent is Intent.financial_metric  # type: ignore[attr-defined]
+    assert [(s.tool, s.args["metric_id"], s.args["period"]) for s in single.steps] == [  # type: ignore[attr-defined]
+        ("calculate_metric", "revenue_fy", {"kind": "fiscal_year", "fiscal_year": 2018})
+    ]
+
+    # no explicit fiscal year: "revenue" is a topic, the question is answered from the filings
+    topic = plan_for("How do raw material costs affect Dow's revenue?", [DOW])
+    assert [s.tool for s in topic.steps] == ["hybrid_retrieve"]  # type: ignore[attr-defined]
+    # a metric the metric service does not offer is never planned
+    narrow = fallback_plan(inputs("What was Dow's revenue in fiscal 2025?"))  # basis without revenue_fy
+    assert [s.tool for s in narrow.steps] == ["hybrid_retrieve"]
+    # the catalogue's own keywords still win ("gross margin" is not "gross profit")
+    margin = plan_for("What was the gross margin in fiscal 2025?", [DOW])
+    assert margin.steps[0].args["metric_id"] == "gross_margin_fy"  # type: ignore[attr-defined]

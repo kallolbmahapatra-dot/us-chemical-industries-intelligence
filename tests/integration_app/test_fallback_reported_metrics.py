@@ -1,0 +1,48 @@
+"""When the model's plan fails, a reported figure for a named fiscal year is calculated (closure pass).
+
+Live runs on 2026-11-29: the deployed planner model's JSON plan failed validation in 14 of 45 planned
+runs, and the deterministic fallback recognised only calculated metrics (margins, growth). "Compare
+total revenue and net income of Dow and Eastman for fiscal year 2025" was then answered from filing
+text, and Eastman's figures, held as XBRL facts, were reported as "not provided". Full stack, offline
+scenario: FY2025 Revenues 4,567,000,000 and NetIncomeLoss 456,700,000 (tests/e2e_offline/scenario.py).
+"""
+
+from __future__ import annotations
+
+from collections import deque
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+from uuid import UUID
+
+from api_contract.models import ResearchRequest
+from app.api.client import VisitorSession
+from cii.contracts.enums import PlanSource
+from tests.e2e_offline.scenario import CIK
+from tests.integration_app.harness import full_stack
+
+
+def test_reported_revenue_and_net_income_are_calculated_by_the_fallback(tmp_path: Path) -> None:
+    def configure(fakes: Any) -> None:
+        # the planner and its repair both fail; then the synthesis cites the two calculations
+        fakes.chat._script = deque([
+            "I would look up the revenue.", "Still not a plan.",
+            "Revenue for FY2025 was USD 4,567.0 million [E1]. Net income for FY2025 was USD 456.7 million [E2].",
+        ])
+
+    with full_stack(tmp_path, configure=configure) as stack:
+        visitor = VisitorSession()
+        stack.client.accept_advisory(visitor, stack.client.get_advisory().data.version)
+        question = "What were the company's revenue and net income in fiscal 2025?"
+        run = stack.client.run_research(visitor, ResearchRequest(question=question, selected_ciks=[CIK]))
+        result = run.state.result
+        assert result is not None
+        record = stack.app.query_runs.get(UUID(result.trace_id))
+        assert record is not None and record.plan_source is PlanSource.deterministic_fallback
+        assert record.plan is not None
+        assert [(s.tool, s.args["metric_id"]) for s in record.plan.steps] == [
+            ("calculate_metric", "revenue_fy"), ("calculate_metric", "net_income_fy"),
+        ]
+        values = {c.metric_id: Decimal(str(c.value)) for c in result.calculations if c.value is not None}
+        assert values == {"revenue_fy": Decimal(4567000000), "net_income_fy": Decimal(456700000)}
+        assert all(c.status == "ok" and c.cik == CIK for c in result.calculations)

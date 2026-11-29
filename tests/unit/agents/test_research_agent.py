@@ -572,3 +572,39 @@ def test_unexpected_node_exception_fails_with_a_generic_message(monkeypatch: pyt
     steps = h.steps(env.query_run_id)
     assert (steps[3].node, steps[3].status) == (GraphNode.executor, QueryStepStatus.failed)
     assert steps[-1].node is GraphNode.finalize
+
+
+def test_a_which_companies_research_question_is_retrieved_not_looked_up_in_the_catalogue() -> None:
+    """Closure pass 2026-11-29: "Which companies ..." questions about the filings went to the
+    catalogue fast path (no retrieval) and abstained on the deployed application."""
+    h = Harness(chat_script=[RISK_PLAN, GOOD])
+    env = h.run("Which companies describe feedstock price volatility as a principal risk?")
+    run = h.repo.get(env.query_run_id)
+    assert run.plan_source is PlanSource.llm  # not deterministic_fast_path
+    assert run.plan is not None and [step.tool for step in run.plan.steps] == ["hybrid_retrieve"]
+    assert env.status is RunStatus.completed and [c.citation_no for c in env.citations] == [1]
+
+
+@pytest.mark.parametrize(
+    ("question", "note"),
+    [
+        ("What did Dow's 2018 annual report say about its main risks?", True),
+        ("What were Dow's main risks in fiscal 2018 compared with fiscal 2025?", True),
+        ("What are Dow's main risks in fiscal 2025?", False),  # the cited 10-K is fiscal 2025
+        ("What are Dow's main risks for its 2030 targets?", False),  # a bare year is not a fiscal year
+        (RISK_Q, False),
+    ],
+)
+def test_a_fiscal_year_no_cited_annual_report_covers_is_stated(question: str, note: bool) -> None:
+    """Closure pass 2026-11-29: the deployed application described the fiscal 2025 10-K as
+    "Westlake's 2018 annual report"; nothing in the answer said fiscal 2018 was not in the evidence."""
+    h = Harness(chat_script=[RISK_PLAN, GOOD])
+    env = h.run(question)
+    assert env.status is RunStatus.completed and env.citations
+    markdown = env.answer_markdown or ""
+    stated = "no cited annual report covers it" in markdown
+    assert stated is note
+    if note:
+        limitations = markdown.split("**Limitations**", 1)[1]
+        assert "fiscal 2018" in limitations and "the fiscal year ended 2025-12-31" in limitations
+        assert "fiscal 2025" not in limitations.split("covers it")[0]  # only the missing year is named

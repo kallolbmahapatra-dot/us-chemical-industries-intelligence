@@ -114,7 +114,9 @@ class JobHandlers:
             app.discovery.refresh_issuer(record.cik)
             result = app.availability.evaluate(issuer_id, download_test=payload.download_test)
             if result.published_tier in _INGEST_TIERS:
-                self._queue_latest_ingest(issuer_id, requested_by=f"chain:{job.job_id}")
+                self._queue_latest_ingest(
+                    issuer_id, requested_by=f"chain:{job.job_id}", tier=result.published_tier
+                )
 
     def submissions_refresh(self, job: LeasedJob) -> None:
         payload = parse_job_payload(job.job_type, job.payload)
@@ -197,12 +199,29 @@ class JobHandlers:
 
     # --- refresh chain -----------------------------------------------------------------------
 
-    def _queue_latest_ingest(self, issuer_id: UUID, *, requested_by: str) -> None:
+    def _queue_latest_ingest(
+        self, issuer_id: UUID, *, requested_by: str, tier: PublishedTier
+    ) -> None:
         filings = self._app.filings.list_filings(
             FilingQuery(issuer_ids=[issuer_id], form_families=[FormFamily.form_10k], limit=10)
         )
         latest = next((f for f in filings if not f.is_amendment), None)
-        if latest is None or latest.stage_status.parse is StageStatus.succeeded:
+        if latest is None:
+            return
+        if latest.stage_status.parse is StageStatus.succeeded:
+            # Ingested earlier but never indexed: typically as evidence while the issuer was under
+            # classification review, which ended after that ingest (filing_ingest, the only other
+            # place an index build is queued, has run and will not run again). Index it now if the
+            # issuer may be published; the index build's idempotency key prevents a second build.
+            issuer = self._app.catalogue_repo.get_issuer(issuer_id)
+            if (
+                latest.stage_status.index is not StageStatus.succeeded
+                and issuer is not None
+                and issuer.classification in _RESEARCH_CLASSES
+                and issuer.sec_reporting_status is SecReportingStatus.active
+                and tier in _PUBLISHABLE
+            ):
+                self._queue_index_build(latest.filing_id, requested_by=requested_by)
             return
         self._app.jobs.enqueue(
             JobSpec(
