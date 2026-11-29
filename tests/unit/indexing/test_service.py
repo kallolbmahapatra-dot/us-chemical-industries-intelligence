@@ -154,7 +154,7 @@ def test_create_index_builds_collection_indexes_and_manifest() -> None:
     assert len(h.server.bodies("index")) == 11
     dense = h.service.dense_config("c2_v1_e1")
     assert dense.layout is DenseLayout.multivector_maxsim
-    assert dense.layout_status == "open_owner_gate"
+    assert dense.layout_status == "selected"  # D06 benchmark decision (ADR-0019 §2)
     assert dense.model_id == MODEL_ID and dense.dimension == 384
     assert dense.planner_version and dense.serializer_version and dense.tokenizer_id
     assert "proposed" in dense.collection_contract
