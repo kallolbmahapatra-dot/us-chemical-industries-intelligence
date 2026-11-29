@@ -929,6 +929,41 @@ Smallest set of actions to reach READY (all owner-authorised; none was done here
 5. Re-run the 15 questions of `closure_20261129/scripts/live_questions.json` against the deployed build and compare
    with this record.
 
+### 16.11 Deployment readiness pass (2026-11-29)
+
+Impact and rollback checklist: `deployment_20261129/DEPLOYMENT_CHECKLIST.md`. Each production change needs the
+owner's explicit authorisation for that step. Results of §16.6 describe the deployed base commit `755fd38` and are
+**not** evidence for the corrected build.
+
+**Starting point, verified.** PR #31 head `9b0456436b5a0dbad8a043723558f5e8da321016` (GitHub and local identical;
+no later commit), open, `mergeable_state: clean`; CI run 46265289714: four jobs successful. The closure commit
+`f906efa` is in the head (F1 to F3, L04, L05/L08, L09 as in §16.2). Local suite at the head: 5,890 passed, 0 failed
+(PostgreSQL 16.15). L02 ("Ecology Lab Inc." for Ecolab Inc.) is a model output defect and **remains open**; no code
+in the PR addresses it.
+
+**Production, read-only.** Render `cii-web` serves `755fd38` (deploy `dep-dc52hs5g1s2s738bh790`, auto-deploy off);
+database at 0017, 18 issuers, 102 MB, no backups (PITR off); serving index `c2_v1_e1` (3,734 points); write gate
+`CII_QDRANT_WRITE_AUTHORIZED_COLLECTION=cii_prod_c2_v1_e1`.
+
+**Findings of this pass.**
+
+| ID | Finding | Class | Disposition |
+|---|---|---|---|
+| D1 | The L05/L08 fallback fix calculated only the **first** fiscal year a question names: the L08 question ("Westlake's revenue in fiscal 2018, and how does it compare with fiscal 2025?") planned fiscal 2018 alone, so fiscal 2025 was left to the filing text and could again be reported as "not provided". The closure pass's unit test encoded the single year. | correctness defect | **Fixed** (`cii/agents/planning.py`, `_fallback_periods`): one `calculate_metric` per fiscal year named (one `compare_metrics` per year for several companies), within `MAX_STEPS`; the plan validates. Test corrected; `test_the_fallback_calculates_every_fiscal_year_the_question_names`; full stack `test_every_fiscal_year_named_is_calculated_and_a_missing_one_is_disclosed` |
+| D2 | A calculation step that fails (for example no XBRL facts for the year) leaves no evidence item, so a completed answer omitted that metric and period without a word. | disclosure defect | **Fixed** (`cii/agents/nodes/executor.py`): a `FACTS_MISSING` warning names metric, issuer and period ("…, fiscal 2018: not calculated; the reported XBRL values it needs are not available for that period."), shown as a missing-evidence statement. `test_a_calculation_step_that_fails_is_disclosed_not_silently_dropped` |
+| D3 | The L09 note said "Statements above describe those reports, not fiscal 2018" even when a calculated fiscal 2018 metric (from XBRL facts) is shown above it. | correctness defect (deterministic text) | **Fixed** (`cii/agents/answer.py`): with calculated metrics in the answer the note speaks of the cited filing text only and adds "calculated metrics state their own periods". `test_with_calculated_metrics_the_note_speaks_of_the_filing_text_only`, `test_the_period_note_next_to_a_calculated_metric_speaks_of_the_filing_text_only` |
+| D4 | The L04 routing defect also applied to "How many companies …?" and "List the companies …": "How many companies disclose PFAS liabilities?" went to the catalogue lookup and abstained. | integration/runtime defect | **Fixed** (`cii/agents/planning.py`): these are catalogue questions only when they ask nothing else, as "Which companies …?". `test_how_many_and_list_companies_are_catalogue_questions_only_when_they_ask_nothing_else` |
+| R1 | The bootstrap role builds, verifies **and activates** the index in one run; operations 4 and 5 cannot be authorised separately without a code change. | deployment constraint | Documented (checklist finding 1) |
+| R2 | Re-activating `c2_v1_e1` after `c2_v1_e2` leaves the new issuers marked research-ready (readiness follows `filing.index_status`), and no backup exists. | rollback constraint | Documented; backup recommended before step 2 (owner action) |
+| R3 | Census database size estimated at 450 to 600 MB; the Supabase plan could not be read. On the Free plan (500 MB limit) the project would turn read-only. | capacity risk | Owner check before steps 4 and 5 |
+
+Commit `d3494db` on `claude/focused-tesla-ugl9o7` (child of `9b04564`): 6 tests added, 1 corrected, none skipped or
+weakened; each new test fails without its fix (checked by reverting `cii/` only). Local: full suite **5,896 passed,
+0 failed** (PostgreSQL 16.15); ruff; strict mypy (241 files); OpenAPI, API and contract exports current; `uv lock
+--check`. Not yet in PR #31: adding it is step 0 of the checklist (owner authorisation). Not yet tested live.
+
+**Live validation of the corrected build: NOT YET RUN** (no deployment authorised at the time of writing).
+
 ## Unresolved
 
 (owner decision) Nothing of the five corrections is left open in code, and ASP Isotopes is decided (retained). What
