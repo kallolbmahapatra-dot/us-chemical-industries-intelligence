@@ -33,7 +33,7 @@ from collections import defaultdict
 from types import SimpleNamespace
 
 import numpy as np
-from common import CACHE, EVIDENCE, REPO, write_json
+from common import CACHE, EVIDENCE, write_json
 from embed import LocalBge
 from qdrant_bench import call, create, payload, placeholder, upsert
 
@@ -213,7 +213,7 @@ def systems_for(partition: str) -> list[dict]:
 
 def unit_bias(corpus: Corpus, ranked: list[str], ciks: list[str], gold: set[str], budget: str = "480") -> tuple[float, float, float]:
     _, _, by_chunk = corpus.budget(budget)
-    multi = lambda cids: (sum(1 for c in cids if len(by_chunk.get(c, [])) >= 2) / len(cids)) if cids else 0.0  # noqa: E731
+    multi = lambda cids: (sum(1 for c in cids if len(by_chunk.get(c, [])) >= 2) / len(cids)) if cids else 0.0
     scope = [cid for cik in ciks for cid in corpus.by_cik[cik]]
     return multi(ranked[:10]), multi(scope), multi(list(gold))
 
@@ -283,9 +283,9 @@ def main() -> None:
         nd = {name: [r["ndcg@10"] for r in rows] for name, rows in per_system.items()}
         rec = {name: [r["final_gold_recall"] for r in rows] for name, rows in per_system.items()}
         comparisons = {}
-        for name in nd:
+        for name, values in nd.items():
             if name != ref:
-                comparisons[f"{ref} vs {name}"] = {"ndcg@10": bootstrap(nd[ref], nd[name]), "final_gold_recall": bootstrap(rec[ref], rec[name])}
+                comparisons[f"{ref} vs {name}"] = {"ndcg@10": bootstrap(nd[ref], values), "final_gold_recall": bootstrap(rec[ref], rec[name])}
         if "dense_mv_max_480" in nd:
             for name in [n for n in nd if n.startswith("dense_") and n != "dense_mv_max_480"]:
                 comparisons[f"dense_mv_max_480 vs {name}"] = {"ndcg@10": bootstrap(nd["dense_mv_max_480"], nd[name])}

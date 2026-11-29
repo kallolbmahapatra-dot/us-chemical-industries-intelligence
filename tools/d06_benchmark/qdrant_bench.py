@@ -19,6 +19,7 @@ Usage: ``python qdrant_bench.py <budget>``. Writes ``capacity_<budget>.json``.""
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import statistics
@@ -108,10 +109,8 @@ def payload(chunk: dict) -> dict:
 
 def create(name: str, *, multivector: bool, lexical: bool) -> None:
     guard(name)
-    try:
+    with contextlib.suppress(Exception):  # a missing local benchmark collection is fine
         call("DELETE", f"/collections/{name}")
-    except Exception:  # noqa: BLE001
-        pass
     vector = {"size": DIM, "distance": "Cosine", "on_disk": False}
     if multivector:
         vector["multivector_config"] = {"comparator": "max_sim"}
@@ -136,7 +135,7 @@ def dir_bytes(name: str) -> dict:
 
 
 def qdrant_rss_kb() -> int | None:
-    out = subprocess.run(["pgrep", "-f", "qdrant_bin/qdrant"], capture_output=True, text=True).stdout.split()
+    out = subprocess.run(["pgrep", "-f", "qdrant_bin/qdrant"], capture_output=True, text=True, check=False).stdout.split()
     if not out:
         return None
     for line in Path(f"/proc/{out[0]}/status").read_text().splitlines():
