@@ -1,0 +1,556 @@
+{
+ "instances": [
+  {
+   "accessions": [
+    "0000002969-26-000050"
+   ],
+   "case_id": "CII-US-001",
+   "ciks": [
+    "0000002969"
+   ],
+   "gold_chunk_ids": [
+    "02ac0c08-c1cd-58a2-b52c-bcffad4625d8",
+    "0ab71d11-ac5c-5fd7-ab0c-42763196cf4e",
+    "858818d3-f955-5eff-9444-e941920cc8d4",
+    "254bdc4a-8460-523b-b663-9d12d78e495d"
+   ],
+   "gold_text_sha256": [
+    "f4f0e12308a44f19aca4681ebab4beaaea72512f7142489b779b59c466028cd6",
+    "bc8cb71d26445c916706213c73ae41e3eda087da54fb14e393e7cd1985433228",
+    "209c6ca6af2c3d958afe36306696c762db774c3a1adaf1cf9cfab705e2858a90",
+    "a001aa39c991729325bd8ce9d0f5bf59b1dd21968c5c124fdf302e4fa9e67d21"
+   ],
+   "query": "Describe the issuer's principal chemical products and end markets using its latest 10-K."
+  },
+  {
+   "accessions": [
+    "0000037785-26-000041"
+   ],
+   "case_id": "CII-US-001",
+   "ciks": [
+    "0000037785"
+   ],
+   "gold_chunk_ids": [
+    "86f857eb-76de-5b98-9783-41d425d35c86"
+   ],
+   "gold_text_sha256": [
+    "a0b6812f6972db194d492922061c1dee317edbf285c90e113218360051a93992"
+   ],
+   "query": "Describe the issuer's principal chemical products and end markets using its latest 10-K."
+  },
+  {
+   "accessions": [
+    "0000051253-26-000006"
+   ],
+   "case_id": "CII-US-001",
+   "ciks": [
+    "0000051253"
+   ],
+   "gold_chunk_ids": [
+    "21930a67-e669-5016-bedf-9be39cb9e172",
+    "b01f10b4-e16f-5b31-bd0b-2250297d8b79"
+   ],
+   "gold_text_sha256": [
+    "7e1cbb8ce54a01b4ad7c69aed8981a6bbaead54d06622f668a1e5afc79786472",
+    "1b16089c0eca24fab80a2f3844f493b3f4e3d1dc63cbb1d241f1769a0954b4bb"
+   ],
+   "query": "Describe the issuer's principal chemical products and end markets using its latest 10-K."
+  },
+  {
+   "accessions": [
+    "0000002969-26-000050"
+   ],
+   "case_id": "CII-US-002",
+   "ciks": [
+    "0000002969"
+   ],
+   "gold_chunk_ids": [
+    "eaee3444-b1ff-568b-b04c-38624097924d",
+    "8f7de6b3-c3e2-5403-a74a-2c1c8f9f0111"
+   ],
+   "gold_text_sha256": [
+    "e01039a4494949d0184e1918a92c19adee3b3bfe0b457d651e4f3b8c09b15a0e",
+    "e296eb7829b5592a7efa5d67d4f5f2bf4e9568561e3da2c7b11643375750d741"
+   ],
+   "query": "What operating segments does the selected issuer report, and what does each segment manufacture?"
+  },
+  {
+   "accessions": [
+    "0000037785-26-000041"
+   ],
+   "case_id": "CII-US-002",
+   "ciks": [
+    "0000037785"
+   ],
+   "gold_chunk_ids": [
+    "d84d0481-6c44-54d2-a1aa-43471a79e5b4",
+    "0e5a134d-0a87-599a-86f3-8bd226811dda"
+   ],
+   "gold_text_sha256": [
+    "185dd0c09f539b40c78abb6cd865decd7d3280970967b6b621255dfe29a70c37",
+    "482ce65196fa56b6b7633324224792f47ae1159e93d4e96ccc3681aa87fdc152"
+   ],
+   "query": "What operating segments does the selected issuer report, and what does each segment manufacture?"
+  },
+  {
+   "accessions": [
+    "0000074303-26-000027"
+   ],
+   "case_id": "CII-US-002",
+   "ciks": [
+    "0000074303"
+   ],
+   "gold_chunk_ids": [
+    "f0514a78-81d1-508d-98b9-a09e7c6fc4dc",
+    "c38daf06-8668-591b-8b79-1e64f2101b37",
+    "4e3c0ea5-ec64-5c35-a997-9387a041771c"
+   ],
+   "gold_text_sha256": [
+    "2403545a0158613b165483a6da4a7100e0a3ba5f1aad9ef08c68625adf6ca0c2",
+    "5ceacb266de5f4a95cb7ea419d691a2d22ace6b33dada2436e40206eee4147b1",
+    "b499b0bebd251db8b63089205a45fcb2db306d3d58cdd044e98d4982ba3eac6b"
+   ],
+   "query": "What operating segments does the selected issuer report, and what does each segment manufacture?"
+  },
+  {
+   "accessions": [
+    "0000002969-26-000050"
+   ],
+   "case_id": "CII-US-013",
+   "ciks": [
+    "0000002969"
+   ],
+   "gold_chunk_ids": [
+    "c2547c18-eb60-5e50-9138-e5f020251581",
+    "977009db-cf07-5c47-aecf-671718b0d547",
+    "d0f33194-6af7-55cd-ab4d-cfdb780ba05e",
+    "488178e2-71c8-54fa-9ab5-d81e4ed3bb2a",
+    "eaee3444-b1ff-568b-b04c-38624097924d",
+    "8f7de6b3-c3e2-5403-a74a-2c1c8f9f0111"
+   ],
+   "gold_text_sha256": [
+    "9f71406a3a79c937d3557e4a70508a6d2252b3459f1006bdf7b1baf100d45b6d",
+    "79726b4b1ce25d33fa547e66b4eaea8be822988fbc992483fb6be8663bd8d5b9",
+    "2a5655840434886912c1e12401488d07c5b090d351a26abd5503866110512855",
+    "549b9507d3285bb3cfd968c95708866b350933c67e0522df74679928fd48d44f",
+    "e01039a4494949d0184e1918a92c19adee3b3bfe0b457d651e4f3b8c09b15a0e",
+    "e296eb7829b5592a7efa5d67d4f5f2bf4e9568561e3da2c7b11643375750d741"
+   ],
+   "query": "Which business segments reported the largest revenue contribution in the latest fiscal year?"
+  },
+  {
+   "accessions": [
+    "0000037785-26-000041"
+   ],
+   "case_id": "CII-US-013",
+   "ciks": [
+    "0000037785"
+   ],
+   "gold_chunk_ids": [
+    "d84d0481-6c44-54d2-a1aa-43471a79e5b4",
+    "0e5a134d-0a87-599a-86f3-8bd226811dda"
+   ],
+   "gold_text_sha256": [
+    "185dd0c09f539b40c78abb6cd865decd7d3280970967b6b621255dfe29a70c37",
+    "482ce65196fa56b6b7633324224792f47ae1159e93d4e96ccc3681aa87fdc152"
+   ],
+   "query": "Which business segments reported the largest revenue contribution in the latest fiscal year?"
+  },
+  {
+   "accessions": [
+    "0000051253-26-000006"
+   ],
+   "case_id": "CII-US-013",
+   "ciks": [
+    "0000051253"
+   ],
+   "gold_chunk_ids": [
+    "d23c5ab6-7e98-523b-a999-3f2fd5870ebe",
+    "4f1d8f0d-a1ef-5fd7-85a1-992e0e1e907c",
+    "8b24105d-2ab3-507b-956a-3c5020058ec6",
+    "9eb50f06-465b-5c49-8762-a087140f3f63",
+    "831f21bd-555b-5fd5-8d1c-3eb3601b2b45"
+   ],
+   "gold_text_sha256": [
+    "4b3a7c5030d47f567cffdbd8954c01cdfd50b883a668084a71a4095c7a684694",
+    "64c86e0c824a8aff7451ea9727e0542c1ea631631262435ef9f73db99c4bde47",
+    "58ee4795eac63bf3cfad99cff543fcd0a87f1cbc16ccf6ce21c93a9970167a55",
+    "4813b6f9109a173c4d9efe56eeb932079a8f568a551990d3c608905c8f7ec56d",
+    "05e5033c61891f05a0c981e2b13bbb05392b19f2a0c54adc9b16980e60fcbe71"
+   ],
+   "query": "Which business segments reported the largest revenue contribution in the latest fiscal year?"
+  },
+  {
+   "accessions": [
+    "0000002969-26-000050",
+    "0000037785-26-000041"
+   ],
+   "case_id": "CII-US-037",
+   "ciks": [
+    "0000002969",
+    "0000037785"
+   ],
+   "gold_chunk_ids": [
+    "c2547c18-eb60-5e50-9138-e5f020251581",
+    "977009db-cf07-5c47-aecf-671718b0d547",
+    "d0f33194-6af7-55cd-ab4d-cfdb780ba05e",
+    "488178e2-71c8-54fa-9ab5-d81e4ed3bb2a",
+    "eaee3444-b1ff-568b-b04c-38624097924d",
+    "8f7de6b3-c3e2-5403-a74a-2c1c8f9f0111",
+    "d84d0481-6c44-54d2-a1aa-43471a79e5b4",
+    "0e5a134d-0a87-599a-86f3-8bd226811dda"
+   ],
+   "gold_text_sha256": [
+    "9f71406a3a79c937d3557e4a70508a6d2252b3459f1006bdf7b1baf100d45b6d",
+    "79726b4b1ce25d33fa547e66b4eaea8be822988fbc992483fb6be8663bd8d5b9",
+    "2a5655840434886912c1e12401488d07c5b090d351a26abd5503866110512855",
+    "549b9507d3285bb3cfd968c95708866b350933c67e0522df74679928fd48d44f",
+    "e01039a4494949d0184e1918a92c19adee3b3bfe0b457d651e4f3b8c09b15a0e",
+    "e296eb7829b5592a7efa5d67d4f5f2bf4e9568561e3da2c7b11643375750d741",
+    "185dd0c09f539b40c78abb6cd865decd7d3280970967b6b621255dfe29a70c37",
+    "482ce65196fa56b6b7633324224792f47ae1159e93d4e96ccc3681aa87fdc152"
+   ],
+   "query": "Compare two selected issuers' segment mix and explain why their margins may not be directly comparable."
+  },
+  {
+   "accessions": [
+    "0000051253-26-000006",
+    "0000074303-26-000027"
+   ],
+   "case_id": "CII-US-037",
+   "ciks": [
+    "0000051253",
+    "0000074303"
+   ],
+   "gold_chunk_ids": [
+    "d23c5ab6-7e98-523b-a999-3f2fd5870ebe",
+    "4f1d8f0d-a1ef-5fd7-85a1-992e0e1e907c",
+    "8b24105d-2ab3-507b-956a-3c5020058ec6",
+    "9eb50f06-465b-5c49-8762-a087140f3f63",
+    "831f21bd-555b-5fd5-8d1c-3eb3601b2b45",
+    "f56cc1fd-9172-57dd-9b77-42a4b0160797",
+    "f0514a78-81d1-508d-98b9-a09e7c6fc4dc",
+    "c38daf06-8668-591b-8b79-1e64f2101b37",
+    "4e3c0ea5-ec64-5c35-a997-9387a041771c"
+   ],
+   "gold_text_sha256": [
+    "4b3a7c5030d47f567cffdbd8954c01cdfd50b883a668084a71a4095c7a684694",
+    "64c86e0c824a8aff7451ea9727e0542c1ea631631262435ef9f73db99c4bde47",
+    "58ee4795eac63bf3cfad99cff543fcd0a87f1cbc16ccf6ce21c93a9970167a55",
+    "4813b6f9109a173c4d9efe56eeb932079a8f568a551990d3c608905c8f7ec56d",
+    "05e5033c61891f05a0c981e2b13bbb05392b19f2a0c54adc9b16980e60fcbe71",
+    "52d938ebb58c14080f3c04ce33d1ca8c235cb4b07cdd8d33dc789fbcb0304aed",
+    "2403545a0158613b165483a6da4a7100e0a3ba5f1aad9ef08c68625adf6ca0c2",
+    "5ceacb266de5f4a95cb7ea419d691a2d22ace6b33dada2436e40206eee4147b1",
+    "b499b0bebd251db8b63089205a45fcb2db306d3d58cdd044e98d4982ba3eac6b"
+   ],
+   "query": "Compare two selected issuers' segment mix and explain why their margins may not be directly comparable."
+  },
+  {
+   "accessions": [
+    "0000915389-26-000013",
+    "0000915913-26-000018"
+   ],
+   "case_id": "CII-US-037",
+   "ciks": [
+    "0000915389",
+    "0000915913"
+   ],
+   "gold_chunk_ids": [
+    "a216fac4-5455-504a-83b2-da2c3952a666",
+    "e2f40173-c917-5f97-9fa8-59faaeed5fe4",
+    "8c4ee574-f6d3-5027-b586-edd12fab71f6",
+    "9b4b0550-063f-5242-abf9-365dbd0c0319",
+    "99c8efca-7a4b-5863-b35a-f1092b7e27b2",
+    "dde0068d-e2bc-5e9a-8cb0-a2b3da01af8b",
+    "fe89357e-f775-5bc5-905d-e653c5253b16",
+    "c0382510-35b8-56d8-b43e-e99f98ab42bd",
+    "d1355a25-8dc9-5cc0-8730-91bd1e982199",
+    "1557e7bc-9c45-597e-ac61-c9a858e2ad67",
+    "dbba81a7-fc3f-5144-989a-e91719e7996b",
+    "4a867f1d-0874-5f82-bc28-a0cabe08291b",
+    "99848cd1-0423-5803-919d-778392afb3bb",
+    "08f0a9fe-c108-54c8-8db3-e54c06ceb0ed",
+    "9848d4f7-5320-5150-a559-9dda5f597fc4"
+   ],
+   "gold_text_sha256": [
+    "70bf1429ee0e3debcd90c175dbe9476ecf8431ad12044c817049338aa76536df",
+    "737deae81a41f4a604a470f3cd8bd755f5f8d1db25e7c26f969fd7f4fc4e841e",
+    "bae6b2420a739d68e555b7fa5249287397faf6dfa7cd3c912ca3e7820e350236",
+    "48dbfe5d69a39001dd278167ed633910f8e994638708fab393a280d178735101",
+    "18b8ebbf3e0fae15489b86f812fafff2135d2b9563ef761820fcc29fec3e8135",
+    "b1647696a12490751960a38e347284f558fdac665c152f625c3c9de538a97164",
+    "8825e5d3f46cc61325ec156d1d8f36a1bef56174fb531c38c9011fe2e9662001",
+    "4aef8a11edb278328df102290e7a303a2900a0b557fbbbc1c24a96b052059ba3",
+    "36cbc186ec7c5a8abcdac5e93612baaa556bacb70b934bcbc21329d039aaddb8",
+    "001803e3d61f975da9eb99e358838f43f9fb495684a21257e50a57c2e7ebeb66",
+    "210908e3294c69f0b01c058998f97f2f684095f2be7fb319617d6836006129e5",
+    "42b792f58fda6cf93713a055a919b844b86d8fd5b8ff83a91abb0d2af289e48f",
+    "9119962ead9973731de8d6bd7a36f089ac97848bdd39a7e40b4af9f9685dae6c",
+    "2abc85dc96f1f915de64db96059b352f6e73e008f7b83f3d02f1440148fa4775",
+    "3c651ce405a8839ab44cd6b3d877ccf98af4cdb7edee7293c855c7568aa9f09c"
+   ],
+   "query": "Compare two selected issuers' segment mix and explain why their margins may not be directly comparable."
+  },
+  {
+   "accessions": [
+    "0000002969-26-000050"
+   ],
+   "case_id": "CII-US-046",
+   "ciks": [
+    "0000002969"
+   ],
+   "gold_chunk_ids": [
+    "28429ca8-2989-5054-adc8-1e56ef46e011",
+    "c5aeb60d-1579-5d73-a3eb-8bac76b534cf",
+    "71db157e-1191-582c-aeea-584de50193b7",
+    "e57690a3-13ed-5223-b4ac-7560827fd8ff",
+    "90f94221-aa3b-5431-bbc6-b902da3b81e7",
+    "b80c0cfb-208d-56ff-b5b3-a0755a19a259"
+   ],
+   "gold_text_sha256": [
+    "c579833cccc478469ff3f1c2d2d4701d0ebfa926b881f5967be44d7f699c62c8",
+    "7f1ba0bbdb5c262f8fbdd24348214ac9da526cefa366d351cf848c7b11faff1f",
+    "a8c99b3ff39a5d004b3c04b2f401496d02cf03359832e2a9f028a44b9090d2b0",
+    "35f1f77e423979091f491c9529cf90a80142683ae41225b101f3fb553915ac83",
+    "cde00f820b64c2e39b73e2c365baf6eefdc5d92ccbd69cf5121218eca1b3e26a",
+    "c774a4f0bcc18138f87bd5d924fb6643c7e4ab604bccc5e39bf8482c7300025f"
+   ],
+   "query": "What environmental liabilities and remediation matters does the issuer disclose?"
+  },
+  {
+   "accessions": [
+    "0000037785-26-000041"
+   ],
+   "case_id": "CII-US-046",
+   "ciks": [
+    "0000037785"
+   ],
+   "gold_chunk_ids": [
+    "4acdf860-1213-5971-989e-ac4af0a6357a",
+    "ba71ee1c-1fc7-54b4-8e95-7b591767ff49",
+    "dfbb1c6f-916f-55b2-8842-223684acef86",
+    "92b68a96-a7f4-5161-9a57-dc1b65f5e226",
+    "252f76bf-6c02-51bf-8e16-4fd07e230510",
+    "b7d6c19d-9196-5c17-b1a0-8750561c8cce",
+    "4e089b9b-a0e5-5a27-83ba-fd5fae5e20c8",
+    "f0a1669d-cd39-5ad3-992c-eba95d79554b",
+    "a0d47835-8449-57fe-acdf-7ea4f0c2ea79",
+    "d04cc9ce-06d8-5764-a1c4-750e73209f9d",
+    "f5111b26-a6da-5390-b710-4f45b27e048a"
+   ],
+   "gold_text_sha256": [
+    "85ee9aba5f32dc027a67c372f8156e1fc31c5dde3bf7fea5199113fa4a4420ce",
+    "684a9ff6a88a6e6ef8b4748d6dd11df1f8e2482e7d424ddab1a20440b796c354",
+    "4f1567dc064cce1ad11bd2d5de578e8bd50be42b3732d80d799e0a872bba3443",
+    "0b0368d1c18f83f2eb43003b2e34752f7d7d68f14208e4c0049d007d0cd01fa1",
+    "72faed4836f1846a6898274a1d40d4ce76edbbde9a01b87d9325987dce29e4f8",
+    "75f129148add70fdc6f7860f2a11d3bf6d861f3bc01e076b4e4f8c0b3d7e6241",
+    "307a944467012764a71899495dce5d56dd152a26ffc0b23170323dd74f240a74",
+    "cac1e16f89af82a931962c9ea09b840f9107cf116af8066faa18f6ca65ad3df8",
+    "b4e2a7497b872e7a911b9dff94a556d75c84a83601ddb9327ee47bc697876766",
+    "037b3b10a8620c4796b30527594fd8406551076ea6136c647406e3958a48d568",
+    "64ea048404b6fca339bc2163802db2e2dce2c4b7cf82b62c25a68a6e28162389"
+   ],
+   "query": "What environmental liabilities and remediation matters does the issuer disclose?"
+  },
+  {
+   "accessions": [
+    "0000074303-26-000027"
+   ],
+   "case_id": "CII-US-046",
+   "ciks": [
+    "0000074303"
+   ],
+   "gold_chunk_ids": [
+    "c0b3779a-672c-54dc-89da-0811b7e183ce",
+    "3932cfe7-3ca4-52fb-a31d-f14c98df9ed8",
+    "a00b222a-fa57-578d-b580-172d821b7a65",
+    "ec11f04b-69d4-5bbe-b3b7-a28af524d0cb",
+    "702213c7-8e6e-545f-b179-0114c35aad5e",
+    "b5a5e7a1-8c31-56be-b73b-e5bfbb9ac249",
+    "a0eaaaf8-2523-5433-bdd8-9b7bf1839933"
+   ],
+   "gold_text_sha256": [
+    "446851037bdd420d815b579f66ca40a72dde306c70bf6625303372d8b9e022ae",
+    "36dcf473a73da0f7a770e522db7ea53efb7cc156384a4a44f25f2f73e776624a",
+    "7ab9887abc64a975868d9b98dfc8b4f270a90163fdc25d2fbf177ebded6062eb",
+    "28f79520a4556915b3762e0a94579b10c7949557fc3a80cd9e63b84f941de770",
+    "c98e3e5e4ac077194b16de22e03865f4766aab6b5ea5f1e000bb51c2af56c64e",
+    "1b7e740f3457d4ef45c6757d533c175753132bd3be34243eb85e04cd9a747317",
+    "943d6b33c0ef9725118cddc133bc62c19d489d8c44cc29b9188842102fed080c"
+   ],
+   "query": "What environmental liabilities and remediation matters does the issuer disclose?"
+  },
+  {
+   "accessions": [
+    "0000037785-26-000041"
+   ],
+   "case_id": "CII-US-047",
+   "ciks": [
+    "0000037785"
+   ],
+   "gold_chunk_ids": [
+    "bcc4ef3b-0d17-5d04-af54-98116031791a"
+   ],
+   "gold_text_sha256": [
+    "82e20c42831acb8b002e478f8302954760233f4b85f5e74802be6c6cd2fc082d"
+   ],
+   "query": "What climate-related physical and transition risks does the issuer describe?"
+  },
+  {
+   "accessions": [
+    "0000074303-26-000027"
+   ],
+   "case_id": "CII-US-047",
+   "ciks": [
+    "0000074303"
+   ],
+   "gold_chunk_ids": [
+    "2ddb8bec-e92d-5906-ad49-aad3316d808e"
+   ],
+   "gold_text_sha256": [
+    "32de8554a3bddb176c7ad7ff0c8b30091112f5038c3b5c36a7894e4cc916312f"
+   ],
+   "query": "What climate-related physical and transition risks does the issuer describe?"
+  },
+  {
+   "accessions": [
+    "0000915389-26-000013"
+   ],
+   "case_id": "CII-US-047",
+   "ciks": [
+    "0000915389"
+   ],
+   "gold_chunk_ids": [
+    "b0afe268-ab93-5c37-8bd0-ca8598b00274",
+    "a0057b84-095e-583f-814b-40294892f4ed",
+    "fbaac4df-ac1a-580a-ae57-a72caa756e43"
+   ],
+   "gold_text_sha256": [
+    "e0c198f83a5d4de4b1822694c0011aefd65844b52d56b889ce8a7edb92ce3abe",
+    "be4585bf75e3d5b096e2dba6e2e96def94e57016099d4ef73b76f578f365816a",
+    "5920eb204963a7759a935cb0afa5f2fab24629759843b0205b0c40e3d7fc06d7"
+   ],
+   "query": "What climate-related physical and transition risks does the issuer describe?"
+  },
+  {
+   "accessions": [
+    "0000037785-26-000041",
+    "0000074303-26-000027",
+    "0001104659-26-018357",
+    "0001193125-26-312142"
+   ],
+   "case_id": "CII-US-057",
+   "ciks": [
+    "0000037785",
+    "0000074303",
+    "0000031462",
+    "0000110621"
+   ],
+   "gold_chunk_ids": [
+    "5e9e8fb5-04d6-54fc-a259-6a72f2cf463c",
+    "44316361-49bf-5b2e-b375-38395272fc7a",
+    "e576a571-dfa5-553a-84e7-1f10e5067a13",
+    "b1276a8a-1a52-58e0-aaf2-cfe7fe2ff832",
+    "a5efac4c-b13b-504e-bd7b-22b84ad0e353",
+    "22fe54fb-cc5a-5c9e-86ed-d6a1c9f2d59b",
+    "10c59d8c-6dea-59ea-976f-9842a6d3670b",
+    "b81f4634-7c9e-5d9b-bafa-042adbbb9c04"
+   ],
+   "gold_text_sha256": [
+    "197b10eb4929ee39baedb7179350478abdd65ee61bf7f7a4f5e51607ba3f4330",
+    "25004f59f7dc9fa14da888ae98304eb52fd67b5f615ae7df44b83e9cc46c431f",
+    "9c5b7ac1ab712c6a54f893c3f40be9878f8cc8d206b0d727552dcbd1323fc94a",
+    "bf38e6778f17ad22ea288ef264598555ef30ff2cabef436996d47de4ad80b315",
+    "e7f89a58f73ba9fc760634ec389308362f1cf8c6dd1ae923d72e19c4ddd64e59",
+    "9f50f23df71fa46957d4dc169a6b035768dfe443dce8a6020abe5497fbcf762a",
+    "fb21a0d77ff9608554786528d668200638597bcec7fffc4f3ab708ddf17a132f",
+    "b29a01541089791e75843318feabba0e7f17480c33b162816f635251ba2b8aa3"
+   ],
+   "query": "What evidence do filings provide about energy and feedstock costs affecting chemical manufacturers?"
+  },
+  {
+   "accessions": [
+    "0001193125-26-469897",
+    "0001262823-26-000016",
+    "0001282637-26-000005",
+    "0001324404-26-000007"
+   ],
+   "case_id": "CII-US-057",
+   "ciks": [
+    "0000016040",
+    "0001262823",
+    "0001282637",
+    "0001324404"
+   ],
+   "gold_chunk_ids": [
+    "5567b82a-c669-56c4-b642-4d86c2f6b6c8",
+    "3d3d464d-74ae-56fd-b3aa-d77dfd5f7d82",
+    "b13ccb8c-eeea-5ee6-b576-fb8041d24653",
+    "1f55c1c6-f318-5151-b7eb-bb96311cfe62",
+    "dc6a0a7d-a3b6-546b-9e2f-c19e52b57a00",
+    "45180ae1-dcb3-512b-820c-02ee4996266e",
+    "648f7b4e-8a69-5dc5-be4f-69b1b0c41f7a",
+    "7c4b2105-ce96-55b9-9c76-7d36ecb47f2b",
+    "b99c8a27-1cd9-5521-890b-d60f08263a24"
+   ],
+   "gold_text_sha256": [
+    "ded615736a156106e3524aeace306db8d02d699991d359ff69e8456c4ca206ef",
+    "206ff994f2da6bc5031faa9853c3aaa30a3a1a273d3c09a827ea4d8f34bed13a",
+    "cb6f813e824a5a93d13620f002639af244e72144517a792bfc2c3af2e3b6afc7",
+    "ab70872b75ef10a3d3015d654130aef10256f923792a0a142175f0be2c3d55fd",
+    "4520e36fb9bc519527a84d843549dbc0a878e64b168af0d6bbc76a5cc89f70ce",
+    "88afe5224f9ea4f45ebaaec497420a20566a6d9a90b88dff1cf677fc2fd34adf",
+    "1e5e3dacf7f2624269e8cd63622def7c3d2a945e5c62913c4d74723ab29b064b",
+    "ff3eef5b0cc73fd0d90c90acfc7a45a73a21bf0a6b2f5e65cff3b92c16737cf0",
+    "333f9be46d567332551d659e707c6d1a802da02b418b6b0d47a2503c585ac19f"
+   ],
+   "query": "What evidence do filings provide about energy and feedstock costs affecting chemical manufacturers?"
+  }
+ ],
+ "label_type": "silver, structural (heading_path rule), model-defined",
+ "partition": "dev (errata v1.0.2 dev_subset)",
+ "rules": {
+  "CII-US-001": {
+   "heading": "product|market|segment|business overview|our business|general",
+   "items": [
+    "10K.ITEM_1"
+   ]
+  },
+  "CII-US-002": {
+   "heading": "segment",
+   "items": [
+    "10K.ITEM_1",
+    "10K.ITEM_8"
+   ]
+  },
+  "CII-US-013": {
+   "heading": "segment",
+   "items": [
+    "10K.ITEM_7",
+    "10K.ITEM_8"
+   ]
+  },
+  "CII-US-037": {
+   "heading": "segment",
+   "items": [
+    "10K.ITEM_1",
+    "10K.ITEM_7",
+    "10K.ITEM_8"
+   ]
+  },
+  "CII-US-046": {
+   "heading": "environment|remediation",
+   "items": null
+  },
+  "CII-US-047": {
+   "heading": "climate|greenhouse|sustainab",
+   "items": null
+  },
+  "CII-US-057": {
+   "heading": "raw material|energy|feedstock|natural gas",
+   "items": null
+  }
+ }
+}

@@ -1,0 +1,78 @@
+{
+ "budget": 480,
+ "chunks": 7310,
+ "dense_units": 13258,
+ "extrapolation_107_filings": {
+  "basis": "linear in filings from this corpus (latest 10-K per issuer); placeholder vectors",
+  "dense_units": 33776,
+  "layout_a_disk_allocated_mb": 322.1,
+  "layout_a_disk_apparent_mb_upper_bound": 1429.2,
+  "layout_a_rss_delta_mb": 457.9,
+  "payload_json_mb": 118.2,
+  "points": 18623,
+  "qdrant_free_tier": {
+   "disk_gb": 4,
+   "ram_gb": 1,
+   "source": "qdrant.tech/pricing, documentation/cloud/create-cluster"
+  },
+  "raw_vector_mb": 51.9
+ },
+ "filings": 42,
+ "layout_a_multivector_maxsim": {
+  "dense_query_12_issuers_k40": {
+   "n": 60,
+   "p50_ms": 10.54,
+   "p95_ms": 13.84
+  },
+  "dense_query_1_issuer_k40": {
+   "n": 60,
+   "p50_ms": 9.48,
+   "p95_ms": 12.78
+  },
+  "dense_query_all_k100": {
+   "n": 60,
+   "p50_ms": 16.31,
+   "p95_ms": 20.35
+  },
+  "disk_bytes": {
+   "allocated": 126423040,
+   "apparent": 560991331
+  },
+  "payload_json_bytes": 46399542,
+  "points": 7310,
+  "raw_vector_bytes": 20364288,
+  "segments": 2,
+  "upsert_seconds": 7.3,
+  "vector_rows": 13258
+ },
+ "layout_b_unit_points": {
+  "dense_query_12_issuers_k40": {
+   "n": 60,
+   "p50_ms": 9.8,
+   "p95_ms": 10.96
+  },
+  "disk_bytes_unit_collection": {
+   "allocated": 61796352,
+   "apparent": 353492367
+  },
+  "distinct_chunks_from_40_and_100_unit_hits_placeholder": [
+   40,
+   98
+  ],
+  "note": "plus chunk-level text/lexical storage (as in layout A) for citation text and BM25",
+  "payload_json_bytes_minimal": 4841296,
+  "points": 13258,
+  "upsert_seconds": 5.5
+ },
+ "lexical_bm25_query_12_issuers_k40": {
+  "n": 60,
+  "p50_ms": 9.35,
+  "p95_ms": 12.27
+ },
+ "qdrant_rss_kb": {
+  "after_both": 324280,
+  "after_layout_a": 225756,
+  "before": 41712
+ },
+ "vectors": "placeholder (storage/latency only)"
+}
