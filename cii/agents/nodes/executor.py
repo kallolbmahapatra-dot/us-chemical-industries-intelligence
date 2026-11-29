@@ -211,9 +211,60 @@ def _execute_step(ex: _Run, step: PlanStep, scope: ToolScope) -> None:
     if tool is ToolName.hybrid_retrieve:
         response = _maybe_broaden(ex, step, args, response)
     if response.error is not None:
+        if tool in _CALC_TOOLS:
+            _disclose_failed_calculation(ex, step, scope, response.error.code)
         ex.fail(response.error.code, response.error.message, retryable=response.error.retryable)
         return
     _collect(ex, step, tool, response.data)
+
+
+_PERIOD_TEXT = {
+    "latest_fy": "the latest fiscal year",
+    "latest_quarter": "the latest quarter",
+    "latest_instant": "the latest balance-sheet date",
+}
+_NO_FACTS = (ErrorCode.CALC_MISSING_INPUT, ErrorCode.FACTS_NOT_AVAILABLE)
+
+
+def _period_text(period: Any) -> str:
+    spec = period if isinstance(period, dict) else {}
+    kind, year = spec.get("kind"), spec.get("fiscal_year")
+    if kind == "fiscal_year" and year:
+        return f"fiscal {year}"
+    if kind == "fiscal_quarter" and year:
+        return f"fiscal {year} Q{spec.get('fiscal_quarter')}"
+    if kind == "as_of" and spec.get("as_of"):
+        return f"as of {spec['as_of']}"
+    return _PERIOD_TEXT.get(str(kind), "the requested period")
+
+
+def _disclose_failed_calculation(ex: _Run, step: PlanStep, scope: ToolScope, code: ErrorCode) -> None:
+    """A calculation step that fails leaves no evidence item, so a completed answer would omit the
+    metric without a word ("fiscal 2018 and fiscal 2025" answered with fiscal 2025 alone). The warning
+    is shown as a missing-evidence statement; deterministic text from the plan step, never model text.
+    """
+    metric_ids = step.args.get("metric_ids")
+    ids = [str(step.args["metric_id"])] if isinstance(step.args.get("metric_id"), str) else (
+        [str(item) for item in metric_ids] if isinstance(metric_ids, list) else []
+    )
+    names = ", ".join(ex.run.metric_names.get(metric, metric) for metric in ids) or "A requested metric"
+    ciks = step.args.get("issuer_ciks")
+    cik_list = [str(step.args["issuer_cik"])] if step.args.get("issuer_cik") is not None else (
+        [str(cik) for cik in ciks] if isinstance(ciks, list) else []
+    )
+    refs = [ref for ref in (scope.by_cik.get(cik) for cik in cik_list) if ref is not None]
+    who = ", ".join(ref.name for ref in refs)
+    reason = (
+        "the reported XBRL values it needs are not available for that period"
+        if code in _NO_FACTS
+        else "the calculation could not be completed"
+    )
+    subject = f"{names}, {who}" if who else names
+    ex.warn(
+        WarningCode.FACTS_MISSING,
+        f"{subject}, {_period_text(step.args.get('period'))}: not calculated; {reason}.",
+        refs[0].issuer_id if len(refs) == 1 else None,
+    )
 
 
 def _maybe_broaden(

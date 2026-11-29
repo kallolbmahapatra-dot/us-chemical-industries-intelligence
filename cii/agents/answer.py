@@ -113,13 +113,20 @@ def _annual_fiscal_year(period_end: date) -> int:
     return period_end.year - 1 if period_end.month == 1 and period_end.day <= 7 else period_end.year
 
 
-def period_gap_note(question: str, citations: Sequence[Citation]) -> str | None:
+def period_gap_note(
+    question: str, citations: Sequence[Citation], *, with_calculations: bool = False
+) -> str | None:
     """A limitation when the question names a fiscal year that no cited annual report covers.
 
     Live check 2026-11-29: asked what "Westlake's 2018 annual report" said, the model described the
     fiscal 2025 10-K (the only one indexed) as the 2018 report. The citations showed the right period,
     but nothing in the answer said that the period asked about was not in the evidence. Deterministic
     text, written after the critic; the question's own years are the only input besides the citations.
+
+    ``with_calculations``: the answer also has calculated metrics. They come from XBRL facts, which
+    exist for years whose annual report text is not indexed (a fiscal 2018 revenue next to fiscal 2025
+    10-K text), so the note then speaks of the cited filing text only and says that calculated
+    metrics state their own periods, instead of claiming that nothing above covers the year.
     """
     asked = sorted({int(a or b) for a, b in _ASKED_FISCAL_YEAR.findall(question)})
     ends = sorted(
@@ -138,10 +145,16 @@ def period_gap_note(question: str, citations: Sequence[Citation]) -> str | None:
         return None
     asked_text = " and ".join(f"fiscal {year}" for year in missing)
     periods = ", ".join(f"the fiscal year ended {end.isoformat()}" for end in ends)
-    return (
+    lead = (
         f"The question asks about {asked_text}, but no cited annual report covers it: the cited annual "
-        f"reports are for {periods}. Statements above describe those reports, not {asked_text}."
+        f"reports are for {periods}."
     )
+    if with_calculations:
+        return (
+            f"{lead} The filing text cited above describes those reports, not {asked_text}; "
+            "calculated metrics state their own periods."
+        )
+    return f"{lead} Statements above describe those reports, not {asked_text}."
 
 
 def _footer() -> str:
@@ -227,7 +240,7 @@ def compose_completed(
     if interpretation:
         sections.append("**Interpretation**\n\n" + INTERPRETATION_LABEL + "\n\n" + "\n".join(interpretation))
     limitations = [line for line in draft.limitations if not any(ch.isdigit() for ch in line)]
-    gap = period_gap_note(state.user_text, citations)
+    gap = period_gap_note(state.user_text, citations, with_calculations=bool(calc_lines))
     if gap is not None:
         limitations.insert(0, gap)
     if limitations:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+from decimal import Decimal
 from typing import Any
 
 import pytest
@@ -21,6 +22,7 @@ from cii.contracts.enums import (
     PromptStrategy,
     QueryStepStatus,
     RunStatus,
+    WarningCode,
 )
 from cii.contracts.errors import CIIError
 from tests.fakes.agents import (
@@ -329,6 +331,29 @@ def test_not_computable_metric_is_shown_unavailable_with_reasons_never_as_a_valu
     assert "23.4" not in md and env.calculations[0].value is None
 
 
+def test_a_calculation_step_that_fails_is_disclosed_not_silently_dropped() -> None:
+    """Deployment readiness pass 2026-11-29: a failed calculate_metric step left no evidence item, so
+    a completed answer about two fiscal years showed the one that computed and said nothing of the
+    other. The executor now records a FACTS_MISSING warning naming the metric, issuer and period."""
+    plan = plan_json("financial_metric", [
+        {"step_id": "s1", "tool": "calculate_metric", "args": {"metric_id": "gross_margin_fy", "issuer_cik": DOW.cik, "period": {"kind": "fiscal_year", "fiscal_year": 2018}}, "depends_on": [], "purpose": "gm 2018"},
+        {"step_id": "s2", "tool": "calculate_metric", "args": {"metric_id": "gross_margin_fy", "issuer_cik": DOW.cik, "period": {"kind": "fiscal_year", "fiscal_year": 2025}}, "depends_on": [], "purpose": "gm 2025"},
+    ])
+    no_facts = CIIError(ErrorCode.CALC_MISSING_INPUT, retryable=False, user_message="missing input")
+    h = Harness(
+        chat_script=[plan, "Gross margin was 23.4% in FY2025 [E1]."],
+        engine=FakeEngine([no_facts, calculation(DOW)]),
+    )
+    env = h.run("Explain Dow's profitability: fiscal 2018 versus fiscal 2025")
+    assert env.status is RunStatus.completed
+    assert [c.value for c in env.calculations] == [Decimal("0.234")]
+    missing = [w for w in env.warnings if w.code is WarningCode.FACTS_MISSING]
+    assert len(missing) == 1 and missing[0].issuer_id == DOW.issuer_id
+    assert missing[0].message.endswith(
+        ", Dow Inc., fiscal 2018: not calculated; the reported XBRL values it needs are not available for that period."
+    )
+
+
 @pytest.mark.parametrize(
     ("text", "issuers", "status"),
     [
@@ -583,6 +608,28 @@ def test_a_which_companies_research_question_is_retrieved_not_looked_up_in_the_c
     assert run.plan_source is PlanSource.llm  # not deterministic_fast_path
     assert run.plan is not None and [step.tool for step in run.plan.steps] == ["hybrid_retrieve"]
     assert env.status is RunStatus.completed and [c.citation_no for c in env.citations] == [1]
+
+
+def test_the_period_note_next_to_a_calculated_metric_speaks_of_the_filing_text_only() -> None:
+    """Deployment readiness pass 2026-11-29: with a calculation and filing text in one answer, the
+    note must not say that nothing above describes the year asked (the calculation may)."""
+    plan = plan_json("financial_metric", [
+        {"step_id": "s1", "tool": "calculate_metric", "args": {"metric_id": "gross_margin_fy", "issuer_cik": DOW.cik, "period": {"kind": "fiscal_year", "fiscal_year": 2018}}, "depends_on": [], "purpose": "gm"},
+        retrieve_step("s2", [DOW.cik], "gross margin drivers"),
+    ])
+    text = (
+        "Dow Inc. reported net sales of $42.96 billion for fiscal 2025 [E2]. "
+        "Gross margin was 23.4% in FY2025 [E1].\nInterpretation: Margins reflect feedstock costs [E2]."
+    )
+    h = Harness(chat_script=[plan, text])
+    env = h.run("Explain what drove Dow's profitability in fiscal 2018")
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed and "**Calculated metrics**" in md
+    limitations = md.split("**Limitations**", 1)[1]
+    assert "fiscal 2018" in limitations and "no cited annual report covers it" in limitations
+    assert "The filing text cited above describes those reports, not fiscal 2018" in limitations
+    assert "calculated metrics state their own periods" in limitations
+    assert "Statements above describe" not in limitations
 
 
 @pytest.mark.parametrize(

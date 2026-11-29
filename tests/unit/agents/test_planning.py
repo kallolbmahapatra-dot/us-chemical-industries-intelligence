@@ -84,6 +84,69 @@ def test_which_companies_is_a_catalogue_question_only_when_it_asks_nothing_else(
     assert is_catalogue_question("List all issuers")
 
 
+def test_the_fallback_calculates_every_fiscal_year_the_question_names() -> None:
+    """Deployment readiness pass 2026-11-29: the L08 question ("Westlake's revenue in fiscal 2018, and
+    how does it compare with fiscal 2025?") planned fiscal 2018 only, so fiscal 2025 was left to the
+    filing text and could be reported as "not provided" although its XBRL facts exist."""
+    basis = {"revenue_fy": PeriodBasis.FY, "net_income_fy": PeriodBasis.FY, "total_assets": PeriodBasis.INSTANT}
+
+    def plan_for(question: str, scope: list) -> object:  # type: ignore[type-arg]
+        return fallback_plan(
+            PlanningInputs(question=question, query_text=question, scope=list(scope), mentions=[],
+                           metric_basis=basis, keyword_map=KEYWORD_MAP)
+        )
+
+    def calls(plan: object) -> list[tuple[str, object, object]]:
+        return [(s.tool, s.args.get("metric_id", s.args.get("metric_ids")), s.args["period"]) for s in plan.steps]  # type: ignore[attr-defined]
+
+    def fy(year: int) -> dict[str, object]:
+        return {"kind": "fiscal_year", "fiscal_year": year}
+
+    # one company, two metrics, two years: every pair, in the question's order
+    both = plan_for("Revenue and net income in FY2025 versus FY2024?", [DOW])
+    assert calls(both) == [
+        ("calculate_metric", "revenue_fy", fy(2025)), ("calculate_metric", "revenue_fy", fy(2024)),
+        ("calculate_metric", "net_income_fy", fy(2025)), ("calculate_metric", "net_income_fy", fy(2024)),
+    ]
+    # several companies: one comparison per year
+    compared = plan_for("Compare revenue of Dow and LYB in fiscal 2018 and fiscal 2025.", [DOW, LYB])
+    assert compared.intent is Intent.comparison  # type: ignore[attr-defined]
+    assert calls(compared) == [("compare_metrics", ["revenue_fy"], fy(2018)), ("compare_metrics", ["revenue_fy"], fy(2025))]
+    # a single year, a year repeated, and a balance-sheet item are unchanged
+    assert calls(plan_for("Dow's revenue in fiscal 2025?", [DOW])) == [("calculate_metric", "revenue_fy", fy(2025))]
+    assert calls(plan_for("Dow's revenue in fiscal 2025 and its FY2025 net income?", [DOW])) == [
+        ("calculate_metric", "revenue_fy", fy(2025)), ("calculate_metric", "net_income_fy", fy(2025)),
+    ]
+    assert calls(plan_for("Dow's total assets in fiscal 2018 and fiscal 2025?", [DOW])) == [
+        ("calculate_metric", "total_assets", {"kind": "latest_instant"})
+    ]
+    # the plan stays within MAX_STEPS and passes validation
+    many = plan_for("Revenue and net income of Dow in FY2018, FY2020, FY2022 and FY2025?", [DOW])
+    assert len(many.steps) == 6  # type: ignore[attr-defined]
+    assert validate_plan(many, allowed_ciks={DOW.cik, LYB.cik}, metric_ids=set(basis)) == []  # type: ignore[arg-type]
+    assert validate_plan(compared, allowed_ciks={DOW.cik, LYB.cik}, metric_ids=set(basis)) == []  # type: ignore[arg-type]
+
+
+def test_how_many_and_list_companies_are_catalogue_questions_only_when_they_ask_nothing_else() -> None:
+    """Deployment readiness pass 2026-11-29: the L04 routing defect also applied to "How many
+    companies ...?" and "List the companies ...": both went to catalogue_lookup and abstained."""
+    for question in (
+        "How many companies are there?", "How many issuers can I research?", "List the companies",
+        "List all issuers", "How many companies are covered?", "List the available companies",
+    ):
+        assert is_catalogue_question(question), question
+        assert fast_path(inputs(question, [])).intent is Intent.catalogue_question  # type: ignore[union-attr]
+    for question in (
+        "How many companies disclose PFAS liabilities?",
+        "List the companies that produce titanium dioxide.",
+        "How many issuers report a net loss in fiscal 2025?",
+    ):
+        assert not is_catalogue_question(question), question
+        assert fast_path(inputs(question, [])) is None  # the model plans it
+        plan = fallback_plan(inputs(question, []), industry_scope=[DOW, LYB])
+        assert plan.intent is Intent.industry_research and [s.tool for s in plan.steps] == ["hybrid_retrieve"]
+
+
 def test_fallback_templates_follow_keyword_intent() -> None:
     risk = fallback_plan(inputs("What environmental risks are disclosed?", [DOW, LYB]))
     assert risk.intent is Intent.risk_regulatory and len(risk.steps) == 2
@@ -151,10 +214,12 @@ def test_the_fallback_calculates_reported_line_items_only_for_an_explicit_fiscal
     assert comparison.steps[0].args["metric_ids"] == ["revenue_fy", "net_income_fy"]  # type: ignore[attr-defined]
     assert comparison.steps[0].args["period"] == {"kind": "fiscal_year", "fiscal_year": 2025}  # type: ignore[attr-defined]
 
+    # both fiscal years named are calculated (deployment readiness pass: only the first one was)
     single = plan_for("What was Dow's revenue in fiscal 2018, and how does it compare with fiscal 2025?", [DOW])
     assert single.intent is Intent.financial_metric  # type: ignore[attr-defined]
     assert [(s.tool, s.args["metric_id"], s.args["period"]) for s in single.steps] == [  # type: ignore[attr-defined]
-        ("calculate_metric", "revenue_fy", {"kind": "fiscal_year", "fiscal_year": 2018})
+        ("calculate_metric", "revenue_fy", {"kind": "fiscal_year", "fiscal_year": 2018}),
+        ("calculate_metric", "revenue_fy", {"kind": "fiscal_year", "fiscal_year": 2025}),
     ]
 
     # no explicit fiscal year: "revenue" is a topic, the question is answered from the filings

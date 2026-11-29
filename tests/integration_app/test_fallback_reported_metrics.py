@@ -46,3 +46,35 @@ def test_reported_revenue_and_net_income_are_calculated_by_the_fallback(tmp_path
         values = {c.metric_id: Decimal(str(c.value)) for c in result.calculations if c.value is not None}
         assert values == {"revenue_fy": Decimal(4567000000), "net_income_fy": Decimal(456700000)}
         assert all(c.status == "ok" and c.cik == CIK for c in result.calculations)
+
+
+def test_every_fiscal_year_named_is_calculated_and_a_missing_one_is_disclosed(tmp_path: Path) -> None:
+    """Deployment readiness pass 2026-11-29 (L08 shape): "revenue in fiscal 2018, and how does it
+    compare with fiscal 2025?" planned fiscal 2018 only. Both years are calculated now. The offline
+    scenario holds fiscal 2025 facts only: fiscal 2025 has its value, and fiscal 2018 is stated as not
+    calculated (a missing-evidence statement), never shown as a value or zero, never left out silently."""
+    def configure(fakes: Any) -> None:
+        fakes.chat._script = deque([
+            "I would look up the revenue.", "Still not a plan.",
+            "Revenue for FY2025 was USD 4,567.0 million [E1].",
+        ])
+
+    with full_stack(tmp_path, configure=configure) as stack:
+        visitor = VisitorSession()
+        stack.client.accept_advisory(visitor, stack.client.get_advisory().data.version)
+        question = "What was the company's revenue in fiscal 2018, and how does it compare with fiscal 2025?"
+        run = stack.client.run_research(visitor, ResearchRequest(question=question, selected_ciks=[CIK]))
+        result = run.state.result
+        assert result is not None and result.outcome == "answered"
+        record = stack.app.query_runs.get(UUID(result.trace_id))
+        assert record is not None and record.plan_source is PlanSource.deterministic_fallback
+        assert record.plan is not None
+        assert [(s.tool, s.args["metric_id"], s.args["period"].get("fiscal_year")) for s in record.plan.steps] == [
+            ("calculate_metric", "revenue_fy", 2018), ("calculate_metric", "revenue_fy", 2025),
+        ]
+        assert [(c.status, Decimal(str(c.value)), c.period.fiscal_year if c.period else None) for c in result.calculations] == [
+            ("ok", Decimal(4567000000), 2025)
+        ]
+        missing = [b.text for b in result.blocks if b.kind == "missing_evidence"]
+        assert any("fiscal 2018: not calculated" in text and "not available" in text for text in missing), missing
+        assert not any("2018" in b.text for b in result.blocks if b.kind == "calculation")

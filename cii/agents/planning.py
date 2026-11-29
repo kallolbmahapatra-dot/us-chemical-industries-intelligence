@@ -31,17 +31,22 @@ from cii.contracts.tools import PLANNER_ARG_MODELS
 
 _F = re.IGNORECASE
 CATALOGUE = re.compile(
-    r"\b(?:catalog(?:ue)?|how\s+many\s+(?:issuers|companies)|"
-    r"list\s+(?:the\s+|all\s+)?(?:issuers|companies)|covered|research[- ]ready|selectable|"
+    r"\b(?:catalog(?:ue)?|covered|research[- ]ready|selectable|"
     r"available\s+(?:issuers|companies)|tracked\s+(?:issuers|companies)|data\s+tier)",
     _F,
 )
-# "Which companies ...?" is a catalogue question only when it asks nothing else ("Which companies
-# can I research?"). "Which companies describe producing titanium dioxide?" asks about the filings:
-# sent to catalogue_lookup it retrieved nothing and the answer abstained (live check 2026-11-29).
-WHICH_ISSUERS = re.compile(r"\bwhich\s+(?:issuers|companies)\b", _F)
+# "Which companies ...?", "How many companies ...?" and "List the companies ..." are catalogue
+# questions only when they ask nothing else ("Which companies can I research?", "How many companies
+# are there?", "List all issuers"). "Which companies describe producing titanium dioxide?" asks about
+# the filings: sent to catalogue_lookup it retrieved nothing and the answer abstained (live check
+# 2026-11-29); "How many companies disclose PFAS liabilities?" and "List the companies that produce
+# titanium dioxide" were routed the same way.
+WHICH_ISSUERS = re.compile(
+    r"\b(?:which|how\s+many|list\s+(?:the\s+|all\s+)?)\s*(?:issuers|companies)\b", _F
+)
 _CATALOGUE_WORDS = frozenset(
     [
+        "how", "many", "all",
         "which", "issuers", "companies", "are", "is", "can", "could", "do", "does", "i", "we", "you", "me",
         "us", "my", "our", "cii", "the", "a", "an", "in", "on", "of", "for", "to", "there", "this", "here",
         "be", "been", "currently", "now", "today", "right", "ask", "about", "query", "search", "select",
@@ -282,6 +287,33 @@ _REPORTED_METRIC_KEYWORDS: dict[str, tuple[str, ...]] = {
 }
 
 
+def _named_fiscal_years(question: str) -> list[int]:
+    """The fiscal years the question names explicitly ("fiscal 2018", "FY2025"), in its order."""
+    years: list[int] = []
+    for match in _FISCAL_YEAR.finditer(question):
+        year = int(next(group for group in match.groups() if group))
+        if year not in years:
+            years.append(year)
+    return years
+
+
+def _fallback_periods(question: str, basis: PeriodBasis | None) -> list[PeriodSpec]:
+    """The periods the fallback calculates a metric for.
+
+    Each fiscal year the question names when it names two or more ("revenue in fiscal 2018, and how
+    does it compare with fiscal 2025?"), otherwise the single period ``detect_period`` reads. Before
+    this, only the first year named was calculated, so the second was answered from filing text and
+    could be reported as "not provided" although its XBRL facts exist (the L05/L08 defect class).
+    """
+    period = detect_period(question, basis)
+    if period.kind != "fiscal_year" or _QUARTER.search(question):
+        return [period]
+    years = _named_fiscal_years(question)
+    if len(years) < 2:
+        return [period]
+    return [PeriodSpec(kind="fiscal_year", fiscal_year=year) for year in years]
+
+
 def _fallback_metrics(inputs: PlanningInputs) -> list[str]:
     metrics = detect_metrics(inputs.question, inputs.keyword_map)
     if metrics or not _FISCAL_YEAR.search(inputs.question):
@@ -305,32 +337,35 @@ def fallback_plan(inputs: PlanningInputs, *, industry_scope: list[IssuerRef] | N
     comparison = bool(COMPARISON.search(question))
     if metrics and targets:
         if (comparison or len(targets) >= 2) and 2 <= len(targets) <= 5:
-            period = detect_period(question, inputs.metric_basis.get(metrics[0]))
-            step = _step(
-                1,
-                "compare_metrics",
-                {
-                    "metric_ids": metrics[:6],
-                    "issuer_ciks": [ref.cik for ref in targets],
-                    "period": _period_json(period),
-                },
-                "compare metrics",
-            )
-            return _plan(Intent.comparison, targets, question, [step])
+            periods = _fallback_periods(question, inputs.metric_basis.get(metrics[0]))
+            compare_steps = [
+                _step(
+                    n,
+                    "compare_metrics",
+                    {
+                        "metric_ids": metrics[:6],
+                        "issuer_ciks": [ref.cik for ref in targets],
+                        "period": _period_json(period),
+                    },
+                    "compare metrics",
+                )
+                for n, period in enumerate(periods[:MAX_STEPS], start=1)
+            ]
+            return _plan(Intent.comparison, targets, question, compare_steps)
         steps: list[PlanStep] = []
         for ref in targets:
             for metric in metrics[:MAX_METRIC_STEPS]:
-                if len(steps) >= MAX_STEPS:
-                    break
-                period = detect_period(question, inputs.metric_basis.get(metric))
-                steps.append(
-                    _step(
-                        len(steps) + 1,
-                        "calculate_metric",
-                        {"metric_id": metric, "issuer_cik": ref.cik, "period": _period_json(period)},
-                        f"calculate {metric}",
+                for period in _fallback_periods(question, inputs.metric_basis.get(metric)):
+                    if len(steps) >= MAX_STEPS:
+                        break
+                    steps.append(
+                        _step(
+                            len(steps) + 1,
+                            "calculate_metric",
+                            {"metric_id": metric, "issuer_cik": ref.cik, "period": _period_json(period)},
+                            f"calculate {metric}",
+                        )
                     )
-                )
         return _plan(Intent.financial_metric, targets, question, steps)
     if industry_scope is not None and (INDUSTRY.search(question) or not inputs.scope):
         ciks = [ref.cik for ref in industry_scope]
