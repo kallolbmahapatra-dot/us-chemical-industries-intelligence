@@ -1,0 +1,484 @@
+{
+ "changed_during_export": [],
+ "consistent_snapshot": true,
+ "finished_at_unix": 1795994494.57056,
+ "format": "cii-logical-backup/1",
+ "ok": true,
+ "project_ref": "pkysnwtvyhkrfmlwdxoc",
+ "requests": 215,
+ "schemas": [
+  "cii",
+  "cii_meta"
+ ],
+ "source": {
+  "alembic_revision": "0017",
+  "database_bytes": 106682035,
+  "read_only": "on",
+  "role": "supabase_read_only_user",
+  "server_time": "2026-11-29 23:12:43.024571+00",
+  "server_version": "PostgreSQL 17.12 on aarch64-unknown-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit"
+ },
+ "started_at_unix": 1795993961.122368,
+ "tables": [
+  {
+   "file_bytes": 54702,
+   "file_sha256": "35d652c306059155e35e04dc6804c1dd0004f2cbb86aabbaacac73de9b89e729",
+   "rows": 365,
+   "schema": "cii",
+   "server_checksum": "5ceab425c0489ec1fe1d2376ebe73aed",
+   "server_count": 365,
+   "stable_during_export": true,
+   "table": "answer_evidence"
+  },
+  {
+   "file_bytes": 10392,
+   "file_sha256": "10a0e0ec3df96158a1c0346bcd5eb0f41cf17306aac5780b2d35008c878e7c62",
+   "rows": 18,
+   "schema": "cii",
+   "server_checksum": "e334ca4942a64c2890923e9abeff5a2a",
+   "server_count": 18,
+   "stable_during_export": true,
+   "table": "availability_run"
+  },
+  {
+   "file_bytes": 5815,
+   "file_sha256": "2e3082355bb0916e2a41922662cd879bd3381ad1dabe1f22e232794ea30e06fc",
+   "rows": 185,
+   "schema": "cii",
+   "server_checksum": "bc9b4c870b26dbb7f8f35831aa13b0f4",
+   "server_count": 185,
+   "stable_during_export": true,
+   "table": "calculation_input"
+  },
+  {
+   "file_bytes": 42741,
+   "file_sha256": "a46226dfc579d121e7a930b6a10f34beaf05c4fdaa915c1fbd2d7b81bdb6bc89",
+   "rows": 138,
+   "schema": "cii",
+   "server_checksum": "b1eff4f5014a88a94d04ba7fb59c3125",
+   "server_count": 138,
+   "stable_during_export": true,
+   "table": "calculation_result"
+  },
+  {
+   "file_bytes": 3153,
+   "file_sha256": "d77e9664a54ffdbb0c6937e443af7dfc746aa489b2a997e7941ebdd072afd721",
+   "rows": 29,
+   "schema": "cii",
+   "server_checksum": "0ed965d7ee67c12e37eaa4bc14a21eff",
+   "server_count": 29,
+   "stable_during_export": true,
+   "table": "chat_session"
+  },
+  {
+   "file_bytes": 101369,
+   "file_sha256": "b10ac07e0824763ab168a6496d7aba23c5478044c289e438e3012171fa41cdef",
+   "rows": 3738,
+   "schema": "cii",
+   "server_checksum": "85ebba455e066a0dffd109b153a6b980",
+   "server_count": 3738,
+   "stable_during_export": true,
+   "table": "chunk_index_entry"
+  },
+  {
+   "file_bytes": 711,
+   "file_sha256": "584ccfd896efe84868d69798594300c7f3cad626f196c453ace0a4f5e9cfc0e5",
+   "rows": 3,
+   "schema": "cii",
+   "server_checksum": "4b34db472f47d573d9e56b24f94d11df",
+   "server_count": 3,
+   "stable_during_export": true,
+   "table": "chunker_config"
+  },
+  {
+   "file_bytes": 51,
+   "file_sha256": "184103bfbb2758090ff45877abfde607f8a27f4a65153f452f6be86dc31c2cee",
+   "rows": 0,
+   "schema": "cii",
+   "server_checksum": "d41d8cd98f00b204e9800998ecf8427e",
+   "server_count": 0,
+   "stable_during_export": true,
+   "table": "corpus_document"
+  },
+  {
+   "file_bytes": 51,
+   "file_sha256": "7e3c5f5decb9910f51ca30b55c244b0a23e1355ec1a319bdfa65e1c75ee7baff",
+   "rows": 0,
+   "schema": "cii",
+   "server_checksum": "d41d8cd98f00b204e9800998ecf8427e",
+   "server_count": 0,
+   "stable_during_export": true,
+   "table": "corpus_manifest"
+  },
+  {
+   "file_bytes": 656857,
+   "file_sha256": "a575cb0649e70508b52dc3093c43dc5172bdb724ea9cfb9fa27459babb08d9cc",
+   "rows": 6809,
+   "schema": "cii",
+   "server_checksum": "72192a48a241be4f0886576ba4802507",
+   "server_count": 6809,
+   "stable_during_export": true,
+   "table": "dense_unit"
+  },
+  {
+   "file_bytes": 115114,
+   "file_sha256": "8648c025fd9f2508f50ba472b59a8147778d14600b41129b57a043d36932819b",
+   "rows": 3738,
+   "schema": "cii",
+   "server_checksum": "2b74745851b281113a040391813c033c",
+   "server_count": 3738,
+   "stable_during_export": true,
+   "table": "dense_unit_plan"
+  },
+  {
+   "file_bytes": 499,
+   "file_sha256": "37ae5d63f1f146672edafac1c8e09fc2a75c0869ba36fd243551b86acde076fb",
+   "rows": 1,
+   "schema": "cii",
+   "server_checksum": "cbdb61982be9b305fe4565a876cca1b9",
+   "server_count": 1,
+   "stable_during_export": true,
+   "table": "discovery_run"
+  },
+  {
+   "file_bytes": 4326162,
+   "file_sha256": "7ad9b67edf2aeca2ecbc7cd08f4c5103ac3d70343f0473c5ad8bf2c047dd8934",
+   "rows": 18749,
+   "schema": "cii",
+   "server_checksum": "bb64be7a2b42e92650e3642219a97fb8",
+   "server_count": 18749,
+   "stable_during_export": true,
+   "table": "document_chunk"
+  },
+  {
+   "file_bytes": 64093,
+   "file_sha256": "f6de292ef656eb8cb36893babc344ace9e56b8a33d11e6c03eb13a20bfbf9ab6",
+   "rows": 442,
+   "schema": "cii",
+   "server_checksum": "5dc41378d1e8300a4ba0697d94697cf8",
+   "server_count": 442,
+   "stable_during_export": true,
+   "table": "document_section"
+  },
+  {
+   "file_bytes": 56,
+   "file_sha256": "e144610d901218f2b69487f20633208d7ef4dfb26fdc527d916148f903701c5f",
+   "rows": 0,
+   "schema": "cii",
+   "server_checksum": "d41d8cd98f00b204e9800998ecf8427e",
+   "server_count": 0,
+   "stable_during_export": true,
+   "table": "evaluation_audit_log"
+  },
+  {
+   "file_bytes": 54,
+   "file_sha256": "415463be2947a5da65d7e4ae36816d4e6ab91689b213fe76f24f066e4812ed9e",
+   "rows": 0,
+   "schema": "cii",
+   "server_checksum": "d41d8cd98f00b204e9800998ecf8427e",
+   "server_count": 0,
+   "stable_during_export": true,
+   "table": "evaluation_binding"
+  },
+  {
+   "file_bytes": 51,
+   "file_sha256": "0b6f1949baa39b5157210d1b6bfd174be0cc151c7038af9083d07c791384123c",
+   "rows": 0,
+   "schema": "cii",
+   "server_checksum": "d41d8cd98f00b204e9800998ecf8427e",
+   "server_count": 0,
+   "stable_during_export": true,
+   "table": "evaluation_case"
+  },
+  {
+   "file_bytes": 53,
+   "file_sha256": "a38fe97c4f89664a0f570d2752e7b59d1fd8f9b43cddb1a02fa451a4d181df10",
+   "rows": 0,
+   "schema": "cii",
+   "server_checksum": "d41d8cd98f00b204e9800998ecf8427e",
+   "server_count": 0,
+   "stable_during_export": true,
+   "table": "evaluation_freeze"
+  },
+  {
+   "file_bytes": 53,
+   "file_sha256": "42477a30866a16cf4852b6f797f9c364eacb26a0f49e1136717cd7b1282e59e4",
+   "rows": 0,
+   "schema": "cii",
+   "server_checksum": "d41d8cd98f00b204e9800998ecf8427e",
+   "server_count": 0,
+   "stable_during_export": true,
+   "table": "evaluation_result"
+  },
+  {
+   "file_bytes": 50,
+   "file_sha256": "ea782ce9e80b07dafc7d9f30a0397f2ed925f0b2008f6cff6c9ad2e0256faf21",
+   "rows": 0,
+   "schema": "cii",
+   "server_checksum": "d41d8cd98f00b204e9800998ecf8427e",
+   "server_count": 0,
+   "stable_during_export": true,
+   "table": "evaluation_run"
+  },
+  {
+   "file_bytes": 49,
+   "file_sha256": "756f40be05f5b1940075e67ef6fcc56351276a71c122f76c9518d72f267e6c95",
+   "rows": 0,
+   "schema": "cii",
+   "server_checksum": "d41d8cd98f00b204e9800998ecf8427e",
+   "server_count": 0,
+   "stable_during_export": true,
+   "table": "evidence_pack"
+  },
+  {
+   "file_bytes": 348305,
+   "file_sha256": "fb90e2bd7eb95add3098d6e13c34b0cccd62686cb8d63b0e70395f8480c26da9",
+   "rows": 3293,
+   "schema": "cii",
+   "server_checksum": "bbbff784071361faa2dbc53c12f1ec64",
+   "server_count": 3293,
+   "stable_during_export": true,
+   "table": "filing"
+  },
+  {
+   "file_bytes": 3495,
+   "file_sha256": "6e5ecfc975d60742afa218780ed55ebe74cea0882d6983f06c6372b85f77e1b3",
+   "rows": 40,
+   "schema": "cii",
+   "server_checksum": "b75ab55e029448b0a68244a8aa505d9d",
+   "server_count": 40,
+   "stable_during_export": true,
+   "table": "filing_header_filer"
+  },
+  {
+   "file_bytes": 84089,
+   "file_sha256": "e15977973c6fd1cd48883e4c3b199e150eacaa52c5bb9281fdc68fbe4d83a90f",
+   "rows": 3293,
+   "schema": "cii",
+   "server_checksum": "2ef99a2f9e37161d3ebe861a4ed03fca",
+   "server_count": 3293,
+   "stable_during_export": true,
+   "table": "filing_issuer"
+  },
+  {
+   "file_bytes": 6554522,
+   "file_sha256": "ef5f630914350cde33616d7b6e1765c98df16b6510e60e932f599db6d5aba1b3",
+   "rows": 67595,
+   "schema": "cii",
+   "server_checksum": "a2f7fad4511eb479c9225487dc88919c",
+   "server_count": 67595,
+   "stable_during_export": true,
+   "table": "financial_fact"
+  },
+  {
+   "file_bytes": 51,
+   "file_sha256": "250470b8bac21ae6d61e731133bf5b192fba4d0ecbce6b8c39f2776921a7ac7a",
+   "rows": 0,
+   "schema": "cii",
+   "server_checksum": "d41d8cd98f00b204e9800998ecf8427e",
+   "server_count": 0,
+   "stable_during_export": true,
+   "table": "gold_annotation"
+  },
+  {
+   "file_bytes": 769,
+   "file_sha256": "488cb383f833a8325e882aea9015ad9b41ae2567cc3fb419e23069573d34efc6",
+   "rows": 1,
+   "schema": "cii",
+   "server_checksum": "22c5c68152df449243aa1128745e908a",
+   "server_count": 1,
+   "stable_during_export": true,
+   "table": "index_manifest"
+  },
+  {
+   "file_bytes": 14479,
+   "file_sha256": "4897f444b86610f74e08ee859c1afabc169475b5310146491d79a57f8286cfc2",
+   "rows": 472,
+   "schema": "cii",
+   "server_checksum": "dc8c5f49685d08e3b4597b75aadc5186",
+   "server_count": 472,
+   "stable_during_export": true,
+   "table": "ingestion_event"
+  },
+  {
+   "file_bytes": 49,
+   "file_sha256": "d3cd026ddc15820154667e265ee249eb77942cad54c1f3e4365f4bbd438cafb1",
+   "rows": 0,
+   "schema": "cii",
+   "server_checksum": "d41d8cd98f00b204e9800998ecf8427e",
+   "server_count": 0,
+   "stable_during_export": true,
+   "table": "ingestion_job"
+  },
+  {
+   "file_bytes": 61,
+   "file_sha256": "7f8e1e14c54672b9f21cc063069cf668d3584bb83cd750497ed6376ad26eaab8",
+   "rows": 0,
+   "schema": "cii",
+   "server_checksum": "d41d8cd98f00b204e9800998ecf8427e",
+   "server_count": 0,
+   "stable_during_export": true,
+   "table": "integration_preflight_run"
+  },
+  {
+   "file_bytes": 3306,
+   "file_sha256": "a6ecb39128d3a8b69ca1d718d2f8088371ba52a4ad4df0aa6683b1d2e4451dd8",
+   "rows": 18,
+   "schema": "cii",
+   "server_checksum": "b92d718516e8d61e6a2d46903b42084d",
+   "server_count": 18,
+   "stable_during_export": true,
+   "table": "issuer"
+  },
+  {
+   "file_bytes": 2229,
+   "file_sha256": "eacdd5fc5ce3893f2b55c68e3275ee4ad3606dea27fb6968f6ace4f3838a027b",
+   "rows": 26,
+   "schema": "cii",
+   "server_checksum": "cfe59f5ab8c39d82002c29af1a7227e3",
+   "server_count": 26,
+   "stable_during_export": true,
+   "table": "issuer_alias"
+  },
+  {
+   "file_bytes": 4170,
+   "file_sha256": "2daeecbd4ab750526b172db71d3637774ee9686e2b1d22479adb4d3a4cab1c09",
+   "rows": 25,
+   "schema": "cii",
+   "server_checksum": "cf1f6082fb9a5a04bd7fe93b7e0feeef",
+   "server_count": 25,
+   "stable_during_export": true,
+   "table": "issuer_eligibility_decision"
+  },
+  {
+   "file_bytes": 55,
+   "file_sha256": "64c80ee3928433dbcd8e5904b53904d62945490ab92a8c3333d10ad51ce57797",
+   "rows": 0,
+   "schema": "cii",
+   "server_checksum": "d41d8cd98f00b204e9800998ecf8427e",
+   "server_count": 0,
+   "stable_during_export": true,
+   "table": "issuer_relationship"
+  },
+  {
+   "file_bytes": 1629,
+   "file_sha256": "4d050a143fe33afd61d7fab4859afd76d8b4a47184a0b9b86b15d51fc119ee23",
+   "rows": 18,
+   "schema": "cii",
+   "server_checksum": "97b6834d43d31e5b439c845926770bae",
+   "server_count": 18,
+   "stable_during_export": true,
+   "table": "issuer_sic_observation"
+  },
+  {
+   "file_bytes": 1430,
+   "file_sha256": "6a72a18dbe397e9368e41aaf9fc6bc75f353fe9c2f9f66697548f75a9a63e90e",
+   "rows": 19,
+   "schema": "cii",
+   "server_checksum": "1d7e4bc1b5301b86d4b87941378a6922",
+   "server_count": 19,
+   "stable_during_export": true,
+   "table": "issuer_ticker_observation"
+  },
+  {
+   "file_bytes": 54,
+   "file_sha256": "7fa99658319c450c7184faa081a10bffb841b12fd176d1e93e1f5cb787a5ab18",
+   "rows": 0,
+   "schema": "cii",
+   "server_checksum": "d41d8cd98f00b204e9800998ecf8427e",
+   "server_count": 0,
+   "stable_during_export": true,
+   "table": "late_filing_notice"
+  },
+  {
+   "file_bytes": 54,
+   "file_sha256": "df2d937c90ecc5e01fc44ccb0be69663e1fd65fccef988758e4c2b7639d25472",
+   "rows": 0,
+   "schema": "cii",
+   "server_checksum": "d41d8cd98f00b204e9800998ecf8427e",
+   "server_count": 0,
+   "stable_during_export": true,
+   "table": "model_usage_ledger"
+  },
+  {
+   "file_bytes": 55595,
+   "file_sha256": "7eb98f8909fdaf4cf2a34b64763f1f6a0c0dbdd188d94fba23583091b3db52a2",
+   "rows": 58,
+   "schema": "cii",
+   "server_checksum": "c6b14ffe3cd856b3309e2d4e7fa29c38",
+   "server_count": 58,
+   "stable_during_export": true,
+   "table": "query_run"
+  },
+  {
+   "file_bytes": 37431,
+   "file_sha256": "d83a07e36941fdb033be02303b2f407935693db5fc6d1f42b54c69533d29c60b",
+   "rows": 396,
+   "schema": "cii",
+   "server_checksum": "6e935890e236a1c53bc7e9bc27ac581c",
+   "server_count": 396,
+   "stable_during_export": true,
+   "table": "query_step"
+  },
+  {
+   "file_bytes": 866,
+   "file_sha256": "fbcee3f018deeac5670b746cc11e5c601aaedba2ab68468672565396557f5664",
+   "rows": 56,
+   "schema": "cii",
+   "server_checksum": "8137e46d1c97e99a3f37579e5d750624",
+   "server_count": 56,
+   "stable_during_export": true,
+   "table": "ref_edgar_location_code"
+  },
+  {
+   "file_bytes": 3555,
+   "file_sha256": "ca5c7fe4dd22848b52c6430f6114ddb3eb52bbc9d4cad0ba32cc17e6a9435ae4",
+   "rows": 109,
+   "schema": "cii",
+   "server_checksum": "55a527e69ba1a0d6a65d0de3edc66dbd",
+   "server_count": 109,
+   "stable_during_export": true,
+   "table": "sec_request_log"
+  },
+  {
+   "file_bytes": 28104,
+   "file_sha256": "b9adf2c5acdbe64466b0b10b6cbeec7334061f430f09fa7f27d3738d567b938b",
+   "rows": 199,
+   "schema": "cii",
+   "server_checksum": "b78be484b631b257b6ed29bd2aaa0825",
+   "server_count": 199,
+   "stable_during_export": true,
+   "table": "source_artifact"
+  },
+  {
+   "file_bytes": 22359,
+   "file_sha256": "bd1a0960318de827b104a01b8b700c191b6adecb90cbc9dc11905c762cdc02b1",
+   "rows": 199,
+   "schema": "cii",
+   "server_checksum": "2ee9002b92c6828517610946dc414ca0",
+   "server_count": 199,
+   "stable_during_export": true,
+   "table": "storage_location"
+  },
+  {
+   "file_bytes": 52,
+   "file_sha256": "61cc08cb046409a264020302d8ed37fc71b2c74fae9dd0c8e6e2971f002ebbb7",
+   "rows": 0,
+   "schema": "cii",
+   "server_checksum": "d41d8cd98f00b204e9800998ecf8427e",
+   "server_count": 0,
+   "stable_during_export": true,
+   "table": "worker_heartbeat"
+  },
+  {
+   "file_bytes": 80,
+   "file_sha256": "4d7cfbb5e38dfff35d387f5f9ed2d10816107e0720b86d08c1698926a8db3480",
+   "rows": 1,
+   "schema": "cii_meta",
+   "server_checksum": "86927835d648fcc085a77157b7ab1cec",
+   "server_count": 1,
+   "stable_during_export": true,
+   "table": "alembic_version"
+  }
+ ]
+}

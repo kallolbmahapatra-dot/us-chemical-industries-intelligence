@@ -1,0 +1,9 @@
+{
+ "restore_seconds": 8.0,
+ "tables": 46,
+ "tables_matching": 46,
+ "mismatches": [],
+ "restored_revision": "0017",
+ "source_revision": "0017",
+ "ok": true
+}

@@ -1,0 +1,35 @@
+{
+ "payload_sha256": "b0dcb1723fc873e19981c534d8b7ae5edcae19529200d557d35aaee7aca1ccac",
+ "target": "supabase project pkysnwtvyhkrfmlwdxoc (cii-production)",
+ "pre": [
+  {
+   "role": "supabase_read_only_user",
+   "revision": "0017",
+   "codes": 56,
+   "foreign_codes": 0,
+   "existing_rows_md5": "ce1d2ab621c672c207c0cd9096975c20",
+   "l2": null,
+   "database_bytes": 106682035,
+   "server_time": "2026-11-29 23:23:42.880947+00"
+  }
+ ],
+ "apply": {
+  "http_status": 201,
+  "result": [],
+  "seconds": 1.99,
+  "at_unix": 1795994623.028127
+ },
+ "post": [
+  {
+   "role": "supabase_read_only_user",
+   "revision": "0018",
+   "codes": 309,
+   "foreign_codes": 253,
+   "existing_rows_md5": "ce1d2ab621c672c207c0cd9096975c20",
+   "l2": "IRELAND|IE",
+   "database_bytes": 106747571,
+   "server_time": "2026-11-29 23:23:46.936907+00"
+  }
+ ],
+ "ok": true
+}
