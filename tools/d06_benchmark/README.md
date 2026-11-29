@@ -34,13 +34,22 @@ QDRANT__STORAGE__STORAGE_PATH="$D06_CACHE/qdrant_storage" QDRANT__SERVICE__HTTP_
 
 `<backup_dir>` is the output of `tools/supabase_logical_backup.py export` (read-only).
 
-## What could not be run here
+## Dense half (pinned model, local CPU)
 
-The dense side (BGE vectors) was not measured. The pinned model weights
-(`BAAI/bge-small-en-v1.5`, revision `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`, `onnx/model.onnx`
-LFS sha256 `828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35`) are served from the
-Hugging Face CDN host `us.aws.cdn.hf.co`, which this environment's egress policy refuses, and the IIT
-embedding service is not reachable from it. Weights from an unofficial mirror were not used. The
-dense vectors in `qdrant_bench.py` are seeded placeholders and are used for storage and query cost
-only. To complete the dense measurements, run the same corpus through the IIT embedding service (or
-the pinned weights) and add a dense/hybrid evaluation over `dev_annotations.json`.
+Model: `onnx/model.onnx` of `BAAI/bge-small-en-v1.5` revision `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`
+(SHA-256 `828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35`, 133,093,490 bytes) from
+huggingface.co, placed at `$D06_CACHE/model_5c38/model.onnx` (or `D06_MODEL`); `embed.py` refuses any
+other file. Add `onnxruntime` to the venv.
+
+| Step | Command | Output |
+|---|---|---|
+| 9 | `python canary.py <backup_dir>` | `canary_check.json` (local canary hash vs production's `embedding_canary_hash`) |
+| 10 | `python embed_corpus.py 480` then `python embed_corpus.py --dev-filings-only 384 511` | `$D06_CACHE/vectors_<b>.npy`, `units_<b>.jsonl` |
+| 11 | `python annotate_heldout.py` (pre-registered; committed before step 12) | `heldout_annotations.json` |
+| 12 | `python dense_eval.py dev --qdrant-check` | `dense_results_dev.json` (all systems, paired CIs, Qdrant MaxSim fidelity) |
+| 13 | `python dense_eval.py heldout` (once, after selection) | `dense_results_heldout.json` |
+| 14 | `python live_bindings.py` then `python dense_eval.py live` | `live_bindings.json`, `dense_results_live.json` (acceptance only) |
+| 15 | `python results_table.py dev` | the markdown table of the decision record |
+
+The vectors in `qdrant_bench.py` remain seeded placeholders on purpose: storage size and query cost
+do not depend on vector values. Quality numbers come only from `dense_eval.py`.
