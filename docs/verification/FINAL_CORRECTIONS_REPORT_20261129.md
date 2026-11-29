@@ -13,6 +13,11 @@ production service was read from or written to.
 report against the code and the SEC filings. Its findings are in §14. Where it corrected a statement of this
 report, the statement was changed in place and is marked "(review)".
 
+**Owner decisions (2026-11-29).** The owner decided the open items of §14.7: ASP Isotopes is retained, "principal"
+is restored for Valhi after the segment table was checked, and the six additional evidence corrections were
+reviewed individually and stay pending. Record: §15 and `OWNER_DECISIONS_20261129.md`. Statements changed for these
+decisions are marked "(owner decision)".
+
 ## 1. Starting point
 
 | | |
@@ -29,8 +34,10 @@ report, the statement was changed in place and is marked "(review)".
 |---|---|
 | Code head of the correction pass | `9fd734105d10a981057a845be7e6a06dce68cb1a` |
 | Head after the correction pass | `bd402bacb9b1ebda6bf74a608aae85a843b1872a` (this report's first version; CI run 46184732670: success) |
-| (review) Final head with code, test or data changes | `dbb546d1d46aa6dd87b60b4d2e0386a48089af74` |
-| Report commit | the commit that last changes this file, on top of `dbb546d` (documentation only); its CI run is linked from the PR description |
+| (review) Head with the review's code, test and data changes | `dbb546d1d46aa6dd87b60b4d2e0386a48089af74` |
+| Head after the independent review | `13c62514a65487a16a317dda42cb5f9d2db976c6` (CI run 46197974045: success) |
+| (owner decision) Final head with code, test or data changes | `4da0f1d69d320b85ceb2a2e9c65d135fa99c3992` |
+| Report commit | the commit that last changes this file, on top of `4da0f1d` (documentation only); its CI run is linked from the PR description |
 | PR #31 | open, not merged; head `claude/cii-final-capstone-integration-20261128`, base `claude/zen-pascal-ay5u12` at `3eba71e` |
 
 Commits of this pass (oldest first):
@@ -48,6 +55,8 @@ Commits of this pass (oldest first):
 | `bc43ab5` | B (review) | tests that pin which classification changes re-run availability; handler docstrings reworded (no code change) |
 | `bf2e7f8` | C (review) | ASP Isotopes rationale qualified; independent evidence review record; supersede-and-reimport test |
 | `dbb546d` | D (review) | capstone report: 0018 has run on local and CI disposable databases, never on production |
+| `929f1ac`, `13c6251` | report (review) | §14 of this report; exact wording on the PR description's links |
+| `4da0f1d` | C (owner decision) | ASP Isotopes approval recorded; Valhi "principal" restored with the segment figures; six individual reviews; two tests |
 
 ## 3. Files modified
 
@@ -230,12 +239,14 @@ Outcome:
 * **No classification or business category changed; the company universe is unchanged.** (review) The first
   version of this line added that no filing contradicted a decision and none was sent to owner review. That was
   too strong: the independent review found that the ASP Isotopes rationale overstated its filing (§14.2). The
-  rationale was qualified, the classification was left as it was, and the decision is flagged for the owner.
+  rationale was qualified and the classification was left as it was. (owner decision) On 2026-11-29 the owner
+  approved retaining adjacent / industrial_gases (§15).
 * Three rationales said more than the filing showed and now use the filing's terms: Purebase ("fertilizers" -> soil
   amendments that provide plant nutrients and a crop sun protectant), Valhi ("principal consolidated business" ->
   "Chemicals Segment operated through its majority control of Kronos") and, in the review, ASP Isotopes ("produces
   enriched isotopes" -> reports that commercial production began in 2025, although its risk factors say it has not
-  yet produced commercial quantities).
+  yet produced commercial quantities). (owner decision) For Valhi, "principal" was restored on 2026-11-29 as
+  "principal consolidated operating business, by net sales", after the 10-K's segment table was checked (§15).
 * The three nominated issuers among them (Mativ, TETRA, Compass) and Qnity carry the same new quote in
   `config/issuer_nominations.v1.csv`.
 * Import fix: a review row whose classification, category and rationale were unchanged but whose evidence note
@@ -257,13 +268,13 @@ Outcome:
 | 0000844965 | TETRA TECHNOLOGIES INC | adjacent | industrial_inorganic | 0000844965-26-000015 | 2026-02-25 | [10-K](https://www.sec.gov/Archives/edgar/data/844965/000084496526000015/tti-20251231.htm) | Item 1: “The Completion Fluids & Products Segment manufactures liquid and dry calcium chloride and liquid calcium bromide, zinc bromide, zinc calcium bromide, and sodium bromide for distribution, primarily into energy markets.”<br>Item 1: “Our Water & Flowback Services Segment provides onshore oil and gas operators with comprehensive water management services.” | TETRA manufactures inorganic chemicals (calcium chloride and the bromide clear brine fluids) in one segment and provides oilfield water services in the other: industrial_inorganic, adjacent. | Verified verbatim in the cited filing; decision unchanged |
 | 0001000623 | Mativ Holdings, Inc. | adjacent | plastics_conversion | 0001000623-26-000016 | 2026-02-26 | [10-K](https://www.sec.gov/Archives/edgar/data/1000623/000100062326000016/matv-20251231.htm) | Item 1: “As a specialty materials manufacturing company, Mativ’s primary processes consist of taking basic inputs, such as fibers, resins and chemicals, to create highly engineered media, such as nonwovens, films, specialty paper and netting.”<br>Item 1: “We manufacture an extensive product portfolio that includes highly-engineered polymer, resin and fiber-based substrates, nets, films, adhesive tapes and other nonwovens.” | Mativ converts resins, fibers and chemicals into films, nets, nonwovens and adhesive tapes: plastics_conversion, adjacent. | Verified verbatim in the cited filing; decision unchanged |
 | 0000880242 | BIOLARGO, INC. | adjacent | soaps_detergents_cleaning | 0001437749-26-006926 | 2026-03-04 | [10-K](https://www.sec.gov/Archives/edgar/data/880242/000143774926006926/blgo20251231_10k.htm) | Item 1: “ONM Environmental, Inc., which manufactures, markets, sells and distributes our odor and volatile organic compound ("VOC") control products”<br>Item 1A: “our CupriDyne Clean product line which accounts for 76% of our total revenue.” | BioLargo's subsidiary manufactures odor and VOC control products, and the CupriDyne Clean line is 76% of revenue: a specialty cleaning and odor-control chemicals maker (soaps_detergents_cleaning), adjacent. The earlier quote stopped mid-phrase ('...volatile organic compound'); it is now the complete clause. | Verified verbatim in the cited filing; decision unchanged |
-| 0001921865 | ASP Isotopes Inc. | adjacent | industrial_gases | 0001193125-26-151294 | 2026-04-10 | [10-K](https://www.sec.gov/Archives/edgar/data/1921865/000119312526151294/aspi-20251231.htm) | Item 1: “In addition, in January 2026, we acquired Renergen, which is South Africa’s leading onshore natural gas explorer and the first integrated producer of both liquid helium and LNG (as discussed further below).”<br>Item 1: “We commenced commercial production of enriched isotopes at both of our ASP enrichment facilities located in Pretoria, South Africa during the first half of 2025.”<br>Item 1A: “we have not yet produced any commercial quantities of isotopes” | Renergen's liquid helium is the industrial gas behind the category (industrial_gases, adjacent), and the filing says commercial isotope production commenced in 2025. The same filing qualifies both: Renergen was acquired on 2026-01-06, after the fiscal year the 10-K reports on, and the risk factors say no commercial quantities of isotopes have been produced and no isotope revenue earned. The first version of this rationale ('produces enriched isotopes') overstated the filing and was qualified in the independent review; the decision itself is left to the owner. | Verified verbatim in the cited filing; decision unchanged; **rationale qualified, owner decision required** |
-| 0000031462 | ECOLAB INC. | adjacent | soaps_detergents_cleaning | 0001104659-26-018357 | 2026-02-23 | [10-K](https://www.sec.gov/Archives/edgar/data/31462/000110465926018357/ecl-20251231x10k.htm) | Item 2: “Our manufacturing facilities produce chemical products and equipment for all our operating segments, although Pest Elimination purchases the majority of their products and equipment from outside suppliers.”<br>Item 1: “We believe we are one of the leading suppliers of cleaning and sanitizing products to the global QSR market and the global food retail market.” | Ecolab manufactures chemical products for its segments and sells cleaning and sanitizing products: a chemical formulator (soaps_detergents_cleaning), adjacent. | Verified verbatim in the cited filing; decision unchanged |
-| 0000029915 | DOW CHEMICAL CO /DE/ | core | plastics_resins_elastomers | 0001751788-26-000018 | 2026-02-03 | [10-K](https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm) | Item 1: “The business is a recognized leader in the production, marketing and innovation of polyethylene.”<br>Item 1: “Dow Inc. operates all of its businesses through TDCC, a wholly owned subsidiary, which was incorporated in 1947 under Delaware law and is the successor to a Michigan corporation, of the same name, organized in 1897.” | The combined report (filed by Dow Inc. and TDCC) describes polyethylene production (plastics_resins_elastomers, core), and states that all of Dow's businesses are operated through TDCC. | Verified verbatim in the cited filing; decision unchanged |
-| 0000059255 | VALHI INC /DE/ | core | industrial_inorganic | 0001104659-26-025847 | 2026-03-10 | [10-K](https://www.sec.gov/Archives/edgar/data/59255/000110465926025847/vhl-20251231x10k.htm) | Item 1: “Our Chemicals Segment is operated through our majority control of Kronos. Kronos is a leading global producer and marketer of value-added titanium dioxide pigments.” | Valhi's chemicals business is Kronos's TiO2 pigment production (industrial_inorganic, core). The earlier rationale called it the 'principal' business, which the quoted passage does not state, so the rationale now says only what the filing says (the decision is unchanged). | Verified verbatim in the cited filing; decision unchanged |
-| 0001604665 | Westlake Chemical Partners LP | core | industrial_organic | 0001604665-26-000010 | 2026-03-04 | [10-K](https://www.sec.gov/Archives/edgar/data/1604665/000160466526000010/wlkp-20251231.htm) | Item 1: “OpCo's assets are comprised of three ethylene production facilities, which primarily convert ethane into ethylene and have an aggregate annual capacity of approximately 3.7 billion pounds, and a 200-mile ethylene pipeline. OpCo derives substantially all of its revenue from these ethylene production facilities.” | Westlake Partners' business is OpCo's ethylene production (industrial_organic, core). The ownership passage it cited before remains the evidence of config/issuer_relationships.v1.csv. | Verified verbatim in the cited filing; decision unchanged |
-| 0001101302 | ENTEGRIS INC | adjacent | specialty_chemicals | 0001101302-26-000012 | 2026-02-11 | [10-K](https://www.sec.gov/Archives/edgar/data/1101302/000110130226000012/entg-20251231.htm) | Item 1: “Our portfolio of critical materials includes advanced deposition materials, implant gases, CMP slurries, formulated cleaning chemistries, selective etch chemistries and high-purity wet chemicals.” | Entegris supplies deposition materials, CMP slurries and formulated process chemistries: specialty_chemicals, adjacent (next to filtration and materials-handling products). | Verified verbatim in the cited filing; decision unchanged |
-| 0002058873 | Qnity Electronics, Inc. | adjacent | specialty_chemicals | 0002058873-26-000010 | 2026-02-26 | [10-K](https://www.sec.gov/Archives/edgar/data/2058873/000205887326000010/q-20251231.htm) | Item 1: “For Qnity, our focus lies in delivering high-purity materials (pads and slurries for chemical mechanical planarization, photoresists, cleaning chemistries, etchants) that meet the increasingly stringent demands of performance, energy efficiency and reliability.” | Qnity supplies CMP slurries, photoresists, cleaning chemistries and etchants: specialty_chemicals, adjacent. | Verified verbatim in the cited filing; decision unchanged |
+| 0001921865 | ASP Isotopes Inc. | adjacent | industrial_gases | 0001193125-26-151294 | 2026-04-10 | [10-K](https://www.sec.gov/Archives/edgar/data/1921865/000119312526151294/aspi-20251231.htm) | Item 1: “In addition, in January 2026, we acquired Renergen, which is South Africa’s leading onshore natural gas explorer and the first integrated producer of both liquid helium and LNG (as discussed further below).”<br>Item 1: “We commenced commercial production of enriched isotopes at both of our ASP enrichment facilities located in Pretoria, South Africa during the first half of 2025.”<br>Item 1A: “we have not yet produced any commercial quantities of isotopes” | Renergen's liquid helium is the industrial gas behind the category (industrial_gases, adjacent), and the filing says commercial isotope production commenced in 2025. The same filing qualifies both: Renergen was acquired on 2026-01-06, after the fiscal year the 10-K reports on, and the risk factors say no commercial quantities of isotopes have been produced and no isotope revenue earned. The first version of this rationale ('produces enriched isotopes') overstated the filing and was qualified in the independent review; the owner decided on 2026-11-29 to retain the classification. | Verified verbatim in the cited filing; decision unchanged; rationale qualified; **owner decision 2026-11-29: approved, classification retained** |
+| 0000031462 | ECOLAB INC. | adjacent | soaps_detergents_cleaning | 0001104659-26-018357 | 2026-02-23 | [10-K](https://www.sec.gov/Archives/edgar/data/31462/000110465926018357/ecl-20251231x10k.htm) | Item 2: “Our manufacturing facilities produce chemical products and equipment for all our operating segments, although Pest Elimination purchases the majority of their products and equipment from outside suppliers.”<br>Item 1: “We believe we are one of the leading suppliers of cleaning and sanitizing products to the global QSR market and the global food retail market.” | Ecolab manufactures chemical products for its segments and sells cleaning and sanitizing products: a chemical formulator (soaps_detergents_cleaning), adjacent. | Verified verbatim in the cited filing; decision unchanged; **pending owner approval** |
+| 0000029915 | DOW CHEMICAL CO /DE/ | core | plastics_resins_elastomers | 0001751788-26-000018 | 2026-02-03 | [10-K](https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm) | Item 1: “The business is a recognized leader in the production, marketing and innovation of polyethylene.”<br>Item 1: “Dow Inc. operates all of its businesses through TDCC, a wholly owned subsidiary, which was incorporated in 1947 under Delaware law and is the successor to a Michigan corporation, of the same name, organized in 1897.” | The combined report (filed by Dow Inc. and TDCC) describes polyethylene production (plastics_resins_elastomers, core), and states that all of Dow's businesses are operated through TDCC. | Verified verbatim in the cited filing; decision unchanged; **pending owner approval** |
+| 0000059255 | VALHI INC /DE/ | core | industrial_inorganic | 0001104659-26-025847 | 2026-03-10 | [10-K](https://www.sec.gov/Archives/edgar/data/59255/000110465926025847/vhl-20251231x10k.htm) | Item 1: “Our Chemicals Segment is operated through our majority control of Kronos. Kronos is a leading global producer and marketer of value-added titanium dioxide pigments.”<br>Note 2 segment table, 2025 net sales (in millions): Chemicals $1,859.4, Component products 158.3, Real estate management and development 59.3, Total net sales $2,077.0 | The quote shows the Chemicals Segment is Kronos's titanium dioxide pigment production, operated through Valhi's majority control (50% held directly and 31% through NL, of which Valhi owns 83%). 'Principal consolidated operating business' rests on the Note 2 segment table: Chemicals net sales were 1,859.4 of 2,077.0 million in 2025 (89.5%), 89.7% in 2024 and 86.7% in 2023. It is stated by net sales because the segment's operating result was a loss of 24.5 million in 2025. | Verified verbatim in the cited filing; decision unchanged; "principal" restored on the owner's direction; **pending owner approval** |
+| 0001604665 | Westlake Chemical Partners LP | core | industrial_organic | 0001604665-26-000010 | 2026-03-04 | [10-K](https://www.sec.gov/Archives/edgar/data/1604665/000160466526000010/wlkp-20251231.htm) | Item 1: “OpCo's assets are comprised of three ethylene production facilities, which primarily convert ethane into ethylene and have an aggregate annual capacity of approximately 3.7 billion pounds, and a 200-mile ethylene pipeline. OpCo derives substantially all of its revenue from these ethylene production facilities.” | Westlake Partners' business is OpCo's ethylene production (industrial_organic, core). The ownership passage it cited before remains the evidence of config/issuer_relationships.v1.csv. | Verified verbatim in the cited filing; decision unchanged; **pending owner approval** |
+| 0001101302 | ENTEGRIS INC | adjacent | specialty_chemicals | 0001101302-26-000012 | 2026-02-11 | [10-K](https://www.sec.gov/Archives/edgar/data/1101302/000110130226000012/entg-20251231.htm) | Item 1: “Our portfolio of critical materials includes advanced deposition materials, implant gases, CMP slurries, formulated cleaning chemistries, selective etch chemistries and high-purity wet chemicals.” | Entegris supplies deposition materials, CMP slurries and formulated process chemistries: specialty_chemicals, adjacent (next to filtration and materials-handling products). | Verified verbatim in the cited filing; decision unchanged; **pending owner approval** |
+| 0002058873 | Qnity Electronics, Inc. | adjacent | specialty_chemicals | 0002058873-26-000010 | 2026-02-26 | [10-K](https://www.sec.gov/Archives/edgar/data/2058873/000205887326000010/q-20251231.htm) | Item 1: “For Qnity, our focus lies in delivering high-purity materials (pads and slurries for chemical mechanical planarization, photoresists, cleaning chemistries, etchants) that meet the increasingly stringent demands of performance, energy efficiency and reliability.” | Qnity supplies CMP slurries, photoresists, cleaning chemistries and etchants: specialty_chemicals, adjacent. | Verified verbatim in the cited filing; decision unchanged; **pending owner approval** |
 
 ## 7. Correction D: migration 0018
 
@@ -387,9 +398,10 @@ counts or scopes). The census funnel above eligibility (994,712 SEC filers scann
 was not re-derived: this pass seeded discovery with the 107 eligible issuers instead of the 1.5 GB census download.
 The margin over 100 distinct companies is still one.
 
-(review) Two of the 101 are judgment calls that the evidence review puts before the owner: ASP Isotopes (decision
-required, §14.2) and Purebase (revenue of USD 285,435 and a going-concern statement; already listed among the very
-small companies in the capstone report §1.4). Excluding one of them would leave 100 distinct companies.
+(review) Two of the 101 are judgment calls that the evidence review put before the owner: ASP Isotopes and Purebase
+(revenue of USD 285,435 and a going-concern statement; already listed among the very small companies in the capstone
+report §1.4). (owner decision) ASP Isotopes was retained by the owner on 2026-11-29, so the count stays at 101
+distinct companies with a margin of one; Purebase remains a judgment call.
 
 ## 10. Financial and research regression results
 
@@ -494,7 +506,7 @@ each filing was searched for statements that contradict its rationale. Record:
 |---|---|
 | Filing identity: accession listed in the issuer's own SEC record as a 10-K, with the recorded filing date and document | 13 of 13 (The Dow Chemical Company's is the combined Dow report: the accession is in the SEC records of both registrants, the URL is in Dow Inc.'s directory) |
 | Quotes contiguous and verbatim | 22 of 22, each inside one paragraph or cell, each under the recorded Item heading |
-| Rationale supported, not overstated | 12 of 13. **ASP Isotopes: overstated, now qualified, owner decision required** |
+| Rationale supported, not overstated | 12 of 13. **ASP Isotopes: overstated, now qualified.** (owner decision) Retained by the owner on 2026-11-29 (§15) |
 | Classification or category changed | 0 of 13 (10 changed evidence only; Purebase, Valhi and ASP Isotopes also changed rationale wording). The review file has 154 rows before and after; exactly these 13 rows differ from `e645a03` |
 | Evidence changes supersede and re-import is idempotent | Yes. A catalogue that imported the pre-correction file (rebuilt from the reconciliation; byte-identical to the `e645a03` file, checked against git) imports the current file: 13 imported, 141 skipped, 0 errors; each new decision supersedes the earlier one with the same classification and category; earlier decisions are kept; a third import: 0 imported, 154 skipped. Test `test_the_corrected_rows_supersede_the_earlier_decisions_and_a_reimport_changes_nothing` |
 | Unresolved filings or quotes | none |
@@ -510,7 +522,7 @@ commercial shipments are targeted for 2026. Renergen, the liquid helium and LNG 
 passages were verified verbatim. Action taken: the rationale now states the qualification and the evidence note
 carries the risk-factor sentence. **The classification (adjacent / industrial_gases) was not changed:** the filing
 does not contradict that the company owns an industrial-gas producer, and whether that is enough is a decision for
-the owner, not for this review.
+the owner, not for this review. (owner decision) The owner decided on 2026-11-29: the classification is retained (§15).
 
 #### Owner-review table
 
@@ -524,9 +536,11 @@ the owner, not for this review.
 | TETRA TECHNOLOGIES INC | Yes: 10-K 0000844965-26-000015 in the issuer's SEC record; 2 of 2 quote(s) verbatim. The quotes show one segment manufactures calcium chloride and bromide brines and the other provides oilfield water services. 'Ultra-pure zinc bromide' is in Item 1 ('TETRA PureFlow, an ultra-pure zinc bromide'), not in the quoted sentence. | No (evidence only; stays adjacent / industrial_inorganic) | Requested correction. Confirm. |
 | Mativ Holdings, Inc. | Yes: 10-K 0001000623-26-000016 in the issuer's SEC record; 2 of 2 quote(s) verbatim. The quotes show Mativ converts fibers, resins and chemicals into films, nets, nonwovens and adhesive tapes. The end uses named in the rationale are in Item 1 (segments: filtration media, advanced films; tapes, labels, liners, packaging and healthcare). | No (evidence only; stays adjacent / plastics_conversion) | Requested correction. Confirm. |
 | BIOLARGO, INC. | Yes: 10-K 0001437749-26-006926 in the issuer's SEC record; 2 of 2 quote(s) verbatim. The quotes show the subsidiary manufactures odor and VOC control products and that the CupriDyne Clean line is 76% of revenue. The first quote is a clause of a list (it ends with a semicolon in the filing). The engineering services named in the rationale are in Item 1 (BioLargo Engineering, Science & Technologies, 70% owned). Size: total revenue $7.8M in 2025 ($17.8M in 2024). | No (evidence only; stays adjacent / soaps_detergents_cleaning) | Requested correction. Confirm. |
-| ASP Isotopes Inc. | Yes: 10-K 0001193125-26-151294 in the issuer's SEC record; 3 of 3 quote(s) verbatim. The quotes are verbatim, but the first rationale ('produces enriched isotopes') overstated the filing as a whole: its risk factors say no commercial quantities of isotopes have been produced and no isotope revenue earned, first commercial shipments are targeted for 2026, and Renergen (the helium and LNG producer behind the industrial_gases category) was acquired on 2026-01-06, after the fiscal year the 10-K reports on. The rationale and the evidence note now say so; the classification was not changed. | No (evidence and rationale wording; stays adjacent / industrial_gases) | Requested correction. DECISION REQUIRED: is an industrial-gas business acquired after the reporting period, next to a development-stage isotope business, enough for adjacent / industrial_gases? |
+| ASP Isotopes Inc. | Yes: 10-K 0001193125-26-151294 in the issuer's SEC record; 3 of 3 quote(s) verbatim. The quotes are verbatim, but the first rationale ('produces enriched isotopes') overstated the filing as a whole: its risk factors say no commercial quantities of isotopes have been produced and no isotope revenue earned, first commercial shipments are targeted for 2026, and Renergen (the helium and LNG producer behind the industrial_gases category) was acquired on 2026-01-06, after the fiscal year the 10-K reports on. The rationale and the evidence note now say so; the classification was not changed. | No (evidence and rationale wording; stays adjacent / industrial_gases) | Requested correction. (owner decision) **APPROVED 2026-11-29: retained as adjacent / industrial_gases** (§15). The question put to the owner was whether an industrial-gas business acquired after the reporting period, next to a development-stage isotope business, is enough. |
 
-**Six additional corrections (not requested: owner approval required)**
+**Six additional corrections (not requested: owner approval required).** (owner decision) Reviewed individually on
+2026-11-29 at the owner's request; all six remain pending owner approval (§15). For Valhi, "principal" has been
+restored as directed.
 
 | Company | Evidence verified | Classification changed? | Owner review |
 |---|---|---|---|
@@ -555,6 +569,9 @@ whatever the link text; links to Actions runs are not affected. The relative lin
 back from the API). How GitHub renders them on the PR page was not observed, because the repository is not
 publicly readable from this environment; the owner should confirm them with one click. The file paths are also
 given in plain text in the description.
+
+(owner decision) On 2026-11-29 the description's owner-review items and its CI line were brought up to date with
+the decisions of §15 (the description only).
 
 ### 14.4 Migration 0018
 
@@ -598,13 +615,14 @@ from the PR description, which was updated after that run finished.
 
 ### 14.7 Owner decisions and remaining risks
 
-1. **ASP Isotopes**: decide whether adjacent / industrial_gases stands (§14.2). The evidence is on record; the
-   classification is unchanged.
+1. **ASP Isotopes**: (owner decision) decided on 2026-11-29: adjacent / industrial_gases is retained (§15). The
+   question was whether that classification stands; the evidence and the limitations stay on record.
 2. **Six additional evidence corrections** not requested by the review need the owner's approval: Ecolab, The Dow
-   Chemical Company, Valhi, Westlake Chemical Partners, Entegris, Qnity. For Valhi the reworded rationale dropped
-   "principal"; the filing's segment table would support restoring it.
-3. **Universe margin**: 101 distinct companies, margin of one. ASP Isotopes and Purebase are judgment calls; excluding
-   one leaves 100.
+   Chemical Company, Valhi, Westlake Chemical Partners, Entegris, Qnity. (owner decision) Reviewed individually on
+   2026-11-29 (§15); approval is still pending for all six. For Valhi, "principal" has been restored with the
+   segment figures.
+3. **Universe margin**: 101 distinct companies, margin of one. (owner decision) ASP Isotopes is retained; Purebase
+   remains a judgment call, and excluding it would leave 100.
 4. **Other decisions**: the 95 core or adjacent decisions outside these 13 were not re-read against their whole
    filings. A verbatim quote alone does not rule out a qualification elsewhere in a filing, as ASP Isotopes shows.
 5. **Migration 0018** has to be applied to production, owner-authorised, before a census bootstrap there.
@@ -617,14 +635,105 @@ was merged, released or published. What was read from outside: SEC EDGAR, public
 with a generic User-Agent; GitHub, this repository's PR and Actions data. What was written outside this
 repository's branch: the description of PR #31. PR #31 remains open and unmerged.
 
+## 15. Owner decisions of 2026-11-29
+
+The owner decided the open items of §14.7. The full record, with the Valhi figures and the six individual reviews,
+is `OWNER_DECISIONS_20261129.md`; the status of each corrected decision is in
+`classification_evidence_reconciliation_20261129.json` (`owner_decision`).
+
+| Item | Owner decision | What was done |
+|---|---|---|
+| ASP Isotopes | Retain adjacent / industrial_gases | **Approved and recorded.** Classification, category, rationale and evidence are unchanged. |
+| Valhi | Restore "principal" if the original segment table supports it | **Verified against the 10-K and restored.** Classification and category unchanged. |
+| Ecolab, The Dow Chemical Company, Westlake Chemical Partners, Entegris, Qnity, Valhi | Review individually | **Reviewed. All six remain pending owner approval.** Nothing was approved, rejected or changed on the strength of the reviews. |
+
+### 15.1 ASP Isotopes: approved, retained
+
+The classification is retained as an owner decision on the company's current portfolio, with the filing's
+limitations kept on record. The temporal distinction, each point verified verbatim in the 10-K:
+
+* the 10-K reports on the fiscal year ended 2025-12-31;
+* the Renergen acquisition was completed on 2026-01-06, after that year, so Renergen is not part of fiscal 2025
+  operating revenue;
+* Renergen's liquid helium business is what supports the industrial-gases classification today;
+* the risk factors say "we have not yet produced any commercial quantities of isotopes"; the filing targets the
+  first commercial shipments for 2026.
+
+The review file has no owner-approval column and none was added: the approval is recorded in the existing status
+field of the verification record, in the reconciliation, in `OWNER_DECISIONS_20261129.md` and here.
+
+### 15.2 Valhi: "principal" restored
+
+Read again from the 10-K (accession 0001104659-26-025847), in the visible table of Note 2 – Business and geographic
+segments and in the filing's tagged values, which agree. Net sales, USD millions:
+
+| Segment | 2023 | 2024 | 2025 |
+|---|---:|---:|---:|
+| Chemicals | 1,666.5 | 1,887.1 | 1,859.4 |
+| Component products | 161.3 | 145.9 | 158.3 |
+| Real estate management and development | 93.9 | 71.8 | 59.3 |
+| Total net sales (consolidated) | 1,921.7 | 2,104.8 | 2,077.0 |
+
+For 2025: 1,859.4 + 158.3 + 59.3 = 2,077.0, equal to consolidated net sales; 1,859.4 / 2,077.0 = 89.5%. The figures
+of §14.2 are confirmed, and the Chemicals figure is reported by the filing, not only implied. One qualification
+from the same note is on record: the Chemicals Segment had an operating loss of 24.5 in 2025 (income of 138.5 in
+2024, a loss of 41.1 in 2023), while real estate earned 65.2. "Principal" is therefore stated by net sales.
+
+Rationale now on record: "Valhi is a holding company whose principal consolidated operating business, by net sales
+(about 90% of 2025 consolidated net sales), is its Chemicals Segment, operated through its majority control of
+Kronos Worldwide, a leading global producer of titanium dioxide pigments; it is the parent of catalogued Kronos and
+is counted once with it." The evidence note keeps the verified quote and cites the 2025 figures.
+
+### 15.3 The six additional evidence corrections: reviewed, pending
+
+Each was read against its whole filing: business substance, materiality from segment revenue, ownership and
+reporting period, and statements that qualify or contradict the rationale. No objectively demonstrable factual error
+was found, so nothing was changed. The reviews are in `OWNER_DECISIONS_20261129.md` §4.
+
+| Company | Classification | Materiality (fiscal 2025 net sales, USD millions) | Main counter-evidence | Recommendation | Owner approval |
+|---|---|---|---|---|---|
+| Ecolab | adjacent / soaps_detergents_cleaning | 16,081.2; product and equipment 78.5%, service and lease 21.5%; Global Water 49.6%, Institutional & Specialty 38.0% | About a fifth of sales is services; the largest segment is water treatment, not cleaning products | Approve | **Pending** |
+| The Dow Chemical Company | core / plastics_resins_elastomers | 39,968; Packaging & Specialty Plastics 50.0%, Industrial Intermediates & Infrastructure 27.9%, Performance Materials & Coatings 20.4% | None found | Approve | **Pending** |
+| Westlake Chemical Partners | core / industrial_organic | 1,166.7, all from ethylene production; 88.6% sold to Westlake | Captive to its sponsor; economic interest in the operating company is 22.8% (counted once with Westlake) | Approve | **Pending** |
+| Entegris | adjacent / specialty_chemicals | 3,196.6; Materials Solutions 44.0%, Advanced Purity Solutions 56.3% | The larger segment is filtration and handling products, not chemicals (argues against core, fits adjacent) | Approve | **Pending** |
+| Qnity | adjacent / specialty_chemicals | 4,754; Semiconductor Technologies 55.6%, Interconnect Solutions 44.4% | Ten months of fiscal 2025 are carve-out figures from before the separation from DuPont | Approve | **Pending** |
+| Valhi | core / industrial_inorganic | 2,077.0; Chemicals 89.5% | Operating loss in Chemicals in 2025; a holding company whose chemical business is a consolidated, separately catalogued subsidiary | Approve | **Pending** |
+
+### 15.4 Changes, tests and CI
+
+Changed: one row of `config/classification_reviews.v1.csv` (Valhi's rationale and evidence note); the verification
+record, the reconciliation and a note on the independent review record; `OWNER_DECISIONS_20261129.md`; two tests in
+`tests/unit/catalogue/test_classification_reviews_file.py`
+(`test_valhi_principal_rests_on_the_recorded_segment_figures`,
+`test_owner_decisions_are_recorded_for_every_corrected_decision`). Corrections A and B were not touched; no test was
+weakened.
+
+| Check | Result |
+|---|---|
+| `pytest tests/unit/catalogue tests/unit/cli` (review file, evidence import and supersession, re-import, bootstrap) | 242 passed |
+| Full suite with PostgreSQL 16.15, at the owner-decision changes | **5,871 passed, 0 failed, 0 skipped** in 228 s (two tests added) |
+| `uv lock --check`; ruff; strict mypy (241 files); three contract checks; compose validation | all pass |
+| CI [run 46256808096](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/46256808096) on `4da0f1d` (GitHub tests the merge of `4da0f1d` into the base `3eba71e`) | all four jobs succeeded. `unit-tests`: 5,712 passed, 159 skipped (every skip needs a database), then ruff, strict mypy, the contract checks and compose validation; `postgres-tests`: **5,871 passed**, 0 failed, 0 skipped; `production-image`; `security-scans`. The totals were read from the job logs. |
+
+The commit that adds this section changes documentation only (this report and one sentence of the reconciliation
+record, which said the ASP Isotopes decision was still left to the owner). Its CI run is linked from the PR
+description, not from here, because a report cannot cite the run of its own commit.
+
+### 15.5 Production and PR
+
+No production database, Qdrant collection, Render setting, R2 bucket, secret or environment variable was read or
+changed. Migration 0018 was not applied to production; no census bootstrap was run and no production index was
+activated; nothing was merged, deployed or released. PR #31 remains open and unmerged on the same base branch.
+
 ## Unresolved
 
-(review) Nothing of the five corrections is left open in code. What remains is for the owner (details in §14.7):
+(owner decision) Nothing of the five corrections is left open in code, and ASP Isotopes is decided (retained). What
+remains for the owner:
 
-* **ASP Isotopes**: its classification (adjacent / industrial_gases) needs an owner decision; the rationale was
-  qualified, the classification was not changed.
-* **Six additional evidence corrections** (Ecolab, The Dow Chemical Company, Valhi, Westlake Chemical Partners,
-  Entegris, Qnity) were not requested by the review and need the owner's approval.
-* **The margin over 100 distinct companies is one**; ASP Isotopes and Purebase are among the judgment calls.
+* **Six additional evidence corrections** (Ecolab, The Dow Chemical Company, Westlake Chemical Partners, Entegris,
+  Qnity, Valhi): reviewed individually, recommendation "approve" in each case, **approval pending** (§15.3).
+* **Valhi**: confirm that a holding company is core on the strength of its consolidated, separately catalogued
+  subsidiary (the wording is restored as directed; the count of distinct companies does not depend on the answer).
+* **The margin over 100 distinct companies is one**; Purebase remains a judgment call.
 * **The other 95 core or adjacent decisions** were not re-read against their whole filings.
 * **Migration 0018** has not been applied to production; it has to be, owner-authorised, before a census bootstrap there.
