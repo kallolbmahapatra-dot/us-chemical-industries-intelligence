@@ -275,10 +275,11 @@
    "previous_rationale": null,
    "previous_note": "SEC 10-K 0001104659-26-018357 (filed 2026-02-23), Item 1: \"we are a global leader in water, hygiene and infection prevention solutions and services that protect people and the resources vital to life.\" https://www.sec.gov/Archives/edgar/data/31462/000110465926018357/ecl-20251231x10k.htm",
    "owner_decision": {
-    "status": "pending owner approval",
-    "date": null,
-    "decision": null,
-    "note": "evidence correction not requested by the PR review; individual review of 2026-11-29 in docs/verification/OWNER_DECISIONS_20261129.md"
+    "status": "approved",
+    "date": "2026-11-30",
+    "decision": "approve adjacent / soaps_detergents_cleaning",
+    "note": "approved as recommended by the owner on 2026-11-30 (docs/decisions/ADR-0019-owner-authorization-capstone-launch-20261130.md §1); individual review of 2026-11-29 in docs/verification/OWNER_DECISIONS_20261129.md §4",
+    "qualification": "Ecolab's largest segment is Global Water (49.6% of 2025 net sales); the owner nevertheless approves the recommended adjacent classification and the category label."
    }
   },
   {
@@ -307,10 +308,10 @@
    "previous_rationale": null,
    "previous_note": "SEC 10-K 0001751788-26-000018 (filed 2026-02-03), Item 1: \"Dow Inc. operates all of its businesses through TDCC, a wholly owned subsidiary, which was incorporated in 1947 under Delaware law and is the successor to a Michigan corporation, of the same name, organized in 1897.\" https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm",
    "owner_decision": {
-    "status": "pending owner approval",
-    "date": null,
-    "decision": null,
-    "note": "evidence correction not requested by the PR review; individual review of 2026-11-29 in docs/verification/OWNER_DECISIONS_20261129.md"
+    "status": "approved",
+    "date": "2026-11-30",
+    "decision": "approve core / plastics_resins_elastomers",
+    "note": "approved as recommended by the owner on 2026-11-30 (docs/decisions/ADR-0019-owner-authorization-capstone-launch-20261130.md §1); individual review of 2026-11-29 in docs/verification/OWNER_DECISIONS_20261129.md §4"
    }
   },
   {
@@ -335,11 +336,11 @@
    "previous_rationale": "Valhi is a holding company whose principal consolidated business is titanium dioxide pigments through its majority-owned subsidiary Kronos Worldwide; it is the parent of catalogued Kronos and is counted once with it.",
    "previous_note": "SEC 10-K 0001104659-26-025847 (filed 2026-03-10), Item 1: \"Valhi, Inc. (NYSE: VHI) is primarily a holding company. We operate through our wholly-owned and majority-owned subsidiaries, including NL Industries, Inc., Kronos Worldwide, Inc., CompX International Inc., Basic Management, Inc. and The LandWell Company.\" https://www.sec.gov/Archives/edgar/data/59255/000110465926025847/vhl-20251231x10k.htm",
    "owner_decision": {
-    "status": "pending owner approval",
-    "date": null,
-    "decision": null,
-    "note": "evidence correction not requested by the PR review; individual review of 2026-11-29 in docs/verification/OWNER_DECISIONS_20261129.md",
-    "direction": "2026-11-29: restore the word 'principal' if the original segment table supports it; verified against the filing and restored. The evidence correction itself stays pending."
+    "status": "approved",
+    "date": "2026-11-30",
+    "decision": "approve core / industrial_inorganic",
+    "note": "approved as recommended by the owner on 2026-11-30 (docs/decisions/ADR-0019-owner-authorization-capstone-launch-20261130.md §1); individual review of 2026-11-29 in docs/verification/OWNER_DECISIONS_20261129.md §4",
+    "qualification": "Accepted on the basis that Chemicals was about 89.5% of 2025 consolidated net sales; Valhi is primarily a holding company and 'principal' holds by net sales, not by operating result (2025 Chemicals operating loss USD 24.5 million)."
    },
    "intermediate_rationale": "Valhi is a holding company whose Chemicals Segment is operated through its majority control of Kronos Worldwide, a leading global producer of titanium dioxide pigments; it is the parent of catalogued Kronos and is counted once with it.",
    "segment_net_sales": {
@@ -414,10 +415,10 @@
    "previous_rationale": null,
    "previous_note": "SEC 10-K 0001604665-26-000010 (filed 2026-03-04), Item 1: \"As of December 31, 2025, Westlake held a 77.2% limited partner interest in OpCo and held a 40.1% limited partner interest in us (consisting of 14,122,230 common units), our general partner interest and our incentive distribution rights.\" https://www.sec.gov/Archives/edgar/data/1604665/000160466526000010/wlkp-20251231.htm",
    "owner_decision": {
-    "status": "pending owner approval",
-    "date": null,
-    "decision": null,
-    "note": "evidence correction not requested by the PR review; individual review of 2026-11-29 in docs/verification/OWNER_DECISIONS_20261129.md"
+    "status": "approved",
+    "date": "2026-11-30",
+    "decision": "approve core / industrial_organic",
+    "note": "approved as recommended by the owner on 2026-11-30 (docs/decisions/ADR-0019-owner-authorization-capstone-launch-20261130.md §1); individual review of 2026-11-29 in docs/verification/OWNER_DECISIONS_20261129.md §4"
    }
   },
   {
@@ -442,10 +443,10 @@
    "previous_rationale": null,
    "previous_note": "SEC 10-K 0001101302-26-000012 (filed 2026-02-11), Item 1: \"is a leading supplier of critical advanced materials and process solutions for the semiconductor and other high-technology industries.\" https://www.sec.gov/Archives/edgar/data/1101302/000110130226000012/entg-20251231.htm",
    "owner_decision": {
-    "status": "pending owner approval",
-    "date": null,
-    "decision": null,
-    "note": "evidence correction not requested by the PR review; individual review of 2026-11-29 in docs/verification/OWNER_DECISIONS_20261129.md"
+    "status": "approved",
+    "date": "2026-11-30",
+    "decision": "approve adjacent / specialty_chemicals",
+    "note": "approved as recommended by the owner on 2026-11-30 (docs/decisions/ADR-0019-owner-authorization-capstone-launch-20261130.md §1); individual review of 2026-11-29 in docs/verification/OWNER_DECISIONS_20261129.md §4"
    }
   },
   {
@@ -470,10 +471,10 @@
    "previous_rationale": null,
    "previous_note": "SEC 10-K 0002058873-26-000010 (filed 2026-02-26), Item 1: \"Qnity is one of the largest global leaders in materials and solutions for the semiconductor and electronics industries.\" https://www.sec.gov/Archives/edgar/data/2058873/000205887326000010/q-20251231.htm",
    "owner_decision": {
-    "status": "pending owner approval",
-    "date": null,
-    "decision": null,
-    "note": "evidence correction not requested by the PR review; individual review of 2026-11-29 in docs/verification/OWNER_DECISIONS_20261129.md"
+    "status": "approved",
+    "date": "2026-11-30",
+    "decision": "approve adjacent / specialty_chemicals",
+    "note": "approved as recommended by the owner on 2026-11-30 (docs/decisions/ADR-0019-owner-authorization-capstone-launch-20261130.md §1); individual review of 2026-11-29 in docs/verification/OWNER_DECISIONS_20261129.md §4"
    }
   }
  ]
