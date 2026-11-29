@@ -114,7 +114,12 @@ class MetricCell(ApiModel):
 
 
 class ComparisonRequest(RequestModel):
-    ciks: list[CIK] = Field(min_length=2, max_length=12)
+    ciks: list[CIK] = Field(
+        min_length=2,
+        max_length=5,
+        description="2 to 5 issuers (Capabilities.max_selected_issuers). 1.1.0 documented 12; the backend has always "
+        "enforced 5, and 1.2.0 states the enforced limit.",
+    )
     metric_ids: list[str] = Field(min_length=1, max_length=30)
     period: PeriodSelector = Field(default_factory=PeriodSelector)
 

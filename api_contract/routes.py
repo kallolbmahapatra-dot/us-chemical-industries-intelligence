@@ -48,7 +48,7 @@ from .models.system import (
     SystemStatusResponse,
 )
 
-API_VERSION = "1.1.0"  # 1.1.0: ADR-0018 session amendment, documented 422s, Capabilities.max_selected_issuers
+API_VERSION = "1.2.0"  # 1.2.0: enforced selection/comparison caps (5), ServiceLimits.queries_per_hour, Capabilities.conversation_context; 1.1.0: ADR-0018 session amendment, documented 422s, Capabilities.max_selected_issuers
 BASE_PATH = "/api/v1"
 SESSION_HEADER = "X-CII-Session"
 REQUEST_ID_HEADER = "X-Request-ID"

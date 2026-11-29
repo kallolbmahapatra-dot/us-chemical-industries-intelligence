@@ -125,7 +125,7 @@ def test_more_than_five_research_ready_selected_issuers_are_refused(client: Test
 
 def test_not_research_ready_and_excluded_selections_are_left_out_not_refused(client: TestClient) -> None:
     headers = _accepted(client)
-    body = {"question": "Risk factors?", "selected_ciks": [*READY[:5], NOT_READY, EXCLUDED]}
+    body = {"question": "Risk factors?", "selected_ciks": [*READY[:3], NOT_READY, EXCLUDED]}
     response = client.post(f"{API}/research/queries", json=body, headers=headers)
     assert response.status_code == 202, response.text
     assert response.json()["data"]["status"] == "queued" and response.json()["data"]["deadline_seconds"] == 390

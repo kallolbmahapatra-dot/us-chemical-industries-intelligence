@@ -332,14 +332,17 @@ def test_out_of_scope_question_is_rejected_as_out_of_scope(app):
 
 
 # ------------------------------------------------------------------------------------------ follow-ups, filters, context
-def test_follow_up_is_linked_to_the_previous_question(app, env):
+def test_a_suggested_follow_up_is_asked_as_an_independent_question(app, env):
+    # Contract 1.2.0: the backend reports conversation_context = false (earlier questions are not used
+    # as context), so the UI does not send conversation fields it would ignore, and says so.
     open_research(app, "MRDP")
     ask(app, RISK_Q)
-    first = app.session_state["cii.turns"][0].state.query_id
     next(b for b in app.button if b.key.endswith("-fu-0")).click().run()
     turns = app.session_state["cii.turns"]
-    assert len(turns) == 2 and turns[1].request.follow_up_of == first
-    assert turns[1].request.conversation_id == turns[0].request.conversation_id
+    assert len(turns) == 2 and turns[1].answer is not None
+    assert turns[1].request.follow_up_of is None and turns[1].request.conversation_id is None
+    assert turns[0].request.conversation_id is None
+    assert "Each question is answered on its own" in all_text(app)
 
 
 def test_only_the_latest_answer_offers_follow_ups(app):
