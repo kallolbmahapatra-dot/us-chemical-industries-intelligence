@@ -1,0 +1,46 @@
+{
+ "answer_evidence_all_runs": {
+  "by_source": {
+   "both": 283,
+   "dense_only": 9,
+   "lexical_only": 36
+  },
+  "dense_rank": {
+   "max": 80,
+   "n": 292,
+   "over_20": 50,
+   "over_30": 32,
+   "p90": 31
+  },
+  "items": 328,
+  "lexical_rank": {
+   "max": 77,
+   "n": 319,
+   "over_20": 51,
+   "over_30": 26,
+   "p90": 27
+  }
+ },
+ "live_regression_verified_citations": {
+  "by_source": {
+   "both": 60,
+   "lexical_only": 1
+  },
+  "dense_rank": {
+   "max": 35,
+   "n": 60,
+   "over_20": 7,
+   "over_30": 2,
+   "p90": 21
+  },
+  "items": 61,
+  "lexical_rank": {
+   "max": 39,
+   "n": 61,
+   "over_20": 6,
+   "over_30": 3,
+   "p90": 20
+  }
+ },
+ "source": "production c2_v1_e1 (dense_k=40, lexical_k=40, rrf_k=60, MaxSim) \u2014 observational"
+}
