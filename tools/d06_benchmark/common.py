@@ -14,6 +14,8 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from cii.platform.models.tokenizer import KNOWN_REVISIONS
+
 REPO = Path(__file__).resolve().parents[2]
 CACHE = Path(
     os.environ.get(
@@ -25,8 +27,8 @@ CACHE = Path(
 EVIDENCE = REPO / "docs" / "verification" / "capstone_20261130" / "d06_benchmark"
 USER_AGENT = "CII-D06-benchmark research-bot@example.invalid"
 TOKENIZER_PATH = REPO / "config" / "models" / "bge-small-en-v1.5" / "tokenizer.json"
-TOKENIZER_SHA256 = "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
-TOKENIZER_REVISION = "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"  # HF commit whose file has this hash
+# The pinned artifact: SHA-256 -> Hugging Face revision, from the single source the application uses.
+TOKENIZER_SHA256, TOKENIZER_REVISION = next(iter(KNOWN_REVISIONS.items()))
 QDRANT_URL = os.environ.get("D06_QDRANT_URL", "http://127.0.0.1:16333")  # local, loopback only
 
 _lock = threading.Lock()
@@ -52,7 +54,7 @@ def sec_get(url: str, *, min_interval: float = 0.26) -> bytes:
                 if response.headers.get("Content-Encoding") == "gzip":
                     data = gzip.decompress(data)
             break
-        except Exception:  # noqa: BLE001 - bounded retry of a public read
+        except Exception:
             if attempt == 3:
                 raise
             time.sleep(2 ** attempt)
