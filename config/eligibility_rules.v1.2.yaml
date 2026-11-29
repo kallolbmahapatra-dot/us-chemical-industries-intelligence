@@ -1,0 +1,161 @@
+# CII issuer eligibility rules — v1.2.0 (owner decisions of 2026-11-28 applied to v1.1.0-proposed).
+#
+# The sealed proposal config/eligibility_rules.v1.1.proposed.yaml is unchanged and stays the baseline.
+# This file is the version the application loads. What changed, and which owner decision it records:
+#
+# * D-03 (classification policy): three outcomes. core = directly manufactures or produces chemicals;
+#   adjacent = operates a defensible chemical-related business (industrial gases, specialty materials,
+#   chemical-based consumer products, coatings, cleaning products, ingredients, chemical distribution
+#   with processing); excluded = unrelated business, shell, development-stage issuer without commercial
+#   operations, or an issuer whose inclusion would distort the industry dataset.
+#   `category_to_classification` stays the default (and the only outcome a rule may decide);
+#   `manual_review_outcomes` lists what an evidence-backed review may record for each category.
+# * D-05 (consumer products): personal-care and consumer chemical products are adjacent.
+# * D-06 (supplemental SICs): 3080, 3081, 3086, 3089 and 5160 are discovered, plus 2990 (formulated
+#   lubricants and process fluids). A supplemental SIC is never approved by rule: every issuer found
+#   through one is `review_required` until a reviewer decides it from the issuer's own filing.
+# * Nominations: issuers whose SEC SIC lies outside every discovery range but whose own annual report
+#   describes a chemical business are listed, with their evidence, in config/issuer_nominations.v1.csv.
+#
+# SIC investigation behind the discovery scope (SEC bulk submissions, 2026-11-28; active = original
+# 10-K filed since 2025-06-01): 3080: 1 active filer; 3081: 1; 3086: 1; 3089: 9; 5160: 2; 2990: 2.
+# Investigated and NOT added as a range because most filers are unrelated (reviewed issuer by issuer
+# instead, see the nominations file): 1400 (18 active: aggregates, uranium, metals), 2400, 2611, 2621,
+# 2911, 0100, 5200, 3470, 3674, 3728, 5030, 5080, 1311.
+version: "1.2.0"
+baseline_reference: "config/eligibility_rules.v1.1.proposed.yaml@1.1.0-proposed"
+
+discovery:
+  sic_range: {from: 2800, to: 2899}
+  hard_exclusions: ["2833", "2834", "2835", "2836"]       # [B] pharmaceutical / biotech / diagnostics
+  supplemental_sics: ["2990", "3080", "3081", "3086", "3089", "5160"]     # D-06 (+2990)
+  nominations_file: "config/issuer_nominations.v1.csv"   # cik, name, sic, rationale, reviewer, date
+  include_known_issuers: true                             # always re-evaluate catalogued CIKs
+
+classification_values: [core, adjacent, excluded, review_required]
+
+# Provisional category and default classification from SEC SIC (SEC SIC list verified 2026-11-23).
+sic_defaults:
+  "2800": {business_category: unknown,                     default: review_required, reason: GENERIC_CHEMICALS_SIC}          # D-04
+  "2810": {business_category: industrial_inorganic,        default: core}
+  "2820": {business_category: plastics_resins_elastomers,  default: core}
+  "2821": {business_category: plastics_resins_elastomers,  default: core}
+  "2840": {business_category: soaps_detergents_cleaning,   default: review_required, candidate: adjacent, reason: CONSUMER_PRODUCTS_POSSIBLE}
+  "2842": {business_category: soaps_detergents_cleaning,   default: review_required, candidate: adjacent, reason: CONSUMER_PRODUCTS_POSSIBLE}
+  "2844": {business_category: personal_care_consumer,      default: review_required, candidate: adjacent, reason: CONSUMER_PRODUCTS_LIKELY}
+  "2851": {business_category: paints_coatings,             default: adjacent}                                                                 # D-02
+  "2860": {business_category: industrial_organic,          default: core}
+  "2870": {business_category: agricultural_chemicals,      default: core}
+  "2890": {business_category: specialty_chemicals,         default: core}
+  "2891": {business_category: adhesives_sealants,          default: core}                                                                     # D-04
+  # Supplemental SICs: a suggested category only; the SUPPLEMENTAL_SIC reason code is added by the engine.
+  "2990": {business_category: unknown,                     default: review_required}
+  "3080": {business_category: plastics_conversion,         default: review_required}
+  "3081": {business_category: plastics_conversion,         default: review_required}
+  "3086": {business_category: plastics_conversion,         default: review_required}
+  "3089": {business_category: plastics_conversion,         default: review_required}
+  "5160": {business_category: chemical_distribution,       default: review_required}
+  other_in_range: {business_category: unknown,             default: review_required, reason: SIC_NOT_IN_SEC_LIST}
+
+# Default classification of each business category (the only outcome a rule-based decision may reach).
+category_to_classification:
+  core: [industrial_inorganic, plastics_resins_elastomers, industrial_organic, agricultural_chemicals, specialty_chemicals, adhesives_sealants]
+  adjacent: [paints_coatings, soaps_detergents_cleaning, surface_active_agents, industrial_gases, specialty_ingredients, personal_care_consumer, chemical_distribution]
+  review_required: [plastics_conversion, unknown]
+  excluded: [diversified_limited_chemical, pharma_biotech_diagnostics, pure_distribution, retail, services, non_operating_entity]
+
+# Outcomes an evidence-backed manual review may record for each business category (D-03).
+# * A core category may be recorded as adjacent when the issuer's own filing shows that chemical
+#   production is one line of a diversified, consumer or specialty-materials business rather than
+#   its principal business; the category then names that chemical line.
+# * plastics_conversion: adjacent for makers of polymer or composite materials and compounds;
+#   excluded for makers of finished plastic articles.
+# * chemical_distribution: distributors that also blend, formulate, reclaim or manufacture;
+#   pure_distribution: resale only.
+# * diversified_limited_chemical: an operating business whose chemical activity is absent or minor.
+# * non_operating_entity: shells, blank-check companies, holding companies without a chemical
+#   operation of their own, and development-stage issuers with no commercial operations.
+manual_review_outcomes:
+  industrial_inorganic:         [core, adjacent]
+  plastics_resins_elastomers:   [core, adjacent]
+  industrial_organic:           [core, adjacent]
+  agricultural_chemicals:       [core, adjacent]
+  specialty_chemicals:          [core, adjacent]
+  adhesives_sealants:           [core, adjacent]
+  paints_coatings:              [adjacent]
+  soaps_detergents_cleaning:    [adjacent]
+  surface_active_agents:        [adjacent]
+  industrial_gases:             [adjacent]
+  specialty_ingredients:        [adjacent]
+  personal_care_consumer:       [adjacent]
+  chemical_distribution:        [adjacent]
+  plastics_conversion:          [adjacent, excluded]
+  diversified_limited_chemical: [excluded]
+  pharma_biotech_diagnostics:   [excluded]
+  pure_distribution:            [excluded]
+  retail:                       [excluded]
+  services:                     [excluded]
+  non_operating_entity:         [excluded]
+  unknown:                      [review_required]
+
+hard_rules:
+  - id: HR_SIC_PHARMA
+    when: "sic in hard_exclusions"                        # only reachable for already-catalogued issuers whose SIC changed
+    then: {classification: excluded, business_category: pharma_biotech_diagnostics}
+  - id: HR_NON_OPERATING
+    when: "entity_type != 'operating'"                   # submissions 'entityType'; value 'operating' observed [C] (E-16)
+    then: {classification: excluded, business_category: non_operating_entity}
+
+# Keyword signals: can only raise a review flag or suggest a category. They never auto-exclude.
+keyword_signals:
+  scope: [conformed_name, item1_excerpt]                 # item1_excerpt = first 4,000 chars of 10K.ITEM_1 when ingested
+  match: case_insensitive_word_boundary
+  signals:
+    - {id: KW_PHARMA,          patterns: ["pharmaceutical", "biotechnolog", "drug candidate", "clinical trial", "diagnostic"], effect: review_flag}
+    - {id: KW_DISTRIBUTOR,     patterns: ["distributor", "distribution of chemicals", "chemical distribution"],                 effect: review_flag, suggest: chemical_distribution}
+    - {id: KW_CONSUMER,        patterns: ["cosmetic", "fragrance", "beauty", "personal care"],                                  effect: review_flag, suggest: personal_care_consumer}
+    - {id: KW_INDUSTRIAL_GAS,  patterns: ["industrial gases", "atmospheric gases", "air separation"],                           effect: suggest, suggest: industrial_gases}
+    - {id: KW_COATINGS,        patterns: ["coatings", "paints"],                                                                effect: suggest, suggest: paints_coatings}
+    - {id: KW_CONVERTER,       patterns: ["plastic products", "packaging films", "molded products"],                            effect: review_flag, suggest: plastics_conversion}
+    - {id: KW_SHELL,           patterns: ["shell company", "blank check"],                                                      effect: review_flag}
+
+auto_approval:                                            # D-07
+  requires:
+    - "sic_default in (core, adjacent)"
+    - "no review_flag fired"
+    - "entity_type == 'operating'"
+  spot_check_fraction: 0.10                               # random sample exported for review each run (seeded by run_id)
+
+manual_decisions:
+  rationale_min_chars: 20
+  evidence_min_items: 1
+  sticky: true
+  material_change_triggers: [sic_changed, entity_type_changed, relationship_merged_into, relationship_duplicate_of, nomination_added]
+
+domicile:                                                 # D-08
+  rule_version: "domicile.v1"
+  us_domiciled: "incorporation code maps to a US state or DC"
+  us_territories_flag: true                               # PR, GU, VI, AS, MP reported separately
+  reference_table: cii.ref_edgar_location_code            # snapshot of SEC EDGAR state and country codes
+
+reason_codes:
+  - SIC_DEFAULT_CORE
+  - SIC_DEFAULT_ADJACENT
+  - GENERIC_CHEMICALS_SIC
+  - CONSUMER_PRODUCTS_POSSIBLE
+  - CONSUMER_PRODUCTS_LIKELY
+  - SIC_NOT_IN_SEC_LIST
+  - SUPPLEMENTAL_SIC
+  - NOMINATED
+  - KW_PHARMA
+  - KW_DISTRIBUTOR
+  - KW_CONSUMER
+  - KW_INDUSTRIAL_GAS
+  - KW_COATINGS
+  - KW_CONVERTER
+  - KW_SHELL
+  - HR_SIC_PHARMA
+  - HR_NON_OPERATING
+  - MATERIAL_CHANGE
+  - SPOT_CHECK
+  - RELATIONSHIP_PROPOSED

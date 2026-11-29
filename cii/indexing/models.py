@@ -43,8 +43,15 @@ class DenseConfig(ContractModel):
     planner_version: str = Field(min_length=1)
     tokenizer_id: str | None  # '{artifact}@{revision}#{sha256}' when pinned
     layout: DenseLayout
-    layout_status: Literal["open_owner_gate"] = "open_owner_gate"
+    # "selected": chosen by the D06 offline benchmark under the owner's delegation (ADR-0019 §2;
+    # docs/decisions/D06_BENCHMARK_DECISION_20261130.md). "open_owner_gate" is what manifests
+    # written before that decision (c2_v1_e1) record; both read back.
+    layout_status: Literal["open_owner_gate", "selected"] = "selected"
     generation: int = Field(ge=1)
+    # The dense-unit token budget the plans of this index were made with (added 2026-11-30; the
+    # c2_v1_e1 manifest predates it and reads as None). Plans record it too; build refuses a plan
+    # whose budget differs, so two generations that differ only in budget are never mixed.
+    token_budget: int | None = Field(default=None, ge=1)
     score_aggregation: str = "max"  # dense-unit roll-up rule; an open gate (D06 item 6)
     collection_contract: str = COLLECTION_CONTRACT
 

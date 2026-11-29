@@ -62,7 +62,7 @@ with st.expander("Filters", expanded=True, icon=":material/filter_alt:"):
         key="cii-ex-forms",
         help="Only issuers with at least one filing of every chosen form in the trailing 365 days.",
     )
-    ready_only = st.toggle("Research-ready only", key="cii-ex-ready", help="Parsed, indexed and available to the research workspace.")
+    ready_only = st.toggle("Research-ready only", key="cii-ex-ready", help="Parsed, indexed and available to the assistant.")
 
 filters = IssuerFilters(
     q=query or None,
@@ -142,8 +142,9 @@ with st.expander("How the research order is decided", icon=":material/low_priori
         f"""When more than {context_cap} research-ready issuers could qualify, a question uses them in this order (ADR-0017 D-04):
 
 1. Issuers **you selected**, in the order you selected them.
-2. Remaining eligible issuers by **most recent qualifying filing date**, newest first.
-3. Ties broken by **CIK ascending**.
+2. For a question about the whole industry: the research-ready issuers whose filings **match the question best**.
+3. Remaining eligible issuers by **most recent qualifying filing date**, newest first.
+4. Ties broken by **CIK ascending**.
 
 At most **{context_cap}** research-ready issuers are used. Selected issuers that are not research-ready are kept for financial
 pages but left out of research questions."""

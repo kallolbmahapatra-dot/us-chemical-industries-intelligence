@@ -1,4 +1,4 @@
-"""Research answer renderer and evidence panel.
+"""Research answer renderer: one assistant message, with its sources listed under it.
 
 An answer is drawn block by block. Each block declares the *evidence class* of its statement and the UI re-checks
 that class (``app.domain.answer_audit``): filing facts need a validated citation, calculated values need a
@@ -81,6 +81,33 @@ def _citation_links(c: Citation, key: str) -> None:
         cols[1].link_button("Filing index", c.sec_index_url or "", key=f"{key}-idx", icon=":material/folder_open:")
     if not (doc_ok or idx_ok):
         st.caption("SEC link unavailable: the backend did not provide a verified SEC URL for this filing.")
+
+
+def merged_warnings(answer: ResearchAnswer) -> dict[tuple[str, str, str], list[str]]:
+    """The answer's warnings, one entry per distinct (severity, code, message), with the issuers each applies to.
+
+    The service reports a warning once per affected issuer. In a twelve-issuer answer that is up to twelve identical
+    banners burying the answer, so the chat shows each warning once and names the issuers instead. Order is kept.
+    """
+    merged: dict[tuple[str, str, str], list[str]] = {}
+    for w in answer.warnings:
+        affected = merged.setdefault((w.severity, w.code, w.message), [])
+        if w.cik and w.cik not in affected:
+            affected.append(w.cik)
+    return merged
+
+
+def render_sources(answer: ResearchAnswer, *, key: str) -> None:
+    """The citations behind one answer, directly under it: issuer, filing, locator, quoted excerpt and SEC links."""
+    if not answer.citations:
+        if answer.blocks:
+            st.caption("This answer cites no filings.")
+        return
+    count = len(answer.citations)
+    st.markdown(f"**Sources** · {count} citation{'s' if count != 1 else ''}")
+    st.caption("Open a source to read the quoted excerpt and follow it to the SEC filing.")
+    for n, c in enumerate(answer.citations):
+        render_citation(c, key=f"{key}-c{n}")
 
 
 def render_citation(c: Citation, *, key: str, expanded: bool = False) -> None:
@@ -169,9 +196,13 @@ def render_answer(
     if answer.interpretation_notice:
         st.caption(answer.interpretation_notice)
 
-    for w in answer.warnings:
-        sev = {"info": "info", "caution": "warn", "critical": "bad"}[w.severity]
-        st.html(f'<div class="cii-banner cii-banner-{sev}" role="status"><div><b>{escape(w.code.replace("_", " ").title())}.</b> {escape(w.message)}</div></div>')
+    names = {f.cik: f.issuer_name.split(" (")[0] for f in answer.freshness}
+    for (severity, warning_code, message), ciks in merged_warnings(answer).items():
+        sev = {"info": "info", "caution": "warn", "critical": "bad"}[severity]
+        who = f' <span class="cii-kpi-note">Applies to: {escape(", ".join(names.get(c, f"CIK {c}") for c in ciks))}.</span>' if ciks else ""
+        st.html(f'<div class="cii-banner cii-banner-{sev}" role="status"><div><b>{escape(warning_code.replace("_", " ").title())}.</b> {escape(message)}{who}</div></div>')
+
+    render_sources(answer, key=key)
 
     if answer.calculations:
         st.markdown("**Calculations**")
@@ -186,7 +217,7 @@ def render_answer(
         for n, cik in enumerate(ctx.effective, start=1):
             f = names.get(cik)
             who = plain(f.issuer_name) if f else code(cik)
-            origin = "you selected" if cik in ctx.user_selected else "added by most recent filing"
+            origin = "you selected" if cik in ctx.user_selected else "added for this question"
             fresh = ""
             if f:
                 fresh = f" · latest filing {fmt_date(f.latest_filing_date)} · checked {plain(fmt_utc(f.availability_checked_at))}" + (" · **stale**" if f.stale else "")
@@ -201,15 +232,3 @@ def render_answer(
             st.button(q, key=f"{key}-fu-{n}", on_click=on_ask, args=(q,), icon=":material/subdirectory_arrow_right:", disabled=not is_latest)
     st.caption(f"{plain(answer.disclaimer)} · Run {code(answer.trace_id)} · {plain(fmt_utc(answer.generated_at))}")
 
-
-def render_evidence_panel(answer: ResearchAnswer | None, *, key: str) -> None:
-    st.markdown("#### Evidence & sources")
-    if answer is None:
-        st.caption("Citations for the selected answer appear here: issuer, filing, locator, quoted excerpt and SEC links.")
-        return
-    if not answer.citations:
-        st.caption("This answer cites no filings.")
-        return
-    st.caption(f"{len(answer.citations)} citation(s). Open one to read the quoted excerpt and follow it to the SEC filing.")
-    for n, c in enumerate(answer.citations):
-        render_citation(c, key=f"{key}-c{n}", expanded=n == 0)

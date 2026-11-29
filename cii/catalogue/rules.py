@@ -1,7 +1,10 @@
 """Typed views of the catalogue rule files (ADR-0007, ADR-0015).
 
-* ``config/eligibility_rules.v1.1.proposed.yaml`` -> ``EligibilityRules``
+* ``config/eligibility_rules.v1.2.yaml`` -> ``EligibilityRules`` (the owner decisions of 2026-11-28
+  applied to the sealed proposal ``config/eligibility_rules.v1.1.proposed.yaml``, which is kept
+  unchanged as the baseline and still loads with the same code)
 * ``config/availability_rules.v1.1.yaml`` -> ``AvailabilityRules``
+* ``config/issuer_nominations.v1.csv`` -> ``Nomination`` rows (issuers outside every discovery SIC)
 
 Guarantees: every value the catalogue uses is read from the file (nothing is duplicated in code);
 values that the engine cannot interpret safely (an unknown hard-rule id, an unknown keyword
@@ -12,6 +15,7 @@ implements the rules by id and checks that the file lists exactly those ids and 
 
 from __future__ import annotations
 
+import csv
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
@@ -24,7 +28,9 @@ from cii.contracts.enums import BusinessCategory, IndustryClassification
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 CONFIG_DIR = REPOSITORY_ROOT / "config"
-DEFAULT_ELIGIBILITY_RULES_PATH = CONFIG_DIR / "eligibility_rules.v1.1.proposed.yaml"
+DEFAULT_ELIGIBILITY_RULES_PATH = CONFIG_DIR / "eligibility_rules.v1.2.yaml"
+# The sealed proposal the current rules derive from (a byte-for-byte copy of the specification).
+BASELINE_ELIGIBILITY_RULES_PATH = CONFIG_DIR / "eligibility_rules.v1.1.proposed.yaml"
 DEFAULT_AVAILABILITY_RULES_PATH = CONFIG_DIR / "availability_rules.v1.1.yaml"
 
 KNOWN_HARD_RULES = ("HR_SIC_PHARMA", "HR_NON_OPERATING")
@@ -46,6 +52,14 @@ def _read_yaml(path: Path) -> Any:
     if not readable or not isinstance(data, dict):
         raise ConfigurationError(f"cannot read the rules file {path.name}")
     return data
+
+
+# The sealed eligibility rules (config is a byte-for-byte copy of the spec) define domicile as the
+# incorporation code. The implementation also reads that code from the issuer's own SGML filing
+# header when SEC's submissions document leaves ``stateOfIncorporation`` empty (observed for Mosaic,
+# Kronos, Coty and others). The suffix records that in every issuer's ``domicile_rule_version``
+# without editing the sealed configuration.
+DOMICILE_IMPLEMENTATION = "+header_fallback"
 
 
 @dataclass(frozen=True)
@@ -92,10 +106,23 @@ class EligibilityRules:
     material_change_triggers: frozenset[str]
     domicile_rule_version: str
     reason_codes: frozenset[str]
+    # Outcomes a manual review may record per category (v1.2, D-03). None: the rules file does not
+    # restrict manual decisions (v1.1 and earlier).
+    manual_review_outcomes: dict[BusinessCategory, tuple[IndustryClassification, ...]] | None = None
+    # Repository-relative CSV of nominated issuers (v1.2); None when the file names no such list.
+    nominations_file: str | None = None
 
     @property
     def decided_by(self) -> str:
         return f"system:rules@{self.version}"
+
+    def manual_outcome_allowed(
+        self, category: BusinessCategory, classification: IndustryClassification
+    ) -> bool:
+        """Whether a manual review may record ``classification`` for ``category`` (D-03)."""
+        if self.manual_review_outcomes is None:
+            return True
+        return classification in self.manual_review_outcomes.get(category, ())
 
     def sic_in_range(self, sic: str | None) -> bool:
         """``2800 <= int(sic) <= 2899 and sic not in hard_exclusions`` (G §4.1)."""
@@ -155,6 +182,13 @@ def eligibility_rules_from_mapping(raw: Any) -> EligibilityRules:
         )
         auto = raw["auto_approval"]
         manual = raw["manual_decisions"]
+        outcomes: dict[BusinessCategory, tuple[IndustryClassification, ...]] | None = None
+        if raw.get("manual_review_outcomes") is not None:
+            outcomes = {
+                BusinessCategory(category): tuple(IndustryClassification(v) for v in values)
+                for category, values in raw["manual_review_outcomes"].items()
+            }
+        nominations = discovery.get("nominations_file")
         rules = EligibilityRules(
             version=str(raw["version"]),
             sic_from=int(discovery["sic_range"]["from"]),
@@ -173,10 +207,17 @@ def eligibility_rules_from_mapping(raw: Any) -> EligibilityRules:
             evidence_min_items=int(manual["evidence_min_items"]),
             sticky_manual=bool(manual["sticky"]),
             material_change_triggers=frozenset(str(t) for t in manual["material_change_triggers"]),
-            domicile_rule_version=str(raw["domicile"]["rule_version"]),
+            domicile_rule_version=f'{raw["domicile"]["rule_version"]}{DOMICILE_IMPLEMENTATION}',
             reason_codes=frozenset(str(c) for c in raw["reason_codes"]),
+            manual_review_outcomes=outcomes,
+            nominations_file=str(nominations) if nominations else None,
         )
-        if tuple(r.rule_id for r in hard_rules) != KNOWN_HARD_RULES:
+        if outcomes is not None and (
+            set(outcomes) != set(BusinessCategory) or any(not v for v in outcomes.values())
+        ):
+            problem = "manual_review_outcomes must list at least one outcome for every category"
+            rules = None
+        elif tuple(r.rule_id for r in hard_rules) != KNOWN_HARD_RULES:
             problem = "eligibility hard_rules must be exactly HR_SIC_PHARMA, HR_NON_OPERATING"
             rules = None
         elif tuple(auto["requires"]) != KNOWN_AUTO_APPROVAL_REQUIREMENTS:
@@ -197,6 +238,78 @@ def eligibility_rules_from_mapping(raw: Any) -> EligibilityRules:
 
 def load_eligibility_rules(path: Path | None = None) -> EligibilityRules:
     return eligibility_rules_from_mapping(_read_yaml(path or DEFAULT_ELIGIBILITY_RULES_PATH))
+
+
+# --- nominations -----------------------------------------------------------------------------
+
+NOMINATION_COLUMNS = (
+    "cik",
+    "name",
+    "sec_sic",
+    "rationale",
+    "evidence_accession",
+    "evidence_url",
+    "evidence_quote",
+    "reviewer",
+    "date",
+)
+
+
+@dataclass(frozen=True)
+class Nomination:
+    """One issuer nominated for evaluation although its SEC SIC is outside every discovery range.
+
+    A nomination only makes the issuer a candidate (G §4.1): the eligibility rules still route it to
+    review, and its classification is decided from its own filing like any other issuer's.
+    """
+
+    cik: str
+    name: str
+    sec_sic: str
+    rationale: str
+    evidence_accession: str
+    evidence_url: str
+    evidence_quote: str
+    reviewer: str
+    date: str
+
+
+def load_nominations(rules: EligibilityRules, *, root: Path | None = None) -> tuple[Nomination, ...]:
+    """The nominated issuers of the rules' ``nominations_file`` (empty when there is none).
+
+    Fails loudly on an unreadable file, a missing column, an invalid or repeated CIK, or a row
+    without rationale and evidence: a nomination that cannot be traced must not create a candidate.
+    """
+    if rules.nominations_file is None:
+        return ()
+    path = (root or REPOSITORY_ROOT) / rules.nominations_file
+    if not path.is_file():
+        return ()
+    rows: list[dict[str, str]] | None = None
+    try:
+        with path.open(encoding="utf-8", newline="") as handle:
+            reader = csv.DictReader(handle)
+            if set(NOMINATION_COLUMNS) <= set(reader.fieldnames or ()):
+                rows = list(reader)
+    except (OSError, UnicodeDecodeError, csv.Error):
+        rows = None
+    if rows is None:
+        raise ConfigurationError(f"cannot read the nominations file {path.name}")
+    nominations: list[Nomination] = []
+    seen: set[str] = set()
+    for line, row in enumerate(rows, start=2):
+        values = {column: (row.get(column) or "").strip() for column in NOMINATION_COLUMNS}
+        cik = values["cik"]
+        if not cik.isdigit() or len(cik) > 10:
+            raise ConfigurationError(f"{path.name} row {line}: a CIK must be up to ten digits")
+        values["cik"] = cik.zfill(10)
+        if values["cik"] in seen:
+            raise ConfigurationError(f"{path.name} row {line}: issuer nominated twice")
+        if any(not values[c] for c in ("rationale", "evidence_url", "evidence_quote", "reviewer")):
+            raise ConfigurationError(f"{path.name} row {line}: rationale and evidence are required")
+        seen.add(values["cik"])
+        nominations.append(Nomination(**values))
+    return tuple(nominations)
 
 
 # --- availability ----------------------------------------------------------------------------
@@ -330,15 +443,19 @@ def load_availability_rules(path: Path | None = None) -> AvailabilityRules:
 
 
 __all__ = [
+    "BASELINE_ELIGIBILITY_RULES_PATH",
     "DEFAULT_AVAILABILITY_RULES_PATH",
     "DEFAULT_ELIGIBILITY_RULES_PATH",
+    "NOMINATION_COLUMNS",
     "AvailabilityRules",
     "EligibilityRules",
     "HardRule",
     "KeywordSignal",
+    "Nomination",
     "SicDefault",
     "availability_rules_from_mapping",
     "eligibility_rules_from_mapping",
     "load_availability_rules",
     "load_eligibility_rules",
+    "load_nominations",
 ]

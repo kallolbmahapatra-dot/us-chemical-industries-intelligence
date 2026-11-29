@@ -1,0 +1,232 @@
+{
+ "what": "Distinct companies in representative industry research scopes, before (PR #31 head e645a03: no company grouping) and after Correction A",
+ "date": "2026-11-28",
+ "catalogue": "local PostgreSQL 16 catalogue rebuilt in this pass from the 107 eligible issuers of coverage_final_census_20261128 (real SEC data, seed mode, committed nominations and reviews)",
+ "retrieval": "lexical retrieval over the local Qdrant stand-in (tests/fakes/qdrant_search); the relevance ranking makes no embedding or model call",
+ "method": "rank_by_relevance + D-04 order for 12 positions, once without company grouping (before) and once with CatalogueQuery.research_ready_companies() (after); distinct companies counted with research_ready_companies()",
+ "research_ready_issuers": 107,
+ "distinct_research_ready_companies": 101,
+ "grouped": {
+  "0001751788 DOW INC.": [
+   "0000029915 DOW CHEMICAL CO /DE/",
+   "0000100790 UNION CARBIDE CORP /NEW/"
+  ],
+  "0001755672 Corteva, Inc.": [
+   "0000030554 EIDP, Inc."
+  ],
+  "0001307954 Huntsman CORP": [
+   "0001089748 HUNTSMAN INTERNATIONAL LLC"
+  ],
+  "0000059255 VALHI INC /DE/": [
+   "0001257640 KRONOS WORLDWIDE INC"
+  ],
+  "0001262823 WESTLAKE CORP": [
+   "0001604665 Westlake Chemical Partners LP"
+  ]
+ },
+ "scopes": [
+  {
+   "scope": "d04_recency_only",
+   "question": null,
+   "before": {
+    "positions": 12,
+    "distinct_companies": 12,
+    "same_company_issuers": []
+   },
+   "after": {
+    "positions": 12,
+    "distinct_companies": 12
+   },
+   "added_after": [],
+   "removed_after": []
+  },
+  {
+   "scope": "environmental",
+   "question": "What environmental remediation obligations and regulatory risks do chemical companies describe?",
+   "before": {
+    "positions": 12,
+    "distinct_companies": 12,
+    "same_company_issuers": []
+   },
+   "after": {
+    "positions": 12,
+    "distinct_companies": 12
+   },
+   "added_after": [],
+   "removed_after": []
+  },
+  {
+   "scope": "feedstock",
+   "question": "How do raw material and natural gas feedstock costs affect chemical producers?",
+   "before": {
+    "positions": 12,
+    "distinct_companies": 11,
+    "same_company_issuers": [
+     "0000059255 VALHI INC /DE/",
+     "0001257640 KRONOS WORLDWIDE INC"
+    ]
+   },
+   "after": {
+    "positions": 12,
+    "distinct_companies": 12
+   },
+   "added_after": [
+    "0000060714 LSB INDUSTRIES, INC."
+   ],
+   "removed_after": [
+    "0001257640 KRONOS WORLDWIDE INC"
+   ]
+  },
+  {
+   "scope": "tariffs",
+   "question": "What do companies say about tariffs and trade restrictions?",
+   "before": {
+    "positions": 12,
+    "distinct_companies": 12,
+    "same_company_issuers": []
+   },
+   "after": {
+    "positions": 12,
+    "distinct_companies": 12
+   },
+   "added_after": [],
+   "removed_after": []
+  },
+  {
+   "scope": "polyethylene",
+   "question": "How do producers describe demand for polyethylene and other polyolefins?",
+   "before": {
+    "positions": 12,
+    "distinct_companies": 11,
+    "same_company_issuers": [
+     "0000029915 DOW CHEMICAL CO /DE/",
+     "0000100790 UNION CARBIDE CORP /NEW/"
+    ]
+   },
+   "after": {
+    "positions": 12,
+    "distinct_companies": 12
+   },
+   "added_after": [
+    "0001337298 FutureFuel Corp."
+   ],
+   "removed_after": [
+    "0000100790 UNION CARBIDE CORP /NEW/"
+   ]
+  },
+  {
+   "scope": "crop_protection",
+   "question": "What crop protection and seed products do agricultural chemical companies sell?",
+   "before": {
+    "positions": 12,
+    "distinct_companies": 11,
+    "same_company_issuers": [
+     "0000030554 EIDP, Inc.",
+     "0001755672 Corteva, Inc."
+    ]
+   },
+   "after": {
+    "positions": 12,
+    "distinct_companies": 12
+   },
+   "added_after": [
+    "0000009326 BALCHEM CORP"
+   ],
+   "removed_after": [
+    "0000030554 EIDP, Inc."
+   ]
+  },
+  {
+   "scope": "polyurethanes",
+   "question": "How do producers describe demand for MDI and polyurethanes?",
+   "before": {
+    "positions": 12,
+    "distinct_companies": 11,
+    "same_company_issuers": [
+     "0001089748 HUNTSMAN INTERNATIONAL LLC",
+     "0001307954 Huntsman CORP"
+    ]
+   },
+   "after": {
+    "positions": 12,
+    "distinct_companies": 12
+   },
+   "added_after": [
+    "0001285785 MOSAIC CO"
+   ],
+   "removed_after": [
+    "0001089748 HUNTSMAN INTERNATIONAL LLC"
+   ]
+  },
+  {
+   "scope": "titanium_dioxide",
+   "question": "What drives demand for titanium dioxide pigment?",
+   "before": {
+    "positions": 12,
+    "distinct_companies": 11,
+    "same_company_issuers": [
+     "0000059255 VALHI INC /DE/",
+     "0001257640 KRONOS WORLDWIDE INC"
+    ]
+   },
+   "after": {
+    "positions": 12,
+    "distinct_companies": 12
+   },
+   "added_after": [
+    "0001285785 MOSAIC CO"
+   ],
+   "removed_after": [
+    "0000059255 VALHI INC /DE/"
+   ]
+  },
+  {
+   "scope": "ethylene",
+   "question": "How do companies describe ethylene production from ethane feedstock?",
+   "before": {
+    "positions": 12,
+    "distinct_companies": 10,
+    "same_company_issuers": [
+     "0000029915 DOW CHEMICAL CO /DE/",
+     "0000100790 UNION CARBIDE CORP /NEW/",
+     "0001262823 WESTLAKE CORP",
+     "0001604665 Westlake Chemical Partners LP"
+    ]
+   },
+   "after": {
+    "positions": 12,
+    "distinct_companies": 12
+   },
+   "added_after": [
+    "0000738214 AEMETIS, INC",
+    "0001306830 Celanese Corp"
+   ],
+   "removed_after": [
+    "0000029915 DOW CHEMICAL CO /DE/",
+    "0001262823 WESTLAKE CORP"
+   ]
+  },
+  {
+   "scope": "chlor_alkali",
+   "question": "What do companies say about chlor-alkali, caustic soda and vinyls markets?",
+   "before": {
+    "positions": 12,
+    "distinct_companies": 11,
+    "same_company_issuers": [
+     "0001089748 HUNTSMAN INTERNATIONAL LLC",
+     "0001307954 Huntsman CORP"
+    ]
+   },
+   "after": {
+    "positions": 12,
+    "distinct_companies": 12
+   },
+   "added_after": [
+    "0001006028 PURE BIOSCIENCE, INC."
+   ],
+   "removed_after": [
+    "0001089748 HUNTSMAN INTERNATIONAL LLC"
+   ]
+  }
+ ]
+}

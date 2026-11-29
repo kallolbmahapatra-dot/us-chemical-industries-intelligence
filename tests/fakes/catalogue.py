@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, BinaryIO
 from uuid import UUID
@@ -231,6 +231,9 @@ class FakeSecClient:
     pages: dict[str, SubmissionsPage] = field(default_factory=dict)
     companyfacts: dict[str, CompanyFactsDoc | CIIError] = field(default_factory=dict)
     calls: list[tuple[str, str]] = field(default_factory=list)
+    # ZIP entry name -> raw bytes of SEC's bulk submissions.zip (None: the census is not used).
+    bulk_entries: dict[str, bytes] | None = None
+    bulk_error: CIIError | None = None
 
     def get_submissions(
         self, cik: str, *, max_age: timedelta | None = None
@@ -288,7 +291,30 @@ class FakeSecClient:
         raise AssertionError("not used by the catalogue")
 
     def download_bulk_submissions(self, dest_dir: Path) -> SecDownload:
-        raise AssertionError("not used by the catalogue")
+        self.calls.append(("bulk", "submissions.zip"))
+        if self.bulk_error is not None:
+            raise self.bulk_error
+        if self.bulk_entries is None:
+            raise AssertionError("no bulk ZIP configured for this test")
+        import hashlib
+        import zipfile
+
+        path = Path(dest_dir) / "submissions.zip"
+        with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            for name, content in self.bulk_entries.items():
+                archive.writestr(name, content)
+        data = path.read_bytes()
+        return SecDownload(
+            url="https://www.sec.gov/Archives/edgar/daily-index/bulkdata/submissions.zip",
+            http_status=200,
+            retrieved_at=datetime(2026, 11, 25, 12, 0, tzinfo=UTC),
+            etag=None,
+            last_modified="Wed, 25 Nov 2026 04:00:00 GMT",
+            content_type="application/zip",
+            byte_size=len(data),
+            sha256=hashlib.sha256(data).hexdigest(),
+            staging_path=path,
+        )
 
 
 # --- registries -----------------------------------------------------------------------------

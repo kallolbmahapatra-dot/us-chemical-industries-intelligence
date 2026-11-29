@@ -478,3 +478,50 @@ def test_clock_drives_staleness_in_entries() -> None:
     world.clock.advance(timedelta(hours=48))
     assert world.query.get_entry(issuer_id).is_stale
     assert issuer_id == issuer_id_for(cik(1))
+
+
+def test_every_research_ready_issuer_is_listed_without_the_cap_in_recency_order() -> None:
+    """The pool an industry question chooses from when there are more issuers than the cap."""
+    world, ids = d04_world()
+    add(world, 900, "Facts Only Corp", facts=True, tracked=date(2026, 12, 1))
+    add(world, 901, "Tier C Corp", indexed=True, tier=PublishedTier.C, tracked=date(2026, 12, 1))
+    add(world, 902, "Review Corp", indexed=True, classification=C.review_required)
+    entries = world.query.research_ready_entries()
+    assert [e.issuer.issuer_id for e in entries] == list(reversed(ids))  # all 15, most recent first
+    assert len(entries) > RESEARCH_READY_MAX
+    # the capped scope is a prefix of it when nothing is selected
+    assert world.query.research_ready_scope([]) == entries[:RESEARCH_READY_MAX]
+
+
+def test_a_namesake_that_no_longer_reports_neither_shadows_a_live_name_nor_is_replaced() -> None:
+    """A census catalogue holds deregistered namesakes; they must not make a live name ambiguous.
+
+    But a company the question names by its own name is that company, even when it no longer
+    reports: it stays a mention (the question is then clarified), and is never replaced by a live
+    issuer whose name is a prefix of it. (Closure pass 2026-11-29: this test previously expected
+    "Halden Gases" and "CIK 5002" to resolve to Halden plc, which answered about the wrong company.)
+    """
+    world = make_world()
+    live = add(world, 5001, "Halden plc", tickers=("HLD",))
+    deregistered = add(world, 5002, "Halden Inc", status=SecReportingStatus.deregistered)
+    gases = add(world, 5003, "Halden Gases Co", status=SecReportingStatus.inactive)
+    never = add(world, 5004, "Orrin Fertilizers Inc", status=SecReportingStatus.never_periodic)
+    add(world, 5005, "Orrin Fertilizers Holdings Inc")
+    # the shared short name: the deregistered "Halden Inc" gives way to the reporting "Halden plc"
+    assert spans(world.query.resolve_mentions("How does Halden supply gases?", [])) == [("Halden", cik(5001))]
+    assert spans(world.query.resolve_mentions("What does HLD report?", [])) == [("HLD", cik(5001))]
+    # the longer name and the CIK the question uses are their own (non-reporting) issuers
+    named = world.query.resolve_mentions("Halden Gases and CIK 5002", [])
+    assert [(m.matched_text, m.issuer.issuer_id) for m in named] == [("Halden Gases", gases), ("CIK 5002", deregistered)]
+    assert live not in {m.issuer.issuer_id for m in named}
+    # words that begin a reporting issuer's name are not taken as the non-reporting issuer they also
+    # name in full: "Orrin Fertilizers" may be short for "Orrin Fertilizers Holdings"; nobody is named
+    assert world.query.resolve_mentions("What does Orrin Fertilizers produce?", []) == []
+    # census case (EDGAR, 2026-11-29): the former "Eastman Co" (core name "Eastman") next to the
+    # reporting "Eastman Chemical Co": "Eastman" never resolves to the former company
+    add(world, 5006, "Eastman Chemical Co")
+    add(world, 5007, "Eastman Co", status=SecReportingStatus.inactive)
+    assert world.query.resolve_mentions("What does Eastman say about PFAS?", []) == []
+    assert spans(world.query.resolve_mentions("What does Eastman Chemical say?", [])) == [("Eastman Chemical", cik(5006))]
+    # an explicit scope is matched as given, whatever the issuers' reporting status
+    assert spans(world.query.resolve_mentions("Orrin Fertilizers", [never])) == [("Orrin Fertilizers", cik(5004))]

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import threading
+from decimal import Decimal
 from typing import Any
 
 import pytest
@@ -21,6 +22,7 @@ from cii.contracts.enums import (
     PromptStrategy,
     QueryStepStatus,
     RunStatus,
+    WarningCode,
 )
 from cii.contracts.errors import CIIError
 from tests.fakes.agents import (
@@ -34,6 +36,8 @@ from tests.fakes.agents import (
     Harness,
     calculation,
     chunk,
+    entry,
+    issuer,
     new_id,
     plan_json,
     retrieval_result,
@@ -184,6 +188,31 @@ def test_malformed_planner_json_is_repaired_once_then_falls_back() -> None:
     assert "- output: output is not valid JSON" in h.fake_chat.requests[1].messages[1].content
 
 
+def test_a_fallback_plan_records_why_the_model_plan_was_not_used(caplog: pytest.LogCaptureFixture) -> None:
+    """Live evaluation 2026-11-29: 14 of 45 planned runs used the fallback and nothing recorded why.
+    The planner step now carries an error code and a structured log names the reason and the
+    structural validation messages (never the question)."""
+    out_of_scope = plan_json("risk_regulatory", [retrieve_step("s1", ["0000000001"])], ciks=["0000000001"])
+    h = Harness(chat_script=[out_of_scope, out_of_scope, GOOD])
+    with caplog.at_level("INFO", logger="cii.agents.nodes.planner"):
+        env = h.run(RISK_Q)
+    run = h.repo.get(env.query_run_id)
+    assert env.status is RunStatus.completed and run.plan_source is PlanSource.deterministic_fallback
+    planner_step = next(step for step in h.steps(env.query_run_id) if step.node.value == "planner")
+    assert planner_step.error_code == ErrorCode.LLM_SCHEMA_INVALID.value
+    record = next(r for r in caplog.records if r.getMessage() == "planner_fallback")
+    assert record.reason == "repair_invalid"  # type: ignore[attr-defined]
+    assert any("CIK not in scope" in message for message in record.validation)  # type: ignore[attr-defined]
+    assert RISK_Q not in " ".join(record.validation)  # type: ignore[attr-defined]
+
+
+def test_a_model_plan_that_validates_leaves_no_fallback_code() -> None:
+    h = Harness(chat_script=[RISK_PLAN, GOOD])
+    env = h.run(RISK_Q)
+    planner_step = next(step for step in h.steps(env.query_run_id) if step.node.value == "planner")
+    assert h.repo.get(env.query_run_id).plan_source is PlanSource.llm and planner_step.error_code is None
+
+
 def test_invalid_plan_is_repaired_by_the_model() -> None:
     wrong = plan_json("comparison", [{"step_id": "s1", "tool": "catalogue_lookup", "args": {"issuer_ciks": [DOW.cik], "include_availability": True}, "depends_on": [], "purpose": "x"}])
     h = Harness(chat_script=[wrong, RISK_PLAN, GOOD])
@@ -218,6 +247,28 @@ def test_insufficient_retrieval_is_broadened_once_then_abstains_with_reasons() -
     assert any(w.code.value == "EVIDENCE_BROADENED" for w in env.warnings)
     assert "**What is missing:**" in env.answer_markdown
     assert "**What is available:** Dow Inc.: latest tracked 10-K filed 2026-02-01" in env.answer_markdown
+
+
+def test_b1_still_runs_when_the_service_broadened_but_kept_a_fiscal_year_filter() -> None:
+    # The retrieval service's own broadening keeps fiscal-year filters; its "broadened" flag must
+    # not stop the agent's b1 retry, the only step that drops a wrong fiscal year.
+    plan = plan_json("company_fact", [retrieve_step("s1", [DOW.cik], fiscal_years=[2024])])
+    empty = retrieval_result([], sufficient=False, broadened=True)
+    h = Harness(chat_script=[plan, GOOD], retriever=FakeRetriever([empty]))
+    env = h.run("How does Dow describe feedstock risk?")
+    calls = [c.call_id for c in h.steps(env.query_run_id)[3].tool_calls]
+    assert calls == ["s1", "b1"]
+    assert h.retriever.requests[0].filters.fiscal_years == [2024]
+    assert h.retriever.requests[1].filters.fiscal_years is None
+    assert env.status is RunStatus.completed
+
+
+def test_no_b1_when_the_service_broadening_already_covered_every_filter() -> None:
+    empty = retrieval_result([], sufficient=False, broadened=True)
+    h = Harness(chat_script=[RISK_PLAN], retriever=FakeRetriever([empty, empty]))
+    env = h.run(RISK_Q)
+    assert [c.call_id for c in h.steps(env.query_run_id)[3].tool_calls] == ["s1"]
+    assert env.status is RunStatus.abstained
 
 
 def test_critic_strips_uncited_and_unsupported_number_sentences_after_the_repair() -> None:
@@ -303,6 +354,29 @@ def test_not_computable_metric_is_shown_unavailable_with_reasons_never_as_a_valu
     assert h.repo.get(env.query_run_id).plan_source is PlanSource.deterministic_fast_path
     assert "unavailable (not computable: a metric could not be computed because an input is missing" in md
     assert "23.4" not in md and env.calculations[0].value is None
+
+
+def test_a_calculation_step_that_fails_is_disclosed_not_silently_dropped() -> None:
+    """Deployment readiness pass 2026-11-29: a failed calculate_metric step left no evidence item, so
+    a completed answer about two fiscal years showed the one that computed and said nothing of the
+    other. The executor now records a FACTS_MISSING warning naming the metric, issuer and period."""
+    plan = plan_json("financial_metric", [
+        {"step_id": "s1", "tool": "calculate_metric", "args": {"metric_id": "gross_margin_fy", "issuer_cik": DOW.cik, "period": {"kind": "fiscal_year", "fiscal_year": 2018}}, "depends_on": [], "purpose": "gm 2018"},
+        {"step_id": "s2", "tool": "calculate_metric", "args": {"metric_id": "gross_margin_fy", "issuer_cik": DOW.cik, "period": {"kind": "fiscal_year", "fiscal_year": 2025}}, "depends_on": [], "purpose": "gm 2025"},
+    ])
+    no_facts = CIIError(ErrorCode.CALC_MISSING_INPUT, retryable=False, user_message="missing input")
+    h = Harness(
+        chat_script=[plan, "Gross margin was 23.4% in FY2025 [E1]."],
+        engine=FakeEngine([no_facts, calculation(DOW)]),
+    )
+    env = h.run("Explain Dow's profitability: fiscal 2018 versus fiscal 2025")
+    assert env.status is RunStatus.completed
+    assert [c.value for c in env.calculations] == [Decimal("0.234")]
+    missing = [w for w in env.warnings if w.code is WarningCode.FACTS_MISSING]
+    assert len(missing) == 1 and missing[0].issuer_id == DOW.issuer_id
+    assert missing[0].message.endswith(
+        ", Dow Inc., fiscal 2018: not calculated; the reported XBRL values it needs are not available for that period."
+    )
 
 
 @pytest.mark.parametrize(
@@ -449,6 +523,50 @@ def test_metadata_only_selection_needs_clarification() -> None:
     assert env.refusal.template_key == "clarify_scope"
 
 
+def test_a_question_that_names_a_research_ready_company_needs_no_selection() -> None:
+    """Chat first: nothing is picked, the question names Dow, so Dow is the question's scope."""
+    h = Harness(chat_script=[RISK_PLAN, GOOD])
+    env = h.run(RISK_Q, [])
+    assert env.status is RunStatus.completed
+    assert h.repo.get(env.query_run_id).scope_issuer_ids == [DOW.issuer_id]
+    assert h.retriever.requests[0].filters.issuer_ids == [DOW.issuer_id]
+    assert h.catalogue.scope_calls == []  # issuer research, not a fill from the catalogue
+    assert env.citations and env.citations[0].issuer.issuer_id == DOW.issuer_id
+
+
+def test_a_named_company_that_cannot_be_researched_is_not_replaced_by_others() -> None:
+    """Nothing picked and the named issuer has no indexed filing: ask, never answer from other companies."""
+    h = Harness()
+    env = h.run("What does Metadata disclose about operations?", [])
+    assert env.status is RunStatus.needs_clarification
+    assert env.refusal.template_key == "clarify_scope"
+    assert h.retriever.requests == [] and h.fake_chat.requests == []
+    mixed = Harness().run("How do Dow and Metadata describe feedstock costs?", [])  # one of two is not ready
+    assert mixed.status is RunStatus.needs_clarification
+
+
+def test_a_name_two_companies_share_is_settled_by_the_selection_only() -> None:
+    namesake = issuer("Dow Legacy Holdings Corp", "0000000555")
+    entries = [entry(DOW, tickers=["DOW"]), entry(LYB), entry(namesake)]
+    unselected = Harness(entries=entries).run(RISK_Q, [])
+    assert unselected.status is RunStatus.needs_clarification
+    assert unselected.refusal.template_key == "clarify_ambiguous_issuer"
+    h = Harness(chat_script=[RISK_PLAN, GOOD], entries=entries)
+    env = h.run(RISK_Q, [DOW])
+    assert env.status is RunStatus.completed
+    assert h.retriever.requests[0].filters.issuer_ids == [DOW.issuer_id]
+
+
+def test_a_question_with_nothing_selected_and_no_company_named_is_industry_research() -> None:
+    """No industry keyword is needed: with nothing picked the research-ready catalogue is the scope."""
+    answer = "LyondellBasell reported revenue of $38.1 billion for fiscal 2025 [E2]."
+    h = Harness(chat_script=["not json", "not json", answer])
+    env = h.run("What do companies say about tariffs and trade restrictions?", [])
+    assert env.status is RunStatus.completed
+    assert h.catalogue.scope_calls == [[]]
+    assert set(h.retriever.requests[0].filters.issuer_ids) == {DOW.issuer_id, LYB.issuer_id}
+
+
 def test_p2_json_is_rendered_into_the_same_draft_shape() -> None:
     p2 = '{"summary": "Dow Inc. reported net sales of $42.96 billion for fiscal 2025 [E1].", "claims": [{"text": "The company describes feedstock price volatility as a principal risk", "evidence": ["E1"]}], "limitations": []}'
     h = Harness(chat_script=[RISK_PLAN, p2])
@@ -504,3 +622,93 @@ def test_unexpected_node_exception_fails_with_a_generic_message(monkeypatch: pyt
     steps = h.steps(env.query_run_id)
     assert (steps[3].node, steps[3].status) == (GraphNode.executor, QueryStepStatus.failed)
     assert steps[-1].node is GraphNode.finalize
+
+
+def test_a_which_companies_research_question_is_retrieved_not_looked_up_in_the_catalogue() -> None:
+    """Closure pass 2026-11-29: "Which companies ..." questions about the filings went to the
+    catalogue fast path (no retrieval) and abstained on the deployed application."""
+    h = Harness(chat_script=[RISK_PLAN, GOOD])
+    env = h.run("Which companies describe feedstock price volatility as a principal risk?")
+    run = h.repo.get(env.query_run_id)
+    assert run.plan_source is PlanSource.llm  # not deterministic_fast_path
+    assert run.plan is not None and [step.tool for step in run.plan.steps] == ["hybrid_retrieve"]
+    assert env.status is RunStatus.completed and [c.citation_no for c in env.citations] == [1]
+
+
+def test_the_period_note_next_to_a_calculated_metric_speaks_of_the_filing_text_only() -> None:
+    """Deployment readiness pass 2026-11-29: with a calculation and filing text in one answer, the
+    note must not say that nothing above describes the year asked (the calculation may)."""
+    plan = plan_json("financial_metric", [
+        {"step_id": "s1", "tool": "calculate_metric", "args": {"metric_id": "gross_margin_fy", "issuer_cik": DOW.cik, "period": {"kind": "fiscal_year", "fiscal_year": 2018}}, "depends_on": [], "purpose": "gm"},
+        retrieve_step("s2", [DOW.cik], "gross margin drivers"),
+    ])
+    text = (
+        "Dow Inc. reported net sales of $42.96 billion for fiscal 2025 [E2]. "
+        "Gross margin was 23.4% in FY2025 [E1].\nInterpretation: Margins reflect feedstock costs [E2]."
+    )
+    h = Harness(chat_script=[plan, text])
+    env = h.run("Explain what drove Dow's profitability in fiscal 2018")
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed and "**Calculated metrics**" in md
+    limitations = md.split("**Limitations**", 1)[1]
+    assert "fiscal 2018" in limitations and "no cited annual report covers it" in limitations
+    assert "The filing text cited above describes those reports, not fiscal 2018" in limitations
+    assert "calculated metrics state their own periods" in limitations
+    assert "Statements above describe" not in limitations
+
+
+@pytest.mark.parametrize(
+    ("question", "note"),
+    [
+        ("What did Dow's 2018 annual report say about its main risks?", True),
+        ("What were Dow's main risks in fiscal 2018 compared with fiscal 2025?", True),
+        ("What are Dow's main risks in fiscal 2025?", False),  # the cited 10-K is fiscal 2025
+        ("What are Dow's main risks for its 2030 targets?", False),  # a bare year is not a fiscal year
+        (RISK_Q, False),
+    ],
+)
+def test_a_fiscal_year_no_cited_annual_report_covers_is_stated(question: str, note: bool) -> None:
+    """Closure pass 2026-11-29: the deployed application described the fiscal 2025 10-K as
+    "Westlake's 2018 annual report"; nothing in the answer said fiscal 2018 was not in the evidence."""
+    h = Harness(chat_script=[RISK_PLAN, GOOD])
+    env = h.run(question)
+    assert env.status is RunStatus.completed and env.citations
+    markdown = env.answer_markdown or ""
+    stated = "no cited annual report covers it" in markdown
+    assert stated is note
+    if note:
+        limitations = markdown.split("**Limitations**", 1)[1]
+        assert "fiscal 2018" in limitations and "the fiscal year ended 2025-12-31" in limitations
+        assert "fiscal 2025" not in limitations.split("covers it")[0]  # only the missing year is named
+
+
+def test_a_misnamed_issuer_in_the_draft_is_shown_with_its_canonical_name() -> None:
+    """Live finding L02 (2026-11-29): the model wrote "Ecology Lab Inc." for ECOLAB INC.; here the
+    model misspells the in-scope issuer and the composed answer must carry the canonical name."""
+    text = (
+        "Dow Incorporated reported net sales of $42.96 billion for fiscal 2025 [E1]. "
+        "Dowe Inc. describes feedstock price volatility as a principal risk [E1]."
+    )
+    h = Harness(chat_script=[RISK_PLAN, text])
+    env = h.run(RISK_Q)
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed and env.citations
+    assert "Dowe Inc." not in md and "Dow Inc. describes feedstock price volatility" in md
+    assert "Dow Incorporated reported" in md  # a correct short form is left as written
+
+
+def test_a_recent_10k_is_not_presented_as_the_historical_report_asked_about() -> None:
+    """Live finding L09 (2026-11-29): asked about the 2018 annual report, the model called the cited
+    fiscal 2025 10-K "the 2018 annual report". The sentence now names the cited report's year and the
+    period limitation is stated."""
+    text = (
+        "Dow's 2018 annual report describes feedstock price volatility as a principal risk [E1]."
+    )
+    h = Harness(chat_script=[RISK_PLAN, text])
+    env = h.run("What did Dow's 2018 annual report say about its main risks?")
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed and env.citations
+    facts = md.split("**Source facts**", 1)[1].split("**Limitations**", 1)[0]
+    assert "2018 annual report" not in facts and "Dow's fiscal 2025 annual report" in facts
+    assert "no cited annual report covers it" in md.split("**Limitations**", 1)[1]
+

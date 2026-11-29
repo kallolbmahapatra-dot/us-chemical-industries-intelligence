@@ -1,0 +1,2737 @@
+{
+ "generated_at": "2026-11-28T09:38:49+00:00",
+ "serving_index": "c2_v1_e2",
+ "census": {
+  "issuers_discovered": 1056,
+  "by_reporting_status": {
+   "deregistered": 407,
+   "never_periodic": 308,
+   "inactive": 200,
+   "active": 141
+  },
+  "by_entity_type": {
+   "operating": 674,
+   "other": 382
+  }
+ },
+ "active_operating": {
+  "issuers": 123,
+  "by_classification": {
+   "core": 56,
+   "review_required": 41,
+   "excluded": 14,
+   "adjacent": 12
+  },
+  "by_domicile": {
+   "us": 104,
+   "undetermined": 11,
+   "foreign": 8
+  }
+ },
+ "funnel": {
+  "discovered": 1056,
+  "active_operating": 123,
+  "core_or_adjacent_active": 68,
+  "eligible": 64,
+  "eligible_by_classification": {
+   "core": 52,
+   "adjacent": 12
+  },
+  "eligible_by_tier": {
+   "A": 57,
+   "B": 7
+  },
+  "eligible_by_domicile": {
+   "us": 50,
+   "foreign": 5,
+   "undetermined": 9
+  },
+  "eligible_us_domiciled": 50,
+  "ingested": 64,
+  "searchable": 64,
+  "distinct_eligible_companies": 60
+ },
+ "same_company": [
+  {
+   "cik": "0001089748",
+   "name": "HUNTSMAN INTERNATIONAL LLC",
+   "same_company_as": "Huntsman CORP",
+   "basis": "co_registrant",
+   "evidence": "files the same 10-K (0001437749-26-004524, filed 2026-02-18)"
+  },
+  {
+   "cik": "0000029915",
+   "name": "DOW CHEMICAL CO /DE/",
+   "same_company_as": "DOW INC.",
+   "basis": "co_registrant",
+   "evidence": "files the same 10-K (0001751788-26-000018, filed 2026-02-03)"
+  },
+  {
+   "cik": "0000100790",
+   "name": "UNION CARBIDE CORP /NEW/",
+   "same_company_as": "DOW CHEMICAL CO /DE/",
+   "basis": "subsidiary_of",
+   "evidence": "\"Union Carbide Corporation is a chemicals and polymers company that has been a wholly owned subsidiary of The Dow Chemical Company (\"TDCC\") since 2001.\" (https://www.sec.gov/Archives/edgar/data/100790/000002991526000004/ucc-20251231.htm)"
+  },
+  {
+   "cik": "0001604665",
+   "name": "Westlake Chemical Partners LP",
+   "same_company_as": "WESTLAKE CORP",
+   "basis": "controlled_by",
+   "evidence": "\"As of December 31, 2025, Westlake held a 77.2% limited partner interest in OpCo and held a 40.1% limited partner interest in us (consisting of 14,122,230 common units), our general partner interest and our incentive distribution rights.\" (https://www.sec.gov/Archives/edgar/data/1604665/000160466526000010/wlkp-20251231.htm)"
+  }
+ ],
+ "filings": {
+  "tracked_all_issuers": 60503,
+  "tracked_eligible": 12861,
+  "tracked_eligible_by_form": {
+   "8-K": 9262,
+   "10-Q": 2546,
+   "10-K": 879,
+   "NT": 130,
+   "DELIST": 31,
+   "DEREG": 8,
+   "20-F": 5
+  },
+  "ingested_eligible": 62,
+  "index_states_of_ingested": {
+   "complete": 62
+  },
+  "reporting_periods_ingested": {
+   "10-K": {
+    "filings": 62,
+    "issuers": 62,
+    "earliest_period_end": "2025-10-31",
+    "latest_period_end": "2026-09-30",
+    "period_end_years": {
+     "2025": 56,
+     "2026": 6
+    }
+   }
+  }
+ },
+ "exclusions": {
+  "not_active": {
+   "deregistered": 407,
+   "never_periodic": 308,
+   "inactive": 200
+  },
+  "not_operating_entity": 18,
+  "excluded_classification_active_operating": {
+   "manual_review": 14
+  },
+  "review_required_active_operating": 41,
+  "core_adjacent_not_tier_ab": {
+   "C": 4
+  }
+ },
+ "failures": {
+  "filings_with_error": {},
+  "quarantined_filings": 0,
+  "availability_failure_reasons": {
+   "CORE_CONCEPT_MISSING": 8,
+   "NO_PERIODIC_IN_WINDOW": 4,
+   "QUARTERLY_OVERDUE": 4,
+   "NT_EXTENSION_NOT_APPLIED": 3,
+   "PERIOD_INCONSISTENT": 3,
+   "ANNUAL_OVERDUE": 1
+  }
+ },
+ "companies": [
+  {
+   "cik": "0001673985",
+   "name": "AdvanSix Inc.",
+   "tickers": [
+    "ASIX"
+   ],
+   "sic": "2821",
+   "classification": "core",
+   "business_category": "plastics_resins_elastomers",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-20",
+   "filings_tracked": 126,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 1830
+  },
+  {
+   "cik": "0000738214",
+   "name": "AEMETIS, INC",
+   "tickers": [
+    "AMTX"
+   ],
+   "sic": "2860",
+   "classification": "core",
+   "business_category": "industrial_organic",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Nevada",
+   "eligible": true,
+   "latest_10k": "2026-03-16",
+   "filings_tracked": 287,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3528
+  },
+  {
+   "cik": "0000002969",
+   "name": "Air Products & Chemicals, Inc.",
+   "tickers": [
+    "APD"
+   ],
+   "sic": "2810",
+   "classification": "adjacent",
+   "business_category": "industrial_gases",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-11-19",
+   "filings_tracked": 163,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 4385
+  },
+  {
+   "cik": "0000915913",
+   "name": "ALBEMARLE CORP",
+   "tickers": [
+    "ALB",
+    "ALB-PA"
+   ],
+   "sic": "2821",
+   "classification": "core",
+   "business_category": "industrial_inorganic",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Virginia",
+   "eligible": true,
+   "latest_10k": "2026-02-11",
+   "filings_tracked": 223,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 4279
+  },
+  {
+   "cik": "0000778164",
+   "name": "Alto Ingredients, Inc.",
+   "tickers": [
+    "ALTO"
+   ],
+   "sic": "2860",
+   "classification": "core",
+   "business_category": "industrial_organic",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-03-13",
+   "filings_tracked": 274,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3552
+  },
+  {
+   "cik": "0000005981",
+   "name": "AMERICAN VANGUARD CORP",
+   "tickers": [
+    "AVD"
+   ],
+   "sic": "2870",
+   "classification": "core",
+   "business_category": "agricultural_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-03-16",
+   "filings_tracked": 267,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3786
+  },
+  {
+   "cik": "0001515156",
+   "name": "Arq, Inc.",
+   "tickers": [
+    "ARQ"
+   ],
+   "sic": "2890",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "undetermined",
+   "jurisdiction": null,
+   "eligible": true,
+   "latest_10k": "2026-03-10",
+   "filings_tracked": 261,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3079
+  },
+  {
+   "cik": "0000095953",
+   "name": "ASCENT INDUSTRIES CO.",
+   "tickers": [
+    "ACNT"
+   ],
+   "sic": "2800",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-03-03",
+   "filings_tracked": 270,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3068
+  },
+  {
+   "cik": "0001921865",
+   "name": "ASP Isotopes Inc.",
+   "tickers": [
+    "ASPI"
+   ],
+   "sic": "2890",
+   "classification": "review_required",
+   "business_category": "diversified_limited_chemical",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-04-10",
+   "filings_tracked": 151,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 844
+  },
+  {
+   "cik": "0001122976",
+   "name": "AVIENT CORP",
+   "tickers": [
+    "AVNT"
+   ],
+   "sic": "2821",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "undetermined",
+   "jurisdiction": null,
+   "eligible": true,
+   "latest_10k": "2026-02-17",
+   "filings_tracked": 156,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3922
+  },
+  {
+   "cik": "0001616862",
+   "name": "Axalta Coating Systems Ltd.",
+   "tickers": [
+    "AXTA"
+   ],
+   "sic": "2851",
+   "classification": "adjacent",
+   "business_category": "paints_coatings",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "foreign",
+   "jurisdiction": "BERMUDA",
+   "eligible": true,
+   "latest_10k": "2026-02-13",
+   "filings_tracked": 217,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 2981
+  },
+  {
+   "cik": "0001718500",
+   "name": "Axil Brands, Inc.",
+   "tickers": [
+    "AXIL"
+   ],
+   "sic": "2844",
+   "classification": "review_required",
+   "business_category": "diversified_limited_chemical",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-08-18",
+   "filings_tracked": 79,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 1765
+  },
+  {
+   "cik": "0000009326",
+   "name": "BALCHEM CORP",
+   "tickers": [
+    "BCPC"
+   ],
+   "sic": "2800",
+   "classification": "adjacent",
+   "business_category": "specialty_ingredients",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Maryland",
+   "eligible": true,
+   "latest_10k": "2026-02-20",
+   "filings_tracked": 241,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3481
+  },
+  {
+   "cik": "0000880242",
+   "name": "BIOLARGO, INC.",
+   "tickers": [
+    "BLGO"
+   ],
+   "sic": "2800",
+   "classification": "review_required",
+   "business_category": "unknown",
+   "decision_basis": "rule",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-03-04",
+   "filings_tracked": 241,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 2780
+  },
+  {
+   "cik": "0000875729",
+   "name": "BION ENVIRONMENTAL TECHNOLOGIES INC",
+   "tickers": [
+    "BNET"
+   ],
+   "sic": "2870",
+   "classification": "review_required",
+   "business_category": "unknown",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Colorado",
+   "eligible": false,
+   "latest_10k": "2026-09-29",
+   "filings_tracked": 327,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 2160
+  },
+  {
+   "cik": "0001549145",
+   "name": "BLUE BIOFUELS, INC.",
+   "tickers": [
+    "BIOF"
+   ],
+   "sic": "2860",
+   "classification": "review_required",
+   "business_category": "unknown",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Nevada",
+   "eligible": false,
+   "latest_10k": "2026-03-19",
+   "filings_tracked": 116,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 1412
+  },
+  {
+   "cik": "0000016040",
+   "name": "CABOT CORP",
+   "tickers": [
+    "CBT"
+   ],
+   "sic": "2890",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-11-20",
+   "filings_tracked": 118,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 4229
+  },
+  {
+   "cik": "0002020737",
+   "name": "Caring Brands, Inc.",
+   "tickers": [
+    "CABR"
+   ],
+   "sic": "2844",
+   "classification": "review_required",
+   "business_category": "personal_care_consumer",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Nevada",
+   "eligible": false,
+   "latest_10k": "2026-03-31",
+   "filings_tracked": 25,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 310
+  },
+  {
+   "cik": "0001644903",
+   "name": "cbdMD, Inc.",
+   "tickers": [
+    "YCBD"
+   ],
+   "sic": "2844",
+   "classification": "review_required",
+   "business_category": "personal_care_consumer",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "North Carolina",
+   "eligible": false,
+   "latest_10k": "2025-12-19",
+   "filings_tracked": 239,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 1791
+  },
+  {
+   "cik": "0001306830",
+   "name": "Celanese Corp",
+   "tickers": [
+    "CE"
+   ],
+   "sic": "2820",
+   "classification": "core",
+   "business_category": "plastics_resins_elastomers",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-24",
+   "filings_tracked": 232,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3939
+  },
+  {
+   "cik": "0001324404",
+   "name": "CF Industries Holdings, Inc.",
+   "tickers": [
+    "CF"
+   ],
+   "sic": "2870",
+   "classification": "core",
+   "business_category": "agricultural_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-25",
+   "filings_tracked": 232,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 4198
+  },
+  {
+   "cik": "0001627223",
+   "name": "Chemours Co",
+   "tickers": [
+    "CC"
+   ],
+   "sic": "2800",
+   "classification": "core",
+   "business_category": "industrial_inorganic",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-24",
+   "filings_tracked": 240,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3088
+  },
+  {
+   "cik": "0000313927",
+   "name": "CHURCH & DWIGHT CO INC /DE/",
+   "tickers": [
+    "CHD"
+   ],
+   "sic": "2840",
+   "classification": "review_required",
+   "business_category": "diversified_limited_chemical",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-02-12",
+   "filings_tracked": 46,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 4182
+  },
+  {
+   "cik": "0000894556",
+   "name": "CitroTech Inc.",
+   "tickers": [
+    "CITR"
+   ],
+   "sic": "2800",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Wyoming",
+   "eligible": true,
+   "latest_10k": "2026-03-30",
+   "filings_tracked": 187,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 1240
+  },
+  {
+   "cik": "0000021076",
+   "name": "CLOROX CO /DE/",
+   "tickers": [
+    "CLX"
+   ],
+   "sic": "2842",
+   "classification": "review_required",
+   "business_category": "diversified_limited_chemical",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-08-07",
+   "filings_tracked": 144,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 3821
+  },
+  {
+   "cik": "0000021665",
+   "name": "COLGATE PALMOLIVE CO",
+   "tickers": [
+    "CL"
+   ],
+   "sic": "2844",
+   "classification": "review_required",
+   "business_category": "personal_care_consumer",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-02-23",
+   "filings_tracked": 126,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 4082
+  },
+  {
+   "cik": "0001120970",
+   "name": "Comstock Inc.",
+   "tickers": [
+    "LODE"
+   ],
+   "sic": "2860",
+   "classification": "review_required",
+   "business_category": "diversified_limited_chemical",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Nevada",
+   "eligible": false,
+   "latest_10k": "2026-03-24",
+   "filings_tracked": 413,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 3248
+  },
+  {
+   "cik": "0001024305",
+   "name": "COTY INC.",
+   "tickers": [
+    "COTY"
+   ],
+   "sic": "2844",
+   "classification": "review_required",
+   "business_category": "personal_care_consumer",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "undetermined",
+   "jurisdiction": null,
+   "eligible": false,
+   "latest_10k": "2026-08-20",
+   "filings_tracked": 248,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 2976
+  },
+  {
+   "cik": "0001106861",
+   "name": "CS DIAGNOSTICS CORP.",
+   "tickers": [],
+   "sic": "2842",
+   "classification": "review_required",
+   "business_category": "soaps_detergents_cleaning",
+   "decision_basis": "rule",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Wyoming",
+   "eligible": false,
+   "latest_10k": "2026-04-15",
+   "filings_tracked": 73,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 29
+  },
+  {
+   "cik": "0001624794",
+   "name": "CSW INDUSTRIALS, INC.",
+   "tickers": [
+    "CSW"
+   ],
+   "sic": "2891",
+   "classification": "review_required",
+   "business_category": "diversified_limited_chemical",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-05-26",
+   "filings_tracked": 119,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 2641
+  },
+  {
+   "cik": "0001425292",
+   "name": "CVR PARTNERS, LP",
+   "tickers": [
+    "UAN"
+   ],
+   "sic": "2870",
+   "classification": "core",
+   "business_category": "agricultural_chemicals",
+   "decision_basis": "manual",
+   "tier": "B",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-18",
+   "filings_tracked": 254,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 2712
+  },
+  {
+   "cik": "0000029915",
+   "name": "DOW CHEMICAL CO /DE/",
+   "tickers": [],
+   "sic": "2821",
+   "classification": "core",
+   "business_category": "plastics_resins_elastomers",
+   "decision_basis": "manual",
+   "tier": "B",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-03",
+   "filings_tracked": 132,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 2029
+  },
+  {
+   "cik": "0001751788",
+   "name": "DOW INC.",
+   "tickers": [
+    "DOW"
+   ],
+   "sic": "2821",
+   "classification": "core",
+   "business_category": "plastics_resins_elastomers",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-03",
+   "filings_tracked": 125,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 1719
+  },
+  {
+   "cik": "0001652561",
+   "name": "DSwiss Inc",
+   "tickers": [
+    "DQWS"
+   ],
+   "sic": "2844",
+   "classification": "review_required",
+   "business_category": "personal_care_consumer",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Nevada",
+   "eligible": false,
+   "latest_10k": "2026-03-31",
+   "filings_tracked": 54,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 1835
+  },
+  {
+   "cik": "0001666700",
+   "name": "DuPont de Nemours, Inc.",
+   "tickers": [
+    "DD"
+   ],
+   "sic": "2821",
+   "classification": "review_required",
+   "business_category": "diversified_limited_chemical",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-02-17",
+   "filings_tracked": 146,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 2132
+  },
+  {
+   "cik": "0001600033",
+   "name": "e.l.f. Beauty, Inc.",
+   "tickers": [
+    "ELF"
+   ],
+   "sic": "2844",
+   "classification": "review_required",
+   "business_category": "personal_care_consumer",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-05-21",
+   "filings_tracked": 130,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 2433
+  },
+  {
+   "cik": "0000915389",
+   "name": "EASTMAN CHEMICAL CO",
+   "tickers": [
+    "EMN"
+   ],
+   "sic": "2821",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-13",
+   "filings_tracked": 153,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 4033
+  },
+  {
+   "cik": "0000031462",
+   "name": "ECOLAB INC.",
+   "tickers": [
+    "ECL"
+   ],
+   "sic": "2840",
+   "classification": "adjacent",
+   "business_category": "soaps_detergents_cleaning",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-23",
+   "filings_tracked": 111,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 4095
+  },
+  {
+   "cik": "0001708035",
+   "name": "Ecovyst Inc.",
+   "tickers": [
+    "ECVT"
+   ],
+   "sic": "2800",
+   "classification": "core",
+   "business_category": "industrial_inorganic",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-27",
+   "filings_tracked": 155,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 2704
+  },
+  {
+   "cik": "0001096752",
+   "name": "EDGEWELL PERSONAL CARE Co",
+   "tickers": [
+    "EPC"
+   ],
+   "sic": "2844",
+   "classification": "review_required",
+   "business_category": "personal_care_consumer",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Missouri",
+   "eligible": false,
+   "latest_10k": "2026-11-13",
+   "filings_tracked": 204,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 3779
+  },
+  {
+   "cik": "0000030554",
+   "name": "EIDP, Inc.",
+   "tickers": [
+    "CTA-PA",
+    "CTA-PB"
+   ],
+   "sic": "2820",
+   "classification": "core",
+   "business_category": "agricultural_chemicals",
+   "decision_basis": "manual",
+   "tier": "B",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-12",
+   "filings_tracked": 142,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 1805
+  },
+  {
+   "cik": "0001590714",
+   "name": "Element Solutions Inc",
+   "tickers": [
+    "ESI"
+   ],
+   "sic": "2890",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "undetermined",
+   "jurisdiction": null,
+   "eligible": true,
+   "latest_10k": "2026-02-18",
+   "filings_tracked": 238,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 2850
+  },
+  {
+   "cik": "0000857949",
+   "name": "Enlightify Inc.",
+   "tickers": [],
+   "sic": "2870",
+   "classification": "core",
+   "business_category": "agricultural_chemicals",
+   "decision_basis": "rule",
+   "tier": "C",
+   "domicile": "us",
+   "jurisdiction": "Nevada",
+   "eligible": false,
+   "latest_10k": "2025-10-21",
+   "filings_tracked": 266,
+   "filings_ingested": 0,
+   "filings_indexed": 0,
+   "index_states": {},
+   "searchable": false,
+   "facts": 3405
+  },
+  {
+   "cik": "0001001250",
+   "name": "ESTEE LAUDER COMPANIES INC",
+   "tickers": [
+    "EL"
+   ],
+   "sic": "2844",
+   "classification": "review_required",
+   "business_category": "personal_care_consumer",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-08-19",
+   "filings_tracked": 101,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 3158
+  },
+  {
+   "cik": "0001069394",
+   "name": "FLEXIBLE SOLUTIONS INTERNATIONAL INC",
+   "tickers": [
+    "FSI"
+   ],
+   "sic": "2890",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Nevada",
+   "eligible": true,
+   "latest_10k": "2026-04-15",
+   "filings_tracked": 266,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3478
+  },
+  {
+   "cik": "0000928054",
+   "name": "FLOTEK INDUSTRIES INC/CN/",
+   "tickers": [
+    "FTK"
+   ],
+   "sic": "2890",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-03-16",
+   "filings_tracked": 288,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3875
+  },
+  {
+   "cik": "0000037785",
+   "name": "FMC CORP",
+   "tickers": [
+    "FMC"
+   ],
+   "sic": "2800",
+   "classification": "core",
+   "business_category": "agricultural_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-27",
+   "filings_tracked": 153,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 4671
+  },
+  {
+   "cik": "0000039368",
+   "name": "FULLER H B CO",
+   "tickers": [
+    "FUL"
+   ],
+   "sic": "2891",
+   "classification": "core",
+   "business_category": "adhesives_sealants",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Minnesota",
+   "eligible": true,
+   "latest_10k": "2026-01-22",
+   "filings_tracked": 78,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3904
+  },
+  {
+   "cik": "0001337298",
+   "name": "FutureFuel Corp.",
+   "tickers": [
+    "FF"
+   ],
+   "sic": "2860",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-03-16",
+   "filings_tracked": 328,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3377
+  },
+  {
+   "cik": "0001392380",
+   "name": "Gevo, Inc.",
+   "tickers": [
+    "GEVO"
+   ],
+   "sic": "2860",
+   "classification": "core",
+   "business_category": "industrial_organic",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-03-05",
+   "filings_tracked": 214,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3066
+  },
+  {
+   "cik": "0001817232",
+   "name": "Global Gas Corp",
+   "tickers": [
+    "HGAS",
+    "HGASW"
+   ],
+   "sic": "2810",
+   "classification": "review_required",
+   "business_category": "unknown",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-04-15",
+   "filings_tracked": 86,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 641
+  },
+  {
+   "cik": "0001309402",
+   "name": "Green Plains Inc.",
+   "tickers": [
+    "GPRE"
+   ],
+   "sic": "2860",
+   "classification": "core",
+   "business_category": "industrial_organic",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Iowa",
+   "eligible": true,
+   "latest_10k": "2026-02-10",
+   "filings_tracked": 240,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 4065
+  },
+  {
+   "cik": "0001572386",
+   "name": "GREENWAY TECHNOLOGIES, INC. & SUBSIDIARIES",
+   "tickers": [
+    "GWTI"
+   ],
+   "sic": "2860",
+   "classification": "review_required",
+   "business_category": "unknown",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Texas",
+   "eligible": false,
+   "latest_10k": "2026-04-15",
+   "filings_tracked": 146,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 1687
+  },
+  {
+   "cik": "0000885462",
+   "name": "GULF RESOURCES, INC.",
+   "tickers": [
+    "GURE"
+   ],
+   "sic": "2800",
+   "classification": "core",
+   "business_category": "industrial_inorganic",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Nevada",
+   "eligible": true,
+   "latest_10k": "2026-08-17",
+   "filings_tracked": 372,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 2972
+  },
+  {
+   "cik": "0000717605",
+   "name": "HEXCEL CORP /DE/",
+   "tickers": [
+    "HXL"
+   ],
+   "sic": "2821",
+   "classification": "review_required",
+   "business_category": "plastics_conversion",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-02-11",
+   "filings_tracked": 129,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 3606
+  },
+  {
+   "cik": "0001371451",
+   "name": "HIGHWATER ETHANOL LLC",
+   "tickers": [],
+   "sic": "2860",
+   "classification": "core",
+   "business_category": "industrial_organic",
+   "decision_basis": "manual",
+   "tier": "B",
+   "domicile": "undetermined",
+   "jurisdiction": null,
+   "eligible": true,
+   "latest_10k": "2026-01-22",
+   "filings_tracked": 220,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 2960
+  },
+  {
+   "cik": "0001307954",
+   "name": "Huntsman CORP",
+   "tickers": [
+    "HUN"
+   ],
+   "sic": "2800",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-18",
+   "filings_tracked": 183,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 4013
+  },
+  {
+   "cik": "0001089748",
+   "name": "HUNTSMAN INTERNATIONAL LLC",
+   "tickers": [],
+   "sic": "2800",
+   "classification": "core",
+   "business_category": "industrial_organic",
+   "decision_basis": "manual",
+   "tier": "B",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-18",
+   "filings_tracked": 267,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 183
+  },
+  {
+   "cik": "0001653477",
+   "name": "Ingevity Corp",
+   "tickers": [
+    "NGVT"
+   ],
+   "sic": "2800",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-26",
+   "filings_tracked": 161,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 2385
+  },
+  {
+   "cik": "0001054905",
+   "name": "INNOSPEC INC.",
+   "tickers": [
+    "IOSP"
+   ],
+   "sic": "2800",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-18",
+   "filings_tracked": 207,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3079
+  },
+  {
+   "cik": "0001794276",
+   "name": "Intelligent Hotel Group Ltd.",
+   "tickers": [],
+   "sic": "2870",
+   "classification": "core",
+   "business_category": "agricultural_chemicals",
+   "decision_basis": "rule",
+   "tier": "C",
+   "domicile": "us",
+   "jurisdiction": "Nevada",
+   "eligible": false,
+   "latest_10k": "2025-07-17",
+   "filings_tracked": 40,
+   "filings_ingested": 0,
+   "filings_indexed": 0,
+   "index_states": {},
+   "searchable": false,
+   "facts": 735
+  },
+  {
+   "cik": "0000051253",
+   "name": "INTERNATIONAL FLAVORS & FRAGRANCES INC",
+   "tickers": [
+    "IFF"
+   ],
+   "sic": "2860",
+   "classification": "adjacent",
+   "business_category": "specialty_ingredients",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "New York",
+   "eligible": true,
+   "latest_10k": "2026-02-27",
+   "filings_tracked": 143,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3553
+  },
+  {
+   "cik": "0000822663",
+   "name": "INTERPARFUMS INC",
+   "tickers": [
+    "IPAR"
+   ],
+   "sic": "2844",
+   "classification": "review_required",
+   "business_category": "personal_care_consumer",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-03-10",
+   "filings_tracked": 312,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 3412
+  },
+  {
+   "cik": "0001257640",
+   "name": "KRONOS WORLDWIDE INC",
+   "tickers": [
+    "KRO"
+   ],
+   "sic": "2810",
+   "classification": "core",
+   "business_category": "industrial_inorganic",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "undetermined",
+   "jurisdiction": null,
+   "eligible": true,
+   "latest_10k": "2026-03-09",
+   "filings_tracked": 397,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3247
+  },
+  {
+   "cik": "0001843724",
+   "name": "LanzaTech Global, Inc.",
+   "tickers": [
+    "LNZA",
+    "LNZAW"
+   ],
+   "sic": "2860",
+   "classification": "review_required",
+   "business_category": "unknown",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-03-31",
+   "filings_tracked": 124,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 808
+  },
+  {
+   "cik": "0001084554",
+   "name": "LIGHTBRIDGE Corp",
+   "tickers": [
+    "LTBR"
+   ],
+   "sic": "2810",
+   "classification": "review_required",
+   "business_category": "unknown",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Nevada",
+   "eligible": false,
+   "latest_10k": "2026-02-26",
+   "filings_tracked": 312,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 2325
+  },
+  {
+   "cik": "0001707925",
+   "name": "LINDE PLC",
+   "tickers": [
+    "LIN"
+   ],
+   "sic": "2810",
+   "classification": "adjacent",
+   "business_category": "industrial_gases",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "foreign",
+   "jurisdiction": "IRELAND",
+   "eligible": true,
+   "latest_10k": "2026-02-25",
+   "filings_tracked": 121,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 1892
+  },
+  {
+   "cik": "0001141240",
+   "name": "LIQUIDMETAL TECHNOLOGIES INC",
+   "tickers": [
+    "LQMT"
+   ],
+   "sic": "2800",
+   "classification": "review_required",
+   "business_category": "unknown",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-03-12",
+   "filings_tracked": 292,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 3100
+  },
+  {
+   "cik": "0001842939",
+   "name": "Longevity Health Holdings, Inc.",
+   "tickers": [
+    "XAGE",
+    "XAGEW"
+   ],
+   "sic": "2840",
+   "classification": "review_required",
+   "business_category": "personal_care_consumer",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-03-31",
+   "filings_tracked": 96,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 861
+  },
+  {
+   "cik": "0001504678",
+   "name": "Loop Industries, Inc.",
+   "tickers": [
+    "LOOP"
+   ],
+   "sic": "2800",
+   "classification": "core",
+   "business_category": "plastics_resins_elastomers",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Nevada",
+   "eligible": true,
+   "latest_10k": "2026-05-27",
+   "filings_tracked": 236,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 1904
+  },
+  {
+   "cik": "0000060714",
+   "name": "LSB INDUSTRIES, INC.",
+   "tickers": [
+    "LXU"
+   ],
+   "sic": "2810",
+   "classification": "core",
+   "business_category": "industrial_inorganic",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-26",
+   "filings_tracked": 312,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3633
+  },
+  {
+   "cik": "0001096056",
+   "name": "LUXFER HOLDINGS PLC",
+   "tickers": [
+    "LXFR"
+   ],
+   "sic": "2810",
+   "classification": "review_required",
+   "business_category": "diversified_limited_chemical",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "foreign",
+   "jurisdiction": "UNITED KINGDOM",
+   "eligible": false,
+   "latest_10k": "2026-02-24",
+   "filings_tracked": 142,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 2065
+  },
+  {
+   "cik": "0001489393",
+   "name": "LyondellBasell Industries N.V.",
+   "tickers": [
+    "LYB"
+   ],
+   "sic": "2860",
+   "classification": "core",
+   "business_category": "industrial_organic",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "foreign",
+   "jurisdiction": "NETHERLANDS",
+   "eligible": true,
+   "latest_10k": "2026-02-20",
+   "filings_tracked": 140,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3465
+  },
+  {
+   "cik": "0000891014",
+   "name": "MINERALS TECHNOLOGIES INC",
+   "tickers": [
+    "MTX"
+   ],
+   "sic": "2810",
+   "classification": "review_required",
+   "business_category": "diversified_limited_chemical",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-02-20",
+   "filings_tracked": 127,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 4299
+  },
+  {
+   "cik": "0001285785",
+   "name": "MOSAIC CO",
+   "tickers": [
+    "MOS"
+   ],
+   "sic": "2870",
+   "classification": "core",
+   "business_category": "agricultural_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "undetermined",
+   "jurisdiction": null,
+   "eligible": true,
+   "latest_10k": "2026-02-27",
+   "filings_tracked": 247,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3443
+  },
+  {
+   "cik": "0001282637",
+   "name": "NEWMARKET CORP",
+   "tickers": [
+    "NEU"
+   ],
+   "sic": "2860",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Virginia",
+   "eligible": true,
+   "latest_10k": "2026-02-12",
+   "filings_tracked": 320,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3900
+  },
+  {
+   "cik": "0001657045",
+   "name": "NEXT-ChemX Corporation.",
+   "tickers": [],
+   "sic": "2890",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "rule",
+   "tier": "C",
+   "domicile": "us",
+   "jurisdiction": "Nevada",
+   "eligible": false,
+   "latest_10k": "2025-04-30",
+   "filings_tracked": 97,
+   "filings_ingested": 0,
+   "filings_indexed": 0,
+   "index_states": {},
+   "searchable": false,
+   "facts": 1291
+  },
+  {
+   "cik": "0000072162",
+   "name": "NLI HOLDINGS, INC.",
+   "tickers": [
+    "NL"
+   ],
+   "sic": "2810",
+   "classification": "review_required",
+   "business_category": "diversified_limited_chemical",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-03-09",
+   "filings_tracked": 442,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 3341
+  },
+  {
+   "cik": "0000074303",
+   "name": "OLIN Corp",
+   "tickers": [
+    "OLN"
+   ],
+   "sic": "2800",
+   "classification": "core",
+   "business_category": "industrial_inorganic",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Virginia",
+   "eligible": true,
+   "latest_10k": "2026-02-20",
+   "filings_tracked": 222,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 4010
+  },
+  {
+   "cik": "0001609804",
+   "name": "Orion S.A.",
+   "tickers": [
+    "OEC"
+   ],
+   "sic": "2890",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "undetermined",
+   "jurisdiction": null,
+   "eligible": true,
+   "latest_10k": "2026-02-17",
+   "filings_tracked": 122,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 1858
+  },
+  {
+   "cik": "0001880319",
+   "name": "Perimeter Group Inc.",
+   "tickers": [
+    "PRM"
+   ],
+   "sic": "2800",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "undetermined",
+   "jurisdiction": null,
+   "eligible": true,
+   "latest_10k": "2026-02-26",
+   "filings_tracked": 68,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 1394
+  },
+  {
+   "cik": "0000079879",
+   "name": "PPG INDUSTRIES INC",
+   "tickers": [
+    "PPG"
+   ],
+   "sic": "2851",
+   "classification": "adjacent",
+   "business_category": "paints_coatings",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Pennsylvania",
+   "eligible": true,
+   "latest_10k": "2026-02-19",
+   "filings_tracked": 58,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 4530
+  },
+  {
+   "cik": "0000080424",
+   "name": "PROCTER & GAMBLE Co",
+   "tickers": [
+    "PG"
+   ],
+   "sic": "2840",
+   "classification": "review_required",
+   "business_category": "diversified_limited_chemical",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Ohio",
+   "eligible": false,
+   "latest_10k": "2026-08-04",
+   "filings_tracked": 108,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 3799
+  },
+  {
+   "cik": "0001006028",
+   "name": "PURE BIOSCIENCE, INC.",
+   "tickers": [
+    "PURE"
+   ],
+   "sic": "2890",
+   "classification": "adjacent",
+   "business_category": "soaps_detergents_cleaning",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-10-29",
+   "filings_tracked": 284,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 2148
+  },
+  {
+   "cik": "0001575858",
+   "name": "Purebase Corp",
+   "tickers": [],
+   "sic": "2870",
+   "classification": "core",
+   "business_category": "agricultural_chemicals",
+   "decision_basis": "rule",
+   "tier": "B",
+   "domicile": "us",
+   "jurisdiction": "Nevada",
+   "eligible": true,
+   "latest_10k": "2026-03-18",
+   "filings_tracked": 138,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 1591
+  },
+  {
+   "cik": "0001830033",
+   "name": "PureCycle Technologies, Inc.",
+   "tickers": [
+    "PCT",
+    "PCTBP",
+    "PCTTU",
+    "PCTTW"
+   ],
+   "sic": "2821",
+   "classification": "core",
+   "business_category": "plastics_resins_elastomers",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "undetermined",
+   "jurisdiction": null,
+   "eligible": true,
+   "latest_10k": "2026-02-26",
+   "filings_tracked": 130,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 815
+  },
+  {
+   "cik": "0000744187",
+   "name": "REX AMERICAN RESOURCES Corp",
+   "tickers": [
+    "REX"
+   ],
+   "sic": "2860",
+   "classification": "core",
+   "business_category": "industrial_organic",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-03-30",
+   "filings_tracked": 255,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3154
+  },
+  {
+   "cik": "0000084748",
+   "name": "ROGERS CORP",
+   "tickers": [
+    "ROG"
+   ],
+   "sic": "2821",
+   "classification": "review_required",
+   "business_category": "plastics_conversion",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Massachusetts",
+   "eligible": false,
+   "latest_10k": "2026-02-19",
+   "filings_tracked": 178,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 2956
+  },
+  {
+   "cik": "0000110621",
+   "name": "RPM INTERNATIONAL INC/DE/",
+   "tickers": [
+    "RPM"
+   ],
+   "sic": "2851",
+   "classification": "adjacent",
+   "business_category": "paints_coatings",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-07-22",
+   "filings_tracked": 192,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3648
+  },
+  {
+   "cik": "0000825542",
+   "name": "SCOTTS MIRACLE-GRO CO",
+   "tickers": [
+    "SMG"
+   ],
+   "sic": "2870",
+   "classification": "review_required",
+   "business_category": "diversified_limited_chemical",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Ohio",
+   "eligible": false,
+   "latest_10k": "2026-11-24",
+   "filings_tracked": 78,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 4310
+  },
+  {
+   "cik": "0001680378",
+   "name": "SenesTech, Inc.",
+   "tickers": [
+    "SNES"
+   ],
+   "sic": "2870",
+   "classification": "core",
+   "business_category": "agricultural_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-03-13",
+   "filings_tracked": 176,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 1797
+  },
+  {
+   "cik": "0000310142",
+   "name": "SENSIENT TECHNOLOGIES CORP",
+   "tickers": [
+    "SXT"
+   ],
+   "sic": "2860",
+   "classification": "adjacent",
+   "business_category": "specialty_ingredients",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Wisconsin",
+   "eligible": true,
+   "latest_10k": "2026-02-13",
+   "filings_tracked": 193,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 2981
+  },
+  {
+   "cik": "0001071840",
+   "name": "SolarWindow Technologies, Inc.",
+   "tickers": [
+    "WNDW"
+   ],
+   "sic": "2860",
+   "classification": "review_required",
+   "business_category": "unknown",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Nevada",
+   "eligible": false,
+   "latest_10k": "2025-11-13",
+   "filings_tracked": 354,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 2194
+  },
+  {
+   "cik": "0000883107",
+   "name": "SOLESENCE, INC.",
+   "tickers": [
+    "SLSN"
+   ],
+   "sic": "2844",
+   "classification": "review_required",
+   "business_category": "personal_care_consumer",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-03-31",
+   "filings_tracked": 291,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 2858
+  },
+  {
+   "cik": "0002064953",
+   "name": "Solstice Advanced Materials Inc.",
+   "tickers": [
+    "SOLS"
+   ],
+   "sic": "2800",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-19",
+   "filings_tracked": 24,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 260
+  },
+  {
+   "cik": "0002086716",
+   "name": "Standard Nuclear, Inc.",
+   "tickers": [
+    "STDN"
+   ],
+   "sic": "2810",
+   "classification": "review_required",
+   "business_category": "unknown",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": null,
+   "filings_tracked": 12,
+   "filings_ingested": 0,
+   "filings_indexed": 0,
+   "index_states": {},
+   "searchable": false,
+   "facts": 115
+  },
+  {
+   "cik": "0000094049",
+   "name": "STEPAN CO",
+   "tickers": [
+    "SCL"
+   ],
+   "sic": "2840",
+   "classification": "adjacent",
+   "business_category": "surface_active_agents",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-26",
+   "filings_tracked": 136,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3726
+  },
+  {
+   "cik": "0000314227",
+   "name": "TOMI Environmental Solutions, Inc.",
+   "tickers": [
+    "TOMZ"
+   ],
+   "sic": "2860",
+   "classification": "review_required",
+   "business_category": "diversified_limited_chemical",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Florida",
+   "eligible": false,
+   "latest_10k": "2026-03-31",
+   "filings_tracked": 229,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 2741
+  },
+  {
+   "cik": "0001519061",
+   "name": "Trinseo PLC",
+   "tickers": [
+    "TSEOQ"
+   ],
+   "sic": "2821",
+   "classification": "core",
+   "business_category": "plastics_resins_elastomers",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "foreign",
+   "jurisdiction": "IRELAND",
+   "eligible": true,
+   "latest_10k": "2026-03-13",
+   "filings_tracked": 250,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3003
+  },
+  {
+   "cik": "0001530804",
+   "name": "Tronox Holdings plc",
+   "tickers": [
+    "TROX"
+   ],
+   "sic": "2810",
+   "classification": "core",
+   "business_category": "industrial_inorganic",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "foreign",
+   "jurisdiction": "UNITED KINGDOM",
+   "eligible": true,
+   "latest_10k": "2026-02-20",
+   "filings_tracked": 281,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3709
+  },
+  {
+   "cik": "0000100790",
+   "name": "UNION CARBIDE CORP /NEW/",
+   "tickers": [],
+   "sic": "2860",
+   "classification": "core",
+   "business_category": "industrial_organic",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "New York",
+   "eligible": true,
+   "latest_10k": "2026-02-03",
+   "filings_tracked": 190,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 2649
+  },
+  {
+   "cik": "0000101295",
+   "name": "UNITED GUARDIAN INC",
+   "tickers": [
+    "UG"
+   ],
+   "sic": "2844",
+   "classification": "adjacent",
+   "business_category": "specialty_ingredients",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-03-27",
+   "filings_tracked": 271,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 2255
+  },
+  {
+   "cik": "0000059255",
+   "name": "VALHI INC /DE/",
+   "tickers": [
+    "VHI"
+   ],
+   "sic": "2810",
+   "classification": "review_required",
+   "business_category": "diversified_limited_chemical",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-03-10",
+   "filings_tracked": 249,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 3430
+  },
+  {
+   "cik": "0001841425",
+   "name": "Verde Clean Fuels, Inc.",
+   "tickers": [
+    "VGAS",
+    "VGASW"
+   ],
+   "sic": "2860",
+   "classification": "review_required",
+   "business_category": "unknown",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-03-27",
+   "filings_tracked": 72,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 695
+  },
+  {
+   "cik": "0000105132",
+   "name": "WD 40 CO",
+   "tickers": [
+    "WDFC"
+   ],
+   "sic": "2890",
+   "classification": "review_required",
+   "business_category": "chemical_distribution",
+   "decision_basis": "manual",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-10-26",
+   "filings_tracked": 200,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 3112
+  },
+  {
+   "cik": "0001604665",
+   "name": "Westlake Chemical Partners LP",
+   "tickers": [
+    "WLKP"
+   ],
+   "sic": "2860",
+   "classification": "core",
+   "business_category": "industrial_organic",
+   "decision_basis": "manual",
+   "tier": "B",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-03-04",
+   "filings_tracked": 132,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 2489
+  },
+  {
+   "cik": "0001262823",
+   "name": "WESTLAKE CORP",
+   "tickers": [
+    "WLK"
+   ],
+   "sic": "2860",
+   "classification": "core",
+   "business_category": "plastics_resins_elastomers",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-26",
+   "filings_tracked": 201,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3977
+  },
+  {
+   "cik": "0002035156",
+   "name": "XCF Global Capital, Inc.",
+   "tickers": [],
+   "sic": "2860",
+   "classification": "core",
+   "business_category": "industrial_organic",
+   "decision_basis": "rule",
+   "tier": "C",
+   "domicile": "us",
+   "jurisdiction": "Nevada",
+   "eligible": false,
+   "latest_10k": "2025-09-15",
+   "filings_tracked": 10,
+   "filings_ingested": 0,
+   "filings_indexed": 0,
+   "index_states": {},
+   "searchable": false,
+   "facts": 90
+  },
+  {
+   "cik": "0002019793",
+   "name": "XCF Global, Inc.",
+   "tickers": [
+    "SAFX"
+   ],
+   "sic": "2860",
+   "classification": "review_required",
+   "business_category": "industrial_organic",
+   "decision_basis": "rule",
+   "tier": "REVIEW_REQUIRED",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": false,
+   "latest_10k": "2026-03-31",
+   "filings_tracked": 64,
+   "filings_ingested": 1,
+   "filings_indexed": 0,
+   "index_states": {
+    "not_started": 1
+   },
+   "searchable": false,
+   "facts": 499
+  }
+ ]
+}

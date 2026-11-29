@@ -68,6 +68,7 @@ from cii.contracts.facts import PeriodSpec
 from cii.contracts.filing import Filing
 from cii.contracts.ids import issuer_id_for
 from cii.contracts.issuer import CatalogueEntry
+from cii.platform.request_cache import request_cache
 
 _log = logging.getLogger(__name__)
 
@@ -175,7 +176,25 @@ async def _parse_body[T: BaseModel](model: type[T], request: Request) -> T:
     try:
         return model.model_validate_json(raw or b"{}")
     except ValidationError as exc:
+        _refuse_too_many_issuers(exc)
         raise PublicApiError(ApiErrorCode.validation_error, field=_first_error_field(exc)) from None
+
+
+_SELECTION_FIELDS = frozenset({"selected_ciks", "ciks"})
+
+
+def _refuse_too_many_issuers(exc: ValidationError) -> None:
+    """A selection over the cap keeps its specific error (contract 1.2.0 states the cap of 5 in the
+    schema; before, the same request reached the backend check, which answers the same way)."""
+    for error in exc.errors():
+        loc = error.get("loc") or ()
+        if error.get("type") == "too_long" and loc and loc[0] in _SELECTION_FIELDS:
+            raise CIIError(
+                ErrorCode.INPUT_TOO_MANY_ISSUERS,
+                retryable=False,
+                user_message=f"At most {SELECTION_MAX_ISSUERS} companies can be selected.",
+                details={"max_issuers": SELECTION_MAX_ISSUERS},
+            )
 
 
 def _cik(raw: str) -> str:
@@ -272,7 +291,11 @@ class PublicApi:
 
     def _limits(self) -> wr.ServiceLimits:
         per_hour = self._container.limits.questions_per_hour
-        return wr.ServiceLimits(queries_per_minute=max(1, round(per_hour / 60)), concurrent_queries=1)
+        return wr.ServiceLimits(
+            queries_per_minute=max(1, round(per_hour / 60)),  # deprecated average (contract 1.2.0)
+            queries_per_hour=per_hour,
+            concurrent_queries=1,
+        )
 
     # --- system ---------------------------------------------------------------------------------
 
@@ -289,6 +312,7 @@ class PublicApi:
             max_research_ready_issuers=INDUSTRY_SCOPE_MAX_ISSUERS,
             max_selected_issuers=SELECTION_MAX_ISSUERS,
             question_max_chars=QUESTION_MAX_CHARS,
+            conversation_context=False,  # every question is answered independently (no follow-up context)
             filing_forms=[
                 wr.FormOption(code=wc.FormCode(code), label=label) for code, label in _FORM_LABELS.items()
             ],
@@ -425,7 +449,15 @@ class PublicApi:
             for e in entries
             if e.classification is IndustryClassification.review_required or (e.published_tier is not None and e.published_tier.value == "REVIEW_REQUIRED")
         )
-        filings = [f for f in public.filings() if m.form_code(f.form) is not None]
+        all_filings = public.filings()
+        eligible = {e.issuer.cik for e in entries if e.selectable}
+        parsed = {
+            link.cik
+            for f in all_filings
+            if f.stage_status.parse is StageStatus.succeeded
+            for link in f.linked_issuers
+        }
+        filings = [f for f in all_filings if m.form_code(f.form) is not None]
         visible = set(names)
         filings = [f for f in filings if any(link.cik in visible for link in f.linked_issuers)]
         coverage: list[ws.FormCoverage] = []
@@ -447,14 +479,20 @@ class PublicApi:
             if s is not None
         ]
         inactive = "Aggregate research activity is not reported by the backend yet."
+        # The catalogue is as fresh as the latest successful availability check of any listed issuer.
+        refreshed_at = status.catalogue_as_of or max((e.last_success_at for e in entries if e.last_success_at), default=None)
         data = ws.DashboardSummary(
             catalogue=ws.CatalogueCounts(
-                total_discovered=m.measure(len(entries)),
+                # every issuer discovery found, not only the active public ones the catalogue pages list
+                total_discovered=m.measure(max(public.discovered_count(), len(entries))),
                 research_ready=m.measure(sum(ready.values())),
                 partial=m.measure(tiers.count("B")),
                 unavailable=m.measure(tiers.count("C")),
                 review_required=m.measure(review),
-                last_refresh_at=status.catalogue_as_of,
+                last_refresh_at=refreshed_at,
+                eligible=m.measure(len(eligible)),
+                ingested=m.measure(len(eligible & parsed)),
+                searchable=m.measure(sum(1 for cik in eligible if ready.get(cik))),
             ),
             coverage=coverage,
             ingestion=self._ingestion(),
@@ -469,7 +507,7 @@ class PublicApi:
             ),
             health=self._components(status),
         )
-        return _respond(ws.DashboardResponse(meta=_meta(request, as_of=status.catalogue_as_of), data=data))
+        return _respond(ws.DashboardResponse(meta=_meta(request, as_of=refreshed_at), data=data))
 
     # --- advisory and session -------------------------------------------------------------------
 
@@ -593,7 +631,14 @@ class PublicApi:
         public = self.public
         profile = public.profile(entry.issuer.issuer_id)
         filings = public.filings(issuer_ids=[entry.issuer.issuer_id])
-        data = m.issuer_detail(entry, profile, research_ready=public.research_ready(entry), filings=filings)
+        partial = sum(1 for c in public.index_completeness(filings).values() if c.state == "partial")
+        data = m.issuer_detail(
+            entry,
+            profile,
+            research_ready=public.research_ready(entry),
+            filings=filings,
+            partially_indexed=partial,
+        )
         return _respond(wi.IssuerDetailResponse(meta=_meta(request, as_of=entry.last_success_at), data=data))
 
     # --- filings --------------------------------------------------------------------------------
@@ -609,6 +654,7 @@ class PublicApi:
             filings = public.filings(issuer_ids=issuer_ids, form_families=families, filed_from=q.filed_from, filed_to=q.filed_to)
         wanted_forms = {f.value for f in q.form}
         wanted_processing = set(q.processing)
+        completeness = public.index_completeness(filings)
         rows: list[wf.FilingSummary] = []
         for filing in filings:
             if wanted_forms and filing.form not in wanted_forms:
@@ -618,7 +664,12 @@ class PublicApi:
             entry = entries.get(cik)
             if entry is None:
                 continue  # filings of issuers outside the public catalogue are not listed
-            summary = m.filing_summary(filing, issuer_name=entry.issuer.name, cik=cik)
+            summary = m.filing_summary(
+                filing,
+                issuer_name=entry.issuer.name,
+                cik=cik,
+                completeness=completeness.get(filing.filing_id),
+            )
             if summary is None or (wanted_processing and summary.processing not in wanted_processing):
                 continue
             rows.append(summary)
@@ -650,6 +701,7 @@ class PublicApi:
             chunk_count=chunk_count,
             fact_count=public.xbrl_fact_count(filing, entry.issuer.issuer_id),
             has_xbrl_instance=public.has_xbrl_instance(artifacts),
+            completeness=public.index_completeness([filing]).get(filing.filing_id),
         )
         if detail is None:
             raise PublicApiError(ApiErrorCode.not_found)
@@ -795,6 +847,11 @@ class PublicApi:
         return results[0] if results else "NO_RESULT"
 
     def series(self, request: Request, body: wa.SeriesRequest) -> Response:
+        # ~125 calculations share periods, facts and filings: one request-scoped cache (Fix 6)
+        with request_cache():
+            return self._series(request, body)
+
+    def _series(self, request: Request, body: wa.SeriesRequest) -> Response:
         definitions = self._definitions()
         unknown = [mid for mid in body.metric_ids if mid not in definitions]
         if unknown:
@@ -1021,8 +1078,21 @@ class PublicApi:
             for r in envelope.calculations
             if r.issuer_id in names and r.metric_id in definitions
         ]
-        calculation_ids = {calc.label: calc.calculation_id for calc in calculations}
-        blocks, notes = m.answer_blocks(envelope, labels, calculation_ids, cik_by_issuer)
+        # One key per engine result: the agent's deterministic engine line starts with
+        # "<metric>, <issuer>, <period>:". Keying by the metric label alone collided when an answer
+        # had the same metric for two periods (FY2024 and FY2025 revenue), and both lines then
+        # pointed at the last calculation.
+        calculation_ids = {
+            f"{definitions[r.metric_id].label}, {names[r.issuer_id][1]}, {r.period_label}:": str(r.calc_id)
+            for r in envelope.calculations
+            if r.issuer_id in names and r.metric_id in definitions
+        }
+        calculation_by_citation = {
+            item.citation_no: str(item.calc_id) for item in envelope.citations if item.calc_id is not None
+        }
+        blocks, notes = m.answer_blocks(
+            envelope, labels, calculation_ids, cik_by_issuer, calculation_by_citation=calculation_by_citation
+        )
         requested = list(self._memo.get(run_id) or ())
         if not requested:
             for issuer_id in requested_ids:

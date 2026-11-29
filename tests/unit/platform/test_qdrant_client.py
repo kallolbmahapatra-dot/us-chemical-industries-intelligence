@@ -150,7 +150,7 @@ def test_non_get_requests_are_refused_before_reaching_the_transport() -> None:
             client._http.request(method, "/collections/cii_dev_v1")
     assert seen == []
     public = {name for name in dir(QdrantReadOnlyClient) if not name.startswith("_")}
-    assert public == {"close", "collection_info", "inspect", "server_version"}
+    assert public == {"close", "collection_info", "collections_inventory", "inspect", "server_version"}  # all GET-only
 
 
 # --- failures ----------------------------------------------------------------------------
@@ -218,3 +218,28 @@ def test_failures_are_translated_and_sanitized(
     assert QDRANT_TEST_KEY not in rendered
     assert UPSTREAM_SECRET_BODY not in rendered
     assert error.__cause__ is None and error.__context__ is None
+
+
+def test_collections_inventory_reads_counts_with_gets_only() -> None:
+    """Capstone capacity gate: the bootstrap preflight reports Qdrant usage without any write."""
+    methods: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        methods.append(request.method)
+        if request.url.path == "/collections":
+            names = [{"name": "cii_prod_c2_v1_e1"}, {"name": "other"}, {"name": "cii_prod_c2_v1_e2"}]
+            return httpx.Response(200, json={"result": {"collections": names}})
+        name = request.url.path.rsplit("/", 1)[1]
+        points = {"cii_prod_c2_v1_e1": 3734, "cii_prod_c2_v1_e2": 17300}[name]
+        return httpx.Response(
+            200,
+            json={"result": {"status": "green", "points_count": points, "indexed_vectors_count": 0, "segments_count": 2}},
+        )
+
+    client = QdrantReadOnlyClient(qdrant_config(), transport=httpx.MockTransport(handler))
+    inventory = client.collections_inventory("cii_")
+    assert [(c["name"], c["points_count"]) for c in inventory] == [
+        ("cii_prod_c2_v1_e1", 3734),
+        ("cii_prod_c2_v1_e2", 17300),
+    ]
+    assert set(methods) == {"GET"}

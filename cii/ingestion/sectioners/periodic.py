@@ -37,14 +37,17 @@ from cii.ingestion.sectioners.common import (
     whole_document_section,
 )
 
+_ITEMS = r"1a|1b|1c|1|2|3|4|5|6|7a|7|8|9a|9b|9c|9|10|11|12|13|14|15|16"
+# Sectioner 1.1.0: also "Items 1 and 2. Business and Properties" (one heading for two items; the
+# section takes the first item's code, LyondellBasell's 10-K) and the plural "Items 1. Business"
+# (Gevo's 10-K). Version 1.0.0 matched neither, so their Item 1 text fell into the cover section.
 ITEM_RE = re.compile(
-    r"^\s*item\s*(1a|1b|1c|1|2|3|4|5|6|7a|7|8|9a|9b|9c|9|10|11|12|13|14|15|16)\b"
+    rf"^\s*items?\s*({_ITEMS})\b"
+    rf"(?:\s*\.?\s*(?:and|&)\s*(?:{_ITEMS})\b)?"
     r"\s*[\.\:\-–—]?\s*(.{0,150})$",
     re.IGNORECASE,
 )
-ITEM_IN_CONTEXT_RE = re.compile(
-    r"\bitem\s*(1a|1b|1c|1|2|3|4|5|6|7a|7|8|9a|9b|9c|9|10|11|12|13|14|15|16)\b", re.IGNORECASE
-)
+ITEM_IN_CONTEXT_RE = re.compile(rf"\bitems?\s*({_ITEMS})\b", re.IGNORECASE)
 PART_RE = re.compile(r"^\s*part\s+(i|ii)\b", re.IGNORECASE)
 
 TEN_K_ITEMS = (
@@ -245,7 +248,13 @@ def _toc_probe(
     heading before the candidate (part headings themselves rank 0 within their part).
     """
     events: list[tuple[int, int, int, str, str | None]] = []  # start, end, index, kind, value
-    for index, item, _title, _method in matches:
+    for index, item, _title, found_by in matches:
+        if found_by is SectionExtractionMethod.toc_anchor:
+            # Sectioner 1.1.0: a block that the document's own TOC hyperlinks point at is a body
+            # heading, never a TOC entry. A short 10-K whose Items 1A-5 are stubs (Blue Biofuels,
+            # FY2025) otherwise looks like a ">= 6 headings in < 3 %" TOC run, and Items 1-5 are
+            # discarded with it.
+            continue
         events.append((blocks[index].char_start, blocks[index].char_end, index, "item", item))
     for number, (start, end, name, _text) in enumerate(parts):
         events.append((start, end, -1 - number, "part", name))

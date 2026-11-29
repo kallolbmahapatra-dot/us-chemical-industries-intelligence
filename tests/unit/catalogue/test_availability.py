@@ -3,6 +3,7 @@ Facts coverage, tiers, reasons, staleness and persistence."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from typing import Any
@@ -24,6 +25,7 @@ from cii.contracts.enums import (
     AvailabilityReason as R,
 )
 from cii.contracts.enums import (
+    BusinessCategory,
     CompanyFactsStatus,
     ConsistencyStatus,
     DataTier,
@@ -39,6 +41,7 @@ from cii.contracts.enums import (
 from cii.contracts.errors import FactsError, ParseError, SecError, ToolInputError
 from cii.contracts.facts import FactLoadSummary, FactQuery
 from cii.contracts.ids import filing_id_for
+from cii.contracts.issuer import EvidenceRef, ManualDecisionCommand
 from cii.xbrl.concept_groups import default_projection
 from cii.xbrl.service import CompanyFactsService
 from tests.fakes.catalogue import FilingSpec, accession_for, sec_unavailable, submissions_doc
@@ -346,6 +349,47 @@ def test_review_required_classification_publishes_review_required() -> None:
     result = world.availability.evaluate(issuer_id)
     assert result.data_tier is DataTier.A and result.published_tier is PublishedTier.REVIEW_REQUIRED
     assert result.failure_reasons == [R.CLASSIFICATION_REVIEW]
+
+
+def test_classification_affects_availability_only_through_review_required() -> None:
+    """Core, adjacent and excluded issuers get the same availability result; business category and
+    domicile are not inputs at all. Only ``review_required`` changes it, and only in the published
+    tier and the ``CLASSIFICATION_REVIEW`` reason. The incremental worker relies on exactly this when
+    it decides whether a stored availability run still stands (``JobHandlers._publishable``)."""
+    world = make_world()
+    issuer_id = ready_issuer(world)
+
+    def evaluate(classification: IndustryClassification, category: str, us: bool | None) -> dict[str, Any]:
+        # the classification belongs to the decisions (save_issuer never overwrites it)
+        world.eligibility.record_manual_decision(
+            ManualDecisionCommand(
+                issuer_id=issuer_id,
+                classification=classification,
+                business_category=BusinessCategory(category),
+                rationale="A reviewed classification for the availability comparison.",
+                evidence=[EvidenceRef(kind="reviewer_note", note="synthetic")],
+                reviewer="test",
+            )
+        )
+        issuer = world.repo.get_issuer(issuer_id)
+        assert issuer is not None and issuer.classification is classification
+        world.repo.save_issuer(replace(issuer, us_domiciled=us))
+        saved = world.repo.get_issuer(issuer_id)
+        assert saved is not None and saved.us_domiciled is us
+        return world.availability.evaluate(issuer_id).model_dump(exclude={"run_id"})
+
+    C = IndustryClassification
+    core = evaluate(C.core, "plastics_resins_elastomers", True)
+    assert (core["data_tier"], core["published_tier"]) == (DataTier.A, PublishedTier.A)
+    assert core["failure_reasons"] == []
+    assert evaluate(C.adjacent, "paints_coatings", False) == core  # core <-> adjacent: no difference
+    assert evaluate(C.excluded, "diversified_limited_chemical", None) == core
+
+    review = evaluate(C.review_required, "unknown", True)
+    assert review["published_tier"] is PublishedTier.REVIEW_REQUIRED
+    assert review["failure_reasons"] == [R.CLASSIFICATION_REVIEW]
+    differing = {key for key in core if core[key] != review[key]}
+    assert differing == {"published_tier", "failure_reasons"}  # the data tier and every check agree
 
 
 def test_identity_review_from_a_delisting_or_a_proposed_relationship() -> None:

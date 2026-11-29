@@ -62,6 +62,7 @@ in_sel = i.cik in state.selection()
 a.button(("Remove from research selection" if in_sel else "Add to research selection"), key="cii-iss-toggle", on_click=selection.toggle, args=(i.cik,), disabled=(not in_sel and i.classification.value == "review_required") or (i.availability_tier.value == "C"), icon=":material/playlist_add:")
 if b.button("Ask about this company", key="cii-iss-ask", icon=":material/forum:", disabled=not i.research_ready, help=None if i.research_ready else "Not research-ready."):
     state.set_selection([i.cik])
+    state.set_scope("selected")
     st.switch_page("views/research.py")
 if c.button("Financial analysis", key="cii-iss-fin", icon=":material/query_stats:"):
     state.set_selection(list(dict.fromkeys([*state.selection(), i.cik]))[: state.cap()])

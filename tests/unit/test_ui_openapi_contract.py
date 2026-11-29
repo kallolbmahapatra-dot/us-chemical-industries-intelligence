@@ -41,7 +41,7 @@ def test_committed_yaml_matches_the_generator(doc):
 
 
 def test_document_is_a_valid_openapi_31_structure(doc):
-    assert doc["openapi"].startswith("3.1") and doc["info"]["version"] == API_VERSION == "1.1.0" and doc["servers"][0]["url"] == BASE_PATH
+    assert doc["openapi"].startswith("3.1") and doc["info"]["version"] == API_VERSION == "1.2.0" and doc["servers"][0]["url"] == BASE_PATH
     seen_ids = set()
     for item in doc["paths"].values():
         for method, op in item.items():

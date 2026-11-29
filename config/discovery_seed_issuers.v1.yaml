@@ -1,14 +1,16 @@
-# Seed universe for SEC discovery (operator bootstrap, cii/cli/bootstrap.py).
+# Seed universe for SEC discovery (operator bootstrap, cii/cli/bootstrap.py) when the census is not used.
 #
-# Discovery only scans the CIKs it is given (plus issuers already known or nominated); it does not crawl
-# EDGAR's full company list. This file names the initial candidates. Each one still passes through the
-# normal eligibility rules (config/eligibility_rules.v1.1.proposed.yaml: SIC 2800-2899 except 2833-2836),
-# so a CIK listed here is a candidate, never an override.
+# Without CII_BOOTSTRAP_CENSUS, discovery only scans the CIKs it is given (plus issuers already known or
+# nominated); it does not crawl EDGAR's full company list. This file names those initial candidates. Each one
+# still passes through the normal eligibility rules (config/eligibility_rules.v1.2.yaml), so a CIK listed here
+# is a candidate, never an override.
 #
 # Selection (checked against data.sec.gov submissions on 2026-11-27): US-incorporated issuers in SIC
-# 2800-2899 that file 10-K reports. Excluded on purpose: SIC outside the range (Sherwin-Williams 5200,
-# Corteva 0100, Ashland 5160, Quaker 2990), foreign-domiciled filers (LyondellBasell, Linde, Axalta,
-# Tronox), and filers without a recent 10-K in the submissions window (PPG).
+# 2800-2899 that file 10-K reports. The full universe comes from the census (CII_BOOTSTRAP_CENSUS=true), which
+# also finds the supplemental SICs (Ashland 5160, Quaker 2990, Entegris 3089, ...) and foreign-domiciled 10-K
+# filers (LyondellBasell, Linde, Axalta, Tronox, PPG). Issuers whose SIC is outside every discovery range
+# (Sherwin-Williams 5200, Corteva 0100, Koppers 2400, ...) are in config/issuer_nominations.v1.csv and are
+# applied in both modes.
 version: discovery_seed_issuers.v1
 ciks:
   - { cik: "0001751788", ticker: DOW, name: Dow Inc. }

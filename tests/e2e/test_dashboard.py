@@ -2,7 +2,15 @@
 
 from __future__ import annotations
 
-from tests.ui_support import all_text, html_text
+import pytest
+
+from tests.ui_support import all_text, goto, html_text
+
+
+@pytest.fixture
+def app(app):
+    """The dashboard is a data page behind the assistant (the landing page), so every test opens it first."""
+    return goto(app, "dashboard")
 
 
 def _metrics(app) -> dict[str, str]:
@@ -56,6 +64,33 @@ def test_backend_failure_shows_a_friendly_panel_and_retry(env):
     client, _, _ = make_client(faults={"getDashboard": lambda: ApiConnectionError("The CII service could not be reached. Check that the backend is running, then try again.")})
     at = new_app(client)
     at.run()
+    at.switch_page("views/dashboard.py").run()
     assert not at.exception
     assert any("The dashboard is unavailable" in e.value for e in at.error)
     assert at.button(key="cii-dash-retry")
+
+
+def test_eligible_ingested_and_searchable_companies_are_shown_separately(app, env):
+    html = html_text(app)
+    dash = env.client.get_dashboard().data.catalogue
+    for label, measure in (("Eligible issuers", dash.eligible), ("Ingested", dash.ingested), ("Searchable", dash.searchable)):
+        assert label.upper() in html.upper()
+        assert measure.value is not None and f">{measure.value}<" in html
+    # each step is a subset of the one before it
+    assert dash.total_discovered.value >= dash.eligible.value >= dash.ingested.value >= dash.searchable.value
+
+
+def test_the_universe_row_and_the_tier_row_are_both_shown_in_phone_ready_containers(app):
+    """The chat-first redesign and the coverage counters were developed apart; the dashboard keeps both."""
+    from tests.helpers import REPO_ROOT
+
+    html = html_text(app).upper()
+    for label in (
+        "Discovered issuers", "Eligible issuers", "Ingested", "Searchable",  # the company universe, step by step
+        "Research-ready", "Partial (tier B)", "Unavailable (tier C)", "Review required",  # the availability tiers
+    ):
+        assert label.upper() in html, label
+    source = (REPO_ROOT / "app" / "views" / "dashboard.py").read_text(encoding="utf-8")
+    css = (REPO_ROOT / "app" / "theme" / "components.css").read_text(encoding="utf-8")
+    assert 'st.container(key=f"cii-tiles-{name}")' in source  # each row is wrapped for the two-across phone layout
+    assert '[class*="st-key-cii-tiles-"] [data-testid="stColumn"]' in css

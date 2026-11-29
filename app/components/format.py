@@ -101,6 +101,18 @@ def fmt_int(n: int | None) -> str:
     return EM_DASH if n is None else f"{n:,}"
 
 
+def fmt_question_limit(limits: object) -> str:
+    """The visitor's research-question limit as the backend enforces it (contract 1.2.0 ``queries_per_hour``).
+
+    Older backends report only ``queries_per_minute``, which is then shown as such.
+    """
+    per_hour = getattr(limits, "queries_per_hour", None)
+    if per_hour:
+        return f"{per_hour} question{'s' if per_hour != 1 else ''} per hour"
+    per_minute = getattr(limits, "queries_per_minute", 1)
+    return f"{per_minute} question{'s' if per_minute != 1 else ''} per minute"
+
+
 def fmt_bytes(n: int) -> str:
     size = float(n)
     for unit in ("B", "KB", "MB", "GB"):

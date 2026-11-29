@@ -131,11 +131,13 @@ itself, and the deployment does not run them.
 **Review procedure (before approval):**
 
 1. `db/migrations/sql/0001` to `0014` are byte-identical copies of the sealed v0.9.3 DDL (a test compares the bytes);
-   review only `0015_backend_runtime_additions`, `0016_reference_location_codes_us` and `0017_read_model_view_privileges`.
-2. Note that `0016` is forward-only and the down scripts of `0014`, `0015` and `0017` are development-only: on a live database the
+   review only `0015_backend_runtime_additions`, `0016_reference_location_codes_us`, `0017_read_model_view_privileges` and
+   `0018_reference_location_codes_foreign` (reference data only: 253 SEC EDGAR Canadian-province and country codes inserted
+   with `ON CONFLICT (code) DO NOTHING`; no existing row changes).
+2. Note that `0016` and `0018` are forward-only and the down scripts of `0014`, `0015` and `0017` are development-only: on a live database the
    rollback is a **restore from backup** (`ROLLBACK_PROCEDURE.md` section 4), so a tested backup is a precondition of the run.
 3. Run the migrations against a **disposable** Supabase project or the local stack first (the local stack in section 1 applies
-   them to head `0017`; this was run during the preparation of this branch).
+   them to head `0018`; `0018` has been applied only to local and CI disposable databases).
 4. Take a backup first (`BACKUP_AND_RECOVERY.md`).
 
 **Run (after approval):**
@@ -162,26 +164,62 @@ both variables afterwards. Check with `alembic current`.
 * The production database was migrated to `0017` as `cii_migrator` through the Supabase SQL API (`SET ROLE cii_migrator`,
   the same SQL files, and the `cii_meta.alembic_version` row Alembic writes), so later `alembic upgrade` runs continue from
   `0017`. The `cii_app`, `cii_worker` and `cii_migrator` passwords must match the URLs configured on the service.
+* `0018` (PR #31) has **not** been applied to production. It must be applied, with the procedure above, before the census
+  bootstrap: without it foreign-incorporated issuers are reported as "domicile not determined" instead of foreign.
 
 ### Loading the corpus (the `bootstrap` role)
 
 A fresh database has no issuers, and research chat needs a serving retrieval index. `cii.cli.bootstrap` runs the whole
-pipeline once: discovery over `config/discovery_seed_issuers.v1.yaml` (eligibility rules still apply), the reviewed
-classifications in `config/classification_reviews.v1.csv`, availability with Company Facts, ingestion of the latest 10-K
-of every publishable issuer, then the serving index (create, build, verify, activate). It is idempotent and resumable.
+pipeline once: the nominated issuers of `config/issuer_nominations.v1.csv`, discovery (the seed list
+`config/discovery_seed_issuers.v1.yaml`, or SEC's whole census with `CII_BOOTSTRAP_CENSUS=true`; the eligibility rules
+`config/eligibility_rules.v1.2.yaml` still apply), the reviewed classifications in `config/classification_reviews.v1.csv`,
+availability with Company Facts, ingestion of the latest 10-K of every publishable issuer, then the serving index
+(create, build, verify, activate). It is idempotent and resumable.
 
-On the Free instance it must run alone (the web role already uses most of the 512 MB), so it is a container role:
+The seed list loads 18 issuers (plus the nominated ones). **The full universe (107 eligible issuers, 101 distinct
+companies) needs the census:** `CII_BOOTSTRAP_CENSUS=true`. The census stages SEC's `submissions.zip`
+(1,578,485,771 bytes on 2026-11-28) on local disk and scans it in bounded memory; it refuses to start when the staging
+directory has less than 2 GB free (`BULK_MIN_FREE_BYTES`) instead of failing part-way, and a failed census stops the
+stage before any availability or ingestion work. Measured locally on 2026-11-30 against a restored copy of production
+(`docs/verification/capstone_20261130/FREE_TIER_CAPACITY_REPORT.md`): about 14 minutes for discovery, availability and
+ingestion, a peak of about 330 MB resident memory for the corpus stage, and the database growth that sets the
+free-tier settings below. The Free instance has 0.1 CPU, so expect several times longer there.
 
-1. Set the D06 values, the chat window, the three live gates and `CII_WORKER_DATABASE_URL` (see `deploy/render.yaml`),
-   then set `CII_CONTAINER_ROLE=bootstrap` and deploy. The site shows "CII is loading SEC data" meanwhile.
-2. Follow `https://<service>/bootstrap/status` (JSON). It first runs read-only checks (PostgreSQL, IIT models, one chat
-   completion, one embedding), then the load, then one research question through the agent. 18 issuers took 30 minutes
-   (2026-11-28: 18 10-Ks, 3,734 vectors verified and activated; research smoke answered with 7 citations).
-3. When `phase` is `finished`, delete `CII_CONTAINER_ROLE` and deploy again (web role). Polling the status page also keeps
-   the Free instance from sleeping during the load.
+**Free-tier storage settings (required on the Supabase Free plan):** `CII_INGEST_CHUNKERS=c2_section_recursive_v1` and
+`CII_DISCOVERY_TRACK_INACTIVE_FILINGS=false`. Without them the census grows the database past the 500 MB quota.
 
-Optional: `CII_BOOTSTRAP_FORMS=10-K,10-Q`, `CII_BOOTSTRAP_PER_FORM`, `CII_BOOTSTRAP_MAX_ISSUERS`. To add issuers, extend
-the seed file (and the review CSV for any the rules send to review) and run the role again.
+**Stages (ADR-0019 §3).** The `bootstrap` role runs exactly one stage per deploy, chosen by the required
+`CII_BOOTSTRAP_STAGE`, so each result is inspected before the next write:
+
+| Stage | What it does | Writes |
+|---|---|---|
+| `preflight` | provider checks (PostgreSQL, IIT models, one chat completion, one embedding), the container's own limits (cgroup memory and CPU, free temp disk) and the Qdrant collection inventory | none |
+| `corpus` | nominations, census or seed discovery, classification reviews, availability with Company Facts, ingestion of the latest 10-K of each publishable issuer, eligibility | database, `cii-artifacts`, SEC requests |
+| `index` | create (if missing), build and verify `CII_BOOTSTRAP_INDEX_ID` (default `c2_v1_e2`) over the ingested filings | `cii_prod_c2_v1_e2` and its database rows; **serving index unchanged** |
+| `activate` | re-verify, check the manifest's dense generation against this deployment, activate the index named by `CII_BOOTSTRAP_ACTIVATE_INDEX`, then one research smoke question | serving-index switch; the previous index is kept |
+| `smoke` | the research smoke question only | a query run |
+
+Procedure on the Free instance (the role runs alone; the web role already uses most of the 512 MB):
+
+1. Take and verify a logical backup first (`tools/supabase_logical_backup.py export` then `verify-restore`): the Free plan
+   has no managed backups or PITR.
+2. Set the D06 values, the free-tier settings, the three live gates and `CII_WORKER_DATABASE_URL` (see
+   `deploy/render.yaml`) through the per-key env-var API (`PUT /v1/services/{id}/env-vars/{key}`, never the collection
+   `PUT`, which replaces every variable). Set `CII_CONTAINER_ROLE=bootstrap` and `CII_BOOTSTRAP_STAGE=preflight`, deploy,
+   and read `https://<service>/bootstrap/status` (JSON). The site shows "CII is loading SEC data" meanwhile.
+3. Repeat with `corpus` (and `CII_BOOTSTRAP_CENSUS=true`), then `index`, inspecting the status page and the database
+   (read-only SQL) after each. Then `activate` with `CII_BOOTSTRAP_ACTIVATE_INDEX=c2_v1_e2`.
+4. Delete `CII_CONTAINER_ROLE`, `CII_BOOTSTRAP_STAGE`, `CII_BOOTSTRAP_CENSUS` and `CII_BOOTSTRAP_ACTIVATE_INDEX`, and
+   deploy the web role. Render spins a Free service down after 15 minutes without inbound traffic; the operator's own
+   reading of the status page during a stage is inbound traffic. No external keep-alive monitor is configured.
+
+Rollback: before `activate`, nothing serves from the new index. After it, re-activating the previous index is a
+database operation (the old collection is never deleted); a full return to the pre-load state is a restore of the
+logical backup.
+
+Optional: `CII_BOOTSTRAP_FORMS=10-K,10-Q`, `CII_BOOTSTRAP_PER_FORM`, `CII_BOOTSTRAP_MAX_ISSUERS`. To add an issuer whose
+SEC SIC is inside the discovery scope, add its evidence-backed row to the review CSV; for one outside every discovery
+SIC, add it to the nominations file as well (a nomination only makes it a candidate). Then run the role again.
 
 ## 6. G4: secrets
 

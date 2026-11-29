@@ -67,6 +67,7 @@ from cii.app_services.status import ProviderConfiguration, SystemStatusService, 
 from cii.catalogue.availability import RuleBasedAvailabilityService
 from cii.catalogue.discovery import RuleBasedDiscoveryService
 from cii.catalogue.eligibility import RuleBasedEligibilityService
+from cii.catalogue.item1 import Item1ExcerptProvider
 from cii.catalogue.pg_repo import PostgresCatalogueReadModel, PostgresCatalogueRepository
 from cii.catalogue.query import RepositoryCatalogueQuery
 from cii.catalogue.readmodel import InMemoryCatalogueReadModel
@@ -174,6 +175,11 @@ class UnconfiguredObjectStore:
     def iter_keys(self, prefix: str) -> Iterator[str]:
         raise self._refuse(ErrorCode.STORE_READ_FAILED)
 
+
+# Dense-unit generation of new indexes: the ``e<N>`` of ``c2_v1_e<N>`` (spec v2.0.0 collection names).
+# c2_v1_e1 (planner v1) is generation 1; indexes built by planner v2 are generation 2. The bootstrap
+# refuses an index id whose suffix disagrees, so the manifest and the collection name always agree.
+DENSE_GENERATION = 2
 
 @dataclass(frozen=True, slots=True)
 class ObjectStoreBinding:
@@ -404,8 +410,13 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
     )
     eligibility_rules = load_eligibility_rules()
     availability_rules = load_availability_rules()
+    item1_excerpts = Item1ExcerptProvider(filings)
     eligibility = RuleBasedEligibilityService(
-        catalogue_repo, eligibility_rules, clock=clock, filings=filings
+        catalogue_repo,
+        eligibility_rules,
+        clock=clock,
+        filings=filings,
+        item1_excerpts=item1_excerpts,
     )
 
     # --- documents and ingestion -------------------------------------------------------------------
@@ -432,7 +443,9 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
         documents=documents,
         events=job_events,
         clock=clock,
-        config=IngestionConfig(chunking=load_chunking_config()),
+        config=IngestionConfig(
+            chunking=load_chunking_config(), default_chunker_ids=settings.ingest_chunker_ids
+        ),
         dissemination=WeekdayDisseminationWindow(),
     )
     availability = RuleBasedAvailabilityService(
@@ -456,8 +469,10 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
         availability_rules=availability_rules,
         clock=clock,
         candidate_ciks=tuple(overrides.candidate_ciks) or settings.discovery_seed_ciks,
+        track_inactive_filings=settings.discovery_track_inactive_filings,
     )
     chunk_texts = ArtifactChunkTextReader(documents, artifacts)
+    item1_excerpts.bind(documents, chunk_texts)
     token_counter = overrides.token_counter or build_token_counter(settings)
     planner = TokenBudgetDenseUnitPlanner(
         token_counter,
@@ -542,6 +557,8 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
                 serializer_version=SERIALIZER_VERSION,
                 planner_version=PLANNER_VERSION,
                 tokenizer_id=token_counter.tokenizer_id if token_counter is not None else None,
+                token_budget=settings.dense_unit_token_budget,
+                generation=DENSE_GENERATION,
             ),
         )
         retriever = HybridRetrieverImpl(
@@ -732,6 +749,7 @@ def build_container(app: Application, *, expose_docs: bool = True) -> ServiceCon
         app.chunk_texts,
         app.jobs,
         facts=app.facts,
+        completeness=app.index_service.filing_completeness if app.index_service else None,
     )
     return ServiceContainer(
         sessions=sessions,

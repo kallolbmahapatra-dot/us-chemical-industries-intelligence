@@ -96,7 +96,7 @@ def test_workflow_1_open_application_without_login(tmp_path: Path, contract: dic
     with full_stack(tmp_path) as stack:
         client = stack.client
         health = client.get_health().data
-        assert health.status == "ok" and health.api_version == "1.1.0"
+        assert health.status == "ok" and health.api_version == "1.2.0"
         caps = client.get_capabilities().data
         assert caps.service_mode == "live" and caps.max_research_ready_issuers == 12
         assert caps.max_selected_issuers == 5 and caps.question_max_chars == 2000
@@ -118,6 +118,9 @@ def test_workflow_1_open_application_without_login(tmp_path: Path, contract: dic
         assert status.embeddings.dimensions == 384 and status.embeddings.model == "bge-small-en-v1.5"
         dashboard = client.get_dashboard().data
         assert dashboard.catalogue.total_discovered.value == 1 and dashboard.catalogue.research_ready.value == 1
+        # the company universe step by step: eligible -> ingested (a filing parsed) -> searchable
+        counts = dashboard.catalogue
+        assert (counts.eligible.value, counts.ingested.value, counts.searchable.value) == (1, 1, 1)
         assert dashboard.research_activity.queries.availability.value == "unavailable"  # never shown as 0
         assert dashboard.latest_filings[0].accession == "0009990001-26-000050"
         assert_conforms(stack, contract)
@@ -129,6 +132,35 @@ def test_workflow_1_open_application_without_login(tmp_path: Path, contract: dic
 
 
 # --- Workflow 2: issuer selection -----------------------------------------------------------------
+
+
+def test_the_dashboard_counts_every_discovered_issuer_not_only_the_public_ones(tmp_path: Path) -> None:
+    """Discovered -> eligible -> ingested -> searchable: an excluded issuer was still discovered."""
+    from cii.contracts.enums import BusinessCategory, IndustryClassification
+    from cii.contracts.issuer import EvidenceRef, ManualDecisionCommand
+    from tests.integration_app.second_issuer import CIK2, ISSUER2_ID
+
+    with full_stack(tmp_path, two_issuers=True) as stack:
+        before = stack.client.get_dashboard().data.catalogue
+        assert (before.total_discovered.value, before.eligible.value, before.searchable.value) == (2, 2, 2)
+        # "latest catalogue refresh" is the latest successful availability check, never "never" with data
+        checked = [i.last_availability_check_at for i in stack.client.list_all_issuers() if i.last_availability_check_at]
+        assert checked and before.last_refresh_at == max(checked)
+        stack.app.eligibility.record_manual_decision(
+            ManualDecisionCommand(
+                issuer_id=ISSUER2_ID,
+                classification=IndustryClassification.excluded,
+                business_category=BusinessCategory.diversified_limited_chemical,
+                rationale="Its annual report describes a business that is not chemical.",
+                evidence=[EvidenceRef(kind="reviewer_note", note="synthetic 10-K, Item 1")],
+                reviewer="test",
+            )
+        )
+        after = stack.new_client().get_dashboard().data.catalogue
+        # the excluded issuer leaves every public page and the eligible count, but it was discovered
+        assert after.total_discovered.value == 2
+        assert (after.eligible.value, after.ingested.value, after.searchable.value) == (1, 1, 1)
+        assert all(issuer.cik != CIK2 for issuer in stack.new_client().list_all_issuers())
 
 
 def test_workflow_2_catalogue_search_filters_detail_and_caps(tmp_path: Path, contract: dict[str, Any]) -> None:

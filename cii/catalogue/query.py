@@ -11,22 +11,39 @@ Guarantees:
 * ``search`` applies the J §3.1 filters (excluded and review-required issuers only when their
   classification is requested), sorts by name then CIK (stable) and paginates;
 * ``resolve_mentions`` is deterministic alias matching (CIK, ticker, current and former names)
-  within a scope; it never calls a model; an ambiguous span yields one mention per issuer;
+  within a scope, or, without one, over every catalogued issuer, where an issuer that no longer
+  reports to the SEC gives way to a reporting issuer matched by the same words; it never calls a
+  model; an ambiguous span yields one mention per issuer;
 * ``research_ready_scope`` implements ADR-0017 D-04: user-selected research-ready issuers first
   in the user's order, then the remaining research-ready issuers by most recent qualifying filing
   date (``latest_tracked_filing_date``: the latest 10-K, 10-Q or selected 8-K in the availability
-  window), ties by CIK ascending; at most ``min(limit, 12)``.
+  window), ties by CIK ascending; at most ``min(limit, 12)``;
+* a company occupies one research-scope position: research-ready issuers that are one company
+  (``cii.catalogue.companies``: co-registrants of one 10-K, an approved relationship, a confirmed
+  same-company record) are grouped before the limit is applied. A visitor-selected issuer stands for
+  its company; otherwise the company's representative (the first filer of its combined report, or
+  the parent) takes the place of its first-ordered member. Filings and citations stay with their
+  own issuer.
 """
 
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from uuid import UUID
 
 from cii.catalogue.availability import filing_ref
+from cii.catalogue.companies import (
+    ApprovedRelationship,
+    FilerOfFiling,
+    approved_links,
+    co_registrant_links,
+    confirmed_record_links,
+    group_companies,
+    load_approved_relationships,
+)
 from cii.catalogue.models import CatalogueRow
 from cii.catalogue.normalize import core_name_tokens, normalized_name, text_tokens
 from cii.catalogue.readmodel import CatalogueReadModel
@@ -40,6 +57,7 @@ from cii.contracts.app_views import (
 )
 from cii.contracts.enums import (
     ErrorCode,
+    FormFamily,
     IndustryClassification,
     PublishedTier,
     SecReportingStatus,
@@ -56,6 +74,7 @@ from cii.contracts.issuer import (
     TickerObservation,
 )
 from cii.platform.clock import Clock, SystemClock
+from cii.platform.request_cache import memo
 from cii.registry.api import FilingRegistry
 
 RESEARCH_READY_MAX = 12  # ADR-0017 D-04: the existing maximum of 12 research-ready issuers
@@ -126,6 +145,11 @@ def is_research_ready(entry: CatalogueEntry) -> bool:
     return entry.selectable and entry.research_readiness == "indexed"
 
 
+_NOT_REPORTING = frozenset(
+    {SecReportingStatus.inactive, SecReportingStatus.deregistered, SecReportingStatus.never_periodic}
+)
+
+
 @dataclass(frozen=True)
 class _NameKey:
     tokens: tuple[str, ...]
@@ -143,12 +167,19 @@ class RepositoryCatalogueQuery:
         filings: FilingRegistry | None = None,
         clock: Clock | None = None,
         stale_after_hours: int = 48,
+        approved_relationships: Sequence[ApprovedRelationship] | None = None,
     ) -> None:
         self._read = read_model
         self._repo = repo
         self._filings = filings
         self._clock = clock or SystemClock()
         self._stale_hours = stale_after_hours
+        # config/issuer_relationships.v1.csv unless a caller passes its own list
+        self._approved = (
+            tuple(approved_relationships)
+            if approved_relationships is not None
+            else load_approved_relationships()
+        )
 
     # --- entries --------------------------------------------------------------------------
 
@@ -173,6 +204,9 @@ class RepositoryCatalogueQuery:
         return issuer.issuer_id
 
     def get_entry(self, ref: UUID | str) -> CatalogueEntry:
+        return memo(("entry", str(ref)), lambda: self._get_entry(ref))
+
+    def _get_entry(self, ref: UUID | str) -> CatalogueEntry:
         issuer_id = self._resolve_id(ref)
         row = self._read.row(issuer_id)
         if row is None:
@@ -355,13 +389,66 @@ class RepositoryCatalogueQuery:
                 retryable=False,
                 user_message="The issuer limit must be at least 1.",
             )
-        return order_research_ready(self._entries(), selected, limit)
+        entries = self._entries()
+        companies = self._research_ready_companies([e for e in entries if is_research_ready(e)])
+        return order_research_ready(entries, selected, limit, company_of=companies)
+
+    def discovered_count(self) -> int:
+        return len(self._repo.list_issuers())
+
+    def research_ready_entries(self) -> list[CatalogueEntry]:
+        return sorted((e for e in self._entries() if is_research_ready(e)), key=_recency)
+
+    def research_ready_companies(self) -> dict[UUID, UUID]:
+        return self._research_ready_companies([e for e in self._entries() if is_research_ready(e)])
+
+    def _research_ready_companies(self, ready: Sequence[CatalogueEntry]) -> dict[UUID, UUID]:
+        """Each research-ready issuer and the issuer that represents its company (one per request)."""
+        return memo(("research_ready_companies",), lambda: self._companies(ready))
+
+    def _companies(self, ready: Sequence[CatalogueEntry]) -> dict[UUID, UUID]:
+        cik_of = {e.issuer.issuer_id: e.issuer.cik for e in ready}
+        if len(cik_of) < 2:
+            return {issuer_id: issuer_id for issuer_id in cik_of}
+        links = [
+            *co_registrant_links(self._annual_report_filers(list(cik_of)), cik_of),
+            *approved_links(self._approved, {cik: issuer_id for issuer_id, cik in cik_of.items()}),
+            *confirmed_record_links(self._repo.list_confirmed_relationships(), cik_of),
+        ]
+        company_of, _applied = group_companies(cik_of, links)
+        return company_of
+
+    def _annual_report_filers(self, issuer_ids: list[UUID]) -> list[FilerOfFiling[UUID]]:
+        """Every catalogued filer of the issuers' 10-Ks (``filing_issuer``), for co-registrants."""
+        if self._filings is None:
+            return []
+        filings = self._filings.list_filings(
+            FilingQuery(issuer_ids=issuer_ids, form_families=[FormFamily.form_10k])
+        )
+        return [
+            FilerOfFiling(
+                accession_number=filing.accession_number,
+                filing_date=filing.filing_date,
+                issuer=link.issuer_id,
+                header_filer_ordinal=link.header_filer_ordinal,
+            )
+            for filing in filings
+            for link in filing.linked_issuers
+        ]
 
     # --- mentions -------------------------------------------------------------------------
 
     def resolve_mentions(self, text: str, within: list[UUID]) -> list[IssuerMention]:
         scope = set(within)
+        # Over the whole catalogue, names are matched against every catalogued issuer so that the
+        # longest name the question actually uses wins ("Halden Gases" is not "Halden"). Issuers that
+        # no longer report only lose to a reporting issuer matched by the very same words: a census
+        # catalogue holds many deregistered namesakes ("Linde Inc" next to "Linde plc"), and a
+        # question about such a shared name is about the company that files today. A name only a
+        # non-reporting issuer carries stays a mention of it, so the question is clarified rather
+        # than answered about other companies.
         issuers = [i for i in self._repo.list_issuers() if not scope or i.issuer_id in scope]
+        reporting = {i.issuer_id for i in issuers if i.sec_reporting_status not in _NOT_REPORTING}
         refs = {
             i.issuer_id: IssuerRef(issuer_id=i.issuer_id, cik=i.cik, name=i.current_name)
             for i in issuers
@@ -379,15 +466,18 @@ class RepositoryCatalogueQuery:
         names: list[_NameKey] = []
         for issuer in issuers:
             ref = refs[issuer.issuer_id]
-            for obs in self._repo.list_ticker_observations(issuer.issuer_id):
+            # Tickers and former names are read for scoped and reporting issuers. Outside a scope, an
+            # issuer that no longer reports is matched by its current name and CIK only: a census
+            # catalogue holds over a thousand of them, and each read is a database round trip.
+            full = bool(scope) or issuer.issuer_id in reporting
+            for obs in self._repo.list_ticker_observations(issuer.issuer_id) if full else []:
                 if obs.is_current:
                     bucket = tickers.setdefault(obs.ticker, [])
                     if ref not in bucket:
                         bucket.append(ref)
             seen: set[tuple[str, ...]] = set()
-            for alias_name in [issuer.current_name] + [
-                a.name for a in self._repo.list_aliases(issuer.issuer_id)
-            ]:
+            former = [a.name for a in self._repo.list_aliases(issuer.issuer_id)] if full else []
+            for alias_name in [issuer.current_name, *former]:
                 core = core_name_tokens(alias_name)
                 if not core or core in seen:
                     continue
@@ -412,7 +502,11 @@ class RepositoryCatalogueQuery:
                     begin, end = window[0][1], window[-1][2]
                     found.append((begin, end, key.issuer, text[begin:end]))
 
-        return _select_spans(found)
+        mentions = _select_spans(found)
+        if scope:
+            return mentions
+        reporting_names = {key.tokens for key in names if key.issuer.issuer_id in reporting}
+        return _prefer_reporting(mentions, reporting, reporting_names)
 
 
 def _select_spans(found: list[tuple[int, int, IssuerRef, str]]) -> list[IssuerMention]:
@@ -433,26 +527,70 @@ def _select_spans(found: list[tuple[int, int, IssuerRef, str]]) -> list[IssuerMe
     return sorted(mentions.values(), key=lambda m: (m.char_start, m.char_end, m.issuer.cik))
 
 
+def _prefer_reporting(
+    mentions: list[IssuerMention], reporting: set[UUID], reporting_names: set[tuple[str, ...]]
+) -> list[IssuerMention]:
+    """Keep a mention of an issuer that no longer reports only when nothing live can be meant.
+
+    It is dropped when a reporting issuer shares its span, and when the matched words begin the
+    name of a reporting issuer: "Eastman" is the whole name of the former "Eastman Co" but more
+    likely short for "Eastman Chemical". A CIK names one issuer and is always kept.
+    """
+    live_spans = {(m.char_start, m.char_end) for m in mentions if m.issuer.issuer_id in reporting}
+
+    def abbreviates_a_live_name(m: IssuerMention) -> bool:
+        words = tuple(token for token, _start, _end in text_tokens(m.matched_text))
+        return any(len(name) > len(words) and name[: len(words)] == words for name in reporting_names)
+
+    return [
+        m
+        for m in mentions
+        if m.issuer.issuer_id in reporting
+        or ((m.char_start, m.char_end) not in live_spans and not abbreviates_a_live_name(m))
+    ]
+
+
 def order_research_ready(
-    entries: Sequence[CatalogueEntry], selected: Sequence[UUID], limit: int
+    entries: Sequence[CatalogueEntry],
+    selected: Sequence[UUID],
+    limit: int,
+    *,
+    company_of: Mapping[UUID, UUID] | None = None,
 ) -> list[CatalogueEntry]:
-    """ADR-0017 D-04 ordering over research-ready entries (pure)."""
+    """ADR-0017 D-04 ordering over research-ready entries, one position per company (pure).
+
+    ``company_of`` maps an issuer to the issuer that represents its company
+    (``cii.catalogue.companies``); an issuer it does not name is a company of its own. The first
+    selected member of a company stands for it. Among the rest, a company takes the place of its
+    first member in D-04 order and is represented by its representative when that one is
+    research-ready. The limit is applied after grouping, so a company never uses two positions.
+    """
     cap = max(0, min(limit, RESEARCH_READY_MAX))
     ready = {e.issuer.issuer_id: e for e in entries if is_research_ready(e)}
+    groups = company_of or {}
+
+    def company(issuer_id: UUID) -> UUID:
+        return groups.get(issuer_id, issuer_id)
+
     ordered: list[CatalogueEntry] = []
+    taken: set[UUID] = set()
     for issuer_id in selected:
         entry = ready.get(issuer_id)
-        if entry is not None and entry not in ordered:
+        if entry is not None and company(issuer_id) not in taken:
             ordered.append(entry)
-    chosen = {e.issuer.issuer_id for e in ordered}
-    rest = [e for e in ready.values() if e.issuer.issuer_id not in chosen]
-
-    def recency(e: CatalogueEntry) -> tuple[int, int, str]:
-        filed: date | None = e.latest_tracked_filing_date
-        return (0 if filed else 1, -(filed.toordinal() if filed else 0), e.issuer.cik)
-
-    ordered.extend(sorted(rest, key=recency))
+            taken.add(company(issuer_id))
+    for entry in sorted(ready.values(), key=_recency):
+        key = company(entry.issuer.issuer_id)
+        if key not in taken:
+            ordered.append(ready.get(key, entry))
+            taken.add(key)
     return ordered[:cap]
+
+
+def _recency(e: CatalogueEntry) -> tuple[int, int, str]:
+    """D-04 rules 2 and 3: most recent qualifying filing first, undated last, CIK ascending."""
+    filed: date | None = e.latest_tracked_filing_date
+    return (0 if filed else 1, -(filed.toordinal() if filed else 0), e.issuer.cik)
 
 
 __all__ = [

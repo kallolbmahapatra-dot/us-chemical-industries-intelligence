@@ -13,7 +13,9 @@ What it does, in order (each step's result is kept for the status page and print
    hosting network, so this is where they can be verified;
 2. ``cii.cli.bootstrap.run_bootstrap`` (seed discovery, availability with Company Facts, filing
    ingestion, serving index create/build/verify/activate);
-3. one research question through the real agent (retrieval + chat), recording its outcome.
+3. the queued jobs (UI refresh requests and the ingest/index jobs they chain), since the Free plan
+   runs no background worker;
+4. one research question through the real agent (retrieval + chat), recording its outcome.
 
 Status page on ``$PORT``: ``/_stcore/health`` (the platform health check), ``/bootstrap/status``
 (JSON) and ``/`` (a short notice). No secret, prompt or document text is ever served; the research
@@ -23,6 +25,21 @@ Configuration: the same variables as the web role, plus ``CII_WORKER_DATABASE_UR
 ``cii_worker`` role: ingestion writes tables the ``cii_app`` role may only read) and the optional
 ``CII_BOOTSTRAP_FORMS`` (default ``10-K``), ``CII_BOOTSTRAP_PER_FORM`` (default 1),
 ``CII_BOOTSTRAP_MAX_ISSUERS``, ``CII_BOOTSTRAP_SMOKE_QUESTION``.
+
+Stages (``CII_BOOTSTRAP_STAGE``, REQUIRED since 2026-11-30, ADR-0019 §3): each deploy runs exactly one
+stage, so the operator inspects the result and decides before the next one. There is no default: an
+unset or unknown stage does nothing but report the error.
+
+* ``preflight``: provider checks and the platform's own limits as the container sees them (memory
+  and CPU quota from cgroups, free disk of the temporary directory). Writes nothing.
+* ``corpus``: nominations, census or seed discovery (``CII_BOOTSTRAP_CENSUS``), classification
+  reviews, availability with Company Facts, ingestion, eligibility. No index operation.
+* ``index``: create (if missing), build and verify ``CII_BOOTSTRAP_INDEX_ID`` (default ``c2_v1_e2``)
+  over the filings already ingested for publishable issuers. The serving index is NOT changed.
+* ``activate``: re-verify and activate the index named by ``CII_BOOTSTRAP_ACTIVATE_INDEX`` (it must
+  equal ``CII_BOOTSTRAP_INDEX_ID``), only if its dense generation matches this deployment; then one
+  research smoke question. The previous serving index is kept for rollback.
+* ``smoke``: the research smoke question only.
 """
 
 from __future__ import annotations
@@ -160,6 +177,28 @@ def _run_checks(env: Mapping[str, str], state: BootstrapState) -> None:
         state.add({"event": "provider_check", **result})
 
 
+def _qdrant_inventory(env: Mapping[str, str], state: BootstrapState) -> None:
+    """Read-only Qdrant capacity view (collections, points, indexed vectors); never a write."""
+    from cii.config import Settings
+    from cii.platform.vectorstore.qdrant import QdrantConfig, QdrantReadOnlyClient
+
+    try:
+        settings = Settings.from_env(env)
+        if not settings.qdrant_url:
+            result: dict[str, Any] = {"check": "qdrant-inventory", "status": "skipped"}
+        else:
+            with QdrantReadOnlyClient(QdrantConfig.from_settings(settings)) as client:
+                result = {
+                    "check": "qdrant-inventory",
+                    "status": "info",
+                    "details": {"collections": client.collections_inventory("cii_")},
+                }
+    except Exception as exc:  # noqa: BLE001 - an inventory failure must never stop a stage
+        result = {"check": "qdrant-inventory", "status": "error", "details": {"type": type(exc).__name__}}
+    state.checks.append(result)
+    state.add({"event": "provider_check", **result})
+
+
 def _smoke_research(
     env: Mapping[str, str], state: BootstrapState, question: str, cik: str
 ) -> None:
@@ -200,31 +239,154 @@ def _smoke_research(
         app.close()
 
 
-def _work(env: dict[str, str], state: BootstrapState) -> None:
+def _drain_jobs(env: Mapping[str, str], state: BootstrapState, *, max_jobs: int = 500) -> None:
+    """Run the queued jobs (UI refresh requests and the refresh chain they start).
+
+    The Free plan has no background worker, so a refresh requested from the UI waits in the
+    queue; running this role processes it (availability -> ingest of a new 10-K -> index build).
+    """
+    import socket
+
+    from cii.app_services.composition import build_application
+    from cii.app_services.jobs import job_handlers
+    from cii.config import Settings
+    from cii.platform.jobs.worker import Worker
+
+    app = build_application(Settings.from_env(env))
+    try:
+        worker = Worker(
+            app.jobs,
+            job_handlers(app),
+            worker_id=f"bootstrap:{socket.gethostname()}"[:60],
+            events=app.job_events,
+        )
+        runs = worker.run_until_idle(max_jobs=max_jobs)
+        summary = {
+            "event": "jobs_drained",
+            "ran": len(runs),
+            "succeeded": sum(1 for r in runs if r.outcome.outcome == "succeeded"),
+            "failed": sum(1 for r in runs if r.outcome.outcome == "failed"),
+            "retry": sum(1 for r in runs if r.outcome.outcome == "retry"),
+        }
+        state.add(summary)
+    finally:
+        app.close()
+
+
+STAGES = ("preflight", "corpus", "index", "activate", "smoke")
+
+
+def platform_limits(temp_dir: str | None = None) -> dict[str, Any]:
+    """What the container is actually given (read-only): cgroup memory and CPU limits, total memory,
+    CPU count and free disk of the temporary directory. Missing files are reported as None."""
+    import os
+    import shutil
+    import tempfile
+
+    def read(path: str) -> str | None:
+        try:
+            with open(path, encoding="ascii") as handle:
+                return handle.read().strip()[:200]
+        except OSError:
+            return None
+
+    mem_total = None
+    meminfo = read("/proc/meminfo")
+    if meminfo:
+        for line in meminfo.splitlines():
+            if line.startswith("MemTotal:"):
+                mem_total = int(line.split()[1]) * 1024
+    directory = temp_dir or tempfile.gettempdir()
+    usage = shutil.disk_usage(directory)
+    return {
+        "cgroup_memory_max": read("/sys/fs/cgroup/memory.max") or read("/sys/fs/cgroup/memory/memory.limit_in_bytes"),
+        "cgroup_cpu_max": read("/sys/fs/cgroup/cpu.max") or read("/sys/fs/cgroup/cpu/cpu.cfs_quota_us"),
+        "mem_total_bytes": mem_total,
+        "cpu_count": os.cpu_count(),
+        "temp_dir": directory,
+        "temp_free_bytes": usage.free,
+        "temp_total_bytes": usage.total,
+    }
+
+
+def _plan(env: Mapping[str, str], **overrides: Any) -> Any:
     from cii.cli import bootstrap as loader
     from cii.contracts.enums import FormFamily
 
+    forms = tuple(
+        FormFamily(part.strip()) for part in env.get("CII_BOOTSTRAP_FORMS", "10-K").split(",") if part.strip()
+    )
+    max_issuers = env.get("CII_BOOTSTRAP_MAX_ISSUERS", "").strip()
+    return loader.BootstrapPlan(
+        census=env.get("CII_BOOTSTRAP_CENSUS", "").strip().lower() in ("1", "true", "yes"),
+        forms=forms or (FormFamily.form_10k,),
+        per_form=int(env.get("CII_BOOTSTRAP_PER_FORM", "1") or 1),
+        max_issuers=int(max_issuers) if max_issuers else None,
+        index_id=env.get("CII_BOOTSTRAP_INDEX_ID", "").strip() or loader.DEFAULT_INDEX_ID,
+        **overrides,
+    )
+
+
+def _work(env: dict[str, str], state: BootstrapState) -> None:
+    from cii.cli import bootstrap as loader
+
+    stage = env.get("CII_BOOTSTRAP_STAGE", "").strip().lower()
     try:
+        if stage not in STAGES:
+            state.set(phase="failed", error="CII_BOOTSTRAP_STAGE must be one of " + ", ".join(STAGES), finished_at=time.time())
+            state.add({"event": "bootstrap_refused", "reason": "stage_not_set", "stage": stage[:40]})
+            return
+        state.add({"event": "bootstrap_stage", "stage": stage})
         state.set(phase="provider_checks")
+        limits = platform_limits()
+        state.checks.append({"check": "platform_limits", "status": "info", "details": limits})
+        state.add({"event": "platform_limits", **limits})
         _run_checks(env, state)
-        state.set(phase="loading_corpus")
-        app, seeds = loader.build_bootstrap_application(env)
-        try:
-            forms = tuple(
-                FormFamily(part.strip())
-                for part in env.get("CII_BOOTSTRAP_FORMS", "10-K").split(",")
-                if part.strip()
-            )
-            max_issuers = env.get("CII_BOOTSTRAP_MAX_ISSUERS", "").strip()
-            plan = loader.BootstrapPlan(
-                forms=forms or (FormFamily.form_10k,),
-                per_form=int(env.get("CII_BOOTSTRAP_PER_FORM", "1") or 1),
-                max_issuers=int(max_issuers) if max_issuers else None,
-            )
-            report = loader.run_bootstrap(app, plan, seed_ciks=seeds, progress=state.add)
-            state.set(report=report.as_dict())
-        finally:
-            app.close()
+        _qdrant_inventory(env, state)
+        if stage == "preflight":
+            state.set(phase="finished", finished_at=time.time())
+            return
+        if stage in ("corpus", "index"):
+            state.set(phase="loading_corpus" if stage == "corpus" else "building_index")
+            app, seeds = loader.build_bootstrap_application(env)
+            try:
+                plan = (
+                    _plan(env, build_index=False)
+                    if stage == "corpus"
+                    else _plan(env, index_only=True, activate=False)
+                )
+                report = loader.run_bootstrap(
+                    app,
+                    plan,
+                    seed_ciks=seeds,
+                    progress=state.add,
+                    nominations=loader.load_bootstrap_nominations() if stage == "corpus" else (),
+                )
+                state.set(report=report.as_dict())
+            finally:
+                app.close()
+            state.set(phase="finished", finished_at=time.time())
+            return
+        if stage == "activate":
+            state.set(phase="activating_index")
+            plan = _plan(env)
+            app, _seeds = loader.build_bootstrap_application(env)
+            try:
+                selected = [filing_id for _cik, filing_id in loader.ingested_publishable_filings(app, plan)]
+                result = loader.activate_verified_index(
+                    app,
+                    plan.index_id,
+                    confirm=env.get("CII_BOOTSTRAP_ACTIVATE_INDEX", "").strip(),
+                    progress=state.add,
+                    expected_filing_ids=selected,
+                )
+                state.set(report=result)
+            except loader.ActivationRefused as refused:
+                state.set(phase="failed", error=f"activation refused: {refused.reason}", finished_at=time.time())
+                state.add({"event": "activation_refused", "reason": refused.reason, "message": str(refused)[:200]})
+                return
+            finally:
+                app.close()
         state.set(phase="research_smoke")
         question = env.get("CII_BOOTSTRAP_SMOKE_QUESTION", "").strip() or DEFAULT_SMOKE_QUESTION
         cik = env.get("CII_BOOTSTRAP_SMOKE_CIK", "").strip() or DEFAULT_SMOKE_CIK
@@ -255,4 +417,12 @@ def run(env: dict[str, str], *, port: int, wait: Callable[[threading.Event], Non
     return 0
 
 
-__all__ = ["DEFAULT_SMOKE_QUESTION", "BootstrapState", "route", "run", "start_status_server"]
+__all__ = [
+    "DEFAULT_SMOKE_QUESTION",
+    "STAGES",
+    "BootstrapState",
+    "platform_limits",
+    "route",
+    "run",
+    "start_status_server",
+]

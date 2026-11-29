@@ -12,7 +12,7 @@ import streamlit as st
 
 from app import state
 from app.components.chips import banner, chip, health_chip, measure_text, render_chips
-from app.components.format import fmt_et, job_kind, relative
+from app.components.format import fmt_et, fmt_question_limit, job_kind, relative
 from app.components.guard import call
 from app.components.layout import footer, page_header
 from app.components.safe import code, plain
@@ -50,7 +50,8 @@ for n, comp in enumerate(s.components):
 
 st.subheader("Last successful refresh")
 r = s.refresh
-m = st.columns(4)
+with st.container(key="cii-pairs-refresh"):  # two across on a phone (see components.css)
+    m = st.columns(4)
 for col, (label, ts) in zip(m, [("Catalogue", r.catalogue_at), ("Availability", r.availability_at), ("Ingestion", r.ingestion_at), ("SEC probe", r.sec_probe_at)], strict=True):
     col.metric(label, relative(ts, now) if ts else "Never", help=fmt_et(ts))
 
@@ -58,7 +59,8 @@ left, right = st.columns(2, gap="large")
 with left:
     st.subheader("Ingestion jobs")
     ing = s.ingestion
-    k = st.columns(3)
+    with st.container(key="cii-metrics-status-jobs"):  # three across on a phone
+        k = st.columns(3)
     k[0].metric("Running", measure_text(ing.running))
     k[1].metric("Queued", measure_text(ing.queued))
     k[2].metric("Failed (24 h)", measure_text(ing.failed_24h))
@@ -94,5 +96,5 @@ with cc[2], st.container(key="cii-panel-retrieval"):
     st.markdown("**Retrieval**")
     st.caption(plain(rt.detail or ("Research questions can be answered." if rt.ready else "Research questions cannot be answered right now.")))
     if s.limits:
-        st.caption(f"Limits: {s.limits.queries_per_minute} questions/min per visitor · {s.limits.concurrent_queries} at a time.")
+        st.caption(f"Limits: {fmt_question_limit(s.limits)} per visitor · {s.limits.concurrent_queries} at a time.")
 footer(status)

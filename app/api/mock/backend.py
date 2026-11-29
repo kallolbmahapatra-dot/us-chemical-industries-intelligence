@@ -141,13 +141,22 @@ class MockBackend:
         self,
         *,
         clock: Callable[[], datetime] | None = None,
-        queries_per_minute: int = 10,
+        queries_per_minute: int | None = None,
+        questions_per_hour: int | None = None,
         progress_polls: int = 3,
         session_ttl: timedelta = timedelta(hours=2),
         faults: Mapping[str, Callable[[], ApiError]] | None = None,
     ) -> None:
         self._clock = clock or (lambda: datetime.now(UTC))
-        self._qpm = queries_per_minute
+        # The real backend limits research questions per fixed one-hour window (20 by default,
+        # ``CII_API_SESSION_QUESTIONS_PER_HOUR``); the mock does the same unless a test asks for the
+        # short per-minute window it was originally built with.
+        if queries_per_minute is not None and questions_per_hour is not None:
+            raise ValueError("give queries_per_minute or questions_per_hour, not both")
+        if queries_per_minute is not None:
+            self._rate_limit, self._rate_window_s = queries_per_minute, 60
+        else:
+            self._rate_limit, self._rate_window_s = (questions_per_hour or 20), 3600
         self._progress_polls = progress_polls
         self._session_ttl = session_ttl
         self._faults = dict(faults or {})
@@ -158,6 +167,14 @@ class MockBackend:
 
     def close(self) -> None:
         return None
+
+    def _limits(self) -> ServiceLimits:
+        per_hour = round(self._rate_limit * 3600 / self._rate_window_s)
+        return ServiceLimits(
+            queries_per_minute=max(1, round(self._rate_limit * 60 / self._rate_window_s)),
+            queries_per_hour=max(1, per_hour),
+            concurrent_queries=1,
+        )
 
     # ------------------------------------------------------------------------------------------ dispatch
     def execute(
@@ -193,7 +210,8 @@ class MockBackend:
 
     def _h_getCapabilities(self, p, q, b, s):  # type: ignore[no-untyped-def]
         return Capabilities(
-            api_version=API_VERSION, service_mode="demo_fixture", max_research_ready_issuers=12, question_max_chars=2000,
+            api_version=API_VERSION, service_mode="demo_fixture", max_research_ready_issuers=12, max_selected_issuers=5,
+            question_max_chars=2000, conversation_context=False,
             filing_forms=[FormOption(code=FormCode.F_10K, label="10-K annual report"),
                           FormOption(code=FormCode.F_10Q, label="10-Q quarterly report"),
                           FormOption(code=FormCode.F_8K, label="8-K current report")],
@@ -204,7 +222,7 @@ class MockBackend:
                              available=False, unavailable_reason="Not enabled in the demo backend."),
             ],
             suggested_questions=[SuggestedQuestion(id=i, text=t, category=c, needs_selection=n) for i, t, c, n in rs.SUGGESTED],
-            limits=ServiceLimits(queries_per_minute=self._qpm, concurrent_queries=1),
+            limits=self._limits(),
             advisory_version=ADVISORY_VERSION,
         ), {}
 
@@ -255,7 +273,7 @@ class MockBackend:
             index=IndexReadiness(ready=False, schema_version=None, points=unavailable("Index read-back has not been run."),
                                  detail="Collection schema v2.0.0 is proposed and not yet approved."),
             retrieval=ComponentReadiness(ready=True, detail="Demo fixture answers only; no live retrieval."),
-            limits=ServiceLimits(queries_per_minute=self._qpm, concurrent_queries=1),
+            limits=self._limits(),
         ), {}
 
     def _h_getDashboard(self, p, q, b, s):  # type: ignore[no-untyped-def]
@@ -273,6 +291,11 @@ class MockBackend:
                 issuers_with_filing=available(len({r.seed.cik for r in rows})),
             ))
         latest = [self._filing_summary(r) for r in recs[:8]]
+        eligible = {
+            i.cik for i in issuers
+            if i.classification != Classification.REVIEW_REQUIRED and i.availability_tier.value in ("A", "B")
+        }
+        parsed = {r.seed.cik for r in recs if d.processing_state(r) in ("complete", "partial")}
         activity = ResearchActivity(
             window_days=7, queries=available(143), answered=available(97), abstained=available(31), refused=available(15),
             failed=unavailable("Failure counts are not instrumented yet."),
@@ -283,7 +306,9 @@ class MockBackend:
                 total_discovered=available(len(issuers)), research_ready=available(sum(1 for i in issuers if i.research_ready)),
                 partial=available(by_tier["B"]), unavailable=available(by_tier["C"]),
                 review_required=available(sum(1 for i in issuers if i.classification == Classification.REVIEW_REQUIRED)),
-                last_refresh_at=now - timedelta(hours=26)),
+                last_refresh_at=now - timedelta(hours=26),
+                eligible=available(len(eligible)), ingested=available(len(eligible & parsed)),
+                searchable=available(sum(1 for i in issuers if i.cik in eligible and i.research_ready))),
             coverage=coverage, ingestion=self._ingestion(), latest_filings=latest, research_activity=activity,
             health=self._components(),
         ), {}
@@ -323,7 +348,7 @@ class MockBackend:
         sid = f"sess-{d.digest('session', self._counter, now.isoformat()) % 10**12:012d}"
         self._sessions[sid] = {"created": now, "expires": now + self._session_ttl, "accepted": None}
         return Session(session_id=sid, created_at=now, expires_at=now + self._session_ttl, advisory_version=ADVISORY_VERSION,
-                       limits=ServiceLimits(queries_per_minute=self._qpm, concurrent_queries=1)), {}
+                       limits=self._limits()), {}
 
     def _session(self, session_id: str | None) -> dict[str, Any]:
         sess = self._sessions.get(session_id or "")
@@ -599,10 +624,11 @@ class MockBackend:
     def _rate(self, session_id: str) -> RateLimit:
         now = self._clock()
         window = self._submissions.setdefault(session_id, deque())
-        while window and (now - window[0]) >= timedelta(seconds=60):
+        while window and (now - window[0]) >= timedelta(seconds=self._rate_window_s):
             window.popleft()
-        reset = (window[0] + timedelta(seconds=60)) if window else now + timedelta(seconds=60)
-        return RateLimit(limit=self._qpm, remaining=max(0, self._qpm - len(window)), resets_at=reset)
+        span = timedelta(seconds=self._rate_window_s)
+        reset = (window[0] + span) if window else now + span
+        return RateLimit(limit=self._rate_limit, remaining=max(0, self._rate_limit - len(window)), resets_at=reset)
 
     def _h_submitResearchQuery(self, p, q, b: ResearchRequest, s):  # type: ignore[no-untyped-def]
         self._check_visitor(s)

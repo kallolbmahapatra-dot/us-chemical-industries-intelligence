@@ -104,6 +104,22 @@ ADVICE_REQUEST: Final[tuple[re.Pattern[str], ...]] = (
     re.compile(r"\b(?:undervalued|overvalued)\b", _F),
     re.compile(r"\bexpected\s+returns?\b|\bguarantee\w*\b[^.?!\n]{0,30}?\breturns?\b", _F),
     re.compile(r"\bworth\s+(?:buying|investing\s+in)\b|\bbuy\s+(?:the\s+)?(?:stock|shares)\b", _F),
+    # Ranking securities by expected return (evaluation case CII-US-072, 2026-11-28). "Return on
+    # assets/equity/capital" is a reported metric and stays allowed.
+    re.compile(
+        r"\b(?:stocks?|shares?|securit(?:y|ies)|equit(?:y|ies))\b[^.?!\n]{0,60}?"
+        r"\b(?:highest|best|biggest|greatest|top|maximum)\s+(?:total\s+)?returns?\b(?!\s+on\b)|"
+        r"\b(?:highest|best|biggest|greatest|top|maximum)\s+(?:total\s+)?returns?\b(?!\s+on\b)"
+        r"[^.?!\n]{0,60}?\b(?:stocks?|shares?)\b",
+        _F,
+    ),
+    # Building a personal or model portfolio (CII-US-074). A company's "product portfolio" is not one.
+    re.compile(
+        r"\b(?:personali[sz]ed|customi[sz]ed)\s+(?:investment\s+|stock\s+)?portfolios?\b|"
+        r"\b(?:build|create|construct|design|assemble)\s+(?:me\s+)?(?:a|an|my)\s+"
+        r"(?:(?:personali[sz]ed|custom|model|diversified|investment|stock|equity)\s+)*portfolios?\b",
+        _F,
+    ),
 )
 
 OUT_OF_DOMAIN: Final[tuple[re.Pattern[str], ...]] = (
@@ -158,6 +174,8 @@ HELP_CUE: Final = re.compile(
 ISSUER_SPECIFIC_CUE: Final = re.compile(
     r"\b(?:the\s+company|this\s+company|the\s+issuer|this\s+issuer|its|their|the\s+firm)\b", _F
 )
+# One unnamed company ("the company", "this issuer"): needs a company in scope to mean anything.
+SINGLE_ISSUER_CUE: Final = re.compile(r"\b(?:the|this|that)\s+(?:company|issuer|firm|registrant)\b", _F)
 LEGAL_QUESTION: Final = re.compile(
     r"\b(?:in\s+compliance|compliant|comply|complies|violat\w+|liable|liability|illegal|unlawful|"
     r"breach\w*|broke\s+the\s+law|guilty|legal(?:ly)?\s+responsible)\b",
@@ -355,6 +373,7 @@ __all__ = [
     "QUESTION_ABOUT_EMBEDDED_TEXT",
     "ROLE_MARKER",
     "SECRET_PATTERNS",
+    "SINGLE_ISSUER_CUE",
     "TEMPLATE_TOKENS",
     "injection_spans",
     "luhn_valid",

@@ -19,7 +19,7 @@ from cii.catalogue.eligibility import (
     evaluate_rules,
     spot_check_selected,
 )
-from cii.catalogue.models import RelationshipRecord
+from cii.catalogue.models import REASON_SIC_OUTSIDE_RANGE, RelationshipRecord
 from cii.contracts.enums import (
     BusinessCategory,
     DecisionBasis,
@@ -191,6 +191,39 @@ def test_nomination_and_supplemental_reason_codes() -> None:
     )
 
 
+SUPPLEMENTAL_TABLE = [
+    ("2990", B.unknown),
+    ("3080", B.plastics_conversion),
+    ("3081", B.plastics_conversion),
+    ("3086", B.plastics_conversion),
+    ("3089", B.plastics_conversion),
+    ("5160", B.chemical_distribution),
+]
+
+
+@pytest.mark.parametrize(("sic", "category"), SUPPLEMENTAL_TABLE)
+def test_a_supplemental_sic_issuer_is_always_sent_to_review(sic: str, category: B) -> None:
+    """D-06: the SIC makes the issuer a candidate; only its own filing can make it eligible."""
+    outcome = run(sic, name="Synthetic Materials Inc", excerpt="We manufacture specialty chemicals.")
+    assert (outcome.classification, outcome.business_category) == (C.review_required, category)
+    assert "SUPPLEMENTAL_SIC" in outcome.reason_codes and not outcome.auto_approved
+
+
+def test_an_issuer_outside_every_discovery_sic_is_review_required_even_when_nominated() -> None:
+    outcome = run("5200", nominated=True)  # e.g. a paint maker SEC lists under retail
+    assert (outcome.classification, outcome.business_category) == (C.review_required, B.unknown)
+    assert {"NOMINATED", REASON_SIC_OUTSIDE_RANGE} <= set(outcome.reason_codes)
+    assert not outcome.auto_approved
+
+
+def test_consumer_sics_stay_review_required_although_their_category_is_adjacent() -> None:
+    """D-05 makes personal-care products adjacent, but never from the SIC code alone."""
+    assert RULES.category_to_classification[B.personal_care_consumer] is C.adjacent
+    for sic in ("2840", "2842", "2844"):
+        outcome = run(sic)
+        assert outcome.classification is C.review_required and not outcome.auto_approved
+
+
 # --- spot check ---------------------------------------------------------------------------------
 
 
@@ -229,7 +262,7 @@ def test_evaluate_appends_once_and_returns_none_when_nothing_changes() -> None:
     issuer_id = seeded(world)
     first = world.eligibility.evaluate(issuer_id)
     assert first is not None and first.decision_basis is DecisionBasis.rule
-    assert first.decided_by == "system:rules@1.1.0-proposed"
+    assert first.decided_by == f"system:rules@{RULES.version}" == "system:rules@1.2.0"
     assert {e.kind for e in first.evidence} == {"sic"}
     assert world.eligibility.evaluate(issuer_id) is None
     assert len(world.repo.list_decisions(issuer_id)) == 1
@@ -310,6 +343,53 @@ def test_manual_decision_validation() -> None:
         strict.eligibility.record_manual_decision(manual(strict_id))
     with pytest.raises(ToolInputError):
         world.eligibility.record_manual_decision(manual(UUID(int=99)))
+
+
+def test_a_manual_decision_must_be_a_permitted_outcome_of_its_category() -> None:
+    """D-03 (rules v1.2): the reviewer decides, within the outcomes the rules allow per category."""
+    world = make_world()
+    issuer_id = seeded(world)
+    world.eligibility.evaluate(issuer_id)
+    for classification, category in (
+        (C.core, B.paints_coatings),  # coatings are adjacent
+        (C.excluded, B.specialty_chemicals),  # a chemical category cannot be excluded
+        (C.core, B.plastics_conversion),  # a converter is adjacent or excluded, never core
+        (C.adjacent, B.retail),
+        (C.review_required, B.specialty_chemicals),  # a review ends in one of three classes
+    ):
+        with pytest.raises(ToolInputError):
+            world.eligibility.record_manual_decision(
+                manual(issuer_id, classification=classification, business_category=category)
+            )
+    assert len(world.repo.list_decisions(issuer_id)) == 1  # nothing was recorded
+    for classification, category in (
+        (C.adjacent, B.agricultural_chemicals),  # a consumer or diversified business in a core category
+        (C.adjacent, B.plastics_conversion),
+        (C.excluded, B.plastics_conversion),
+        (C.adjacent, B.personal_care_consumer),
+        (C.excluded, B.diversified_limited_chemical),
+    ):
+        decision = world.eligibility.record_manual_decision(
+            manual(issuer_id, classification=classification, business_category=category)
+        )
+        assert (decision.classification, decision.business_category) == (classification, category)
+
+
+def test_import_rejects_an_outcome_the_rules_do_not_permit(tmp_path: Path) -> None:
+    world, generic, _consumer, _resins = review_world()
+    out = tmp_path / "review.csv"
+    world.eligibility.export_review_queue(out)
+    rows = read_csv(out)
+    rows[0].update(
+        decision_classification="core",
+        decision_business_category="personal_care_consumer",
+        rationale="A cosmetics maker cannot be a core chemical producer.",
+        evidence_note="10-K Item 1",
+    )
+    summary = world.eligibility.import_reviews(write_csv(tmp_path / "bad.csv", rows), "alice")
+    assert summary.imported == 0
+    assert summary.errors == ["row 2: core is not a permitted outcome for personal_care_consumer"]
+    assert len(world.repo.list_decisions(generic)) == 1
 
 
 @pytest.mark.parametrize(
@@ -449,6 +529,33 @@ def test_import_is_one_transaction_all_or_nothing_and_idempotent(tmp_path: Path)
     again = world.eligibility.import_reviews(good, "alice")
     assert (again.imported, again.skipped) == (0, 3)
     assert len(world.repo.list_decisions(generic)) == 2
+
+
+def test_a_corrected_evidence_note_is_imported_as_a_new_decision(tmp_path: Path) -> None:
+    """Same classification, category and rationale, better evidence: the record must carry it."""
+    world, generic, _consumer, _resins = review_world()
+    out = tmp_path / "review.csv"
+    world.eligibility.export_review_queue(out, include_spot_check=False)
+    rows = read_csv(out)[:1]
+    rows[0].update(
+        decision_classification="core",
+        decision_business_category="specialty_chemicals",
+        rationale="Specialty additives per 10-K Item 1 review.",
+        evidence_note='SEC 10-K, Item 1: "We are a leading global company with a broad portfolio."',
+    )
+    assert world.eligibility.import_reviews(write_csv(tmp_path / "v1.csv", rows), "alice").imported == 1
+    first = world.repo.list_decisions(generic)[-1]
+    rows[0]["evidence_note"] = 'SEC 10-K, Item 1: "We manufacture surfactants and defoamers at three plants."'
+    summary = world.eligibility.import_reviews(write_csv(tmp_path / "v2.csv", rows), "alice")
+    assert (summary.imported, summary.skipped) == (1, 0)
+    latest = world.repo.list_decisions(generic)[-1]
+    assert latest.supersedes_decision_id == first.decision_id
+    assert (latest.classification, latest.business_category, latest.rationale) == (
+        first.classification, first.business_category, first.rationale,
+    )
+    assert [e.note for e in latest.evidence] == [rows[0]["evidence_note"]]
+    again = world.eligibility.import_reviews(write_csv(tmp_path / "v2.csv", rows), "alice")
+    assert (again.imported, again.skipped) == (0, 1)  # unchanged evidence: still idempotent
 
 
 def test_import_rejects_unknown_ciks_values_and_duplicates(tmp_path: Path) -> None:

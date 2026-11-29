@@ -5,8 +5,8 @@
 * Session filters (dates, fiscal years, amendments, forms) are applied; planner filters narrow.
 * Industry research: one retrieval across the scope, ``per_issuer_min = 1`` and
   ``final_k = industry_final_k(n)``; comparisons retrieve per issuer with ``final_k = 4``.
-* ``broaden`` is the executor's single ``b1`` retry: no section filter, no date, fiscal-year or
-  accession filter (the corpus window), k x 2.
+* ``broaden`` is the executor's single ``b1`` retry: no section, report-period or accession filter
+  and no planner-added date or fiscal-year filter (the visitor's own filters stay), k x 2.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from typing import Any
 
 from cii.agents.tools.base import input_error
 from cii.agents.tools.context import PLANNER_FORMS, ToolDeps, ToolScope
-from cii.contracts.agent import industry_final_k
+from cii.contracts.agent import QueryFilters, industry_final_k
 from cii.contracts.enums import Intent, ToolName
 from cii.contracts.retrieval import RetrievalFilters, RetrievalRequest, RetrievalResult
 from cii.contracts.tools import PlannerRetrieveArgs
@@ -54,7 +54,13 @@ def build(
         final_k, per_issuer_min = COMPARISON_FINAL_K, 0
     else:
         final_k, per_issuer_min = DEFAULT_FINAL_K, 0
-    fiscal_years = planner.fiscal_years or scope.filters.fiscal_years or None
+    # When an earlier step already chose the filings (e.g. "the latest 10-K" from
+    # filing_registry_lookup), those accessions define the target and a fiscal year the planner adds
+    # can only contradict them: live run 2026-11-28 planned "latest annual report" and then filtered
+    # retrieval to fiscal 2024 although the latest 10-K was fiscal 2025, which left no passages.
+    # The visitor's own fiscal-year filter still applies.
+    planner_years = None if accessions else planner.fiscal_years
+    fiscal_years = planner_years or scope.filters.fiscal_years or None
     return RetrievalRequest(
         query_text=planner.query_text,
         filters=RetrievalFilters(
@@ -72,15 +78,16 @@ def build(
     )
 
 
-def broaden(req: RetrievalRequest) -> RetrievalRequest:
+def broaden(req: RetrievalRequest, visitor: QueryFilters | None = None) -> RetrievalRequest:
+    """Drop the planner's narrowing filters; the visitor's own date and fiscal-year filters stay."""
     filters = req.filters.model_copy(
         update={
             "section_codes": None,
-            "filing_date_from": None,
-            "filing_date_to": None,
+            "filing_date_from": visitor.filing_date_from if visitor else None,
+            "filing_date_to": visitor.filing_date_to if visitor else None,
             "report_period_from": None,
             "report_period_to": None,
-            "fiscal_years": None,
+            "fiscal_years": (visitor.fiscal_years or None) if visitor else None,
             "accessions": None,
         }
     )

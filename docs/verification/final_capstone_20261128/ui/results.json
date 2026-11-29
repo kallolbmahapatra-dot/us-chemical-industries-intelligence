@@ -1,0 +1,907 @@
+{
+ "url": "http://127.0.0.1:8602",
+ "generated": "2026-11-28T12:45:01.680Z",
+ "results": [
+  {
+   "viewport": {
+    "name": "desktop",
+    "width": 1440,
+    "height": 900,
+    "phone": false,
+    "context": {
+     "viewport": {
+      "width": 1440,
+      "height": 900
+     },
+     "deviceScaleFactor": 2
+    }
+   },
+   "label": "live",
+   "checks": [
+    {
+     "name": "landing page is the assistant (composer present)",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "composer is locked before the advisory is accepted",
+     "ok": true,
+     "detail": "Accept the notice above to ask"
+    },
+    {
+     "name": "the advisory gate is shown in the conversation",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "first visit: no horizontal overflow",
+     "ok": true,
+     "detail": {
+      "viewport": [
+       1440,
+       900
+      ],
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "messages": 1,
+      "clippedMessages": 0,
+      "composer": {
+       "left": 501,
+       "right": 1221,
+       "top": 829,
+       "bottom": 884,
+       "width": 720
+      },
+      "composerInViewport": true
+     }
+    },
+    {
+     "name": "composer is enabled after acceptance",
+     "ok": true,
+     "detail": "Ask about SEC filings\u2026"
+    },
+    {
+     "name": "composer is pinned inside the viewport",
+     "ok": true,
+     "detail": {
+      "left": 501,
+      "right": 1221,
+      "top": 829,
+      "bottom": 884,
+      "width": 720
+     }
+    },
+    {
+     "name": "composer is at the bottom of the viewport",
+     "ok": true,
+     "detail": {
+      "composer": {
+       "left": 501,
+       "right": 1221,
+       "top": 829,
+       "bottom": 884,
+       "width": 720
+      },
+      "viewport": [
+       1440,
+       900
+      ]
+     }
+    },
+    {
+     "name": "after acceptance: no horizontal overflow",
+     "ok": true,
+     "detail": {
+      "viewport": [
+       1440,
+       900
+      ],
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "messages": 0,
+      "clippedMessages": 0,
+      "composer": {
+       "left": 501,
+       "right": 1221,
+       "top": 829,
+       "bottom": 884,
+       "width": 720
+      },
+      "composerInViewport": true
+     }
+    },
+    {
+     "name": "industry-wide question answered without choosing a company",
+     "ok": true,
+     "detail": "What do companies say about tariffs and trade restrictions?\n\nscience\ncheck\n\nDone\n\n\u2713\nAnswered\n\nEvidence classes in this answer: 3 filing fact(s)\n\n\u25fc\nFILING FACT\n\u00b7 supported by cited filing text\nTariffs and other trade barriers imposed by the United States or other countries have affected and could con"
+    },
+    {
+     "name": "sources are listed under the answer",
+     "ok": true,
+     "detail": {
+      "sourcesHeading": true,
+      "secLinks": 6
+     }
+    },
+    {
+     "name": "sources link to sec.gov",
+     "ok": true,
+     "detail": {
+      "secLinks": 6
+     }
+    },
+    {
+     "name": "answer: no horizontal overflow",
+     "ok": true,
+     "detail": {
+      "viewport": [
+       1440,
+       900
+      ],
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "messages": 2,
+      "clippedMessages": 0,
+      "composer": {
+       "left": 501,
+       "right": 1221,
+       "top": 829,
+       "bottom": 884,
+       "width": 720
+      },
+      "composerInViewport": true
+     }
+    },
+    {
+     "name": "answer: no chat message is clipped",
+     "ok": true,
+     "detail": {
+      "messages": 2,
+      "clipped": 0
+     }
+    },
+    {
+     "name": "answer: composer still pinned inside the viewport",
+     "ok": true,
+     "detail": {
+      "left": 501,
+      "right": 1221,
+      "top": 829,
+      "bottom": 884,
+      "width": 720
+     }
+    },
+    {
+     "name": "Scope & filters is reachable",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "scope menu: no horizontal overflow",
+     "ok": true,
+     "detail": {
+      "viewport": [
+       1440,
+       900
+      ],
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "messages": 2,
+      "clippedMessages": 0,
+      "composer": {
+       "left": 501,
+       "right": 1221,
+       "top": 829,
+       "bottom": 884,
+       "width": 720
+      },
+      "composerInViewport": true
+     }
+    },
+    {
+     "name": "a company can be picked from Scope & filters",
+     "ok": true,
+     "detail": "SHERWIN WILLIAMS CO \u00b7 SHW \u00b7 CIK 0000089800"
+    },
+    {
+     "name": "Scope & filters closes again",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "company question: no horizontal overflow",
+     "ok": true,
+     "detail": {
+      "viewport": [
+       1440,
+       900
+      ],
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "messages": 4,
+      "clippedMessages": 0,
+      "composer": {
+       "left": 501,
+       "right": 1221,
+       "top": 829,
+       "bottom": 884,
+       "width": 720
+      },
+      "composerInViewport": true
+     }
+    },
+    {
+     "name": "company question: no chat message is clipped",
+     "ok": true,
+     "detail": {
+      "messages": 4,
+      "clipped": 0
+     }
+    },
+    {
+     "name": "company question: two exchanges in the conversation",
+     "ok": true,
+     "detail": {
+      "messages": 4
+     }
+    },
+    {
+     "name": "New chat empties the conversation",
+     "ok": true,
+     "detail": {
+      "messages": 0
+     }
+    },
+    {
+     "name": "sidebar navigation is available",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "dashboard shows eligible, ingested and searchable companies",
+     "ok": true,
+     "detail": {
+      "discovered": "DISCOVERED ISSUERS 1,355 Every SEC registrant discovery found, any status",
+      "eligible": "ELIGIBLE COMPANIES 107 Core or adjacent, SEC-active, tier A or B",
+      "ingested": "INGESTED 107 Eligible, with at least one filing parsed",
+      "searchable": "SEARCHABLE 107 Eligible, with filings in the search index",
+      "research": "RESEARCH-READY 107 Parsed, indexed and answerable"
+     }
+    },
+    {
+     "name": "dashboard: no horizontal overflow",
+     "ok": true,
+     "detail": {
+      "viewport": [
+       1440,
+       900
+      ],
+      "scrollWidth": 1440,
+      "horizontalOverflow": false,
+      "messages": 0,
+      "clippedMessages": 0,
+      "composer": null,
+      "composerInViewport": false
+     }
+    }
+   ],
+   "tiles": {
+    "discovered": "DISCOVERED ISSUERS 1,355 Every SEC registrant discovery found, any status",
+    "eligible": "ELIGIBLE COMPANIES 107 Core or adjacent, SEC-active, tier A or B",
+    "ingested": "INGESTED 107 Eligible, with at least one filing parsed",
+    "searchable": "SEARCHABLE 107 Eligible, with filings in the search index",
+    "research": "RESEARCH-READY 107 Parsed, indexed and answerable"
+   },
+   "consoleErrors": []
+  },
+  {
+   "viewport": {
+    "name": "tablet",
+    "width": 820,
+    "height": 1180,
+    "phone": false,
+    "context": {
+     "viewport": {
+      "width": 820,
+      "height": 1180
+     },
+     "deviceScaleFactor": 2,
+     "userAgent": "Mozilla/5.0 (iPad; CPU OS 12_2 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Mobile/15E148 Safari/604.1",
+     "isMobile": true,
+     "hasTouch": true
+    }
+   },
+   "label": "live",
+   "checks": [
+    {
+     "name": "landing page is the assistant (composer present)",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "composer is locked before the advisory is accepted",
+     "ok": true,
+     "detail": "Accept the notice above to ask"
+    },
+    {
+     "name": "the advisory gate is shown in the conversation",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "first visit: no horizontal overflow",
+     "ok": true,
+     "detail": {
+      "viewport": [
+       820,
+       1180
+      ],
+      "scrollWidth": 820,
+      "horizontalOverflow": false,
+      "messages": 1,
+      "clippedMessages": 0,
+      "composer": {
+       "left": 296,
+       "right": 805,
+       "top": 1109,
+       "bottom": 1164,
+       "width": 509
+      },
+      "composerInViewport": true
+     }
+    },
+    {
+     "name": "composer is enabled after acceptance",
+     "ok": true,
+     "detail": "Ask about SEC filings\u2026"
+    },
+    {
+     "name": "composer is pinned inside the viewport",
+     "ok": true,
+     "detail": {
+      "left": 296,
+      "right": 805,
+      "top": 1109,
+      "bottom": 1164,
+      "width": 509
+     }
+    },
+    {
+     "name": "composer is at the bottom of the viewport",
+     "ok": true,
+     "detail": {
+      "composer": {
+       "left": 296,
+       "right": 805,
+       "top": 1109,
+       "bottom": 1164,
+       "width": 509
+      },
+      "viewport": [
+       820,
+       1180
+      ]
+     }
+    },
+    {
+     "name": "after acceptance: no horizontal overflow",
+     "ok": true,
+     "detail": {
+      "viewport": [
+       820,
+       1180
+      ],
+      "scrollWidth": 820,
+      "horizontalOverflow": false,
+      "messages": 0,
+      "clippedMessages": 0,
+      "composer": {
+       "left": 296,
+       "right": 805,
+       "top": 1109,
+       "bottom": 1164,
+       "width": 509
+      },
+      "composerInViewport": true
+     }
+    },
+    {
+     "name": "industry-wide question answered without choosing a company",
+     "ok": true,
+     "detail": "What do companies say about tariffs and trade restrictions?\n\nscience\ncheck\n\nDone\n\n\u2713\nAnswered\n\nEvidence classes in this answer: 3 filing fact(s)\n\n\u25fc\nFILING FACT\n\u00b7 supported by cited filing text\nTariffs and other trade barriers imposed by the United States or other countries have affected and could con"
+    },
+    {
+     "name": "sources are listed under the answer",
+     "ok": true,
+     "detail": {
+      "sourcesHeading": true,
+      "secLinks": 6
+     }
+    },
+    {
+     "name": "sources link to sec.gov",
+     "ok": true,
+     "detail": {
+      "secLinks": 6
+     }
+    },
+    {
+     "name": "answer: no horizontal overflow",
+     "ok": true,
+     "detail": {
+      "viewport": [
+       820,
+       1180
+      ],
+      "scrollWidth": 820,
+      "horizontalOverflow": false,
+      "messages": 2,
+      "clippedMessages": 0,
+      "composer": {
+       "left": 296,
+       "right": 805,
+       "top": 1109,
+       "bottom": 1164,
+       "width": 509
+      },
+      "composerInViewport": true
+     }
+    },
+    {
+     "name": "answer: no chat message is clipped",
+     "ok": true,
+     "detail": {
+      "messages": 2,
+      "clipped": 0
+     }
+    },
+    {
+     "name": "answer: composer still pinned inside the viewport",
+     "ok": true,
+     "detail": {
+      "left": 296,
+      "right": 805,
+      "top": 1109,
+      "bottom": 1164,
+      "width": 509
+     }
+    },
+    {
+     "name": "Scope & filters is reachable",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "scope menu: no horizontal overflow",
+     "ok": true,
+     "detail": {
+      "viewport": [
+       820,
+       1180
+      ],
+      "scrollWidth": 820,
+      "horizontalOverflow": false,
+      "messages": 2,
+      "clippedMessages": 0,
+      "composer": {
+       "left": 296,
+       "right": 805,
+       "top": 1109,
+       "bottom": 1164,
+       "width": 509
+      },
+      "composerInViewport": true
+     }
+    },
+    {
+     "name": "a company can be picked from Scope & filters",
+     "ok": true,
+     "detail": "SHERWIN WILLIAMS CO \u00b7 SHW \u00b7 CIK 0000089800"
+    },
+    {
+     "name": "Scope & filters closes again",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "company question: no horizontal overflow",
+     "ok": true,
+     "detail": {
+      "viewport": [
+       820,
+       1180
+      ],
+      "scrollWidth": 820,
+      "horizontalOverflow": false,
+      "messages": 4,
+      "clippedMessages": 0,
+      "composer": {
+       "left": 296,
+       "right": 805,
+       "top": 1109,
+       "bottom": 1164,
+       "width": 509
+      },
+      "composerInViewport": true
+     }
+    },
+    {
+     "name": "company question: no chat message is clipped",
+     "ok": true,
+     "detail": {
+      "messages": 4,
+      "clipped": 0
+     }
+    },
+    {
+     "name": "company question: two exchanges in the conversation",
+     "ok": true,
+     "detail": {
+      "messages": 4
+     }
+    },
+    {
+     "name": "New chat empties the conversation",
+     "ok": true,
+     "detail": {
+      "messages": 0
+     }
+    },
+    {
+     "name": "sidebar navigation is available",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "dashboard shows eligible, ingested and searchable companies",
+     "ok": true,
+     "detail": {
+      "discovered": "DISCOVERED ISSUERS 1,355 Every SEC registrant discovery found, any status",
+      "eligible": "ELIGIBLE COMPANIES 107 Core or adjacent, SEC-active, tier A or B",
+      "ingested": "INGESTED 107 Eligible, with at least one filing parsed",
+      "searchable": "SEARCHABLE 107 Eligible, with filings in the search index",
+      "research": "RESEARCH-READY 107 Parsed, indexed and answerable"
+     }
+    },
+    {
+     "name": "dashboard: no horizontal overflow",
+     "ok": true,
+     "detail": {
+      "viewport": [
+       820,
+       1180
+      ],
+      "scrollWidth": 820,
+      "horizontalOverflow": false,
+      "messages": 0,
+      "clippedMessages": 0,
+      "composer": null,
+      "composerInViewport": false
+     }
+    }
+   ],
+   "tiles": {
+    "discovered": "DISCOVERED ISSUERS 1,355 Every SEC registrant discovery found, any status",
+    "eligible": "ELIGIBLE COMPANIES 107 Core or adjacent, SEC-active, tier A or B",
+    "ingested": "INGESTED 107 Eligible, with at least one filing parsed",
+    "searchable": "SEARCHABLE 107 Eligible, with filings in the search index",
+    "research": "RESEARCH-READY 107 Parsed, indexed and answerable"
+   },
+   "consoleErrors": []
+  },
+  {
+   "viewport": {
+    "name": "mobile",
+    "width": 390,
+    "height": 844,
+    "phone": true,
+    "context": {
+     "viewport": {
+      "width": 390,
+      "height": 664
+     },
+     "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.6 Mobile/15E148 Safari/604.1",
+     "deviceScaleFactor": 3,
+     "isMobile": true,
+     "hasTouch": true
+    }
+   },
+   "label": "live",
+   "checks": [
+    {
+     "name": "landing page is the assistant (composer present)",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "composer is locked before the advisory is accepted",
+     "ok": true,
+     "detail": "Accept the notice above to ask"
+    },
+    {
+     "name": "the advisory gate is shown in the conversation",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "sidebar starts closed on a phone",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "first visit: no horizontal overflow",
+     "ok": true,
+     "detail": {
+      "viewport": [
+       390,
+       664
+      ],
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "messages": 1,
+      "clippedMessages": 0,
+      "composer": {
+       "left": 14,
+       "right": 377,
+       "top": 585,
+       "bottom": 654,
+       "width": 363
+      },
+      "composerInViewport": true
+     }
+    },
+    {
+     "name": "composer is enabled after acceptance",
+     "ok": true,
+     "detail": "Ask about SEC filings\u2026"
+    },
+    {
+     "name": "composer is pinned inside the viewport",
+     "ok": true,
+     "detail": {
+      "left": 14,
+      "right": 377,
+      "top": 585,
+      "bottom": 653,
+      "width": 363
+     }
+    },
+    {
+     "name": "composer is at the bottom of the viewport",
+     "ok": true,
+     "detail": {
+      "composer": {
+       "left": 14,
+       "right": 377,
+       "top": 585,
+       "bottom": 653,
+       "width": 363
+      },
+      "viewport": [
+       390,
+       664
+      ]
+     }
+    },
+    {
+     "name": "after acceptance: no horizontal overflow",
+     "ok": true,
+     "detail": {
+      "viewport": [
+       390,
+       664
+      ],
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "messages": 0,
+      "clippedMessages": 0,
+      "composer": {
+       "left": 14,
+       "right": 377,
+       "top": 585,
+       "bottom": 653,
+       "width": 363
+      },
+      "composerInViewport": true
+     }
+    },
+    {
+     "name": "industry-wide question answered without choosing a company",
+     "ok": true,
+     "detail": "What do companies say about tariffs and trade restrictions?\n\ncheck\n\nDone\n\n\u2713\nAnswered\n\nEvidence classes in this answer: 3 filing fact(s)\n\n\u25fc\nFILING FACT\n\u00b7 supported by cited filing text\nTariffs and other trade barriers imposed by the United States or other countries have affected and could continue to"
+    },
+    {
+     "name": "sources are listed under the answer",
+     "ok": true,
+     "detail": {
+      "sourcesHeading": true,
+      "secLinks": 6
+     }
+    },
+    {
+     "name": "sources link to sec.gov",
+     "ok": true,
+     "detail": {
+      "secLinks": 6
+     }
+    },
+    {
+     "name": "answer: no horizontal overflow",
+     "ok": true,
+     "detail": {
+      "viewport": [
+       390,
+       664
+      ],
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "messages": 2,
+      "clippedMessages": 0,
+      "composer": {
+       "left": 14,
+       "right": 377,
+       "top": 585,
+       "bottom": 653,
+       "width": 363
+      },
+      "composerInViewport": true
+     }
+    },
+    {
+     "name": "answer: no chat message is clipped",
+     "ok": true,
+     "detail": {
+      "messages": 2,
+      "clipped": 0
+     }
+    },
+    {
+     "name": "answer: composer still pinned inside the viewport",
+     "ok": true,
+     "detail": {
+      "left": 14,
+      "right": 377,
+      "top": 585,
+      "bottom": 653,
+      "width": 363
+     }
+    },
+    {
+     "name": "Scope & filters is reachable",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "scope menu: no horizontal overflow",
+     "ok": true,
+     "detail": {
+      "viewport": [
+       390,
+       664
+      ],
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "messages": 2,
+      "clippedMessages": 0,
+      "composer": {
+       "left": 14,
+       "right": 377,
+       "top": 585,
+       "bottom": 654,
+       "width": 363
+      },
+      "composerInViewport": true
+     }
+    },
+    {
+     "name": "a company can be picked from Scope & filters",
+     "ok": true,
+     "detail": "SHERWIN WILLIAMS CO \u00b7 SHW \u00b7 CIK 0000089800"
+    },
+    {
+     "name": "Scope & filters closes again",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "company question: no horizontal overflow",
+     "ok": true,
+     "detail": {
+      "viewport": [
+       390,
+       664
+      ],
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "messages": 4,
+      "clippedMessages": 0,
+      "composer": {
+       "left": 14,
+       "right": 377,
+       "top": 585,
+       "bottom": 654,
+       "width": 363
+      },
+      "composerInViewport": true
+     }
+    },
+    {
+     "name": "company question: no chat message is clipped",
+     "ok": true,
+     "detail": {
+      "messages": 4,
+      "clipped": 0
+     }
+    },
+    {
+     "name": "company question: two exchanges in the conversation",
+     "ok": true,
+     "detail": {
+      "messages": 4
+     }
+    },
+    {
+     "name": "phone: buttons are at least 44px tall",
+     "ok": true,
+     "detail": {
+      "checked": 3,
+      "small": []
+     }
+    },
+    {
+     "name": "New chat empties the conversation",
+     "ok": true,
+     "detail": {
+      "messages": 0
+     }
+    },
+    {
+     "name": "sidebar navigation is available",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "phone: the drawer closes after navigation",
+     "ok": true,
+     "detail": null
+    },
+    {
+     "name": "dashboard shows eligible, ingested and searchable companies",
+     "ok": true,
+     "detail": {
+      "discovered": "DISCOVERED ISSUERS 1,355 Every SEC registrant discovery found, any status",
+      "eligible": "ELIGIBLE COMPANIES 107 Core or adjacent, SEC-active, tier A or B",
+      "ingested": "INGESTED 107 Eligible, with at least one filing parsed",
+      "searchable": "SEARCHABLE 107 Eligible, with filings in the search index",
+      "research": "RESEARCH-READY 107 Parsed, indexed and answerable"
+     }
+    },
+    {
+     "name": "dashboard: no horizontal overflow",
+     "ok": true,
+     "detail": {
+      "viewport": [
+       390,
+       664
+      ],
+      "scrollWidth": 390,
+      "horizontalOverflow": false,
+      "messages": 0,
+      "clippedMessages": 0,
+      "composer": null,
+      "composerInViewport": false
+     }
+    }
+   ],
+   "tiles": {
+    "discovered": "DISCOVERED ISSUERS 1,355 Every SEC registrant discovery found, any status",
+    "eligible": "ELIGIBLE COMPANIES 107 Core or adjacent, SEC-active, tier A or B",
+    "ingested": "INGESTED 107 Eligible, with at least one filing parsed",
+    "searchable": "SEARCHABLE 107 Eligible, with filings in the search index",
+    "research": "RESEARCH-READY 107 Parsed, indexed and answerable"
+   },
+   "consoleErrors": []
+  }
+ ],
+ "backend": "live local backend (tools/local_census.py serve): 107 eligible companies, synthetic chat stand-in"
+}

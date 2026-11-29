@@ -1,0 +1,347 @@
+{
+ "captured_at_utc": "2026-11-29T12:32:27+00:00",
+ "method": "Read-only. Database: Supabase management API read-only endpoint (role supabase_read_only_user, transaction_read_only=on). Render: service metadata, deploy list and environment variable NAMES; values printed only for a whitelist of non-secret settings. No write, deploy, migration, bootstrap or index activation.",
+ "session_role": {
+  "current_user": "supabase_read_only_user",
+  "transaction_read_only": "on"
+ },
+ "database_migration_level": "0017",
+ "index_manifests": [
+  {
+   "index_id": "c2_v1_e1",
+   "qdrant_collection": "cii_prod_c2_v1_e1",
+   "purpose": "serving",
+   "chunker_id": "c2_section_recursive_v1",
+   "embedding_model_id": "BAAI/bge-small-en-v1.5",
+   "embedding_dim": 384,
+   "distance": "cosine",
+   "lexical_mode": "qdrant_fulltext_bm25",
+   "lexical_config": {
+    "b": 0.75,
+    "k": 1.2,
+    "stemmer": "snowball_english",
+    "lowercase": true,
+    "stopwords": "english",
+    "tokenizer": "word"
+   },
+   "payload_schema_version": "payload.v1",
+   "qdrant_server_version": "1.20.2",
+   "status": "ready",
+   "is_serving_active": true,
+   "point_count": 3734,
+   "ready_at": "2026-11-28 00:54:22.807517+00",
+   "retired_at": null,
+   "dense_config": {
+    "layout": "multivector_maxsim",
+    "model_id": "BAAI/bge-small-en-v1.5",
+    "provider": "iit",
+    "dimension": 384,
+    "generation": 1,
+    "tokenizer_id": "BAAI/bge-small-en-v1.5@unrecorded#d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+    "layout_status": "open_owner_gate",
+    "planner_version": "dense_unit_planner_v1",
+    "score_aggregation": "max",
+    "serializer_version": "dense_serializer_v1",
+    "collection_contract": "qdrant-collection-spec v2.0.0 (proposed, not normative)",
+    "preprocessing_version": "bge_raw_v1"
+   }
+  }
+ ],
+ "serving_index_entries_by_status": [
+  {
+   "status": "failed",
+   "chunks": 4
+  },
+  {
+   "status": "upserted",
+   "chunks": 3734
+  }
+ ],
+ "failed_index_entries": [
+  {
+   "chunk_id": "a5275aca-b220-5219-ae77-0832ae5bb212",
+   "error_code": "over_limit_table_row",
+   "accession_number": "0000915913-26-000018",
+   "token_estimate": 799
+  },
+  {
+   "chunk_id": "1236b915-9eee-5bc5-9e2d-2ce3ccd606a5",
+   "error_code": "over_limit_no_safe_split",
+   "accession_number": "0001193125-26-312142",
+   "token_estimate": 777
+  },
+  {
+   "chunk_id": "1c8cd368-0fbe-5374-b20b-467f1c918844",
+   "error_code": "over_limit_no_safe_split",
+   "accession_number": "0001666700-26-000013",
+   "token_estimate": 800
+  },
+  {
+   "chunk_id": "f52dbe7d-caa3-5b45-83f5-f14a223d493c",
+   "error_code": "over_limit_no_safe_split",
+   "accession_number": "0001751788-26-000018",
+   "token_estimate": 767
+  }
+ ],
+ "dense_units": {
+  "dense_units": 6809,
+  "chunks_with_units": 3734,
+  "min_tokens": 35,
+  "max_tokens": 480
+ },
+ "indexed_filings": [
+  {
+   "cik": "0000002969",
+   "issuer": "Air Products & Chemicals, Inc.",
+   "accession_number": "0000002969-26-000050",
+   "form": "10-K",
+   "report_date": "2026-09-30",
+   "filing_date": "2026-11-19",
+   "upserted": 202,
+   "failed": 0
+  },
+  {
+   "cik": "0000915913",
+   "issuer": "ALBEMARLE CORP",
+   "accession_number": "0000915913-26-000018",
+   "form": "10-K",
+   "report_date": "2025-12-31",
+   "filing_date": "2026-02-11",
+   "upserted": 280,
+   "failed": 1
+  },
+  {
+   "cik": "0000016040",
+   "issuer": "CABOT CORP",
+   "accession_number": "0001193125-26-469897",
+   "form": "10-K",
+   "report_date": "2026-09-30",
+   "filing_date": "2026-11-20",
+   "upserted": 159,
+   "failed": 0
+  },
+  {
+   "cik": "0001306830",
+   "issuer": "Celanese Corp",
+   "accession_number": "0001306830-26-000031",
+   "form": "10-K",
+   "report_date": "2025-12-31",
+   "filing_date": "2026-02-24",
+   "upserted": 194,
+   "failed": 0
+  },
+  {
+   "cik": "0001324404",
+   "issuer": "CF Industries Holdings, Inc.",
+   "accession_number": "0001324404-26-000007",
+   "form": "10-K",
+   "report_date": "2025-12-31",
+   "filing_date": "2026-02-25",
+   "upserted": 223,
+   "failed": 0
+  },
+  {
+   "cik": "0001627223",
+   "issuer": "Chemours Co",
+   "accession_number": "0001193125-26-065201",
+   "form": "10-K",
+   "report_date": "2025-12-31",
+   "filing_date": "2026-02-24",
+   "upserted": 355,
+   "failed": 0
+  },
+  {
+   "cik": "0001751788",
+   "issuer": "DOW INC.",
+   "accession_number": "0001751788-26-000018",
+   "form": "10-K",
+   "report_date": "2025-12-31",
+   "filing_date": "2026-02-03",
+   "upserted": 252,
+   "failed": 1
+  },
+  {
+   "cik": "0001666700",
+   "issuer": "DuPont de Nemours, Inc.",
+   "accession_number": "0001666700-26-000013",
+   "form": "10-K",
+   "report_date": "2025-12-31",
+   "filing_date": "2026-02-17",
+   "upserted": 232,
+   "failed": 1
+  },
+  {
+   "cik": "0000915389",
+   "issuer": "EASTMAN CHEMICAL CO",
+   "accession_number": "0000915389-26-000013",
+   "form": "10-K",
+   "report_date": "2025-12-31",
+   "filing_date": "2026-02-13",
+   "upserted": 176,
+   "failed": 0
+  },
+  {
+   "cik": "0000031462",
+   "issuer": "ECOLAB INC.",
+   "accession_number": "0001104659-26-018357",
+   "form": "10-K",
+   "report_date": "2025-12-31",
+   "filing_date": "2026-02-23",
+   "upserted": 221,
+   "failed": 0
+  },
+  {
+   "cik": "0000037785",
+   "issuer": "FMC CORP",
+   "accession_number": "0000037785-26-000041",
+   "form": "10-K",
+   "report_date": "2025-12-31",
+   "filing_date": "2026-02-27",
+   "upserted": 219,
+   "failed": 0
+  },
+  {
+   "cik": "0001307954",
+   "issuer": "Huntsman CORP",
+   "accession_number": "0001437749-26-004524",
+   "form": "10-K",
+   "report_date": "2025-12-31",
+   "filing_date": "2026-02-18",
+   "upserted": 195,
+   "failed": 0
+  },
+  {
+   "cik": "0000051253",
+   "issuer": "INTERNATIONAL FLAVORS & FRAGRANCES INC",
+   "accession_number": "0000051253-26-000006",
+   "form": "10-K",
+   "report_date": "2025-12-31",
+   "filing_date": "2026-02-27",
+   "upserted": 190,
+   "failed": 0
+  },
+  {
+   "cik": "0001282637",
+   "issuer": "NEWMARKET CORP",
+   "accession_number": "0001282637-26-000005",
+   "form": "10-K",
+   "report_date": "2025-12-31",
+   "filing_date": "2026-02-12",
+   "upserted": 131,
+   "failed": 0
+  },
+  {
+   "cik": "0000074303",
+   "issuer": "OLIN Corp",
+   "accession_number": "0000074303-26-000027",
+   "form": "10-K",
+   "report_date": "2025-12-31",
+   "filing_date": "2026-02-20",
+   "upserted": 180,
+   "failed": 0
+  },
+  {
+   "cik": "0000110621",
+   "issuer": "RPM INTERNATIONAL INC/DE/",
+   "accession_number": "0001193125-26-312142",
+   "form": "10-K",
+   "report_date": "2026-05-31",
+   "filing_date": "2026-07-22",
+   "upserted": 169,
+   "failed": 1
+  },
+  {
+   "cik": "0000094049",
+   "issuer": "STEPAN CO",
+   "accession_number": "0001193125-26-074976",
+   "form": "10-K",
+   "report_date": "2025-12-31",
+   "filing_date": "2026-02-26",
+   "upserted": 168,
+   "failed": 0
+  },
+  {
+   "cik": "0001262823",
+   "issuer": "WESTLAKE CORP",
+   "accession_number": "0001262823-26-000016",
+   "form": "10-K",
+   "report_date": "2025-12-31",
+   "filing_date": "2026-02-26",
+   "upserted": 188,
+   "failed": 0
+  }
+ ],
+ "catalogue": {
+  "issuers": 18,
+  "active": 18,
+  "core_or_adjacent": 18
+ },
+ "financial_facts": {
+  "facts": 67595,
+  "issuers": 18,
+  "earliest_period_end": "2006-09-30",
+  "latest_period_end": "2026-11-16"
+ },
+ "model_usage_ledger_rows": 0,
+ "deployment": {
+  "service": "cii-web",
+  "url": "https://cii-web.onrender.com",
+  "plan": "free",
+  "region": "singapore",
+  "tracked_branch": "claude/zen-pascal-ay5u12",
+  "auto_deploy": "no",
+  "live_deploy": {
+   "id": "dep-dc52hs5g1s2s738bh790",
+   "status": "live",
+   "commit": "755fd38e1a6c2ccab8001af00842d250b6d7a444",
+   "finished_at": "2026-11-28T01:07:12.736247Z"
+  },
+  "environment_variable_names": [
+   "CII_API_INTERNAL_ROUTES_ENABLED",
+   "CII_BGE_TOKENIZER_PATH",
+   "CII_BGE_TOKENIZER_SHA256",
+   "CII_DATABASE_SSL_ROOT_CERT_PEM",
+   "CII_DATABASE_URL",
+   "CII_DENSE_LAYOUT",
+   "CII_DENSE_UNIT_TOKEN_BUDGET",
+   "CII_ENVIRONMENT",
+   "CII_IIT_API_KEY",
+   "CII_IIT_CA_BUNDLE_PEM",
+   "CII_IIT_CHAT_MAX_CONTEXT_TOKENS",
+   "CII_IIT_EMBEDDING_API_KEY",
+   "CII_IIT_EMBEDDING_CA_BUNDLE_PEM",
+   "CII_LOG_LEVEL",
+   "CII_OBJECT_STORE_ACCESS_KEY_ID",
+   "CII_OBJECT_STORE_BUCKET",
+   "CII_OBJECT_STORE_ENDPOINT_URL",
+   "CII_OBJECT_STORE_REGION",
+   "CII_OBJECT_STORE_SECRET_ACCESS_KEY",
+   "CII_OBJECT_STORE_WRITE_AUTHORIZED_BUCKET",
+   "CII_QDRANT_API_KEY",
+   "CII_QDRANT_URL",
+   "CII_QDRANT_WRITE_AUTHORIZED_COLLECTION",
+   "CII_SEC_EGRESS_AUTHORIZED",
+   "CII_SEC_USER_AGENT_EMAIL",
+   "CII_SEC_USER_AGENT_ORG",
+   "CII_SESSION_HMAC_KEY",
+   "CII_UI_API_TIMEOUT_S",
+   "CII_UI_TRUSTED_PROXY_HOPS",
+   "CII_WORKER_DATABASE_URL"
+  ],
+  "non_secret_settings": {
+   "CII_UI_API_TIMEOUT_S": "90",
+   "CII_UI_TRUSTED_PROXY_HOPS": "1",
+   "CII_DENSE_UNIT_TOKEN_BUDGET": "480",
+   "CII_DENSE_LAYOUT": "multivector_maxsim",
+   "CII_IIT_CHAT_MAX_CONTEXT_TOKENS": "8192",
+   "CII_API_INTERNAL_ROUTES_ENABLED": "false",
+   "CII_LOG_LEVEL": "INFO",
+   "CII_ENVIRONMENT": "production"
+  },
+  "unset_provider_settings_use_code_defaults": {
+   "CII_IIT_MODEL": "Qwen/Qwen3-8B",
+   "CII_IIT_EMBEDDING_MODEL": "BAAI/bge-small-en-v1.5",
+   "CII_IIT_EMBEDDING_DIMENSIONS": "384"
+  }
+ }
+}

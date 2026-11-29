@@ -22,6 +22,7 @@ from cii.contracts.enums import ErrorCode, FormFamily, Intent, ToolName
 from cii.contracts.errors import CIIError
 from cii.platform.clock import FixedClock
 from tests.fakes.agents import DOW, FACTSCO, LYB, T0
+from tests.fakes.ingestion import make_filing
 
 
 def scope(intent: Intent = Intent.company_fact, **filters: Any) -> ToolScope:
@@ -105,6 +106,35 @@ def test_broadening_drops_narrowing_filters_and_doubles_k() -> None:
     assert broad.filters.section_codes is None and broad.filters.fiscal_years is None
     assert (broad.final_k, broad.dense_k, broad.lexical_k) == (16, 80, 80)
     assert broad.filters.issuer_ids == req.filters.issuer_ids
+
+
+def test_filings_chosen_by_an_earlier_step_override_a_planner_fiscal_year() -> None:
+    # Live run 2026-11-28: "latest annual report" -> filing_registry_lookup found the FY2025 10-K,
+    # then the planner filtered retrieval to fiscal 2024 and nothing matched both.
+    filed = make_filing(f"{DOW.cik}-26-000018", linked=[DOW.cik])
+    link = filed.linked_issuers[0].model_copy(update={"issuer_id": DOW.issuer_id})
+    latest = filed.model_copy(update={"linked_issuers": [link]})
+    chained = ToolScope(
+        by_cik={DOW.cik: DOW}, readiness={DOW.issuer_id: "indexed"}, filters=QueryFilters(),
+        intent=Intent.company_fact, dependency_filings={"s1": [latest]},
+    )
+    args = {"query_text": "lithium prices", "issuer_ciks": [DOW.cik], "fiscal_years": [2024]}
+    req = hybrid_retrieve.build(args, chained, depends_on=["s1"])
+    assert req.filters.accessions == [latest.accession_number] and req.filters.fiscal_years is None
+    # without a chosen filing the planner's year still narrows; the visitor's own filter always applies
+    assert hybrid_retrieve.build(args, chained).filters.fiscal_years == [2024]
+    visitor = ToolScope(
+        by_cik={DOW.cik: DOW}, readiness={DOW.issuer_id: "indexed"}, filters=QueryFilters(fiscal_years=[2025]),
+        intent=Intent.company_fact, dependency_filings={"s1": [latest]},
+    )
+    assert hybrid_retrieve.build(args, visitor, depends_on=["s1"]).filters.fiscal_years == [2025]
+
+
+def test_broadening_keeps_the_visitors_own_filters() -> None:
+    visitor = QueryFilters(fiscal_years=[2001])
+    req = hybrid_retrieve.build({"query_text": "q", "issuer_ciks": [DOW.cik], "section_codes": ["10K.ITEM_3"]}, scope(fiscal_years=[2001]))
+    assert hybrid_retrieve.broaden(req, visitor).filters.fiscal_years == [2001]
+    assert hybrid_retrieve.broaden(req, visitor).filters.section_codes is None
 
 
 def test_out_of_scope_cik_and_not_indexed_issuers_are_input_errors() -> None:

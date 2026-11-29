@@ -53,9 +53,19 @@ class FormOption(ApiModel):
 
 
 class ServiceLimits(ApiModel):
-    queries_per_minute: int = Field(ge=1)
+    queries_per_minute: int = Field(
+        ge=1,
+        description="Deprecated in 1.2.0: an average rate derived from the hourly limit (questions per hour / 60, "
+        "at least 1). It is not a per-minute limit; clients should display queries_per_hour.",
+    )
     concurrent_queries: int = Field(ge=1)
     queries_per_day: int | None = Field(default=None, ge=1)
+    queries_per_hour: int | None = Field(
+        default=None,
+        ge=1,
+        description="Research questions a visitor may ask per fixed one-hour window (the limit the backend enforces). "
+        "Added in 1.2.0; older backends omit it.",
+    )
 
 
 class Capabilities(ApiModel):
@@ -70,6 +80,12 @@ class Capabilities(ApiModel):
         "None means the research-context cap applies. Added in 1.1.0; older backends omit it.",
     )
     question_max_chars: int = Field(ge=100, le=10_000)
+    conversation_context: bool = Field(
+        default=False,
+        description="True only if a question can use earlier questions of the same conversation as context. False: "
+        "every question is answered independently, and conversation_id / follow_up_of are accepted but ignored. "
+        "Added in 1.2.0; older backends omit it (treat as false).",
+    )
     filing_forms: list[FormOption]
     research_modes: list[ResearchMode]
     suggested_questions: list[SuggestedQuestion]
@@ -104,18 +120,31 @@ class ResearchRequest(RequestModel):
     question: str = Field(min_length=1, max_length=2000)
     selected_ciks: list[CIK] = Field(
         default_factory=list,
-        max_length=50,
-        description="User-selected issuers in the order the user selected them (D-04 keeps this order).",
+        max_length=5,
+        description="User-selected issuers in the order the user selected them (D-04 keeps this order). At most 5 "
+        "(Capabilities.max_selected_issuers); 1.1.0 documented 50 but the backend has always accepted at most 5 "
+        "research-ready issuers, and 1.2.0 states the enforced limit.",
     )
     scope: Literal["selected", "industry"] = Field(
         default="selected",
         description="'selected': only the listed issuers. 'industry': selected first, then fill to the cap "
-        "from the remaining research-ready issuers by latest qualifying filing date, CIK ascending.",
+        "from the remaining research-ready issuers: when more of them exist than fit, the ones whose indexed "
+        "filings match the question best; then by latest qualifying filing date, CIK ascending. With no "
+        "research-ready issuer listed, a question that names research-ready issuers (at most five, each name one "
+        "company) is answered from those, and a question that names none from the research-ready catalogue as "
+        "for 'industry'; the answer's context reports the issuers used.",
     )
     filters: ResearchFilters = Field(default_factory=ResearchFilters)
     mode: str | None = Field(default=None, pattern=r"^[a-z][a-z0-9_]{1,30}$")
-    conversation_id: OpaqueId | None = None
-    follow_up_of: OpaqueId | None = Field(default=None, description="query_id of the question being followed up.")
+    conversation_id: OpaqueId | None = Field(
+        default=None,
+        description="Accepted for forward compatibility and ignored while Capabilities.conversation_context is false: "
+        "the question is answered independently.",
+    )
+    follow_up_of: OpaqueId | None = Field(
+        default=None,
+        description="query_id of the question being followed up. Ignored while Capabilities.conversation_context is false.",
+    )
 
     @model_validator(mode="after")
     def _distinct(self) -> ResearchRequest:
@@ -248,7 +277,11 @@ class ResearchContext(ApiModel):
     cap: int = Field(ge=1)
     effective: list[CIK] = Field(description="Issuers used, in the order applied.")
     user_selected: list[CIK] = Field(default_factory=list)
-    added_by_recency: list[CIK] = Field(default_factory=list)
+    added_by_recency: list[CIK] = Field(
+        default_factory=list,
+        description="Issuers added to fill the scope (the name is historical): the best matches for the question "
+        "when the catalogue has more research-ready issuers than the cap, otherwise by latest qualifying filing date.",
+    )
     excluded: list[ContextExclusion] = Field(default_factory=list)
 
 

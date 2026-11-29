@@ -125,7 +125,7 @@ def test_more_than_five_research_ready_selected_issuers_are_refused(client: Test
 
 def test_not_research_ready_and_excluded_selections_are_left_out_not_refused(client: TestClient) -> None:
     headers = _accepted(client)
-    body = {"question": "Risk factors?", "selected_ciks": [*READY[:5], NOT_READY, EXCLUDED]}
+    body = {"question": "Risk factors?", "selected_ciks": [*READY[:3], NOT_READY, EXCLUDED]}
     response = client.post(f"{API}/research/queries", json=body, headers=headers)
     assert response.status_code == 202, response.text
     assert response.json()["data"]["status"] == "queued" and response.json()["data"]["deadline_seconds"] == 390
@@ -272,3 +272,48 @@ def test_abstention_template_is_not_shown_as_model_interpretation() -> None:
     assert abstention is not None and abstention.reason == "insufficient_evidence"
     assert abstention.message.startswith("There is not enough valid evidence")
     assert abstention.suggestions == ["What is available: ACME: latest tracked 10-K filed 2026-02-20.", "Try a narrower question."]
+
+
+def test_each_calculated_statement_points_at_its_own_period() -> None:
+    # Live answer 2026-11-28 ("Dow's net sales for 2025 and 2024"): keyed by metric label alone, the
+    # FY2024 engine line pointed at the FY2025 calculation, and the model's own sentences, which cite
+    # the calculations, pointed at none and were shown as unverified.
+    markdown = (
+        "**Calculated metrics**\n\n"
+        "- Dow's net sales for FY2024 were USD 42,964.0 million [1].\n"
+        "- Dow's net sales for FY2025 were USD 39,968.0 million [2].\n"
+        "- Both figures together [1] [2].\n"
+        "- Revenue (reported), fiscal year, DOW INC., FY2024: USD 42,964.0 million (calculated by the CII engine; see the calculation trace)\n"
+        "- Revenue (reported), fiscal year, DOW INC., FY2025: USD 39,968.0 million (calculated by the CII engine; see the calculation trace)\n\n"
+        f"_{DISCLAIMER}_"
+    )
+    envelope = AnswerEnvelope(
+        query_run_id=__import__("uuid").uuid4(), status=RunStatus.completed, answer_markdown=markdown, citations=[],
+        calculations=[], warnings=[], freshness=[], refusal=None, disclaimer=DISCLAIMER, trace_id=None,
+    )
+    ids = {
+        "Revenue (reported), fiscal year, DOW INC., FY2024:": "calc-2024",
+        "Revenue (reported), fiscal year, DOW INC., FY2025:": "calc-2025",
+    }
+    blocks, _notes = m.answer_blocks(envelope, {}, ids, {}, calculation_by_citation={1: "calc-2024", 2: "calc-2025"})
+    assert [b.calculation_id for b in blocks] == ["calc-2024", "calc-2025", None, "calc-2024", "calc-2025"]
+
+
+def test_the_same_metric_for_different_issuers_keeps_each_issuers_calculation() -> None:
+    # Live evaluation case CII-US-078 (2026-11-28): revenue for Dow, Air Products and Albemarle; keyed
+    # by metric label alone, all three engine lines showed Albemarle's calculation.
+    lines = [
+        "Revenue (reported), fiscal year, DOW INC., FY2025: USD 39,968.0 million",
+        "Revenue (reported), fiscal year, Air Products & Chemicals, Inc., FY2026: USD 12,990.9 million",
+        "Revenue (reported), fiscal year, ALBEMARLE CORP, FY2025: USD 5,142.7 million",
+    ]
+    markdown = "**Calculated metrics**\n\n" + "".join(
+        f"- {line} (calculated by the CII engine; see the calculation trace)\n" for line in lines
+    ) + f"\n_{DISCLAIMER}_"
+    envelope = AnswerEnvelope(
+        query_run_id=__import__("uuid").uuid4(), status=RunStatus.completed, answer_markdown=markdown, citations=[],
+        calculations=[], warnings=[], freshness=[], refusal=None, disclaimer=DISCLAIMER, trace_id=None,
+    )
+    ids = {line.split(": USD")[0] + ":": f"calc-{n}" for n, line in enumerate(lines)}
+    blocks, _notes = m.answer_blocks(envelope, {}, ids, {})
+    assert [b.calculation_id for b in blocks] == ["calc-0", "calc-1", "calc-2"]

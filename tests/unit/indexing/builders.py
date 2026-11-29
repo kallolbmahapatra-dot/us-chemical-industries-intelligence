@@ -32,6 +32,7 @@ from cii.contracts.errors import CIIError, IndexingError, StorageError
 from cii.contracts.filing import (
     Filing,
     FilingIssuerLink,
+    FilingQuery,
     ProcessingVersions,
     StageStatusSet,
     archive_directory_url,
@@ -316,7 +317,24 @@ class FakeFilingRegistry:
         self.stage_calls.append((filing_id, stage, status, versions))
         filing = self.filings[filing_id]
         stages = filing.stage_status.model_copy(update={stage.value: status})
-        self.filings[filing_id] = filing.model_copy(update={"stage_status": stages})
+        update: dict[str, object] = {"stage_status": stages}
+        if versions is not None:  # merge non-empty fields, as the registry does
+            current = filing.processing_versions
+            update["processing_versions"] = ProcessingVersions(
+                parser=versions.parser or current.parser,
+                sectioner=versions.sectioner or current.sectioner,
+                chunkers=list(versions.chunkers) or list(current.chunkers),
+                serving_index=versions.serving_index or current.serving_index,
+            )
+        self.filings[filing_id] = filing.model_copy(update=update)
+
+    def list_filings(self, q: FilingQuery) -> list[Filing]:
+        found = [
+            f for f in self.filings.values()
+            if (not q.only_indexed or f.stage_status.index is StageStatus.succeeded)
+            and (not q.issuer_ids or {link.issuer_id for link in f.linked_issuers} & set(q.issuer_ids))
+        ]
+        return found[: q.limit] if q.limit else found
 
 
 @dataclass

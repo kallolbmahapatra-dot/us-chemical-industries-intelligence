@@ -92,8 +92,8 @@ def test_selection_preserves_the_order_the_user_chose(explorer):
     t = _table(explorer)
     order = dict(zip(t["CIK"], t["Order"], strict=True))
     assert [order[c] for c in ciks] == ["1", "2", "3"]
-    assert "3/12" in _summary(explorer)
-    assert next(m.value for m in explorer.sidebar.markdown) == "**Selected companies** · 3/12"
+    assert "3/5" in _summary(explorer)  # the backend's explicit-selection cap (contract 1.2.0)
+    assert next(m.value for m in explorer.sidebar.markdown) == "**Selected companies** · 3/5"
     sidebar_html = " ".join(h.value for h in explorer.sidebar.get("html"))
     assert sidebar_html.index("Pinnacle") < sidebar_html.index("Meridian") < sidebar_html.index("Halcyon")
 
@@ -107,15 +107,15 @@ def test_removing_from_the_sidebar_updates_selection_and_picker(explorer):
     assert explorer.session_state["cii.selection"] == []
 
 
-def test_selection_is_capped_at_twelve(explorer):
+def test_selection_is_capped_at_the_backend_limit_of_five(explorer):
     ready = [i.cik for i in data.all_issuer_summaries() if i.research_ready]
     picker = explorer.multiselect(key="cii-picker")
-    picker.set_value(ready[:12]).run()
-    assert len(explorer.session_state["cii.selection"]) == 12
+    picker.set_value(ready[:5]).run()
+    assert len(explorer.session_state["cii.selection"]) == 5
     assert "Selection limit reached" in html_text(explorer)
     assert explorer.button(key="cii-ex-add-recent").disabled
-    explorer.multiselect(key="cii-picker").set_value(ready[:12] + [ready[12]]).run()
-    assert explorer.session_state["cii.selection"] == ready[:12]  # the 13th is not added; order is intact
+    explorer.multiselect(key="cii-picker").set_value(ready[:5] + [ready[5]]).run()
+    assert explorer.session_state["cii.selection"] == ready[:5]  # the 6th is not added; order is intact
 
 
 def test_not_selectable_issuers_are_not_offered_in_the_picker(explorer):
@@ -127,7 +127,7 @@ def test_add_most_recent_applies_the_d04_order(explorer):
     first = pick_companies(explorer, "PNCB")
     explorer.button(key="cii-ex-add-recent").click().run()
     sel = explorer.session_state["cii.selection"]
-    assert sel[0] == first[0] and len(sel) == 12
+    assert sel[0] == first[0] and len(sel) == 5
     added = [c for c in sel[1:]]
     summaries = {i.cik: i for i in data.all_issuer_summaries()}
     keys = [(-summaries[c].latest_qualifying_filing_date.toordinal(), c) for c in added]
@@ -142,7 +142,7 @@ def test_selection_survives_filter_changes_and_page_switches(explorer):
     assert set(explorer.multiselect(key="cii-picker").value) == set(ciks)
     goto(explorer, "research")
     assert explorer.session_state["cii.selection"] == ciks
-    assert "2/12" in next(m.value for m in explorer.sidebar.markdown)
+    assert "2/5" in next(m.value for m in explorer.sidebar.markdown)
 
 
 def test_open_detail_switches_to_the_issuer_page(explorer):

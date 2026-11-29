@@ -12,14 +12,35 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 from cii.api.app import openapi_document
 
 DEFAULT_PATH = Path("schemas") / "openapi.v1.json"
 
 
+# FastAPI takes the description of the automatic 422 response from the standard library's reason
+# phrase, which Python 3.13 renamed ("Unprocessable Content", RFC 9110). The committed contract must
+# not depend on the interpreter that exported it, so the phrase is pinned to the published one.
+_VALIDATION_STATUS = "422"
+_VALIDATION_PHRASE = "Unprocessable Entity"
+_RENAMED_PHRASE = "Unprocessable Content"
+
+
+def _interpreter_independent(document: dict[str, Any]) -> dict[str, Any]:
+    for operations in document.get("paths", {}).values():
+        for operation in operations.values():
+            if not isinstance(operation, dict):
+                continue
+            response = operation.get("responses", {}).get(_VALIDATION_STATUS)
+            if isinstance(response, dict) and response.get("description") == _RENAMED_PHRASE:
+                response["description"] = _VALIDATION_PHRASE
+    return document
+
+
 def render() -> str:
-    return json.dumps(openapi_document(), indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    document = _interpreter_independent(openapi_document())
+    return json.dumps(document, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
 
 def main(argv: list[str] | None = None) -> int:

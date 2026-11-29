@@ -17,29 +17,48 @@ Guarantees:
 * eligibility is re-evaluated after every refresh; every discovery run is recorded in
   ``discovery_run``.
 
-``run_discovery`` supports the ``submissions_api`` source over an explicit candidate CIK list (a
-constructor argument, see the contract candidate in ``models.py``), every known issuer and every
-nominated issuer; non-known CIKs outside the predicate are counted per SIC and not stored. The
-``bulk_submissions_zip`` source is not implemented in this phase (``NotImplementedInPhaseError``).
+``run_discovery`` supports two sources:
+
+* ``bulk_submissions_zip`` (ADR-0006 decision 1, the census): one download of SEC's nightly
+  ``submissions.zip``; every ``CIK##########.json`` entry is scanned, a cheap byte scan of its
+  ``"sic"`` value decides whether it is parsed (known and nominated CIKs are always parsed, and
+  an entry without a ``"sic"`` key is parsed so the optimisation never decides eligibility alone);
+  the ZIP is read with the streaming reader ``cii.catalogue.bulk_zip`` (``zipfile`` would hold
+  its ~1M-entry central directory, ~790 MB, in memory);
+  each candidate's raw entry is registered as a ``bulk_candidate_extract`` artifact and applied
+  exactly like an API response; known issuers absent from the ZIP become
+  ``missing_from_latest_run``. The ZIP itself is deleted after the run.
+* ``submissions_api`` over an explicit candidate CIK list (constructor argument or
+  ``CII_DISCOVERY_SEED_CIKS``), every known issuer and every nominated issuer (single-issuer
+  refresh path).
+
+Non-known CIKs outside the predicate are counted per SIC and not stored.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
+import re
+import shutil
+import tempfile
 from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, datetime
+from pathlib import Path
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
+from pydantic import ValidationError
+
+from cii.catalogue.bulk_zip import ZipEntry, iter_entries, read_entry
 from cii.catalogue.eligibility import RuleBasedEligibilityService
 from cii.catalogue.models import (
     AliasRecord,
     DiscoveryRunRecord,
     IssuerRecord,
     LocationCode,
-    NotImplementedInPhaseError,
     SicObservationRecord,
     SicPlan,
     TickerObservationRecord,
@@ -59,7 +78,12 @@ from cii.contracts.enums import (
     SecReportingStatus,
 )
 from cii.contracts.errors import CIIError, SecError, ToolInputError
-from cii.contracts.filing import ProducerProvenance, form_family_of, is_amendment_form
+from cii.contracts.filing import (
+    FilingQuery,
+    ProducerProvenance,
+    form_family_of,
+    is_amendment_form,
+)
 from cii.contracts.ids import cik10, issuer_id_for, sha256_hex
 from cii.contracts.issuer import (
     DiscoveryRunSummary,
@@ -72,6 +96,7 @@ from cii.contracts.issuer import (
     TickerObservation,
 )
 from cii.contracts.sec_payloads import (
+    SecDownload,
     SecJson,
     SubmissionsDoc,
     SubmissionsFilingRow,
@@ -89,9 +114,26 @@ PERIODIC_FAMILIES = frozenset(
 _TICKER_CHARS = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-")
 _MANIFEST_PRODUCER = "cii.catalogue.discovery"
 _MANIFEST_VERSION = "1.0.0"
+BULK_SOURCE = "bulk_submissions_zip"
+# Main entries only (``CIK##########.json``); ``...-submissions-NNN.json`` pages hold older filings.
+_BULK_ENTRY = re.compile(r"^CIK([0-9]{10})\.json$")
+_BULK_SIC = re.compile(rb'"sic"\s*:\s*"([^"]{0,8})"')
+# ZIP safety limits (G §3.6): a submissions entry is tens of kilobytes to a few megabytes.
+MAX_BULK_ENTRY_BYTES = 64 * 1024 * 1024
+MAX_BULK_COMPRESSION_RATIO = 200
+MAX_BULK_ENTRIES = 3_000_000
+# SEC's submissions.zip was 1,578,485,771 bytes on 2026-11-28. The census stages it on local disk;
+# a host with less free space than this fails the census run cleanly BEFORE downloading instead of
+# running out of disk part-way (the Render Free instance's ephemeral disk size is not documented).
+BULK_MIN_FREE_BYTES = 2_000_000_000
 
 
 # --- pure helpers ------------------------------------------------------------------------------
+
+
+def _entry_within_limits(info: ZipEntry) -> bool:
+    """ZIP safety (G §3.6): bounded uncompressed size and compression ratio per entry."""
+    return info.file_size <= MAX_BULK_ENTRY_BYTES and info.ratio <= MAX_BULK_COMPRESSION_RATIO
 
 
 def plan_ticker_update(
@@ -221,9 +263,23 @@ class Domicile:
     business_address_country: str | None
 
 
-def resolve_domicile(doc: SubmissionsDoc, lookup: Callable[[str], LocationCode | None]) -> Domicile:
-    """G §4.6 (D-08). Unknown codes are not stored (FK to the reference table) and give None."""
+def resolve_domicile(
+    doc: SubmissionsDoc,
+    lookup: Callable[[str], LocationCode | None],
+    *,
+    header_state: str | None = None,
+) -> Domicile:
+    """G §4.6 (D-08). Unknown codes are not stored (FK to the reference table) and give None.
+
+    ``header_state`` (domicile.v1+header_fallback) is the issuer's own ``STATE OF INCORPORATION`` from its most
+    recent stored SGML filing header. It is used only when the submissions document has no
+    incorporation code: SEC leaves ``stateOfIncorporation`` empty for some domestic filers (observed
+    2026-11-28: Mosaic, Avient, Kronos Worldwide, Element Solutions, Coty, Arq), which hid them
+    from the default US-domiciled catalogue although their filings state a US incorporation.
+    """
     code = (doc.stateOfIncorporation or "").strip().upper() or None
+    if code is None and header_state:
+        code = header_state.strip().upper() or None
     ref = lookup(code) if code else None
     business_country: str | None = None
     business = doc.addresses.business if doc.addresses else None
@@ -336,7 +392,10 @@ class RuleBasedDiscoveryService:
         clock: Clock | None = None,
         candidate_ciks: Sequence[str] | Callable[[], Sequence[str]] = (),
         id_factory: Callable[[], UUID] = uuid4,
+        staging_dir: Path | None = None,
+        track_inactive_filings: bool = True,
     ) -> None:
+        self._track_inactive_filings = track_inactive_filings
         self._sec = sec
         self._repo = repo
         self._filings = filings
@@ -347,6 +406,7 @@ class RuleBasedDiscoveryService:
         self._clock = clock or SystemClock()
         self._candidates = candidate_ciks
         self._new_id = id_factory
+        self._staging_dir = staging_dir
         self._tz = ZoneInfo(availability_rules.timezone)
 
     # --- public interface -----------------------------------------------------------------
@@ -380,7 +440,7 @@ class RuleBasedDiscoveryService:
         self, source: DiscoverySource, *, dry_run: bool = False
     ) -> DiscoveryRunSummary:
         if source.kind is DiscoverySourceKind.bulk_submissions_zip:
-            raise NotImplementedInPhaseError("run_discovery:bulk_submissions_zip")
+            return self._run_bulk(source, dry_run=dry_run)
         run_id = self._new_id()
         started = self._clock.now()
         explicit, invalid = self._explicit_candidates()
@@ -490,7 +550,202 @@ class RuleBasedDiscoveryService:
             candidate_manifest_artifact_id=manifest_id,
         )
 
+    # --- the census (ADR-0006 decision 1) --------------------------------------------------
+
+    def _run_bulk(self, source: DiscoverySource, *, dry_run: bool) -> DiscoveryRunSummary:
+        run_id = self._new_id()
+        started = self._clock.now()
+        known = {issuer.cik: issuer for issuer in self._repo.list_issuers()}
+        nominated = {
+            cik
+            for cik, issuer in known.items()
+            if issuer.discovery_presence is DiscoveryPresence.nominated
+        }
+        config: dict[str, object] = {
+            "sic_range": [self._rules.sic_from, self._rules.sic_to],
+            "hard_exclusions": sorted(self._rules.hard_exclusions),
+            "supplemental_sics": sorted(self._rules.supplemental_sics),
+            "include_known_issuers": True,
+            "dry_run": dry_run,
+        }
+        record = DiscoveryRunRecord(
+            run_id=run_id,
+            source_kind=source.kind,
+            status=RunLifecycleStatus.running,
+            rules_version=self._rules.version,
+            started_at=started,
+            discovery_config=config,
+            source_metadata={"source": BULK_SOURCE},
+        )
+        if not dry_run:
+            self._repo.save_discovery_run(record)
+        excluded: Counter[str] = Counter()
+        by_sic: Counter[str] = Counter()
+        counts = Counter(
+            {"scanned": 0, "candidates": 0, "new": 0, "changed": 0, "missing": 0, "failed": 0}
+        )
+        accepted: list[str] = []
+        seen: set[str] = set()
+        metadata: dict[str, object] = {"source": BULK_SOURCE}
+        directory = Path(tempfile.mkdtemp(prefix="cii-bulk-", dir=self._staging_dir))
+        try:
+            free = shutil.disk_usage(directory).free
+            metadata["staging_free_bytes"] = free
+            if free < BULK_MIN_FREE_BYTES:
+                raise CIIError(
+                    ErrorCode.SEC_TOO_LARGE,  # too large for this host's free disk
+                    retryable=False,
+                    user_message="Not enough local disk to stage SEC's bulk submissions archive.",
+                    details={"failure": "insufficient_disk", "free_bytes": free, "required_bytes": BULK_MIN_FREE_BYTES},
+                )
+            download = self._sec.download_bulk_submissions(directory)
+            metadata.update(
+                url=download.url,
+                sha256=download.sha256,
+                byte_size=download.byte_size,
+                last_modified=download.last_modified,
+                retrieved_at=download.retrieved_at.isoformat(),
+            )
+            with open(download.staging_path, "rb") as archive:
+                for index, info in enumerate(iter_entries(archive)):
+                    if index >= MAX_BULK_ENTRIES:
+                        break
+                    match = _BULK_ENTRY.fullmatch(info.name)
+                    if match is None:
+                        continue
+                    counts["scanned"] += 1
+                    cik = match.group(1)
+                    seen.add(cik)
+                    if not _entry_within_limits(info):
+                        counts["failed"] += 1
+                        continue
+                    is_known = cik in known or cik in nominated
+                    try:
+                        raw = read_entry(archive, info)
+                    except ValueError:
+                        counts["failed"] += 1
+                        continue
+                    if not is_known:
+                        scanned = _BULK_SIC.search(raw)
+                        if scanned is not None:
+                            sic = _valid_sic(scanned.group(1).decode("ascii", "replace"))
+                            if not self._rules.is_discovery_candidate(sic):
+                                excluded[sic or "none"] += 1
+                                continue
+                    doc: SubmissionsDoc | None = None
+                    try:
+                        doc = SubmissionsDoc.model_validate_json(raw)
+                    except ValidationError:
+                        doc = None
+                    if doc is None:
+                        counts["failed"] += 1
+                        continue
+                    sic = _valid_sic(doc.sic)
+                    if not is_known and not self._rules.is_discovery_candidate(sic):
+                        excluded[sic or "none"] += 1
+                        continue
+                    counts["candidates"] += 1
+                    by_sic[sic or "none"] += 1
+                    accepted.append(cik)
+                    if dry_run:
+                        counts["new"] += 0 if cik in known else 1
+                        continue
+                    applied: _Applied | None = None
+                    try:
+                        applied = self._apply(
+                            cik,
+                            self._bulk_json(raw, doc, download, directory),
+                            run_id=run_id,
+                            history_since=None,
+                            snapshot_type=ArtifactType.bulk_candidate_extract,
+                        )
+                    except CIIError:
+                        applied = None
+                    if applied is None:
+                        counts["failed"] += 1
+                        continue
+                    counts["new"] += int(applied.created)
+                    counts["changed"] += int(applied.changed)
+            for cik, issuer in known.items():
+                if cik not in seen:
+                    counts["missing"] += 1
+                    if not dry_run:
+                        self._mark_missing(issuer, run_id)
+        except CIIError as exc:
+            metadata["error"] = exc.code.value
+            counts["failed"] += 1
+        finally:
+            shutil.rmtree(directory, ignore_errors=True)  # the ZIP is never kept (ADR-0006)
+        summary_counts: dict[str, int | dict[str, int]] = dict(counts)
+        summary_counts["invalid"] = 0
+        summary_counts["excluded_by_sic"] = dict(sorted(excluded.items()))
+        summary_counts["by_sic"] = dict(sorted(by_sic.items()))
+        if counts["scanned"] == 0 or (counts["failed"] and not counts["candidates"]):
+            status = RunLifecycleStatus.failed
+        elif counts["failed"]:
+            status = RunLifecycleStatus.partial
+        else:
+            status = RunLifecycleStatus.succeeded
+        manifest_id = None if dry_run else self._register_manifest(run_id, accepted)
+        finished = self._clock.now()
+        if not dry_run:
+            self._repo.save_discovery_run(
+                replace(
+                    record,
+                    status=status,
+                    finished_at=finished,
+                    counts=summary_counts,
+                    source_metadata=metadata,
+                    candidate_manifest_artifact_id=manifest_id,
+                )
+            )
+        return DiscoveryRunSummary(
+            run_id=run_id,
+            source_kind=source.kind,
+            status=status,
+            rules_version=self._rules.version,
+            dry_run=dry_run,
+            started_at=started,
+            finished_at=finished,
+            counts=summary_counts,
+            candidate_manifest_artifact_id=manifest_id,
+        )
+
+    @staticmethod
+    def _bulk_json(
+        raw: bytes, doc: SubmissionsDoc, download: SecDownload, directory: Path
+    ) -> SecJson[SubmissionsDoc]:
+        """One ZIP entry as a registrable snapshot: its own bytes, the ZIP's HTTP provenance."""
+        staged = directory / f"entry-{doc.cik}.json"
+        staged.write_bytes(raw)
+        entry = SecDownload(
+            url=download.url,
+            http_status=download.http_status,
+            retrieved_at=download.retrieved_at,
+            etag=download.etag,
+            last_modified=download.last_modified,
+            content_type="application/json",
+            byte_size=len(raw),
+            sha256=hashlib.sha256(raw).hexdigest(),
+            staging_path=staged,
+        )
+        return SecJson[SubmissionsDoc](
+            download=entry, from_cache=False, snapshot_artifact_id=None, parsed=doc
+        )
+
     # --- internals ------------------------------------------------------------------------
+
+    def _header_state(self, cik: str, issuer_id: UUID) -> str | None:
+        """The issuer's own incorporation state from its latest stored filing header, if any."""
+        try:
+            filings = self._filings.list_filings(FilingQuery(issuer_ids=[issuer_id], limit=40))
+        except CIIError:
+            return None
+        for filing in filings:  # newest first
+            for filer in filing.header_filers:
+                if filer.cik == cik and filer.state_of_incorporation:
+                    return filer.state_of_incorporation
+        return None
 
     def _explicit_candidates(self) -> tuple[list[str], int]:
         raw = self._candidates() if callable(self._candidates) else self._candidates
@@ -549,6 +804,7 @@ class RuleBasedDiscoveryService:
         presence: DiscoveryPresence | None = None,
         triggers: frozenset[str] = frozenset(),
         nomination_note: str | None = None,
+        snapshot_type: ArtifactType = ArtifactType.submissions_json,
     ) -> _Applied:
         doc = submissions.parsed
         if doc.cik != cik:
@@ -574,7 +830,9 @@ class RuleBasedDiscoveryService:
             history_complete=history_complete,
         )
         pairs = ticker_pairs(doc)
-        domicile = resolve_domicile(doc, self._repo.location_code)
+        domicile = resolve_domicile(
+            doc, self._repo.location_code, header_state=self._header_state(cik, issuer_id)
+        )
         sic = _valid_sic(doc.sic)
         if presence is None:
             if existing is None or existing.discovery_presence is (
@@ -617,7 +875,7 @@ class RuleBasedDiscoveryService:
         if snapshot_id is None:
             snapshot_id = self._artifacts.register_original(
                 submissions.download,
-                artifact_type=ArtifactType.submissions_json,
+                artifact_type=snapshot_type,
                 filing_id=None,
                 issuer_id=issuer_id,
                 document_name=None,
@@ -652,9 +910,12 @@ class RuleBasedDiscoveryService:
             ),
         )
         tracked = set(self._avail.tracked_forms)
-        self._filings.upsert_filings_from_submissions(
-            issuer_id, cik, doc, snapshot_id, tracked_forms=tracked
-        )
+        if status is not SecReportingStatus.active and not self._track_inactive_filings:
+            pages = []  # free-tier storage: no filing-row history for an issuer that is not SEC-active
+        else:
+            self._filings.upsert_filings_from_submissions(
+                issuer_id, cik, doc, snapshot_id, tracked_forms=tracked
+            )
         for page in pages:
             page_snapshot = (
                 page.snapshot_artifact_id

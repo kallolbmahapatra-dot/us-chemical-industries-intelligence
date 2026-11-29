@@ -340,6 +340,20 @@ def test_co_registrant_chunks_are_attributed_to_the_first_scope_issuer() -> None
     assert reverse.items[0].issuer.cik == BETA
 
 
+
+def test_a_combined_report_is_cited_to_the_kept_issuer_when_its_co_registrant_left_the_scope() -> None:
+    """A research scope keeps one issuer per company (PR #31 review, Correction A). The other
+    co-registrant is no longer in the filter, yet the combined 10-K is still found, cited to the issuer
+    in scope with the same accession, and names the other filer as a joint filer."""
+    w = world()
+    joint = w.add(payload(REVENUE, ciks=[ACME, BETA], archive_cik=ACME), unit(1))
+    (item,) = w.retriever.retrieve(request(issuers=[ACME])).items
+    assert item.chunk_id == joint.chunk_id
+    assert item.issuer.cik == ACME
+    assert item.filing.accession_number == joint.accession_number
+    assert [co.cik for co in item.co_issuers] == [BETA]
+    assert [j.cik for j in item.filing.joint_filers] == [BETA]
+
 def test_issuer_coverage_failure_is_reported_per_issuer() -> None:
     w = world()
     w.add(payload(REVENUE), unit(1))

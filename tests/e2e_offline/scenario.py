@@ -59,7 +59,7 @@ ISSUER_ID = issuer_id_for(CIK)
 TENK = "0009990001-26-000010"
 TENQ = "0009990001-26-000030"
 ARCHIVE_DIR = "https://www.sec.gov/Archives/edgar/data/9990001/000999000126000010/"
-INDEX_ID = "c2_v1_e1"
+INDEX_ID = "c2_v1_e2"  # dense generation 2 (planner v2), as the bootstrap now requires
 CHUNKER_ID = "c2_section_recursive_v1"
 HMAC_KEY = "e2e-offline-session-hmac-DO-NOT-LEAK-5d1e"
 # 2026-06-15 12:00 in New York: the FY2025 10-K and the Q1 10-Q are filed, Q2 is not yet due.

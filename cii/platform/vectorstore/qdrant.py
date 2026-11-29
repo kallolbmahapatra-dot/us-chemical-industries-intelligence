@@ -224,6 +224,31 @@ class QdrantReadOnlyClient:
     def __repr__(self) -> str:
         return f"QdrantReadOnlyClient(url={self._config.url!r}, collection={self._config.collection!r})"
 
+    def collections_inventory(self, prefix: str = "cii_") -> list[dict[str, Any]]:
+        """Read-only capacity view (GET only): every collection whose name starts with ``prefix``,
+        with its status, point and indexed-vector counts and segment count."""
+        listing = self._http.get("/collections")
+        listing.raise_for_status()
+        names = sorted(
+            c["name"] for c in listing.json().get("result", {}).get("collections", [])
+            if str(c.get("name", "")).startswith(prefix)
+        )
+        found: list[dict[str, Any]] = []
+        for name in names:
+            response = self._http.get(f"/collections/{name}")
+            response.raise_for_status()
+            result = response.json().get("result", {})
+            found.append(
+                {
+                    "name": name,
+                    "status": result.get("status"),
+                    "points_count": result.get("points_count"),
+                    "indexed_vectors_count": result.get("indexed_vectors_count"),
+                    "segments_count": result.get("segments_count"),
+                }
+            )
+        return found
+
     def __enter__(self) -> Self:
         return self
 

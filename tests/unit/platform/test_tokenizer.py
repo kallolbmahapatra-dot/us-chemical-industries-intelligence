@@ -102,3 +102,28 @@ def test_the_test_stand_in_is_a_token_counter_but_is_labelled_as_a_test_tokenize
     assert isinstance(counter, TokenCounter)
     assert counter.count("one two three") == 5
     assert counter.tokenizer_id.startswith("test-")
+
+
+def test_the_committed_tokenizer_is_identified_by_its_hugging_face_revision() -> None:
+    """D06 benchmark (2026-11-30): the committed file is byte-identical to revision 5c38ec7c; the
+    composition root records that revision in the tokenizer id instead of 'unrecorded'."""
+    import hashlib
+    from pathlib import Path
+
+    from cii.app_services.providers import build_token_counter
+    from cii.config import Settings
+
+    root = Path(__file__).resolve().parents[3]
+    artifact = root / "config/models/bge-small-en-v1.5/tokenizer.json"
+    env = {
+        "CII_SEC_USER_AGENT_ORG": "Org",
+        "CII_SEC_USER_AGENT_EMAIL": "ops@example.com",
+        "CII_BGE_TOKENIZER_PATH": str(artifact),
+        "CII_BGE_TOKENIZER_SHA256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
+    }
+    counter = build_token_counter(Settings.from_env(env))
+    assert counter is not None
+    assert counter.tokenizer_id == (
+        "BAAI/bge-small-en-v1.5@5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+        "#d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66"
+    )

@@ -17,6 +17,7 @@ from cii.ingestion.api import DenseUnitPlanner
 from cii.ingestion.dense_units import (
     PLANNER_VERSION,
     SERIALIZER_VERSION,
+    DenseSerializerV1,
     TokenBudgetDenseUnitPlanner,
 )
 from cii.ingestion.models import DenseUnitPlanRecord
@@ -195,9 +196,29 @@ def test_a_continuation_chunk_already_carrying_its_table_header_does_not_repeat_
         assert unit.input_text.count(header) == 1
 
 
-def test_an_unsplittable_sentence_makes_the_whole_plan_unprocessable() -> None:
-    chunk, text = make(words("ok", 5) + ".\n\n" + words("long", 80) + ".")
+def test_an_over_long_sentence_is_split_at_safe_boundaries_without_truncation() -> None:
+    # v2: a forward-looking-statements "sentence" of semicolon-separated factors (Dow, DuPont, RPM
+    # 10-Ks) no longer fails the plan; it is split at clause, comma, then word boundaries.
+    factors = "; ".join(words(f"f{n}x", 12) for n in range(8))
+    chunk, text = make(words("ok", 5) + ".\n\nThese factors include: " + factors + ".")
     plan = planner(50).plan(chunk, text)
+    assert (plan.status, plan.reason) == ("planned", DenseUnitReason.ok)
+    assert len(plan.units) > 1
+    assert_well_formed(plan, text, 50)
+
+
+class _CharCounter:
+    """One token per 4 characters: lets a single long 'word' exceed the budget."""
+
+    tokenizer_id = "test-chars@v1#" + "1" * 64
+
+    def count(self, text: str) -> int:
+        return len(text) // 4 + 2
+
+
+def test_only_a_single_word_longer_than_the_budget_stays_unprocessable() -> None:
+    chunk, text = make("ok.\n\n" + "x" * 400, prefix="")
+    plan = TokenBudgetDenseUnitPlanner(_CharCounter(), 50).plan(chunk, text)
     assert (plan.status, plan.reason, plan.units) == (
         "unprocessable",
         DenseUnitReason.over_limit_no_safe_split,
@@ -205,11 +226,27 @@ def test_an_unsplittable_sentence_makes_the_whole_plan_unprocessable() -> None:
     )
 
 
-def test_an_oversized_table_row_makes_the_whole_plan_unprocessable() -> None:
+def test_an_oversized_table_row_is_split_and_every_piece_repeats_the_header() -> None:
+    # v2: Albemarle's 10-K holds a bullet-list narrative inside one table cell.
     header = "| | 2025 | 2024 |"
-    rows = ["| short | 1 | 2 |", "| " + words("wide", 70) + " | 3 | 4 |", "| short | 5 | 6 |"]
+    long_cell = ". ".join(words(f"s{n}x", 10).capitalize() for n in range(7))
+    rows = ["| short | 1 | 2 |", "| " + long_cell + " | 3 | 4 |", "| short | 5 | 6 |"]
     chunk, text = make("\n".join([header, *rows]))
     plan = planner(50).plan(chunk, text)
+    assert (plan.status, plan.reason) == ("planned", DenseUnitReason.ok)
+    assert_well_formed(plan, text, 50)
+    serializer = DenseSerializerV1(text)
+    inside_row = [u for u in plan.units if u.span_start > text.text.index(long_cell)]
+    assert inside_row and all(
+        header in serializer.serialize(u.span_start, u.span_end) for u in inside_row
+    )
+
+
+def test_an_unsplittable_table_cell_makes_the_whole_plan_unprocessable() -> None:
+    header = "| | 2025 | 2024 |"
+    rows = ["| short | 1 | 2 |", "| " + "y" * 400 + " | 3 | 4 |"]
+    chunk, text = make("\n".join([header, *rows]), prefix="")
+    plan = TokenBudgetDenseUnitPlanner(_CharCounter(), 50).plan(chunk, text)
     assert (plan.status, plan.reason, plan.units) == (
         "unprocessable",
         DenseUnitReason.over_limit_table_row,
@@ -253,11 +290,11 @@ class _Texts:
 
 def test_plans_are_stored_and_read_back_with_re_serialized_verified_inputs() -> None:
     planned = make("\n\n".join(words(p, 20) for p in "abcd"))
-    unprocessable = make(words("long", 90) + ".")
+    unprocessable = make("x" * 400, prefix="")
     repository = InMemoryDenseUnitRepository()
     texts = _Texts([planned[1], unprocessable[1]])
     service = TokenBudgetDenseUnitPlanner(
-        WhitespaceTokenCounter(), 70, repository=repository, chunk_texts=texts
+        _CharCounter(), 70, repository=repository, chunk_texts=texts
     )
     first = service.plan(*planned)
     second = service.plan(*unprocessable)
@@ -265,9 +302,9 @@ def test_plans_are_stored_and_read_back_with_re_serialized_verified_inputs() -> 
     stored = service.plans_for([unprocessable[0].chunk_id, missing, planned[0].chunk_id])
     assert stored == [second, first]  # request order; the unknown chunk is omitted
     other_version = TokenBudgetDenseUnitPlanner(
-        WhitespaceTokenCounter(),
+        _CharCounter(),
         70,
-        "dense_unit_planner_v2",
+        "dense_unit_planner_v1",
         repository=repository,
         chunk_texts=texts,
     )

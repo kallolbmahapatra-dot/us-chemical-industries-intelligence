@@ -12,8 +12,10 @@ Rule order, first decisive rule wins:
    removed, then ``allow`` with the ``policy_note_injection`` note;
 2. investment-advice requests: ``refuse_investment_advice``;
 3. clearly unrelated requests with no domain signal: ``refuse_out_of_domain``;
-4. ambiguous issuer mentions, mentions outside the research-ready scope, or an issuer-specific
-   question with no research-ready scope: ``clarify``;
+4. a name several catalogued companies share that the selection does not settle, a named issuer
+   outside the research-ready scope, or a question about one unnamed company ("the company") with
+   nothing in scope: ``clarify``. A question with nothing selected that names no issuer is
+   allowed: the planner answers it from the research-ready catalogue (industry research);
 5. legal or compliance questions: ``allow`` with the ``policy_note_legal`` attribution note;
 6. any domain signal: ``allow``; otherwise the rules are inconclusive and the classifier (if any)
    decides; without a classifier, or when it fails, the rules allow (the critic and the
@@ -122,7 +124,7 @@ class RulesScopePolicy:
         ):
             return _result(PolicyDecision.refuse_out_of_domain, ["domain.unrelated"], "out_of_domain")
 
-        clarify = self._clarify(ctx, industry=industry, catalogue=catalogue, help_request=help_request)
+        clarify = self._clarify(text, ctx, industry=industry, catalogue=catalogue, help_request=help_request)
         if clarify is not None:
             return clarify
 
@@ -133,25 +135,27 @@ class RulesScopePolicy:
         return self._inconclusive(text)
 
     def _clarify(
-        self, ctx: PolicyContext, *, industry: bool, catalogue: bool, help_request: bool
+        self, text: str, ctx: PolicyContext, *, industry: bool, catalogue: bool, help_request: bool
     ) -> PolicyResult | None:
+        in_scope = {ref.issuer_id for ref in ctx.scope}
         spans: dict[tuple[int, int], set[object]] = {}
         for mention in ctx.mentions:
             spans.setdefault((mention.char_start, mention.char_end), set()).add(
                 mention.issuer.issuer_id
             )
-        if any(len(issuers) > 1 for issuers in spans.values()):
+        # A name several catalogued companies share is ambiguous unless the selection settles it.
+        if any(len(issuers) > 1 and not issuers & in_scope for issuers in spans.values()):
             return _result(PolicyDecision.clarify, ["clarify.ambiguous_mention"], "clarify_ambiguous_issuer")
         if catalogue or help_request:
             return None
-        in_scope = {ref.issuer_id for ref in ctx.scope}
-        if any(mention.issuer.issuer_id not in in_scope for mention in ctx.mentions):
+        if any(not issuers & in_scope for issuers in spans.values()):
             if industry and not in_scope:
                 return None  # industry research names issuers; the scope is resolved after planning
             return _result(PolicyDecision.clarify, ["clarify.mention_outside_scope"], "clarify_scope")
-        if not in_scope and not industry:
+        if not in_scope and not industry and patterns.SINGLE_ISSUER_CUE.search(text):
+            # "the company" with nothing in scope: there is no company the question could mean
             return _result(PolicyDecision.clarify, ["clarify.no_research_ready_scope"], "clarify_scope")
-        return None
+        return None  # nothing in scope and nobody named: research over the research-ready catalogue
 
     def _inconclusive(self, text: str) -> PolicyResult:
         if self._classifier is None:

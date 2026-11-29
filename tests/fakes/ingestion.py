@@ -49,6 +49,7 @@ from cii.contracts.filing import (
     Filing,
     FilingIssuerLink,
     FilingLineage,
+    FilingQuery,
     HttpProvenance,
     ProcessingVersions,
     ProducerProvenance,
@@ -315,6 +316,18 @@ class FakeFilingRegistry:
         if isinstance(ref, str):
             ref = filing_id_for(ref)
         return self.filings[ref]
+
+    def list_filings(self, q: FilingQuery) -> list[Filing]:
+        """The subset of ``FilingRegistry.list_filings`` the services use: issuer and indexed filters."""
+        found = []
+        for filing in self.filings.values():
+            linked = {link.issuer_id for link in filing.linked_issuers}
+            if q.issuer_ids and not linked & set(q.issuer_ids):
+                continue
+            if q.only_indexed and filing.stage_status.index is not StageStatus.succeeded:
+                continue
+            found.append(filing)
+        return found[: q.limit] if q.limit else found
 
     def set_stage_status(
         self,

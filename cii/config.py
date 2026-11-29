@@ -233,6 +233,22 @@ def _dense_layout(env: Mapping[str, str], key: str) -> str | None:
     return value
 
 
+
+_KNOWN_CHUNKERS = ("c1_fixed_window_v1", "c2_section_recursive_v1", "c3_section_paragraph_table_v1")
+
+
+def _chunker_ids(env: Mapping[str, str], key: str) -> tuple[str, ...]:
+    raw = env.get(key, "").strip()
+    if not raw:
+        return ()
+    ids = tuple(dict.fromkeys(part.strip() for part in raw.split(",") if part.strip()))
+    unknown = [chunker for chunker in ids if chunker not in _KNOWN_CHUNKERS]
+    if unknown:
+        raise ConfigurationError(f"{key} names an unknown chunker")
+    if "c2_section_recursive_v1" not in ids:
+        raise ConfigurationError(f"{key} must include c2_section_recursive_v1 (the cited chunker)")
+    return ids
+
 @dataclass(frozen=True, slots=True)
 class Settings:
     """Validated, immutable runtime configuration; secret values are never rendered."""
@@ -320,6 +336,14 @@ class Settings:
     # Discovery seed universe (operator bootstrap): CIKs that discovery scans in addition to known
     # and nominated issuers. Each still passes the eligibility rules; empty means none.
     discovery_seed_ciks: tuple[str, ...] = ()
+    # Free-tier storage (capstone capacity gate, 2026-11-30). Chunkers the ingestion runs by default:
+    # empty = all three (C1, C2, C3, needed by the chunker evaluation); production serves and cites
+    # C2 only, so it can run C2 alone (C1/C3 are rebuildable from the stored filing artifacts).
+    ingest_chunker_ids: tuple[str, ...] = ()
+    # False: discovery records issuers that are not SEC-active (deregistered, inactive, never
+    # periodic) with their status and submissions snapshot but without their filing-row history,
+    # which no research, availability or catalogue view of an inactive issuer reads.
+    discovery_track_inactive_filings: bool = True
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> Settings:
@@ -504,6 +528,10 @@ class Settings:
                 source, "CII_API_INTERNAL_ROUTES_ENABLED", default=environment != "production"
             ),
             discovery_seed_ciks=_ciks(source, "CII_DISCOVERY_SEED_CIKS"),
+            ingest_chunker_ids=_chunker_ids(source, "CII_INGEST_CHUNKERS"),
+            discovery_track_inactive_filings=_flag(
+                source, "CII_DISCOVERY_TRACK_INACTIVE_FILINGS", default=True
+            ),
         )
 
     @property

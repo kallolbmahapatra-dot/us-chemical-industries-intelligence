@@ -15,8 +15,8 @@ from cii.catalogue.discovery import (
     resolve_domicile,
     ticker_pairs,
 )
-from cii.catalogue.models import NotImplementedInPhaseError
 from cii.contracts.enums import (
+    ArtifactType,
     DiscoveryPresence,
     DiscoverySourceKind,
     ErrorCode,
@@ -107,6 +107,19 @@ def test_domicile_from_the_reference_table() -> None:
     assert us.us_domiciled is True and us.business_address_country == "US"
     territory = resolve_domicile(submissions_doc(cik(1), state_of_incorporation="PR"), CODES.get)
     assert territory.us_domiciled is False and territory.incorporation_country == "PR"
+
+
+def test_an_empty_submissions_code_falls_back_to_the_filing_header_state() -> None:
+    # SEC leaves stateOfIncorporation empty for some domestic filers (e.g. Mosaic, Avient); their
+    # SGML filing headers still state the incorporation (domicile.v1+header_fallback).
+    doc = submissions_doc(cik(1), state_of_incorporation="")
+    resolved = resolve_domicile(doc, CODES.get, header_state="de")
+    assert resolved.us_domiciled is True and resolved.incorporation_code == "DE"
+    # the submissions value always wins when present
+    explicit = submissions_doc(cik(1), state_of_incorporation="PR")
+    assert resolve_domicile(explicit, CODES.get, header_state="DE").incorporation_code == "PR"
+    # no header either: unknown, never False
+    assert resolve_domicile(doc, CODES.get, header_state=None).us_domiciled is None
 
 
 @pytest.mark.parametrize("code", [None, "", "L2", "X9"])
@@ -231,7 +244,7 @@ def test_refresh_issuer_builds_the_issuer_from_submissions() -> None:
     assert issuer.sec_reporting_status is SecReportingStatus.active
     assert issuer.last_periodic_filing_date == date(2026, 11, 1)
     assert issuer.exchange_listing_status is ExchangeListingStatus.listed
-    assert issuer.us_domiciled is True and issuer.domicile_rule_version == "domicile.v1"
+    assert issuer.us_domiciled is True and issuer.domicile_rule_version == "domicile.v1+header_fallback"
     assert issuer.fiscal_year_end_mmdd == "1231"
     assert issuer.classification is IndustryClassification.core
     assert issuer.current_decision is not None
@@ -417,11 +430,147 @@ def test_a_run_where_everything_fails_is_failed() -> None:
     assert world.discovery.run_discovery(SUBMISSIONS).status is RunLifecycleStatus.failed
 
 
-def test_bulk_zip_discovery_is_not_implemented_in_this_phase() -> None:
+def _entry(cik_value: str, **kwargs: object) -> bytes:
+    import json
+
+    return json.dumps(submissions_payload(cik_value, **kwargs)).encode("utf-8")  # type: ignore[arg-type]
+
+
+BULK = DiscoverySource(kind=DiscoverySourceKind.bulk_submissions_zip)
+
+
+def test_the_bulk_census_discovers_every_in_range_filer_from_one_download() -> None:
     world = make_world()
-    with pytest.raises(NotImplementedInPhaseError) as caught:
-        world.discovery.run_discovery(
-            DiscoverySource(kind=DiscoverySourceKind.bulk_submissions_zip)
-        )
-    assert caught.value.retryable is False
-    assert caught.value.details["reason"] == "not_implemented_in_this_phase"
+    in_range, pharma, outside, no_sic_key = cik(31), cik(32), cik(33), cik(34)
+    history = [FilingSpec("10-K", date(2026, 2, 20), date(2025, 12, 31))]
+    no_sic = submissions_payload(no_sic_key, sic="2821", filings=history)
+    no_sic.pop("sic")  # no "sic" key: the byte scan cannot decide, so the entry is parsed
+    no_sic.pop("sicDescription", None)
+    import json
+
+    world.sec.bulk_entries = {
+        f"CIK{in_range}.json": _entry(in_range, sic="2810", filings=history),
+        f"CIK{pharma}.json": _entry(pharma, sic="2834", filings=history),
+        f"CIK{outside}.json": _entry(outside, sic="3711", filings=history),
+        f"CIK{no_sic_key}.json": json.dumps(no_sic).encode("utf-8"),
+        f"CIK{in_range}-submissions-001.json": b"{}",  # an older-filings page: not a main entry
+        "README.txt": b"not an entry",
+    }
+    summary = world.discovery.run_discovery(BULK)
+    assert summary.source_kind is DiscoverySourceKind.bulk_submissions_zip
+    assert summary.status is RunLifecycleStatus.succeeded
+    assert summary.counts["scanned"] == 4
+    assert summary.counts["candidates"] == 1 and summary.counts["new"] == 1
+    assert summary.counts["excluded_by_sic"] == {"2834": 1, "3711": 1, "none": 1}
+    assert world.sec.calls == [("bulk", "submissions.zip")]  # one SEC request for the census
+    issuer = world.repo.find_issuer_by_cik(in_range)
+    assert issuer is not None and issuer.current_sic == "2810"
+    assert world.repo.find_issuer_by_cik(pharma) is None
+    assert world.repo.find_issuer_by_cik(outside) is None
+    snapshot = world.artifacts.artifacts[issuer.latest_submissions_artifact_id]
+    assert snapshot.artifact_type is ArtifactType.bulk_candidate_extract
+    run = world.repo.get_discovery_run(summary.run_id)
+    assert run is not None and run.source_metadata["source"] == "bulk_submissions_zip"
+    assert run.source_metadata["byte_size"] > 0
+
+
+def test_the_census_finds_supplemental_sic_filers_and_refreshes_nominated_issuers() -> None:
+    """D-06: supplemental SICs are candidates sent to review; any other SIC needs a nomination."""
+    world = make_world()
+    plastics, distributor, lubricants, retailer, nominated = (cik(n) for n in (71, 72, 73, 74, 75))
+    history = [FilingSpec("10-K", date(2026, 2, 20), date(2025, 12, 31))]
+    world.sec.submissions[nominated] = submissions_doc(nominated, sic="5200", filings=periodic_history())
+    world.discovery.nominate(nominated, "Its annual report describes a paint manufacturer.", "cii-operator")
+    world.sec.bulk_entries = {
+        f"CIK{plastics}.json": _entry(plastics, sic="3089", filings=history),
+        f"CIK{distributor}.json": _entry(distributor, sic="5160", filings=history),
+        f"CIK{lubricants}.json": _entry(lubricants, sic="2990", filings=history),
+        f"CIK{retailer}.json": _entry(retailer, sic="5200", filings=history),  # same SIC, not nominated
+        f"CIK{nominated}.json": _entry(nominated, sic="5200", filings=history),
+    }
+    summary = world.discovery.run_discovery(BULK)
+    assert summary.status is RunLifecycleStatus.succeeded
+    assert summary.counts["candidates"] == 4 and summary.counts["new"] == 3
+    assert summary.counts["by_sic"] == {"2990": 1, "3089": 1, "5160": 1, "5200": 1}
+    assert summary.counts["excluded_by_sic"] == {"5200": 1}
+    assert world.repo.find_issuer_by_cik(retailer) is None  # an unrelated SIC is never stored
+    for found in (plastics, distributor, lubricants):
+        issuer = world.repo.find_issuer_by_cik(found)
+        assert issuer is not None and issuer.classification is IndustryClassification.review_required
+        decision = world.repo.get_decision(issuer.current_decision_id)  # type: ignore[arg-type]
+        assert decision is not None and "SUPPLEMENTAL_SIC" in decision.reason_codes
+    kept = world.repo.find_issuer_by_cik(nominated)
+    assert kept is not None and kept.discovery_presence is DiscoveryPresence.nominated
+    assert kept.classification is IndustryClassification.review_required  # a candidate, not approved
+    run = world.repo.get_discovery_run(summary.run_id)
+    assert run is not None
+    assert run.discovery_config["supplemental_sics"] == ["2990", "3080", "3081", "3086", "3089", "5160"]
+
+
+def test_the_census_reevaluates_known_issuers_and_marks_absent_ones_missing() -> None:
+    world = make_world(candidates=[cik(41), cik(42)])
+    history = [FilingSpec("10-K", date(2026, 2, 20), date(2025, 12, 31))]
+    world.sec.submissions[cik(41)] = submissions_doc(cik(41), filings=history)
+    world.sec.submissions[cik(42)] = submissions_doc(cik(42), filings=history)
+    world.discovery.run_discovery(SUBMISSIONS)
+    # cik 41 moved out of the SIC range; cik 42 is absent from today's ZIP
+    world.sec.bulk_entries = {f"CIK{cik(41)}.json": _entry(cik(41), sic="5160", filings=history)}
+    summary = world.discovery.run_discovery(BULK)
+    assert summary.counts["candidates"] == 1  # a known CIK is always applied
+    moved = world.repo.find_issuer_by_cik(cik(41))
+    assert moved is not None and moved.current_sic == "5160"
+    absent = world.repo.find_issuer_by_cik(cik(42))
+    assert absent is not None
+    assert absent.discovery_presence is DiscoveryPresence.missing_from_latest_run
+    assert summary.counts["missing"] == 1
+
+
+def test_the_census_refuses_oversized_entries_and_reports_a_failed_download() -> None:
+    from cii.catalogue import discovery as module
+
+    world = make_world()
+    world.sec.bulk_entries = {f"CIK{cik(51)}.json": b"{" + b" " * 4096 + b"}"}
+    original = module.MAX_BULK_ENTRY_BYTES
+    module.MAX_BULK_ENTRY_BYTES = 1024
+    try:
+        summary = world.discovery.run_discovery(BULK)
+    finally:
+        module.MAX_BULK_ENTRY_BYTES = original
+    assert summary.counts["failed"] == 1 and summary.counts["candidates"] == 0
+    assert summary.status is RunLifecycleStatus.failed
+    world.sec.bulk_error = sec_unavailable()
+    failed = world.discovery.run_discovery(BULK)
+    assert failed.status is RunLifecycleStatus.failed
+    run = world.repo.get_discovery_run(failed.run_id)
+    assert run is not None and run.source_metadata.get("error")
+
+
+def test_a_dry_run_census_stores_nothing() -> None:
+    world = make_world()
+    history = [FilingSpec("10-K", date(2026, 2, 20), date(2025, 12, 31))]
+    world.sec.bulk_entries = {f"CIK{cik(61)}.json": _entry(cik(61), filings=history)}
+    summary = world.discovery.run_discovery(BULK, dry_run=True)
+    assert summary.counts["candidates"] == 1 and summary.counts["new"] == 1
+    assert world.repo.find_issuer_by_cik(cik(61)) is None
+    assert world.repo.get_discovery_run(summary.run_id) is None
+
+
+@pytest.mark.parametrize("track", [True, False])
+def test_filing_rows_of_an_issuer_that_is_not_sec_active_are_optional(track: bool) -> None:
+    """Free-tier capacity gate (2026-11-30): with CII_DISCOVERY_TRACK_INACTIVE_FILINGS=false the
+    issuer, its status and its submissions snapshot are recorded, its filing-row history is not.
+    An active issuer's filings are always tracked."""
+    world = make_world(track_inactive_filings=track)
+    old, live = cik(2001), cik(2002)
+    stale = [FilingSpec("10-K", date(2018, 2, 20), date(2017, 12, 31))]  # last periodic filing 2018
+    world.sec.submissions[old] = submissions_doc(old, name="Old Chem Corp", filings=stale)
+    world.sec.submissions[live] = submissions_doc(live, name="Live Chem Corp", filings=periodic_history())
+    inactive = world.discovery.refresh_issuer(old)
+    active = world.discovery.refresh_issuer(live)
+    assert inactive.issuer.sec_reporting_status is not SecReportingStatus.active
+    assert inactive.latest_submissions_artifact_id in world.artifacts.artifacts
+    old_filings = [f for f in world.filings.filings.values() if any(link.cik == old for link in f.linked_issuers)]
+    live_filings = [f for f in world.filings.filings.values() if any(link.cik == live for link in f.linked_issuers)]
+    assert active.issuer.sec_reporting_status is SecReportingStatus.active and live_filings
+    assert bool(old_filings) is track
+

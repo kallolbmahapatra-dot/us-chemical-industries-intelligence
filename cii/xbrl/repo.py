@@ -35,6 +35,7 @@ from sqlalchemy.engine import Connection
 from cii.contracts.enums import FactSourceKind, FactStatus, PeriodType
 from cii.contracts.facts import FactQuery, FinancialFact
 from cii.platform.db import TransactionalDatabase
+from cii.platform.request_cache import memo
 from cii.xbrl.models import StoredFact, UpsertCounts
 
 
@@ -304,6 +305,9 @@ class PostgresFactRepository:
         return {row[0]: (row[1], FactStatus(row[2])) for row in rows}
 
     def query(self, q: FactQuery) -> list[FinancialFact]:
+        return memo(("facts", q.model_dump_json()), lambda: self._query(q))
+
+    def _query(self, q: FactQuery) -> list[FinancialFact]:
         with self._db.transaction() as conn:
             rows = conn.execute(
                 text(

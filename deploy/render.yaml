@@ -1,20 +1,29 @@
-# CII on Render: a Blueprint for the RECOMMENDED platform (docs/deployment/PLATFORM_SELECTION.md).
+# CII on Render: the configuration of the existing web service `cii-web` (srv-dc4p0q4ipgvc738euof0).
 #
-# STATUS: APPLIED (2026-11-28) on the Free plan as service cii-web; the values below match the live,
-# end-to-end tested configuration. The corpus is loaded once with the `bootstrap` role
-# (docs/deployment/DEPLOYMENT_GUIDE.md, "Loading the corpus"), then the service runs the web role. This file was written without access to Render's documentation (the build sandbox could not
-# reach render.com), using only the Blueprint keys the author is most sure of. Validate it in the Render
-# dashboard (Blueprints > New Blueprint Instance shows errors before anything is created) or with
-# `render blueprints validate deploy/render.yaml` before relying on it.
+# STATUS (corrected 2026-11-30): this file DOCUMENTS the intended configuration; it is not applied as a
+# Blueprint and is not proof of the live state. The live service was configured through the Render
+# dashboard/API. Differences found on 2026-11-29 (Render API, read-only): the live write gate
+# CII_QDRANT_WRITE_AUTHORIZED_COLLECTION was `cii_prod_c2_v1_e1` while this file said `cii_prod_c2_v1_e2`,
+# and CII_UI_API_TIMEOUT_S was set live but not here. The earlier claim "APPLIED ... the values below match
+# the live, end-to-end tested configuration" was wrong and is withdrawn. The live state actually deployed and
+# accepted is recorded in docs/verification/capstone_20261130/LIVE_ACCEPTANCE_REPORT.md.
 #
-# NO VALUE OF ANY SECRET IS IN THIS FILE. Every variable marked `sync: false` is typed into the Render
-# dashboard when the Blueprint is first applied (Render prompts for it) and is never written to Git.
-# Variable meanings: docs/deployment/ENVIRONMENT_VARIABLES.md. Secret entry checklist:
-# docs/deployment/SECURITY_CHECKLIST.md.
+# Verified Render Free limits (render.com/docs/free, read 2026-11-29): 0.1 CPU / 512 MB RAM; ephemeral
+# filesystem (size not documented: the bootstrap `preflight` stage measures it); spins down after 15 minutes
+# without inbound traffic; may be restarted at any time; 750 free instance hours per workspace per month.
+#
+# The corpus is loaded with the `bootstrap` role in separately deployed stages (CII_BOOTSTRAP_STAGE:
+# preflight -> corpus -> index -> activate), then the service runs the web role again
+# (docs/deployment/DEPLOYMENT_GUIDE.md, "Loading the corpus"; ADR-0019).
+#
+# NO VALUE OF ANY SECRET IS IN THIS FILE. Every variable marked `sync: false` is set in the Render dashboard
+# or through the per-key env-var API and is never written to Git. Variable meanings:
+# docs/deployment/ENVIRONMENT_VARIABLES.md.
 #
 # Topology: ONE public web service holding the Streamlit UI (public port) and the API (loopback, not
 # reachable from the internet). Exactly ONE instance: the IIT chat key allows one active request and
 # the API's request queue and rate limiter live in the process, so a second instance would break both.
+# No background worker: a paid resource, not authorized (ADR-0019 §3 condition 2).
 
 services:
   - type: web
@@ -40,17 +49,17 @@ services:
       # deployment (docs/deployment/DEPLOYMENT_GUIDE.md, "Visitor address") and change it here.
       - key: CII_UI_TRUSTED_PROXY_HOPS
         value: "1" # measured on Render 2026-11-28: one X-Forwarded-For entry per ordinary visit
-      # The financial series computes every metric for five periods (~125 deterministic
-      # calculations); on the 0.15-CPU Free instance that exceeds the 20 s default.
+      # CII_UI_API_TIMEOUT_S: 90 on the live service (read 2026-11-29). A research answer polls in steps
+      # well under that; the value bounds a single slow API call (cold start after Free-tier sleep).
       - key: CII_UI_API_TIMEOUT_S
         value: "90"
-      # ---- owner decisions (D06 dense units, measured chat window) ------------------------------
+      # ---- D06 dense units (selected by the offline benchmark, docs/decisions/D06_BENCHMARK_DECISION_20261130.md)
       - key: CII_IIT_CHAT_MAX_CONTEXT_TOKENS
         value: "8192" # provider-documented combined window (IIT Track B guide)
       - key: CII_DENSE_LAYOUT
         value: multivector_maxsim
       - key: CII_DENSE_UNIT_TOKEN_BUDGET
-        value: "480"
+        value: "480" # 32-token margin under the 512-token service limit; planner v2, generation e2
       - key: CII_BGE_TOKENIZER_PATH
         value: /srv/cii/config/models/bge-small-en-v1.5/tokenizer.json
       - key: CII_BGE_TOKENIZER_SHA256
@@ -61,7 +70,12 @@ services:
       - key: CII_OBJECT_STORE_WRITE_AUTHORIZED_BUCKET
         value: cii-artifacts
       - key: CII_QDRANT_WRITE_AUTHORIZED_COLLECTION
-        value: cii_prod_c2_v1_e1
+        value: cii_prod_c2_v1_e2 # ADR-0019: the only collection writes are authorized for; e1 is never written
+      # ---- free-tier storage (capstone capacity gate, ADR-0019 §3 condition 2) ---------------------
+      - key: CII_INGEST_CHUNKERS
+        value: c2_section_recursive_v1 # the cited chunker only; keeps the database inside the Free quota
+      - key: CII_DISCOVERY_TRACK_INACTIVE_FILINGS
+        value: "false" # no filing-row history for issuers that are not SEC-active
       # ---- bootstrap role only: the cii_worker connection (ingestion writes) --------------------
       - key: CII_WORKER_DATABASE_URL
         sync: false
@@ -106,8 +120,8 @@ services:
         sync: false
 
   # ---------------------------------------------------------------------------------------------
-  # Background worker: DO NOT ENABLE until the owner has authorized SEC ingestion / index builds
-  # (ADR-0017). It is a second paid resource. Uncomment, then add the same Supabase, IIT, Qdrant and SEC
+  # Background worker: NOT ENABLED. It is a second, paid resource and no spending is authorized
+  # (ADR-0019 §3 condition 2); the corpus is loaded by the bootstrap role of cii-web instead. Uncomment, then add the same Supabase, IIT, Qdrant and SEC
   # variables as above, with the worker's own database role (cii_worker) in CII_DATABASE_URL and the
   # live-operation gates the owner authorizes (CII_SEC_EGRESS_AUTHORIZED, CII_OBJECT_STORE_WRITE_AUTHORIZED_BUCKET,
   # CII_QDRANT_WRITE_AUTHORIZED_COLLECTION). Its container command is `worker`.

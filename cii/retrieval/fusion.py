@@ -3,8 +3,9 @@
 Pure, deterministic functions over validated hits:
 
 1. ``roll_up``: dense-unit hits are rolled up to their canonical chunk BEFORE fusion and
-   deduplication. The aggregation is pluggable (default ``max_score``); the final rule is an open
-   owner gate (D06 item 6: evaluate max-score against alternatives and unit-count bias first). The
+   deduplication. The aggregation is pluggable (default ``max_score``), selected by the D06 offline
+   benchmark of 2026-11-30 against mean, top-2 sum and log-count alternatives and unit-count bias
+   (docs/decisions/D06_BENCHMARK_DECISION_20261130.md). The
    ``multivector_maxsim`` layout already returns one MaxSim score per chunk; it still goes through
    this step so that every layout shares one code path.
 2. ``rrf_fuse``: reciprocal rank fusion ``score(d) = Σ_r 1 / (k + rank_r(d))``, ranks from 1. Ties
@@ -30,7 +31,8 @@ ScoreAggregator = Callable[[Sequence[float]], float]
 
 
 def max_score(scores: Sequence[float]) -> float:
-    """Default dense-unit aggregation (D06 item 6; not yet evidence-approved)."""
+    """Dense-unit aggregation: max (D06 item 6, selected by the offline benchmark of 2026-11-30;
+    mean, top-2 sum and log-count normalisation did not beat it on the dev set)."""
     return max(scores)
 
 

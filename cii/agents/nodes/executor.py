@@ -37,7 +37,7 @@ from cii.agents.tools import (
 )
 from cii.agents.tools.base import model_warnings
 from cii.agents.tools.context import ToolScope
-from cii.contracts.agent import AgentState, ErrorRecord, PlanStep, ToolCallRecord
+from cii.contracts.agent import AgentState, ErrorRecord, PlanStep, QueryFilters, ToolCallRecord
 from cii.contracts.app_views import ProgressStage
 from cii.contracts.calc import CalculationResult, ComparisonResult
 from cii.contracts.data_warning import DataWarning
@@ -211,25 +211,79 @@ def _execute_step(ex: _Run, step: PlanStep, scope: ToolScope) -> None:
     if tool is ToolName.hybrid_retrieve:
         response = _maybe_broaden(ex, step, args, response)
     if response.error is not None:
+        if tool in _CALC_TOOLS:
+            _disclose_failed_calculation(ex, step, scope, response.error.code)
         ex.fail(response.error.code, response.error.message, retryable=response.error.retryable)
         return
     _collect(ex, step, tool, response.data)
+
+
+_PERIOD_TEXT = {
+    "latest_fy": "the latest fiscal year",
+    "latest_quarter": "the latest quarter",
+    "latest_instant": "the latest balance-sheet date",
+}
+_NO_FACTS = (ErrorCode.CALC_MISSING_INPUT, ErrorCode.FACTS_NOT_AVAILABLE)
+
+
+def _period_text(period: Any) -> str:
+    spec = period if isinstance(period, dict) else {}
+    kind, year = spec.get("kind"), spec.get("fiscal_year")
+    if kind == "fiscal_year" and year:
+        return f"fiscal {year}"
+    if kind == "fiscal_quarter" and year:
+        return f"fiscal {year} Q{spec.get('fiscal_quarter')}"
+    if kind == "as_of" and spec.get("as_of"):
+        return f"as of {spec['as_of']}"
+    return _PERIOD_TEXT.get(str(kind), "the requested period")
+
+
+def _disclose_failed_calculation(ex: _Run, step: PlanStep, scope: ToolScope, code: ErrorCode) -> None:
+    """A calculation step that fails leaves no evidence item, so a completed answer would omit the
+    metric without a word ("fiscal 2018 and fiscal 2025" answered with fiscal 2025 alone). The warning
+    is shown as a missing-evidence statement; deterministic text from the plan step, never model text.
+    """
+    metric_ids = step.args.get("metric_ids")
+    ids = [str(step.args["metric_id"])] if isinstance(step.args.get("metric_id"), str) else (
+        [str(item) for item in metric_ids] if isinstance(metric_ids, list) else []
+    )
+    names = ", ".join(ex.run.metric_names.get(metric, metric) for metric in ids) or "A requested metric"
+    ciks = step.args.get("issuer_ciks")
+    cik_list = [str(step.args["issuer_cik"])] if step.args.get("issuer_cik") is not None else (
+        [str(cik) for cik in ciks] if isinstance(ciks, list) else []
+    )
+    refs = [ref for ref in (scope.by_cik.get(cik) for cik in cik_list) if ref is not None]
+    who = ", ".join(ref.name for ref in refs)
+    reason = (
+        "the reported XBRL values it needs are not available for that period"
+        if code in _NO_FACTS
+        else "the calculation could not be completed"
+    )
+    subject = f"{names}, {who}" if who else names
+    ex.warn(
+        WarningCode.FACTS_MISSING,
+        f"{subject}, {_period_text(step.args.get('period'))}: not calculated; {reason}.",
+        refs[0].issuer_id if len(refs) == 1 else None,
+    )
 
 
 def _maybe_broaden(
     ex: _Run, step: PlanStep, args: RetrievalRequest, response: ToolResponse[Any]
 ) -> ToolResponse[Any]:
     data = response.data
+    # The retrieval service broadens on its own, but only its section and date filters; it keeps
+    # the fiscal-year, report-period and accession filters that this ``b1`` retry drops. Its
+    # ``broadened`` flag therefore stops ``b1`` only when ``b1`` would change nothing more.
     insufficient = (response.error is not None and response.error.code in _BROADEN_CODES) or (
         isinstance(data, RetrievalResult)
         and hybrid_retrieve.insufficient(data)
-        and not data.diagnostics.broadened
+        and (not data.diagnostics.broadened or _beyond_service_broadening(args, ex.state.filters))
     )
     if not insufficient or ex.broadened or not ex.can_dispatch():
         return response
     ex.broadened = True
     broader = ex.dispatch(
-        ToolName.hybrid_retrieve, "b1", hybrid_retrieve.broaden(args), step.step_id,
+        ToolName.hybrid_retrieve, "b1", hybrid_retrieve.broaden(args, ex.state.filters), step.step_id,
         partial=_retrieval_partial,
     )
     ex.warn(WarningCode.EVIDENCE_BROADENED, "Retrieval filters were broadened to find evidence.")
@@ -239,6 +293,13 @@ def _maybe_broaden(
         ex.fail(response.error.code, response.error.message, retryable=response.error.retryable)
         return broader
     return response
+
+
+def _beyond_service_broadening(args: RetrievalRequest, visitor: QueryFilters) -> bool:
+    """Whether ``b1`` would drop a filter the service's own broadening kept (never a visitor's)."""
+    filters = args.filters
+    planner_years = set(filters.fiscal_years or ()) - set(visitor.fiscal_years or ())
+    return bool(planner_years or filters.accessions or filters.report_period_from or filters.report_period_to)
 
 
 def _collect(ex: _Run, step: PlanStep, tool: ToolName, data: Any) -> None:
