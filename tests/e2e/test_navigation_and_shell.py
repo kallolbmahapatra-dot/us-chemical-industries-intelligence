@@ -31,7 +31,7 @@ def test_entry_point_opens_the_assistant(app):
 def test_new_chat_in_the_sidebar_clears_the_conversation_and_returns_to_the_assistant(app):
     accept_advisory(app)
     app.chat_input(key="cii-composer").set_value("What raw-material and energy-cost risks are identified?").run()
-    first_conversation = app.session_state["cii.turns"][0].request.conversation_id
+    assert len(app.session_state["cii.turns"]) == 1
     goto(app, "dashboard")
     app.sidebar.button(key="cii-new-chat").click().run()
     assert not app.exception
@@ -40,7 +40,9 @@ def test_new_chat_in_the_sidebar_clears_the_conversation_and_returns_to_the_assi
     # switch by itself. Point the harness at the assistant before typing.
     goto(app, "research")
     app.chat_input(key="cii-composer").set_value("Summarise material legal proceedings.").run()
-    assert app.session_state["cii.turns"][0].request.conversation_id != first_conversation
+    turns = app.session_state["cii.turns"]
+    assert len(turns) == 1 and turns[0].question == "Summarise material legal proceedings."
+    assert turns[0].request.conversation_id is None  # questions are independent (contract 1.2.0)
 
 
 @pytest.mark.parametrize(("page", "title"), PAGES.items())

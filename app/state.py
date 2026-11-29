@@ -126,6 +126,7 @@ class Turn:
     error: ApiError | None = None
     meta_provenance: str | None = None
     rate_remaining: int | None = None
+    rate_limit: int | None = None
     notes: list[str] = field(default_factory=list)
 
 

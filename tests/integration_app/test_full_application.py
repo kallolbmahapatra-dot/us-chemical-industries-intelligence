@@ -96,7 +96,7 @@ def test_workflow_1_open_application_without_login(tmp_path: Path, contract: dic
     with full_stack(tmp_path) as stack:
         client = stack.client
         health = client.get_health().data
-        assert health.status == "ok" and health.api_version == "1.1.0"
+        assert health.status == "ok" and health.api_version == "1.2.0"
         caps = client.get_capabilities().data
         assert caps.service_mode == "live" and caps.max_research_ready_issuers == 12
         assert caps.max_selected_issuers == 5 and caps.question_max_chars == 2000

@@ -509,6 +509,8 @@ class IngestionConfig:
     ex99_items: tuple[str, ...] = ("2.02", "8.01")  # corpus_selection.v1.0 documents.exhibits
     min_normalized_chars: int = 1000  # G §7.3 non-empty gate
     embedding_max_input_tokens: int | None = None
+    # Chunkers used when a caller passes no IngestOptions; empty = IngestOptions' default (all three).
+    default_chunker_ids: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.max_document_bytes < 1:

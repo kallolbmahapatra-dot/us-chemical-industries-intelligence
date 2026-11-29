@@ -553,3 +553,24 @@ def test_a_dry_run_census_stores_nothing() -> None:
     assert summary.counts["candidates"] == 1 and summary.counts["new"] == 1
     assert world.repo.find_issuer_by_cik(cik(61)) is None
     assert world.repo.get_discovery_run(summary.run_id) is None
+
+
+@pytest.mark.parametrize("track", [True, False])
+def test_filing_rows_of_an_issuer_that_is_not_sec_active_are_optional(track: bool) -> None:
+    """Free-tier capacity gate (2026-11-30): with CII_DISCOVERY_TRACK_INACTIVE_FILINGS=false the
+    issuer, its status and its submissions snapshot are recorded, its filing-row history is not.
+    An active issuer's filings are always tracked."""
+    world = make_world(track_inactive_filings=track)
+    old, live = cik(2001), cik(2002)
+    stale = [FilingSpec("10-K", date(2018, 2, 20), date(2017, 12, 31))]  # last periodic filing 2018
+    world.sec.submissions[old] = submissions_doc(old, name="Old Chem Corp", filings=stale)
+    world.sec.submissions[live] = submissions_doc(live, name="Live Chem Corp", filings=periodic_history())
+    inactive = world.discovery.refresh_issuer(old)
+    active = world.discovery.refresh_issuer(live)
+    assert inactive.issuer.sec_reporting_status is not SecReportingStatus.active
+    assert inactive.latest_submissions_artifact_id in world.artifacts.artifacts
+    old_filings = [f for f in world.filings.filings.values() if any(link.cik == old for link in f.linked_issuers)]
+    live_filings = [f for f in world.filings.filings.values() if any(link.cik == live for link in f.linked_issuers)]
+    assert active.issuer.sec_reporting_status is SecReportingStatus.active and live_filings
+    assert bool(old_filings) is track
+

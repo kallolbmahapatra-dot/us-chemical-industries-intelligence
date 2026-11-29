@@ -97,7 +97,7 @@ docker compose --profile demo up --build demo-api demo-ui    # real backend over
 ```
 
 * **One application.** The Streamlit UI calls the FastAPI backend over the canonical public API v1
-  ([`docs/api/cii-api-v1.yaml`](docs/api/cii-api-v1.yaml), contract 1.1.0, ADR-0018). The backend's original routes
+  ([`docs/api/cii-api-v1.yaml`](docs/api/cii-api-v1.yaml), contract 1.2.0, ADR-0018). The backend's original routes
   remain under `/api/internal/v1` (off in production).
 * **No credentials needed locally.** Without providers the full stack shows honest "not configured" states; the `demo`
   profile exercises every workflow with two synthetic issuers and a deterministic stand-in for the chat model.

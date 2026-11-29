@@ -12,7 +12,7 @@ import streamlit as st
 
 from app import state
 from app.components.chips import banner, chip, health_chip, measure_text, render_chips
-from app.components.format import fmt_et, job_kind, relative
+from app.components.format import fmt_et, fmt_question_limit, job_kind, relative
 from app.components.guard import call
 from app.components.layout import footer, page_header
 from app.components.safe import code, plain
@@ -96,5 +96,5 @@ with cc[2], st.container(key="cii-panel-retrieval"):
     st.markdown("**Retrieval**")
     st.caption(plain(rt.detail or ("Research questions can be answered." if rt.ready else "Research questions cannot be answered right now.")))
     if s.limits:
-        st.caption(f"Limits: {s.limits.queries_per_minute} questions/min per visitor · {s.limits.concurrent_queries} at a time.")
+        st.caption(f"Limits: {fmt_question_limit(s.limits)} per visitor · {s.limits.concurrent_queries} at a time.")
 footer(status)

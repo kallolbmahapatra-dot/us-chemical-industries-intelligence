@@ -223,7 +223,11 @@ class IngestionPipelineService:
     def ingest_filing(
         self, filing_id: UUID, *, options: IngestOptions | None = None
     ) -> IngestOutcome:
-        options = options or IngestOptions()
+        options = options or (
+            IngestOptions(chunker_ids=list(self._config.default_chunker_ids))
+            if self._config.default_chunker_ids
+            else IngestOptions()
+        )
         chunkers = self._chunkers(options.chunker_ids)
         patterns = _patterns(options.exhibit_type_patterns)
         filing = self._filings.get_filing(filing_id)

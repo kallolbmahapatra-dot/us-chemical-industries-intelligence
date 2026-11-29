@@ -36,7 +36,7 @@ from app.components import selection
 from app.components.advisory import render_gate
 from app.components.answer import render_answer
 from app.components.chips import banner, chip
-from app.components.format import fmt_utc
+from app.components.format import fmt_question_limit, fmt_utc
 from app.components.guard import call, describe, show_error
 from app.components.layout import DISCLAIMER, footer, page_header
 from app.components.safe import plain
@@ -234,8 +234,10 @@ def run(text: str) -> None:
                 filed_from=filed_from, filed_to=filed_to, fiscal_years=years, forms=[FormCode(f) for f in forms], include_amendments=amendments
             ),
             mode=mode_id,
-            conversation_id=state.conversation_id(),
-            follow_up_of=(last.state.query_id if last and last.state else None),
+            # Only send conversation fields when the backend can use them (contract 1.2.0): otherwise
+            # every question is answered on its own and the UI says so under the composer.
+            conversation_id=state.conversation_id() if cap.conversation_context else None,
+            follow_up_of=(last.state.query_id if last and last.state else None) if cap.conversation_context else None,
         )
     except ValidationError:
         st.error("Those filters are not valid (check the date range under Scope & filters).", icon=":material/error:")
@@ -258,6 +260,7 @@ def run(text: str) -> None:
             turn.state = result.state
             if result.meta.rate_limit:
                 turn.rate_remaining = result.meta.rate_limit.remaining
+                turn.rate_limit = result.meta.rate_limit.limit
             if result.state.status == QueryStatus.COMPLETED and result.state.result:
                 turn.answer = result.state.result
                 status.update(label="Done", state="complete", expanded=False)
@@ -287,7 +290,8 @@ def run(text: str) -> None:
             show_error(exc, what="The research service")
     state.add_turn(turn)
     if turn.rate_remaining is not None:
-        st.caption(f"Questions left in this window: {turn.rate_remaining} of {cap.limits.queries_per_minute}.")
+        total = turn.rate_limit if turn.rate_limit is not None else (cap.limits.queries_per_hour or cap.limits.queries_per_minute)
+        st.caption(f"Questions left in this window: {turn.rate_remaining} of {total}.")
     if turn.error is not None:
         st.rerun()
 
@@ -341,7 +345,8 @@ with st.container(key="cii-chat"):
     with st.container(key="cii-chat-foot"):
         st.caption(
             f"{DISCLAIMER} Your question is processed by an external inference provider — do not include personal or confidential "
-            f"information. Limits: {cap.limits.queries_per_minute} questions per minute, one at a time; up to {cap.question_max_chars:,} characters each."
+            f"information. Limits: {fmt_question_limit(cap.limits)}, one at a time; up to {cap.question_max_chars:,} characters each."
+            + ("" if cap.conversation_context else " Each question is answered on its own: earlier questions in this chat are not used as context.")
         )
         if accepted and adv is not None:
             st.page_link("views/advisory.py", label=f"Visitor advisory accepted (version {plain(adv.data.version)})", icon=":material/verified_user:")

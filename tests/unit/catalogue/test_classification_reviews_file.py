@@ -337,11 +337,24 @@ def test_owner_decisions_are_recorded_for_every_corrected_decision() -> None:
     assert "OWNER DECISION 2026-11-29: APPROVED" in record[ASP_ISOTOPES]["review"]
     assert "owner decision required" not in asp["verification_result"]
 
+    # The six individually reviewed recommendations were approved as recommended on 2026-11-30
+    # (ADR-0019 §1): nothing is left pending, and no classification or category changed.
     pending = {cik for cik, entry in recon.items() if entry["owner_decision"]["status"] == "pending owner approval"}
-    assert pending == set(ADDITIONAL_SIX)
+    assert pending == set()
     for cik, name in ADDITIONAL_SIX.items():
+        decision = recon[cik]["owner_decision"]
         assert by_cik[cik]["name"] == name
-        assert recon[cik]["owner_decision"]["decision"] is None  # reviewed individually, not approved
+        assert decision["status"] == "approved"
+        assert decision["date"] == "2026-11-30"
+        assert decision["decision"] == f"approve {recon[cik]['classification']} / {recon[cik]['business_category']}"
+        assert "ADR-0019" in decision["note"]
+        assert "OWNER DECISION 2026-11-30: APPROVED" in record[cik]["review"]
+        assert "pending owner approval" not in record[cik]["review"]
         assert (recon[cik]["classification"], recon[cik]["business_category"]) == (
             by_cik[cik]["decision_classification"], by_cik[cik]["decision_business_category"],
         )
+    # The qualifications the owner accepted stay on record with the approval.
+    assert "Global Water" in recon["0000031462"]["owner_decision"]["qualification"]
+    assert "89.5%" in recon[VALHI]["owner_decision"]["qualification"]
+    assert "not by operating result" in recon[VALHI]["owner_decision"]["qualification"]
+    assert asp["owner_decision"]["date"] != "2026-11-30"  # the ASP Isotopes decision is not altered

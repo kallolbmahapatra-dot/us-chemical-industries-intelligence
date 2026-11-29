@@ -97,6 +97,7 @@ def make_world(
     now: datetime = NOW,
     rules: EligibilityRules = ELIGIBILITY_RULES,
     candidates: list[str] | None = None,
+    track_inactive_filings: bool = True,
 ) -> World:
     clock = FixedClock(now)
     ids = SequentialIds()
@@ -123,6 +124,7 @@ def make_world(
         clock=clock,
         candidate_ciks=lambda: candidate_list,
         id_factory=ids,
+        track_inactive_filings=track_inactive_filings,
     )
     availability = RuleBasedAvailabilityService(
         repo=repo,

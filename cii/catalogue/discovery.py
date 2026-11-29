@@ -122,6 +122,10 @@ _BULK_SIC = re.compile(rb'"sic"\s*:\s*"([^"]{0,8})"')
 MAX_BULK_ENTRY_BYTES = 64 * 1024 * 1024
 MAX_BULK_COMPRESSION_RATIO = 200
 MAX_BULK_ENTRIES = 3_000_000
+# SEC's submissions.zip was 1,578,485,771 bytes on 2026-11-28. The census stages it on local disk;
+# a host with less free space than this fails the census run cleanly BEFORE downloading instead of
+# running out of disk part-way (the Render Free instance's ephemeral disk size is not documented).
+BULK_MIN_FREE_BYTES = 2_000_000_000
 
 
 # --- pure helpers ------------------------------------------------------------------------------
@@ -389,7 +393,9 @@ class RuleBasedDiscoveryService:
         candidate_ciks: Sequence[str] | Callable[[], Sequence[str]] = (),
         id_factory: Callable[[], UUID] = uuid4,
         staging_dir: Path | None = None,
+        track_inactive_filings: bool = True,
     ) -> None:
+        self._track_inactive_filings = track_inactive_filings
         self._sec = sec
         self._repo = repo
         self._filings = filings
@@ -583,6 +589,15 @@ class RuleBasedDiscoveryService:
         metadata: dict[str, object] = {"source": BULK_SOURCE}
         directory = Path(tempfile.mkdtemp(prefix="cii-bulk-", dir=self._staging_dir))
         try:
+            free = shutil.disk_usage(directory).free
+            metadata["staging_free_bytes"] = free
+            if free < BULK_MIN_FREE_BYTES:
+                raise CIIError(
+                    ErrorCode.SEC_TOO_LARGE,  # too large for this host's free disk
+                    retryable=False,
+                    user_message="Not enough local disk to stage SEC's bulk submissions archive.",
+                    details={"failure": "insufficient_disk", "free_bytes": free, "required_bytes": BULK_MIN_FREE_BYTES},
+                )
             download = self._sec.download_bulk_submissions(directory)
             metadata.update(
                 url=download.url,
@@ -895,9 +910,12 @@ class RuleBasedDiscoveryService:
             ),
         )
         tracked = set(self._avail.tracked_forms)
-        self._filings.upsert_filings_from_submissions(
-            issuer_id, cik, doc, snapshot_id, tracked_forms=tracked
-        )
+        if status is not SecReportingStatus.active and not self._track_inactive_filings:
+            pages = []  # free-tier storage: no filing-row history for an issuer that is not SEC-active
+        else:
+            self._filings.upsert_filings_from_submissions(
+                issuer_id, cik, doc, snapshot_id, tracked_forms=tracked
+            )
         for page in pages:
             page_snapshot = (
                 page.snapshot_artifact_id

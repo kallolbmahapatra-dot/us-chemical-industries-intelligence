@@ -1,5 +1,10 @@
 # CII PR #31: owner decisions of 2026-11-29
 
+> **Addendum 2026-11-30.** The owner approved all six recommendations of §4 as recommended
+> (`docs/decisions/ADR-0019-owner-authorization-capstone-launch-20261130.md` §1). No classification or category
+> changed. The status labels below were updated on 2026-11-30 and marked as such; the 2026-11-29 review text is
+> otherwise unchanged.
+
 This file records the owner's decisions on the open items of the final corrections report
 (`FINAL_CORRECTIONS_REPORT_20261129.md`, §14.7), what was done about each, and the individual review the owner asked
 for. It does not repeat the evidence report. Machine-readable status of each corrected decision:
@@ -11,7 +16,7 @@ for. It does not repeat the evidence report. Machine-readable status of each cor
 |---|---|---|
 | ASP Isotopes | Retain adjacent / industrial_gases | **Approved, retained** (§2) |
 | Valhi | Restore the word "principal" if the original segment table supports it | **Verified and restored** (§3); its evidence correction is still pending (§4.6) |
-| Ecolab, The Dow Chemical Company, Westlake Chemical Partners, Entegris, Qnity, Valhi | Review individually | Reviewed (§4); **all six pending owner approval** |
+| Ecolab, The Dow Chemical Company, Westlake Chemical Partners, Entegris, Qnity, Valhi | Review individually | Reviewed (§4); ~~all six pending owner approval~~ **all six approved by the owner on 2026-11-30** (ADR-0019 §1) |
 
 No classification and no business category was changed by any of this. The review file
 (`config/classification_reviews.v1.csv`) changed in one row: Valhi's rationale and evidence note.
@@ -94,7 +99,7 @@ share is no longer about 90%, or if the row no longer cites them.
 
 ## 4. Individual review of the six additional evidence corrections
 
-**Status of all six: PENDING OWNER APPROVAL.** These are recommendations. Nothing was approved, rejected or changed
+**Status of all six: APPROVED BY THE OWNER ON 2026-11-30, as recommended (ADR-0019 §1; updated 2026-11-30).** On 2026-11-29 they were recommendations pending approval. Nothing was approved, rejected or changed
 on their strength; the only change among the six is Valhi's wording, which the owner directed (§3).
 
 Scope of each review: the Item 1 business description, segment descriptions and segment revenue (read from the
@@ -228,16 +233,16 @@ Combined 10-K of Dow Inc. and The Dow Chemical Company (TDCC), accession 0001751
   confirm that a holding company is core on the strength of a consolidated, separately catalogued subsidiary. The
   answer does not change the count of distinct companies, because Valhi and Kronos are one.
 
-## 5. What remains pending
+## 5. What remains pending (updated 2026-11-30: nothing)
 
 | Company | Recommendation | Owner approval |
 |---|---|---|
-| Ecolab | Approve | Pending |
-| The Dow Chemical Company | Approve | Pending |
-| Westlake Chemical Partners | Approve | Pending |
-| Entegris | Approve | Pending |
-| Qnity | Approve | Pending |
-| Valhi | Approve (wording already restored as directed) | Pending |
+| Ecolab | Approve | **Approved 2026-11-30** (largest segment Global Water; adjacent and the category label approved nevertheless) |
+| The Dow Chemical Company | Approve | **Approved 2026-11-30** |
+| Westlake Chemical Partners | Approve | **Approved 2026-11-30** |
+| Entegris | Approve | **Approved 2026-11-30** |
+| Qnity | Approve | **Approved 2026-11-30** |
+| Valhi | Approve (wording already restored as directed) | **Approved 2026-11-30** (about 89.5% of 2025 net sales; holding company; principal by sales, not operating result) |
 
 Not done, by instruction: no classification or category change, no merge, no deployment, no production access, no
 migration applied anywhere but disposable test databases.

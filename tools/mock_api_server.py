@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.api.mock import MockBackend
 from app.api.mock.http_adapter import handle_request
 
-BACKEND = MockBackend(queries_per_minute=30, progress_polls=3)
+BACKEND = MockBackend(questions_per_hour=60, progress_polls=3)
 
 
 class Handler(BaseHTTPRequestHandler):

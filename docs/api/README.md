@@ -75,6 +75,13 @@ The backend's original routes remain under `/api/internal/v1` during the transit
 
 ## Changelog
 
+* **1.2.0** (capstone, 2026-11-30): the schema states the limits the backend enforces.
+  `ResearchRequest.selected_ciks` and `ComparisonRequest.ciks` allow at most 5 issuers (1.1.0 documented 50 and 12,
+  but the backend always refused more than 5 with `INPUT_TOO_MANY_ISSUERS`, which an over-long list still returns).
+  Additive: `ServiceLimits.queries_per_hour` (the enforced per-visitor question limit, 20 per fixed hour by default;
+  `queries_per_minute` is kept and documented as a deprecated average) and `Capabilities.conversation_context`
+  (`false`: every question is answered independently; `conversation_id` and `follow_up_of` are accepted and ignored).
+  A 1.1.0 client keeps working unless it sends more than 5 issuers, which the backend never accepted.
 * **1.1.0** (integration phase, additive): ADR-0018 session amendment (`POST /sessions/current/advisory-acceptance`,
   bearer token only in `X-CII-Session`); HTTP 422 `VALIDATION_ERROR` documented on every operation that takes input;
   optional `Capabilities.max_selected_issuers`. A 1.0.0 client keeps working except for the session-acceptance path,

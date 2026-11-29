@@ -176,7 +176,25 @@ async def _parse_body[T: BaseModel](model: type[T], request: Request) -> T:
     try:
         return model.model_validate_json(raw or b"{}")
     except ValidationError as exc:
+        _refuse_too_many_issuers(exc)
         raise PublicApiError(ApiErrorCode.validation_error, field=_first_error_field(exc)) from None
+
+
+_SELECTION_FIELDS = frozenset({"selected_ciks", "ciks"})
+
+
+def _refuse_too_many_issuers(exc: ValidationError) -> None:
+    """A selection over the cap keeps its specific error (contract 1.2.0 states the cap of 5 in the
+    schema; before, the same request reached the backend check, which answers the same way)."""
+    for error in exc.errors():
+        loc = error.get("loc") or ()
+        if error.get("type") == "too_long" and loc and loc[0] in _SELECTION_FIELDS:
+            raise CIIError(
+                ErrorCode.INPUT_TOO_MANY_ISSUERS,
+                retryable=False,
+                user_message=f"At most {SELECTION_MAX_ISSUERS} companies can be selected.",
+                details={"max_issuers": SELECTION_MAX_ISSUERS},
+            )
 
 
 def _cik(raw: str) -> str:
@@ -273,7 +291,11 @@ class PublicApi:
 
     def _limits(self) -> wr.ServiceLimits:
         per_hour = self._container.limits.questions_per_hour
-        return wr.ServiceLimits(queries_per_minute=max(1, round(per_hour / 60)), concurrent_queries=1)
+        return wr.ServiceLimits(
+            queries_per_minute=max(1, round(per_hour / 60)),  # deprecated average (contract 1.2.0)
+            queries_per_hour=per_hour,
+            concurrent_queries=1,
+        )
 
     # --- system ---------------------------------------------------------------------------------
 
@@ -290,6 +312,7 @@ class PublicApi:
             max_research_ready_issuers=INDUSTRY_SCOPE_MAX_ISSUERS,
             max_selected_issuers=SELECTION_MAX_ISSUERS,
             question_max_chars=QUESTION_MAX_CHARS,
+            conversation_context=False,  # every question is answered independently (no follow-up context)
             filing_forms=[
                 wr.FormOption(code=wc.FormCode(code), label=label) for code, label in _FORM_LABELS.items()
             ],

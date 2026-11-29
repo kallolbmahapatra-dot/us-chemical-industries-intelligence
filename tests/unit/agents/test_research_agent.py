@@ -188,6 +188,31 @@ def test_malformed_planner_json_is_repaired_once_then_falls_back() -> None:
     assert "- output: output is not valid JSON" in h.fake_chat.requests[1].messages[1].content
 
 
+def test_a_fallback_plan_records_why_the_model_plan_was_not_used(caplog: pytest.LogCaptureFixture) -> None:
+    """Live evaluation 2026-11-29: 14 of 45 planned runs used the fallback and nothing recorded why.
+    The planner step now carries an error code and a structured log names the reason and the
+    structural validation messages (never the question)."""
+    out_of_scope = plan_json("risk_regulatory", [retrieve_step("s1", ["0000000001"])], ciks=["0000000001"])
+    h = Harness(chat_script=[out_of_scope, out_of_scope, GOOD])
+    with caplog.at_level("INFO", logger="cii.agents.nodes.planner"):
+        env = h.run(RISK_Q)
+    run = h.repo.get(env.query_run_id)
+    assert env.status is RunStatus.completed and run.plan_source is PlanSource.deterministic_fallback
+    planner_step = next(step for step in h.steps(env.query_run_id) if step.node.value == "planner")
+    assert planner_step.error_code == ErrorCode.LLM_SCHEMA_INVALID.value
+    record = next(r for r in caplog.records if r.getMessage() == "planner_fallback")
+    assert record.reason == "repair_invalid"  # type: ignore[attr-defined]
+    assert any("CIK not in scope" in message for message in record.validation)  # type: ignore[attr-defined]
+    assert RISK_Q not in " ".join(record.validation)  # type: ignore[attr-defined]
+
+
+def test_a_model_plan_that_validates_leaves_no_fallback_code() -> None:
+    h = Harness(chat_script=[RISK_PLAN, GOOD])
+    env = h.run(RISK_Q)
+    planner_step = next(step for step in h.steps(env.query_run_id) if step.node.value == "planner")
+    assert h.repo.get(env.query_run_id).plan_source is PlanSource.llm and planner_step.error_code is None
+
+
 def test_invalid_plan_is_repaired_by_the_model() -> None:
     wrong = plan_json("comparison", [{"step_id": "s1", "tool": "catalogue_lookup", "args": {"issuer_ciks": [DOW.cik], "include_availability": True}, "depends_on": [], "purpose": "x"}])
     h = Harness(chat_script=[wrong, RISK_PLAN, GOOD])
@@ -655,3 +680,35 @@ def test_a_fiscal_year_no_cited_annual_report_covers_is_stated(question: str, no
         limitations = markdown.split("**Limitations**", 1)[1]
         assert "fiscal 2018" in limitations and "the fiscal year ended 2025-12-31" in limitations
         assert "fiscal 2025" not in limitations.split("covers it")[0]  # only the missing year is named
+
+
+def test_a_misnamed_issuer_in_the_draft_is_shown_with_its_canonical_name() -> None:
+    """Live finding L02 (2026-11-29): the model wrote "Ecology Lab Inc." for ECOLAB INC.; here the
+    model misspells the in-scope issuer and the composed answer must carry the canonical name."""
+    text = (
+        "Dow Incorporated reported net sales of $42.96 billion for fiscal 2025 [E1]. "
+        "Dowe Inc. describes feedstock price volatility as a principal risk [E1]."
+    )
+    h = Harness(chat_script=[RISK_PLAN, text])
+    env = h.run(RISK_Q)
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed and env.citations
+    assert "Dowe Inc." not in md and "Dow Inc. describes feedstock price volatility" in md
+    assert "Dow Incorporated reported" in md  # a correct short form is left as written
+
+
+def test_a_recent_10k_is_not_presented_as_the_historical_report_asked_about() -> None:
+    """Live finding L09 (2026-11-29): asked about the 2018 annual report, the model called the cited
+    fiscal 2025 10-K "the 2018 annual report". The sentence now names the cited report's year and the
+    period limitation is stated."""
+    text = (
+        "Dow's 2018 annual report describes feedstock price volatility as a principal risk [E1]."
+    )
+    h = Harness(chat_script=[RISK_PLAN, text])
+    env = h.run("What did Dow's 2018 annual report say about its main risks?")
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed and env.citations
+    facts = md.split("**Source facts**", 1)[1].split("**Limitations**", 1)[0]
+    assert "2018 annual report" not in facts and "Dow's fiscal 2025 annual report" in facts
+    assert "no cited annual report covers it" in md.split("**Limitations**", 1)[1]
+

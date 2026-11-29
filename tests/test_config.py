@@ -69,3 +69,20 @@ class SettingsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_ingest_chunkers_and_inactive_filing_tracking_settings() -> None:
+    base = {"CII_SEC_USER_AGENT_ORG": "Org", "CII_SEC_USER_AGENT_EMAIL": "ops@example.com"}
+    default = Settings.from_env(base)
+    assert default.ingest_chunker_ids == () and default.discovery_track_inactive_filings is True
+    lean = Settings.from_env(
+        {**base, "CII_INGEST_CHUNKERS": "c2_section_recursive_v1", "CII_DISCOVERY_TRACK_INACTIVE_FILINGS": "false"}
+    )
+    assert lean.ingest_chunker_ids == ("c2_section_recursive_v1",)
+    assert lean.discovery_track_inactive_filings is False
+    for bad in ("c1_fixed_window_v1", "c2_section_recursive_v1,c9_unknown"):
+        try:
+            Settings.from_env({**base, "CII_INGEST_CHUNKERS": bad})  # C2 is required; unknown refused
+        except ConfigurationError:
+            continue
+        raise AssertionError(f"{bad!r} was accepted")

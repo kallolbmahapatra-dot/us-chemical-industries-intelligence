@@ -1,4 +1,5 @@
-"""Dense-unit planner (proposed — D06 numeric/physical gates open; ADR-0017 D-02, AMB-08 §5).
+"""Dense-unit planner (D06 configuration selected by the offline benchmark of 2026-11-30 under ADR-0019 §2:
+budget 480, planner v2, serializer v1; ADR-0017 D-02, AMB-08 §5).
 
 Dense units are the embedding inputs derived from canonical chunks. Canonical chunks stay the
 citation and evaluation units; this module never truncates and never returns a partial plan.
@@ -187,7 +188,7 @@ class _OverLimit(Exception):
 
 
 class TokenBudgetDenseUnitPlanner:
-    """``DenseUnitPlanner`` (proposed — D06 numeric/physical gates open).
+    """``DenseUnitPlanner`` (D06 values selected 2026-11-30; see the module docstring).
 
     ``repository`` and ``chunk_texts`` are optional together: with them, ``plan`` stores its
     result and ``plans_for`` reads stored plans of this planner version back, re-serializing the

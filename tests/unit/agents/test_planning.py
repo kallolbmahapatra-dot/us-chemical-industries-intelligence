@@ -117,8 +117,10 @@ def test_the_fallback_calculates_every_fiscal_year_the_question_names() -> None:
     assert calls(plan_for("Dow's revenue in fiscal 2025 and its FY2025 net income?", [DOW])) == [
         ("calculate_metric", "revenue_fy", fy(2025)), ("calculate_metric", "net_income_fy", fy(2025)),
     ]
+    # a balance-sheet item is calculated at each named fiscal-year end (review finding 2026-11-30:
+    # the year was dropped and the latest balance sheet was shown)
     assert calls(plan_for("Dow's total assets in fiscal 2018 and fiscal 2025?", [DOW])) == [
-        ("calculate_metric", "total_assets", {"kind": "latest_instant"})
+        ("calculate_metric", "total_assets", fy(2018)), ("calculate_metric", "total_assets", fy(2025)),
     ]
     # the plan stays within MAX_STEPS and passes validation
     many = plan_for("Revenue and net income of Dow in FY2018, FY2020, FY2022 and FY2025?", [DOW])
@@ -231,3 +233,68 @@ def test_the_fallback_calculates_reported_line_items_only_for_an_explicit_fiscal
     # the catalogue's own keywords still win ("gross margin" is not "gross profit")
     margin = plan_for("What was the gross margin in fiscal 2025?", [DOW])
     assert margin.steps[0].args["metric_id"] == "gross_margin_fy"  # type: ignore[attr-defined]
+
+
+# --- independent review of 2026-11-30 -----------------------------------------------------------
+
+
+_BASIS = {
+    "revenue_fy": PeriodBasis.FY, "net_income_fy": PeriodBasis.FY, "total_assets": PeriodBasis.INSTANT,
+    "current_ratio": PeriodBasis.INSTANT, "gross_margin_fy": PeriodBasis.FY,
+}
+
+
+def _review_inputs(question: str, scope: list) -> PlanningInputs:  # type: ignore[type-arg]
+    return PlanningInputs(question=question, query_text=question, scope=list(scope), mentions=[],
+                          metric_basis=_BASIS, keyword_map=KEYWORD_MAP)
+
+
+def _calls(plan: object) -> list[tuple[str, object, object]]:
+    return [(s.tool, s.args.get("metric_id", s.args.get("metric_ids")), s.args.get("period")) for s in plan.steps]  # type: ignore[attr-defined]
+
+
+def _fy(year: int) -> dict[str, object]:
+    return {"kind": "fiscal_year", "fiscal_year": year}
+
+
+def test_a_named_fiscal_year_is_kept_for_balance_sheet_metrics() -> None:
+    assert detect_period("What were Dow's total assets in fiscal 2018?", PeriodBasis.INSTANT).model_dump(
+        exclude_none=True
+    ) == _fy(2018)
+    assert _calls(fallback_plan(_review_inputs("What were Dow's total assets in fiscal 2018?", [DOW]))) == [
+        ("calculate_metric", "total_assets", _fy(2018))
+    ]
+    fast = fast_path(_review_inputs("What was Dow's current ratio at the end of fiscal 2018?", [DOW]))
+    assert fast is not None and _calls(fast) == [("calculate_metric", "current_ratio", _fy(2018))]
+    mixed = fallback_plan(_review_inputs("Compare total assets and revenue of Dow and LYB for fiscal year 2019", [DOW, LYB]))
+    assert _calls(mixed) == [("compare_metrics", ["total_assets", "revenue_fy"], _fy(2019))]
+
+
+def test_a_comparison_without_a_year_gives_each_basis_its_own_period() -> None:
+    plan = fallback_plan(_review_inputs("Compare current ratio and gross margin of Dow and LYB", [DOW, LYB]))
+    assert _calls(plan) == [
+        ("compare_metrics", ["current_ratio"], {"kind": "latest_instant"}),
+        ("compare_metrics", ["gross_margin_fy"], {"kind": "latest_fy"}),
+    ]
+
+
+def test_the_fast_path_calculates_every_named_fiscal_year() -> None:
+    plan = fast_path(_review_inputs("What was Dow's gross margin in fiscal 2018 and fiscal 2025?", [DOW]))
+    assert plan is not None and _calls(plan) == [
+        ("calculate_metric", "gross_margin_fy", _fy(2018)), ("calculate_metric", "gross_margin_fy", _fy(2025)),
+    ]
+
+
+def test_year_lists_after_a_fiscal_year_mention_are_all_calculated() -> None:
+    for question in ("Dow's revenue for fiscal 2024 and 2025?", "Dow's revenue for fiscal years 2024 and 2025?"):
+        assert _calls(fallback_plan(_review_inputs(question, [DOW]))) == [
+            ("calculate_metric", "revenue_fy", _fy(2024)), ("calculate_metric", "revenue_fy", _fy(2025)),
+        ], question
+    # a range is not expanded (which years are meant would be a guess)
+    assert len(fallback_plan(_review_inputs("Dow's revenue from fiscal 2018 to 2025?", [DOW])).steps) == 1  # type: ignore[attr-defined]
+
+
+def test_a_qualitative_question_about_a_reported_metric_also_retrieves() -> None:
+    plan = fallback_plan(_review_inputs("What did Dow say about the drivers of revenue in fiscal 2025?", [DOW]))
+    assert [s.tool for s in plan.steps] == ["calculate_metric", "hybrid_retrieve"]  # type: ignore[attr-defined]
+    assert not validate_plan(plan, allowed_ciks={DOW.cik}, metric_ids=set(_BASIS))  # type: ignore[arg-type]
