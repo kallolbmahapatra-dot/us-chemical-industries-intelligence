@@ -22,12 +22,14 @@ contract candidate).
 
 from __future__ import annotations
 
+import logging
 import re
 from collections.abc import Mapping, Sequence
 from datetime import date
 from uuid import UUID
 
 from cii.agents.drafts import sentence_with_labels
+from cii.agents.issuer_names import IssuerNameGuard
 from cii.agents.models import AnswerEvidenceRecord, QueryRunRecord
 from cii.agents.prompts import RefusalTemplates
 from cii.agents.runtime import RunContext, SentencePart
@@ -44,6 +46,8 @@ from cii.contracts.citations import Citation, DraftSentence
 from cii.contracts.enums import CalcStatus, ErrorCode, EvidenceKind, PolicyDecision, RunStatus
 from cii.contracts.errors import ErrorPayload
 from cii.contracts.retrieval import EvidenceItem
+
+_log = logging.getLogger(__name__)
 
 _REASONS: dict[ErrorCode, str] = {
     ErrorCode.QDRANT_UNAVAILABLE: "the filing search index is unavailable",
@@ -157,6 +161,60 @@ def period_gap_note(
     return f"{lead} Statements above describe those reports, not {asked_text}."
 
 
+# A statement that attributes text to one year's annual report: "the 2018 annual report", "its fiscal
+# 2018 10-K", "the FY2018 Form 10-K", "the annual report for fiscal 2018".
+_STATED_REPORT_YEAR = re.compile(
+    r"\b(?P<pre>(?:fiscal(?:\s+year)?\s+|fy\s*'?)?)(?P<year>(?:19|20)\d{2})(?P<post>'s)?\s+"
+    r"(?P<doc>annual\s+report|(?:form\s+)?10-?k)\b"
+    r"|\b(?P<doc2>annual\s+report|(?:form\s+)?10-?k)\s+for\s+(?P<pre2>(?:fiscal(?:\s+year)?\s+|fy\s*'?)?)"
+    r"(?P<year2>(?:19|20)\d{2})\b",
+    re.IGNORECASE,
+)
+
+
+def correct_report_years(text: str, cited_years: set[int]) -> tuple[str, bool]:
+    """Correct "the <year> annual report / 10-K" when every annual report the sentence cites is for
+    another fiscal year (live finding L09, 2026-11-29: "Westlake's 2018 annual report, filed as a 10-K
+    for the period ending 2025-12-31" cited the fiscal 2025 10-K).
+
+    Only an unambiguous case is rewritten: the sentence cites annual reports of exactly one fiscal
+    year and names a different one. The year phrase becomes "fiscal <cited year>"; the rest of the
+    model's sentence is kept. Returns ``(text, changed)``.
+    """
+    if len(cited_years) != 1:
+        return text, False
+    (cited,) = cited_years
+    changed = False
+
+    def repl(match: re.Match[str]) -> str:
+        nonlocal changed
+        if match.group("year") is not None:
+            if int(match.group("year")) == cited:
+                return match.group(0)
+            changed = True
+            return f"fiscal {cited}{match.group('post') or ''} {match.group('doc')}"
+        if int(match.group("year2")) == cited:
+            return match.group(0)
+        changed = True
+        return f"{match.group('doc2')} for fiscal {cited}"
+
+    return _STATED_REPORT_YEAR.sub(repl, text), changed
+
+
+def _cited_annual_years(sentence: DraftSentence, by_label: Mapping[str, Citation]) -> set[int]:
+    years: set[int] = set()
+    for label in sentence.labels:
+        citation = by_label.get(label)
+        if (
+            citation is not None
+            and citation.kind is EvidenceKind.chunk
+            and citation.report_period_end is not None
+            and (citation.form or "").upper().startswith("10-K")
+        ):
+            years.add(_annual_fiscal_year(citation.report_period_end))
+    return years
+
+
 def _footer() -> str:
     return f"_{DISCLAIMER}_"
 
@@ -212,6 +270,25 @@ def compose_completed(
         (s.model_copy(update={"labels": [l for l in s.labels if l in by_label]}), part)
         for s, part in ordered
     ]
+    names = {ref.issuer_id: ref.name for ref in state.scope}
+    names.update({k: v.issuer.name for k, v in run.entries.items()})
+    guard = IssuerNameGuard(names.values())
+    checked: list[tuple[DraftSentence, SentencePart]] = []
+    for sentence, part in ordered:
+        text, renamed = guard.enforce(sentence.text)
+        text, year_fixed = correct_report_years(text, _cited_annual_years(sentence, by_label))
+        if renamed or year_fixed:
+            _log.info(
+                "answer_text_corrected",
+                extra={
+                    "query_run_id": str(run.query_run_id),
+                    "issuer_names": [(r.written, r.replaced_by) for r in renamed][:5],
+                    "report_year": year_fixed,
+                },
+            )
+            sentence = sentence.model_copy(update={"text": text})
+        checked.append((sentence, part))
+    ordered = checked
     numbers = _first_use_numbers(ordered)
     citations = [
         by_label[label].model_copy(update={"citation_no": number})
@@ -225,8 +302,6 @@ def compose_completed(
     if facts:
         sections.append("**Source facts**\n\n" + "\n".join(facts))
     calc_lines = [_render_sentence(s, numbers) for s, part in ordered if part == "calculations"]
-    names = {ref.issuer_id: ref.name for ref in state.scope}
-    names.update({k: v.issuer.name for k, v in run.entries.items()})
     for calc in _packed_calculations(state, run):
         label = metric_names.get(calc.metric_id, calc.metric_id)
         issuer = names.get(calc.issuer_id, "issuer")
@@ -239,7 +314,9 @@ def compose_completed(
     interpretation = [_render_sentence(s, numbers) for s, part in ordered if part == "interpretation"]
     if interpretation:
         sections.append("**Interpretation**\n\n" + INTERPRETATION_LABEL + "\n\n" + "\n".join(interpretation))
-    limitations = [line for line in draft.limitations if not any(ch.isdigit() for ch in line)]
+    limitations = [
+        guard.enforce(line)[0] for line in draft.limitations if not any(ch.isdigit() for ch in line)
+    ]
     gap = period_gap_note(state.user_text, citations, with_calculations=bool(calc_lines))
     if gap is not None:
         limitations.insert(0, gap)

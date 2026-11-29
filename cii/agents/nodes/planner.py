@@ -16,6 +16,7 @@ Positions are counted in distinct companies: issuers that are one company (co-re
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 from uuid import UUID
 
@@ -109,6 +110,25 @@ def _scope_lines(entries: list[CatalogueEntry], label: str) -> list[str]:
     ]
 
 
+_log = logging.getLogger(__name__)
+
+
+class _Fallback:
+    """Why the model's plan was not used (recorded on the planner step and logged; never user text).
+
+    The live evaluation of 2026-11-29 had 14 fallback plans in 45 planned runs and nothing recorded
+    why, so the rate could not be attributed to the model, the prompt or the validator.
+    """
+
+    def __init__(self) -> None:
+        self.reason: str | None = None
+        self.errors: list[str] = []
+
+    def set(self, reason: str, errors: list[str] | None = None) -> None:
+        self.reason = reason
+        self.errors = [error[:160] for error in (errors or [])[:8]]
+
+
 def _llm_plan(
     services: AgentServices,
     run: RunContext,
@@ -116,8 +136,12 @@ def _llm_plan(
     scope_text: str,
     metrics_text: str,
     validate: Any,
+    why: _Fallback | None = None,
 ) -> tuple[Plan | None, PlanSource | None, str | None]:
-    """``(plan, source, terminal_status)``; ``(None, None, None)`` means: use the fallback."""
+    """``(plan, source, terminal_status)``; ``(None, None, None)`` means: use the fallback, and
+    ``why`` (if given) then says why: ``llm_unavailable``, ``plan_invalid`` (parse or validation
+    messages kept), ``repair_skipped`` (no time left) or ``repair_invalid``."""
+    why = why or _Fallback()
     system = services.prompts.get("system.base")
     planner = services.prompts.get("planner.planner")
     run.prompt_versions["system"] = system.ref
@@ -135,15 +159,18 @@ def _llm_plan(
     if outcome.terminal is not None:
         return None, None, outcome.terminal
     if outcome.text is None:
+        why.set("llm_unavailable", [outcome.error_code.value] if outcome.error_code else [])
         return None, None, None
     plan, errors = parse_plan(outcome.text)
     if plan is not None:
         errors = validate(plan)
         if not errors:
             return plan, PlanSource.llm, None
+    why.set("plan_invalid", errors)
     repair = services.prompts.get("planner.planner_repair")
     run.prompt_versions["planner_repair"] = repair.ref
     if not services.llm.has_time(run, ModelCallPurpose.planner_repair):
+        why.set("repair_skipped", errors)
         return None, None, None
     messages = [
         ChatMessage(role="system", content=system_text),
@@ -161,10 +188,14 @@ def _llm_plan(
     if outcome.terminal == "budget_exhausted" and outcome.error_code is ErrorCode.LLM_QUOTA_EXCEEDED:
         return None, None, outcome.terminal
     if outcome.text is None:
+        why.set("repair_unavailable", errors)
         return None, None, None
-    plan, errors = parse_plan(outcome.text)
-    if plan is not None and not validate(plan):
-        return plan, PlanSource.llm_repaired, None
+    plan, repair_errors = parse_plan(outcome.text)
+    if plan is not None:
+        repair_errors = validate(plan)
+        if not repair_errors:
+            return plan, PlanSource.llm_repaired, None
+    why.set("repair_invalid", [*errors[:4], *(f"repair: {e}" for e in repair_errors[:4])])
     return None, None, None
 
 
@@ -218,8 +249,9 @@ def planner(state: AgentState, services: AgentServices, run: RunContext) -> dict
             " (industry research only)",
         )
         metrics_text = "\n".join(f"- {metric.id}: {metric.name}" for metric in metrics) or "- none"
+        why = _Fallback()
         plan, source, terminal_status = _llm_plan(
-            services, run, inputs, "\n".join(lines) or "- none", metrics_text, validate
+            services, run, inputs, "\n".join(lines) or "- none", metrics_text, validate, why
         )
         if terminal_status is not None:
             status = RunStatus.timed_out if terminal_status == "timed_out" else RunStatus.budget_exhausted
@@ -238,6 +270,21 @@ def planner(state: AgentState, services: AgentServices, run: RunContext) -> dict
         if plan is None:
             plan = fallback_plan(inputs, industry_scope=industry_refs)
             source = PlanSource.deterministic_fallback
+            # Visible on the planner step (query_step.error_code) and in the logs: a fallback is
+            # never silent, and its cause can be counted.
+            run.node.error_code = (
+                ErrorCode.LLM_SCHEMA_INVALID if why.reason in ("plan_invalid", "repair_invalid", "repair_skipped")
+                else ErrorCode.PLAN_INVALID
+            )
+            _log.info(
+                "planner_fallback",
+                extra={
+                    "query_run_id": str(run.query_run_id),
+                    "reason": why.reason or "unknown",
+                    "validation": why.errors,
+                    "fallback_intent": plan.intent.value,
+                },
+            )
             if validate(plan):  # the fallback is built from the scope; anything else is a defect
                 run.node.error_code = ErrorCode.PLAN_INVALID
                 plan = Plan(
