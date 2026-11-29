@@ -1,0 +1,52 @@
+{
+ "method": "tools/local_census.py bootstrap on a restored copy of production at 0018 (see FREE_TIER_CAPACITY_REPORT.md section 2)",
+ "run_A_default_settings": {
+  "report": {
+   "nominated": 16,
+   "discovered": 1355,
+   "evaluated": 109,
+   "publishable": 87,
+   "filings_selected": 88,
+   "filings_ingested": 88,
+   "filings_failed": 0,
+   "index_status": "ready",
+   "index_upserted": 13585,
+   "index_failed": 0,
+   "errors": []
+  },
+  "cii_schema_bytes": 459177984,
+  "database_bytes_local": 474553367
+ },
+ "run_B_production_settings": {
+  "settings": {
+   "CII_INGEST_CHUNKERS": "c2_section_recursive_v1",
+   "CII_DISCOVERY_TRACK_INACTIVE_FILINGS": "false"
+  },
+  "report": {
+   "nominated": 16,
+   "discovered": 1355,
+   "evaluated": 109,
+   "publishable": 87,
+   "filings_selected": 88,
+   "filings_ingested": 88,
+   "filings_failed": 0,
+   "index_status": "ready",
+   "index_upserted": 13585,
+   "index_failed": 0,
+   "errors": []
+  },
+  "cii_schema_bytes": 370155520,
+  "database_bytes_local": 380845079,
+  "wall_seconds": 924,
+  "corpus_stage_cpu_seconds_approx": 225,
+  "corpus_stage_peak_rss_kb": 330000,
+  "new_object_bytes": 78967654,
+  "new_objects": 4118,
+  "largest_object_bytes": 530941
+ },
+ "production_baseline": {
+  "database_bytes_supabase": 106682035,
+  "cii_schema_bytes_supabase": 90628096,
+  "cii_schema_bytes_local_restore": 78659584
+ }
+}
