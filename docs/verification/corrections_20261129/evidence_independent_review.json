@@ -674,5 +674,6 @@
    "rationale_review_note": "The quote lists CMP pads and slurries, photoresists, cleaning chemistries and etchants. Laminates (copper clad laminates), about 40 manufacturing sites and the separation from DuPont on 2025-11-01 are in Item 1, not in the quoted sentence.",
    "owner_review": "ADDITIONAL (not requested). Owner approval of the evidence change required."
   }
- ]
+ ],
+ "superseded_in_part_by": "docs/verification/OWNER_DECISIONS_20261129.md: on 2026-11-29 the owner approved retaining ASP Isotopes as adjacent / industrial_gases, directed the restoration of 'principal' for Valhi, and asked for an individual review of the six additional corrections (pending)."
 }

@@ -25,7 +25,12 @@
    "nominated": false,
    "previous_quote": "Our products include mechanical products for heating, ventilation, air conditioning and refrigeration (",
    "previous_rationale": null,
-   "previous_note": "SEC 10-K 0001624794-26-000027 (filed 2026-05-26), Item 1: \"Our products include mechanical products for heating, ventilation, air conditioning and refrigeration (\"HVAC/R\"), plumbing products, grilles, registers and diffusers (\"GRD\"), building safety solutions and high-performance specialty lubricants and sealants.\" https://www.sec.gov/Archives/edgar/data/1624794/000162479426000027/cswi-20260331.htm"
+   "previous_note": "SEC 10-K 0001624794-26-000027 (filed 2026-05-26), Item 1: \"Our products include mechanical products for heating, ventilation, air conditioning and refrigeration (\"HVAC/R\"), plumbing products, grilles, registers and diffusers (\"GRD\"), building safety solutions and high-performance specialty lubricants and sealants.\" https://www.sec.gov/Archives/edgar/data/1624794/000162479426000027/cswi-20260331.htm",
+   "owner_decision": {
+    "status": "requested by the PR review",
+    "date": null,
+    "decision": null
+   }
   },
   {
    "cik": "0001227654",
@@ -51,7 +56,12 @@
    "nominated": true,
    "previous_quote": "Our plant nutrition products help improve the quality and yield of crops, while supporting sustainable agriculture.",
    "previous_rationale": null,
-   "previous_note": "SEC 10-K 0001227654-26-000098 (filed 2026-11-25), Item 1: \"Our plant nutrition products help improve the quality and yield of crops, while supporting sustainable agriculture.\" https://www.sec.gov/Archives/edgar/data/1227654/000122765426000098/cmp-20260930.htm"
+   "previous_note": "SEC 10-K 0001227654-26-000098 (filed 2026-11-25), Item 1: \"Our plant nutrition products help improve the quality and yield of crops, while supporting sustainable agriculture.\" https://www.sec.gov/Archives/edgar/data/1227654/000122765426000098/cmp-20260930.htm",
+   "owner_decision": {
+    "status": "requested by the PR review",
+    "date": null,
+    "decision": null
+   }
   },
   {
    "cik": "0001575858",
@@ -73,7 +83,12 @@
    "nominated": false,
    "previous_quote": "We are a natural resource company providing solutions to the agriculture markets in the United States through our two subsidiaries, Purebase AG and Purebase AM.",
    "previous_rationale": "Purebase is a small natural-resource company that develops and sells mineral-based fertilizers, soil amendments and sun protectants for agriculture; an agricultural-inputs business, adjacent rather than a core chemical manufacturer.",
-   "previous_note": "SEC 10-K 0001493152-26-011296 (filed 2026-03-18), Item 1: \"We are a natural resource company providing solutions to the agriculture markets in the United States through our two subsidiaries, Purebase AG and Purebase AM.\" https://www.sec.gov/Archives/edgar/data/1575858/000149315226011296/form10-k.htm"
+   "previous_note": "SEC 10-K 0001493152-26-011296 (filed 2026-03-18), Item 1: \"We are a natural resource company providing solutions to the agriculture markets in the United States through our two subsidiaries, Purebase AG and Purebase AM.\" https://www.sec.gov/Archives/edgar/data/1575858/000149315226011296/form10-k.htm",
+   "owner_decision": {
+    "status": "requested by the PR review",
+    "date": null,
+    "decision": null
+   }
   },
   {
    "cik": "0000844965",
@@ -99,7 +114,12 @@
    "nominated": true,
    "previous_quote": "Our portfolio includes energy services, industrial chemicals and emerging critical minerals opportunities, delivered through our two reporting segments - Completion Fluids & Products and Water & Flowback Services.",
    "previous_rationale": null,
-   "previous_note": "SEC 10-K 0000844965-26-000015 (filed 2026-02-25), Item 1: \"Our portfolio includes energy services, industrial chemicals and emerging critical minerals opportunities, delivered through our two reporting segments - Completion Fluids & Products and Water & Flowback Services.\" https://www.sec.gov/Archives/edgar/data/844965/000084496526000015/tti-20251231.htm"
+   "previous_note": "SEC 10-K 0000844965-26-000015 (filed 2026-02-25), Item 1: \"Our portfolio includes energy services, industrial chemicals and emerging critical minerals opportunities, delivered through our two reporting segments - Completion Fluids & Products and Water & Flowback Services.\" https://www.sec.gov/Archives/edgar/data/844965/000084496526000015/tti-20251231.htm",
+   "owner_decision": {
+    "status": "requested by the PR review",
+    "date": null,
+    "decision": null
+   }
   },
   {
    "cik": "0001000623",
@@ -125,7 +145,12 @@
    "nominated": true,
    "previous_quote": "Mativ Holdings, Inc. is a global leader in specialty materials, solving our customers’ most complex challenges by engineering bold, innovative solutions that connect, protect, and purify our world.",
    "previous_rationale": null,
-   "previous_note": "SEC 10-K 0001000623-26-000016 (filed 2026-02-26), Item 1: \"Mativ Holdings, Inc. is a global leader in specialty materials, solving our customers’ most complex challenges by engineering bold, innovative solutions that connect, protect, and purify our world.\" https://www.sec.gov/Archives/edgar/data/1000623/000100062326000016/matv-20251231.htm"
+   "previous_note": "SEC 10-K 0001000623-26-000016 (filed 2026-02-26), Item 1: \"Mativ Holdings, Inc. is a global leader in specialty materials, solving our customers’ most complex challenges by engineering bold, innovative solutions that connect, protect, and purify our world.\" https://www.sec.gov/Archives/edgar/data/1000623/000100062326000016/matv-20251231.htm",
+   "owner_decision": {
+    "status": "requested by the PR review",
+    "date": null,
+    "decision": null
+   }
   },
   {
    "cik": "0000880242",
@@ -151,7 +176,12 @@
    "nominated": false,
    "previous_quote": "ONM Environmental, Inc., which manufactures, markets, sells and distributes our odor and volatile organic compound",
    "previous_rationale": null,
-   "previous_note": "SEC 10-K 0001437749-26-006926 (filed 2026-03-04), Item 1: \"ONM Environmental, Inc., which manufactures, markets, sells and distributes our odor and volatile organic compound\" https://www.sec.gov/Archives/edgar/data/880242/000143774926006926/blgo20251231_10k.htm"
+   "previous_note": "SEC 10-K 0001437749-26-006926 (filed 2026-03-04), Item 1: \"ONM Environmental, Inc., which manufactures, markets, sells and distributes our odor and volatile organic compound\" https://www.sec.gov/Archives/edgar/data/880242/000143774926006926/blgo20251231_10k.htm",
+   "owner_decision": {
+    "status": "requested by the PR review",
+    "date": null,
+    "decision": null
+   }
   },
   {
    "cik": "0001921865",
@@ -177,7 +207,7 @@
    ],
    "rationale": "ASP Isotopes owns Renergen (acquired January 2026), an integrated producer of liquid helium and LNG, and reports that commercial production of enriched isotopes began in 2025, although its risk factors say it has not yet produced commercial quantities of isotopes; an industrial-gas and advanced-materials business adjacent to chemicals.",
    "rationale_supported_by_quote": "Renergen's liquid helium is the industrial gas behind the category (industrial_gases, adjacent), and the filing says commercial isotope production commenced in 2025. The same filing qualifies both: Renergen was acquired on 2026-01-06, after the fiscal year the 10-K reports on, and the risk factors say no commercial quantities of isotopes have been produced and no isotope revenue earned. The first version of this rationale ('produces enriched isotopes') overstated the filing and was qualified in the independent review; the decision itself is left to the owner.",
-   "verification_result": "verified verbatim in the cited filing; decision unchanged; rationale qualified by the filing's own risk factors: owner decision required",
+   "verification_result": "verified verbatim in the cited filing; decision unchanged; rationale qualified by the filing's own risk factors; owner decision 2026-11-29: approved, classification retained",
    "nominated": false,
    "previous_quote": "we acquired Renergen, which is South Africa’s leading onshore natural gas explorer and the first integrated producer of both liquid helium and LNG",
    "previous_rationale": "ASP Isotopes produces enriched isotopes (commercial production began in 2025) and, through Renergen acquired in January 2026, liquid helium and LNG; an advanced-materials and industrial-gas business adjacent to chemicals.",
@@ -199,7 +229,19 @@
      "section": "Item 8",
      "quote": "On January 6, 2026, the Company completed the acquisition of Renergen"
     }
-   ]
+   ],
+   "owner_decision": {
+    "status": "approved",
+    "date": "2026-11-29",
+    "decision": "retain adjacent / industrial_gases",
+    "basis": "the current portfolio, with the disclosed limitations preserved",
+    "temporal_distinction": [
+     "The 10-K reports on the fiscal year ended 2025-12-31.",
+     "The Renergen acquisition was completed on 2026-01-06, after that fiscal year; Renergen is not part of FY2025 operating revenue.",
+     "Renergen's liquid helium business is what supports the current industrial-gases classification.",
+     "The filing's risk factors say no commercial quantities of isotopes had yet been produced; first commercial shipments were targeted for 2026."
+    ]
+   }
   },
   {
    "cik": "0000031462",
@@ -225,7 +267,13 @@
    "nominated": false,
    "previous_quote": "we are a global leader in water, hygiene and infection prevention solutions and services that protect people and the resources vital to life.",
    "previous_rationale": null,
-   "previous_note": "SEC 10-K 0001104659-26-018357 (filed 2026-02-23), Item 1: \"we are a global leader in water, hygiene and infection prevention solutions and services that protect people and the resources vital to life.\" https://www.sec.gov/Archives/edgar/data/31462/000110465926018357/ecl-20251231x10k.htm"
+   "previous_note": "SEC 10-K 0001104659-26-018357 (filed 2026-02-23), Item 1: \"we are a global leader in water, hygiene and infection prevention solutions and services that protect people and the resources vital to life.\" https://www.sec.gov/Archives/edgar/data/31462/000110465926018357/ecl-20251231x10k.htm",
+   "owner_decision": {
+    "status": "pending owner approval",
+    "date": null,
+    "decision": null,
+    "note": "evidence correction not requested by the PR review; individual review of 2026-11-29 in docs/verification/OWNER_DECISIONS_20261129.md"
+   }
   },
   {
    "cik": "0000029915",
@@ -251,7 +299,13 @@
    "nominated": false,
    "previous_quote": "Dow Inc. operates all of its businesses through TDCC, a wholly owned subsidiary, which was incorporated in 1947 under Delaware law and is the successor to a Michigan corporation, of the same name, organized in 1897.",
    "previous_rationale": null,
-   "previous_note": "SEC 10-K 0001751788-26-000018 (filed 2026-02-03), Item 1: \"Dow Inc. operates all of its businesses through TDCC, a wholly owned subsidiary, which was incorporated in 1947 under Delaware law and is the successor to a Michigan corporation, of the same name, organized in 1897.\" https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm"
+   "previous_note": "SEC 10-K 0001751788-26-000018 (filed 2026-02-03), Item 1: \"Dow Inc. operates all of its businesses through TDCC, a wholly owned subsidiary, which was incorporated in 1947 under Delaware law and is the successor to a Michigan corporation, of the same name, organized in 1897.\" https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm",
+   "owner_decision": {
+    "status": "pending owner approval",
+    "date": null,
+    "decision": null,
+    "note": "evidence correction not requested by the PR review; individual review of 2026-11-29 in docs/verification/OWNER_DECISIONS_20261129.md"
+   }
   },
   {
    "cik": "0000059255",
@@ -267,13 +321,70 @@
      "quote": "Our Chemicals Segment is operated through our majority control of Kronos. Kronos is a leading global producer and marketer of value-added titanium dioxide pigments."
     }
    ],
-   "rationale": "Valhi is a holding company whose Chemicals Segment is operated through its majority control of Kronos Worldwide, a leading global producer of titanium dioxide pigments; it is the parent of catalogued Kronos and is counted once with it.",
-   "rationale_supported_by_quote": "Valhi's chemicals business is Kronos's TiO2 pigment production (industrial_inorganic, core). The earlier rationale called it the 'principal' business, which the quoted passage does not state, so the rationale now says only what the filing says (the decision is unchanged).",
-   "verification_result": "verified verbatim in the cited filing; decision unchanged",
+   "rationale": "Valhi is a holding company whose principal consolidated operating business, by net sales (about 90% of 2025 consolidated net sales), is its Chemicals Segment, operated through its majority control of Kronos Worldwide, a leading global producer of titanium dioxide pigments; it is the parent of catalogued Kronos and is counted once with it.",
+   "rationale_supported_by_quote": "The quote shows the Chemicals Segment is Kronos's titanium dioxide pigment production, operated through Valhi's majority control (50% held directly and 31% through NL, of which Valhi owns 83%). 'Principal consolidated operating business' rests on the Note 2 segment table: Chemicals net sales were 1,859.4 of 2,077.0 million in 2025 (89.5%), 89.7% in 2024 and 86.7% in 2023. It is stated by net sales because the segment's operating result was a loss of 24.5 million in 2025.",
+   "verification_result": "verified verbatim in the cited filing; decision unchanged; 'principal' restored on the owner's direction after the segment table was verified; evidence correction pending owner approval",
    "nominated": false,
    "previous_quote": "Valhi, Inc. (NYSE: VHI) is primarily a holding company. We operate through our wholly-owned and majority-owned subsidiaries, including NL Industries, Inc., Kronos Worldwide, Inc., CompX International Inc., Basic Management, Inc. and The LandWell Company.",
    "previous_rationale": "Valhi is a holding company whose principal consolidated business is titanium dioxide pigments through its majority-owned subsidiary Kronos Worldwide; it is the parent of catalogued Kronos and is counted once with it.",
-   "previous_note": "SEC 10-K 0001104659-26-025847 (filed 2026-03-10), Item 1: \"Valhi, Inc. (NYSE: VHI) is primarily a holding company. We operate through our wholly-owned and majority-owned subsidiaries, including NL Industries, Inc., Kronos Worldwide, Inc., CompX International Inc., Basic Management, Inc. and The LandWell Company.\" https://www.sec.gov/Archives/edgar/data/59255/000110465926025847/vhl-20251231x10k.htm"
+   "previous_note": "SEC 10-K 0001104659-26-025847 (filed 2026-03-10), Item 1: \"Valhi, Inc. (NYSE: VHI) is primarily a holding company. We operate through our wholly-owned and majority-owned subsidiaries, including NL Industries, Inc., Kronos Worldwide, Inc., CompX International Inc., Basic Management, Inc. and The LandWell Company.\" https://www.sec.gov/Archives/edgar/data/59255/000110465926025847/vhl-20251231x10k.htm",
+   "owner_decision": {
+    "status": "pending owner approval",
+    "date": null,
+    "decision": null,
+    "note": "evidence correction not requested by the PR review; individual review of 2026-11-29 in docs/verification/OWNER_DECISIONS_20261129.md",
+    "direction": "2026-11-29: restore the word 'principal' if the original segment table supports it; verified against the filing and restored. The evidence correction itself stays pending."
+   },
+   "intermediate_rationale": "Valhi is a holding company whose Chemicals Segment is operated through its majority control of Kronos Worldwide, a leading global producer of titanium dioxide pigments; it is the parent of catalogued Kronos and is counted once with it.",
+   "segment_net_sales": {
+    "source": "Note 2 – Business and geographic segments (visible table and the filing's tagged values, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax by StatementBusinessSegmentsAxis)",
+    "unit": "USD millions, years ended December 31",
+    "years": {
+     "2023": {
+      "chemicals": 1666.5,
+      "component_products": 161.3,
+      "real_estate_management_and_development": 93.9,
+      "total_net_sales": 1921.7
+     },
+     "2024": {
+      "chemicals": 1887.1,
+      "component_products": 145.9,
+      "real_estate_management_and_development": 71.8,
+      "total_net_sales": 2104.8
+     },
+     "2025": {
+      "chemicals": 1859.4,
+      "component_products": 158.3,
+      "real_estate_management_and_development": 59.3,
+      "total_net_sales": 2077.0
+     }
+    },
+    "chemicals_share_of_2025_net_sales": 0.8952,
+    "arithmetic_2025": "1,859.4 + 158.3 + 59.3 = 2,077.0; 1,859.4 / 2,077.0 = 89.5%"
+   },
+   "segment_operating_income": {
+    "source": "the same note and the filing's tagged values (us-gaap:OperatingIncomeLoss by segment)",
+    "unit": "USD millions",
+    "years": {
+     "2023": {
+      "chemicals": -41.1,
+      "component_products": 25.4,
+      "real_estate_management_and_development": 49.9
+     },
+     "2024": {
+      "chemicals": 138.5,
+      "component_products": 17.0,
+      "real_estate_management_and_development": 55.2
+     },
+     "2025": {
+      "chemicals": -24.5,
+      "component_products": 22.6,
+      "real_estate_management_and_development": 65.2
+     }
+    },
+    "note": "The Chemicals Segment had an operating loss in 2025 and 2023; 'principal' is therefore stated by net sales, not by profit."
+   },
+   "evidence_figures": "Note 2 segment table, 2025 net sales (in millions): Chemicals $1,859.4, Component products 158.3, Real estate management and development 59.3, Total net sales $2,077.0"
   },
   {
    "cik": "0001604665",
@@ -295,7 +406,13 @@
    "nominated": false,
    "previous_quote": "As of December 31, 2025, Westlake held a 77.2% limited partner interest in OpCo and held a 40.1% limited partner interest in us (consisting of 14,122,230 common units), our general partner interest and our incentive distribution rights.",
    "previous_rationale": null,
-   "previous_note": "SEC 10-K 0001604665-26-000010 (filed 2026-03-04), Item 1: \"As of December 31, 2025, Westlake held a 77.2% limited partner interest in OpCo and held a 40.1% limited partner interest in us (consisting of 14,122,230 common units), our general partner interest and our incentive distribution rights.\" https://www.sec.gov/Archives/edgar/data/1604665/000160466526000010/wlkp-20251231.htm"
+   "previous_note": "SEC 10-K 0001604665-26-000010 (filed 2026-03-04), Item 1: \"As of December 31, 2025, Westlake held a 77.2% limited partner interest in OpCo and held a 40.1% limited partner interest in us (consisting of 14,122,230 common units), our general partner interest and our incentive distribution rights.\" https://www.sec.gov/Archives/edgar/data/1604665/000160466526000010/wlkp-20251231.htm",
+   "owner_decision": {
+    "status": "pending owner approval",
+    "date": null,
+    "decision": null,
+    "note": "evidence correction not requested by the PR review; individual review of 2026-11-29 in docs/verification/OWNER_DECISIONS_20261129.md"
+   }
   },
   {
    "cik": "0001101302",
@@ -317,7 +434,13 @@
    "nominated": false,
    "previous_quote": "is a leading supplier of critical advanced materials and process solutions for the semiconductor and other high-technology industries.",
    "previous_rationale": null,
-   "previous_note": "SEC 10-K 0001101302-26-000012 (filed 2026-02-11), Item 1: \"is a leading supplier of critical advanced materials and process solutions for the semiconductor and other high-technology industries.\" https://www.sec.gov/Archives/edgar/data/1101302/000110130226000012/entg-20251231.htm"
+   "previous_note": "SEC 10-K 0001101302-26-000012 (filed 2026-02-11), Item 1: \"is a leading supplier of critical advanced materials and process solutions for the semiconductor and other high-technology industries.\" https://www.sec.gov/Archives/edgar/data/1101302/000110130226000012/entg-20251231.htm",
+   "owner_decision": {
+    "status": "pending owner approval",
+    "date": null,
+    "decision": null,
+    "note": "evidence correction not requested by the PR review; individual review of 2026-11-29 in docs/verification/OWNER_DECISIONS_20261129.md"
+   }
   },
   {
    "cik": "0002058873",
@@ -339,7 +462,13 @@
    "nominated": true,
    "previous_quote": "Qnity is one of the largest global leaders in materials and solutions for the semiconductor and electronics industries.",
    "previous_rationale": null,
-   "previous_note": "SEC 10-K 0002058873-26-000010 (filed 2026-02-26), Item 1: \"Qnity is one of the largest global leaders in materials and solutions for the semiconductor and electronics industries.\" https://www.sec.gov/Archives/edgar/data/2058873/000205887326000010/q-20251231.htm"
+   "previous_note": "SEC 10-K 0002058873-26-000010 (filed 2026-02-26), Item 1: \"Qnity is one of the largest global leaders in materials and solutions for the semiconductor and electronics industries.\" https://www.sec.gov/Archives/edgar/data/2058873/000205887326000010/q-20251231.htm",
+   "owner_decision": {
+    "status": "pending owner approval",
+    "date": null,
+    "decision": null,
+    "note": "evidence correction not requested by the PR review; individual review of 2026-11-29 in docs/verification/OWNER_DECISIONS_20261129.md"
+   }
   }
  ]
 }

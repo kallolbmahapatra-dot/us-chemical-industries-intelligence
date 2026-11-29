@@ -267,3 +267,81 @@ def test_the_corrected_rows_supersede_the_earlier_decisions_and_a_reimport_chang
     third = service.import_reviews(REVIEWS, "cii-operator")
     assert (third.imported, third.skipped, third.errors) == (0, len(rows), [])
     assert all(current(row["cik"]).decision_id != before[row["cik"]].decision_id for row in rows if row["cik"] in corrected)
+
+
+# --- owner decisions of 2026-11-29 (docs/verification/OWNER_DECISIONS_20261129.md) ----------------
+
+ASP_ISOTOPES, VALHI = "0001921865", "0000059255"
+ADDITIONAL_SIX = {
+    "0000031462": "ECOLAB INC.",
+    "0000029915": "DOW CHEMICAL CO /DE/",
+    "0000059255": "VALHI INC /DE/",
+    "0001604665": "Westlake Chemical Partners LP",
+    "0001101302": "ENTEGRIS INC",
+    "0002058873": "Qnity Electronics, Inc.",
+}
+
+
+def _reconciliation() -> dict[str, dict]:  # type: ignore[type-arg]
+    return {d["cik"]: d for d in json.loads(RECONCILIATION.read_text(encoding="utf-8"))["decisions"]}
+
+
+def test_valhi_principal_rests_on_the_recorded_segment_figures() -> None:
+    """'Principal' was restored on the owner's direction only because the 10-K's segment table
+    supports it: the figures recorded from Note 2 reconcile to consolidated net sales, the Chemicals
+    Segment is about 90% of them, and the review row cites exactly those figures."""
+    row = {r["cik"]: r for r in _rows()}[VALHI]
+    entry = _reconciliation()[VALHI]
+    assert (row["decision_classification"], row["decision_business_category"]) == ("core", "industrial_inorganic")
+    assert "principal consolidated operating business, by net sales" in row["rationale"]
+    assert "majority control of Kronos Worldwide" in row["rationale"]
+    assert row["rationale"].startswith("Valhi is a holding company")
+    assert entry["rationale"] == row["rationale"]
+
+    years = entry["segment_net_sales"]["years"]
+    assert set(years) == {"2023", "2024", "2025"}
+    for year, sales in years.items():
+        segments = sales["chemicals"] + sales["component_products"] + sales["real_estate_management_and_development"]
+        assert segments == pytest.approx(sales["total_net_sales"], abs=0.05), year  # the table reconciles
+        assert sales["chemicals"] / sales["total_net_sales"] > 0.85, year  # the dominant segment every year
+    share = years["2025"]["chemicals"] / years["2025"]["total_net_sales"]
+    assert round(share * 100) == 90 and "about 90% of 2025 consolidated net sales" in row["rationale"]
+    assert entry["segment_net_sales"]["chemicals_share_of_2025_net_sales"] == pytest.approx(share, abs=1e-4)
+    # the row cites the 2025 figures the claim rests on
+    assert entry["evidence_figures"] in row["evidence_note"]
+    for figure in ("1,859.4", "158.3", "59.3", "2,077.0"):
+        assert figure in row["evidence_note"], figure
+    # the limit of the claim is on record: the segment's 2025 operating result was a loss
+    assert entry["segment_operating_income"]["years"]["2025"]["chemicals"] < 0
+
+
+def test_owner_decisions_are_recorded_for_every_corrected_decision() -> None:
+    """ASP Isotopes is retained by owner decision; the six additional corrections stay pending; no
+    decision of the owner changed a classification or a category."""
+    by_cik = {r["cik"]: r for r in _rows()}
+    recon = _reconciliation()
+    record = {e["cik"]: e for e in json.loads(RECORD.read_text(encoding="utf-8"))}
+    assert all("owner_decision" in entry for entry in recon.values())
+
+    asp = recon[ASP_ISOTOPES]
+    assert asp["owner_decision"]["status"] == "approved"
+    assert asp["owner_decision"]["decision"] == "retain adjacent / industrial_gases"
+    assert (by_cik[ASP_ISOTOPES]["decision_classification"], by_cik[ASP_ISOTOPES]["decision_business_category"]) == (
+        "adjacent", "industrial_gases",
+    )
+    rationale = by_cik[ASP_ISOTOPES]["rationale"]
+    assert "acquired January 2026" in rationale  # Renergen is not presented as part of fiscal 2025
+    assert "has not yet produced commercial quantities of isotopes" in rationale  # the limitation is kept
+    assert "we have not yet produced any commercial quantities of isotopes" in by_cik[ASP_ISOTOPES]["evidence_note"]
+    assert "2026-01-06" in " ".join(asp["owner_decision"]["temporal_distinction"])
+    assert "OWNER DECISION 2026-11-29: APPROVED" in record[ASP_ISOTOPES]["review"]
+    assert "owner decision required" not in asp["verification_result"]
+
+    pending = {cik for cik, entry in recon.items() if entry["owner_decision"]["status"] == "pending owner approval"}
+    assert pending == set(ADDITIONAL_SIX)
+    for cik, name in ADDITIONAL_SIX.items():
+        assert by_cik[cik]["name"] == name
+        assert recon[cik]["owner_decision"]["decision"] is None  # reviewed individually, not approved
+        assert (recon[cik]["classification"], recon[cik]["business_category"]) == (
+            by_cik[cik]["decision_classification"], by_cik[cik]["decision_business_category"],
+        )
