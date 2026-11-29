@@ -28,7 +28,12 @@ from cii.platform.models.gateway import ChatModel
 from cii.platform.models.iit_chat import IITChatConfig, IITChatModel
 from cii.platform.models.iit_embeddings import IITEmbeddingConfig, IITEmbeddingModel
 from cii.platform.models.queue import QueuedChatModel, QueuePolicy, gate_identity
-from cii.platform.models.tokenizer import PinnedTokenizer, TokenCounter, TokenizerUnavailable
+from cii.platform.models.tokenizer import (
+    KNOWN_REVISIONS,
+    PinnedTokenizer,
+    TokenCounter,
+    TokenizerUnavailable,
+)
 from cii.platform.objectstore.base import ObjectStore
 from cii.platform.objectstore.local import LocalObjectStore
 from cii.platform.objectstore.s3 import S3ObjectStore, S3ObjectStoreConfig
@@ -92,7 +97,9 @@ def build_token_counter(settings: Settings) -> TokenCounter | None:
         return None
     try:
         return PinnedTokenizer.load(
-            settings.bge_tokenizer_path, expected_sha256=settings.bge_tokenizer_sha256
+            settings.bge_tokenizer_path,
+            expected_sha256=settings.bge_tokenizer_sha256,
+            revision=KNOWN_REVISIONS.get(settings.bge_tokenizer_sha256, "unrecorded"),
         )
     except TokenizerUnavailable as exc:
         _log.error("pinned tokenizer not available reason=%s", exc.reason)

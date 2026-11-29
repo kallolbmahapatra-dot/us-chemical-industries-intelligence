@@ -13,10 +13,11 @@ is downloaded: ``Tokenizer.from_pretrained`` is never called and no network acce
 Truncation and padding stored in the file are switched off explicitly, because a tokenizer that
 truncates would report a count at the cap for an over-limit input and hide the overflow.
 
-What is still open (owner gates O-02 and O-03). The exact artifact revision and its digest have
-not been recorded yet: the artifact could not be fetched in the build sandbox. Until the owner
-supplies ``CII_BGE_TOKENIZER_PATH`` and ``CII_BGE_TOKENIZER_SHA256``, no pinned tokenizer exists
-and the planner reports ``tokenizer_unavailable``. The numeric token budget is a separate gate.
+Pinned artifact (D06 benchmark, 2026-11-30; ADR-0019 §2): SHA-256
+``d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66`` = Hugging Face revision
+``5c38ec7c405ec4b44b94cc5a9bb96e735b38267a`` (``KNOWN_REVISIONS``). Without
+``CII_BGE_TOKENIZER_PATH`` and ``CII_BGE_TOKENIZER_SHA256`` no pinned tokenizer exists and the
+planner reports ``tokenizer_unavailable``. The token budget (480) is configured separately.
 
 The ``tokenizers`` runtime is an optional dependency (extra ``tokenizer``).
 """
@@ -29,6 +30,13 @@ from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 
 MODEL_NAME = "BAAI/bge-small-en-v1.5"
+# Hugging Face revisions of verified tokenizer artifacts, keyed by the artifact's SHA-256. The file
+# committed at config/models/bge-small-en-v1.5/tokenizer.json is byte-identical to the file at
+# revision 5c38ec7c405ec4b44b94cc5a9bb96e735b38267a (verified 2026-11-29; D06 benchmark record). The
+# revision is derived from the verified hash, so it cannot be configured inconsistently.
+KNOWN_REVISIONS: dict[str, str] = {
+    "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+}
 SERVICE_MAX_MODEL_TOKENS = 512  # documented service limit per input; never the application budget
 _MAX_TOKENIZER_FILE_BYTES = 32 * 1024 * 1024
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -141,6 +149,7 @@ class PinnedTokenizer:
 
 
 __all__ = [
+    "KNOWN_REVISIONS",
     "MODEL_NAME",
     "SERVICE_MAX_MODEL_TOKENS",
     "PinnedTokenizer",
