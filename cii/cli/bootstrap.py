@@ -48,7 +48,12 @@ from uuid import UUID
 
 import yaml
 
-from cii.app_services.composition import Application, build_application, secret_values
+from cii.app_services.composition import (
+    DENSE_GENERATION,
+    Application,
+    build_application,
+    secret_values,
+)
 from cii.catalogue.rules import Nomination, load_eligibility_rules, load_nominations
 from cii.config import ConfigurationError, Settings
 from cii.contracts.enums import (
@@ -59,7 +64,9 @@ from cii.contracts.enums import (
     IndexStatus,
     IndustryClassification,
     PublishedTier,
+    RunLifecycleStatus,
     SecReportingStatus,
+    StageStatus,
 )
 from cii.contracts.errors import CIIError
 from cii.contracts.filing import FilingQuery
@@ -137,6 +144,12 @@ class BootstrapPlan:
     build_index: bool = True
     index_id: str = DEFAULT_INDEX_ID
     chunker_id: str = DEFAULT_CHUNKER_ID
+    # False: build and verify the index but leave the serving index unchanged; activation is then a
+    # separate, explicit step (``activate_verified_index``), so a gate can sit between them.
+    activate: bool = True
+    # True: skip nominations, discovery, availability and ingestion and index the filings already
+    # ingested for publishable issuers (the ``index`` stage of the bootstrap role).
+    index_only: bool = False
 
 
 @dataclasses.dataclass
@@ -178,6 +191,13 @@ def run_bootstrap(
     def emit(event: str, **fields: Any) -> None:
         progress({"event": event, "elapsed_s": round(time.monotonic() - started, 1), **fields})
 
+    if plan.index_only:
+        selected = ingested_publishable_filings(app, plan)
+        report.publishable = len({cik for cik, _ in selected})
+        report.filings_ingested = len(selected)
+        emit("index_inputs", issuers=report.publishable, filings=len(selected))
+        return _index_stage(app, plan, [filing_id for _, filing_id in selected], report, emit)
+
     # 0. nominations: issuers outside every discovery SIC become candidates (never an override) ---
     _apply_nominations(app, nominations, emit, report)
 
@@ -193,6 +213,12 @@ def run_bootstrap(
             DiscoverySource(kind=DiscoverySourceKind.submissions_api)
         )
     emit("discovery_finished", status=summary.status.value, counts=summary.counts)
+    if plan.census and summary.status is RunLifecycleStatus.failed:
+        # A failed census (e.g. the archive could not be staged) must not continue with a partial
+        # universe: stop before availability and ingestion so nothing is loaded on that basis.
+        report.errors.append("discovery: census failed")
+        emit("bootstrap_finished", report=report.as_dict())
+        return report
     known = {issuer.cik: issuer for issuer in app.catalogue_repo.list_issuers()}
     _import_reviews(app, set(known), emit, report)
     ciks = _evaluation_universe(app, plan, seed_ciks)
@@ -244,6 +270,16 @@ def run_bootstrap(
     if not plan.build_index:
         emit("bootstrap_finished", report=report.as_dict())
         return report
+    return _index_stage(app, plan, ingested, report, emit)
+
+
+def _index_stage(
+    app: Application,
+    plan: BootstrapPlan,
+    ingested: Sequence[UUID],
+    report: BootstrapReport,
+    emit: Callable[..., None],
+) -> BootstrapReport:
     service = app.index_service
     if service is None:
         reason = app.unavailable.get("retrieval", "retrieval is not configured")
@@ -449,6 +485,10 @@ def _build_serving_index(
     except CIIError:
         existing = None  # index_unknown: create it
     if existing is None:
+        if not plan.index_id.endswith(f"_e{DENSE_GENERATION}"):
+            raise ConfigurationError(
+                f"index id {plan.index_id!r} does not name dense generation e{DENSE_GENERATION}"
+            )
         canary = app.embedder.embed([CANARY_TEXT], purpose="preflight")
         spec = IndexSpec(
             index_id=plan.index_id,
@@ -491,6 +531,11 @@ def _build_serving_index(
         report.index_status = "verification_failed"
         report.errors.append("index: verification failed")
         return
+    if not plan.activate:
+        record = service.get_index(plan.index_id)
+        report.index_status = f"{record.status.value}_not_activated"
+        emit("index_ready_not_activated", index_id=plan.index_id, status=record.status.value)
+        return
     service.activate(plan.index_id)
     serving = service.serving_index()
     report.index_status = serving.status.value
@@ -502,6 +547,104 @@ def _build_serving_index(
     )
     if serving.status is not IndexStatus.ready:
         report.errors.append(f"index: status {serving.status.value} after activation")
+
+
+def ingested_publishable_filings(app: Application, plan: BootstrapPlan) -> list[tuple[str, UUID]]:
+    """``(cik, filing_id)`` of the latest ``plan.per_form`` original filings of each ``plan.forms``
+    family whose ingestion succeeded, for every catalogued issuer that is core or adjacent and
+    published at tier A or B (the same selection the corpus stage indexes)."""
+    selected: list[tuple[str, UUID]] = []
+    for issuer in sorted(app.catalogue_repo.list_issuers(), key=lambda i: i.cik):
+        if issuer.classification not in (IndustryClassification.core, IndustryClassification.adjacent):
+            continue
+        if issuer.sec_reporting_status is not SecReportingStatus.active:
+            continue
+        try:
+            tier = app.catalogue.get_entry(issuer.issuer_id).published_tier
+        except CIIError:
+            continue
+        if tier not in _PUBLISHABLE:
+            continue
+        for family in plan.forms:
+            filings = app.filings.list_filings(
+                FilingQuery(issuer_ids=[issuer.issuer_id], form_families=[family], limit=25)
+            )
+            originals = [f for f in filings if not f.is_amendment][: plan.per_form]
+            selected.extend(
+                (issuer.cik, f.filing_id) for f in originals if f.stage_status.validate is StageStatus.succeeded
+            )
+    return selected
+
+
+class ActivationRefused(RuntimeError):
+    """The index may not become serving; ``reason`` is a stable slug."""
+
+    def __init__(self, reason: str, message: str) -> None:
+        super().__init__(message)
+        self.reason = reason
+
+
+def activate_verified_index(
+    app: Application, index_id: str, *, confirm: str, progress: Progress = _print_progress
+) -> dict[str, Any]:
+    """Make ``index_id`` the serving index, only if every gate holds (ADR-0019 §3):
+
+    * ``confirm`` names exactly this index (an operator decision, not a default);
+    * the manifest's dense configuration (planner, serializer, tokenizer id, budget, layout) is the
+      one this deployment is configured with: generations are never mixed;
+    * a fresh verification passes (Qdrant point count = upserted entries, payload and text-hash
+      samples match) and the index is ``ready``;
+    * every chunk entry is either upserted or failed with a reason code (none pending).
+
+    The previous serving index is left in place (not deleted), so re-activating it stays possible.
+    """
+    if confirm != index_id:
+        raise ActivationRefused("not_confirmed", "CII_BOOTSTRAP_ACTIVATE_INDEX must name the index to activate")
+    service = app.index_service
+    if service is None:
+        raise ActivationRefused("retrieval_unavailable", app.unavailable.get("retrieval", "retrieval is not configured"))
+    recorded = service.dense_config(index_id)
+    expected = service.configured_dense_config()
+    keys = ("planner_version", "serializer_version", "tokenizer_id", "token_budget", "layout", "generation")
+    mismatched = [k for k in keys if getattr(recorded, k) != getattr(expected, k)]
+    if mismatched:
+        raise ActivationRefused(
+            "generation_mismatch", "manifest dense configuration differs: " + ", ".join(mismatched)
+        )
+    verification = service.verify(index_id)
+    progress(
+        {
+            "event": "activation_verification",
+            "index_id": index_id,
+            "ok": verification.ok,
+            "points": verification.point_count,
+            "expected": verification.expected_point_count,
+            "payload_mismatches": verification.payload_mismatches,
+            "text_hash_mismatches": verification.text_hash_mismatches,
+        }
+    )
+    if not verification.ok:
+        raise ActivationRefused("verification_failed", "the index did not verify")
+    record = service.get_index(index_id)
+    if record.status is not IndexStatus.ready:
+        raise ActivationRefused("not_ready", f"index status is {record.status.value}")
+    before = None
+    try:
+        before = service.serving_index().index_id
+    except CIIError:
+        before = None
+    service.activate(index_id)
+    serving = service.serving_index()
+    result = {
+        "event": "index_activated",
+        "index_id": serving.index_id,
+        "previous_serving_index": before,
+        "status": serving.status.value,
+        "serving": serving.is_serving_active,
+        "points": verification.point_count,
+    }
+    progress(result)
+    return result
 
 
 def build_bootstrap_application(env: dict[str, str] | None = None) -> tuple[Application, tuple[str, ...]]:

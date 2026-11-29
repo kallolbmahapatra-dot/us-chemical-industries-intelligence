@@ -29,6 +29,7 @@ from cii.contracts.enums import (
     IndustryClassification,
     StageStatus,
 )
+from cii.contracts.errors import CIIError
 from cii.deploy.bootstrap_role import BootstrapState, route
 from tests.e2e_offline import scenario
 from tests.integration_app import second_issuer
@@ -217,3 +218,79 @@ def test_the_bootstrap_status_page_answers_the_platform_health_check() -> None:
     assert snapshot["events"] == [{"event": "discovery_started"}]
     assert route(state, "/")[0] == 200
     assert route(state, "/anything-else")[0] == 404
+
+
+def test_the_stages_are_separate_and_activation_needs_an_explicit_verified_index(tmp_path: Path) -> None:
+    """ADR-0019 §3: corpus, index build/verify and activation are separately gated. Building leaves
+    the serving index unchanged; activation needs the index named explicitly and a passing
+    re-verification of a matching dense generation."""
+    providers = scenario.providers(tmp_path, candidate_ciks=())
+    settings = scenario.settings(tmp_path / "work", extra={"CII_DISCOVERY_SEED_CIKS": scenario.CIK})
+    app = build_application(settings, overrides=providers.overrides(None))
+    events: list[dict[str, Any]] = []
+    try:
+        corpus = bootstrap.run_bootstrap(
+            app, bootstrap.BootstrapPlan(index_id=scenario.INDEX_ID, build_index=False),
+            seed_ciks=settings.discovery_seed_ciks, progress=events.append,
+        )
+        assert corpus.errors == [] and corpus.filings_ingested == 1 and corpus.index_status is None
+        assert not any(e["event"].startswith("index_") for e in events)
+
+        built = bootstrap.run_bootstrap(
+            app, bootstrap.BootstrapPlan(index_id=scenario.INDEX_ID, index_only=True, activate=False),
+            seed_ciks=(), progress=events.append,
+        )
+        assert built.errors == [] and built.index_status == "ready_not_activated"
+        service = app.index_service
+        assert service is not None
+        with pytest.raises(CIIError):
+            service.serving_index()  # nothing serves yet: building did not activate
+        manifest = service.dense_config(scenario.INDEX_ID)
+        assert manifest.generation == 2 and manifest.token_budget == settings.dense_unit_token_budget
+
+        with pytest.raises(bootstrap.ActivationRefused) as refused:
+            bootstrap.activate_verified_index(app, scenario.INDEX_ID, confirm="", progress=events.append)
+        assert refused.value.reason == "not_confirmed"
+        with pytest.raises(bootstrap.ActivationRefused):
+            bootstrap.activate_verified_index(app, scenario.INDEX_ID, confirm="c2_v1_e9", progress=events.append)
+
+        result = bootstrap.activate_verified_index(
+            app, scenario.INDEX_ID, confirm=scenario.INDEX_ID, progress=events.append
+        )
+        assert result["index_id"] == scenario.INDEX_ID and result["serving"] is True
+        assert service.serving_index().index_id == scenario.INDEX_ID
+    finally:
+        app.close()
+
+
+def test_an_index_id_that_disagrees_with_the_dense_generation_is_refused(tmp_path: Path) -> None:
+    providers = scenario.providers(tmp_path, candidate_ciks=())
+    settings = scenario.settings(tmp_path / "work", extra={"CII_DISCOVERY_SEED_CIKS": scenario.CIK})
+    app = build_application(settings, overrides=providers.overrides(None))
+    try:
+        with pytest.raises(ConfigurationError, match="does not name dense generation e2"):
+            bootstrap.run_bootstrap(
+                app, bootstrap.BootstrapPlan(index_id="c2_v1_e1"),
+                seed_ciks=settings.discovery_seed_ciks, progress=lambda _e: None,
+            )
+    finally:
+        app.close()
+
+
+@pytest.mark.parametrize("stage", ["", "all", "build"])
+def test_the_bootstrap_role_does_nothing_without_an_explicit_known_stage(stage: str) -> None:
+    from cii.deploy import bootstrap_role
+
+    state = BootstrapState()
+    bootstrap_role._work({"CII_BOOTSTRAP_STAGE": stage}, state)
+    snapshot = state.snapshot()
+    assert snapshot["phase"] == "failed" and "CII_BOOTSTRAP_STAGE" in snapshot["error"]
+    assert [e["event"] for e in snapshot["events"]] == ["bootstrap_refused"]
+
+
+def test_platform_limits_are_read_without_side_effects(tmp_path: Path) -> None:
+    from cii.deploy.bootstrap_role import platform_limits
+
+    limits = platform_limits(str(tmp_path))
+    assert limits["temp_dir"] == str(tmp_path) and limits["temp_free_bytes"] > 0
+    assert set(limits) >= {"cgroup_memory_max", "cgroup_cpu_max", "mem_total_bytes", "cpu_count"}

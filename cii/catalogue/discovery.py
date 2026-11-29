@@ -122,6 +122,10 @@ _BULK_SIC = re.compile(rb'"sic"\s*:\s*"([^"]{0,8})"')
 MAX_BULK_ENTRY_BYTES = 64 * 1024 * 1024
 MAX_BULK_COMPRESSION_RATIO = 200
 MAX_BULK_ENTRIES = 3_000_000
+# SEC's submissions.zip was 1,578,485,771 bytes on 2026-11-28. The census stages it on local disk;
+# a host with less free space than this fails the census run cleanly BEFORE downloading instead of
+# running out of disk part-way (the Render Free instance's ephemeral disk size is not documented).
+BULK_MIN_FREE_BYTES = 2_000_000_000
 
 
 # --- pure helpers ------------------------------------------------------------------------------
@@ -583,6 +587,15 @@ class RuleBasedDiscoveryService:
         metadata: dict[str, object] = {"source": BULK_SOURCE}
         directory = Path(tempfile.mkdtemp(prefix="cii-bulk-", dir=self._staging_dir))
         try:
+            free = shutil.disk_usage(directory).free
+            metadata["staging_free_bytes"] = free
+            if free < BULK_MIN_FREE_BYTES:
+                raise CIIError(
+                    ErrorCode.SEC_TOO_LARGE,  # too large for this host's free disk
+                    retryable=False,
+                    user_message="Not enough local disk to stage SEC's bulk submissions archive.",
+                    details={"failure": "insufficient_disk", "free_bytes": free, "required_bytes": BULK_MIN_FREE_BYTES},
+                )
             download = self._sec.download_bulk_submissions(directory)
             metadata.update(
                 url=download.url,

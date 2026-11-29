@@ -176,6 +176,11 @@ class UnconfiguredObjectStore:
         raise self._refuse(ErrorCode.STORE_READ_FAILED)
 
 
+# Dense-unit generation of new indexes: the ``e<N>`` of ``c2_v1_e<N>`` (spec v2.0.0 collection names).
+# c2_v1_e1 (planner v1) is generation 1; indexes built by planner v2 are generation 2. The bootstrap
+# refuses an index id whose suffix disagrees, so the manifest and the collection name always agree.
+DENSE_GENERATION = 2
+
 @dataclass(frozen=True, slots=True)
 class ObjectStoreBinding:
     store: ObjectStore
@@ -549,6 +554,8 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
                 serializer_version=SERIALIZER_VERSION,
                 planner_version=PLANNER_VERSION,
                 tokenizer_id=token_counter.tokenizer_id if token_counter is not None else None,
+                token_budget=settings.dense_unit_token_budget,
+                generation=DENSE_GENERATION,
             ),
         )
         retriever = HybridRetrieverImpl(

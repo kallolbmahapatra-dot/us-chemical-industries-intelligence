@@ -117,6 +117,7 @@ class IndexingConfig:
     serializer_version: str
     planner_version: str
     tokenizer_id: str | None
+    token_budget: int | None = None
     provider: str = "iit"
     environment_slug: str = "prod"  # AMB-08 D05: the single CII environment
     generation: int = 1
@@ -213,6 +214,23 @@ class IndexServiceImpl:
     def dense_config(self, index_id: IndexId) -> DenseConfig:
         return self._manifest(index_id).dense_config
 
+    def configured_dense_config(self) -> DenseConfig:
+        """The dense identity a new index of this deployment would record (model fields from the
+        configured embedding are not part of it; compare generation-defining fields only)."""
+        config = self._config
+        return DenseConfig(
+            provider=config.provider,
+            model_id="configured",
+            dimension=1,
+            preprocessing_version=config.preprocessing_version,
+            serializer_version=config.serializer_version,
+            planner_version=config.planner_version,
+            tokenizer_id=config.tokenizer_id,
+            layout=config.layout,
+            generation=config.generation,
+            token_budget=config.token_budget,
+        )
+
     def serving_index(self) -> IndexManifestRecord:
         manifest = self._repo.serving_manifest()
         if manifest is None:
@@ -231,6 +249,7 @@ class IndexServiceImpl:
             tokenizer_id=config.tokenizer_id,
             layout=config.layout,
             generation=config.generation,
+            token_budget=config.token_budget,
         )
 
     @staticmethod
@@ -374,6 +393,7 @@ class IndexServiceImpl:
             plan.planner_version != dense.planner_version
             or plan.serializer_version != dense.serializer_version
             or plan.tokenizer_id != dense.tokenizer_id
+            or (dense.token_budget is not None and plan.token_budget != dense.token_budget)
         ):
             return "dense_plan_generation_mismatch"
         if dense.layout is DenseLayout.single_vector and len(plan.units) != 1:

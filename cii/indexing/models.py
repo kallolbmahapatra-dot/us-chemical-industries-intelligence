@@ -45,6 +45,10 @@ class DenseConfig(ContractModel):
     layout: DenseLayout
     layout_status: Literal["open_owner_gate"] = "open_owner_gate"
     generation: int = Field(ge=1)
+    # The dense-unit token budget the plans of this index were made with (added 2026-11-30; the
+    # c2_v1_e1 manifest predates it and reads as None). Plans record it too; build refuses a plan
+    # whose budget differs, so two generations that differ only in budget are never mixed.
+    token_budget: int | None = Field(default=None, ge=1)
     score_aggregation: str = "max"  # dense-unit roll-up rule; an open gate (D06 item 6)
     collection_contract: str = COLLECTION_CONTRACT
 
