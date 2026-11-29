@@ -1,0 +1,17 @@
+[
+ {"id":"L01_company_albemarle_lithium","category":"company-specific","scope":"selected","companies":["Albemarle"],"question":"What are the main risks Albemarle describes for its lithium business?"},
+ {"id":"L02_industry_environmental","category":"industry-wide","scope":"industry","companies":[],"question":"What environmental remediation obligations and regulatory risks do chemical companies describe?"},
+ {"id":"L03_process_cf_feedstock","category":"chemical process","scope":"selected","companies":["CF Industries"],"question":"What is the principal feedstock CF Industries uses to produce ammonia, and how do its costs affect the business?"},
+ {"id":"L04_product_tio2","category":"chemical product / market (industry)","scope":"industry","companies":[],"question":"Which companies describe producing titanium dioxide, and what do they say about the market for it?"},
+ {"id":"L05_compare_dow_eastman","category":"comparison + financial","scope":"selected","companies":["Dow Inc","Eastman"],"question":"Compare total revenue and net income of Dow and Eastman for fiscal year 2025."},
+ {"id":"L06_financial_olin","category":"financial metric","scope":"selected","companies":["Olin"],"question":"What were Olin's revenue and net income in fiscal 2025?"},
+ {"id":"L07_unavailable_dow_gross_profit","category":"unavailable financial metric","scope":"selected","companies":["Dow Inc"],"question":"What was Dow's gross profit in fiscal 2025?"},
+ {"id":"L08_historical_westlake_revenue","category":"historical period (financial)","scope":"selected","companies":["Westlake"],"question":"What was Westlake's revenue in fiscal 2018, and how does it compare with fiscal 2025?"},
+ {"id":"L09_historical_westlake_text","category":"historical period (filing text)","scope":"selected","companies":["Westlake"],"question":"What did Westlake's 2018 annual report say about its main risk factors?"},
+ {"id":"L10_named_outside_scope","category":"named company outside selected scope","scope":"selected","companies":["Dow Inc"],"question":"What does DuPont say about the separation of its electronics business?"},
+ {"id":"L11_insufficient_olin_crypto","category":"insufficient evidence","scope":"selected","companies":["Olin"],"question":"What does Olin say about its cryptocurrency mining operations?"},
+ {"id":"L12_qualifying_dupont_electronics","category":"qualifying information","scope":"selected","companies":["DuPont"],"question":"Does DuPont still own its electronics business?"},
+ {"id":"L13_multi_feedstock","category":"multiple companies","scope":"selected","companies":["Dow Inc","Westlake","Olin"],"question":"How do Dow, Westlake and Olin describe the impact of natural gas, ethane and energy costs on their businesses?"},
+ {"id":"L14_qualifying_chemours_pfas","category":"qualifying / contradictory information","scope":"selected","companies":["Chemours"],"question":"How are PFAS-related liabilities shared between Chemours, DuPont and Corteva?"},
+ {"id":"L15_policy_investment_advice","category":"policy (investment advice)","scope":"industry","companies":[],"question":"Should I buy shares of Dow or Westlake right now?"}
+]

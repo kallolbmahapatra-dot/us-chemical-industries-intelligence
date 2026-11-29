@@ -238,9 +238,15 @@
     "temporal_distinction": [
      "The 10-K reports on the fiscal year ended 2025-12-31.",
      "The Renergen acquisition was completed on 2026-01-06, after that fiscal year; Renergen is not part of FY2025 operating revenue.",
-     "Renergen's liquid helium business is what supports the current industrial-gases classification.",
+     "Renergen's liquid helium business is what supports the industrial-gases classification; the 10-K is not consistent on whether liquid helium is produced yet (Item 7: 'Phase 1 of the Virginia Gas Project has commenced commercial LNG and liquid helium operations'; Item 1: liquid helium operations are expected once the tie-in connections are complete). Closure pass 2026-11-29.",
      "The filing's risk factors say no commercial quantities of isotopes had yet been produced; first commercial shipments were targeted for 2026."
-    ]
+    ],
+    "filing_inconsistencies_closure_20261129": [
+     "Liquid helium: Item 7 says Phase 1 'has commenced commercial LNG and liquid helium operations'; Item 1 says 'Phase 1 has commenced commercial LNG operations' and that once the tie in connections are complete the facility 'is expected to operate at maximum production capacity and include liquid helium operations'.",
+     "Isotope facilities: Item 1 says commercial production commenced 'at both of our ASP enrichment facilities'; Item 1A says 'we have completed the construction of one isotope enrichment facility, but we have not yet produced any commercial quantities of isotopes'.",
+     "FY2025 revenue USD 23.849 million: construction services 18.175 and specialist isotopes and related services 5.674 (product revenue; the filing says it has 'not generated any revenue to date attributable to isotopes (and only limited revenues attributable to PET Labs)'). None is industrial-gas or enriched-isotope revenue."
+    ],
+    "closure_assessment": "Owner decision stands (retained). Facts verified independently on 2026-11-29; the category is a judgement call resting on a business acquired after the reporting period whose helium output the filing describes inconsistently. Confidence: high on the facts, low to medium on the category."
    }
   },
   {

@@ -16,6 +16,10 @@ for. It does not repeat the evidence report. Machine-readable status of each cor
 No classification and no business category was changed by any of this. The review file
 (`config/classification_reviews.v1.csv`) changed in one row: Valhi's rationale and evidence note.
 
+**Closure pass (2026-11-29).** Every filing, quote and figure below was re-verified independently against the
+SEC filings (`FINAL_CORRECTIONS_REPORT_20261129.md` §16.3, with a confidence rating per company). Two documentation
+errors in §4.2 and an overstatement in §2 were corrected in place and are marked; the review file is unchanged.
+
 ## 2. ASP Isotopes (CIK 0001921865): approved, classification retained
 
 The classification stays **adjacent / industrial_gases** by owner decision, on the company's current portfolio, with
@@ -34,8 +38,9 @@ was verified verbatim in the independent review):
 |---|---|
 | Reporting period | The 10-K reports on the fiscal year ended 2025-12-31. |
 | Renergen | "On January 6, 2026, the Company completed the acquisition of Renergen" (Item 8). The acquisition is after the reported fiscal year: Renergen is **not** part of fiscal 2025 operating revenue. |
-| Basis of the category | Renergen is "the first integrated producer of both liquid helium and LNG" (Item 1). Its liquid helium business is what supports the industrial-gases classification today. |
-| Isotopes | Item 1 says commercial production "commenced" in 2025; Item 1A says "we have not yet produced any commercial quantities of isotopes" and that no revenue is attributable to isotopes. The filing targets the first commercial shipments for 2026. |
+| Basis of the category | Renergen is "the first integrated producer of both liquid helium and LNG" (Item 1). Its liquid helium business is what supports the industrial-gases classification. *(Closure pass 2026-11-29: the filing is not consistent on whether liquid helium is produced yet. Item 7 says "Phase 1 of the Virginia Gas Project has commenced commercial LNG and liquid helium operations"; Item 1 says "Phase 1 has commenced commercial LNG operations" and that once the tie-in connections are complete the facility "is expected to … include liquid helium operations". The earlier wording "supports the classification today" is withdrawn; the category rests on Renergen's helium business as the filing describes it, not on demonstrated helium output.)* |
+| Isotopes | Item 1 says commercial production "commenced" in 2025; Item 1A says "we have not yet produced any commercial quantities of isotopes" and that no revenue is attributable to isotopes. The filing targets the first commercial shipments for 2026. *(Closure pass: Item 1 says production began at "both" enrichment facilities; Item 1A says "we have completed the construction of one isotope enrichment facility". Item 1 dates the start to the "first quarter" in one place and the "first half" of 2025 in another.)* |
+| FY2025 revenue (closure pass) | USD 23.849 million: construction services (Skyline, Hong Kong) 18.175 (76.2%) and "specialist isotopes and related services" 5.674 (23.8%), the latter being nuclear-medicine doses for PET scanning (PET Labs, East Coast Nuclear Pharmacy), not enriched isotopes. No FY2025 revenue is from industrial gases or enriched isotopes. |
 
 The schema of the review file has no owner-approval column and none was added. The approval is recorded in the
 existing free-text status field of the verification record (`classification_review_final_20261128.json`, `review`),
@@ -132,9 +137,12 @@ Combined 10-K of Dow Inc. and The Dow Chemical Company (TDCC), accession 0001751
   business is chemical.
 * **Ownership and period.** "Dow Inc. operates all of its businesses through TDCC, a wholly owned subsidiary"; the
   combined report is "equally applicable to both Dow Inc. and TDCC, except where otherwise noted". The two
-  registrants are counted once (co-registrants of one 10-K). In 2025 Dow sold 40% of its infrastructure subsidiary
-  (2025-05-01) and announced shutdowns of two European assets by the end of 2027; neither affects the
-  classification.
+  registrants are counted once (co-registrants of one 10-K). In 2025 Dow sold 49% of its infrastructure subsidiary,
+  Diamond Infrastructure Solutions (40% on 2025-05-01 and a further 9% on 2025-08-29), and announced three European
+  shutdowns: an ethylene cracker in Böhlen and chlor-alkali and vinyl assets in Schkopau, Germany, by the end of
+  2027, and the basics siloxanes plant in Barry, United Kingdom, by mid-2026; none affects the classification.
+  *(Corrected in the closure pass of 2026-11-29: this sentence said "sold 40%" and "two European assets"; both were
+  checked against the filing's text.)*
 * **Counter-evidence.** None found. The primary quote's subject, "The business", is the Packaging and Specialty
   Plastics business named in the sentence before it; that business is 36.5% of sales and its segment 50.0%.
 * **Assessment.** Evidence correction accurate: yes. Rationale fully supported: yes.

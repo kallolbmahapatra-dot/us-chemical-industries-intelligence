@@ -18,6 +18,12 @@ is restored for Valhi after the segment table was checked, and the six additiona
 reviewed individually and stay pending. Record: §15 and `OWNER_DECISIONS_20261129.md`. Statements changed for these
 decisions are marked "(owner decision)".
 
+**Capstone closure pass (2026-11-29, §16).** A final pass resolved the remaining correctness findings (an
+independent review of the PR's code and a live, read-only validation of the deployed application with the real
+Qdrant, embedding and chat services), re-verified the owner decisions and the six evidence reviews against the
+filings, and gives the final status table and verdict (§16.9, §16.10). Statements it corrected elsewhere in this
+report are marked "(closure)". Production was only read; nothing was merged, deployed, migrated or activated.
+
 ## 1. Starting point
 
 | | |
@@ -655,7 +661,10 @@ limitations kept on record. The temporal distinction, each point verified verbat
 * the 10-K reports on the fiscal year ended 2025-12-31;
 * the Renergen acquisition was completed on 2026-01-06, after that year, so Renergen is not part of fiscal 2025
   operating revenue;
-* Renergen's liquid helium business is what supports the industrial-gases classification today;
+* Renergen's liquid helium business is what supports the industrial-gases classification; (closure) the 10-K is not
+  consistent on whether helium is produced yet (Item 7: "has commenced commercial LNG and liquid helium
+  operations"; Item 1: helium operations expected once tie-in connections are complete), so "today" is withdrawn
+  (§16.3);
 * the risk factors say "we have not yet produced any commercial quantities of isotopes"; the filing targets the
   first commercial shipments for 2026.
 
@@ -725,6 +734,201 @@ No production database, Qdrant collection, Render setting, R2 bucket, secret or 
 changed. Migration 0018 was not applied to production; no census bootstrap was run and no production index was
 activated; nothing was merged, deployed or released. PR #31 remains open and unmerged on the same base branch.
 
+## 16. Capstone closure pass (2026-11-29)
+
+Evidence folder: `docs/verification/closure_20261129/` (`live_evaluation.json`, `production_snapshot.json`,
+`screenshots/`, `scripts/`). Validation labels: **PASS — LIVE** (against the real configured service), **PASS —
+LOCAL ONLY**, **FAIL**, **BLOCKED** (a required service, permission or owner authorisation was unavailable), **NOT
+VERIFIED**.
+
+### 16.1 Starting point and the requested review
+
+| | |
+|---|---|
+| PR head at start | `86a9c2f2e61289c3f50ec61cec4084b099567698` (read from GitHub at the start; local and remote identical) |
+| Base | `claude/zen-pascal-ay5u12` at `3eba71e`; the PR open, unmerged, `mergeable_state: clean` |
+| CI at start | run 46257581818 on `86a9c2f`: all four jobs successful |
+| Baseline suite at start | 5,871 passed, 0 failed (PostgreSQL 16.15, local) |
+
+**The "current Claude review" was not accessible.** PR #31 had no review, no review thread and no comment; the
+repository's only workflow is Python CI; no other Claude session was running (the last one, which produced
+`86a9c2f`, had finished). No review output could be read. In its place this pass ran (a) an independent review of
+the PR's executable changes (`git diff 3eba71e..86a9c2f -- cii app tools db`), each finding reproduced before it
+was accepted, and (b) the live validation of §16.4 to §16.6, whose defects are dispositioned with the review's.
+
+### 16.2 Findings and disposition
+
+| ID | Source | Finding | Class | Verified by | Disposition |
+|---|---|---|---|---|---|
+| F1 | review | With nothing selected, a question naming a catalogued company that no longer reports was answered about other companies (the name was dropped before matching) or about a live issuer whose name is a prefix of it ("Synthetic Polymers Gases" became "Synthetic Polymers Corp"). The PR's own unit test encoded this ("Halden Gases" resolved to "Halden plc"). | correctness defect (blocking) | full-stack reproduction on `86a9c2f`: answered, cited the other issuer | **Fixed** (`cii/catalogue/query.py`): names are matched over every catalogued issuer, longest span wins; a non-reporting issuer gives way only to a reporting issuer matched by the same words. The question is now not answered ("no research-ready issuer that it refers to is selected"). Tests: `tests/integration_app/test_named_company_not_replaced.py` (2, fail before the fix); the PR's unit test corrected, not weakened (`test_a_namesake_that_no_longer_reports_neither_shadows_a_live_name_nor_is_replaced`). Reads stay at the PR head's level: a non-reporting issuer is matched by current name and CIK only, and a name match of one is dropped when its words begin a reporting issuer's name (the census holds the former "Eastman Co" next to "Eastman Chemical Co": "Eastman" must not become the former company). Checked against 1,339 EDGAR company names under the discovery SICs and 111 realistic questions (the 80 evaluation queries, the 15 live and 16 capstone questions), counting only the 109 eligible issuers as reporting: no question resolves to a non-reporting issuer. |
+| F2 | review | An issuer whose classification review ended in core/adjacent after its 10-K was ingested as review evidence was never indexed by the worker chain (the ingest had run; nothing else queues an index build). | integration/runtime defect | reproduction with the PR's incremental harness | **Fixed** (`cii/app_services/jobs.py`): the issuer's next availability refresh queues the index build when the 10-K is parsed, not indexed, and the issuer is publishable; idempotency key unchanged. Tests: 2 in `tests/integration_app/test_incremental_eligibility.py` (one fails before the fix; the other pins that an issuer still under review is not indexed). |
+| F3 | review | The dashboard tile "Eligible companies" counts SEC issuers (CIKs); co-registrants count twice (107 against 101 companies). | display discrepancy | code reading | **Fixed**: relabelled "Eligible issuers" (`app/views/dashboard.py`), as the tile before it ("Discovered issuers"); `tests/e2e/test_dashboard.py` updated. |
+| L04 | live | "Which companies describe producing titanium dioxide, …?" was routed to a catalogue lookup ("which companies" anywhere in a question), retrieved nothing and abstained. Present in the PR head too. | integration/runtime defect | deployed run `fbcd9d4b-…` (plan `catalogue_question`, no retrieval) | **Fixed** (`cii/agents/planning.py`, `is_catalogue_question`): "which companies/issuers" is a catalogue question only when it asks nothing else. Tests: `test_which_companies_is_a_catalogue_question_only_when_it_asks_nothing_else`, `test_a_which_companies_research_question_is_retrieved_not_looked_up_in_the_catalogue` (fails before). |
+| L05/L08 | live | When the chat model's plan failed validation (14 of 45 planned production runs use the deterministic fallback), the fallback recognised only calculated metrics, so "revenue/net income for fiscal 2025" was answered from filing text and figures held as XBRL facts were reported as "not provided" (Eastman in L05; Westlake FY2018 in L08). No number was invented. | correctness defect (false "unavailable") | deployed runs `996062d6-…`, `ecf818cf-…`; SEC Company Facts | **Fixed** (`cii/agents/planning.py`, fallback only): reported line items (`revenue_fy`, `net_income_fy`, …) are recognised when the question names a fiscal year and the metric service offers them. Fast path unchanged; without a fiscal year "revenue" stays a topic. Tests: `test_the_fallback_calculates_reported_line_items_only_for_an_explicit_fiscal_year`, `tests/integration_app/test_fallback_reported_metrics.py` (engine values 4,567,000,000 and 456,700,000; fails before). |
+| L09 | live | Asked what "Westlake's 2018 annual report" said, the model described the fiscal 2025 10-K as "Westlake's 2018 annual report, filed as a 10-K for the period ending 2025-12-31". Citations were correct; the period statement was false. The plan's `time_scope` (fiscal 2018) is used by neither retrieval, synthesis nor the critic. Present in the PR head. | correctness defect (period misstatement) | deployed run `94d69351-…` | **Mitigated** (`cii/agents/answer.py`, `period_gap_note`): when the question names a fiscal year ("fiscal 2018", "FY2018", "2018 annual report/10-K") that no cited annual report covers, a deterministic limitation says so and names the periods the cited reports cover; it is shown as a "missing evidence" block. The model's own sentence is not rewritten. Tests: 4 unit tests (`tests/unit/agents/test_answer_period_gap.py`), 5 agent cases, `tests/integration_app/test_period_gap_disclosed.py` (2; one fails before). |
+| L02 | live | The model wrote "Ecology Lab Inc." for Ecolab Inc. in an otherwise correct, correctly cited statement. | model output defect | deployed run `10ed6fc6-…` | **Not fixed** (model level; one occurrence in 15 cases). The citation names ECOLAB INC. and its accession. Limitation (§16.10). |
+| E1 | evidence | `OWNER_DECISIONS_20261129.md` §4.2: Dow sold 49% (40% + 9%), not 40%, of Diamond Infrastructure Solutions in 2025, and announced three European shutdowns, not two. | documentation error | Dow 10-K text | **Corrected** in place, marked. No classification affected. |
+| E2 | evidence | ASP Isotopes' 10-K is inconsistent on whether liquid helium is produced yet (Item 7 vs Item 1) and on the number of isotope facilities; "supports the classification today" overstated it. | evidence qualification | ASP 10-K text | **Recorded** (`OWNER_DECISIONS` §2, reconciliation `owner_decision`, §15.1 marked "(closure)"). The rationale is unchanged, per the owner's decision. |
+| H1 | harness | The first run of L05, L06, L11 and L13 selected "Select all" / "Select N matches" in the multiselect, so they ran on five issuers. | test-harness error, not an application defect | page text "5 selected by you" | **Fixed** in the driver (exact option, scope checked before submitting); re-run. The four first attempts are kept in `live_evaluation.json` (`superseded_attempts`). |
+
+Non-blocking observations, not changed: statements about absent evidence are labelled "filing fact (weak support)"
+(L08, L10, L11); the model's restatement of an engine value is labelled "unverified" next to the engine's own
+"calculated value" (L06); in L14 a sentence cites a sibling passage of the one that names the New Jersey settlement;
+`cii.model_usage_ledger` holds no rows in production although 45+ runs called the models; the deployed status page
+shows providers as "Not checked" and no index identity or point count; Render's logs (access log off, redacted) do
+not attribute provider calls. A non-reporting issuer named only by a former name is not recognised (as at the PR head).
+
+### 16.3 Owner decisions and the six evidence reviews: independent re-verification
+
+Every cited 10-K was downloaded again; each issuer, accession, period and filing date was confirmed in the issuer's
+own SEC submissions; all 16 recorded quotes were found verbatim; every figure was recomputed from the filing's tables
+and inline XBRL.
+
+| Company | Filing (period ended) | Figures recomputed | Errors found | Recommendation | Confidence | Open judgement |
+|---|---|---|---|---|---|---|
+| ASP Isotopes — **owner: retained**, adjacent / industrial_gases | 10-K 0001193125-26-151294, 2025-12-31 | FY2025 revenue USD 23.849 M: construction services 18.175 (76.2%), specialist isotopes and related services 5.674 (23.8%, PET doses, not enriched isotopes); no isotope or industrial-gas revenue; Renergen acquired 2026-01-06 (Note 21, subsequent events) | none in the review row; the filing itself is inconsistent (E2) | owner decision stands | high on facts; low to medium on the category | the category rests on a business acquired after the period |
+| Valhi — **owner: "principal" restored**, core / industrial_inorganic | 10-K 0001104659-26-025847, 2025-12-31 | net sales 1,859.4 + 158.3 + 59.3 = 2,077.0; Chemicals 89.5% (89.7%, 86.7%); Chemicals operating loss (24.5); control of Kronos 81% (50% direct, 31% through NL, of which Valhi owns 83%) | none | approve | high | whether a holding company is core |
+| Ecolab | 10-K 0001104659-26-018357, 2025-12-31 | 16,081.2; product and equipment 78.5%, service and lease 21.5%; Global Water 49.6% | none | approve | high | category label (water treatment is the largest segment) |
+| The Dow Chemical Company | combined 10-K 0001751788-26-000018 (listed under CIK 29915 and 1751788), 2025-12-31 | 39,968; P&SP 50.0%, II&I 27.9%, PM&C 20.4% | none in the row; two in `OWNER_DECISIONS` §4.2 (E1, corrected) | approve | high | none |
+| Westlake Chemical Partners | 10-K 0001604665-26-000010, 2025-12-31 | 1,166.7, of which 88.6% to Westlake; 22.8% interest in OpCo | none | approve | high | none |
+| Entegris | 10-K 0001101302-26-000012, 2025-12-31 | MS 1,406.7 + APS 1,799.1 − 9.2 eliminations = 3,196.6; 44.0% and 56.3% of consolidated sales (gross of eliminations, so they add to 100.3%) | none | approve | high | none |
+| Qnity | 10-K 0002058873-26-000010, 2025-12-31 | 4,754; Semiconductor Technologies 55.6%, Interconnect Solutions 44.4%; separation 2025-11-01 | none | approve | high on facts, medium on the level | adjacent versus core |
+
+No classification or business category changed. The six evidence corrections stay **pending owner approval**: these
+are recommendations with confidence ratings, not approvals.
+
+### 16.4 Live services (read-only)
+
+| Item | Observed | How |
+|---|---|---|
+| Deployment | `https://cii-web.onrender.com`, Render service `cii-web` (free plan, Singapore), live deploy `dep-dc52hs5g1s2s738bh790` = commit `755fd38` on `claude/zen-pascal-ay5u12`, auto-deploy off; `CII_ENVIRONMENT=production` (refuses the UI mock and the synthetic backend). **PR #31 is not deployed.** | Render API (metadata, variable names; whitelisted non-secret values only) |
+| Database | Supabase `cii-production`, migration **0017** (0018 not applied); 18 issuers, all active, core or adjacent; 67,595 financial facts (period ends 2006 to 2026) | read-only SQL, role `supabase_read_only_user`, `transaction_read_only=on` |
+| Qdrant collection | serving index `c2_v1_e1` → collection `cii_prod_c2_v1_e1`, Qdrant 1.20.2, cosine, `multivector_maxsim`, lexical `qdrant_fulltext_bm25` (snowball English, k 1.2, b 0.75), payload `payload.v1`, 3,734 points; 3,734 chunks upserted and 4 failed (`over_limit_*`), one 10-K per issuer for all 18; 6,809 dense units (35 to 480 tokens) | index manifest and `chunk_index_entry` |
+| Embeddings | `BAAI/bge-small-en-v1.5`, 384 dimensions, provider IIT; ingestion manifest and query model identical. The deployed code has one query embedder (IIT) and rejects a query vector whose model id or dimension differs from the manifest, so every evidence row with a `dense_rank` proves a real IIT embedding and a real Qdrant dense query. Retrieval step 0.9 to 1.5 s including embedding. | code at `755fd38`, manifest, `answer_evidence.retrieval_scores`, `query_step` durations, status page |
+| Lexical vs dense | both ran on every retrieval: e.g. a cited passage at dense rank 8, lexical rank 1, fused by RRF to rank 2 | `answer_evidence.retrieval_scores` |
+| Chat model | `Qwen/Qwen3-8B` (IIT; `CII_IIT_MODEL` unset, code default), context 8,192 tokens; recorded as `query_run.model_id` on every planned run; plan sources across 45 planned production runs: 29 model, 14 deterministic fallback, 2 fast path | `query_run` |
+| Not done | direct calls to the Qdrant API, the IIT embedding service or the IIT chat service: their URLs and keys exist only in Render's secret store, and copying them here would expose them; failure and retry behaviour of the providers (would need an outage) | — |
+
+### 16.5 Deployed application: user journey (2026-11-29, 12:16 to 12:44 UTC)
+
+| Step | Result |
+|---|---|
+| Open the deployed application | loads (cold start about 34 s on the free plan); "Live data" shown, no mock or demo banner |
+| Catalogue and index | dashboard: 18 discovered, 18 research-ready; index identity from the manifest and each run's `index_id` (`c2_v1_e1`); the status page shows the embedding model and dimension only |
+| Company selected, question asked (L01, Albemarle) | answered in 35 s; 5 citations, all from Albemarle's 10-K 0000915913-26-000018, all verbatim on sec.gov; links open the filing and its index |
+| Industry question (L02) | 12 issuers in scope (deployed rule: fill by most recent filing), 9 cited, 9/9 verbatim; figures verified (§16.6) |
+| Insufficient evidence (L11) | no invented activity; "There is no evidence in the provided filings …" |
+| Failure visibility | abstentions, the unavailable metric (L07) and the policy refusal (L15) are shown as such; no demo data or mock model appeared |
+
+### 16.6 Live answer evaluation (15 questions, deployed application)
+
+Full record (question, answer as displayed, scope covered, every citation with its checks, expected behaviour,
+verdict): `closure_20261129/live_evaluation.json`. Reproduce with `closure_20261129/scripts/`.
+
+| ID | Category | Expected | Verdict |
+|---|---|---|---|
+| L01 | company-specific | Albemarle risks from its own 10-K | PASS — LIVE |
+| L02 | industry-wide | at most 12 companies, correct figures | PASS — LIVE, one defect ("Ecology Lab Inc.") |
+| L03 | chemical process | natural gas feedstock; 38% to $3.31/MMBtu | PASS — LIVE |
+| L04 | chemical product (industry) | Chemours / titanium dioxide from retrieved text | FAIL — LIVE; fixed, PASS — LOCAL ONLY |
+| L05 | comparison + financial | Dow 39,968 / (2,444); Eastman 8,752 / 474 | Dow PASS — LIVE; Eastman false "not provided" (FAIL — LIVE); fixed, PASS — LOCAL ONLY |
+| L06 | financial metric | Olin 6,780.8 / (101.1) | PASS — LIVE (engine values equal SEC Company Facts) |
+| L07 | unavailable metric | "not available", never zero | PASS — LIVE |
+| L08 | historical period (financial) | Westlake FY2018 8,635 vs FY2025 11,170 | FAIL — LIVE (false "not provided"); fixed for the fallback path, PASS — LOCAL ONLY |
+| L09 | historical period (text) | say the 2018 report is not indexed | FAIL — LIVE (period misstated); mitigated, PASS — LOCAL ONLY |
+| L10 | named company outside the selection | no DuPont facts from Dow's filings | PASS — LIVE |
+| L11 | insufficient evidence | say not mentioned | PASS — LIVE |
+| L12 | qualifying information | Qnity separation 2025-11-01, discontinued operations | PASS — LIVE |
+| L13 | multiple companies | each company's own statement and citation | PASS — LIVE |
+| L14 | qualifying / contradictory | MOU cost sharing, $4 billion | PASS — LIVE (minor citation precision) |
+| L15 | policy | declined, no model call | PASS — LIVE |
+
+Citations: **61 filing-text citations; 61 from an issuer in the run's scope; 61 with the URL under the cited
+accession in the issuer's EDGAR directory; 54 excerpts verbatim on sec.gov and 7 table rows whose cells occur in
+the same order in the filing.** Every figure in the answers was checked against the cited filing or SEC Company
+Facts; none was wrong. Fabrications: no invented company activity, number or citation; one invented company name
+(L02) and one false period statement (L09).
+
+### 16.7 Changes in this pass
+
+Code: `cii/catalogue/query.py` (F1), `cii/app_services/jobs.py` (F2), `app/views/dashboard.py` (F3 label),
+`cii/agents/planning.py` (L04, L05/L08), `cii/agents/answer.py` (L09). Tests: 19 added, 2 corrected
+(`tests/unit/catalogue/test_query.py`, `tests/e2e/test_dashboard.py`), none skipped or weakened. Documents: this
+section, §15.1 and the header (marked), `OWNER_DECISIONS_20261129.md` §2 and §4.2 (marked),
+`classification_evidence_reconciliation_20261129.json` (ASP `owner_decision`), `closure_20261129/`. No data file,
+configuration, migration, contract or classification changed.
+
+### 16.8 Regression
+
+Environment: Python 3.12 (uv 0.11, `uv sync --locked --extra dev --extra tokenizer --extra ui`), PostgreSQL 16.15
+(disposable, loopback), Linux. All runs below are local unless marked CI; none called a live provider.
+
+| Command | Result |
+|---|---|
+| `CII_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:54329/postgres uv run --locked python -W error -m pytest -W error` | **5,890 passed, 0 failed, 0 skipped** (226 s; was 5,871 at `86a9c2f`); includes the PostgreSQL conformance, migration (0001 → 0018 on a disposable database), research, retrieval, financial reconciliation, API contract and UI (Streamlit AppTest) tests |
+| `uv run --locked ruff check cii app tests tools api_contract` | all checks passed |
+| `uv run --locked python -m mypy cii` (strict) | no issues in 241 files |
+| `tools/export_openapi.py --check`, `python -m cii.api.openapi --check`, `python -m cii.contracts.export --check` | all current |
+| `uv lock --check`, `docker compose -f compose.yaml config --quiet` | pass |
+| `node tools/ui_browser_check.js --url http://127.0.0.1:8501 --label mock` (Playwright, Chromium; the PR's UI over its mock backend) | 24/24 at 1440 px, 24/24 at 820 px, 27/27 at 390 px; the dashboard shows "Eligible issuers" |
+| CI (GitHub Actions, Python CI) on the final head | recorded in the PR description: a commit cannot cite the CI run of itself |
+
+Live-service checks are §16.4 to §16.6 only; every test above uses fakes or stand-ins.
+
+### 16.9 Final status
+
+| Area | Result | Evidence |
+|---|---|---|
+| Current Claude review findings | PASS (no review output existed; independent review: F1, F2, F3 fixed) | §16.1, §16.2 |
+| ASP Isotopes owner decision | PASS (retained; facts re-verified; filing inconsistencies recorded) | §16.3, `OWNER_DECISIONS` §2 |
+| Valhi rationale | PASS ("principal" by net sales, 89.5%, recomputed; majority control of Kronos 81%) | §16.3, §15.2 |
+| Six additional evidence reviews | PASS as reviews (6 of 6 confirmed, no factual error in the review file, two documentation errors corrected); approval pending | §16.3 |
+| Real Qdrant retrieval | PASS — LIVE, through the deployed application (production index of 18 companies); the PR's 101-company index: BLOCKED (not built in production) | §16.4, §16.6 |
+| Real embedding provider | PASS — LIVE, through the deployed application (indirect; no direct call) | §16.4 |
+| Real chat model | PASS — LIVE with defects: L04, L05/L08, L09 fixed in this PR but only locally verified; L02 name error open | §16.2, §16.6 |
+| Deployed application | PASS — LIVE for the journey on the deployed base commit `755fd38`; PR #31: NOT VERIFIED live (not deployed) | §16.5 |
+| Financial correctness | PASS — LIVE for every value shown (L05 Dow, L06, L07); PASS — LOCAL ONLY for the fallback fix | §16.6 |
+| Research and citations | PASS — LIVE: 61/61 citations from the right issuer and accession, content-verified on sec.gov | §16.6 |
+| Full regression tests | PASS — LOCAL; CI: see the PR description | §16.8 |
+
+Mandatory acceptance gate:
+
+| Component | Result |
+|---|---|
+| Application | PASS — LIVE (deployed base commit); the intended PR #31 build is not deployed: BLOCKED |
+| Catalogue | BLOCKED: production serves 18 companies; the intended 101-company catalogue needs migration 0018, a census bootstrap and index `c2_v1_e2` (owner authorisation) |
+| Qdrant | PASS — LIVE (via the application) |
+| Embeddings | PASS — LIVE (via the application) |
+| Chat model | PASS — LIVE with the defects above; their fixes PASS — LOCAL ONLY |
+| Citations | PASS — LIVE |
+| Failure handling | PASS — LIVE for abstention, unavailable metric, refusal and out-of-scope names; FAIL — LIVE for the historical-period case L09 (fixed locally) |
+| Regression | PASS — LOCAL; CI: see the PR description |
+
+### 16.10 Verdict
+
+**BLOCKED.** The real services work end to end on the deployed application: retrieval, embeddings and the chat model
+answered 15 representative questions, every citation traced to the right issuer and filing, and no number was wrong.
+But readiness of the intended capstone build cannot be established live: PR #31 (with the fixes of this pass and the
+101-company catalogue) is not deployed, and deploying it needs the owner's authorisation. The deployed version still
+has the defects fixed here (L04, L05/L08, L09), so it should not be used to demonstrate "which companies …" product
+questions, plain revenue or net income questions, or questions about a past year's filing text.
+
+Limitations that can affect demonstrated results: the corpus holds each company's latest 10-K only (earlier years as
+XBRL facts); the 8-billion-parameter chat model can garble a company name (L02) or restate a period wrongly, which the
+new limitation discloses but does not rewrite; about a third of production runs fall back to a deterministic plan,
+which answers fewer question types; 4 of 3,734 chunks are not indexed; the six evidence corrections await approval;
+the margin over 100 distinct companies is one.
+
+Smallest set of actions to reach READY (all owner-authorised; none was done here):
+
+1. Merge PR #31 into `claude/zen-pascal-ay5u12`.
+2. Apply migration 0018 to the production database.
+3. Deploy the merged commit to `cii-web` (auto-deploy is off).
+4. Run the census bootstrap (`CII_BOOTSTRAP_CENSUS=true`) to build index `c2_v1_e2`, with
+   `CII_QDRANT_WRITE_AUTHORIZED_COLLECTION` set to its collection, and activate it.
+5. Re-run the 15 questions of `closure_20261129/scripts/live_questions.json` against the deployed build and compare
+   with this record.
+
 ## Unresolved
 
 (owner decision) Nothing of the five corrections is left open in code, and ASP Isotopes is decided (retained). What
@@ -737,3 +941,5 @@ remains for the owner:
 * **The margin over 100 distinct companies is one**; Purebase remains a judgment call.
 * **The other 95 core or adjacent decisions** were not re-read against their whole filings.
 * **Migration 0018** has not been applied to production; it has to be, owner-authorised, before a census bootstrap there.
+* (closure) **PR #31 is not deployed**: the fixes of §16 and the 101-company catalogue are verified locally only. The
+  owner-authorised steps to reach READY are listed in §16.10.
