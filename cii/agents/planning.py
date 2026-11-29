@@ -92,7 +92,18 @@ LATEST = re.compile(
     r"between\s+filings|since\s+the\s+(?:prior|previous|last)\s+(?:filing|10-?k|10-?q))\b",
     _F,
 )
-_FISCAL_YEAR = re.compile(r"\b(?:fy|fiscal(?:\s+year)?)\s*'?(20\d{2}|19\d{2})\b|\b(20\d{2})\s+fiscal\s+year\b", _F)
+_FISCAL_YEAR = re.compile(r"\b(?:fy|fiscal(?:\s+years?)?)\s*'?(20\d{2}|19\d{2})\b|\b(20\d{2})\s+fiscal\s+year\b", _F)
+# A list of years after a fiscal-year mention: "fiscal 2024 and 2025", "fiscal years 2018, 2020 and
+# 2025", "FY2018 vs FY2025". Ranges ("2018 to 2025") are not expanded: which years are meant is a guess.
+_FISCAL_YEAR_LIST = re.compile(
+    r"\b(?:fy|fiscal(?:\s+years?)?)\s*'?((?:19|20)\d{2})\b"
+    r"((?:\s*(?:,|and|&|or|vs\.?|versus|compared\s+(?:with|to))\s*(?:(?:fy|fiscal(?:\s+years?)?)\s*'?)?(?:19|20)\d{2}\b)*)",
+    _F,
+)
+_YEAR_IN_LIST = re.compile(r"(?:19|20)\d{2}")
+# A question that also asks for narrative context ("What did Dow say about the drivers of revenue in
+# fiscal 2025?"): the fallback adds a retrieval step next to the calculation.
+_QUALITATIVE = re.compile(r"\b(?:say|says|said|describe[sd]?|explain(?:s|ed)?|discuss(?:es|ed)?|drivers?|why|reasons?)\b", _F)
 _QUARTER = re.compile(r"\bq([1-4])\s*(?:fy)?\s*'?(20\d{2})\b|\b(20\d{2})\s*q([1-4])\b", _F)
 _LATEST_QUARTER = re.compile(r"\b(?:latest|most\s+recent|last)\s+quarter\b", _F)
 _YEAR = re.compile(r"\b(?:in|for|during)\s+(20\d{2})\b", _F)
@@ -176,7 +187,10 @@ def detect_period(question: str, basis: PeriodBasis | None) -> PeriodSpec:
     if _LATEST_QUARTER.search(question):
         return PeriodSpec(kind="latest_quarter")
     fiscal = _FISCAL_YEAR.search(question) or _YEAR.search(question)
-    if fiscal is not None and basis is not PeriodBasis.INSTANT:
+    if fiscal is not None:
+        # INSTANT metrics too: a fiscal-year spec resolves to the balance sheet at that fiscal-year
+        # end (H §10.5; cii.finance.periods). Review finding 2026-11-30: the year was dropped and
+        # the latest balance sheet answered a question about fiscal 2018.
         year_text = next(group for group in fiscal.groups() if group)
         return PeriodSpec(kind="fiscal_year", fiscal_year=int(year_text))
     if basis is PeriodBasis.INSTANT:
@@ -245,14 +259,19 @@ def fast_path(inputs: PlanningInputs) -> Plan | None:
     targets = inputs.targets
     if len(metrics) == 1 and len(targets) == 1 and not COMPARISON.search(inputs.question):
         metric = metrics[0]
-        period = detect_period(inputs.question, inputs.metric_basis.get(metric))
-        step = _step(
-            1,
-            "calculate_metric",
-            {"metric_id": metric, "issuer_cik": targets[0].cik, "period": _period_json(period)},
-            f"calculate {metric}",
-        )
-        return _plan(Intent.financial_metric, targets, inputs.question, [step])
+        # every fiscal year the question names (review finding 2026-11-30: "gross margin in fiscal
+        # 2018 and fiscal 2025" calculated fiscal 2018 only)
+        periods = _fallback_periods(inputs.question, inputs.metric_basis.get(metric))[:MAX_STEPS]
+        steps = [
+            _step(
+                n,
+                "calculate_metric",
+                {"metric_id": metric, "issuer_cik": targets[0].cik, "period": _period_json(period)},
+                f"calculate {metric}",
+            )
+            for n, period in enumerate(periods, start=1)
+        ]
+        return _plan(Intent.financial_metric, targets, inputs.question, steps)
     return None
 
 
@@ -288,10 +307,16 @@ _REPORTED_METRIC_KEYWORDS: dict[str, tuple[str, ...]] = {
 
 
 def _named_fiscal_years(question: str) -> list[int]:
-    """The fiscal years the question names explicitly ("fiscal 2018", "FY2025"), in its order."""
+    """The fiscal years the question names explicitly ("fiscal 2018", "FY2025", "fiscal 2024 and
+    2025", "fiscal years 2018, 2020 and 2025"), in its order, without repeats."""
     years: list[int] = []
+    found: list[tuple[int, int]] = []
+    for match in _FISCAL_YEAR_LIST.finditer(question):
+        for year in _YEAR_IN_LIST.findall(match.group(0)):
+            found.append((match.start(), int(year)))
     for match in _FISCAL_YEAR.finditer(question):
-        year = int(next(group for group in match.groups() if group))
+        found.append((match.start(), int(next(group for group in match.groups() if group))))
+    for _position, year in sorted(found, key=lambda pair: pair[0]):
         if year not in years:
             years.append(year)
     return years
@@ -337,19 +362,26 @@ def fallback_plan(inputs: PlanningInputs, *, industry_scope: list[IssuerRef] | N
     comparison = bool(COMPARISON.search(question))
     if metrics and targets:
         if (comparison or len(targets) >= 2) and 2 <= len(targets) <= 5:
-            periods = _fallback_periods(question, inputs.metric_basis.get(metrics[0]))
+            # one comparison per distinct period, each with the metrics that period applies to: a
+            # balance-sheet metric and a flow metric need different periods when no year is named
+            # (review finding 2026-11-30: the first metric's basis was used for every metric)
+            groups: dict[str, tuple[PeriodSpec, list[str]]] = {}
+            for metric in metrics[:6]:
+                for period in _fallback_periods(question, inputs.metric_basis.get(metric)):
+                    key = repr(sorted(_period_json(period).items()))
+                    groups.setdefault(key, (period, []))[1].append(metric)
             compare_steps = [
                 _step(
                     n,
                     "compare_metrics",
                     {
-                        "metric_ids": metrics[:6],
+                        "metric_ids": metric_ids,
                         "issuer_ciks": [ref.cik for ref in targets],
                         "period": _period_json(period),
                     },
                     "compare metrics",
                 )
-                for n, period in enumerate(periods[:MAX_STEPS], start=1)
+                for n, (period, metric_ids) in enumerate(list(groups.values())[:MAX_STEPS], start=1)
             ]
             return _plan(Intent.comparison, targets, question, compare_steps)
         steps: list[PlanStep] = []
@@ -366,6 +398,11 @@ def fallback_plan(inputs: PlanningInputs, *, industry_scope: list[IssuerRef] | N
                             f"calculate {metric}",
                         )
                     )
+        if _QUALITATIVE.search(question) and len(steps) < MAX_STEPS:
+            # the narrative half of the question ("what did Dow say about the drivers of revenue")
+            steps.append(
+                _retrieve(len(steps) + 1, inputs, [ref.cik for ref in targets[:MAX_RETRIEVAL_TARGETS]], "context")
+            )
         return _plan(Intent.financial_metric, targets, question, steps)
     if industry_scope is not None and (INDUSTRY.search(question) or not inputs.scope):
         ciks = [ref.cik for ref in industry_scope]

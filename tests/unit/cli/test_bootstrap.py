@@ -294,3 +294,69 @@ def test_platform_limits_are_read_without_side_effects(tmp_path: Path) -> None:
     limits = platform_limits(str(tmp_path))
     assert limits["temp_dir"] == str(tmp_path) and limits["temp_free_bytes"] > 0
     assert set(limits) >= {"cgroup_memory_max", "cgroup_cpu_max", "mem_total_bytes", "cpu_count"}
+
+
+def test_activation_refuses_an_index_whose_build_was_cut_short(tmp_path: Path) -> None:
+    """Review finding 2026-11-30: an index stage interrupted after create and enqueue verified as
+    'ok' with 0 points and could be activated. Activation now refuses incomplete or empty builds."""
+    providers = scenario.providers(tmp_path, candidate_ciks=())
+    settings = scenario.settings(tmp_path / "work", extra={"CII_DISCOVERY_SEED_CIKS": scenario.CIK})
+    app = build_application(settings, overrides=providers.overrides(None))
+    try:
+        bootstrap.run_bootstrap(
+            app, bootstrap.BootstrapPlan(index_id=scenario.INDEX_ID, build_index=False),
+            seed_ciks=settings.discovery_seed_ciks, progress=lambda _e: None,
+        )
+        service = app.index_service
+        assert service is not None and app.embedder is not None
+        canary = app.embedder.embed([bootstrap.CANARY_TEXT], purpose="preflight")
+        from cii.contracts.enums import IndexPurpose
+        from cii.contracts.indexing import IndexSpec
+        service.create_index(IndexSpec(
+            index_id=scenario.INDEX_ID, purpose=IndexPurpose.serving, chunker_id=bootstrap.DEFAULT_CHUNKER_ID,
+            embedding_model_id=settings.iit_embedding_model, embedding_dim=canary.dimension,
+            embedding_canary_hash=bootstrap.canary_hash(canary.vectors[0]), lexical_config=bootstrap.LEXICAL_CONFIG,
+        ))
+        selected = [f for _c, f in bootstrap.ingested_publishable_filings(app, bootstrap.BootstrapPlan())]
+        assert service.enqueue_work_items(scenario.INDEX_ID, selected) > 0  # queued, never built
+        assert service.verify(scenario.INDEX_ID).point_count == 0
+        assert service.get_index(scenario.INDEX_ID).status is not IndexStatus.ready
+        with pytest.raises(bootstrap.ActivationRefused) as refused:
+            bootstrap.activate_verified_index(
+                app, scenario.INDEX_ID, confirm=scenario.INDEX_ID, progress=lambda _e: None,
+                expected_filing_ids=selected,
+            )
+        assert refused.value.reason == "build_incomplete"
+        with pytest.raises(CIIError):
+            service.serving_index()
+    finally:
+        app.close()
+
+
+def test_switching_the_serving_index_clears_indexed_status_it_does_not_cover(tmp_path: Path) -> None:
+    """Review finding 2026-11-30: filings indexed only for the previous serving index stayed
+    'indexed' after another index was activated (issuers research-ready with nothing to retrieve)."""
+    from cii.contracts.enums import PipelineStage
+    from cii.contracts.filing import ProcessingVersions
+
+    providers = scenario.providers(tmp_path, candidate_ciks=())
+    settings = scenario.settings(tmp_path / "work", extra={"CII_DISCOVERY_SEED_CIKS": scenario.CIK})
+    app = build_application(settings, overrides=providers.overrides(None))
+    try:
+        bootstrap.run_bootstrap(
+            app, bootstrap.BootstrapPlan(index_id=scenario.INDEX_ID),
+            seed_ciks=settings.discovery_seed_ciks, progress=lambda _e: None,
+        )
+        service = app.index_service
+        assert service is not None
+        # the 10-Q was indexed for an older serving index (as e1-only filings are in production)
+        app.filings.set_stage_status(
+            scenario.TENQ, PipelineStage.index, StageStatus.succeeded,
+            versions=ProcessingVersions(parser=None, sectioner=None, chunkers=[], serving_index="c2_v1_e1"),
+        )
+        assert app.filings.get_filing(scenario.TENQ).stage_status.index is StageStatus.succeeded
+        service.activate(scenario.INDEX_ID)
+        assert app.filings.get_filing(scenario.TENQ).stage_status.index is StageStatus.pending
+        assert app.filings.get_filing(scenario.TENK).stage_status.index is StageStatus.succeeded
+    finally:
+        app.close()

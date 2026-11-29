@@ -142,6 +142,10 @@ def export(ref: str, out: Path) -> dict[str, Any]:
         "(SELECT version_num FROM cii_meta.alembic_version) AS alembic_revision, now()::text AS server_time"
     )[0]
     tables = list_tables(sql)
+    # Checksums of EVERY table before anything is exported: the backup is accepted only if all of
+    # them are unchanged at the end, i.e. nothing was written anywhere while it ran, so it is one
+    # consistent moment, not a mix of tables taken at different times (review finding 2026-11-30).
+    at_start = {t.qualified: sql.query(checksum_sql(t.qualified))[0] for t in tables}
     manifest: dict[str, Any] = {
         "format": "cii-logical-backup/1",
         "project_ref": ref,
@@ -192,13 +196,24 @@ def export(ref: str, out: Path) -> dict[str, Any]:
         print(json.dumps({"table": f"{table.schema}.{table.name}", "rows": written, "status": status}), flush=True)
     manifest["finished_at_unix"] = time.time()
     manifest["requests"] = sql.requests
-    manifest["ok"] = all(t["stable_during_export"] and t["rows"] == t["server_count"] for t in manifest["tables"])
+    at_end = {t.qualified: sql.query(checksum_sql(t.qualified))[0] for t in tables}
+    changed = sorted(name for name in at_start if at_start[name] != at_end.get(name))
+    manifest["changed_during_export"] = changed
+    manifest["consistent_snapshot"] = not changed
+    manifest["ok"] = not changed and all(
+        t["stable_during_export"] and t["rows"] == t["server_count"] for t in manifest["tables"]
+    )
     (out / "manifest.json").write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     return manifest
 
 
-def verify_restore(backup: Path, database_url: str) -> dict[str, Any]:
-    """Load the backup into a database at the same migration revision and compare checksums."""
+def verify_restore(backup: Path, database_url: str, *, disposable_target: bool = False) -> dict[str, Any]:
+    """Load the backup into a database at the same migration revision and compare checksums.
+
+    DESTRUCTIVE for the target: every table of the backup is emptied first. It refuses to run unless
+    the caller declares the target disposable (``--disposable-target``)."""
+    if not disposable_target:
+        raise SystemExit("refusing: verify-restore empties every table of the target; pass --disposable-target")
     import psycopg
 
     manifest = json.loads((backup / "manifest.json").read_text(encoding="utf-8"))
@@ -298,12 +313,17 @@ def main(argv: list[str] | None = None) -> int:
     ver = sub.add_parser("verify-restore")
     ver.add_argument("--backup", required=True, type=Path)
     ver.add_argument("--database-url", required=True)
+    ver.add_argument(
+        "--disposable-target",
+        action="store_true",
+        help="confirm that the target database is disposable (every backed-up table is emptied first)",
+    )
     args = parser.parse_args(argv)
     if args.command == "export":
         manifest = export(args.project_ref, args.out)
         print(json.dumps({"ok": manifest["ok"], "tables": len(manifest["tables"]), "requests": manifest["requests"]}))
         return 0 if manifest["ok"] else 1
-    report = verify_restore(args.backup, args.database_url)
+    report = verify_restore(args.backup, args.database_url, disposable_target=args.disposable_target)
     print(json.dumps(report, indent=1))
     return 0 if report["ok"] else 1
 

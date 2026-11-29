@@ -72,7 +72,9 @@ def test_export_rows_restore_with_identical_checksums(tmp_path: Path) -> None:
             json.dumps({"schemas": ["cii", "cii_meta"], "tables": entries, "source": {"alembic_revision": "0017"}}),
             encoding="utf-8",
         )
-        report = backup.verify_restore(tmp_path, _psycopg_url(target))
+        with pytest.raises(SystemExit):
+            backup.verify_restore(tmp_path, _psycopg_url(target))  # not declared disposable: refused
+        report = backup.verify_restore(tmp_path, _psycopg_url(target), disposable_target=True)
         assert report["ok"] and report["tables_matching"] == 2 and report["restored_revision"] == "0017"
         with psycopg.connect(_psycopg_url(target)) as conn:
             value = conn.execute("SELECT value::text FROM cii.sample WHERE value IS NOT NULL").fetchone()[0]  # type: ignore[index]

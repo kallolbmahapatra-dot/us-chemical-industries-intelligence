@@ -37,6 +37,8 @@ def test_other_phrasings(written: str, expected: str) -> None:
         ("The 2018 annual report says so.", {2025, 2024}),  # two cited years: ambiguous, kept
         ("The 2018 annual report says so.", set()),  # nothing annual cited: kept (the period note covers it)
         ("Revenue rose in 2018 compared with 2017.", {2025}),  # a year that is not a report is never touched
+        # a 10-K referring to an earlier report: two report-year phrases, nothing rewritten
+        ("The 2025 10-K says the matter was first disclosed in the 2024 annual report.", {2025}),
     ],
 )
 def test_unchanged_when_not_a_clear_misattribution(written: str, cited: set[int]) -> None:

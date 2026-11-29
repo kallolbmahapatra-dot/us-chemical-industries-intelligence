@@ -68,3 +68,29 @@ def test_display_names() -> None:
     assert display_name("DOW CHEMICAL CO /DE/") == "Dow Chemical Co"
     assert display_name("CF INDUSTRIES HOLDINGS, INC.") == "CF Industries Holdings, Inc."
     assert display_name("Qnity Electronics, Inc.") == "Qnity Electronics, Inc."
+
+
+# --- independent review of 2026-11-30 -----------------------------------------------------------
+
+REVIEW_SCOPE = ["ECOLAB INC.", "MOSAIC CO", "EASTMAN CHEMICAL CO", "ASHLAND INC.", "OLIN CORP", "CHEMOURS CO", "STEPAN CO"]
+
+
+@pytest.mark.parametrize(
+    ("written", "cited"),
+    [
+        ("Most Mosaic Company facilities are in Florida.", ["MOSAIC CO"]),  # 'Most' must survive
+        ("Each Eastman Chemical Company segment reports.", ["EASTMAN CHEMICAL CO"]),
+        ("As Ashland Inc. reported, demand fell.", ["ASHLAND INC."]),
+        ("Old Olin Corporation plants closed.", ["OLIN CORP"]),
+        ("Chemtura Corporation was acquired by Lanxess.", ["OLIN CORP"]),  # another company
+        ("The Stephan Co. makes hair care products.", ["ECOLAB INC."]),  # a separate registrant
+        ("Ecology Lab Inc. describes obligations.", ["OLIN CORP"]),  # not the cited issuer: no guess
+    ],
+)
+def test_legitimate_text_and_uncited_issuers_are_never_rewritten(written: str, cited: list[str]) -> None:
+    assert IssuerNameGuard(REVIEW_SCOPE).enforce(written, targets=cited) == (written, [])
+
+
+def test_only_the_misnamed_words_are_replaced() -> None:
+    text, replacements = IssuerNameGuard(REVIEW_SCOPE).enforce("Most Ecology Lab Inc. sites.", targets=["ECOLAB INC."])
+    assert text == "Most Ecolab Inc. sites." and len(replacements) == 1

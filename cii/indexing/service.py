@@ -59,7 +59,7 @@ from cii.contracts.enums import (
     StageStatus,
 )
 from cii.contracts.errors import CIIError, IndexingError
-from cii.contracts.filing import CorpusReadiness, Filing, ProcessingVersions
+from cii.contracts.filing import CorpusReadiness, Filing, FilingQuery, ProcessingVersions
 from cii.contracts.ids import IndexId, dense_unit_id_for, sha256_hex
 from cii.contracts.indexing import (
     IndexBuildSummary,
@@ -675,7 +675,11 @@ class IndexServiceImpl:
             corpus_documents_ready=counts.retrieval_ready_documents if counts else None,
             measured_at=now,
         )
-        if ok and manifest.record.status is IndexStatus.building:
+        # Ready only for a complete build: nothing pending or embedded-but-not-stored, and at least
+        # one point (review finding 2026-11-30: a build cut short verified as "ok" with 0 points).
+        entry_counts = self._repo.status_counts(index_id)
+        incomplete = entry_counts[ChunkIndexStatus.pending] + entry_counts[ChunkIndexStatus.embedded]
+        if ok and not incomplete and upserted and manifest.record.status is IndexStatus.building:
             self._repo.set_status(index_id, IndexStatus.ready, ready_at=now)
         return IndexVerification(
             index_id=index_id,
@@ -695,6 +699,39 @@ class IndexServiceImpl:
         chunk_ids = [entry.chunk_id for entry in self._repo.entries(index_id)]
         chunks = self._chunks.get_chunks(chunk_ids) if chunk_ids else []
         self._record_filing_index_status(index_id, {chunk.filing_id for chunk in chunks})
+        self._clear_stale_index_status(index_id)
+
+    def entry_summary(self, index_id: IndexId) -> dict[str, Any]:
+        """Counts of the index's chunk entries by status, failures by reason code, and the filings
+        whose chunks are upserted (the activation gate reads this; never writes)."""
+        self._manifest(index_id)
+        entries = list(self._repo.entries(index_id))
+        by_status: dict[str, int] = {}
+        failed_by_reason: dict[str, int] = {}
+        upserted_chunks: list[UUID] = []
+        for entry in entries:
+            by_status[entry.status.value] = by_status.get(entry.status.value, 0) + 1
+            if entry.status is ChunkIndexStatus.failed:
+                reason = str(entry.error_code) if entry.error_code is not None else "unknown"
+                failed_by_reason[reason] = failed_by_reason.get(reason, 0) + 1
+            elif entry.status is ChunkIndexStatus.upserted:
+                upserted_chunks.append(entry.chunk_id)
+        chunks = self._chunks.get_chunks(upserted_chunks) if upserted_chunks else []
+        return {
+            "by_status": by_status,
+            "failed_by_reason": failed_by_reason,
+            "unembeddable_reasons": sorted(str(r) for r in _UNEMBEDDABLE_REASONS),
+            "filings_with_points": sorted({str(chunk.filing_id) for chunk in chunks}),
+        }
+
+    def _clear_stale_index_status(self, index_id: IndexId) -> None:
+        """A filing marked indexed for ANOTHER index is not searchable in this one: set it back to
+        ``pending`` (review finding 2026-11-30). ``research_readiness`` and ``only_indexed`` read the
+        filing's index status, so without this, switching the serving index (or rolling back to the
+        previous one) left issuers research-ready whose questions retrieve nothing."""
+        for filing in self._filings.list_filings(FilingQuery(only_indexed=True)):
+            if filing.processing_versions.serving_index != index_id:
+                self._filings.set_stage_status(filing.filing_id, PipelineStage.index, StageStatus.pending)
 
     def _record_filing_index_status(self, index_id: IndexId, filing_ids: Iterable[UUID]) -> None:
         """D.7.1 ``Indexing -> Indexed | IndexFailed``, for the active serving index only."""

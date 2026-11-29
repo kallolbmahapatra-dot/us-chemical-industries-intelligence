@@ -585,7 +585,12 @@ class ActivationRefused(RuntimeError):
 
 
 def activate_verified_index(
-    app: Application, index_id: str, *, confirm: str, progress: Progress = _print_progress
+    app: Application,
+    index_id: str,
+    *,
+    confirm: str,
+    progress: Progress = _print_progress,
+    expected_filing_ids: Sequence[UUID] | None = None,
 ) -> dict[str, Any]:
     """Make ``index_id`` the serving index, only if every gate holds (ADR-0019 §3):
 
@@ -594,7 +599,11 @@ def activate_verified_index(
       one this deployment is configured with: generations are never mixed;
     * a fresh verification passes (Qdrant point count = upserted entries, payload and text-hash
       samples match) and the index is ``ready``;
-    * every chunk entry is either upserted or failed with a reason code (none pending).
+    * every chunk entry is either upserted or failed with a reason code (none pending), at least
+      one point exists, and every failure is an unembeddable-text reason (no embedding, storage or
+      configuration failure);
+    * when ``expected_filing_ids`` is given (the filings the index stage selected), every one of them
+      has points in the index.
 
     The previous serving index is left in place (not deleted), so re-activating it stays possible.
     """
@@ -611,6 +620,30 @@ def activate_verified_index(
         raise ActivationRefused(
             "generation_mismatch", "manifest dense configuration differs: " + ", ".join(mismatched)
         )
+    summary = service.entry_summary(index_id)
+    by_status = summary["by_status"]
+    incomplete = by_status.get("pending", 0) + by_status.get("embedded", 0)
+    unexpected_failures = {
+        reason: count
+        for reason, count in summary["failed_by_reason"].items()
+        if reason not in summary["unembeddable_reasons"]
+    }
+    progress({"event": "activation_entry_summary", "index_id": index_id, "by_status": by_status,
+              "failed_by_reason": summary["failed_by_reason"]})
+    if incomplete:
+        raise ActivationRefused("build_incomplete", f"{incomplete} chunk entries are not stored yet")
+    if not by_status.get("upserted", 0):
+        raise ActivationRefused("empty_index", "the index has no points")
+    if unexpected_failures:
+        raise ActivationRefused(
+            "build_failures", "entries failed for reasons other than unembeddable text: "
+            + ", ".join(f"{k}={v}" for k, v in sorted(unexpected_failures.items()))
+        )
+    if expected_filing_ids is not None:
+        covered = set(summary["filings_with_points"])
+        missing = [str(f) for f in expected_filing_ids if str(f) not in covered]
+        if missing:
+            raise ActivationRefused("filings_missing", f"{len(missing)} selected filings have no points")
     verification = service.verify(index_id)
     progress(
         {

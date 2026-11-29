@@ -98,11 +98,13 @@ class IssuerNameGuard:
                 return True
         return False
 
-    def _best(self, core: str) -> tuple[str, float] | None:
+    def _best(self, core: str, allowed: set[str] | None = None) -> tuple[str, float] | None:
         scored = sorted(
             ((SequenceMatcher(None, core, known).ratio(), display) for display, known in self._issuers),
             reverse=True,
         )
+        if allowed is not None and scored and scored[0][1] not in allowed:
+            return None  # the closest issuer is not one the sentence cites: never rewrite toward it
         if not scored or scored[0][0] < MATCH_THRESHOLD:
             return None
         best_core = next(known for display, known in self._issuers if display == scored[0][1])
@@ -112,23 +114,41 @@ class IssuerNameGuard:
             return None  # ambiguous between two issuers: leave the text as written
         return scored[0][1], scored[0][0]
 
-    def enforce(self, text: str) -> tuple[str, list[NameReplacement]]:
+    def enforce(self, text: str, targets: Iterable[str] | None = None) -> tuple[str, list[NameReplacement]]:
+        """Rewrite misnamed mentions. ``targets``: the names a rewrite may produce (the issuers the
+        sentence's own citations belong to); ``None`` allows any in-scope issuer.
+
+        Only the trailing words of a captured run are ever replaced: "Most Mosaic Company" keeps
+        "Most" (review finding 2026-11-30: leading words were swallowed). If any trailing part of
+        the run is an in-scope name, the mention is correct and left alone."""
         if not self._issuers or not text:
+            return text, []
+        allowed = None if targets is None else {display_name(t) for t in targets}
+        if allowed is not None and not allowed:
             return text, []
         replacements: list[NameReplacement] = []
 
         def repl(match: re.Match[str]) -> str:
             if _CONNECTOR_BEFORE.search(text, 0, match.start()):
                 return match.group(0)
-            words = _LEADING.sub("", match.group(1))
-            core = _core(words)
-            if not core or self._is_known(_words(words)):
-                return match.group(0)
-            best = self._best(core)
+            run = _LEADING.sub("", match.group(1))
+            tokens = run.split()
+            best: tuple[int, str, float] | None = None
+            for start in range(len(tokens)):
+                tail_words = " ".join(tokens[start:])
+                core = _core(tail_words)
+                if not core:
+                    continue
+                if self._is_known(_words(tail_words)):
+                    return match.group(0)  # a trailing part is an in-scope name: correct as written
+                found = self._best(core, allowed)
+                if found is not None and (best is None or found[1] > best[2]):
+                    best = (start, found[0], found[1])
             if best is None:
                 return match.group(0)
-            display, score = best
-            prefix = match.group(1)[: len(match.group(1)) - len(words)]
+            start, display, score = best
+            kept = " ".join(tokens[:start])
+            prefix = match.group(1)[: len(match.group(1)) - len(run)] + (kept + " " if kept else "")
             replacements.append(NameReplacement(match.group(0), display, round(score, 3)))
             # keep sentence punctuation that the suffix pattern consumed ("Inc." at a sentence end)
             tail = "." if match.group(0).endswith(".") and not display.endswith(".") else ""

@@ -372,11 +372,13 @@ def _work(env: dict[str, str], state: BootstrapState) -> None:
             plan = _plan(env)
             app, _seeds = loader.build_bootstrap_application(env)
             try:
+                selected = [filing_id for _cik, filing_id in loader.ingested_publishable_filings(app, plan)]
                 result = loader.activate_verified_index(
                     app,
                     plan.index_id,
                     confirm=env.get("CII_BOOTSTRAP_ACTIVATE_INDEX", "").strip(),
                     progress=state.add,
+                    expected_filing_ids=selected,
                 )
                 state.set(report=result)
             except loader.ActivationRefused as refused:

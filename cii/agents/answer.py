@@ -183,6 +183,10 @@ def correct_report_years(text: str, cited_years: set[int]) -> tuple[str, bool]:
     """
     if len(cited_years) != 1:
         return text, False
+    if len(_STATED_REPORT_YEAR.findall(text)) != 1:
+        # two report-year phrases ("the 2025 10-K says ... first disclosed in the 2024 annual
+        # report"): 10-Ks refer to earlier reports, so nothing is rewritten (review finding 2026-11-30)
+        return text, False
     (cited,) = cited_years
     changed = False
 
@@ -275,7 +279,8 @@ def compose_completed(
     guard = IssuerNameGuard(names.values())
     checked: list[tuple[DraftSentence, SentencePart]] = []
     for sentence, part in ordered:
-        text, renamed = guard.enforce(sentence.text)
+        cited = [by_label[label].issuer.name for label in sentence.labels if label in by_label]
+        text, renamed = guard.enforce(sentence.text, targets=cited)
         text, year_fixed = correct_report_years(text, _cited_annual_years(sentence, by_label))
         if renamed or year_fixed:
             _log.info(
@@ -314,9 +319,7 @@ def compose_completed(
     interpretation = [_render_sentence(s, numbers) for s, part in ordered if part == "interpretation"]
     if interpretation:
         sections.append("**Interpretation**\n\n" + INTERPRETATION_LABEL + "\n\n" + "\n".join(interpretation))
-    limitations = [
-        guard.enforce(line)[0] for line in draft.limitations if not any(ch.isdigit() for ch in line)
-    ]
+    limitations = [line for line in draft.limitations if not any(ch.isdigit() for ch in line)]
     gap = period_gap_note(state.user_text, citations, with_calculations=bool(calc_lines))
     if gap is not None:
         limitations.insert(0, gap)
