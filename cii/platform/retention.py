@@ -47,16 +47,16 @@ class RetentionReport:
 
 
 _LOCK_EXPIRED_SESSIONS = text("""
-    SELECT session_id
-    FROM cii.chat_session
-    WHERE last_active_at <= :cutoff
+    SELECT s.session_id
+    FROM cii.chat_session s
+    WHERE s.last_active_at <= :cutoff
       AND NOT EXISTS (
         SELECT 1 FROM cii.query_run q
-        WHERE q.session_id = cii.chat_session.session_id
+        WHERE q.session_id = s.session_id
           AND q.origin = 'ui'
           AND (q.status = 'running' OR q.eval_run_id IS NOT NULL)
       )
-    ORDER BY last_active_at, session_id
+    ORDER BY s.last_active_at, s.session_id
     FOR UPDATE SKIP LOCKED
     LIMIT :batch_size
 """)
