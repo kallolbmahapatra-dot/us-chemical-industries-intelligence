@@ -30,7 +30,7 @@ for research. As in the bootstrap, a refresh also ingests the latest 10-K of an 
 awaiting classification review: its Item 1 is the evidence the review and the rules need.
 
 Not handled in this phase (no handler, so such jobs stay queued): ``companyfacts_refresh`` (the
-availability refresh loads company facts itself), ``integrity_check``, ``retention_gc``,
+availability refresh loads company facts itself), ``integrity_check``,
 ``eval_run`` and ``preflight`` (owner-run CLI).
 """
 
@@ -272,7 +272,6 @@ class JobHandlers:
         assert isinstance(payload, IndexActivatePayload)
         assert self._app.index_service is not None
         self._app.index_service.activate(payload.index_id)
-
 
     def retention_gc(self, job: LeasedJob) -> None:
         """Run the owner-approved three-day visitor-history cleanup (dry-run by default)."""
