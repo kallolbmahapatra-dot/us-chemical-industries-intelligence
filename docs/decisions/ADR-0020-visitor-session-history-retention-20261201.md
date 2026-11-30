@@ -27,7 +27,7 @@ Evaluation-linked runs and evaluation records are not visitor history and must n
 
 Use the session's `last_active_at` as the retention clock. A session becomes eligible only when `last_active_at <= now() - interval '3 days'`. The existing 24-hour session token expiry is an access-control expiry and is not the deletion deadline.
 
-Run cleanup daily, in small, restartable batches. A dry-run must report eligible session and child-row counts without changing data. The deletion operation must be idempotent and must not remove a session or run updated after the cutoff was calculated.
+Run cleanup at least daily when an approved execution mechanism is available, in small, restartable batches. A dry-run must report eligible session and child-row counts without changing data. The deletion operation must be idempotent and must not remove a session or run updated after the cutoff was calculated. The current Render Free deployment has no worker or cron resource; automatic daily execution is therefore not authorized or configured. The implementation must provide an operator-run preview/apply command until a $0-compliant scheduler is separately approved. Do not use keep-awake monitoring or add a paid resource to create a schedule.
 
 ## Backups and copies
 
@@ -48,7 +48,7 @@ The periods previously proposed for those categories remain unapproved and uncha
 
 ## Preconditions before production cleanup
 
-1. Implement the handler and daily scheduling in code.
+1. Implement the bounded handler and operator-run preview/apply command; automatic scheduling remains blocked by the current $0 Render topology.
 2. Test on a disposable restored database, including the foreign-key graph, concurrent session activity, evaluation-linked runs, dry-run accuracy, batch limits, restartability and idempotent reruns.
 3. Review dry-run evidence before the first production deletion.
 4. Update the visitor advisory only when the mechanism is deployed and verified.
