@@ -57,8 +57,8 @@ _LOCK_EXPIRED_SESSIONS = text("""
           AND (q.status = 'running' OR q.eval_run_id IS NOT NULL)
       )
     ORDER BY s.last_active_at, s.session_id
-    FOR UPDATE SKIP LOCKED
     LIMIT :batch_size
+    FOR UPDATE SKIP LOCKED
 """)
 
 _LOCK_ELIGIBLE_RUNS = text("""
