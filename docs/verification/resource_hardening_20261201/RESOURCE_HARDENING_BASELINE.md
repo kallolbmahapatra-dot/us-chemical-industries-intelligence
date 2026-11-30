@@ -47,18 +47,17 @@ The facts table has zero dimensional rows in this production sample and all 328,
 
 ## Retention controls and policy
 
-The existing `docs/deployment/DATA_RETENTION_AND_LOGGING.md` says retention is not enforced; `retention_gc` has a contract but no worker handler. It proposes:
-- visitor sessions, questions, steps and answer evidence: 30 days after last activity (D-24 still open);
+The existing `docs/deployment/DATA_RETENTION_AND_LOGGING.md` says retention is not enforced; `retention_gc` has a contract but no worker handler. Owner decision ADR-0020 approves visitor sessions and their associated UI research history (questions, steps and answer evidence) for **3 days after last activity**. The previous 30-day proposal is superseded for this scope. Other categories remain unapproved proposals:
 - SEC request logs: 30 days;
 - ingestion events/jobs: 90 days;
 - model usage ledger: 180 days;
 - superseded derived artifacts: 14 days.
 
-These remain policy proposals pending owner approval. Backups also contain visitor records and must observe the approved retention period. Do not delete data merely because a row is expired; first test the complete foreign-key dependency graph, preserve evaluation/acceptance evidence, use bounded batches and keep an audit record. The current set of 29 expired sessions and 128 research runs is too small to yield material database savings.
+Only the visitor-history period is approved. Backups also contain visitor records and must observe the same 3-day limit; provider-managed logs/backups must be verified separately. Do not delete data merely because a session token has expired: the deletion cutoff is 3 days after `last_active_at`. Test the foreign-key dependency graph, preserve evaluation-linked runs and evaluation evidence, use bounded batches and keep an audit record. The current set of 29 token-expired sessions and 128 research runs is too small to yield material database savings.
 
 ## Supabase recommendations
 
-1. Implement and test retention GC after the owner approves periods and the precise record scope. Start with dry-run counts; then use short, bounded transactions in dependency order. Do not erase sealed evaluation data or issuer/filing/fact/citation lineage.
+1. Implement and test retention GC using ADR-0020's approved 3-day visitor-history period. Start with dry-run counts; then use short, bounded transactions in dependency order. Do not erase evaluation-linked runs, sealed evaluation data or issuer/filing/fact/citation lineage.
 2. Inspect `financial_fact` query plans and the actual SQL call sites for accession access. Test alternative index designs only on a restored production copy, with the complete financial regression suite and measured size/latency comparison.
 3. Use Supabase's built-in autovacuum. Do not run `VACUUM FULL` on the production financial_fact table: it takes an exclusive lock and is inappropriate without a maintenance window and a verified restore. Plain VACUUM/ANALYZE is maintenance, not guaranteed quota shrinkage.
 4. Track table/index/WAL/database size separately. Do not mistake database size for all disk consumption.
@@ -84,8 +83,8 @@ Production report records the free web service at 512 MiB, with approximately 44
 
 ## Next engineering stages
 
-1. Owner decides D-24 retention duration and whether interim visitor-only SQL or backend daily GC is the intended mechanism.
-2. Build retention handler with dry-run, batch size, FK-aware deletion order, restartability, metrics and tests in this feature branch.
+1. Implement the backend daily retention-GC handler for the approved 3-day visitor-history policy; do not enable production deletion yet.
+2. Add dry-run, bounded batch size, FK-aware deletion order, restartability, metrics and tests in this feature branch.
 3. Run the exact retention suite on a disposable restore, including rows inside/outside policy, concurrent sessions, FK protection, evaluations, and idempotent rerun.
 4. Separate memory profiling and bounded-run/caching improvements into independently testable commits.
 5. Review financial_fact indexes on a disposable restore; do not propose production index changes without before/after explain plans, write cost, result-equivalence and free-tier headroom.
