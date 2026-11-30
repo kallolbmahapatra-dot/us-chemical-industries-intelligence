@@ -97,9 +97,9 @@ class IntegrityCheckPayload(ContractModel):
 
 
 class RetentionGcPayload(ContractModel):
-    """Retention garbage collection (G §12, E §7)."""
+    """Three-day visitor-history cleanup (ADR-0020); safe preview unless apply is explicit."""
 
-    dry_run: bool = False
+    dry_run: bool = True
 
 
 class EvalRunPayload(ContractModel):
