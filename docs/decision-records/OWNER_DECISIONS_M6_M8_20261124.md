@@ -5,6 +5,34 @@
 **Status:** Six owner selections recorded; dependent baseline amendments and implementation gates remain open.  
 **Repository target:** Documentation-only change. This record does not amend the sealed architecture package or approve implementation/live operations.
 
+## Later decision reconciliation — 2026-12-01
+
+This record remains a historical snapshot of the six selections made on 2026-11-24. Later
+owner-approved decisions and engineering evidence supersede the open items below where noted:
+
+- **D06 dense-unit contract and layout:** ADR-0019 §2 delegated the detailed choices to offline
+  evidence. The 2026-11-30 benchmark record
+  (`docs/decisions/D06_BENCHMARK_DECISION_20261130.md`) records the selected
+  `multivector_maxsim` layout, pinned tokenizer revision, 480-token input budget and aggregation
+  details. This later selection supersedes the conditional/no-layout-selected status in §1 as
+  of 2026-11-24.
+- **D07 no-phrase direction:** carried into proposed Qdrant collection specification v2.0.0 §5.
+  Formal approval of v2.0.0 remains pending; v1.0.1 remains the interim governing contract until
+  that approval. The historical warning in §2 remains applicable.
+- **D-37 issuer scope:** reaffirmed in ADR-0017 D-04: maximum 12 research-ready issuers with
+  per-issuer quotas.
+- **QU-D-02 and QU-D-11:** the 2026-11-24 selections remain the recorded direction: bounded
+  conversational context behind a feature flag, default OFF, and a separate 220-case robustness
+  suite. They do not replace the core agent evaluation or its exit criteria.
+- **D-24 visitor retention:** open on 2026-11-24; subsequently decided by ADR-0020
+  (2026-12-01) as 3 days after last activity for visitor sessions and associated UI research
+  history. Other retention categories remain undecided.
+
+This addendum does not amend the sealed architecture package, approve any still-pending
+specification, or authorize live operations.
+
+---
+
 ## 1. Decisions recorded from the owner's written instruction
 
 The project owner explicitly selected the following six outcomes:
