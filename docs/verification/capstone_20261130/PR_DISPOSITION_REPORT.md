@@ -48,6 +48,22 @@ record. No PR is closed to tidy the list.
 | #3 | closed, squash-merged (`92f3dd1`) | — | — | squash commit is | identical | — | Historical (D-32 User-Agent contact) |
 | #28 | closed, squash-merged (`090a719`) | — | — | yes | `plan: free` present; `render.yaml` edited later | — | Historical. Its body said "No merge or deployment authorized" yet it was merged about a minute after opening; recorded, not acted on |
 
+## PRs opened and merged during the capstone
+
+Every one was opened from `claude/pensive-clarke-tmzzua`, had all four CI jobs (security-scans, unit-tests,
+postgres-tests, production-image) green on its head, and was merged with the head SHA pinned (`expectedHeadSha`).
+
+| PR | Base | Head merged | Content | Merged (UTC) |
+|---|---|---|---|---|
+| [#32](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/32) | PR #31 branch | `f96a865` | Capstone corrections to #31: review fixes R1–R17, contract 1.2.0, staged bootstrap, D06 benchmark and selection, capacity settings, owner records | 2026-11-29 23:02 |
+| [#33](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/33) | PR #31 branch | `6cf61c6` | CI fix: gitleaks allowlist for the public tokenizer hash (rule + commit + path), lint of the D06 tools | 2026-11-29 23:05 |
+| [#31](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/31) | zen-pascal | `4d0172c` | The corrected consolidated release (GitHub then also marked #30 merged: its head is in #31's history) | 2026-11-29 23:12 |
+| [#34](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/34) | zen-pascal | `942364b` | Read-only pre-activation probe stage; bootstrap and migration evidence | 2026-11-30 02:27 |
+| [#35](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/35) | zen-pascal | `846dd47` | Live-acceptance fix R18 (industry fast path); acceptance-driver fix | 2026-11-30 02:52 |
+| [#36](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/36) | zen-pascal | `68fdc18` | Live-acceptance fixes R19–R21; live answer verifier | 2026-11-30 03:19 |
+
+Open PRs from the audit were left as dispositioned above: none was merged or closed to tidy the list.
+
 ## Dependencies and merge order
 
 Only one merge path exists for the release: corrections → PR #31 head → `claude/zen-pascal-ay5u12` → (after live

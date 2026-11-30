@@ -33,7 +33,7 @@ from cii.contracts.enums import (
     StorageProvider,
 )
 from cii.contracts.filing import FilingQuery, SourceArtifact, StorageLocation
-from cii.registry.models import FilingIssuerRow, FilingRow, HeaderFilerRow
+from cii.registry.models import FilingIssuerRow, FilingRollup, FilingRow, FormRollup, HeaderFilerRow
 
 # --- filings -----------------------------------------------------------------------------------
 
@@ -61,6 +61,14 @@ class FilingUnit(Protocol):
     def issuer_filings(self, issuer_id: UUID) -> list[FilingRow]: ...
 
     def query(self, q: FilingQuery) -> list[FilingRow]: ...
+
+    def page(
+        self, q: FilingQuery, forms: Sequence[str] | None, offset: int, limit: int
+    ) -> list[FilingRow]: ...
+
+    def count(self, q: FilingQuery, forms: Sequence[str] | None) -> int: ...
+
+    def rollup(self, issuer_ids: Sequence[UUID]) -> FilingRollup: ...
 
 
 @runtime_checkable
@@ -154,6 +162,47 @@ class _InMemoryFilingUnit:
         rows = [r for r in self._s.filings.values() if _query_matches(r, q, issuer_filings)]
         rows.sort(key=lambda r: (r.filing_date, r.accession_number), reverse=True)
         return rows[: q.limit] if q.limit is not None else rows
+
+    def _of_forms(self, q: FilingQuery, forms: Sequence[str] | None) -> list[FilingRow]:
+        rows = self.query(q.model_copy(update={"limit": None}))
+        return rows if forms is None else [r for r in rows if r.form in set(forms)]
+
+    def page(
+        self, q: FilingQuery, forms: Sequence[str] | None, offset: int, limit: int
+    ) -> list[FilingRow]:
+        return self._of_forms(q, forms)[offset : offset + limit]
+
+    def count(self, q: FilingQuery, forms: Sequence[str] | None) -> int:
+        return len(self._of_forms(q, forms))
+
+    def rollup(self, issuer_ids: Sequence[UUID]) -> FilingRollup:
+        wanted = set(issuer_ids)
+        ciks: dict[UUID, set[str]] = {}
+        for (fid, iid), link in self._s.links.items():
+            if iid in wanted:
+                ciks.setdefault(fid, set()).add(link.cik)
+        filings: dict[str, int] = {}
+        indexed: dict[str, int] = {}
+        form_ciks: dict[str, set[str]] = {}
+        parsed: set[str] = set()
+        for fid, linked in ciks.items():
+            row = self._s.filings.get(fid)
+            if row is None:
+                continue
+            filings[row.form] = filings.get(row.form, 0) + 1
+            indexed[row.form] = indexed.get(row.form, 0) + (
+                1 if row.index_status is StageStatus.succeeded else 0
+            )
+            form_ciks.setdefault(row.form, set()).update(linked)
+            if row.parse_status is StageStatus.succeeded:
+                parsed |= linked
+        return FilingRollup(
+            forms=tuple(
+                FormRollup(form, filings[form], indexed[form], frozenset(form_ciks[form]))
+                for form in sorted(filings)
+            ),
+            parsed_ciks=frozenset(parsed),
+        )
 
 
 class InMemoryFilingStore:

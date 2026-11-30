@@ -147,7 +147,9 @@ async function run(viewport, browser) {
     await composer.press('Enter');
     await page.waitForFunction((n) => document.querySelectorAll('[data-testid="stChatMessage"]').length >= n + 2, before, { timeout: WAIT_ANSWER_MS }).catch(() => {});
     // wait for the run status to finish
-    await page.waitForFunction(() => !document.querySelector('[data-testid="stStatusWidget"]') && ![...document.querySelectorAll('[data-testid="stExpander"] summary, [data-testid="stStatus"]')].some((e) => /Working|Searching|Planning|Reading|Thinking|Queued|Running/i.test(e.innerText)), null, { timeout: WAIT_ANSWER_MS }).catch(() => {});
+    // The live assistant labels a running answer "Researching..." (the mock answers at once), so that word must
+    // be waited out too; otherwise the journey moves on while the answer is still running (live run 2026-11-30).
+    await page.waitForFunction(() => !document.querySelector('[data-testid="stStatusWidget"]') && ![...document.querySelectorAll('[data-testid="stExpander"] summary, [data-testid="stStatus"]')].some((e) => /Working|Searching|Planning|Reading|Thinking|Queued|Running|Researching/i.test(e.innerText)), null, { timeout: WAIT_ANSWER_MS }).catch(() => {});
     await settle(page, 1200);
   };
   await ask(QUESTION);

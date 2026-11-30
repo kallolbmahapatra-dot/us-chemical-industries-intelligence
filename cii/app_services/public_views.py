@@ -21,6 +21,7 @@ import logging
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
+from typing import cast
 from uuid import UUID
 
 from cii.catalogue.api import CatalogueQuery
@@ -44,6 +45,7 @@ from cii.contracts.jobs import JobStatusView
 from cii.ingestion.api import ChunkQuery, ChunkTextReader
 from cii.platform.jobs.queue import JobQueue
 from cii.registry.api import ArtifactRegistry, FilingRegistry
+from cii.registry.models import FilingRollup, FormRollup
 from cii.xbrl.api import FactService
 
 _log = logging.getLogger(__name__)
@@ -197,6 +199,62 @@ class PublicReadService:
             )
         )
         return sorted(filings, key=lambda f: (f.filing_date, f.accession_number), reverse=True)
+
+    def filing_page(
+        self,
+        *,
+        issuer_ids: Sequence[UUID] = (),
+        form_families: Sequence[FormFamily] | None = None,
+        forms: Sequence[str] | None = None,
+        filed_from: date | None = None,
+        filed_to: date | None = None,
+        offset: int = 0,
+        limit: int = 100,
+    ) -> tuple[int, list[Filing]]:
+        """``(total, page)`` of ``filings`` limited to exact ``forms``, counted and paged in the store.
+
+        Live acceptance 2026-11-30: listing every registered filing (27,981 on production) to show
+        one page ran the 512 MiB instance out of memory. Registries without store-side paging
+        (test doubles) are paged here from ``filings``, with the same result.
+        """
+        query = FilingQuery(
+            issuer_ids=list(issuer_ids),
+            form_families=list(form_families) if form_families else None,
+            filing_date_from=filed_from,
+            filing_date_to=filed_to,
+        )
+        page = getattr(self._filings, "page_filings", None)
+        count = getattr(self._filings, "count_filings", None)
+        if page is not None and count is not None:
+            return int(count(query, forms=forms)), list(page(query, forms=forms, offset=offset, limit=limit))
+        rows = self.filings(
+            issuer_ids=issuer_ids, form_families=form_families, filed_from=filed_from, filed_to=filed_to
+        )
+        if forms is not None:
+            rows = [f for f in rows if f.form in set(forms)]
+        return len(rows), rows[offset : offset + limit]
+
+    def filing_rollup(self, issuer_ids: Sequence[UUID]) -> FilingRollup:
+        """Per-form dashboard counts over the filings linked to ``issuer_ids`` (see ``FilingRollup``)."""
+        rollup = getattr(self._filings, "form_rollup", None)
+        if rollup is not None:
+            return cast(FilingRollup, rollup(list(issuer_ids)))
+        wanted = set(issuer_ids)
+        filings: dict[str, int] = {}
+        indexed: dict[str, int] = {}
+        ciks: dict[str, set[str]] = {}
+        parsed: set[str] = set()
+        for f in self.filings(issuer_ids=list(issuer_ids)) if wanted else []:
+            linked = {link.cik for link in f.linked_issuers if link.issuer_id in wanted}
+            filings[f.form] = filings.get(f.form, 0) + 1
+            indexed[f.form] = indexed.get(f.form, 0) + (1 if f.stage_status.index is StageStatus.succeeded else 0)
+            ciks.setdefault(f.form, set()).update(linked)
+            if f.stage_status.parse is StageStatus.succeeded:
+                parsed |= linked
+        return FilingRollup(
+            forms=tuple(FormRollup(k, filings[k], indexed[k], frozenset(ciks[k])) for k in sorted(filings)),
+            parsed_ciks=frozenset(parsed),
+        )
 
     def filing(self, accession: str) -> Filing | None:
         try:

@@ -29,6 +29,21 @@ each fix has a regression test. Severity: blocker / high / medium / low.
 | R16 | medium | deploy config | `deploy/render.yaml` claimed to be applied and to match the live configuration; it did not (live write gate e1 vs file e2; live UI timeout missing) | header corrected; values reconciled; free-tier settings added (`4248e5c`) | deployment artifact tests |
 | R17 | low | tokenizer | The tokenizer revision was recorded as `unrecorded` | derived from the verified hash: revision `5c38ec7c…` (`c48edb3`) | `test_the_committed_tokenizer_is_identified_by_its_hugging_face_revision` |
 
+## Findings from live acceptance on the deployed release (2026-11-30)
+
+Found by driving the deployed application (Render `cii-web`, deploy `dep-dc6e1695efls738i63f0`, commit `6f7ccf8`,
+serving `c2_v1_e2`) and joining every answer to its production run record. Each was traced to its cause in the run
+record or the provider log, fixed with a regression test, merged through a CI-green PR and redeployed
+(`dep-dc6emop7lnhs73eu04g0`, commit `dcca8fc`). Record: `live_acceptance/`.
+
+| # | Severity | Area | Finding | Fix (PR) | Test |
+|---|---|---|---|---|---|
+| R18 | high | planner (L02, L04, A04) | Industry-wide questions with nothing selected ended `GRAPH_DEADLINE_EXCEEDED`: the model's 12-issuer plan was cut off by the 400-token planner budget on both attempts (`planner_fallback`: output not valid JSON), and the fallback came too late to synthesize | with nothing selected and no company named, the one industry template (a single `hybrid_retrieve` over the industry scope) is applied directly, recorded as `plan_source = deterministic_fast_path`; budget unchanged ([#35](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/35)) | agent tests assert the fast path and no planner model call |
+| R19 | medium | planner (fallback frequency) | 3 of 8 single-company plans (L03, L09, L12; later A07) were rejected only because the model wrote a CIK without leading zeros; each lost a repair call | `parse_plan` restores the 10-digit form of digit-only CIKs before validation; scope check unchanged ([#36](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/36)) | `test_ciks_written_without_leading_zeros_are_restored_and_still_scope_checked` |
+| R20 | high | prompt budget (A01) | Ecolab question abstained with `LLM_CONTEXT_OVERFLOW`: `ceil(chars / 4)` undercounts digit-heavy tables for the served tokenizer (8 chunks: 5,122 estimated vs 6,412 real tokens; request 8,279 > 8,192) | prompt-packing estimate counts each digit and symbol as a token (max real/estimate 0.96 over 460 windows of three 10-Ks, was 2.21); the chunker's H §2 estimate unchanged ([#36](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/36)) | `test_the_prompt_token_estimate_counts_each_digit_and_symbol`; offline re-pack of the exact A01 chunks fits (6,099 tokens) |
+| R21 | low | policy text (L14) | Chemours selected, Corteva named (catalogued by this release's census): the designed clarification said "no research-ready issuer that it refers to is selected", which is false | with a selection, the outside-selection rule uses `clarify_named_not_selected` ([#36](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/36)) | `test_a_selected_company_named_with_an_unselected_one_still_needs_clarification` |
+| R22 | harness | acceptance tooling | The acceptance driver's second company pick was not filtered (L05, L13, A05), and the UI journey did not wait for a live answer labelled "Researching…" (dashboard step timed out under load) | driver re-opens the menu and types each name; journey waits out "Researching" (`846dd47`, `e622cb5`) | re-run in pass 2 |
+
 ## Known limitations accepted for this release (not fixed)
 
 - **52/53-week fiscal years** (low): `answer.py` treats a period ending in the first week of January as the previous

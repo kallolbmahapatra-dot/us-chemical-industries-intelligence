@@ -6,5 +6,6 @@
  {"id": "A05_compare_lyb_huntsman", "category": "multi-company financial comparison (expanded universe)", "scope": "selected", "companies": ["LyondellBasell", "Huntsman"], "question": "Compare total revenue and net income of LyondellBasell and Huntsman for fiscal year 2025."},
  {"id": "A06_historical_olin_2019", "category": "historical-period text (L09 attribution)", "scope": "selected", "companies": ["Olin"], "question": "What did Olin's 2019 annual report say about chlor-alkali demand?"},
  {"id": "A07_new_company_tronox_risks", "category": "company-specific risk (expanded universe)", "scope": "selected", "companies": ["Tronox"], "question": "What are the main risk factors Tronox describes?"},
- {"id": "A08_named_company_no_selection_mosaic", "category": "named company with no selection (expanded universe)", "scope": "industry", "companies": [], "question": "What does Mosaic say about phosphate fertilizer demand?"}
+ {"id": "A08_named_company_no_selection_mosaic", "category": "named company with no selection (expanded universe)", "scope": "industry", "companies": [], "question": "What does Mosaic say about phosphate fertilizer demand?"},
+ {"id": "L14b_qualifying_pfas_all_named_selected", "category": "qualifying / contradictory (every named company selected; L14 names Corteva, catalogued in this release)", "scope": "selected", "companies": ["Chemours", "DuPont de Nemours", "Corteva"], "question": "How are PFAS-related liabilities shared between Chemours, DuPont and Corteva?"}
 ]

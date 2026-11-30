@@ -64,8 +64,12 @@ const popoverOpen = (page) => page.locator('[data-testid="stPopoverBody"]').isVi
           if (!(await popoverOpen(page))) { await menu.click(); await settle(page); }
           const picker = page.locator('[data-testid="stPopoverBody"] [data-testid="stMultiSelect"] input').first();
           await picker.click();
-          await page.keyboard.press('Control+A').catch(() => {});
-          await page.keyboard.press('Backspace').catch(() => {});
+          // Clear only text typed by an earlier attempt: Backspace in an empty multiselect search box removes the
+          // last selected company (it dropped Dow from L05 in the second live pass).
+          if (await picker.inputValue().catch(() => '')) {
+            await page.keyboard.press('Control+A').catch(() => {});
+            await page.keyboard.press('Delete').catch(() => {});
+          }
           await picker.pressSequentially(name, { delay: 70 });
           await page.waitForTimeout(1500);
           texts = await options.allInnerTexts();
@@ -81,6 +85,12 @@ const popoverOpen = (page) => page.locator('[data-testid="stPopoverBody"]').isVi
         if (!(await popoverOpen(page))) { await menu.click(); await settle(page); }
       }
       const scope = q.scope === 'selected' && (q.companies || []).length ? 'selected' : 'industry';
+      if ((q.companies || []).length > 1) {
+        // the scope panel must list every picked company before the question is asked
+        const panel = (await page.locator('[data-testid="stPopoverBody"]').innerText().catch(() => '')).toLowerCase();
+        const missing = rec.picked.filter((p) => !panel.includes(p.split(' · ')[0].toLowerCase()));
+        if (missing.length) throw new Error(`selection lost before asking: ${JSON.stringify(missing)}`);
+      }
       await page.locator('[data-testid="stPopoverBody"] [data-testid="stRadio"] label', { hasText: SCOPE_LABEL[scope] }).first().click();
       await settle(page);
       rec.scope_panel = (await page.locator('[data-testid="stPopoverBody"]').innerText().catch(() => '')).slice(0, 1200);

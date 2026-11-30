@@ -156,10 +156,35 @@ class FilingProcessingState(ContractModel):
     archive_resolution_attempts: list[ArchiveProbe]
 
 
+@dataclass(frozen=True, slots=True)
+class FormRollup:
+    """Filings of one form linked to any of the requested issuers (one dashboard row)."""
+
+    form: str
+    filings: int
+    indexed: int  # index_status == succeeded
+    issuer_ciks: frozenset[str]  # requested issuers linked to at least one such filing
+
+
+@dataclass(frozen=True, slots=True)
+class FilingRollup:
+    """Dashboard aggregate over the filings of a set of issuers, computed without loading them.
+
+    Live acceptance 2026-11-30: building the dashboard by loading every registered filing (27,981
+    on production) as a model added ~176 MB to the process and, on the 512 MiB Render instance,
+    ended in an out-of-memory restart.
+    """
+
+    forms: tuple[FormRollup, ...]
+    parsed_ciks: frozenset[str]  # requested issuers linked to a filing whose parse succeeded
+
+
 __all__ = [
     "ArchiveUrlBuilder",
     "FilingIssuerRow",
     "FilingProcessingState",
+    "FilingRollup",
     "FilingRow",
+    "FormRollup",
     "HeaderFilerRow",
 ]
