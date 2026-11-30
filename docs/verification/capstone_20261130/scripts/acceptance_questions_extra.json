@@ -1,0 +1,10 @@
+[
+ {"id": "A01_new_company_ecolab_segment", "category": "company-specific (expanded universe, L02 name check)", "scope": "selected", "companies": ["Ecolab"], "question": "What does Ecolab say about its Global Water segment?"},
+ {"id": "A02_balance_sheet_named_years_dow", "category": "financial, balance-sheet metric for named fiscal years (review R3)", "scope": "selected", "companies": ["Dow Inc"], "question": "What were Dow's total assets at the end of fiscal 2018 and fiscal 2025?"},
+ {"id": "A03_metric_two_years_eastman", "category": "financial, one metric for two fiscal years (fast path, review R11)", "scope": "selected", "companies": ["Eastman"], "question": "What was Eastman's gross margin in fiscal 2023 and fiscal 2025?"},
+ {"id": "A04_industry_lithium", "category": "product/industry (expanded universe)", "scope": "industry", "companies": [], "question": "Which companies describe lithium production, and what do they say about lithium prices?"},
+ {"id": "A05_compare_lyb_huntsman", "category": "multi-company financial comparison (expanded universe)", "scope": "selected", "companies": ["LyondellBasell", "Huntsman"], "question": "Compare total revenue and net income of LyondellBasell and Huntsman for fiscal year 2025."},
+ {"id": "A06_historical_olin_2019", "category": "historical-period text (L09 attribution)", "scope": "selected", "companies": ["Olin"], "question": "What did Olin's 2019 annual report say about chlor-alkali demand?"},
+ {"id": "A07_new_company_tronox_risks", "category": "company-specific risk (expanded universe)", "scope": "selected", "companies": ["Tronox"], "question": "What are the main risk factors Tronox describes?"},
+ {"id": "A08_named_company_no_selection_mosaic", "category": "named company with no selection (expanded universe)", "scope": "industry", "companies": [], "question": "What does Mosaic say about phosphate fertilizer demand?"}
+]

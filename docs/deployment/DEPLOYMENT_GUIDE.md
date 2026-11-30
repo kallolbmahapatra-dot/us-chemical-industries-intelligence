@@ -196,6 +196,7 @@ free-tier settings below. The Free instance has 0.1 CPU, so expect several times
 | `preflight` | provider checks (PostgreSQL, IIT models, one chat completion, one embedding), the container's own limits (cgroup memory and CPU, free temp disk) and the Qdrant collection inventory | none |
 | `corpus` | nominations, census or seed discovery, classification reviews, availability with Company Facts, ingestion of the latest 10-K of each publishable issuer, eligibility | database, `cii-artifacts`, SEC requests |
 | `index` | create (if missing), build and verify `CII_BOOTSTRAP_INDEX_ID` (default `c2_v1_e2`) over the ingested filings | `cii_prod_c2_v1_e2` and its database rows; **serving index unchanged** |
+| `probe` | read-only retrieval check of the new index and of the serving index with the committed probe queries (expected chunks are citations verified on sec.gov; issuer correctness) | none |
 | `activate` | re-verify, check the manifest's dense generation against this deployment, activate the index named by `CII_BOOTSTRAP_ACTIVATE_INDEX`, then one research smoke question | serving-index switch; the previous index is kept |
 | `smoke` | the research smoke question only | a query run |
 
