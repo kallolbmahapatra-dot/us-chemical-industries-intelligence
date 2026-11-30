@@ -97,9 +97,9 @@ class IntegrityCheckPayload(ContractModel):
 
 
 class RetentionGcPayload(ContractModel):
-    """Three-day visitor-history cleanup (ADR-0020); safe preview unless apply is explicit."""
+    """Three-day visitor-history cleanup (ADR-0020); omitted flag is preview in the handler."""
 
-    dry_run: bool = True
+    dry_run: bool = False
 
 
 class EvalRunPayload(ContractModel):
