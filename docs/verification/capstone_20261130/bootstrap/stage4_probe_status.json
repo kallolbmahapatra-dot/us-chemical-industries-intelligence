@@ -1,0 +1,2554 @@
+{
+ "phase": "finished",
+ "started_at": 1796005697.0284214,
+ "finished_at": 1796005736.196317,
+ "elapsed_s": 39.2,
+ "checks": [
+  {
+   "check": "platform_limits",
+   "status": "info",
+   "details": {
+    "cgroup_memory_max": "536870912",
+    "cgroup_cpu_max": "15000 100000",
+    "mem_total_bytes": 32905752576,
+    "cpu_count": 8,
+    "temp_dir": "/tmp",
+    "temp_free_bytes": 69904957440,
+    "temp_total_bytes": 415381426176
+   }
+  },
+  {
+   "check": "postgres",
+   "status": "pass",
+   "details": {
+    "server_version": "17.12",
+    "server_version_supported": true,
+    "tls_in_use": true,
+    "read_only_transaction": true,
+    "statement_timeout_ms": 30000,
+    "statement_timeout_applied": true,
+    "latency_ms": 106
+   }
+  },
+  {
+   "check": "iit-models",
+   "status": "pass",
+   "details": {
+    "configured_model": "Qwen/Qwen3-8B",
+    "configured_model_listed": true,
+    "models_listed": 1
+   }
+  },
+  {
+   "check": "iit-chat",
+   "status": "pass",
+   "details": {
+    "model_id_matches_config": true,
+    "finish_reason": "stop",
+    "text_length": 3,
+    "usage_reported": true,
+    "raw_reasoning_present": false,
+    "latency_ms": 297
+   }
+  },
+  {
+   "check": "iit-embeddings",
+   "status": "pass",
+   "details": {
+    "model_id_matches_config": true,
+    "dimensions": 384,
+    "vector_count": 1,
+    "usage_estimated": false,
+    "vector_values_not_returned": true,
+    "latency_ms": 202
+   }
+  },
+  {
+   "check": "qdrant-inventory",
+   "status": "info",
+   "details": {
+    "collections": [
+     {
+      "name": "cii_inference_smoke_20261123",
+      "status": "green",
+      "points_count": 1,
+      "indexed_vectors_count": 0,
+      "segments_count": 2
+     },
+     {
+      "name": "cii_prod_c2_v1_e1",
+      "status": "green",
+      "points_count": 3734,
+      "indexed_vectors_count": 0,
+      "segments_count": 2
+     },
+     {
+      "name": "cii_prod_c2_v1_e2",
+      "status": "green",
+      "points_count": 17323,
+      "indexed_vectors_count": 14912,
+      "segments_count": 2
+     }
+    ]
+   }
+  }
+ ],
+ "report": {
+  "indexes": [
+   "c2_v1_e2",
+   "c2_v1_e1"
+  ],
+  "queries": [
+   {
+    "id": "L01_company_albemarle_lithium",
+    "by_index": {
+     "c2_v1_e2": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "32d050c9-85b6-5de8-bf48-9681dbf31f80",
+        "cik": "0000915913",
+        "accession": "0000915913-26-000018",
+        "dense_rank": 1,
+        "lexical_rank": 13
+       },
+       {
+        "rank": 2,
+        "chunk_id": "b7763dac-2bfc-560c-ba15-5ee83a0ece16",
+        "cik": "0000915913",
+        "accession": "0000915913-26-000018",
+        "dense_rank": 2,
+        "lexical_rank": 12
+       },
+       {
+        "rank": 3,
+        "chunk_id": "701a3cd0-0bc3-56a9-a887-63ea546faf23",
+        "cik": "0000915913",
+        "accession": "0000915913-26-000018",
+        "dense_rank": 7,
+        "lexical_rank": 11
+       },
+       {
+        "rank": 4,
+        "chunk_id": "8a78dd07-e284-56e1-85e7-a0f42e19252d",
+        "cik": "0000915913",
+        "accession": "0000915913-26-000018",
+        "dense_rank": 20,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 5,
+        "chunk_id": "8444aa88-fe1e-5033-a27d-57ea1224b20d",
+        "cik": "0000915913",
+        "accession": "0000915913-26-000018",
+        "dense_rank": 3,
+        "lexical_rank": 31
+       },
+       {
+        "rank": 6,
+        "chunk_id": "d65c2bd8-ad09-59e5-971d-ca47faff7304",
+        "cik": "0000915913",
+        "accession": "0000915913-26-000018",
+        "dense_rank": 6,
+        "lexical_rank": 27
+       },
+       {
+        "rank": 7,
+        "chunk_id": "902235cd-c0cb-5c43-82a5-35faa0b24747",
+        "cik": "0000915913",
+        "accession": "0000915913-26-000018",
+        "dense_rank": 32,
+        "lexical_rank": 5
+       },
+       {
+        "rank": 8,
+        "chunk_id": "63567239-8dc9-5803-a8f6-7f65622fdd41",
+        "cik": "0000915913",
+        "accession": "0000915913-26-000018",
+        "dense_rank": 16,
+        "lexical_rank": 17
+       }
+      ],
+      "expected": 5,
+      "hits": 0,
+      "wrong_issuer": 0
+     },
+     "c2_v1_e1": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "32d050c9-85b6-5de8-bf48-9681dbf31f80",
+        "cik": "0000915913",
+        "accession": "0000915913-26-000018",
+        "dense_rank": 1,
+        "lexical_rank": 10
+       },
+       {
+        "rank": 2,
+        "chunk_id": "b7763dac-2bfc-560c-ba15-5ee83a0ece16",
+        "cik": "0000915913",
+        "accession": "0000915913-26-000018",
+        "dense_rank": 2,
+        "lexical_rank": 14
+       },
+       {
+        "rank": 3,
+        "chunk_id": "63567239-8dc9-5803-a8f6-7f65622fdd41",
+        "cik": "0000915913",
+        "accession": "0000915913-26-000018",
+        "dense_rank": 16,
+        "lexical_rank": 3
+       },
+       {
+        "rank": 4,
+        "chunk_id": "8a78dd07-e284-56e1-85e7-a0f42e19252d",
+        "cik": "0000915913",
+        "accession": "0000915913-26-000018",
+        "dense_rank": 20,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 5,
+        "chunk_id": "701a3cd0-0bc3-56a9-a887-63ea546faf23",
+        "cik": "0000915913",
+        "accession": "0000915913-26-000018",
+        "dense_rank": 7,
+        "lexical_rank": 13
+       },
+       {
+        "rank": 6,
+        "chunk_id": "d65c2bd8-ad09-59e5-971d-ca47faff7304",
+        "cik": "0000915913",
+        "accession": "0000915913-26-000018",
+        "dense_rank": 6,
+        "lexical_rank": 16
+       },
+       {
+        "rank": 7,
+        "chunk_id": "8444aa88-fe1e-5033-a27d-57ea1224b20d",
+        "cik": "0000915913",
+        "accession": "0000915913-26-000018",
+        "dense_rank": 3,
+        "lexical_rank": 25
+       },
+       {
+        "rank": 8,
+        "chunk_id": "bd4f97a9-58fc-5c8f-a742-b2a3c01cf081",
+        "cik": "0000915913",
+        "accession": "0000915913-26-000018",
+        "dense_rank": 10,
+        "lexical_rank": 17
+       }
+      ],
+      "expected": 5,
+      "hits": 0,
+      "wrong_issuer": 0
+     }
+    }
+   },
+   {
+    "id": "L02_industry_environmental",
+    "by_index": {
+     "c2_v1_e2": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "356e998a-6e9a-5b03-923b-6769b3cd28e8",
+        "cik": "0000915389",
+        "accession": "0000915389-26-000013",
+        "dense_rank": 8,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 2,
+        "chunk_id": "2c954279-207c-58eb-9ebe-5bb9009b512a",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": 5,
+        "lexical_rank": 5
+       },
+       {
+        "rank": 3,
+        "chunk_id": "bcd1e426-c798-5f83-aac0-96108e639e56",
+        "cik": "0000915389",
+        "accession": "0000915389-26-000013",
+        "dense_rank": 15,
+        "lexical_rank": 8
+       },
+       {
+        "rank": 4,
+        "chunk_id": "539e675f-6499-5461-9677-0ddf7c7b48f2",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 25,
+        "lexical_rank": 6
+       },
+       {
+        "rank": 5,
+        "chunk_id": "312c4c7e-b712-5657-884a-b56be1eff293",
+        "cik": "0000915389",
+        "accession": "0000915389-26-000013",
+        "dense_rank": 33,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 6,
+        "chunk_id": "5ac1995c-2f85-51d6-8740-16c5fd6e1caa",
+        "cik": "0000915389",
+        "accession": "0000915389-26-000013",
+        "dense_rank": 30,
+        "lexical_rank": 4
+       },
+       {
+        "rank": 7,
+        "chunk_id": "a5c5c690-41b1-5473-9322-acf6277ad80c",
+        "cik": "0001306830",
+        "accession": "0001306830-26-000031",
+        "dense_rank": 4,
+        "lexical_rank": 31
+       },
+       {
+        "rank": 8,
+        "chunk_id": "2930b091-9d75-5142-906c-f83eadf6bac6",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 9,
+        "lexical_rank": 25
+       }
+      ],
+      "expected": 9,
+      "hits": 0,
+      "wrong_issuer": 0
+     },
+     "c2_v1_e1": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "356e998a-6e9a-5b03-923b-6769b3cd28e8",
+        "cik": "0000915389",
+        "accession": "0000915389-26-000013",
+        "dense_rank": 8,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 2,
+        "chunk_id": "2c954279-207c-58eb-9ebe-5bb9009b512a",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": 5,
+        "lexical_rank": 7
+       },
+       {
+        "rank": 3,
+        "chunk_id": "539e675f-6499-5461-9677-0ddf7c7b48f2",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 25,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 4,
+        "chunk_id": "bcd1e426-c798-5f83-aac0-96108e639e56",
+        "cik": "0000915389",
+        "accession": "0000915389-26-000013",
+        "dense_rank": 15,
+        "lexical_rank": 9
+       },
+       {
+        "rank": 5,
+        "chunk_id": "a5c5c690-41b1-5473-9322-acf6277ad80c",
+        "cik": "0001306830",
+        "accession": "0001306830-26-000031",
+        "dense_rank": 4,
+        "lexical_rank": 30
+       },
+       {
+        "rank": 6,
+        "chunk_id": "312c4c7e-b712-5657-884a-b56be1eff293",
+        "cik": "0000915389",
+        "accession": "0000915389-26-000013",
+        "dense_rank": 33,
+        "lexical_rank": 3
+       },
+       {
+        "rank": 7,
+        "chunk_id": "5ac1995c-2f85-51d6-8740-16c5fd6e1caa",
+        "cik": "0000915389",
+        "accession": "0000915389-26-000013",
+        "dense_rank": 30,
+        "lexical_rank": 5
+       },
+       {
+        "rank": 8,
+        "chunk_id": "02c0c4db-0feb-513e-b5fc-05bdc0b0d0d1",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 11,
+        "lexical_rank": 23
+       }
+      ],
+      "expected": 9,
+      "hits": 0,
+      "wrong_issuer": 0
+     }
+    }
+   },
+   {
+    "id": "L03_process_cf_feedstock",
+    "by_index": {
+     "c2_v1_e2": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "1657619d-1371-5777-9d65-2b929d3febb3",
+        "cik": "0001324404",
+        "accession": "0001324404-26-000007",
+        "dense_rank": 2,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 2,
+        "chunk_id": "b20f1e28-4d10-5767-ad32-f9514cda2f13",
+        "cik": "0001324404",
+        "accession": "0001324404-26-000007",
+        "dense_rank": 3,
+        "lexical_rank": 3
+       },
+       {
+        "rank": 3,
+        "chunk_id": "c221484a-ca6d-5922-9c71-65be9c4fce2a",
+        "cik": "0001324404",
+        "accession": "0001324404-26-000007",
+        "dense_rank": 1,
+        "lexical_rank": 6
+       },
+       {
+        "rank": 4,
+        "chunk_id": "3bc034cd-bc9c-5815-9728-dfda6c5d0005",
+        "cik": "0001324404",
+        "accession": "0001324404-26-000007",
+        "dense_rank": 4,
+        "lexical_rank": 8
+       },
+       {
+        "rank": 5,
+        "chunk_id": "5a0bc761-1dfc-5000-a1bd-6cefae2cf2a0",
+        "cik": "0001324404",
+        "accession": "0001324404-26-000007",
+        "dense_rank": 7,
+        "lexical_rank": 5
+       },
+       {
+        "rank": 6,
+        "chunk_id": "e00737df-45eb-53f0-bc90-45f585cbc14b",
+        "cik": "0001324404",
+        "accession": "0001324404-26-000007",
+        "dense_rank": 10,
+        "lexical_rank": 4
+       },
+       {
+        "rank": 7,
+        "chunk_id": "888e7e9d-7210-5f12-b1bf-cd4a99a1a8c6",
+        "cik": "0001324404",
+        "accession": "0001324404-26-000007",
+        "dense_rank": 6,
+        "lexical_rank": 9
+       },
+       {
+        "rank": 8,
+        "chunk_id": "a4ff9e94-5582-56c0-b423-d00325361b94",
+        "cik": "0001324404",
+        "accession": "0001324404-26-000007",
+        "dense_rank": 9,
+        "lexical_rank": 15
+       }
+      ],
+      "expected": 4,
+      "hits": 0,
+      "wrong_issuer": 0
+     },
+     "c2_v1_e1": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "1657619d-1371-5777-9d65-2b929d3febb3",
+        "cik": "0001324404",
+        "accession": "0001324404-26-000007",
+        "dense_rank": 2,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 2,
+        "chunk_id": "b20f1e28-4d10-5767-ad32-f9514cda2f13",
+        "cik": "0001324404",
+        "accession": "0001324404-26-000007",
+        "dense_rank": 3,
+        "lexical_rank": 4
+       },
+       {
+        "rank": 3,
+        "chunk_id": "c221484a-ca6d-5922-9c71-65be9c4fce2a",
+        "cik": "0001324404",
+        "accession": "0001324404-26-000007",
+        "dense_rank": 1,
+        "lexical_rank": 7
+       },
+       {
+        "rank": 4,
+        "chunk_id": "888e7e9d-7210-5f12-b1bf-cd4a99a1a8c6",
+        "cik": "0001324404",
+        "accession": "0001324404-26-000007",
+        "dense_rank": 6,
+        "lexical_rank": 6
+       },
+       {
+        "rank": 5,
+        "chunk_id": "e00737df-45eb-53f0-bc90-45f585cbc14b",
+        "cik": "0001324404",
+        "accession": "0001324404-26-000007",
+        "dense_rank": 10,
+        "lexical_rank": 3
+       },
+       {
+        "rank": 6,
+        "chunk_id": "3bc034cd-bc9c-5815-9728-dfda6c5d0005",
+        "cik": "0001324404",
+        "accession": "0001324404-26-000007",
+        "dense_rank": 4,
+        "lexical_rank": 11
+       },
+       {
+        "rank": 7,
+        "chunk_id": "5a0bc761-1dfc-5000-a1bd-6cefae2cf2a0",
+        "cik": "0001324404",
+        "accession": "0001324404-26-000007",
+        "dense_rank": 7,
+        "lexical_rank": 8
+       },
+       {
+        "rank": 8,
+        "chunk_id": "3a68335d-fbe2-5695-b911-0d55ec10c8e7",
+        "cik": "0001324404",
+        "accession": "0001324404-26-000007",
+        "dense_rank": 8,
+        "lexical_rank": 21
+       }
+      ],
+      "expected": 4,
+      "hits": 0,
+      "wrong_issuer": 0
+     }
+    }
+   },
+   {
+    "id": "L05_compare_dow_eastman",
+    "by_index": {
+     "c2_v1_e2": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "332e0de6-95d0-529f-a85c-f937f8cef6c7",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 1,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 2,
+        "chunk_id": "9cda9d52-8bd9-5ab2-960a-108d51d059d3",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 3,
+        "lexical_rank": 4
+       },
+       {
+        "rank": 3,
+        "chunk_id": "69042680-79a0-5a80-83c7-b955c8af7857",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 4,
+        "lexical_rank": 11
+       },
+       {
+        "rank": 4,
+        "chunk_id": "582d4ca0-5adf-5c1e-8515-c947458a1b36",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 10,
+        "lexical_rank": 9
+       },
+       {
+        "rank": 5,
+        "chunk_id": "44d575d6-b82f-5e6c-8ac9-bede044fa855",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 6,
+        "lexical_rank": 15
+       },
+       {
+        "rank": 6,
+        "chunk_id": "f1530327-e013-5bc0-92ce-a31e4f72c182",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 21,
+        "lexical_rank": 3
+       },
+       {
+        "rank": 7,
+        "chunk_id": "5c95630e-16bc-5a87-b1fc-76b287054bcf",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 14,
+        "lexical_rank": 14
+       },
+       {
+        "rank": 8,
+        "chunk_id": "d73632e0-1a52-54e5-93da-f4fdc72ef179",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 8,
+        "lexical_rank": 29
+       }
+      ],
+      "expected": 7,
+      "hits": 0,
+      "wrong_issuer": 0
+     },
+     "c2_v1_e1": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "332e0de6-95d0-529f-a85c-f937f8cef6c7",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 1,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 2,
+        "chunk_id": "9cda9d52-8bd9-5ab2-960a-108d51d059d3",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 3,
+        "lexical_rank": 4
+       },
+       {
+        "rank": 3,
+        "chunk_id": "69042680-79a0-5a80-83c7-b955c8af7857",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 4,
+        "lexical_rank": 9
+       },
+       {
+        "rank": 4,
+        "chunk_id": "f1530327-e013-5bc0-92ce-a31e4f72c182",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 21,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 5,
+        "chunk_id": "582d4ca0-5adf-5c1e-8515-c947458a1b36",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 10,
+        "lexical_rank": 11
+       },
+       {
+        "rank": 6,
+        "chunk_id": "44d575d6-b82f-5e6c-8ac9-bede044fa855",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 6,
+        "lexical_rank": 18
+       },
+       {
+        "rank": 7,
+        "chunk_id": "5c95630e-16bc-5a87-b1fc-76b287054bcf",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 14,
+        "lexical_rank": 15
+       },
+       {
+        "rank": 8,
+        "chunk_id": "831fdf1a-0d80-5462-b525-f83c52a85e33",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 35,
+        "lexical_rank": 5
+       }
+      ],
+      "expected": 7,
+      "hits": 0,
+      "wrong_issuer": 0
+     }
+    }
+   },
+   {
+    "id": "L08_historical_westlake_revenue",
+    "by_index": {
+     "c2_v1_e2": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "6d6502d9-c96f-5384-98a5-60702fb5f914",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 3,
+        "lexical_rank": 11
+       },
+       {
+        "rank": 2,
+        "chunk_id": "9af36443-c317-5f35-85cc-ced0e6ec7017",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 10,
+        "lexical_rank": 6
+       },
+       {
+        "rank": 3,
+        "chunk_id": "8ff32c23-5693-52e4-9854-0bcb841953d8",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 15,
+        "lexical_rank": 8
+       },
+       {
+        "rank": 4,
+        "chunk_id": "d64fc034-8aac-5835-afbb-f25510c65338",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 5,
+        "lexical_rank": 20
+       },
+       {
+        "rank": 5,
+        "chunk_id": "3a0fcc4d-3b84-5af1-9098-d3e229639283",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 1,
+        "lexical_rank": 28
+       },
+       {
+        "rank": 6,
+        "chunk_id": "b3892d84-401a-5ce2-a69e-80b9c85cafd6",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 26,
+        "lexical_rank": 5
+       },
+       {
+        "rank": 7,
+        "chunk_id": "9445c549-0960-5a38-85cf-1f3bb88463b3",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 6,
+        "lexical_rank": 39
+       },
+       {
+        "rank": 8,
+        "chunk_id": "5bb397f2-3a3e-5d5e-8c55-ca0e7a683133",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 31,
+        "lexical_rank": 16
+       }
+      ],
+      "expected": 6,
+      "hits": 0,
+      "wrong_issuer": 0
+     },
+     "c2_v1_e1": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "6d6502d9-c96f-5384-98a5-60702fb5f914",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 3,
+        "lexical_rank": 9
+       },
+       {
+        "rank": 2,
+        "chunk_id": "9af36443-c317-5f35-85cc-ced0e6ec7017",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 10,
+        "lexical_rank": 7
+       },
+       {
+        "rank": 3,
+        "chunk_id": "8ff32c23-5693-52e4-9854-0bcb841953d8",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 15,
+        "lexical_rank": 5
+       },
+       {
+        "rank": 4,
+        "chunk_id": "d64fc034-8aac-5835-afbb-f25510c65338",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 5,
+        "lexical_rank": 18
+       },
+       {
+        "rank": 5,
+        "chunk_id": "3a0fcc4d-3b84-5af1-9098-d3e229639283",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 1,
+        "lexical_rank": 25
+       },
+       {
+        "rank": 6,
+        "chunk_id": "b3892d84-401a-5ce2-a69e-80b9c85cafd6",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 26,
+        "lexical_rank": 6
+       },
+       {
+        "rank": 7,
+        "chunk_id": "9445c549-0960-5a38-85cf-1f3bb88463b3",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 6,
+        "lexical_rank": 27
+       },
+       {
+        "rank": 8,
+        "chunk_id": "830c194a-2ad7-5a04-ac4d-85e5b7fefb2c",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 18,
+        "lexical_rank": 22
+       }
+      ],
+      "expected": 6,
+      "hits": 0,
+      "wrong_issuer": 0
+     }
+    }
+   },
+   {
+    "id": "L09_historical_westlake_text",
+    "by_index": {
+     "c2_v1_e2": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "e48ff13f-4afc-5151-8bd0-0afdcaf7bee8",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 8,
+        "lexical_rank": 3
+       },
+       {
+        "rank": 2,
+        "chunk_id": "f5623509-f36a-53cb-8583-4d14c5ef181f",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 5,
+        "lexical_rank": 18
+       },
+       {
+        "rank": 3,
+        "chunk_id": "01f3648f-696c-54c4-b0d8-40093ee84eae",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 15,
+        "lexical_rank": 10
+       },
+       {
+        "rank": 4,
+        "chunk_id": "20ddf5f8-6ce7-5997-a4fb-6cca6e7dd6d1",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 1,
+        "lexical_rank": 37
+       },
+       {
+        "rank": 5,
+        "chunk_id": "74ed9ae6-133b-5f5e-87a5-c138b2d98c81",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 36,
+        "lexical_rank": 4
+       },
+       {
+        "rank": 6,
+        "chunk_id": "2796a057-65a1-5227-9b8e-8bde38d1eddd",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 22,
+        "lexical_rank": 15
+       },
+       {
+        "rank": 7,
+        "chunk_id": "01b57959-125b-50c1-a3b0-d87898048d0f",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 26,
+        "lexical_rank": 12
+       },
+       {
+        "rank": 8,
+        "chunk_id": "4038dde3-0e91-55ae-a803-7dc749c04e37",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 11,
+        "lexical_rank": 28
+       }
+      ],
+      "expected": 2,
+      "hits": 0,
+      "wrong_issuer": 0
+     },
+     "c2_v1_e1": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "e48ff13f-4afc-5151-8bd0-0afdcaf7bee8",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 8,
+        "lexical_rank": 3
+       },
+       {
+        "rank": 2,
+        "chunk_id": "f5623509-f36a-53cb-8583-4d14c5ef181f",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 5,
+        "lexical_rank": 9
+       },
+       {
+        "rank": 3,
+        "chunk_id": "20ddf5f8-6ce7-5997-a4fb-6cca6e7dd6d1",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 1,
+        "lexical_rank": 30
+       },
+       {
+        "rank": 4,
+        "chunk_id": "01f3648f-696c-54c4-b0d8-40093ee84eae",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 15,
+        "lexical_rank": 11
+       },
+       {
+        "rank": 5,
+        "chunk_id": "4038dde3-0e91-55ae-a803-7dc749c04e37",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 11,
+        "lexical_rank": 23
+       },
+       {
+        "rank": 6,
+        "chunk_id": "2796a057-65a1-5227-9b8e-8bde38d1eddd",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 22,
+        "lexical_rank": 12
+       },
+       {
+        "rank": 7,
+        "chunk_id": "74ed9ae6-133b-5f5e-87a5-c138b2d98c81",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 36,
+        "lexical_rank": 5
+       },
+       {
+        "rank": 8,
+        "chunk_id": "40e9559e-d8b7-5e48-bad9-81f0b173b70b",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 12,
+        "lexical_rank": 33
+       }
+      ],
+      "expected": 2,
+      "hits": 0,
+      "wrong_issuer": 0
+     }
+    }
+   },
+   {
+    "id": "L10_named_outside_scope",
+    "by_index": {
+     "c2_v1_e2": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "88859211-27e4-5522-b6da-8f9c7945f163",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 2,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 2,
+        "chunk_id": "f87756a2-608d-5ac4-87a7-ed7aa2294ba2",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 1,
+        "lexical_rank": 4
+       },
+       {
+        "rank": 3,
+        "chunk_id": "95ed2a84-a8e1-5f3d-ad28-b902e78d4014",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 4,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 4,
+        "chunk_id": "60ae6f2d-5266-560c-828d-cf6a9db6bb11",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 10,
+        "lexical_rank": 3
+       },
+       {
+        "rank": 5,
+        "chunk_id": "e2e5069c-01a8-5986-9b09-3a769113603d",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 5,
+        "lexical_rank": 9
+       },
+       {
+        "rank": 6,
+        "chunk_id": "f52dbe7d-caa3-5b45-83f5-f14a223d493c",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 13,
+        "lexical_rank": 6
+       },
+       {
+        "rank": 7,
+        "chunk_id": "e89bf304-0d3f-5aef-b1ea-4d8cf5de37df",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 15,
+        "lexical_rank": 11
+       },
+       {
+        "rank": 8,
+        "chunk_id": "d5bdda9d-5424-52d0-b5eb-d8eace287fed",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 24,
+        "lexical_rank": 13
+       }
+      ],
+      "expected": 8,
+      "hits": 0,
+      "wrong_issuer": 0
+     },
+     "c2_v1_e1": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "88859211-27e4-5522-b6da-8f9c7945f163",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 2,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 2,
+        "chunk_id": "f87756a2-608d-5ac4-87a7-ed7aa2294ba2",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 1,
+        "lexical_rank": 5
+       },
+       {
+        "rank": 3,
+        "chunk_id": "95ed2a84-a8e1-5f3d-ad28-b902e78d4014",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 4,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 4,
+        "chunk_id": "e2e5069c-01a8-5986-9b09-3a769113603d",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 5,
+        "lexical_rank": 7
+       },
+       {
+        "rank": 5,
+        "chunk_id": "60ae6f2d-5266-560c-828d-cf6a9db6bb11",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 10,
+        "lexical_rank": 3
+       },
+       {
+        "rank": 6,
+        "chunk_id": "e89bf304-0d3f-5aef-b1ea-4d8cf5de37df",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 14,
+        "lexical_rank": 13
+       },
+       {
+        "rank": 7,
+        "chunk_id": "d5bdda9d-5424-52d0-b5eb-d8eace287fed",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 23,
+        "lexical_rank": 10
+       },
+       {
+        "rank": 8,
+        "chunk_id": "d8593bd0-d0e7-5a69-af18-33e641bf3bd8",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 22,
+        "lexical_rank": 11
+       }
+      ],
+      "expected": 8,
+      "hits": 0,
+      "wrong_issuer": 0
+     }
+    }
+   },
+   {
+    "id": "L11_insufficient_olin_crypto",
+    "by_index": {
+     "c2_v1_e2": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "94a6aae1-0d6a-525d-b863-0fd239661918",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": 2,
+        "lexical_rank": 22
+       },
+       {
+        "rank": 2,
+        "chunk_id": "55dc7755-cdbf-5e8e-bef9-7799e86250e7",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": 27,
+        "lexical_rank": 7
+       },
+       {
+        "rank": 3,
+        "chunk_id": "85cb0d4f-95f9-5874-9d6c-18c1ce42524d",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": 29,
+        "lexical_rank": 23
+       },
+       {
+        "rank": 4,
+        "chunk_id": "4952eaa1-623e-5836-8319-690b1abb906d",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": 38,
+        "lexical_rank": 31
+       },
+       {
+        "rank": 5,
+        "chunk_id": "a2b485f4-0eff-5fe0-b89f-511cd069f211",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": 40,
+        "lexical_rank": 36
+       },
+       {
+        "rank": 6,
+        "chunk_id": "dfc58240-e7cf-51a0-a559-99f3087c9b4e",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": 1,
+        "lexical_rank": null
+       },
+       {
+        "rank": 7,
+        "chunk_id": "81401cb0-5f34-5a8c-81fc-f6df3dd35673",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": null,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 8,
+        "chunk_id": "cc038f15-7707-57ed-8dad-3dc160b347d8",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": 4,
+        "lexical_rank": null
+       }
+      ],
+      "expected": 7,
+      "hits": 0,
+      "wrong_issuer": 0
+     },
+     "c2_v1_e1": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "94a6aae1-0d6a-525d-b863-0fd239661918",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": 2,
+        "lexical_rank": 20
+       },
+       {
+        "rank": 2,
+        "chunk_id": "55dc7755-cdbf-5e8e-bef9-7799e86250e7",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": 27,
+        "lexical_rank": 4
+       },
+       {
+        "rank": 3,
+        "chunk_id": "85cb0d4f-95f9-5874-9d6c-18c1ce42524d",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": 29,
+        "lexical_rank": 22
+       },
+       {
+        "rank": 4,
+        "chunk_id": "4952eaa1-623e-5836-8319-690b1abb906d",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": 38,
+        "lexical_rank": 27
+       },
+       {
+        "rank": 5,
+        "chunk_id": "a2b485f4-0eff-5fe0-b89f-511cd069f211",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": 40,
+        "lexical_rank": 34
+       },
+       {
+        "rank": 6,
+        "chunk_id": "dfc58240-e7cf-51a0-a559-99f3087c9b4e",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": 1,
+        "lexical_rank": null
+       },
+       {
+        "rank": 7,
+        "chunk_id": "9b837758-1689-5328-8ef6-1f91184b8893",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": null,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 8,
+        "chunk_id": "81401cb0-5f34-5a8c-81fc-f6df3dd35673",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": null,
+        "lexical_rank": 3
+       }
+      ],
+      "expected": 7,
+      "hits": 0,
+      "wrong_issuer": 0
+     }
+    }
+   },
+   {
+    "id": "L12_qualifying_dupont_electronics",
+    "by_index": {
+     "c2_v1_e2": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "7811e7a0-2a10-50c9-b951-27a71007ca66",
+        "cik": "0001666700",
+        "accession": "0001666700-26-000013",
+        "dense_rank": 7,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 2,
+        "chunk_id": "1777ea5c-0e7d-5ee8-b762-e62b321b6599",
+        "cik": "0001666700",
+        "accession": "0001666700-26-000013",
+        "dense_rank": 8,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 3,
+        "chunk_id": "726d3f4a-3a93-5b8d-83b7-9b9619088194",
+        "cik": "0001666700",
+        "accession": "0001666700-26-000013",
+        "dense_rank": 2,
+        "lexical_rank": 11
+       },
+       {
+        "rank": 4,
+        "chunk_id": "b403136c-f2c4-59ee-bd19-55ce0c9c2e31",
+        "cik": "0001666700",
+        "accession": "0001666700-26-000013",
+        "dense_rank": 12,
+        "lexical_rank": 4
+       },
+       {
+        "rank": 5,
+        "chunk_id": "a6980bb8-bd60-5d23-bb2a-f3fbab4e4fd2",
+        "cik": "0001666700",
+        "accession": "0001666700-26-000013",
+        "dense_rank": 3,
+        "lexical_rank": 14
+       },
+       {
+        "rank": 6,
+        "chunk_id": "9621a25e-4dd1-5005-9140-f0b40c278dff",
+        "cik": "0001666700",
+        "accession": "0001666700-26-000013",
+        "dense_rank": 5,
+        "lexical_rank": 12
+       },
+       {
+        "rank": 7,
+        "chunk_id": "1e242e87-4513-51e3-b85c-8648ab2bcd5a",
+        "cik": "0001666700",
+        "accession": "0001666700-26-000013",
+        "dense_rank": 11,
+        "lexical_rank": 7
+       },
+       {
+        "rank": 8,
+        "chunk_id": "71a45df3-4574-5371-a766-8e44aed6f007",
+        "cik": "0001666700",
+        "accession": "0001666700-26-000013",
+        "dense_rank": 10,
+        "lexical_rank": 8
+       }
+      ],
+      "expected": 2,
+      "hits": 0,
+      "wrong_issuer": 0
+     },
+     "c2_v1_e1": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "1777ea5c-0e7d-5ee8-b762-e62b321b6599",
+        "cik": "0001666700",
+        "accession": "0001666700-26-000013",
+        "dense_rank": 8,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 2,
+        "chunk_id": "7811e7a0-2a10-50c9-b951-27a71007ca66",
+        "cik": "0001666700",
+        "accession": "0001666700-26-000013",
+        "dense_rank": 7,
+        "lexical_rank": 3
+       },
+       {
+        "rank": 3,
+        "chunk_id": "726d3f4a-3a93-5b8d-83b7-9b9619088194",
+        "cik": "0001666700",
+        "accession": "0001666700-26-000013",
+        "dense_rank": 2,
+        "lexical_rank": 10
+       },
+       {
+        "rank": 4,
+        "chunk_id": "b403136c-f2c4-59ee-bd19-55ce0c9c2e31",
+        "cik": "0001666700",
+        "accession": "0001666700-26-000013",
+        "dense_rank": 12,
+        "lexical_rank": 4
+       },
+       {
+        "rank": 5,
+        "chunk_id": "9621a25e-4dd1-5005-9140-f0b40c278dff",
+        "cik": "0001666700",
+        "accession": "0001666700-26-000013",
+        "dense_rank": 5,
+        "lexical_rank": 11
+       },
+       {
+        "rank": 6,
+        "chunk_id": "71a45df3-4574-5371-a766-8e44aed6f007",
+        "cik": "0001666700",
+        "accession": "0001666700-26-000013",
+        "dense_rank": 10,
+        "lexical_rank": 6
+       },
+       {
+        "rank": 7,
+        "chunk_id": "1e242e87-4513-51e3-b85c-8648ab2bcd5a",
+        "cik": "0001666700",
+        "accession": "0001666700-26-000013",
+        "dense_rank": 11,
+        "lexical_rank": 7
+       },
+       {
+        "rank": 8,
+        "chunk_id": "a6980bb8-bd60-5d23-bb2a-f3fbab4e4fd2",
+        "cik": "0001666700",
+        "accession": "0001666700-26-000013",
+        "dense_rank": 3,
+        "lexical_rank": 17
+       }
+      ],
+      "expected": 2,
+      "hits": 0,
+      "wrong_issuer": 0
+     }
+    }
+   },
+   {
+    "id": "L13_multi_feedstock",
+    "by_index": {
+     "c2_v1_e2": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "2014332c-9942-5e22-8eb8-263d88ca84d7",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 1,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 2,
+        "chunk_id": "689141fc-5319-5594-8f02-2389f3aa91f4",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 2,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 3,
+        "chunk_id": "2f29647b-2f62-5df0-a840-b87f181a7f75",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 5,
+        "lexical_rank": 8
+       },
+       {
+        "rank": 4,
+        "chunk_id": "f772420e-c7eb-5c2b-bc2c-153f7191cbc8",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 7,
+        "lexical_rank": 9
+       },
+       {
+        "rank": 5,
+        "chunk_id": "b09be8e2-6200-5af7-817a-e46811ffa7d9",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": 4,
+        "lexical_rank": 13
+       },
+       {
+        "rank": 6,
+        "chunk_id": "727e4055-4470-5a66-8c63-be9ccbcc2143",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 13,
+        "lexical_rank": 6
+       },
+       {
+        "rank": 7,
+        "chunk_id": "53258066-e163-5126-b600-b5a2b6d892d2",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 11,
+        "lexical_rank": 11
+       },
+       {
+        "rank": 8,
+        "chunk_id": "3efe58e1-89f5-514f-910c-b4ffc7b8761b",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 9,
+        "lexical_rank": 19
+       }
+      ],
+      "expected": 3,
+      "hits": 0,
+      "wrong_issuer": 0
+     },
+     "c2_v1_e1": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "2014332c-9942-5e22-8eb8-263d88ca84d7",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 1,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 2,
+        "chunk_id": "689141fc-5319-5594-8f02-2389f3aa91f4",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 2,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 3,
+        "chunk_id": "2f29647b-2f62-5df0-a840-b87f181a7f75",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 5,
+        "lexical_rank": 7
+       },
+       {
+        "rank": 4,
+        "chunk_id": "f772420e-c7eb-5c2b-bc2c-153f7191cbc8",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 7,
+        "lexical_rank": 9
+       },
+       {
+        "rank": 5,
+        "chunk_id": "b09be8e2-6200-5af7-817a-e46811ffa7d9",
+        "cik": "0000074303",
+        "accession": "0000074303-26-000027",
+        "dense_rank": 4,
+        "lexical_rank": 15
+       },
+       {
+        "rank": 6,
+        "chunk_id": "727e4055-4470-5a66-8c63-be9ccbcc2143",
+        "cik": "0001751788",
+        "accession": "0001751788-26-000018",
+        "dense_rank": 13,
+        "lexical_rank": 6
+       },
+       {
+        "rank": 7,
+        "chunk_id": "53258066-e163-5126-b600-b5a2b6d892d2",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 11,
+        "lexical_rank": 10
+       },
+       {
+        "rank": 8,
+        "chunk_id": "20ddf5f8-6ce7-5997-a4fb-6cca6e7dd6d1",
+        "cik": "0001262823",
+        "accession": "0001262823-26-000016",
+        "dense_rank": 15,
+        "lexical_rank": 14
+       }
+      ],
+      "expected": 3,
+      "hits": 0,
+      "wrong_issuer": 0
+     }
+    }
+   },
+   {
+    "id": "L14_qualifying_chemours_pfas",
+    "by_index": {
+     "c2_v1_e2": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "21b1fca6-01c0-5a92-93d6-bf1a58f5e96a",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 3,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 2,
+        "chunk_id": "ef24fd53-8f1a-5a7b-9573-219936eb5825",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 2,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 3,
+        "chunk_id": "ee090233-8750-590f-a749-6f41a2dca76d",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 1,
+        "lexical_rank": 5
+       },
+       {
+        "rank": 4,
+        "chunk_id": "4a6fbd74-3160-52f5-98be-efc5e5a1993e",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 4,
+        "lexical_rank": 3
+       },
+       {
+        "rank": 5,
+        "chunk_id": "7a16f979-1c76-5bb2-9ee2-59225730e1d6",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 7,
+        "lexical_rank": 4
+       },
+       {
+        "rank": 6,
+        "chunk_id": "7fb66348-3581-5c9d-902f-09cf4f38ba8e",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 6,
+        "lexical_rank": 9
+       },
+       {
+        "rank": 7,
+        "chunk_id": "f79dc43b-ae93-5eb5-8a4d-56c32e2e664d",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 12,
+        "lexical_rank": 7
+       },
+       {
+        "rank": 8,
+        "chunk_id": "9758e261-1a7e-593c-836e-c3828a596564",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 15,
+        "lexical_rank": 6
+       }
+      ],
+      "expected": 3,
+      "hits": 0,
+      "wrong_issuer": 0
+     },
+     "c2_v1_e1": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "21b1fca6-01c0-5a92-93d6-bf1a58f5e96a",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 3,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 2,
+        "chunk_id": "ef24fd53-8f1a-5a7b-9573-219936eb5825",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 2,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 3,
+        "chunk_id": "ee090233-8750-590f-a749-6f41a2dca76d",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 1,
+        "lexical_rank": 5
+       },
+       {
+        "rank": 4,
+        "chunk_id": "4a6fbd74-3160-52f5-98be-efc5e5a1993e",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 4,
+        "lexical_rank": 3
+       },
+       {
+        "rank": 5,
+        "chunk_id": "7a16f979-1c76-5bb2-9ee2-59225730e1d6",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 7,
+        "lexical_rank": 4
+       },
+       {
+        "rank": 6,
+        "chunk_id": "7fb66348-3581-5c9d-902f-09cf4f38ba8e",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 6,
+        "lexical_rank": 10
+       },
+       {
+        "rank": 7,
+        "chunk_id": "f79dc43b-ae93-5eb5-8a4d-56c32e2e664d",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 12,
+        "lexical_rank": 6
+       },
+       {
+        "rank": 8,
+        "chunk_id": "9758e261-1a7e-593c-836e-c3828a596564",
+        "cik": "0001627223",
+        "accession": "0001193125-26-065201",
+        "dense_rank": 15,
+        "lexical_rank": 7
+       }
+      ],
+      "expected": 3,
+      "hits": 0,
+      "wrong_issuer": 0
+     }
+    }
+   },
+   {
+    "id": "X01_ecolab_global_water",
+    "by_index": {
+     "c2_v1_e2": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "30c347a0-1b54-593b-a2a1-e1f16e362198",
+        "cik": "0000031462",
+        "accession": "0001104659-26-018357",
+        "dense_rank": 1,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 2,
+        "chunk_id": "164ac962-2d43-5e8d-aa0b-168d127e346b",
+        "cik": "0000031462",
+        "accession": "0001104659-26-018357",
+        "dense_rank": 3,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 3,
+        "chunk_id": "eac8f283-8139-5eb0-b586-e9008c603493",
+        "cik": "0000031462",
+        "accession": "0001104659-26-018357",
+        "dense_rank": 2,
+        "lexical_rank": 3
+       },
+       {
+        "rank": 4,
+        "chunk_id": "0f91fdda-7d04-5b59-8a7b-38322db2e78f",
+        "cik": "0000031462",
+        "accession": "0001104659-26-018357",
+        "dense_rank": 6,
+        "lexical_rank": 4
+       },
+       {
+        "rank": 5,
+        "chunk_id": "50f6335e-2916-5f99-b371-406dbbcceec5",
+        "cik": "0000031462",
+        "accession": "0001104659-26-018357",
+        "dense_rank": 4,
+        "lexical_rank": 7
+       },
+       {
+        "rank": 6,
+        "chunk_id": "8b83e798-8c35-5857-b049-c9afd213bc54",
+        "cik": "0000031462",
+        "accession": "0001104659-26-018357",
+        "dense_rank": 5,
+        "lexical_rank": 6
+       },
+       {
+        "rank": 7,
+        "chunk_id": "b3105d03-3a4d-58d6-8601-d37dfaaf01d3",
+        "cik": "0000031462",
+        "accession": "0001104659-26-018357",
+        "dense_rank": 15,
+        "lexical_rank": 5
+       },
+       {
+        "rank": 8,
+        "chunk_id": "687e4418-0292-5e55-981f-fe99b3e699ed",
+        "cik": "0000031462",
+        "accession": "0001104659-26-018357",
+        "dense_rank": 14,
+        "lexical_rank": 9
+       }
+      ],
+      "expected": 0,
+      "hits": 0,
+      "wrong_issuer": 0
+     },
+     "c2_v1_e1": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "30c347a0-1b54-593b-a2a1-e1f16e362198",
+        "cik": "0000031462",
+        "accession": "0001104659-26-018357",
+        "dense_rank": 1,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 2,
+        "chunk_id": "164ac962-2d43-5e8d-aa0b-168d127e346b",
+        "cik": "0000031462",
+        "accession": "0001104659-26-018357",
+        "dense_rank": 3,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 3,
+        "chunk_id": "0f91fdda-7d04-5b59-8a7b-38322db2e78f",
+        "cik": "0000031462",
+        "accession": "0001104659-26-018357",
+        "dense_rank": 6,
+        "lexical_rank": 3
+       },
+       {
+        "rank": 4,
+        "chunk_id": "eac8f283-8139-5eb0-b586-e9008c603493",
+        "cik": "0000031462",
+        "accession": "0001104659-26-018357",
+        "dense_rank": 2,
+        "lexical_rank": 8
+       },
+       {
+        "rank": 5,
+        "chunk_id": "50f6335e-2916-5f99-b371-406dbbcceec5",
+        "cik": "0000031462",
+        "accession": "0001104659-26-018357",
+        "dense_rank": 4,
+        "lexical_rank": 6
+       },
+       {
+        "rank": 6,
+        "chunk_id": "8b83e798-8c35-5857-b049-c9afd213bc54",
+        "cik": "0000031462",
+        "accession": "0001104659-26-018357",
+        "dense_rank": 5,
+        "lexical_rank": 9
+       },
+       {
+        "rank": 7,
+        "chunk_id": "687e4418-0292-5e55-981f-fe99b3e699ed",
+        "cik": "0000031462",
+        "accession": "0001104659-26-018357",
+        "dense_rank": 14,
+        "lexical_rank": 5
+       },
+       {
+        "rank": 8,
+        "chunk_id": "b3105d03-3a4d-58d6-8601-d37dfaaf01d3",
+        "cik": "0000031462",
+        "accession": "0001104659-26-018357",
+        "dense_rank": 15,
+        "lexical_rank": 7
+       }
+      ],
+      "expected": 0,
+      "hits": 0,
+      "wrong_issuer": 0
+     }
+    }
+   },
+   {
+    "id": "X02_lyb_huntsman_feedstock",
+    "by_index": {
+     "c2_v1_e2": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "5832cfba-a5ee-5403-9108-479e95dd52ca",
+        "cik": "0001489393",
+        "accession": "0001489393-26-000012",
+        "dense_rank": 2,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 2,
+        "chunk_id": "8dbe1920-24e6-500c-9f92-e0b414ab3c79",
+        "cik": "0001307954",
+        "accession": "0001437749-26-004524",
+        "dense_rank": 1,
+        "lexical_rank": 3
+       },
+       {
+        "rank": 3,
+        "chunk_id": "0540b33d-e338-5f77-a3ec-192a4726a328",
+        "cik": "0001307954",
+        "accession": "0001437749-26-004524",
+        "dense_rank": 3,
+        "lexical_rank": 5
+       },
+       {
+        "rank": 4,
+        "chunk_id": "f9bbdf88-fdb6-5859-aef1-022c0d386fd8",
+        "cik": "0001489393",
+        "accession": "0001489393-26-000012",
+        "dense_rank": 14,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 5,
+        "chunk_id": "b2884025-91e4-5387-a9cc-50553a6fb481",
+        "cik": "0001307954",
+        "accession": "0001437749-26-004524",
+        "dense_rank": 7,
+        "lexical_rank": 9
+       },
+       {
+        "rank": 6,
+        "chunk_id": "ed0ec2a5-8cb8-5c10-bc12-e29f78b0e4b2",
+        "cik": "0001307954",
+        "accession": "0001437749-26-004524",
+        "dense_rank": 18,
+        "lexical_rank": 4
+       },
+       {
+        "rank": 7,
+        "chunk_id": "184d2d2f-99c8-5be8-9421-61a1b089b6e8",
+        "cik": "0001307954",
+        "accession": "0001437749-26-004524",
+        "dense_rank": 15,
+        "lexical_rank": 10
+       },
+       {
+        "rank": 8,
+        "chunk_id": "c23de099-a1c3-534d-938a-b2d7df155453",
+        "cik": "0001489393",
+        "accession": "0001489393-26-000012",
+        "dense_rank": 23,
+        "lexical_rank": 6
+       }
+      ],
+      "expected": 0,
+      "hits": 0,
+      "wrong_issuer": 0
+     },
+     "c2_v1_e1": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "8dbe1920-24e6-500c-9f92-e0b414ab3c79",
+        "cik": "0001307954",
+        "accession": "0001437749-26-004524",
+        "dense_rank": 1,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 2,
+        "chunk_id": "0540b33d-e338-5f77-a3ec-192a4726a328",
+        "cik": "0001307954",
+        "accession": "0001437749-26-004524",
+        "dense_rank": 2,
+        "lexical_rank": 3
+       },
+       {
+        "rank": 3,
+        "chunk_id": "b2884025-91e4-5387-a9cc-50553a6fb481",
+        "cik": "0001307954",
+        "accession": "0001437749-26-004524",
+        "dense_rank": 4,
+        "lexical_rank": 5
+       },
+       {
+        "rank": 4,
+        "chunk_id": "ed0ec2a5-8cb8-5c10-bc12-e29f78b0e4b2",
+        "cik": "0001307954",
+        "accession": "0001437749-26-004524",
+        "dense_rank": 13,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 5,
+        "chunk_id": "184d2d2f-99c8-5be8-9421-61a1b089b6e8",
+        "cik": "0001307954",
+        "accession": "0001437749-26-004524",
+        "dense_rank": 11,
+        "lexical_rank": 6
+       },
+       {
+        "rank": 6,
+        "chunk_id": "dd6095ff-4550-5cd7-a70c-9d8e3aaae376",
+        "cik": "0001307954",
+        "accession": "0001437749-26-004524",
+        "dense_rank": 7,
+        "lexical_rank": 10
+       },
+       {
+        "rank": 7,
+        "chunk_id": "a9325b1f-7267-57bf-a2af-a79fc9e0b7fb",
+        "cik": "0001307954",
+        "accession": "0001437749-26-004524",
+        "dense_rank": 15,
+        "lexical_rank": 8
+       },
+       {
+        "rank": 8,
+        "chunk_id": "d1ae533f-cc82-530c-9d4e-8840b2511808",
+        "cik": "0001307954",
+        "accession": "0001437749-26-004524",
+        "dense_rank": 9,
+        "lexical_rank": 21
+       }
+      ],
+      "expected": 0,
+      "hits": 0,
+      "wrong_issuer": 0
+     }
+    }
+   },
+   {
+    "id": "X03_tronox_risks",
+    "by_index": {
+     "c2_v1_e2": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "cf618317-e273-51bb-b209-45b4d1b9c47e",
+        "cik": "0001530804",
+        "accession": "0001530804-26-000006",
+        "dense_rank": 11,
+        "lexical_rank": 4
+       },
+       {
+        "rank": 2,
+        "chunk_id": "de4dddd1-0cde-528b-8084-a78d7f0c0081",
+        "cik": "0001530804",
+        "accession": "0001530804-26-000006",
+        "dense_rank": 16,
+        "lexical_rank": 3
+       },
+       {
+        "rank": 3,
+        "chunk_id": "7f431a7a-c2fe-588d-b657-dd8c25cce2a5",
+        "cik": "0001530804",
+        "accession": "0001530804-26-000006",
+        "dense_rank": 1,
+        "lexical_rank": 24
+       },
+       {
+        "rank": 4,
+        "chunk_id": "11c54a71-a60a-52eb-b3a3-85d2b32e1e24",
+        "cik": "0001530804",
+        "accession": "0001530804-26-000006",
+        "dense_rank": 15,
+        "lexical_rank": 9
+       },
+       {
+        "rank": 5,
+        "chunk_id": "abeea80e-7673-5caf-b79f-2f048dfa4899",
+        "cik": "0001530804",
+        "accession": "0001530804-26-000006",
+        "dense_rank": 9,
+        "lexical_rank": 22
+       },
+       {
+        "rank": 6,
+        "chunk_id": "471c55c8-4177-53ab-8f16-bde7a8c0ace0",
+        "cik": "0001530804",
+        "accession": "0001530804-26-000006",
+        "dense_rank": 39,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 7,
+        "chunk_id": "bae2b02b-9cd0-51d1-b5a1-305cc53721de",
+        "cik": "0001530804",
+        "accession": "0001530804-26-000006",
+        "dense_rank": 34,
+        "lexical_rank": 7
+       },
+       {
+        "rank": 8,
+        "chunk_id": "09888829-f7c5-5776-a1e5-07ed9bc20bf6",
+        "cik": "0001530804",
+        "accession": "0001530804-26-000006",
+        "dense_rank": 22,
+        "lexical_rank": 15
+       }
+      ],
+      "expected": 0,
+      "hits": 0,
+      "wrong_issuer": 0
+     },
+     "c2_v1_e1": {
+      "items": [],
+      "expected": 0,
+      "hits": 0,
+      "wrong_issuer": 0
+     }
+    }
+   },
+   {
+    "id": "X04_mosaic_phosphate",
+    "by_index": {
+     "c2_v1_e2": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "5ad3d80f-5436-56c0-8767-829435064d1d",
+        "cik": "0001285785",
+        "accession": "0001285785-26-000017",
+        "dense_rank": 2,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 2,
+        "chunk_id": "dae6c106-cda2-5424-9f53-225b603488d9",
+        "cik": "0001285785",
+        "accession": "0001285785-26-000017",
+        "dense_rank": 4,
+        "lexical_rank": 5
+       },
+       {
+        "rank": 3,
+        "chunk_id": "937589ff-cad2-5015-84ce-3d02ea58f74e",
+        "cik": "0001285785",
+        "accession": "0001285785-26-000017",
+        "dense_rank": 3,
+        "lexical_rank": 7
+       },
+       {
+        "rank": 4,
+        "chunk_id": "737c9548-0412-5403-97c6-bb94807bf25d",
+        "cik": "0001285785",
+        "accession": "0001285785-26-000017",
+        "dense_rank": 5,
+        "lexical_rank": 8
+       },
+       {
+        "rank": 5,
+        "chunk_id": "cb197aa9-1a90-5563-8f88-9bf34e459e92",
+        "cik": "0001285785",
+        "accession": "0001285785-26-000017",
+        "dense_rank": 1,
+        "lexical_rank": 14
+       },
+       {
+        "rank": 6,
+        "chunk_id": "bda23273-7cf7-5b46-bff9-b516fd583cd0",
+        "cik": "0001285785",
+        "accession": "0001285785-26-000017",
+        "dense_rank": 14,
+        "lexical_rank": 16
+       },
+       {
+        "rank": 7,
+        "chunk_id": "732c1998-d86b-50ed-81b9-3cd16d678a5d",
+        "cik": "0001285785",
+        "accession": "0001285785-26-000017",
+        "dense_rank": 36,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 8,
+        "chunk_id": "6371ec04-8b11-590e-92d5-b7bab3bfdd33",
+        "cik": "0001285785",
+        "accession": "0001285785-26-000017",
+        "dense_rank": 19,
+        "lexical_rank": 15
+       }
+      ],
+      "expected": 0,
+      "hits": 0,
+      "wrong_issuer": 0
+     },
+     "c2_v1_e1": {
+      "items": [],
+      "expected": 0,
+      "hits": 0,
+      "wrong_issuer": 0
+     }
+    }
+   },
+   {
+    "id": "X05_linde_hydrogen",
+    "by_index": {
+     "c2_v1_e2": {
+      "items": [
+       {
+        "rank": 1,
+        "chunk_id": "46cd12f4-dce2-5ac9-ae98-41f5c57885c6",
+        "cik": "0001707925",
+        "accession": "0001628280-26-011430",
+        "dense_rank": 1,
+        "lexical_rank": 1
+       },
+       {
+        "rank": 2,
+        "chunk_id": "55fe9f43-2edd-5597-aa07-08f73e75bd25",
+        "cik": "0001707925",
+        "accession": "0001628280-26-011430",
+        "dense_rank": 3,
+        "lexical_rank": 3
+       },
+       {
+        "rank": 3,
+        "chunk_id": "fb604d5c-7c50-5f87-92ba-6fe1aec643e1",
+        "cik": "0001707925",
+        "accession": "0001628280-26-011430",
+        "dense_rank": 5,
+        "lexical_rank": 2
+       },
+       {
+        "rank": 4,
+        "chunk_id": "b1b82ca7-154a-593e-9b87-98b0878cdbbb",
+        "cik": "0001707925",
+        "accession": "0001628280-26-011430",
+        "dense_rank": 6,
+        "lexical_rank": 4
+       },
+       {
+        "rank": 5,
+        "chunk_id": "6c74b3f7-f50d-5ac9-bb65-43a93b9e923d",
+        "cik": "0001707925",
+        "accession": "0001628280-26-011430",
+        "dense_rank": 2,
+        "lexical_rank": 9
+       },
+       {
+        "rank": 6,
+        "chunk_id": "25576f86-2129-5bc9-954f-99394b16dda7",
+        "cik": "0001707925",
+        "accession": "0001628280-26-011430",
+        "dense_rank": 4,
+        "lexical_rank": 11
+       },
+       {
+        "rank": 7,
+        "chunk_id": "d041d16c-08ba-58f9-b049-f5dd285e61e3",
+        "cik": "0001707925",
+        "accession": "0001628280-26-011430",
+        "dense_rank": 7,
+        "lexical_rank": 8
+       },
+       {
+        "rank": 8,
+        "chunk_id": "205e02f5-f5a8-5874-8a09-3fabc841d79b",
+        "cik": "0001707925",
+        "accession": "0001628280-26-011430",
+        "dense_rank": 11,
+        "lexical_rank": 5
+       }
+      ],
+      "expected": 0,
+      "hits": 0,
+      "wrong_issuer": 0
+     },
+     "c2_v1_e1": {
+      "items": [],
+      "expected": 0,
+      "hits": 0,
+      "wrong_issuer": 0
+     }
+    }
+   }
+  ],
+  "totals": {
+   "c2_v1_e2": {
+    "expected": 56,
+    "hit_at_8": 0,
+    "results": 128,
+    "wrong_issuer": 0,
+    "empty": 0
+   },
+   "c2_v1_e1": {
+    "expected": 56,
+    "hit_at_8": 0,
+    "results": 104,
+    "wrong_issuer": 0,
+    "empty": 3
+   }
+  }
+ },
+ "smoke": null,
+ "error": null,
+ "events": [
+  {
+   "event": "bootstrap_stage",
+   "stage": "probe"
+  },
+  {
+   "event": "platform_limits",
+   "cgroup_memory_max": "536870912",
+   "cgroup_cpu_max": "15000 100000",
+   "mem_total_bytes": 32905752576,
+   "cpu_count": 8,
+   "temp_dir": "/tmp",
+   "temp_free_bytes": 69904957440,
+   "temp_total_bytes": 415381426176
+  },
+  {
+   "event": "provider_check",
+   "check": "postgres",
+   "status": "pass",
+   "details": {
+    "server_version": "17.12",
+    "server_version_supported": true,
+    "tls_in_use": true,
+    "read_only_transaction": true,
+    "statement_timeout_ms": 30000,
+    "statement_timeout_applied": true,
+    "latency_ms": 106
+   }
+  },
+  {
+   "event": "provider_check",
+   "check": "iit-models",
+   "status": "pass",
+   "details": {
+    "configured_model": "Qwen/Qwen3-8B",
+    "configured_model_listed": true,
+    "models_listed": 1
+   }
+  },
+  {
+   "event": "provider_check",
+   "check": "iit-chat",
+   "status": "pass",
+   "details": {
+    "model_id_matches_config": true,
+    "finish_reason": "stop",
+    "text_length": 3,
+    "usage_reported": true,
+    "raw_reasoning_present": false,
+    "latency_ms": 297
+   }
+  },
+  {
+   "event": "provider_check",
+   "check": "iit-embeddings",
+   "status": "pass",
+   "details": {
+    "model_id_matches_config": true,
+    "dimensions": 384,
+    "vector_count": 1,
+    "usage_estimated": false,
+    "vector_values_not_returned": true,
+    "latency_ms": 202
+   }
+  },
+  {
+   "event": "provider_check",
+   "check": "qdrant-inventory",
+   "status": "info",
+   "details": {
+    "collections": [
+     {
+      "name": "cii_inference_smoke_20261123",
+      "status": "green",
+      "points_count": 1,
+      "indexed_vectors_count": 0,
+      "segments_count": 2
+     },
+     {
+      "name": "cii_prod_c2_v1_e1",
+      "status": "green",
+      "points_count": 3734,
+      "indexed_vectors_count": 0,
+      "segments_count": 2
+     },
+     {
+      "name": "cii_prod_c2_v1_e2",
+      "status": "green",
+      "points_count": 17323,
+      "indexed_vectors_count": 14912,
+      "segments_count": 2
+     }
+    ]
+   }
+  },
+  {
+   "event": "probe_query",
+   "id": "L01_company_albemarle_lithium",
+   "c2_v1_e2_hits": 0,
+   "c2_v1_e1_hits": 0,
+   "c2_v1_e2_results": 8,
+   "c2_v1_e1_results": 8,
+   "c2_v1_e2_wrong_issuer": 0,
+   "c2_v1_e1_wrong_issuer": 0
+  },
+  {
+   "event": "probe_query",
+   "id": "L02_industry_environmental",
+   "c2_v1_e2_hits": 0,
+   "c2_v1_e1_hits": 0,
+   "c2_v1_e2_results": 8,
+   "c2_v1_e1_results": 8,
+   "c2_v1_e2_wrong_issuer": 0,
+   "c2_v1_e1_wrong_issuer": 0
+  },
+  {
+   "event": "probe_query",
+   "id": "L03_process_cf_feedstock",
+   "c2_v1_e2_hits": 0,
+   "c2_v1_e1_hits": 0,
+   "c2_v1_e2_results": 8,
+   "c2_v1_e1_results": 8,
+   "c2_v1_e2_wrong_issuer": 0,
+   "c2_v1_e1_wrong_issuer": 0
+  },
+  {
+   "event": "probe_query",
+   "id": "L05_compare_dow_eastman",
+   "c2_v1_e2_hits": 0,
+   "c2_v1_e1_hits": 0,
+   "c2_v1_e2_results": 8,
+   "c2_v1_e1_results": 8,
+   "c2_v1_e2_wrong_issuer": 0,
+   "c2_v1_e1_wrong_issuer": 0
+  },
+  {
+   "event": "probe_query",
+   "id": "L08_historical_westlake_revenue",
+   "c2_v1_e2_hits": 0,
+   "c2_v1_e1_hits": 0,
+   "c2_v1_e2_results": 8,
+   "c2_v1_e1_results": 8,
+   "c2_v1_e2_wrong_issuer": 0,
+   "c2_v1_e1_wrong_issuer": 0
+  },
+  {
+   "event": "probe_query",
+   "id": "L09_historical_westlake_text",
+   "c2_v1_e2_hits": 0,
+   "c2_v1_e1_hits": 0,
+   "c2_v1_e2_results": 8,
+   "c2_v1_e1_results": 8,
+   "c2_v1_e2_wrong_issuer": 0,
+   "c2_v1_e1_wrong_issuer": 0
+  },
+  {
+   "event": "probe_query",
+   "id": "L10_named_outside_scope",
+   "c2_v1_e2_hits": 0,
+   "c2_v1_e1_hits": 0,
+   "c2_v1_e2_results": 8,
+   "c2_v1_e1_results": 8,
+   "c2_v1_e2_wrong_issuer": 0,
+   "c2_v1_e1_wrong_issuer": 0
+  },
+  {
+   "event": "probe_query",
+   "id": "L11_insufficient_olin_crypto",
+   "c2_v1_e2_hits": 0,
+   "c2_v1_e1_hits": 0,
+   "c2_v1_e2_results": 8,
+   "c2_v1_e1_results": 8,
+   "c2_v1_e2_wrong_issuer": 0,
+   "c2_v1_e1_wrong_issuer": 0
+  },
+  {
+   "event": "probe_query",
+   "id": "L12_qualifying_dupont_electronics",
+   "c2_v1_e2_hits": 0,
+   "c2_v1_e1_hits": 0,
+   "c2_v1_e2_results": 8,
+   "c2_v1_e1_results": 8,
+   "c2_v1_e2_wrong_issuer": 0,
+   "c2_v1_e1_wrong_issuer": 0
+  },
+  {
+   "event": "probe_query",
+   "id": "L13_multi_feedstock",
+   "c2_v1_e2_hits": 0,
+   "c2_v1_e1_hits": 0,
+   "c2_v1_e2_results": 8,
+   "c2_v1_e1_results": 8,
+   "c2_v1_e2_wrong_issuer": 0,
+   "c2_v1_e1_wrong_issuer": 0
+  },
+  {
+   "event": "probe_query",
+   "id": "L14_qualifying_chemours_pfas",
+   "c2_v1_e2_hits": 0,
+   "c2_v1_e1_hits": 0,
+   "c2_v1_e2_results": 8,
+   "c2_v1_e1_results": 8,
+   "c2_v1_e2_wrong_issuer": 0,
+   "c2_v1_e1_wrong_issuer": 0
+  },
+  {
+   "event": "probe_query",
+   "id": "X01_ecolab_global_water",
+   "c2_v1_e2_hits": 0,
+   "c2_v1_e1_hits": 0,
+   "c2_v1_e2_results": 8,
+   "c2_v1_e1_results": 8,
+   "c2_v1_e2_wrong_issuer": 0,
+   "c2_v1_e1_wrong_issuer": 0
+  },
+  {
+   "event": "probe_query",
+   "id": "X02_lyb_huntsman_feedstock",
+   "c2_v1_e2_hits": 0,
+   "c2_v1_e1_hits": 0,
+   "c2_v1_e2_results": 8,
+   "c2_v1_e1_results": 8,
+   "c2_v1_e2_wrong_issuer": 0,
+   "c2_v1_e1_wrong_issuer": 0
+  },
+  {
+   "event": "probe_query",
+   "id": "X03_tronox_risks",
+   "c2_v1_e2_hits": 0,
+   "c2_v1_e1_hits": 0,
+   "c2_v1_e2_results": 8,
+   "c2_v1_e1_results": 0,
+   "c2_v1_e2_wrong_issuer": 0,
+   "c2_v1_e1_wrong_issuer": 0
+  },
+  {
+   "event": "probe_query",
+   "id": "X04_mosaic_phosphate",
+   "c2_v1_e2_hits": 0,
+   "c2_v1_e1_hits": 0,
+   "c2_v1_e2_results": 8,
+   "c2_v1_e1_results": 0,
+   "c2_v1_e2_wrong_issuer": 0,
+   "c2_v1_e1_wrong_issuer": 0
+  },
+  {
+   "event": "probe_query",
+   "id": "X05_linde_hydrogen",
+   "c2_v1_e2_hits": 0,
+   "c2_v1_e1_hits": 0,
+   "c2_v1_e2_results": 8,
+   "c2_v1_e1_results": 0,
+   "c2_v1_e2_wrong_issuer": 0,
+   "c2_v1_e1_wrong_issuer": 0
+  },
+  {
+   "event": "probe_finished",
+   "totals": {
+    "c2_v1_e2": {
+     "expected": 56,
+     "hit_at_8": 0,
+     "results": 128,
+     "wrong_issuer": 0,
+     "empty": 0
+    },
+    "c2_v1_e1": {
+     "expected": 56,
+     "hit_at_8": 0,
+     "results": 104,
+     "wrong_issuer": 0,
+     "empty": 3
+    }
+   }
+  }
+ ]
+}

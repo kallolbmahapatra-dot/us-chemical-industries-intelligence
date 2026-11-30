@@ -43,6 +43,10 @@ const popoverOpen = (page) => page.locator('[data-testid="stPopoverBody"]').isVi
       await page.waitForSelector('[data-testid="stChatInput"]', { timeout: 240000 });
       rec.load_s = Math.round((Date.now() - t0) / 1000);
       await settle(page, 2500);
+      const agree = page.locator('.st-key-cii-adv-res-agree label').first();
+      await agree.scrollIntoViewIfNeeded();
+      await agree.click();
+      await settle(page);
       await page.locator('.st-key-cii-adv-res-accept button').click();
       await settle(page, 2000);
       const menu = page.locator('.st-key-cii-res-menu button:visible').first();
@@ -50,14 +54,24 @@ const popoverOpen = (page) => page.locator('[data-testid="stPopoverBody"]').isVi
       await settle(page);
       rec.picked = [];
       for (const name of q.companies || []) {
-        const picker = page.locator('[data-testid="stPopoverBody"] [data-testid="stMultiSelect"] input').first();
-        await picker.click();
-        await picker.fill(name);
-        await page.waitForTimeout(1200);
         const want = (LABEL[name] || name).toLowerCase();
         const options = page.locator('[role="option"]');
-        const texts = await options.allInnerTexts();
-        const idx = texts.findIndex((t) => t.toLowerCase().startsWith(want));
+        let texts = [];
+        let idx = -1;
+        // After a pick Streamlit re-renders the popover: re-open it if needed, type with real key
+        // presses and check that the list is filtered before choosing (never "Select all").
+        for (let attempt = 0; attempt < 4 && idx < 0; attempt++) {
+          if (!(await popoverOpen(page))) { await menu.click(); await settle(page); }
+          const picker = page.locator('[data-testid="stPopoverBody"] [data-testid="stMultiSelect"] input').first();
+          await picker.click();
+          await page.keyboard.press('Control+A').catch(() => {});
+          await page.keyboard.press('Backspace').catch(() => {});
+          await picker.pressSequentially(name, { delay: 70 });
+          await page.waitForTimeout(1500);
+          texts = await options.allInnerTexts();
+          idx = texts.findIndex((t) => t.toLowerCase().startsWith(want));
+          if (idx < 0) { await page.keyboard.press('Escape').catch(() => {}); await settle(page, 800); }
+        }
         if (idx < 0) throw new Error(`no picker option for ${name}: ${JSON.stringify(texts.slice(0, 6))}`);
         rec.picked.push(texts[idx].slice(0, 100));
         await options.nth(idx).click();

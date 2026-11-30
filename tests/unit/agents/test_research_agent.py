@@ -495,9 +495,12 @@ def test_catalogue_question_uses_the_fast_path_and_catalogue_evidence() -> None:
 
 def test_industry_research_scope_comes_from_research_ready_scope() -> None:
     plan_text = "LyondellBasell reported revenue of $38.1 billion for fiscal 2025 [E2]."
-    h = Harness(chat_script=["not json", "not json", plan_text])
+    h = Harness(chat_script=[plan_text])
     env = h.run("What are the common themes across the industry?", [])
     assert env.status is RunStatus.completed
+    # nothing selected, no company named: the fixed industry template, no planner model call
+    assert h.repo.get(env.query_run_id).plan_source is PlanSource.deterministic_fast_path
+    assert h.purposes() == ["synthesis"]
     assert h.catalogue.scope_calls == [[]]
     request = h.retriever.requests[0]
     assert set(request.filters.issuer_ids) == {DOW.issuer_id, LYB.issuer_id}
@@ -560,9 +563,10 @@ def test_a_name_two_companies_share_is_settled_by_the_selection_only() -> None:
 def test_a_question_with_nothing_selected_and_no_company_named_is_industry_research() -> None:
     """No industry keyword is needed: with nothing picked the research-ready catalogue is the scope."""
     answer = "LyondellBasell reported revenue of $38.1 billion for fiscal 2025 [E2]."
-    h = Harness(chat_script=["not json", "not json", answer])
+    h = Harness(chat_script=[answer])
     env = h.run("What do companies say about tariffs and trade restrictions?", [])
     assert env.status is RunStatus.completed
+    assert h.repo.get(env.query_run_id).plan_source is PlanSource.deterministic_fast_path
     assert h.catalogue.scope_calls == [[]]
     assert set(h.retriever.requests[0].filters.issuer_ids) == {DOW.issuer_id, LYB.issuer_id}
 

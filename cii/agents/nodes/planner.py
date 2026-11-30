@@ -240,6 +240,15 @@ def planner(state: AgentState, services: AgentServices, run: RunContext) -> dict
     source: PlanSource | None = PlanSource.deterministic_fast_path if plan is not None else None
     if plan is not None and validate(plan):
         plan, source = None, None
+    if plan is None and not selection and industry_entries is not None:
+        # An industry-wide question with nothing selected and no company named has one template:
+        # a single retrieval over the industry scope (planner prompt, I §4.3). Live 2026-11-30 with
+        # 107 research-ready companies: the model's 12-issuer plan exceeded the 400-token planner
+        # budget twice (invalid JSON), the run fell back to this same plan after ~36 s and then ran
+        # out of time before synthesis. The template is applied directly and recorded as a fast path.
+        candidate = fallback_plan(inputs, industry_scope=industry_refs)
+        if candidate.intent is Intent.industry_research and candidate.steps and not validate(candidate):
+            plan, source = candidate, PlanSource.deterministic_fast_path
     if plan is None:
         scope_entries = [run.entries[ref.issuer_id] for ref in selection if ref.issuer_id in run.entries]
         lines = _scope_lines(scope_entries, "")

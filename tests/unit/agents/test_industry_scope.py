@@ -99,7 +99,7 @@ def test_an_industry_question_is_answered_from_the_issuers_whose_filings_match_i
     matching = [ISSUERS[25], ISSUERS[17], ISSUERS[9]]
     retriever = ScoringRetriever({matching[0].issuer_id: 8.0, matching[1].issuer_id: 6.0, matching[2].issuer_id: 2.0})
     answer = "Synthetic Chemical 26 Corp describes titanium dioxide pigment production [E1]."
-    h = Harness(chat_script=["not json", "not json", answer], entries=[entry(ref) for ref in ISSUERS], retriever=retriever)  # type: ignore[arg-type]
+    h = Harness(chat_script=[answer], entries=[entry(ref) for ref in ISSUERS], retriever=retriever)  # type: ignore[arg-type]
     env = h.run("What are the common themes across the industry in titanium dioxide pigment production?", [])
     assert env.status is RunStatus.completed
     # the relevance search covered every research-ready issuer, in batches of the retrieval filter's size
@@ -117,7 +117,7 @@ def test_a_catalogue_that_fits_the_cap_keeps_the_owner_approved_order() -> None:
     """Twelve or fewer research-ready issuers: no relevance search, D-04 alone decides (as before)."""
     retriever = ScoringRetriever({ref.issuer_id: 1.0 for ref in ISSUERS})
     h = Harness(
-        chat_script=["not json", "not json", "Synthetic Chemical 01 Corp describes titanium dioxide pigment production [E1]."],
+        chat_script=["Synthetic Chemical 01 Corp describes titanium dioxide pigment production [E1]."],
         entries=[entry(ref) for ref in ISSUERS[:INDUSTRY_SCOPE_MAX_ISSUERS]],
         retriever=retriever,  # type: ignore[arg-type]
     )
@@ -196,7 +196,7 @@ def test_an_industry_scope_gives_a_company_one_position_and_cites_the_issuer_it_
     scores |= {ISSUERS[n].issuer_id: 8.0 - n / 10 for n in range(2, 13)}
     retriever = ScoringRetriever(scores)
     h = Harness(
-        chat_script=["not json", "not json", _pigment_answer(REPRESENTATIVE)],
+        chat_script=[_pigment_answer(REPRESENTATIVE)],
         entries=[entry(ref) for ref in ISSUERS],
         retriever=retriever,  # type: ignore[arg-type]
         companies=ONE_COMPANY,
