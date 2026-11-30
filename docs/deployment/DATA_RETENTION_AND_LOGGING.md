@@ -6,14 +6,14 @@ infrastructure's logging and retention have been verified.
 
 ## 1. Headline findings
 
-1. **Retention is not enforced.** The sealed data model (`E_DATA_MODEL.md` section 7) assigns deletion rules to a daily
-   `retention_gc` job. Owner decision ADR-0020 (2026-12-01) approves **3 days after last activity** for visitor sessions
-   and their associated UI research history (questions, steps and answer evidence). The previously proposed 30-day visitor
-   period is superseded. Other categories remain unchanged proposals: SEC request log 30 days, ingestion events and jobs
-   90 days, model usage ledger 180 days, and superseded derived artifacts 14 days. The job type exists in the contracts,
-   but **the backend has no handler for it** (`cii/app_services/jobs.py`: "Not handled in this phase ... `retention_gc`"),
-   and nothing schedules it. Until it exists, records accumulate with no end date, and the approved 3-day visitor-history
-   period is not true of the running system. **This blocks public launch.**
+1. **The 3-day visitor policy is approved, but production enforcement is not deployed.** ADR-0020 approves
+   deletion of visitor sessions and associated UI research history after 3 days of inactivity. The feature branch
+   now contains a bounded PostgreSQL cleanup service, a worker handler, and an operator CLI. The CLI defaults to
+   SELECT-only preview; deletion requires `--apply` plus an exact confirmation phrase. The feature is not merged
+   or deployed, and no production cleanup has run. Render's current Free service has no background worker or cron
+   resource; therefore automatic daily execution is not configured. Do not add a paid resource or keep-awake monitor
+   to work around that limitation. Other categories remain proposals: SEC request log 30 days, ingestion events/jobs
+   90 days, model usage ledger 180 days, and superseded derived artifacts 14 days.
 2. **Provider logging and retention are unverified** for the hosting platform, Supabase, Qdrant Cloud and the IIT services.
 3. **Backups copy visitor records** and so carry the same retention duty (`BACKUP_AND_RECOVERY.md`).
 
@@ -54,24 +54,30 @@ statement and carries `verification` flags that are all `false`.
 Until these are answered, the visitor advisory says only that these parties "may process" the network address and request details
 and that CII "has not yet verified" it. That wording is accurate and is kept.
 
-## 5. Retention: what must exist before launch (owner decisions D-1 and D-2)
+## 5. Retention: approved visitor-history policy and implementation status
 
-Two ways to enforce a retention period; the owner chooses one and the choice is recorded as an ADR.
+ADR-0020 approves **3 days after last activity** for visitor sessions and associated UI research history only:
+`chat_session`, UI-origin `query_run`, and their `query_step` / `answer_evidence` children.
 
-| Option | What | Effort | Risk |
-|---|---|---|---|
-| **A (recommended)** | Implement the `retention_gc` handler as designed (a reviewed backend change with tests) and schedule it daily; deploy the worker | a backend change plus the worker's cost | follows the sealed design; also covers logs, ledgers and derived artifacts |
-| **B (interim)** | A reviewed, owner-approved SQL statement run on a schedule (for example Supabase's scheduled jobs) that redacts or deletes only visitor records past the approved period | small | not the sealed design; covers visitor data only; must be kept in step with the schema |
+The current hardening branch implements:
 
-Whichever is chosen, before launch:
+- `PostgresVisitorRetentionStore`: bounded batches (default 100, maximum 1,000), restartable transactions, run-first deletion, and cascade removal of steps/evidence.
+- Protection for running UI requests and evaluation-linked runs. Non-UI history, issuer/filing/fact records, canonical chunks and source artifacts are out of scope.
+- `VisitorRetentionService`: fixed three-day cutoff. Dry-run is SELECT-only and writes no audit event. Apply records counts in a `gc` event.
+- `python -m cii.cli.retention`: preview by default. Apply requires `--apply --confirm "DELETE VISITOR HISTORY OLDER THAN 3 DAYS"`.
+- `retention_gc` worker handler: job payload defaults to dry-run.
 
-- [x] Visitor session and associated UI research-history retention is approved at 3 days after last activity (ADR-0020). Other retention categories remain proposals.
-- [ ] The mechanism is deployed and **shown to work** on a test database: rows older than the period are gone, rows within it are untouched.
-- [ ] A backup rotation deletes dumps older than the period.
-- [ ] The advisory's retention statement matches what the system does, and its `verification.retention_policy_approved` flag is set only then.
+**Execution limitation:** no automatic scheduler is configured. Render Free has no worker or cron resource, and the current deployment must not be kept awake with monitoring traffic. The operator CLI can be run from an approved environment with the worker database role. An automated daily trigger remains a separate operational gap.
 
-The owner has approved the visitor-history period in ADR-0020. The enforcement mechanism remains unimplemented and must be reviewed and tested before production cleanup.
+Before production cleanup:
 
+- [x] Owner approval: 3-day visitor-history period (ADR-0020).
+- [ ] CI passes the disposable-PostgreSQL tests for cutoff, protected records, cascade deletion, batch restartability and idempotence.
+- [ ] Operator reviews a production dry-run count report before the first apply.
+- [ ] Backup retention is separately reconciled with the same 3-day policy; provider-managed backup/log retention remains unverified.
+- [ ] Visitor advisory wording and its verification flag are updated only after the deployed mechanism and provider/backup retention are verified.
+
+No production records have been deleted by this change.
 ## 6. Platform log retention: actions for the operator
 
 - [ ] Find the platform's log retention and whether request logs can be shortened. Record it here: ______.
