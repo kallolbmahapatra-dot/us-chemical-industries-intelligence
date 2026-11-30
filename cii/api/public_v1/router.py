@@ -647,8 +647,9 @@ class PublicApi:
         """Filings of the public catalogue's issuers, newest first, one page at a time.
 
         Counted and paged in the store (live acceptance 2026-11-30: listing all 27,981 registered
-        filings to show one page ran the 512 MiB instance out of memory). A processing-status
-        filter depends on the serving index's chunk entries, so it is applied to bounded batches.
+        filings to show one page ran the 512 MiB instance out of memory). With a processing-status
+        filter, filings without an index stage are filtered and counted in the store; the few with
+        an index stage are checked against the serving index here, in bounded batches.
         """
         public = self.public
         entries = {e.issuer.cik: e for e in self._entries()}
@@ -680,25 +681,39 @@ class PublicApi:
                     out.append(summary)
             return out
 
-        def page(at: int, size: int) -> tuple[int, list[Filing]]:
+        def page(at: int, size: int, *, with_total: bool = True, **narrow: Any) -> tuple[int | None, list[Filing]]:
             return public.filing_page(
-                issuer_ids=scope, form_families=families, forms=forms,
-                filed_from=q.filed_from, filed_to=q.filed_to, offset=at, limit=size,
+                issuer_ids=scope, form_families=families, forms=forms, filed_from=q.filed_from,
+                filed_to=q.filed_to, offset=at, limit=size, with_total=with_total, **narrow,
             )
 
+        def matches(batch: list[Filing]) -> list[wf.FilingSummary]:
+            return [summary for summary in summarize(batch) if summary.processing in wanted_processing]
+
         if not wanted_processing:
-            total, filings = page(offset, q.limit)
+            counted, filings = page(offset, q.limit)
+            total = counted or 0
             rows = summarize(filings)
         else:
-            rows, total, at = [], 0, 0
+            wanted = sorted(wanted_processing)
+            # A filing without an index stage has a state given by its stage columns alone: the store
+            # filters and counts those exactly. A filing with an index stage (104 of 27,981 on
+            # production) also depends on the serving index's chunk entries, so it is checked here.
+            unindexed, _ = page(0, 0, index_requested=False, unindexed_processing=wanted)
+            total, at = unindexed or 0, 0
             while True:
-                _count, batch = page(at, _FILING_BATCH)
-                for summary in summarize(batch):
-                    if summary.processing not in wanted_processing:
-                        continue
-                    if offset <= total < offset + q.limit:
+                _n, batch = page(at, _FILING_BATCH, with_total=False, index_requested=True)
+                total += len(matches(batch))
+                at += len(batch)
+                if len(batch) < _FILING_BATCH:
+                    break
+            rows, seen, at = [], 0, 0
+            while len(rows) < q.limit:
+                _n, batch = page(at, _FILING_BATCH, with_total=False, unindexed_processing=wanted)
+                for summary in matches(batch):
+                    if seen >= offset and len(rows) < q.limit:
                         rows.append(summary)
-                    total += 1
+                    seen += 1
                 at += len(batch)
                 if len(batch) < _FILING_BATCH:
                     break

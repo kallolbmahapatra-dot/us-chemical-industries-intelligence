@@ -39,3 +39,19 @@ def test_the_index_stage_of_a_partial_filing_is_partial_with_its_counts() -> Non
     assert "over_limit_no_safe_split" in message
     state, message = m._index_stage(StageStatus.succeeded, None)
     assert state is wf.StageState.SUCCEEDED and message is None
+
+
+def test_the_store_side_rule_for_unindexed_filings_matches_processing() -> None:
+    """The filing list filters filings without an index stage in the store (live acceptance
+    2026-11-30: the processing filter took 86 s on Render); the rule must equal ``processing``."""
+    from itertools import product
+
+    from cii.registry.models import unindexed_processing_of
+
+    base = make_filing(accession="0000012345-25-000010")
+    for fetch, parse, validate in product(list(StageStatus), repeat=3):
+        stages = base.stage_status.model_copy(
+            update={"fetch": fetch, "parse": parse, "validate": validate, "index": StageStatus.not_requested}
+        )
+        filing = base.model_copy(update={"stage_status": stages})
+        assert unindexed_processing_of(fetch, parse, validate) == m.processing(filing), (fetch, parse, validate)

@@ -33,7 +33,15 @@ from cii.contracts.enums import (
     StorageProvider,
 )
 from cii.contracts.filing import FilingQuery, SourceArtifact, StorageLocation
-from cii.registry.models import FilingIssuerRow, FilingRollup, FilingRow, FormRollup, HeaderFilerRow
+from cii.registry.models import (
+    FilingIssuerRow,
+    FilingRollup,
+    FilingRow,
+    FilingSlice,
+    FormRollup,
+    HeaderFilerRow,
+    unindexed_processing_of,
+)
 
 # --- filings -----------------------------------------------------------------------------------
 
@@ -62,11 +70,9 @@ class FilingUnit(Protocol):
 
     def query(self, q: FilingQuery) -> list[FilingRow]: ...
 
-    def page(
-        self, q: FilingQuery, forms: Sequence[str] | None, offset: int, limit: int
-    ) -> list[FilingRow]: ...
+    def page(self, q: FilingQuery, s: FilingSlice, offset: int, limit: int) -> list[FilingRow]: ...
 
-    def count(self, q: FilingQuery, forms: Sequence[str] | None) -> int: ...
+    def count(self, q: FilingQuery, s: FilingSlice) -> int: ...
 
     def rollup(self, issuer_ids: Sequence[UUID]) -> FilingRollup: ...
 
@@ -163,17 +169,27 @@ class _InMemoryFilingUnit:
         rows.sort(key=lambda r: (r.filing_date, r.accession_number), reverse=True)
         return rows[: q.limit] if q.limit is not None else rows
 
-    def _of_forms(self, q: FilingQuery, forms: Sequence[str] | None) -> list[FilingRow]:
-        rows = self.query(q.model_copy(update={"limit": None}))
-        return rows if forms is None else [r for r in rows if r.form in set(forms)]
+    def _sliced(self, q: FilingQuery, s: FilingSlice) -> list[FilingRow]:
+        def keep(r: FilingRow) -> bool:
+            requested = r.index_status is not StageStatus.not_requested
+            if s.forms is not None and r.form not in s.forms:
+                return False
+            if s.index_requested is not None and requested != s.index_requested:
+                return False
+            return (
+                s.unindexed_processing is None
+                or requested
+                or unindexed_processing_of(r.fetch_status, r.parse_status, r.validate_status)
+                in s.unindexed_processing
+            )
 
-    def page(
-        self, q: FilingQuery, forms: Sequence[str] | None, offset: int, limit: int
-    ) -> list[FilingRow]:
-        return self._of_forms(q, forms)[offset : offset + limit]
+        return [r for r in self.query(q.model_copy(update={"limit": None})) if keep(r)]
 
-    def count(self, q: FilingQuery, forms: Sequence[str] | None) -> int:
-        return len(self._of_forms(q, forms))
+    def page(self, q: FilingQuery, s: FilingSlice, offset: int, limit: int) -> list[FilingRow]:
+        return self._sliced(q, s)[offset : offset + limit]
+
+    def count(self, q: FilingQuery, s: FilingSlice) -> int:
+        return len(self._sliced(q, s))
 
     def rollup(self, issuer_ids: Sequence[UUID]) -> FilingRollup:
         wanted = set(issuer_ids)

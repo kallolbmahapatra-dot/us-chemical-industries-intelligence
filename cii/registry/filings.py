@@ -77,6 +77,7 @@ from cii.registry.models import (
     FilingProcessingState,
     FilingRollup,
     FilingRow,
+    FilingSlice,
     HeaderFilerRow,
 )
 from cii.registry.repo import FilingStore, FilingUnit
@@ -235,16 +236,31 @@ class FilingRegistryService:
         return [to_filing(row, links[row.filing_id], filers[row.filing_id]) for row in rows]
 
     def page_filings(
-        self, q: FilingQuery, *, forms: Sequence[str] | None = None, offset: int = 0, limit: int = 100
+        self,
+        q: FilingQuery,
+        *,
+        forms: Sequence[str] | None = None,
+        index_requested: bool | None = None,
+        unindexed_processing: Sequence[str] | None = None,
+        offset: int = 0,
+        limit: int = 100,
     ) -> list[Filing]:
-        """One page of ``list_filings`` (same order), optionally limited to exact form types."""
+        """One page of ``list_filings`` (same order) narrowed by ``FilingSlice`` filters."""
+        s = _slice(forms, index_requested, unindexed_processing)
         with self._store.unit() as unit:
-            return self._hydrate(unit, unit.page(q, forms, max(offset, 0), max(limit, 0)))
+            return self._hydrate(unit, unit.page(q, s, max(offset, 0), max(limit, 0)))
 
-    def count_filings(self, q: FilingQuery, *, forms: Sequence[str] | None = None) -> int:
+    def count_filings(
+        self,
+        q: FilingQuery,
+        *,
+        forms: Sequence[str] | None = None,
+        index_requested: bool | None = None,
+        unindexed_processing: Sequence[str] | None = None,
+    ) -> int:
         """How many filings ``page_filings`` pages through (``q.limit`` is ignored)."""
         with self._store.unit() as unit:
-            return unit.count(q, forms)
+            return unit.count(q, _slice(forms, index_requested, unindexed_processing))
 
     def form_rollup(self, issuer_ids: Sequence[UUID]) -> FilingRollup:
         """Per-form counts over the filings linked to ``issuer_ids``, computed in the store."""
@@ -700,6 +716,16 @@ def _metadata_fields(row: FilingRow) -> dict[str, Any]:
 if TYPE_CHECKING:  # static proof that the service satisfies both Protocols of api.py
     _registry: type[FilingRegistry] = FilingRegistryService
     _links: type[FilingIssuerLinks] = FilingRegistryService
+
+
+def _slice(
+    forms: Sequence[str] | None, index_requested: bool | None, unindexed: Sequence[str] | None
+) -> FilingSlice:
+    return FilingSlice(
+        forms=tuple(forms) if forms is not None else None,
+        index_requested=index_requested,
+        unindexed_processing=tuple(unindexed) if unindexed is not None else None,
+    )
 
 __all__ = ["FilingRegistryService", "registry_error", "to_filing"]
 
