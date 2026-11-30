@@ -28,8 +28,8 @@ SHA = "a" * 64
 
 def _seed(db: PgDatabase) -> dict[str, uuid.UUID]:
     ids = {name: uuid.uuid4() for name in (
-        "old_session", "boundary_session", "recent_session", "running_session",
-        "old_run", "boundary_run", "recent_run", "running_run", "orphan_run",
+        "old_session", "boundary_session", "recent_session", "running_session", "recent_activity_session",
+        "old_run", "boundary_run", "recent_run", "running_run", "recent_activity_run", "orphan_run",
         "cli_run", "eval_run", "issuer",
     )}
     engine = db.engine()
@@ -47,6 +47,7 @@ def _seed(db: PgDatabase) -> dict[str, uuid.UUID]:
                 ("boundary_session", CUTOFF),
                 ("recent_session", NOW - timedelta(days=2)),
                 ("running_session", NOW - timedelta(days=4)),
+                ("recent_activity_session", NOW - timedelta(days=4)),
             ):
                 c.execute(
                     text(
@@ -69,6 +70,8 @@ def _seed(db: PgDatabase) -> dict[str, uuid.UUID]:
                 ("recent_run", "recent_session", "ui", "completed", NOW - timedelta(days=5)),
                 # Never delete a running request, even when its session is old.
                 ("running_run", "running_session", "ui", "running", NOW - timedelta(days=5)),
+                # A newer question protects a session even if its activity timestamp is stale.
+                ("recent_activity_run", "recent_activity_session", "ui", "completed", NOW - timedelta(days=1)),
                 ("orphan_run", None, "ui", "completed", NOW - timedelta(days=5)),
                 ("cli_run", None, "cli", "completed", NOW - timedelta(days=5)),
                 ("eval_run", None, "eval", "completed", NOW - timedelta(days=5)),
@@ -160,6 +163,7 @@ def test_three_day_policy_preview_then_apply_is_bounded_and_idempotent(
         assert remaining_sessions == {
             str(ids["recent_session"]),
             str(ids["running_session"]),
+            str(ids["recent_activity_session"]),
         }
         remaining_runs = {
             str(row)
@@ -168,6 +172,7 @@ def test_three_day_policy_preview_then_apply_is_bounded_and_idempotent(
         assert remaining_runs == {
             str(ids["recent_run"]),
             str(ids["running_run"]),
+            str(ids["recent_activity_run"]),
             str(ids["cli_run"]),
             str(ids["eval_run"]),
         }
