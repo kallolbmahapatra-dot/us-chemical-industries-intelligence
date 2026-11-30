@@ -54,7 +54,7 @@ _LOCK_EXPIRED_SESSIONS = text("""
         SELECT 1 FROM cii.query_run q
         WHERE q.session_id = s.session_id
           AND q.origin = 'ui'
-          AND (q.status = 'running' OR q.eval_run_id IS NOT NULL)
+          AND (q.status = 'running' OR q.eval_run_id IS NOT NULL OR q.created_at > :cutoff OR q.completed_at > :cutoff)
       )
     ORDER BY s.last_active_at, s.session_id
     LIMIT :batch_size
@@ -67,9 +67,11 @@ _LOCK_ELIGIBLE_RUNS = text("""
     WHERE q.origin = 'ui'
       AND q.eval_run_id IS NULL
       AND q.status <> 'running'
+      AND q.created_at <= :cutoff
+      AND (q.completed_at IS NULL OR q.completed_at <= :cutoff)
       AND (
         q.session_id = ANY(CAST(:session_ids AS uuid[]))
-        OR (q.session_id IS NULL AND q.created_at <= :cutoff)
+        OR q.session_id IS NULL
       )
     ORDER BY q.created_at, q.query_run_id
     LIMIT :batch_size
@@ -94,9 +96,11 @@ _COUNT_ELIGIBLE = text("""
       WHERE q.origin = 'ui'
         AND q.eval_run_id IS NULL
         AND q.status <> 'running'
+        AND q.created_at <= :cutoff
+        AND (q.completed_at IS NULL OR q.completed_at <= :cutoff)
         AND (
           q.session_id IN (SELECT session_id FROM expired_sessions)
-          OR (q.session_id IS NULL AND q.created_at <= :cutoff)
+          OR q.session_id IS NULL
         )
     )
     SELECT
