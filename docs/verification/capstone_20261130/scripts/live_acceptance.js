@@ -43,6 +43,10 @@ const popoverOpen = (page) => page.locator('[data-testid="stPopoverBody"]').isVi
       await page.waitForSelector('[data-testid="stChatInput"]', { timeout: 240000 });
       rec.load_s = Math.round((Date.now() - t0) / 1000);
       await settle(page, 2500);
+      const agree = page.locator('.st-key-cii-adv-res-agree label').first();
+      await agree.scrollIntoViewIfNeeded();
+      await agree.click();
+      await settle(page);
       await page.locator('.st-key-cii-adv-res-accept button').click();
       await settle(page, 2000);
       const menu = page.locator('.st-key-cii-res-menu button:visible').first();
