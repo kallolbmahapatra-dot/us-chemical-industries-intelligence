@@ -284,7 +284,10 @@ class JobHandlers:
             PostgresVisitorRetentionStore(database),
             self._app.job_events,
             clock=self._app.clock,
-        ).run(dry_run=payload.dry_run, job_id=job.job_id)
+        ).run(
+            dry_run=(payload.dry_run if "dry_run" in job.payload else True),
+            job_id=job.job_id,
+        )
         counts = report.counts
         _log.info(
             "visitor retention finished dry_run=%s cutoff=%s sessions=%d runs=%d steps=%d evidence=%d",
