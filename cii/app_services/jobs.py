@@ -30,7 +30,7 @@ for research. As in the bootstrap, a refresh also ingests the latest 10-K of an 
 awaiting classification review: its Item 1 is the evidence the review and the rules need.
 
 Not handled in this phase (no handler, so such jobs stay queued): ``companyfacts_refresh`` (the
-availability refresh loads company facts itself), ``integrity_check``, ``retention_gc``,
+availability refresh loads company facts itself), ``integrity_check``,
 ``eval_run`` and ``preflight`` (owner-run CLI).
 """
 
@@ -65,10 +65,12 @@ from cii.contracts.jobs import (
     IndexBuildPayload,
     JobSpec,
     LeasedJob,
+    RetentionGcPayload,
     SubmissionsRefreshPayload,
     parse_job_payload,
 )
 from cii.platform.jobs.worker import JobHandler
+from cii.platform.retention import PostgresVisitorRetentionStore, VisitorRetentionService
 
 _log = logging.getLogger(__name__)
 _PUBLISHABLE = (PublishedTier.A, PublishedTier.B)
@@ -271,6 +273,29 @@ class JobHandlers:
         assert self._app.index_service is not None
         self._app.index_service.activate(payload.index_id)
 
+    def retention_gc(self, job: LeasedJob) -> None:
+        """Run the owner-approved three-day visitor-history cleanup (dry-run by default)."""
+        payload = parse_job_payload(job.job_type, job.payload)
+        assert isinstance(payload, RetentionGcPayload)
+        database = self._app.database
+        if database is None:
+            raise RuntimeError("retention_gc requires the PostgreSQL database")
+        report = VisitorRetentionService(
+            PostgresVisitorRetentionStore(database),
+            self._app.job_events,
+            clock=self._app.clock,
+        ).run(dry_run=payload.dry_run, job_id=job.job_id)
+        counts = report.counts
+        _log.info(
+            "visitor retention finished dry_run=%s cutoff=%s sessions=%d runs=%d steps=%d evidence=%d",
+            report.dry_run,
+            report.cutoff.isoformat(),
+            counts.chat_session,
+            counts.query_run,
+            counts.query_step,
+            counts.answer_evidence,
+        )
+
 
 def job_handlers(app: Application) -> Mapping[JobType, JobHandler]:
     """Handlers for every job type this application can run."""
@@ -282,6 +307,8 @@ def job_handlers(app: Application) -> Mapping[JobType, JobHandler]:
         JobType.filing_ingest: handlers.filing_ingest,
         JobType.filing_reparse: handlers.filing_reparse,
     }
+    if app.database is not None:
+        table[JobType.retention_gc] = handlers.retention_gc
     if app.index_service is not None:
         table[JobType.index_build] = handlers.index_build
         table[JobType.index_activate] = handlers.index_activate
