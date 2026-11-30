@@ -13,8 +13,8 @@ Rule order, first decisive rule wins:
 2. investment-advice requests: ``refuse_investment_advice``;
 3. clearly unrelated requests with no domain signal: ``refuse_out_of_domain``;
 4. a name several catalogued companies share that the selection does not settle, a named issuer
-   outside the research-ready scope, or a question about one unnamed company ("the company") with
-   nothing in scope: ``clarify``. A question with nothing selected that names no issuer is
+   outside the research-ready scope (``clarify_named_not_selected`` when something is selected), or
+   a question about one unnamed company ("the company") with nothing in scope: ``clarify``. A question with nothing selected that names no issuer is
    allowed: the planner answers it from the research-ready catalogue (industry research);
 5. legal or compliance questions: ``allow`` with the ``policy_note_legal`` attribution note;
 6. any domain signal: ``allow``; otherwise the rules are inconclusive and the classifier (if any)
@@ -151,7 +151,10 @@ class RulesScopePolicy:
         if any(not issuers & in_scope for issuers in spans.values()):
             if industry and not in_scope:
                 return None  # industry research names issuers; the scope is resolved after planning
-            return _result(PolicyDecision.clarify, ["clarify.mention_outside_scope"], "clarify_scope")
+            # With a selection, say that a named company is not in it ("no issuer is selected" would
+            # be false: live acceptance 2026-11-30, Chemours selected, Corteva named).
+            template = "clarify_named_not_selected" if in_scope else "clarify_scope"
+            return _result(PolicyDecision.clarify, ["clarify.mention_outside_scope"], template)
         if not in_scope and not industry and patterns.SINGLE_ISSUER_CUE.search(text):
             # "the company" with nothing in scope: there is no company the question could mean
             return _result(PolicyDecision.clarify, ["clarify.no_research_ready_scope"], "clarify_scope")

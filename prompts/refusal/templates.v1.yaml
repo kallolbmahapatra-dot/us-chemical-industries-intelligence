@@ -20,6 +20,9 @@ templates:
   clarify_scope:
     message: This question is about specific issuers, but no research-ready issuer that it refers to is selected.
     suggestion: Select up to five research-ready issuers in the catalogue, then ask again.
+  clarify_named_not_selected:
+    message: The question names a company that is not in your selection. CII answers only from the companies you selected, so it did not answer from the others.
+    suggestion: Add the named company to your selection (up to five), or switch to all research-ready companies, then ask again.
   clarify_ambiguous_issuer:
     message: The question names an issuer that matches more than one catalogued company.
     suggestion: Select the intended issuer in the catalogue or use its full name, then ask again.

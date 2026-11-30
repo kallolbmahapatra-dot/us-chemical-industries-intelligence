@@ -54,4 +54,6 @@ def test_calculations_are_packed_as_a_table() -> None:
 
 def test_best_sentences_prefers_query_terms_and_keeps_order() -> None:
     text = "Weather was mild. Feedstock costs rose sharply. Employees were hired. Feedstock supply tightened."
-    assert best_sentences(text, "feedstock costs", 20) == f"Feedstock costs rose sharply.{ELLIPSIS}Feedstock supply tightened."
+    # each sentence costs 8 estimated tokens plus 4 for its separator (estimate_tokens counts symbols)
+    assert best_sentences(text, "feedstock costs", 24) == f"Feedstock costs rose sharply.{ELLIPSIS}Feedstock supply tightened."
+    assert best_sentences(text, "feedstock costs", 12) == "Feedstock costs rose sharply."

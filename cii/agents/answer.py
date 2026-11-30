@@ -91,6 +91,7 @@ _DECISION_FOR_TEMPLATE: dict[str, PolicyDecision] = {
     "secrets_request": PolicyDecision.refuse_secrets_request,
     "clarify_scope": PolicyDecision.clarify,
     "clarify_ambiguous_issuer": PolicyDecision.clarify,
+    "clarify_named_not_selected": PolicyDecision.clarify,
 }
 _DEFAULT_TEMPLATE: dict[RunStatus, str] = {
     RunStatus.abstained: "abstain_no_evidence",

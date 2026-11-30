@@ -92,7 +92,7 @@ def best_sentences(text: str, question: str, budget_tokens: int) -> str | None:
     chosen: list[int] = []
     used = 0
     for index in ranked:
-        cost = estimate_tokens(sentences[index]) + 2
+        cost = estimate_tokens(sentences[index]) + estimate_tokens(ELLIPSIS)  # one separator each
         if used + cost > budget_tokens:
             continue
         chosen.append(index)

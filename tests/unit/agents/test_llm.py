@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import timedelta
 from uuid import uuid4
 
-from cii.agents.llm import LlmCaller
+from cii.agents.llm import LlmCaller, estimate_tokens
 from cii.agents.models import AgentConfig
 from cii.agents.runtime import ProgressEmitter, RunContext
 from cii.contracts.agent import CapabilityFlags, ChatCapabilityFlags, ResearchRequest, TokenBudget
@@ -77,3 +77,17 @@ def test_no_call_when_the_token_budget_cannot_hold_it() -> None:
     caller, run, chat, _ = setup(["x"], budget=500)
     assert caller.call(run, ModelCallPurpose.synthesis, MESSAGES).terminal == "budget_exhausted"
     assert chat.requests == []
+
+
+def test_the_prompt_token_estimate_counts_each_digit_and_symbol() -> None:
+    """Live acceptance 2026-11-30 (A01): filing tables are digit-heavy and the served model's tokenizer
+    splits numbers into digits; ``ceil(chars / 4)`` undercounted them and the request overflowed."""
+    assert estimate_tokens("") == 0
+    assert estimate_tokens("abcd efgh") == 3  # 9 plain characters -> ceil(9 / 4)
+    row = "| Global Water | 5,123.4 | 4,987.1 |"
+    digits_and_symbols = sum(1 for ch in row if ch.isdigit() or not (ch.isalnum() or ch.isspace() or ch == "_"))
+    assert digits_and_symbols == 18  # 10 digits, 4 bars, 2 commas, 2 points
+    assert estimate_tokens(row) == digits_and_symbols + -(-(len(row) - digits_and_symbols) // 4)
+    assert estimate_tokens(row) > -(-len(row) // 4)  # more conservative than chars / 4 for tables
+    prose = "The company sells water treatment programs to industrial customers in many markets"
+    assert estimate_tokens(prose) == -(-len(prose) // 4)  # plain prose is unchanged
