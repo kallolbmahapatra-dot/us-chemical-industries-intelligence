@@ -13,13 +13,13 @@ import sys
 from collections.abc import Sequence
 from dataclasses import asdict
 
-from pydantic import ValidationError
-from sqlalchemy.exc import SQLAlchemyError
-
 from cii.app_services.composition import build_application
 from cii.config import Settings
 from cii.contracts.errors import CIIError
 from cii.platform.retention import PostgresVisitorRetentionStore, VisitorRetentionService
+
+from pydantic import ValidationError
+from sqlalchemy.exc import SQLAlchemyError
 
 
 CONFIRMATION = "DELETE VISITOR HISTORY OLDER THAN 3 DAYS"
