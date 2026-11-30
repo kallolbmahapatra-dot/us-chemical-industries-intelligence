@@ -12,9 +12,9 @@ the promotion is a pure addition of history; nothing on `main` is rewritten or l
 
 | Figure (at the promotion PR head) | Value |
 |---|---|
-| Commits on zen-pascal not on main | 298 |
+| Commits on zen-pascal not on main | 300 |
 | Files changed | 1,143 (1,139 added, 4 modified, 0 deleted) |
-| Lines | +386,839 / −15 |
+| Lines | +386,844 / −15 |
 
 ## Full-diff review
 
