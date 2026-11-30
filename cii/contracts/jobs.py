@@ -97,7 +97,7 @@ class IntegrityCheckPayload(ContractModel):
 
 
 class RetentionGcPayload(ContractModel):
-    """Three-day visitor-history cleanup (ADR-0020); omitted flag is preview in the handler."""
+    """Retention garbage collection (G §12, E §7)."""
 
     dry_run: bool = False
 
