@@ -19,10 +19,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from cii.app_services.composition import build_application
 from cii.config import Settings
 from cii.contracts.errors import CIIError
-from cii.platform.retention import (
-    PostgresVisitorRetentionStore,
-    VisitorRetentionService,
-)
+from cii.platform.retention import PostgresVisitorRetentionStore, VisitorRetentionService
 
 
 CONFIRMATION = "DELETE VISITOR HISTORY OLDER THAN 3 DAYS"
@@ -67,7 +64,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         print(json.dumps(asdict(report), default=str, sort_keys=True, indent=2))
         return 0
-    except Exception as exc:
+    except (CIIError, ValidationError, SQLAlchemyError, OSError, ValueError) as exc:
         print(f"Retention operation failed: {type(exc).__name__}", file=sys.stderr)
         return 1
     finally:
