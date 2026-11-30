@@ -1,0 +1,2950 @@
+[
+ {
+  "id": "L05_compare_dow_eastman",
+  "category": "comparison + financial",
+  "scope": "selected",
+  "companies": [
+   "Dow Inc",
+   "Eastman"
+  ],
+  "question": "Compare total revenue and net income of Dow and Eastman for fiscal year 2025.",
+  "width": 1440,
+  "submitted_utc": "2026-11-30T04:48:46.913Z",
+  "trace_id": "21d34129-e2d4-48a7-a10a-ded0b834a8d9",
+  "answer_wait_s": 59,
+  "completed": true,
+  "error": null,
+  "ui_answer_text": "\n\nscience\ncheck\n\nDone\n\n\u2713 Checking scope\n\u2713 Planning\n\u2713 Retrieving evidence\n\u2713 Calculating\n\u2713 Writing\n\u2713 Verifying citations\n\n\u2713\nAnswered\n\nEvidence classes in this answer: 8 calculated \u00b7 1 missing evidence\n\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nDow Inc. had a total revenue of USD 39,968.0 million for fiscal year 2025 (FY2025).E1\nRevenue (reported), fiscal year: $40.0B \u00b7 FY2025 \u00b7 revenue\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nEastman Chemical Co. had a total revenue of USD 8,752.0 million for fiscal year 2025 (FY2025).E2\nRevenue (reported), fiscal year: $8.8B \u00b7 FY2025 \u00b7 revenue\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nDow Inc. reported a net income of USD -2,444.0 million for fiscal year 2025 (FY2025).E3\nNet income attributable to parent (reported), fiscal year: \u2212$2.4B \u00b7 FY2025 \u00b7 net_income\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nEastman Chemical Co. reported a net income of USD 474.0 million for fiscal year 2025 (FY2025).E4\nNet income attributable to parent (reported), fiscal year: $474.0M \u00b7 FY2025 \u00b7 net_income\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nRevenue (reported), fiscal year, DOW INC., FY2025: USD 39,968.0 million (calculated by the CII engine; see the calculation trace)\nRevenue (reported), fiscal year: $40.0B \u00b7 FY2025 \u00b7 revenue\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nRevenue (reported), fiscal year, EASTMAN CHEMICAL CO, FY2025: USD 8,752.0 million (calculated by the CII engine; see the calculation trace)\nRevenue (reported), fiscal year: $8.8B \u00b7 FY2025 \u00b7 revenue\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nNet income attributable to parent (reported), fiscal year, DOW INC., FY2025: USD -2,444.0 million (with warnings) (calculated by the CII engine; see the calculation trace)\nNet income attributable to parent (reported), fiscal year: \u2212$2.4B \u00b7 FY2025 \u00b7 net_income\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nNet income attributable to parent (reported), fiscal year, EASTMAN CHEMICAL CO, FY2025: USD 474.0 million (calculated by the CII engine; see the calculation trace)\nNet income attributable to parent (reported), fiscal year: $474.0M \u00b7 FY2025 \u00b7 net_income\n\u2205\nMISSING EVIDENCE\n\u00b7 the filings in scope do not say\nNo evidence provided for the actual filings or XBRL facts used in the calculation table.\nTag Switch. Issuers report net_income with different XBRL elements; see each calculation trace.\n\nSources \u00b7 4 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] DOW INC. \u00b7 10-K \u00b7 filed 2026-02-03\n\n\u2713\nExcerpt verified\n\u2022\nCalculation input\nIssuer\nDOW INC. \u00b7 CIK 0001751788\nFiling\n10-K \u00b7 accession 0001751788-26-000018\nPeriod\n2025-12-31\nLocator\nFiling\nFiled jointly with\nDOW CHEMICAL CO /DE/\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E2] EASTMAN CHEMICAL CO \u00b7 10-K \u00b7 filed 2026-02-13\n\n\u2713\nExcerpt verified\n\u2022\nCalculation input\nIssuer\nEASTMAN CHEMICAL CO \u00b7 CIK 0000915389\nFiling\n10-K \u00b7 accession 0000915389-26-000013\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E3] DOW INC. \u00b7 10-K \u00b7 filed 2026-02-03\n\n\u2713\nExcerpt verified\n\u2022\nCalculation input\nIssuer\nDOW INC. \u00b7 CIK 0001751788\nFiling\n10-K \u00b7 accession 0001751788-26-000018\nPeriod\n2025-12-31\nLocator\nFiling\nFiled jointly with\nDOW CHEMICAL CO /DE/\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E4] EASTMAN CHEMICAL CO \u00b7 10-K \u00b7 filed 2026-02-13\n\n\u2713\nExcerpt verified\n\u2022\nCalculation input\nIssuer\nEASTMAN CHEMICAL CO \u00b7 CIK 0000915389\nFiling\n10-K \u00b7 accession 0000915389-26-000013\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nCalculations\n\nkeyboard_arrow_down\n\nRevenue (reported), fiscal year \u2014 DOW INC. \u00b7 FY2025\n\n$40.0B \u00b7 formula revenue\n\nkeyboard_arrow_down\n\nRevenue (reported), fiscal year \u2014 EASTMAN CHEMICAL CO \u00b7 FY2025\n\n$8.8B \u00b7 formula revenue\n\nkeyboard_arrow_down\n\nNet income attributable to parent (reported), fiscal year \u2014 DOW INC. \u00b7 FY2025\n\n\u2212$2.4B \u00b7 formula net_income\n\n\u25b2 The issuer used a different XBRL element for this concept (us-gaap:\u2060ProfitLoss); see the trace.\n\nkeyboard_arrow_down\n\nNet income attributable to parent (reported), fiscal year \u2014 EASTMAN CHEMICAL CO \u00b7 FY2025\n\n$474.0M \u00b7 formula net_income\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n2 issuer(s) covered (cap 12) \u2014 in this order:\n\nDOW INC. \u2014 you selected \u00b7 latest filing 2026-10-23 \u00b7 checked 2026-11-30 00:\u206012 UTC\nEASTMAN CHEMICAL CO \u2014 you selected \u00b7 latest filing 2026-11-12 \u00b7 checked 2026-11-30 00:\u206000 UTC\n\nFactual analysis of SEC filings. Not investment advice. \u00b7 Run 21d34129-e2d4-48a7-a10a-ded0b834a8d9 \u00b7 2026-11-30 04:\u206049 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider \u2014 do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "run": {
+   "query_run_id": "21d34129-e2d4-48a7-a10a-ded0b834a8d9",
+   "status": "completed",
+   "policy_decision": "allow",
+   "intent": "comparison",
+   "plan_source": "deterministic_fallback",
+   "prompt_strategy": "P1",
+   "model_id": "Qwen/Qwen3-8B",
+   "index_id": null,
+   "scope_issuer_ids": [
+    "5e087855-f749-5a91-8c61-dd3325ad9028",
+    "03e31686-ff53-59b5-b568-254a96f612de"
+   ],
+   "filters": {
+    "fiscal_years": [],
+    "form_families": null,
+    "filing_date_to": null,
+    "filing_date_from": null,
+    "include_amendments": true
+   },
+   "plan": {
+    "steps": [
+     {
+      "args": {
+       "period": {
+        "kind": "fiscal_year",
+        "fiscal_year": 2025
+       },
+       "metric_ids": [
+        "revenue_fy",
+        "net_income_fy"
+       ],
+       "issuer_ciks": [
+        "0001751788",
+        "0000915389"
+       ]
+      },
+      "tool": "compare_metrics",
+      "purpose": "compare metrics",
+      "step_id": "s1",
+      "depends_on": []
+     }
+    ],
+    "intent": "comparison",
+    "time_scope": {
+     "kind": "fiscal_year",
+     "fiscal_year": 2025,
+     "filing_date_to": null,
+     "fiscal_quarter": null,
+     "filing_date_from": null
+    },
+    "target_ciks": [
+     "0001751788",
+     "0000915389"
+    ],
+    "answer_style": "comparison_table",
+    "plan_version": "plan.v1"
+   },
+   "warnings": [
+    {
+     "code": "TAG_SWITCH",
+     "details": {
+      "role": "ni",
+      "tags": "5e087855-f749-5a91-8c61-dd3325ad9028: us-gaap:ProfitLoss; 03e31686-ff53-59b5-b568-254a96f612de: us-gaap:NetIncomeLoss",
+      "metric_id": "net_income_fy",
+      "concept_group": "net_income"
+     },
+     "message": "Issuers report net_income with different XBRL elements; see each calculation trace.",
+     "issuer_id": null
+    }
+   ],
+   "critic_report": {
+    "verdict": "pass",
+    "citation_report": {
+     "citations": [
+      {
+       "form": "10-K",
+       "kind": "calculation",
+       "issuer": {
+        "cik": "0001751788",
+        "name": "DOW INC.",
+        "issuer_id": "5e087855-f749-5a91-8c61-dd3325ad9028"
+       },
+       "calc_id": "19e9e7f9-6af1-4d60-a90b-e6c1c83fa3c2",
+       "fact_id": null,
+       "chunk_id": null,
+       "anchor_id": null,
+       "page_hint": null,
+       "validation": {
+        "checks": {
+         "V1": true,
+         "V2": true,
+         "V3": true,
+         "V4": true,
+         "V5": true,
+         "V6": true,
+         "V8": true
+        },
+        "errors": [],
+        "status": "valid"
+       },
+       "citation_no": 1,
+       "filing_date": "2026-02-03",
+       "joint_filers": [
+        {
+         "cik": "0000029915",
+         "name": "DOW CHEMICAL CO /DE/",
+         "issuer_id": "59afc067-11f0-5bc9-9c00-3c2956c993e2"
+        }
+       ],
+       "section_code": null,
+       "quote_excerpt": null,
+       "section_title": null,
+       "evidence_label": "E1",
+       "accession_number": "0001751788-26-000018",
+       "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm",
+       "report_period_end": "2025-12-31",
+       "catalogue_checked_at": null,
+       "sec_filing_index_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html"
+      },
+      {
+       "form": "10-K",
+       "kind": "calculation",
+       "issuer": {
+        "cik": "0000915389",
+        "name": "EASTMAN CHEMICAL CO",
+        "issuer_id": "03e31686-ff53-59b5-b568-254a96f612de"
+       },
+       "calc_id": "0c89ee22-189c-49ed-91b6-705996b87c8e",
+       "fact_id": null,
+       "chunk_id": null,
+       "anchor_id": null,
+       "page_hint": null,
+       "validation": {
+        "checks": {
+         "V1": true,
+         "V2": true,
+         "V3": true,
+         "V4": true,
+         "V5": true,
+         "V6": true,
+         "V8": true
+        },
+        "errors": [],
+        "status": "valid"
+       },
+       "citation_no": 2,
+       "filing_date": "2026-02-13",
+       "joint_filers": [],
+       "section_code": null,
+       "quote_excerpt": null,
+       "section_title": null,
+       "evidence_label": "E2",
+       "accession_number": "0000915389-26-000013",
+       "sec_document_url": "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/emn-20251231.htm",
+       "report_period_end": "2025-12-31",
+       "catalogue_checked_at": null,
+       "sec_filing_index_url": "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/0000915389-26-000013-index.html"
+      },
+      {
+       "form": "10-K",
+       "kind": "calculation",
+       "issuer": {
+        "cik": "0001751788",
+        "name": "DOW INC.",
+        "issuer_id": "5e087855-f749-5a91-8c61-dd3325ad9028"
+       },
+       "calc_id": "3a9f387e-e6f7-47ca-8c61-fa74488741a2",
+       "fact_id": null,
+       "chunk_id": null,
+       "anchor_id": null,
+       "page_hint": null,
+       "validation": {
+        "checks": {
+         "V1": true,
+         "V2": true,
+         "V3": true,
+         "V4": true,
+         "V5": true,
+         "V6": true,
+         "V8": true
+        },
+        "errors": [],
+        "status": "valid"
+       },
+       "citation_no": 3,
+       "filing_date": "2026-02-03",
+       "joint_filers": [
+        {
+         "cik": "0000029915",
+         "name": "DOW CHEMICAL CO /DE/",
+         "issuer_id": "59afc067-11f0-5bc9-9c00-3c2956c993e2"
+        }
+       ],
+       "section_code": null,
+       "quote_excerpt": null,
+       "section_title": null,
+       "evidence_label": "E3",
+       "accession_number": "0001751788-26-000018",
+       "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm",
+       "report_period_end": "2025-12-31",
+       "catalogue_checked_at": null,
+       "sec_filing_index_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html"
+      },
+      {
+       "form": "10-K",
+       "kind": "calculation",
+       "issuer": {
+        "cik": "0000915389",
+        "name": "EASTMAN CHEMICAL CO",
+        "issuer_id": "03e31686-ff53-59b5-b568-254a96f612de"
+       },
+       "calc_id": "a951bead-aa96-442d-a753-cf4907165e22",
+       "fact_id": null,
+       "chunk_id": null,
+       "anchor_id": null,
+       "page_hint": null,
+       "validation": {
+        "checks": {
+         "V1": true,
+         "V2": true,
+         "V3": true,
+         "V4": true,
+         "V5": true,
+         "V6": true,
+         "V8": true
+        },
+        "errors": [],
+        "status": "valid"
+       },
+       "citation_no": 4,
+       "filing_date": "2026-02-13",
+       "joint_filers": [],
+       "section_code": null,
+       "quote_excerpt": null,
+       "section_title": null,
+       "evidence_label": "E4",
+       "accession_number": "0000915389-26-000013",
+       "sec_document_url": "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/emn-20251231.htm",
+       "report_period_end": "2025-12-31",
+       "catalogue_checked_at": null,
+       "sec_filing_index_url": "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/0000915389-26-000013-index.html"
+      }
+     ],
+     "violations": [
+      "CITATION_MISSING"
+     ],
+     "invalid_labels": [],
+     "uncited_sentences": [
+      4
+     ],
+     "unsupported_numbers": []
+    },
+    "policy_findings": [],
+    "numeric_findings": [
+     "period_missing:E1",
+     "period_missing:E2",
+     "period_missing:E3",
+     "period_missing:E4"
+    ],
+    "violation_digest": "0f42b90277d65b05c0a3d8acf586f1348c7338f725c4a22feb0f0c256a27b295",
+    "repair_instructions": [],
+    "legal_language_findings": []
+   },
+   "token_usage": {
+    "planner": {
+     "calls": 1,
+     "estimated": false,
+     "prompt_tokens": 2058,
+     "completion_tokens": 400
+    },
+    "synthesis": {
+     "calls": 1,
+     "estimated": false,
+     "prompt_tokens": 918,
+     "completion_tokens": 203
+    },
+    "planner_repair": {
+     "calls": 1,
+     "estimated": false,
+     "prompt_tokens": 1172,
+     "completion_tokens": 234
+    },
+    "synthesis_repair": {
+     "calls": 1,
+     "estimated": false,
+     "prompt_tokens": 1187,
+     "completion_tokens": 196
+    }
+   },
+   "latency_ms": 53793,
+   "step_count": 9,
+   "tool_call_count": 1,
+   "error": null,
+   "answer_markdown": "**Calculated metrics**\n\n- Dow Inc. had a total revenue of USD 39,968.0 million for fiscal year 2025 (FY2025) [1].\n- Eastman Chemical Co. had a total revenue of USD 8,752.0 million for fiscal year 2025 (FY2025) [2].\n- Dow Inc. reported a net income of USD -2,444.0 million for fiscal year 2025 (FY2025) [3].\n- Eastman Chemical Co. reported a net income of USD 474.0 million for fiscal year 2025 (FY2025) [4].\n- Revenue (reported), fiscal year, DOW INC., FY2025: USD 39,968.0 million (calculated by the CII engine; see the calculation trace)\n- Revenue (reported), fiscal year, EASTMAN CHEMICAL CO, FY2025: USD 8,752.0 million (calculated by the CII engine; see the calculation trace)\n- Net income attributable to parent (reported), fiscal year, DOW INC., FY2025: USD -2,444.0 million (with warnings) (calculated by the CII engine; see the calculation trace)\n- Net income attributable to parent (reported), fiscal year, EASTMAN CHEMICAL CO, FY2025: USD 474.0 million (calculated by the CII engine; see the calculation trace)\n\n**Limitations**\n\n- No evidence provided for the actual filings or XBRL facts used in the calculation table.\n\n_Factual analysis of SEC filings. Not investment advice._",
+   "created_at": "2026-11-30 04:48:47.332394+00",
+   "completed_at": "2026-11-30 04:49:41.125594+00"
+  },
+  "steps": [
+   {
+    "step_no": 1,
+    "node": "ingress",
+    "status": "succeeded",
+    "duration_ms": 2993,
+    "llm_calls": 0,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 2,
+    "node": "policy_gate",
+    "status": "succeeded",
+    "duration_ms": 0,
+    "llm_calls": 0,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 3,
+    "node": "planner",
+    "status": "succeeded",
+    "duration_ms": 14440,
+    "llm_calls": 2,
+    "tool_calls": [],
+    "error_code": "LLM_SCHEMA_INVALID"
+   },
+   {
+    "step_no": 4,
+    "node": "executor",
+    "status": "succeeded",
+    "duration_ms": 955,
+    "llm_calls": 0,
+    "tool_calls": [
+     {
+      "tool": "compare_metrics",
+      "status": "ok",
+      "call_id": "s1",
+      "error_code": null,
+      "result_ref": null,
+      "duration_ms": 950
+     }
+    ],
+    "error_code": null
+   },
+   {
+    "step_no": 5,
+    "node": "synthesizer",
+    "status": "succeeded",
+    "duration_ms": 4544,
+    "llm_calls": 1,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 6,
+    "node": "critic",
+    "status": "succeeded",
+    "duration_ms": 9630,
+    "llm_calls": 0,
+    "tool_calls": [
+     {
+      "tool": "validate_citations",
+      "status": "ok",
+      "call_id": "c1",
+      "error_code": null,
+      "result_ref": null,
+      "duration_ms": 133
+     }
+    ],
+    "error_code": null
+   },
+   {
+    "step_no": 7,
+    "node": "synthesizer",
+    "status": "succeeded",
+    "duration_ms": 4517,
+    "llm_calls": 1,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 8,
+    "node": "critic",
+    "status": "succeeded",
+    "duration_ms": 16365,
+    "llm_calls": 0,
+    "tool_calls": [
+     {
+      "tool": "validate_citations",
+      "status": "ok",
+      "call_id": "c2",
+      "error_code": null,
+      "result_ref": null,
+      "duration_ms": 75
+     }
+    ],
+    "error_code": null
+   },
+   {
+    "step_no": 9,
+    "node": "finalize",
+    "status": "succeeded",
+    "duration_ms": 1,
+    "llm_calls": 0,
+    "tool_calls": [],
+    "error_code": null
+   }
+  ],
+  "scope_issuers": [
+   {
+    "cik": "0000915389",
+    "current_name": "EASTMAN CHEMICAL CO"
+   },
+   {
+    "cik": "0001751788",
+    "current_name": "DOW INC."
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_label": "E1",
+    "evidence_kind": "calculation",
+    "is_cited": true,
+    "citation_no": 1,
+    "validation_status": "valid",
+    "validation_errors": [],
+    "accession_number": "0001751788-26-000018",
+    "form": "10-K",
+    "filing_date": "2026-02-03",
+    "report_period_end": "2025-12-31",
+    "section_code": null,
+    "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm",
+    "quote_excerpt": null,
+    "retrieval_scores": null,
+    "index_id": null,
+    "calc_id": "19e9e7f9-6af1-4d60-a90b-e6c1c83fa3c2",
+    "fact_id": null,
+    "cik": "0001751788",
+    "current_name": "DOW INC.",
+    "issuer_in_scope": true,
+    "calculation": {
+     "metric_id": "revenue_fy",
+     "period_label": "FY2025",
+     "period_start": "2025-01-01",
+     "period_end": "2025-12-31",
+     "value": "39968000000",
+     "unit": "USD",
+     "status": "ok",
+     "warnings": [],
+     "inputs": [
+      {
+       "role": "revenue",
+       "tag": "Revenues",
+       "value": 39968000000,
+       "unit": "USD",
+       "start": "2025-01-01",
+       "end": "2025-12-31",
+       "accession": "0001751788-26-000018",
+       "form": "10-K",
+       "companyfacts": {
+        "found": true,
+        "values": [
+         "39968000000"
+        ]
+       },
+       "companyfacts_match": true
+      }
+     ]
+    }
+   },
+   {
+    "evidence_label": "E2",
+    "evidence_kind": "calculation",
+    "is_cited": true,
+    "citation_no": 2,
+    "validation_status": "valid",
+    "validation_errors": [],
+    "accession_number": "0000915389-26-000013",
+    "form": "10-K",
+    "filing_date": "2026-02-13",
+    "report_period_end": "2025-12-31",
+    "section_code": null,
+    "sec_document_url": "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/emn-20251231.htm",
+    "quote_excerpt": null,
+    "retrieval_scores": null,
+    "index_id": null,
+    "calc_id": "0c89ee22-189c-49ed-91b6-705996b87c8e",
+    "fact_id": null,
+    "cik": "0000915389",
+    "current_name": "EASTMAN CHEMICAL CO",
+    "issuer_in_scope": true,
+    "calculation": {
+     "metric_id": "revenue_fy",
+     "period_label": "FY2025",
+     "period_start": "2025-01-01",
+     "period_end": "2025-12-31",
+     "value": "8752000000",
+     "unit": "USD",
+     "status": "ok",
+     "warnings": [],
+     "inputs": [
+      {
+       "role": "revenue",
+       "tag": "Revenues",
+       "value": 8752000000,
+       "unit": "USD",
+       "start": "2025-01-01",
+       "end": "2025-12-31",
+       "accession": "0000915389-26-000013",
+       "form": "10-K",
+       "companyfacts": {
+        "found": true,
+        "values": [
+         "8752000000"
+        ]
+       },
+       "companyfacts_match": true
+      }
+     ]
+    }
+   },
+   {
+    "evidence_label": "E3",
+    "evidence_kind": "calculation",
+    "is_cited": true,
+    "citation_no": 3,
+    "validation_status": "valid",
+    "validation_errors": [],
+    "accession_number": "0001751788-26-000018",
+    "form": "10-K",
+    "filing_date": "2026-02-03",
+    "report_period_end": "2025-12-31",
+    "section_code": null,
+    "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm",
+    "quote_excerpt": null,
+    "retrieval_scores": null,
+    "index_id": null,
+    "calc_id": "3a9f387e-e6f7-47ca-8c61-fa74488741a2",
+    "fact_id": null,
+    "cik": "0001751788",
+    "current_name": "DOW INC.",
+    "issuer_in_scope": true,
+    "calculation": {
+     "metric_id": "net_income_fy",
+     "period_label": "FY2025",
+     "period_start": "2025-01-01",
+     "period_end": "2025-12-31",
+     "value": "-2444000000",
+     "unit": "USD",
+     "status": "ok_with_warnings",
+     "warnings": [
+      {
+       "code": "CONCEPT_VARIANT_USED",
+       "details": {
+        "tag": "us-gaap:ProfitLoss",
+        "role": "ni",
+        "concept_group": "net_income"
+       },
+       "message": "The issuer used a different XBRL element for this concept (us-gaap:ProfitLoss); see the trace.",
+       "issuer_id": "5e087855-f749-5a91-8c61-dd3325ad9028"
+      }
+     ],
+     "inputs": [
+      {
+       "role": "ni",
+       "tag": "ProfitLoss",
+       "value": -2444000000,
+       "unit": "USD",
+       "start": "2025-01-01",
+       "end": "2025-12-31",
+       "accession": "0001751788-26-000018",
+       "form": "10-K",
+       "companyfacts": {
+        "found": true,
+        "values": [
+         "-2444000000"
+        ]
+       },
+       "companyfacts_match": true
+      }
+     ]
+    }
+   },
+   {
+    "evidence_label": "E4",
+    "evidence_kind": "calculation",
+    "is_cited": true,
+    "citation_no": 4,
+    "validation_status": "valid",
+    "validation_errors": [],
+    "accession_number": "0000915389-26-000013",
+    "form": "10-K",
+    "filing_date": "2026-02-13",
+    "report_period_end": "2025-12-31",
+    "section_code": null,
+    "sec_document_url": "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/emn-20251231.htm",
+    "quote_excerpt": null,
+    "retrieval_scores": null,
+    "index_id": null,
+    "calc_id": "a951bead-aa96-442d-a753-cf4907165e22",
+    "fact_id": null,
+    "cik": "0000915389",
+    "current_name": "EASTMAN CHEMICAL CO",
+    "issuer_in_scope": true,
+    "calculation": {
+     "metric_id": "net_income_fy",
+     "period_label": "FY2025",
+     "period_start": "2025-01-01",
+     "period_end": "2025-12-31",
+     "value": "474000000",
+     "unit": "USD",
+     "status": "ok",
+     "warnings": [],
+     "inputs": [
+      {
+       "role": "ni",
+       "tag": "NetIncomeLoss",
+       "value": 474000000,
+       "unit": "USD",
+       "start": "2025-01-01",
+       "end": "2025-12-31",
+       "accession": "0000915389-26-000013",
+       "form": "10-K",
+       "companyfacts": {
+        "found": true,
+        "values": [
+         "474000000"
+        ]
+       },
+       "companyfacts_match": true
+      }
+     ]
+    }
+   }
+  ],
+  "summary": {
+   "status": "completed",
+   "model_id": "Qwen/Qwen3-8B",
+   "index_id": null,
+   "plan_source": "deterministic_fallback",
+   "latency_ms": 53793,
+   "scope_size": 2,
+   "scope": [
+    "EASTMAN CHEMICAL CO",
+    "DOW INC."
+   ],
+   "cited": 4,
+   "cited_chunks": 0,
+   "cited_chunks_verbatim": 0,
+   "cited_chunks_table_cells_in_order": 0,
+   "cited_issuer_in_scope": 4,
+   "cited_url_ok": 0,
+   "calc_inputs": 4,
+   "calc_inputs_match_companyfacts": 4,
+   "cited_issuers": [
+    "DOW INC.",
+    "EASTMAN CHEMICAL CO"
+   ],
+   "nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "planner:succeeded:llm2",
+    "executor:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ]
+  }
+ },
+ {
+  "id": "L06_financial_olin",
+  "category": "financial metric",
+  "scope": "selected",
+  "companies": [
+   "Olin"
+  ],
+  "question": "What were Olin's revenue and net income in fiscal 2025?",
+  "width": 1440,
+  "submitted_utc": "2026-11-30T04:50:37.252Z",
+  "trace_id": "12ca008e-1d08-4544-9ef2-ee05f6f8a403",
+  "answer_wait_s": 47,
+  "completed": true,
+  "error": null,
+  "ui_answer_text": "\n\nscience\ncheck\n\nDone\n\n\u2713 Checking scope\n\u2713 Planning\n\u2713 Retrieving evidence\n\u2713 Calculating\n\u2713 Writing\n\u2713 Verifying citations\n\n\u2713\nAnswered\n\nEvidence classes in this answer: 4 calculated \u00b7 1 unverified\n\n?\nUNVERIFIED STATEMENT\n\u00b7 no validated support\nLimitations: No additional details or context are provided regarding the factors affecting these financial results.\nNo supporting citation passed validation, so this is not shown as a filing fact.\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nOlin's revenue in fiscal 2025 was USD 6,780.8 million (FY2025).E1\nRevenue (reported), fiscal year: $6.8B \u00b7 FY2025 \u00b7 revenue\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nThe company's net income for fiscal 2025 was USD -101.1 million (FY2025).E2\nNet income attributable to parent (reported), fiscal year: \u2212$101.1M \u00b7 FY2025 \u00b7 net_income\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nRevenue (reported), fiscal year, OLIN Corp, FY2025: USD 6,780.8 million (calculated by the CII engine; see the calculation trace)\nRevenue (reported), fiscal year: $6.8B \u00b7 FY2025 \u00b7 revenue\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nNet income attributable to parent (reported), fiscal year, OLIN Corp, FY2025: USD -101.1 million (calculated by the CII engine; see the calculation trace)\nNet income attributable to parent (reported), fiscal year: \u2212$101.1M \u00b7 FY2025 \u00b7 net_income\nSome statements are unverified. They are shown separately and are not filing facts.\n\nSources \u00b7 2 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] OLIN Corp \u00b7 10-K \u00b7 filed 2026-02-20\n\n\u2713\nExcerpt verified\n\u2022\nCalculation input\nIssuer\nOLIN Corp \u00b7 CIK 0000074303\nFiling\n10-K \u00b7 accession 0000074303-26-000027\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E2] OLIN Corp \u00b7 10-K \u00b7 filed 2026-02-20\n\n\u2713\nExcerpt verified\n\u2022\nCalculation input\nIssuer\nOLIN Corp \u00b7 CIK 0000074303\nFiling\n10-K \u00b7 accession 0000074303-26-000027\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nCalculations\n\nkeyboard_arrow_down\n\nRevenue (reported), fiscal year \u2014 OLIN Corp \u00b7 FY2025\n\n$6.8B \u00b7 formula revenue\n\nkeyboard_arrow_down\n\nNet income attributable to parent (reported), fiscal year \u2014 OLIN Corp \u00b7 FY2025\n\n\u2212$101.1M \u00b7 formula net_income\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) \u2014 in this order:\n\nOLIN Corp \u2014 you selected \u00b7 latest filing 2026-11-04 \u00b7 checked 2026-11-29 23:\u206054 UTC\n\nFactual analysis of SEC filings. Not investment advice. \u00b7 Run 12ca008e-1d08-4544-9ef2-ee05f6f8a403 \u00b7 2026-11-30 04:\u206051 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider \u2014 do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "run": {
+   "query_run_id": "12ca008e-1d08-4544-9ef2-ee05f6f8a403",
+   "status": "completed",
+   "policy_decision": "allow",
+   "intent": "financial_metric",
+   "plan_source": "llm",
+   "prompt_strategy": "P1",
+   "model_id": "Qwen/Qwen3-8B",
+   "index_id": null,
+   "scope_issuer_ids": [
+    "7745056f-2fc6-5823-9f3d-2bfc8ef47341"
+   ],
+   "filters": {
+    "fiscal_years": [],
+    "form_families": null,
+    "filing_date_to": null,
+    "filing_date_from": null,
+    "include_amendments": true
+   },
+   "plan": {
+    "steps": [
+     {
+      "args": {
+       "period": {
+        "kind": "fiscal_year",
+        "fiscal_year": 2025
+       },
+       "metric_id": "revenue_fy",
+       "issuer_cik": "0000074303"
+      },
+      "tool": "calculate_metric",
+      "purpose": "revenue FY2025",
+      "step_id": "s1",
+      "depends_on": []
+     },
+     {
+      "args": {
+       "period": {
+        "kind": "fiscal_year",
+        "fiscal_year": 2025
+       },
+       "metric_id": "net_income_fy",
+       "issuer_cik": "0000074303"
+      },
+      "tool": "calculate_metric",
+      "purpose": "net income FY2025",
+      "step_id": "s2",
+      "depends_on": []
+     }
+    ],
+    "intent": "financial_metric",
+    "time_scope": {
+     "kind": "fiscal_year",
+     "fiscal_year": 2025,
+     "filing_date_to": null,
+     "fiscal_quarter": null,
+     "filing_date_from": null
+    },
+    "target_ciks": [
+     "0000074303"
+    ],
+    "answer_style": "metric_with_context",
+    "plan_version": "plan.v1"
+   },
+   "warnings": [],
+   "critic_report": {
+    "verdict": "pass",
+    "citation_report": {
+     "citations": [
+      {
+       "form": "10-K",
+       "kind": "calculation",
+       "issuer": {
+        "cik": "0000074303",
+        "name": "OLIN Corp",
+        "issuer_id": "7745056f-2fc6-5823-9f3d-2bfc8ef47341"
+       },
+       "calc_id": "f1dbae39-dba4-47b4-96f2-83e00e491735",
+       "fact_id": null,
+       "chunk_id": null,
+       "anchor_id": null,
+       "page_hint": null,
+       "validation": {
+        "checks": {
+         "V1": true,
+         "V2": true,
+         "V3": true,
+         "V4": true,
+         "V5": true,
+         "V6": true,
+         "V8": true
+        },
+        "errors": [],
+        "status": "valid"
+       },
+       "citation_no": 1,
+       "filing_date": "2026-02-20",
+       "joint_filers": [],
+       "section_code": null,
+       "quote_excerpt": null,
+       "section_title": null,
+       "evidence_label": "E1",
+       "accession_number": "0000074303-26-000027",
+       "sec_document_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm",
+       "report_period_end": "2025-12-31",
+       "catalogue_checked_at": null,
+       "sec_filing_index_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/0000074303-26-000027-index.html"
+      },
+      {
+       "form": "10-K",
+       "kind": "calculation",
+       "issuer": {
+        "cik": "0000074303",
+        "name": "OLIN Corp",
+        "issuer_id": "7745056f-2fc6-5823-9f3d-2bfc8ef47341"
+       },
+       "calc_id": "dca9a3fb-8702-4a97-a2a6-95f57d92f88b",
+       "fact_id": null,
+       "chunk_id": null,
+       "anchor_id": null,
+       "page_hint": null,
+       "validation": {
+        "checks": {
+         "V1": true,
+         "V2": true,
+         "V3": true,
+         "V4": true,
+         "V5": true,
+         "V6": true,
+         "V8": true
+        },
+        "errors": [],
+        "status": "valid"
+       },
+       "citation_no": 2,
+       "filing_date": "2026-02-20",
+       "joint_filers": [],
+       "section_code": null,
+       "quote_excerpt": null,
+       "section_title": null,
+       "evidence_label": "E2",
+       "accession_number": "0000074303-26-000027",
+       "sec_document_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm",
+       "report_period_end": "2025-12-31",
+       "catalogue_checked_at": null,
+       "sec_filing_index_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/0000074303-26-000027-index.html"
+      }
+     ],
+     "violations": [
+      "CITATION_MISSING"
+     ],
+     "invalid_labels": [],
+     "uncited_sentences": [
+      2
+     ],
+     "unsupported_numbers": []
+    },
+    "policy_findings": [],
+    "numeric_findings": [
+     "period_missing:E1",
+     "period_missing:E2"
+    ],
+    "violation_digest": "852421104996bd91fa4a8cefddcaf79ba1f56b330b946d586c4b86a8ccc79ae9",
+    "repair_instructions": [],
+    "legal_language_findings": []
+   },
+   "token_usage": {
+    "planner": {
+     "calls": 1,
+     "estimated": false,
+     "prompt_tokens": 2024,
+     "completion_tokens": 302
+    },
+    "synthesis": {
+     "calls": 1,
+     "estimated": false,
+     "prompt_tokens": 752,
+     "completion_tokens": 99
+    },
+    "synthesis_repair": {
+     "calls": 1,
+     "estimated": false,
+     "prompt_tokens": 934,
+     "completion_tokens": 102
+    }
+   },
+   "latency_ms": 43250,
+   "step_count": 9,
+   "tool_call_count": 2,
+   "error": null,
+   "answer_markdown": "**Source facts**\n\n- Limitations: No additional details or context are provided regarding the factors affecting these financial results.\n\n**Calculated metrics**\n\n- Olin's revenue in fiscal 2025 was USD 6,780.8 million (FY2025) [1].\n- The company's net income for fiscal 2025 was USD -101.1 million (FY2025) [2].\n- Revenue (reported), fiscal year, OLIN Corp, FY2025: USD 6,780.8 million (calculated by the CII engine; see the calculation trace)\n- Net income attributable to parent (reported), fiscal year, OLIN Corp, FY2025: USD -101.1 million (calculated by the CII engine; see the calculation trace)\n\n_Factual analysis of SEC filings. Not investment advice._",
+   "created_at": "2026-11-30 04:50:37.679097+00",
+   "completed_at": "2026-11-30 04:51:20.929829+00"
+  },
+  "steps": [
+   {
+    "step_no": 1,
+    "node": "ingress",
+    "status": "succeeded",
+    "duration_ms": 3391,
+    "llm_calls": 0,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 2,
+    "node": "policy_gate",
+    "status": "succeeded",
+    "duration_ms": 0,
+    "llm_calls": 0,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 3,
+    "node": "planner",
+    "status": "succeeded",
+    "duration_ms": 7020,
+    "llm_calls": 1,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 4,
+    "node": "executor",
+    "status": "succeeded",
+    "duration_ms": 1726,
+    "llm_calls": 0,
+    "tool_calls": [
+     {
+      "tool": "calculate_metric",
+      "status": "ok",
+      "call_id": "s1",
+      "error_code": null,
+      "result_ref": null,
+      "duration_ms": 1493
+     },
+     {
+      "tool": "calculate_metric",
+      "status": "ok",
+      "call_id": "s2",
+      "error_code": null,
+      "result_ref": null,
+      "duration_ms": 226
+     }
+    ],
+    "error_code": null
+   },
+   {
+    "step_no": 5,
+    "node": "synthesizer",
+    "status": "succeeded",
+    "duration_ms": 2316,
+    "llm_calls": 1,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 6,
+    "node": "critic",
+    "status": "succeeded",
+    "duration_ms": 12239,
+    "llm_calls": 0,
+    "tool_calls": [
+     {
+      "tool": "validate_citations",
+      "status": "ok",
+      "call_id": "c1",
+      "error_code": null,
+      "result_ref": null,
+      "duration_ms": 41
+     }
+    ],
+    "error_code": null
+   },
+   {
+    "step_no": 7,
+    "node": "synthesizer",
+    "status": "succeeded",
+    "duration_ms": 2440,
+    "llm_calls": 1,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 8,
+    "node": "critic",
+    "status": "succeeded",
+    "duration_ms": 13553,
+    "llm_calls": 0,
+    "tool_calls": [
+     {
+      "tool": "validate_citations",
+      "status": "ok",
+      "call_id": "c2",
+      "error_code": null,
+      "result_ref": null,
+      "duration_ms": 39
+     }
+    ],
+    "error_code": null
+   },
+   {
+    "step_no": 9,
+    "node": "finalize",
+    "status": "succeeded",
+    "duration_ms": 71,
+    "llm_calls": 0,
+    "tool_calls": [],
+    "error_code": null
+   }
+  ],
+  "scope_issuers": [
+   {
+    "cik": "0000074303",
+    "current_name": "OLIN Corp"
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_label": "E1",
+    "evidence_kind": "calculation",
+    "is_cited": true,
+    "citation_no": 1,
+    "validation_status": "valid",
+    "validation_errors": [],
+    "accession_number": "0000074303-26-000027",
+    "form": "10-K",
+    "filing_date": "2026-02-20",
+    "report_period_end": "2025-12-31",
+    "section_code": null,
+    "sec_document_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm",
+    "quote_excerpt": null,
+    "retrieval_scores": null,
+    "index_id": null,
+    "calc_id": "f1dbae39-dba4-47b4-96f2-83e00e491735",
+    "fact_id": null,
+    "cik": "0000074303",
+    "current_name": "OLIN Corp",
+    "issuer_in_scope": true,
+    "calculation": {
+     "metric_id": "revenue_fy",
+     "period_label": "FY2025",
+     "period_start": "2025-01-01",
+     "period_end": "2025-12-31",
+     "value": "6780800000",
+     "unit": "USD",
+     "status": "ok",
+     "warnings": [],
+     "inputs": [
+      {
+       "role": "revenue",
+       "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+       "value": 6780800000,
+       "unit": "USD",
+       "start": "2025-01-01",
+       "end": "2025-12-31",
+       "accession": "0000074303-26-000027",
+       "form": "10-K",
+       "companyfacts": {
+        "found": true,
+        "values": [
+         "6780800000"
+        ]
+       },
+       "companyfacts_match": true
+      }
+     ]
+    }
+   },
+   {
+    "evidence_label": "E2",
+    "evidence_kind": "calculation",
+    "is_cited": true,
+    "citation_no": 2,
+    "validation_status": "valid",
+    "validation_errors": [],
+    "accession_number": "0000074303-26-000027",
+    "form": "10-K",
+    "filing_date": "2026-02-20",
+    "report_period_end": "2025-12-31",
+    "section_code": null,
+    "sec_document_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm",
+    "quote_excerpt": null,
+    "retrieval_scores": null,
+    "index_id": null,
+    "calc_id": "dca9a3fb-8702-4a97-a2a6-95f57d92f88b",
+    "fact_id": null,
+    "cik": "0000074303",
+    "current_name": "OLIN Corp",
+    "issuer_in_scope": true,
+    "calculation": {
+     "metric_id": "net_income_fy",
+     "period_label": "FY2025",
+     "period_start": "2025-01-01",
+     "period_end": "2025-12-31",
+     "value": "-101100000",
+     "unit": "USD",
+     "status": "ok",
+     "warnings": [],
+     "inputs": [
+      {
+       "role": "ni",
+       "tag": "NetIncomeLoss",
+       "value": -101100000,
+       "unit": "USD",
+       "start": "2025-01-01",
+       "end": "2025-12-31",
+       "accession": "0000074303-26-000027",
+       "form": "10-K",
+       "companyfacts": {
+        "found": true,
+        "values": [
+         "-101100000"
+        ]
+       },
+       "companyfacts_match": true
+      }
+     ]
+    }
+   }
+  ],
+  "summary": {
+   "status": "completed",
+   "model_id": "Qwen/Qwen3-8B",
+   "index_id": null,
+   "plan_source": "llm",
+   "latency_ms": 43250,
+   "scope_size": 1,
+   "scope": [
+    "OLIN Corp"
+   ],
+   "cited": 2,
+   "cited_chunks": 0,
+   "cited_chunks_verbatim": 0,
+   "cited_chunks_table_cells_in_order": 0,
+   "cited_issuer_in_scope": 2,
+   "cited_url_ok": 0,
+   "calc_inputs": 2,
+   "calc_inputs_match_companyfacts": 2,
+   "cited_issuers": [
+    "OLIN Corp"
+   ],
+   "nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "planner:succeeded:llm1",
+    "executor:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ]
+  }
+ },
+ {
+  "id": "L13_multi_feedstock",
+  "category": "multiple companies",
+  "scope": "selected",
+  "companies": [
+   "Dow Inc",
+   "Westlake",
+   "Olin"
+  ],
+  "question": "How do Dow, Westlake and Olin describe the impact of natural gas, ethane and energy costs on their businesses?",
+  "width": 1440,
+  "submitted_utc": "2026-11-30T04:52:14.398Z",
+  "trace_id": "6f7009c7-fe4b-4ebe-b9f8-5db1cbf29c8a",
+  "answer_wait_s": 37,
+  "completed": true,
+  "error": null,
+  "ui_answer_text": "\n\nscience\ncheck\n\nDone\n\n\u2713 Checking scope\n\u2713 Planning\n\u2713 Retrieving evidence\n\u2013 Calculating\n\u2713 Writing\n\u2713 Verifying citations\n\n\u2713\nAnswered\n\nEvidence classes in this answer: 3 filing fact(s) \u00b7 1 interpretation \u00b7 1 missing evidence\n\n\u25fc\nFILING FACT\n\u00b7 supported by cited filing text\nDow states that the availability and volatility of raw materials and energy, including natural gas and ethane, impact its operating costs and earnings variability.E1\n\u25fc\nFILING FACT\n\u00b7 supported by cited filing text\nWestlake mentions that lower crude oil and natural gas prices can reduce the cost advantage of natural gas liquids-based ethylene crackers, negatively affecting margins and cash flows.E2\n\u25fc\nFILING FACT\n\u00b7 supported by cited filing text\nOlin notes that increases in feedstock and energy costs, particularly if they cannot be passed on to customers, can negatively affect profitability in its Chlor Alkali Products and Vinyls and Epoxy segments.E3\n\u270e\nMODEL-GENERATED INTERPRETATION\n\u00b7 not a statement from a filing\nAll three companies highlight the significant impact of natural gas, ethane, and energy costs on their operations, emphasizing the volatility and the potential for adverse effects on profitability and cash flows.\n\u2205\nMISSING EVIDENCE\n\u00b7 the filings in scope do not say\nThe evidence does not provide specific figures or detailed examples of how each company has been affected by these costs in the past year.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nSources \u00b7 3 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] DOW INC. \u00b7 10-K \u00b7 filed 2026-02-03\n\n\u2713\nExcerpt verified\n\u2022\nFiling text\nIssuer\nDOW INC. \u00b7 CIK 0001751788\nFiling\n10-K \u00b7 accession 0001751788-26-000018\nPeriod\n2025-12-31\nLocator\nITEM 1A. RISK FACTORS\nFiled jointly with\nDOW CHEMICAL CO /DE/\nRaw Materials and Energy: Availability of purchased feedstock and energy, and the volatility of these costs, impact Dow\u2019s operating costs and add variability to earnings.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E2] WESTLAKE CORP \u00b7 10-K \u00b7 filed 2026-02-26\n\n\u2713\nExcerpt verified\n\u2022\nFiling text\nIssuer\nWESTLAKE CORP \u00b7 CIK 0001262823\nFiling\n10-K \u00b7 accession 0001262823-26-000016\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors\nLower prices of crude oil, such as those experienced from the third quarter of 2014 through 2020, led to a reduction in the cost advantage for natural gas liquids-based ethylene crackers in North America, such as ours, as compared to naphtha-based ethylene crackers.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E3] OLIN Corp \u00b7 10-K \u00b7 filed 2026-02-20\n\n\u2713\nExcerpt verified\n\u2022\nFiling text\nIssuer\nOLIN Corp \u00b7 CIK 0000074303\nFiling\n10-K \u00b7 accession 0000074303-26-000027\nPeriod\n2025-12-31\nLocator\nItem 1A. RISK FACTORS\nFor example, if our feedstock and energy costs increase, and we are unable to pass the increased costs on to customers, our profitability in our Chlor Alkali Products and Vinyls and Epoxy segments would be negatively affected.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n3 issuer(s) covered (cap 12) \u2014 in this order:\n\nDOW INC. \u2014 you selected \u00b7 latest filing 2026-10-23 \u00b7 checked 2026-11-30 00:\u206012 UTC\nWESTLAKE CORP \u2014 you selected \u00b7 latest filing 2026-11-20 \u00b7 checked 2026-11-30 00:\u206004 UTC\nOLIN Corp \u2014 you selected \u00b7 latest filing 2026-11-04 \u00b7 checked 2026-11-29 23:\u206054 UTC\n\nFactual analysis of SEC filings. Not investment advice. \u00b7 Run 6f7009c7-fe4b-4ebe-b9f8-5db1cbf29c8a \u00b7 2026-11-30 04:\u206052 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider \u2014 do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "run": {
+   "query_run_id": "6f7009c7-fe4b-4ebe-b9f8-5db1cbf29c8a",
+   "status": "completed",
+   "policy_decision": "allow",
+   "intent": "company_fact",
+   "plan_source": "llm",
+   "prompt_strategy": "P1",
+   "model_id": "Qwen/Qwen3-8B",
+   "index_id": "c2_v1_e2",
+   "scope_issuer_ids": [
+    "5e087855-f749-5a91-8c61-dd3325ad9028",
+    "1305b2f5-cba7-5322-8485-6788a04f9760",
+    "7745056f-2fc6-5823-9f3d-2bfc8ef47341"
+   ],
+   "filters": {
+    "fiscal_years": [],
+    "form_families": null,
+    "filing_date_to": null,
+    "filing_date_from": null,
+    "include_amendments": true
+   },
+   "plan": {
+    "steps": [
+     {
+      "args": {
+       "query_text": "impact of natural gas ethane and energy costs",
+       "issuer_ciks": [
+        "0001751788",
+        "0001262823",
+        "0000074303"
+       ],
+       "section_codes": [
+        "10K.ITEM_1A",
+        "10K.ITEM_3",
+        "10K.ITEM_7",
+        "10Q.P2_ITEM_1",
+        "10Q.P2_ITEM_1A"
+       ]
+      },
+      "tool": "hybrid_retrieve",
+      "purpose": "search for disclosures on impact of natural gas, ethane and energy costs",
+      "step_id": "s1",
+      "depends_on": []
+     }
+    ],
+    "intent": "company_fact",
+    "time_scope": {
+     "kind": "latest",
+     "fiscal_year": null,
+     "filing_date_to": null,
+     "fiscal_quarter": null,
+     "filing_date_from": null
+    },
+    "target_ciks": [
+     "0001751788",
+     "0001262823",
+     "0000074303"
+    ],
+    "answer_style": "narrative",
+    "plan_version": "plan.v1"
+   },
+   "warnings": [],
+   "critic_report": {
+    "verdict": "pass",
+    "citation_report": {
+     "citations": [
+      {
+       "form": "10-K",
+       "kind": "chunk",
+       "issuer": {
+        "cik": "0001751788",
+        "name": "DOW INC.",
+        "issuer_id": "5e087855-f749-5a91-8c61-dd3325ad9028"
+       },
+       "calc_id": null,
+       "fact_id": null,
+       "chunk_id": "689141fc-5319-5594-8f02-2389f3aa91f4",
+       "anchor_id": "i8043b8521579403cb55aca1af291a3b8_67",
+       "page_hint": "page 26 (approximate)",
+       "validation": {
+        "checks": {
+         "V1": true,
+         "V2": true,
+         "V3": true,
+         "V4": true,
+         "V5": true,
+         "V6": true,
+         "V8": true
+        },
+        "errors": [],
+        "status": "valid"
+       },
+       "citation_no": 1,
+       "filing_date": "2026-02-03",
+       "joint_filers": [
+        {
+         "cik": "0000029915",
+         "name": "DOW CHEMICAL CO /DE/",
+         "issuer_id": "59afc067-11f0-5bc9-9c00-3c2956c993e2"
+        }
+       ],
+       "section_code": "10K.ITEM_1A",
+       "quote_excerpt": "Raw Materials and Energy: Availability of purchased feedstock and energy, and the volatility of these costs, impact Dow\u2019s operating costs and add variability to earnings.",
+       "section_title": "ITEM 1A. RISK FACTORS",
+       "evidence_label": "E2",
+       "accession_number": "0001751788-26-000018",
+       "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_67",
+       "report_period_end": "2025-12-31",
+       "catalogue_checked_at": null,
+       "sec_filing_index_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html"
+      },
+      {
+       "form": "10-K",
+       "kind": "chunk",
+       "issuer": {
+        "cik": "0001262823",
+        "name": "WESTLAKE CORP",
+        "issuer_id": "1305b2f5-cba7-5322-8485-6788a04f9760"
+       },
+       "calc_id": null,
+       "fact_id": null,
+       "chunk_id": "2f29647b-2f62-5df0-a840-b87f181a7f75",
+       "anchor_id": "icd476db2f3e64adc9c660fce66948544_19",
+       "page_hint": "page 15 (approximate)",
+       "validation": {
+        "checks": {
+         "V1": true,
+         "V2": true,
+         "V3": true,
+         "V4": true,
+         "V5": true,
+         "V6": true,
+         "V8": true
+        },
+        "errors": [],
+        "status": "valid"
+       },
+       "citation_no": 2,
+       "filing_date": "2026-02-26",
+       "joint_filers": [],
+       "section_code": "10K.ITEM_1A",
+       "quote_excerpt": "Lower prices of crude oil, such as those experienced from the third quarter of 2014 through 2020, led to a reduction in the cost advantage for natural gas liquids-based ethylene crackers in North America, such as ours, as compared to naphtha-based ethylene crackers.",
+       "section_title": "Item 1A. Risk Factors",
+       "evidence_label": "E3",
+       "accession_number": "0001262823-26-000016",
+       "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_19",
+       "report_period_end": "2025-12-31",
+       "catalogue_checked_at": null,
+       "sec_filing_index_url": "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/0001262823-26-000016-index.html"
+      },
+      {
+       "form": "10-K",
+       "kind": "chunk",
+       "issuer": {
+        "cik": "0000074303",
+        "name": "OLIN Corp",
+        "issuer_id": "7745056f-2fc6-5823-9f3d-2bfc8ef47341"
+       },
+       "calc_id": null,
+       "fact_id": null,
+       "chunk_id": "b09be8e2-6200-5af7-817a-e46811ffa7d9",
+       "anchor_id": "i7e2806232be348449a3aeb9a0cf0c6b0_16",
+       "page_hint": "page 16 (approximate)",
+       "validation": {
+        "checks": {
+         "V1": true,
+         "V2": true,
+         "V3": true,
+         "V4": true,
+         "V5": true,
+         "V6": true,
+         "V8": true
+        },
+        "errors": [],
+        "status": "valid"
+       },
+       "citation_no": 3,
+       "filing_date": "2026-02-20",
+       "joint_filers": [],
+       "section_code": "10K.ITEM_1A",
+       "quote_excerpt": "For example, if our feedstock and energy costs increase, and we are unable to pass the increased costs on to customers, our profitability in our Chlor Alkali Products and Vinyls and Epoxy segments would be negatively affected.",
+       "section_title": "Item 1A. RISK FACTORS",
+       "evidence_label": "E4",
+       "accession_number": "0000074303-26-000027",
+       "sec_document_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_16",
+       "report_period_end": "2025-12-31",
+       "catalogue_checked_at": null,
+       "sec_filing_index_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/0000074303-26-000027-index.html"
+      }
+     ],
+     "violations": [],
+     "invalid_labels": [],
+     "uncited_sentences": [],
+     "unsupported_numbers": []
+    },
+    "policy_findings": [],
+    "numeric_findings": [],
+    "violation_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "repair_instructions": [],
+    "legal_language_findings": []
+   },
+   "token_usage": {
+    "planner": {
+     "calls": 1,
+     "estimated": false,
+     "prompt_tokens": 2089,
+     "completion_tokens": 277
+    },
+    "synthesis": {
+     "calls": 1,
+     "estimated": false,
+     "prompt_tokens": 4698,
+     "completion_tokens": 181
+    }
+   },
+   "latency_ms": 28431,
+   "step_count": 7,
+   "tool_call_count": 1,
+   "error": null,
+   "answer_markdown": "**Source facts**\n\n- Dow states that the availability and volatility of raw materials and energy, including natural gas and ethane, impact its operating costs and earnings variability [1].\n- Westlake mentions that lower crude oil and natural gas prices can reduce the cost advantage of natural gas liquids-based ethylene crackers, negatively affecting margins and cash flows [2].\n- Olin notes that increases in feedstock and energy costs, particularly if they cannot be passed on to customers, can negatively affect profitability in its Chlor Alkali Products and Vinyls and Epoxy segments [3].\n\n**Interpretation**\n\n_Model interpretation of the cited facts, not a sourced fact or advice._\n\n- All three companies highlight the significant impact of natural gas, ethane, and energy costs on their operations, emphasizing the volatility and the potential for adverse effects on profitability and cash flows.\n\n**Limitations**\n\n- The evidence does not provide specific figures or detailed examples of how each company has been affected by these costs in the past year.\n\n_Factual analysis of SEC filings. Not investment advice._",
+   "created_at": "2026-11-30 04:52:14.87289+00",
+   "completed_at": "2026-11-30 04:52:43.304786+00"
+  },
+  "steps": [
+   {
+    "step_no": 1,
+    "node": "ingress",
+    "status": "succeeded",
+    "duration_ms": 3389,
+    "llm_calls": 0,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 2,
+    "node": "policy_gate",
+    "status": "succeeded",
+    "duration_ms": 0,
+    "llm_calls": 0,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 3,
+    "node": "planner",
+    "status": "succeeded",
+    "duration_ms": 6443,
+    "llm_calls": 1,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 4,
+    "node": "executor",
+    "status": "succeeded",
+    "duration_ms": 1322,
+    "llm_calls": 0,
+    "tool_calls": [
+     {
+      "tool": "hybrid_retrieve",
+      "status": "ok",
+      "call_id": "s1",
+      "error_code": null,
+      "result_ref": null,
+      "duration_ms": 1226
+     }
+    ],
+    "error_code": null
+   },
+   {
+    "step_no": 5,
+    "node": "synthesizer",
+    "status": "succeeded",
+    "duration_ms": 4611,
+    "llm_calls": 1,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 6,
+    "node": "critic",
+    "status": "succeeded",
+    "duration_ms": 12370,
+    "llm_calls": 0,
+    "tool_calls": [
+     {
+      "tool": "validate_citations",
+      "status": "ok",
+      "call_id": "c1",
+      "error_code": null,
+      "result_ref": null,
+      "duration_ms": 124
+     }
+    ],
+    "error_code": null
+   },
+   {
+    "step_no": 7,
+    "node": "finalize",
+    "status": "succeeded",
+    "duration_ms": 0,
+    "llm_calls": 0,
+    "tool_calls": [],
+    "error_code": null
+   }
+  ],
+  "scope_issuers": [
+   {
+    "cik": "0001262823",
+    "current_name": "WESTLAKE CORP"
+   },
+   {
+    "cik": "0001751788",
+    "current_name": "DOW INC."
+   },
+   {
+    "cik": "0000074303",
+    "current_name": "OLIN Corp"
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_label": "E1",
+    "evidence_kind": "chunk",
+    "is_cited": false,
+    "citation_no": null,
+    "validation_status": null,
+    "validation_errors": [],
+    "accession_number": "0001262823-26-000016",
+    "form": "10-K",
+    "filing_date": "2026-02-26",
+    "report_period_end": "2025-12-31",
+    "section_code": "10K.ITEM_1A",
+    "sec_document_url": null,
+    "quote_excerpt": null,
+    "retrieval_scores": {
+     "rrf_score": 0.03278688524590164,
+     "dense_rank": 1,
+     "final_rank": 1,
+     "lexical_rank": 1
+    },
+    "index_id": "c2_v1_e2",
+    "calc_id": null,
+    "fact_id": null,
+    "cik": "0001262823",
+    "current_name": "WESTLAKE CORP",
+    "issuer_in_scope": true
+   },
+   {
+    "evidence_label": "E2",
+    "evidence_kind": "chunk",
+    "is_cited": true,
+    "citation_no": 1,
+    "validation_status": "valid",
+    "validation_errors": [],
+    "accession_number": "0001751788-26-000018",
+    "form": "10-K",
+    "filing_date": "2026-02-03",
+    "report_period_end": "2025-12-31",
+    "section_code": "10K.ITEM_1A",
+    "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_67",
+    "quote_excerpt": "Raw Materials and Energy: Availability of purchased feedstock and energy, and the volatility of these costs, impact Dow\u2019s operating costs and add variability to earnings.",
+    "retrieval_scores": {
+     "rrf_score": 0.03225806451612903,
+     "dense_rank": 2,
+     "final_rank": 2,
+     "lexical_rank": 2
+    },
+    "index_id": "c2_v1_e2",
+    "calc_id": null,
+    "fact_id": null,
+    "cik": "0001751788",
+    "current_name": "DOW INC.",
+    "issuer_in_scope": true,
+    "url_in_issuer_directory": true,
+    "url_under_cited_accession": true,
+    "excerpt_verbatim_in_sec_document": true
+   },
+   {
+    "evidence_label": "E3",
+    "evidence_kind": "chunk",
+    "is_cited": true,
+    "citation_no": 2,
+    "validation_status": "valid",
+    "validation_errors": [],
+    "accession_number": "0001262823-26-000016",
+    "form": "10-K",
+    "filing_date": "2026-02-26",
+    "report_period_end": "2025-12-31",
+    "section_code": "10K.ITEM_1A",
+    "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_19",
+    "quote_excerpt": "Lower prices of crude oil, such as those experienced from the third quarter of 2014 through 2020, led to a reduction in the cost advantage for natural gas liquids-based ethylene crackers in North America, such as ours, as compared to naphtha-based ethylene crackers.",
+    "retrieval_scores": {
+     "rrf_score": 0.03149801587301587,
+     "dense_rank": 3,
+     "final_rank": 3,
+     "lexical_rank": 4
+    },
+    "index_id": "c2_v1_e2",
+    "calc_id": null,
+    "fact_id": null,
+    "cik": "0001262823",
+    "current_name": "WESTLAKE CORP",
+    "issuer_in_scope": true,
+    "url_in_issuer_directory": true,
+    "url_under_cited_accession": true,
+    "excerpt_verbatim_in_sec_document": true
+   },
+   {
+    "evidence_label": "E4",
+    "evidence_kind": "chunk",
+    "is_cited": true,
+    "citation_no": 3,
+    "validation_status": "valid",
+    "validation_errors": [],
+    "accession_number": "0000074303-26-000027",
+    "form": "10-K",
+    "filing_date": "2026-02-20",
+    "report_period_end": "2025-12-31",
+    "section_code": "10K.ITEM_1A",
+    "sec_document_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_16",
+    "quote_excerpt": "For example, if our feedstock and energy costs increase, and we are unable to pass the increased costs on to customers, our profitability in our Chlor Alkali Products and Vinyls and Epoxy segments would be negatively affected.",
+    "retrieval_scores": {
+     "rrf_score": 0.030776515151515152,
+     "dense_rank": 4,
+     "final_rank": 4,
+     "lexical_rank": 6
+    },
+    "index_id": "c2_v1_e2",
+    "calc_id": null,
+    "fact_id": null,
+    "cik": "0000074303",
+    "current_name": "OLIN Corp",
+    "issuer_in_scope": true,
+    "url_in_issuer_directory": true,
+    "url_under_cited_accession": true,
+    "excerpt_verbatim_in_sec_document": true
+   },
+   {
+    "evidence_label": "E5",
+    "evidence_kind": "chunk",
+    "is_cited": false,
+    "citation_no": null,
+    "validation_status": null,
+    "validation_errors": [],
+    "accession_number": "0000074303-26-000027",
+    "form": "10-K",
+    "filing_date": "2026-02-20",
+    "report_period_end": "2025-12-31",
+    "section_code": "10K.ITEM_1A",
+    "sec_document_url": null,
+    "quote_excerpt": null,
+    "retrieval_scores": {
+     "rrf_score": 0.030090497737556562,
+     "dense_rank": 5,
+     "final_rank": 5,
+     "lexical_rank": 8
+    },
+    "index_id": "c2_v1_e2",
+    "calc_id": null,
+    "fact_id": null,
+    "cik": "0000074303",
+    "current_name": "OLIN Corp",
+    "issuer_in_scope": true
+   },
+   {
+    "evidence_label": "E6",
+    "evidence_kind": "chunk",
+    "is_cited": false,
+    "citation_no": null,
+    "validation_status": null,
+    "validation_errors": [],
+    "accession_number": "0000074303-26-000027",
+    "form": "10-K",
+    "filing_date": "2026-02-20",
+    "report_period_end": "2025-12-31",
+    "section_code": "10K.ITEM_1A",
+    "sec_document_url": null,
+    "quote_excerpt": null,
+    "retrieval_scores": {
+     "rrf_score": 0.02964426877470356,
+     "dense_rank": 6,
+     "final_rank": 6,
+     "lexical_rank": 9
+    },
+    "index_id": "c2_v1_e2",
+    "calc_id": null,
+    "fact_id": null,
+    "cik": "0000074303",
+    "current_name": "OLIN Corp",
+    "issuer_in_scope": true
+   },
+   {
+    "evidence_label": "E7",
+    "evidence_kind": "chunk",
+    "is_cited": false,
+    "citation_no": null,
+    "validation_status": null,
+    "validation_errors": [],
+    "accession_number": "0000074303-26-000027",
+    "form": "10-K",
+    "filing_date": "2026-02-20",
+    "report_period_end": "2025-12-31",
+    "section_code": "10K.ITEM_1A",
+    "sec_document_url": null,
+    "quote_excerpt": null,
+    "retrieval_scores": {
+     "rrf_score": 0.026161328190508135,
+     "dense_rank": 7,
+     "final_rank": 7,
+     "lexical_rank": 29
+    },
+    "index_id": "c2_v1_e2",
+    "calc_id": null,
+    "fact_id": null,
+    "cik": "0000074303",
+    "current_name": "OLIN Corp",
+    "issuer_in_scope": true
+   },
+   {
+    "evidence_label": "E8",
+    "evidence_kind": "chunk",
+    "is_cited": false,
+    "citation_no": null,
+    "validation_status": null,
+    "validation_errors": [],
+    "accession_number": "0000074303-26-000027",
+    "form": "10-K",
+    "filing_date": "2026-02-20",
+    "report_period_end": "2025-12-31",
+    "section_code": "10K.ITEM_1A",
+    "sec_document_url": null,
+    "quote_excerpt": null,
+    "retrieval_scores": {
+     "rrf_score": 0.025856389986824768,
+     "dense_rank": 9,
+     "final_rank": 8,
+     "lexical_rank": 28
+    },
+    "index_id": "c2_v1_e2",
+    "calc_id": null,
+    "fact_id": null,
+    "cik": "0000074303",
+    "current_name": "OLIN Corp",
+    "issuer_in_scope": true
+   }
+  ],
+  "summary": {
+   "status": "completed",
+   "model_id": "Qwen/Qwen3-8B",
+   "index_id": "c2_v1_e2",
+   "plan_source": "llm",
+   "latency_ms": 28431,
+   "scope_size": 3,
+   "scope": [
+    "WESTLAKE CORP",
+    "DOW INC.",
+    "OLIN Corp"
+   ],
+   "cited": 3,
+   "cited_chunks": 3,
+   "cited_chunks_verbatim": 3,
+   "cited_chunks_table_cells_in_order": 0,
+   "cited_issuer_in_scope": 3,
+   "cited_url_ok": 3,
+   "calc_inputs": 0,
+   "calc_inputs_match_companyfacts": 0,
+   "cited_issuers": [
+    "DOW INC.",
+    "OLIN Corp",
+    "WESTLAKE CORP"
+   ],
+   "nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "planner:succeeded:llm1",
+    "executor:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ]
+  }
+ },
+ {
+  "id": "A03_metric_two_years_eastman",
+  "category": "financial, one metric for two fiscal years (fast path, review R11)",
+  "scope": "selected",
+  "companies": [
+   "Eastman"
+  ],
+  "question": "What was Eastman's gross margin in fiscal 2023 and fiscal 2025?",
+  "width": 1440,
+  "submitted_utc": "2026-11-30T04:53:25.194Z",
+  "trace_id": "bfd302de-6f6a-4452-8081-97f9fb2a615e",
+  "answer_wait_s": 38,
+  "completed": true,
+  "error": null,
+  "ui_answer_text": "\n\nscience\ncheck\n\nDone\n\n\u2713 Checking scope\n\u2713 Planning\n\u2713 Retrieving evidence\n\u2713 Calculating\n\u2713 Writing\n\u2713 Verifying citations\n\n\u2713\nAnswered\n\nEvidence classes in this answer: 4 calculated \u00b7 1 missing evidence\n\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nEastman's gross margin in fiscal 2023 was 22.4% (FY2023).E1\nGross margin, fiscal year: 22.4% \u00b7 FY2023 \u00b7 (revenue \u2212 cost_of_revenue) / revenue\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nEastman's gross margin in fiscal 2025 was 21.1% (FY2025).E2\nGross margin, fiscal year: 21.1% \u00b7 FY2025 \u00b7 (revenue \u2212 cost_of_revenue) / revenue\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nGross margin, fiscal year, EASTMAN CHEMICAL CO, FY2023: 22.4% (calculated by the CII engine; see the calculation trace)\nGross margin, fiscal year: 22.4% \u00b7 FY2023 \u00b7 (revenue \u2212 cost_of_revenue) / revenue\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nGross margin, fiscal year, EASTMAN CHEMICAL CO, FY2025: 21.1% (calculated by the CII engine; see the calculation trace)\nGross margin, fiscal year: 21.1% \u00b7 FY2025 \u00b7 (revenue \u2212 cost_of_revenue) / revenue\n\u2205\nMISSING EVIDENCE\n\u00b7 the filings in scope do not say\nNo evidence blocks were provided to verify the data directly, but the calculation table values are cited with their corresponding labels.\n\nSources \u00b7 2 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] EASTMAN CHEMICAL CO \u00b7 10-K \u00b7 filed 2024-02-14\n\n\u2713\nExcerpt verified\n\u2022\nCalculation input\nIssuer\nEASTMAN CHEMICAL CO \u00b7 CIK 0000915389\nFiling\n10-K \u00b7 accession 0000915389-24-000016\nPeriod\n2023-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nSEC link unavailable: the backend did not provide a verified SEC URL for this filing.\n\nkeyboard_arrow_down\n\n[E2] EASTMAN CHEMICAL CO \u00b7 10-K \u00b7 filed 2026-02-13\n\n\u2713\nExcerpt verified\n\u2022\nCalculation input\nIssuer\nEASTMAN CHEMICAL CO \u00b7 CIK 0000915389\nFiling\n10-K \u00b7 accession 0000915389-26-000013\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nCalculations\n\nkeyboard_arrow_down\n\nGross margin, fiscal year \u2014 EASTMAN CHEMICAL CO \u00b7 FY2023\n\n22.4% \u00b7 formula (revenue \u2212 cost_of_revenue) / revenue\n\nkeyboard_arrow_down\n\nGross margin, fiscal year \u2014 EASTMAN CHEMICAL CO \u00b7 FY2025\n\n21.1% \u00b7 formula (revenue \u2212 cost_of_revenue) / revenue\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) \u2014 in this order:\n\nEASTMAN CHEMICAL CO \u2014 you selected \u00b7 latest filing 2026-11-12 \u00b7 checked 2026-11-30 00:\u206000 UTC\n\nFactual analysis of SEC filings. Not investment advice. \u00b7 Run bfd302de-6f6a-4452-8081-97f9fb2a615e \u00b7 2026-11-30 04:\u206054 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider \u2014 do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "run": {
+   "query_run_id": "bfd302de-6f6a-4452-8081-97f9fb2a615e",
+   "status": "completed",
+   "policy_decision": "allow",
+   "intent": "financial_metric",
+   "plan_source": "deterministic_fast_path",
+   "prompt_strategy": "P1",
+   "model_id": "Qwen/Qwen3-8B",
+   "index_id": null,
+   "scope_issuer_ids": [
+    "03e31686-ff53-59b5-b568-254a96f612de"
+   ],
+   "filters": {
+    "fiscal_years": [],
+    "form_families": null,
+    "filing_date_to": null,
+    "filing_date_from": null,
+    "include_amendments": true
+   },
+   "plan": {
+    "steps": [
+     {
+      "args": {
+       "period": {
+        "kind": "fiscal_year",
+        "fiscal_year": 2023
+       },
+       "metric_id": "gross_margin_fy",
+       "issuer_cik": "0000915389"
+      },
+      "tool": "calculate_metric",
+      "purpose": "calculate gross_margin_fy",
+      "step_id": "s1",
+      "depends_on": []
+     },
+     {
+      "args": {
+       "period": {
+        "kind": "fiscal_year",
+        "fiscal_year": 2025
+       },
+       "metric_id": "gross_margin_fy",
+       "issuer_cik": "0000915389"
+      },
+      "tool": "calculate_metric",
+      "purpose": "calculate gross_margin_fy",
+      "step_id": "s2",
+      "depends_on": []
+     }
+    ],
+    "intent": "financial_metric",
+    "time_scope": {
+     "kind": "fiscal_year",
+     "fiscal_year": 2023,
+     "filing_date_to": null,
+     "fiscal_quarter": null,
+     "filing_date_from": null
+    },
+    "target_ciks": [
+     "0000915389"
+    ],
+    "answer_style": "metric_with_context",
+    "plan_version": "plan.v1"
+   },
+   "warnings": [],
+   "critic_report": {
+    "verdict": "pass",
+    "citation_report": {
+     "citations": [
+      {
+       "form": "10-K",
+       "kind": "calculation",
+       "issuer": {
+        "cik": "0000915389",
+        "name": "EASTMAN CHEMICAL CO",
+        "issuer_id": "03e31686-ff53-59b5-b568-254a96f612de"
+       },
+       "calc_id": "340432da-7387-41c5-8649-517773c5d40f",
+       "fact_id": null,
+       "chunk_id": null,
+       "anchor_id": null,
+       "page_hint": null,
+       "validation": {
+        "checks": {
+         "V1": true,
+         "V2": true,
+         "V3": true,
+         "V4": true,
+         "V5": true,
+         "V6": true,
+         "V8": true
+        },
+        "errors": [
+         "CITATION_URL_UNVERIFIED"
+        ],
+        "status": "valid"
+       },
+       "citation_no": 1,
+       "filing_date": "2024-02-14",
+       "joint_filers": [],
+       "section_code": null,
+       "quote_excerpt": null,
+       "section_title": null,
+       "evidence_label": "E1",
+       "accession_number": "0000915389-24-000016",
+       "sec_document_url": null,
+       "report_period_end": "2023-12-31",
+       "catalogue_checked_at": null,
+       "sec_filing_index_url": null
+      },
+      {
+       "form": "10-K",
+       "kind": "calculation",
+       "issuer": {
+        "cik": "0000915389",
+        "name": "EASTMAN CHEMICAL CO",
+        "issuer_id": "03e31686-ff53-59b5-b568-254a96f612de"
+       },
+       "calc_id": "0dea2547-93e5-4917-b3bd-aae26b7bb6d0",
+       "fact_id": null,
+       "chunk_id": null,
+       "anchor_id": null,
+       "page_hint": null,
+       "validation": {
+        "checks": {
+         "V1": true,
+         "V2": true,
+         "V3": true,
+         "V4": true,
+         "V5": true,
+         "V6": true,
+         "V8": true
+        },
+        "errors": [],
+        "status": "valid"
+       },
+       "citation_no": 2,
+       "filing_date": "2026-02-13",
+       "joint_filers": [],
+       "section_code": null,
+       "quote_excerpt": null,
+       "section_title": null,
+       "evidence_label": "E2",
+       "accession_number": "0000915389-26-000013",
+       "sec_document_url": "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/emn-20251231.htm",
+       "report_period_end": "2025-12-31",
+       "catalogue_checked_at": null,
+       "sec_filing_index_url": "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/0000915389-26-000013-index.html"
+      }
+     ],
+     "violations": [
+      "CITATION_MISSING"
+     ],
+     "invalid_labels": [],
+     "uncited_sentences": [
+      2
+     ],
+     "unsupported_numbers": []
+    },
+    "policy_findings": [],
+    "numeric_findings": [
+     "period_missing:E1",
+     "period_missing:E2"
+    ],
+    "violation_digest": "852421104996bd91fa4a8cefddcaf79ba1f56b330b946d586c4b86a8ccc79ae9",
+    "repair_instructions": [],
+    "legal_language_findings": []
+   },
+   "token_usage": {
+    "synthesis": {
+     "calls": 1,
+     "estimated": false,
+     "prompt_tokens": 896,
+     "completion_tokens": 120
+    },
+    "synthesis_repair": {
+     "calls": 1,
+     "estimated": false,
+     "prompt_tokens": 1067,
+     "completion_tokens": 116
+    }
+   },
+   "latency_ms": 31348,
+   "step_count": 9,
+   "tool_call_count": 2,
+   "error": null,
+   "answer_markdown": "**Calculated metrics**\n\n- Eastman's gross margin in fiscal 2023 was 22.4% (FY2023) [1].\n- Eastman's gross margin in fiscal 2025 was 21.1% (FY2025) [2].\n- Gross margin, fiscal year, EASTMAN CHEMICAL CO, FY2023: 22.4% (calculated by the CII engine; see the calculation trace)\n- Gross margin, fiscal year, EASTMAN CHEMICAL CO, FY2025: 21.1% (calculated by the CII engine; see the calculation trace)\n\n**Limitations**\n\n- No evidence blocks were provided to verify the data directly, but the calculation table values are cited with their corresponding labels.\n\n_Factual analysis of SEC filings. Not investment advice._",
+   "created_at": "2026-11-30 04:53:25.558675+00",
+   "completed_at": "2026-11-30 04:53:56.907126+00"
+  },
+  "steps": [
+   {
+    "step_no": 1,
+    "node": "ingress",
+    "status": "succeeded",
+    "duration_ms": 4606,
+    "llm_calls": 0,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 2,
+    "node": "policy_gate",
+    "status": "succeeded",
+    "duration_ms": 0,
+    "llm_calls": 0,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 3,
+    "node": "planner",
+    "status": "succeeded",
+    "duration_ms": 0,
+    "llm_calls": 0,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 4,
+    "node": "executor",
+    "status": "succeeded",
+    "duration_ms": 890,
+    "llm_calls": 0,
+    "tool_calls": [
+     {
+      "tool": "calculate_metric",
+      "status": "ok",
+      "call_id": "s1",
+      "error_code": null,
+      "result_ref": null,
+      "duration_ms": 409
+     },
+     {
+      "tool": "calculate_metric",
+      "status": "ok",
+      "call_id": "s2",
+      "error_code": null,
+      "result_ref": null,
+      "duration_ms": 474
+     }
+    ],
+    "error_code": null
+   },
+   {
+    "step_no": 5,
+    "node": "synthesizer",
+    "status": "succeeded",
+    "duration_ms": 2845,
+    "llm_calls": 1,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 6,
+    "node": "critic",
+    "status": "succeeded",
+    "duration_ms": 9731,
+    "llm_calls": 0,
+    "tool_calls": [
+     {
+      "tool": "validate_citations",
+      "status": "ok",
+      "call_id": "c1",
+      "error_code": null,
+      "result_ref": null,
+      "duration_ms": 63
+     }
+    ],
+    "error_code": null
+   },
+   {
+    "step_no": 7,
+    "node": "synthesizer",
+    "status": "succeeded",
+    "duration_ms": 2762,
+    "llm_calls": 1,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 8,
+    "node": "critic",
+    "status": "succeeded",
+    "duration_ms": 9810,
+    "llm_calls": 0,
+    "tool_calls": [
+     {
+      "tool": "validate_citations",
+      "status": "ok",
+      "call_id": "c2",
+      "error_code": null,
+      "result_ref": null,
+      "duration_ms": 115
+     }
+    ],
+    "error_code": null
+   },
+   {
+    "step_no": 9,
+    "node": "finalize",
+    "status": "succeeded",
+    "duration_ms": 1,
+    "llm_calls": 0,
+    "tool_calls": [],
+    "error_code": null
+   }
+  ],
+  "scope_issuers": [
+   {
+    "cik": "0000915389",
+    "current_name": "EASTMAN CHEMICAL CO"
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_label": "E1",
+    "evidence_kind": "calculation",
+    "is_cited": true,
+    "citation_no": 1,
+    "validation_status": "valid",
+    "validation_errors": [
+     "CITATION_URL_UNVERIFIED"
+    ],
+    "accession_number": "0000915389-24-000016",
+    "form": "10-K",
+    "filing_date": "2024-02-14",
+    "report_period_end": "2023-12-31",
+    "section_code": null,
+    "sec_document_url": null,
+    "quote_excerpt": null,
+    "retrieval_scores": null,
+    "index_id": null,
+    "calc_id": "340432da-7387-41c5-8649-517773c5d40f",
+    "fact_id": null,
+    "cik": "0000915389",
+    "current_name": "EASTMAN CHEMICAL CO",
+    "issuer_in_scope": true,
+    "calculation": {
+     "metric_id": "gross_margin_fy",
+     "period_label": "FY2023",
+     "period_start": "2023-01-01",
+     "period_end": "2023-12-31",
+     "value": "0.2237785016286644951140065146579805",
+     "unit": "ratio",
+     "status": "ok",
+     "warnings": [],
+     "inputs": [
+      {
+       "role": "cost",
+       "tag": "CostOfGoodsAndServicesSold",
+       "value": 7149000000,
+       "unit": "USD",
+       "start": "2023-01-01",
+       "end": "2023-12-31",
+       "accession": "0000915389-24-000016",
+       "form": "10-K",
+       "companyfacts": {
+        "found": true,
+        "values": [
+         "7149000000"
+        ]
+       },
+       "companyfacts_match": true
+      },
+      {
+       "role": "revenue",
+       "tag": "Revenues",
+       "value": 9210000000,
+       "unit": "USD",
+       "start": "2023-01-01",
+       "end": "2023-12-31",
+       "accession": "0000915389-24-000016",
+       "form": "10-K",
+       "companyfacts": {
+        "found": true,
+        "values": [
+         "9210000000"
+        ]
+       },
+       "companyfacts_match": true
+      }
+     ]
+    }
+   },
+   {
+    "evidence_label": "E2",
+    "evidence_kind": "calculation",
+    "is_cited": true,
+    "citation_no": 2,
+    "validation_status": "valid",
+    "validation_errors": [],
+    "accession_number": "0000915389-26-000013",
+    "form": "10-K",
+    "filing_date": "2026-02-13",
+    "report_period_end": "2025-12-31",
+    "section_code": null,
+    "sec_document_url": "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/emn-20251231.htm",
+    "quote_excerpt": null,
+    "retrieval_scores": null,
+    "index_id": null,
+    "calc_id": "0dea2547-93e5-4917-b3bd-aae26b7bb6d0",
+    "fact_id": null,
+    "cik": "0000915389",
+    "current_name": "EASTMAN CHEMICAL CO",
+    "issuer_in_scope": true,
+    "calculation": {
+     "metric_id": "gross_margin_fy",
+     "period_label": "FY2025",
+     "period_start": "2025-01-01",
+     "period_end": "2025-12-31",
+     "value": "0.2106946983546617915904936014625229",
+     "unit": "ratio",
+     "status": "ok",
+     "warnings": [],
+     "inputs": [
+      {
+       "role": "cost",
+       "tag": "CostOfGoodsAndServicesSold",
+       "value": 6908000000,
+       "unit": "USD",
+       "start": "2025-01-01",
+       "end": "2025-12-31",
+       "accession": "0000915389-26-000013",
+       "form": "10-K",
+       "companyfacts": {
+        "found": true,
+        "values": [
+         "6908000000"
+        ]
+       },
+       "companyfacts_match": true
+      },
+      {
+       "role": "revenue",
+       "tag": "Revenues",
+       "value": 8752000000,
+       "unit": "USD",
+       "start": "2025-01-01",
+       "end": "2025-12-31",
+       "accession": "0000915389-26-000013",
+       "form": "10-K",
+       "companyfacts": {
+        "found": true,
+        "values": [
+         "8752000000"
+        ]
+       },
+       "companyfacts_match": true
+      }
+     ]
+    }
+   }
+  ],
+  "summary": {
+   "status": "completed",
+   "model_id": "Qwen/Qwen3-8B",
+   "index_id": null,
+   "plan_source": "deterministic_fast_path",
+   "latency_ms": 31348,
+   "scope_size": 1,
+   "scope": [
+    "EASTMAN CHEMICAL CO"
+   ],
+   "cited": 2,
+   "cited_chunks": 0,
+   "cited_chunks_verbatim": 0,
+   "cited_chunks_table_cells_in_order": 0,
+   "cited_issuer_in_scope": 2,
+   "cited_url_ok": 0,
+   "calc_inputs": 4,
+   "calc_inputs_match_companyfacts": 4,
+   "cited_issuers": [
+    "EASTMAN CHEMICAL CO"
+   ],
+   "nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "planner:succeeded:llm0",
+    "executor:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ]
+  }
+ },
+ {
+  "id": "A05_compare_lyb_huntsman",
+  "category": "multi-company financial comparison (expanded universe)",
+  "scope": "selected",
+  "companies": [
+   "LyondellBasell",
+   "Huntsman"
+  ],
+  "question": "Compare total revenue and net income of LyondellBasell and Huntsman for fiscal year 2025.",
+  "width": 1440,
+  "submitted_utc": "2026-11-30T04:54:45.842Z",
+  "trace_id": "1ebf3d5b-f054-48ca-9bd2-67d29c642dc3",
+  "answer_wait_s": 69,
+  "completed": true,
+  "error": null,
+  "ui_answer_text": "\n\nscience\ncheck\n\nDone\n\n\u2713 Checking scope\n\u2713 Planning\n\u2713 Retrieving evidence\n\u2713 Calculating\n\u2713 Writing\n\u2713 Verifying citations\n\n\u2713\nAnswered\n\nEvidence classes in this answer: 8 calculated \u00b7 1 interpretation \u00b7 1 missing evidence\n\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nHuntsman CORP reported total revenue of USD 5,683.0 million for fiscal year 2025 (FY2025).E1\nRevenue (reported), fiscal year: $5.7B \u00b7 FY2025 \u00b7 revenue\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nLyondellBasell Industries N.V. reported total revenue of USD 30,153.0 million for fiscal year 2025 (FY2025).E2\nRevenue (reported), fiscal year: $30.2B \u00b7 FY2025 \u00b7 revenue\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nHuntsman CORP recorded a net income of USD -284.0 million for fiscal year 2025 (FY2025).E3\nNet income attributable to parent (reported), fiscal year: \u2212$284.0M \u00b7 FY2025 \u00b7 net_income\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nLyondellBasell Industries N.V. reported a net income of USD -738.0 million for fiscal year 2025 (FY2025).E4\nNet income attributable to parent (reported), fiscal year: \u2212$738.0M \u00b7 FY2025 \u00b7 net_income\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nRevenue (reported), fiscal year, Huntsman CORP, FY2025: USD 5,683.0 million (calculated by the CII engine; see the calculation trace)\nRevenue (reported), fiscal year: $5.7B \u00b7 FY2025 \u00b7 revenue\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nRevenue (reported), fiscal year, LyondellBasell Industries N.V., FY2025: USD 30,153.0 million (calculated by the CII engine; see the calculation trace)\nRevenue (reported), fiscal year: $30.2B \u00b7 FY2025 \u00b7 revenue\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nNet income attributable to parent (reported), fiscal year, Huntsman CORP, FY2025: USD -284.0 million (calculated by the CII engine; see the calculation trace)\nNet income attributable to parent (reported), fiscal year: \u2212$284.0M \u00b7 FY2025 \u00b7 net_income\n\u2211\nCALCULATED VALUE\n\u00b7 deterministic engine, not the model\nNet income attributable to parent (reported), fiscal year, LyondellBasell Industries N.V., FY2025: USD -738.0 million (with warnings) (calculated by the CII engine; see the calculation trace)\nNet income attributable to parent (reported), fiscal year: \u2212$738.0M \u00b7 FY2025 \u00b7 net_income\n\u270e\nMODEL-GENERATED INTERPRETATION\n\u00b7 not a statement from a filing\nThe net income figures are based on different XBRL elements, which may affect comparability (FY2025).\n\u2205\nMISSING EVIDENCE\n\u00b7 the filings in scope do not say\nNo filing evidence was provided to verify the accuracy of the calculation table values.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nTag Switch. Issuers report net_income with different XBRL elements; see each calculation trace.\n\nSources \u00b7 4 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] Huntsman CORP \u00b7 10-K \u00b7 filed 2026-02-18\n\n\u2713\nExcerpt verified\n\u2022\nCalculation input\nIssuer\nHuntsman CORP \u00b7 CIK 0001307954\nFiling\n10-K \u00b7 accession 0001437749-26-004524\nPeriod\n2025-12-31\nLocator\nFiling\nFiled jointly with\nHUNTSMAN INTERNATIONAL LLC\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E2] LyondellBasell Industries N.V. \u00b7 10-K \u00b7 filed 2026-02-20\n\n\u2713\nExcerpt verified\n\u2022\nCalculation input\nIssuer\nLyondellBasell Industries N.V. \u00b7 CIK 0001489393\nFiling\n10-K \u00b7 accession 0001489393-26-000012\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E3] Huntsman CORP \u00b7 10-K \u00b7 filed 2026-02-18\n\n\u2713\nExcerpt verified\n\u2022\nCalculation input\nIssuer\nHuntsman CORP \u00b7 CIK 0001307954\nFiling\n10-K \u00b7 accession 0001437749-26-004524\nPeriod\n2025-12-31\nLocator\nFiling\nFiled jointly with\nHUNTSMAN INTERNATIONAL LLC\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E4] LyondellBasell Industries N.V. \u00b7 10-K \u00b7 filed 2026-02-20\n\n\u2713\nExcerpt verified\n\u2022\nCalculation input\nIssuer\nLyondellBasell Industries N.V. \u00b7 CIK 0001489393\nFiling\n10-K \u00b7 accession 0001489393-26-000012\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nCalculations\n\nkeyboard_arrow_down\n\nRevenue (reported), fiscal year \u2014 Huntsman CORP \u00b7 FY2025\n\n$5.7B \u00b7 formula revenue\n\nkeyboard_arrow_down\n\nRevenue (reported), fiscal year \u2014 LyondellBasell Industries N.V. \u00b7 FY2025\n\n$30.2B \u00b7 formula revenue\n\nkeyboard_arrow_down\n\nNet income attributable to parent (reported), fiscal year \u2014 Huntsman CORP \u00b7 FY2025\n\n\u2212$284.0M \u00b7 formula net_income\n\nkeyboard_arrow_down\n\nNet income attributable to parent (reported), fiscal year \u2014 LyondellBasell Industries N.V. \u00b7 FY2025\n\n\u2212$738.0M \u00b7 formula net_income\n\n\u25b2 The issuer used a different XBRL element for this concept (us-gaap:\u2060ProfitLoss); see the trace.\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n2 issuer(s) covered (cap 12) \u2014 in this order:\n\nLyondellBasell Industries N.V. \u2014 you selected \u00b7 latest filing 2026-10-30 \u00b7 checked 2026-11-30 00:\u206007 UTC\nHuntsman CORP \u2014 you selected \u00b7 latest filing 2026-11-03 \u00b7 checked 2026-11-30 00:\u206005 UTC\n\nFactual analysis of SEC filings. Not investment advice. \u00b7 Run 1ebf3d5b-f054-48ca-9bd2-67d29c642dc3 \u00b7 2026-11-30 04:\u206055 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider \u2014 do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "run": {
+   "query_run_id": "1ebf3d5b-f054-48ca-9bd2-67d29c642dc3",
+   "status": "completed",
+   "policy_decision": "allow",
+   "intent": "comparison",
+   "plan_source": "deterministic_fallback",
+   "prompt_strategy": "P1",
+   "model_id": "Qwen/Qwen3-8B",
+   "index_id": null,
+   "scope_issuer_ids": [
+    "e7f455a5-6b26-5a5e-b389-17d1943921c6",
+    "b25cbdf0-d8e3-5feb-9e7b-c9be4c4616d9"
+   ],
+   "filters": {
+    "fiscal_years": [],
+    "form_families": null,
+    "filing_date_to": null,
+    "filing_date_from": null,
+    "include_amendments": true
+   },
+   "plan": {
+    "steps": [
+     {
+      "args": {
+       "period": {
+        "kind": "fiscal_year",
+        "fiscal_year": 2025
+       },
+       "metric_ids": [
+        "revenue_fy",
+        "net_income_fy"
+       ],
+       "issuer_ciks": [
+        "0001307954",
+        "0001489393"
+       ]
+      },
+      "tool": "compare_metrics",
+      "purpose": "compare metrics",
+      "step_id": "s1",
+      "depends_on": []
+     }
+    ],
+    "intent": "comparison",
+    "time_scope": {
+     "kind": "fiscal_year",
+     "fiscal_year": 2025,
+     "filing_date_to": null,
+     "fiscal_quarter": null,
+     "filing_date_from": null
+    },
+    "target_ciks": [
+     "0001307954",
+     "0001489393"
+    ],
+    "answer_style": "comparison_table",
+    "plan_version": "plan.v1"
+   },
+   "warnings": [
+    {
+     "code": "TAG_SWITCH",
+     "details": {
+      "role": "ni",
+      "tags": "b25cbdf0-d8e3-5feb-9e7b-c9be4c4616d9: us-gaap:NetIncomeLoss; e7f455a5-6b26-5a5e-b389-17d1943921c6: us-gaap:ProfitLoss",
+      "metric_id": "net_income_fy",
+      "concept_group": "net_income"
+     },
+     "message": "Issuers report net_income with different XBRL elements; see each calculation trace.",
+     "issuer_id": null
+    }
+   ],
+   "critic_report": {
+    "verdict": "pass",
+    "citation_report": {
+     "citations": [
+      {
+       "form": "10-K",
+       "kind": "calculation",
+       "issuer": {
+        "cik": "0001307954",
+        "name": "Huntsman CORP",
+        "issuer_id": "b25cbdf0-d8e3-5feb-9e7b-c9be4c4616d9"
+       },
+       "calc_id": "cd50c0b5-6692-4ed5-b489-52ba8d1fcbce",
+       "fact_id": null,
+       "chunk_id": null,
+       "anchor_id": null,
+       "page_hint": null,
+       "validation": {
+        "checks": {
+         "V1": true,
+         "V2": true,
+         "V3": true,
+         "V4": true,
+         "V5": true,
+         "V6": true,
+         "V8": true
+        },
+        "errors": [],
+        "status": "valid"
+       },
+       "citation_no": 1,
+       "filing_date": "2026-02-18",
+       "joint_filers": [
+        {
+         "cik": "0001089748",
+         "name": "HUNTSMAN INTERNATIONAL LLC",
+         "issuer_id": "7dc9c49b-4c5f-5e24-bc1f-33ed163dd086"
+        }
+       ],
+       "section_code": null,
+       "quote_excerpt": null,
+       "section_title": null,
+       "evidence_label": "E1",
+       "accession_number": "0001437749-26-004524",
+       "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1307954/000143774926004524/hun20251231_10k.htm",
+       "report_period_end": "2025-12-31",
+       "catalogue_checked_at": null,
+       "sec_filing_index_url": "https://www.sec.gov/Archives/edgar/data/1307954/000143774926004524/0001437749-26-004524-index.html"
+      },
+      {
+       "form": "10-K",
+       "kind": "calculation",
+       "issuer": {
+        "cik": "0001489393",
+        "name": "LyondellBasell Industries N.V.",
+        "issuer_id": "e7f455a5-6b26-5a5e-b389-17d1943921c6"
+       },
+       "calc_id": "75fbe420-3ddc-43b9-aaac-13a1e876fe11",
+       "fact_id": null,
+       "chunk_id": null,
+       "anchor_id": null,
+       "page_hint": null,
+       "validation": {
+        "checks": {
+         "V1": true,
+         "V2": true,
+         "V3": true,
+         "V4": true,
+         "V5": true,
+         "V6": true,
+         "V8": true
+        },
+        "errors": [],
+        "status": "valid"
+       },
+       "citation_no": 2,
+       "filing_date": "2026-02-20",
+       "joint_filers": [],
+       "section_code": null,
+       "quote_excerpt": null,
+       "section_title": null,
+       "evidence_label": "E2",
+       "accession_number": "0001489393-26-000012",
+       "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/lyb-20251231.htm",
+       "report_period_end": "2025-12-31",
+       "catalogue_checked_at": null,
+       "sec_filing_index_url": "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/0001489393-26-000012-index.html"
+      },
+      {
+       "form": "10-K",
+       "kind": "calculation",
+       "issuer": {
+        "cik": "0001307954",
+        "name": "Huntsman CORP",
+        "issuer_id": "b25cbdf0-d8e3-5feb-9e7b-c9be4c4616d9"
+       },
+       "calc_id": "70c24a84-0b30-4055-b352-1b2bc8bb5a37",
+       "fact_id": null,
+       "chunk_id": null,
+       "anchor_id": null,
+       "page_hint": null,
+       "validation": {
+        "checks": {
+         "V1": true,
+         "V2": true,
+         "V3": true,
+         "V4": true,
+         "V5": true,
+         "V6": true,
+         "V8": true
+        },
+        "errors": [],
+        "status": "valid"
+       },
+       "citation_no": 3,
+       "filing_date": "2026-02-18",
+       "joint_filers": [
+        {
+         "cik": "0001089748",
+         "name": "HUNTSMAN INTERNATIONAL LLC",
+         "issuer_id": "7dc9c49b-4c5f-5e24-bc1f-33ed163dd086"
+        }
+       ],
+       "section_code": null,
+       "quote_excerpt": null,
+       "section_title": null,
+       "evidence_label": "E3",
+       "accession_number": "0001437749-26-004524",
+       "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1307954/000143774926004524/hun20251231_10k.htm",
+       "report_period_end": "2025-12-31",
+       "catalogue_checked_at": null,
+       "sec_filing_index_url": "https://www.sec.gov/Archives/edgar/data/1307954/000143774926004524/0001437749-26-004524-index.html"
+      },
+      {
+       "form": "10-K",
+       "kind": "calculation",
+       "issuer": {
+        "cik": "0001489393",
+        "name": "LyondellBasell Industries N.V.",
+        "issuer_id": "e7f455a5-6b26-5a5e-b389-17d1943921c6"
+       },
+       "calc_id": "c29eb38d-3757-47e6-8b90-3fdde78bf289",
+       "fact_id": null,
+       "chunk_id": null,
+       "anchor_id": null,
+       "page_hint": null,
+       "validation": {
+        "checks": {
+         "V1": true,
+         "V2": true,
+         "V3": true,
+         "V4": true,
+         "V5": true,
+         "V6": true,
+         "V8": true
+        },
+        "errors": [],
+        "status": "valid"
+       },
+       "citation_no": 4,
+       "filing_date": "2026-02-20",
+       "joint_filers": [],
+       "section_code": null,
+       "quote_excerpt": null,
+       "section_title": null,
+       "evidence_label": "E4",
+       "accession_number": "0001489393-26-000012",
+       "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/lyb-20251231.htm",
+       "report_period_end": "2025-12-31",
+       "catalogue_checked_at": null,
+       "sec_filing_index_url": "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/0001489393-26-000012-index.html"
+      }
+     ],
+     "violations": [
+      "CITATION_MISSING"
+     ],
+     "invalid_labels": [],
+     "uncited_sentences": [
+      4
+     ],
+     "unsupported_numbers": []
+    },
+    "policy_findings": [],
+    "numeric_findings": [
+     "period_missing:E1",
+     "period_missing:E2",
+     "period_missing:E3",
+     "period_missing:E4"
+    ],
+    "violation_digest": "0f42b90277d65b05c0a3d8acf586f1348c7338f725c4a22feb0f0c256a27b295",
+    "repair_instructions": [],
+    "legal_language_findings": []
+   },
+   "token_usage": {
+    "planner": {
+     "calls": 1,
+     "estimated": false,
+     "prompt_tokens": 2065,
+     "completion_tokens": 400
+    },
+    "synthesis": {
+     "calls": 1,
+     "estimated": false,
+     "prompt_tokens": 925,
+     "completion_tokens": 215
+    },
+    "planner_repair": {
+     "calls": 1,
+     "estimated": false,
+     "prompt_tokens": 1179,
+     "completion_tokens": 268
+    },
+    "synthesis_repair": {
+     "calls": 1,
+     "estimated": false,
+     "prompt_tokens": 1200,
+     "completion_tokens": 212
+    }
+   },
+   "latency_ms": 64017,
+   "step_count": 9,
+   "tool_call_count": 1,
+   "error": null,
+   "answer_markdown": "**Calculated metrics**\n\n- Huntsman CORP reported total revenue of USD 5,683.0 million for fiscal year 2025 (FY2025) [1].\n- LyondellBasell Industries N.V. reported total revenue of USD 30,153.0 million for fiscal year 2025 (FY2025) [2].\n- Huntsman CORP recorded a net income of USD -284.0 million for fiscal year 2025 (FY2025) [3].\n- LyondellBasell Industries N.V. reported a net income of USD -738.0 million for fiscal year 2025 (FY2025) [4].\n- Revenue (reported), fiscal year, Huntsman CORP, FY2025: USD 5,683.0 million (calculated by the CII engine; see the calculation trace)\n- Revenue (reported), fiscal year, LyondellBasell Industries N.V., FY2025: USD 30,153.0 million (calculated by the CII engine; see the calculation trace)\n- Net income attributable to parent (reported), fiscal year, Huntsman CORP, FY2025: USD -284.0 million (calculated by the CII engine; see the calculation trace)\n- Net income attributable to parent (reported), fiscal year, LyondellBasell Industries N.V., FY2025: USD -738.0 million (with warnings) (calculated by the CII engine; see the calculation trace)\n\n**Interpretation**\n\n_Model interpretation of the cited facts, not a sourced fact or advice._\n\n- The net income figures are based on different XBRL elements, which may affect comparability (FY2025) [4].\n\n**Limitations**\n\n- No filing evidence was provided to verify the accuracy of the calculation table values.\n\n_Factual analysis of SEC filings. Not investment advice._",
+   "created_at": "2026-11-30 04:54:46.392717+00",
+   "completed_at": "2026-11-30 04:55:50.410325+00"
+  },
+  "steps": [
+   {
+    "step_no": 1,
+    "node": "ingress",
+    "status": "succeeded",
+    "duration_ms": 4590,
+    "llm_calls": 0,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 2,
+    "node": "policy_gate",
+    "status": "succeeded",
+    "duration_ms": 0,
+    "llm_calls": 0,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 3,
+    "node": "planner",
+    "status": "succeeded",
+    "duration_ms": 15177,
+    "llm_calls": 2,
+    "tool_calls": [],
+    "error_code": "LLM_SCHEMA_INVALID"
+   },
+   {
+    "step_no": 4,
+    "node": "executor",
+    "status": "succeeded",
+    "duration_ms": 1993,
+    "llm_calls": 0,
+    "tool_calls": [
+     {
+      "tool": "compare_metrics",
+      "status": "ok",
+      "call_id": "s1",
+      "error_code": null,
+      "result_ref": null,
+      "duration_ms": 1989
+     }
+    ],
+    "error_code": null
+   },
+   {
+    "step_no": 5,
+    "node": "synthesizer",
+    "status": "succeeded",
+    "duration_ms": 4807,
+    "llm_calls": 1,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 6,
+    "node": "critic",
+    "status": "succeeded",
+    "duration_ms": 13064,
+    "llm_calls": 0,
+    "tool_calls": [
+     {
+      "tool": "validate_citations",
+      "status": "ok",
+      "call_id": "c1",
+      "error_code": null,
+      "result_ref": null,
+      "duration_ms": 80
+     }
+    ],
+    "error_code": null
+   },
+   {
+    "step_no": 7,
+    "node": "synthesizer",
+    "status": "succeeded",
+    "duration_ms": 4874,
+    "llm_calls": 1,
+    "tool_calls": [],
+    "error_code": null
+   },
+   {
+    "step_no": 8,
+    "node": "critic",
+    "status": "succeeded",
+    "duration_ms": 19214,
+    "llm_calls": 0,
+    "tool_calls": [
+     {
+      "tool": "validate_citations",
+      "status": "ok",
+      "call_id": "c2",
+      "error_code": null,
+      "result_ref": null,
+      "duration_ms": 69
+     }
+    ],
+    "error_code": null
+   },
+   {
+    "step_no": 9,
+    "node": "finalize",
+    "status": "succeeded",
+    "duration_ms": 81,
+    "llm_calls": 0,
+    "tool_calls": [],
+    "error_code": null
+   }
+  ],
+  "scope_issuers": [
+   {
+    "cik": "0001307954",
+    "current_name": "Huntsman CORP"
+   },
+   {
+    "cik": "0001489393",
+    "current_name": "LyondellBasell Industries N.V."
+   }
+  ],
+  "evidence": [
+   {
+    "evidence_label": "E1",
+    "evidence_kind": "calculation",
+    "is_cited": true,
+    "citation_no": 1,
+    "validation_status": "valid",
+    "validation_errors": [],
+    "accession_number": "0001437749-26-004524",
+    "form": "10-K",
+    "filing_date": "2026-02-18",
+    "report_period_end": "2025-12-31",
+    "section_code": null,
+    "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1307954/000143774926004524/hun20251231_10k.htm",
+    "quote_excerpt": null,
+    "retrieval_scores": null,
+    "index_id": null,
+    "calc_id": "cd50c0b5-6692-4ed5-b489-52ba8d1fcbce",
+    "fact_id": null,
+    "cik": "0001307954",
+    "current_name": "Huntsman CORP",
+    "issuer_in_scope": true,
+    "calculation": {
+     "metric_id": "revenue_fy",
+     "period_label": "FY2025",
+     "period_start": "2025-01-01",
+     "period_end": "2025-12-31",
+     "value": "5683000000",
+     "unit": "USD",
+     "status": "ok",
+     "warnings": [],
+     "inputs": [
+      {
+       "role": "revenue",
+       "tag": "Revenues",
+       "value": 5683000000,
+       "unit": "USD",
+       "start": "2025-01-01",
+       "end": "2025-12-31",
+       "accession": "0001437749-26-004524",
+       "form": "10-K",
+       "companyfacts": {
+        "found": true,
+        "values": [
+         "5683000000"
+        ]
+       },
+       "companyfacts_match": true
+      }
+     ]
+    }
+   },
+   {
+    "evidence_label": "E2",
+    "evidence_kind": "calculation",
+    "is_cited": true,
+    "citation_no": 2,
+    "validation_status": "valid",
+    "validation_errors": [],
+    "accession_number": "0001489393-26-000012",
+    "form": "10-K",
+    "filing_date": "2026-02-20",
+    "report_period_end": "2025-12-31",
+    "section_code": null,
+    "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/lyb-20251231.htm",
+    "quote_excerpt": null,
+    "retrieval_scores": null,
+    "index_id": null,
+    "calc_id": "75fbe420-3ddc-43b9-aaac-13a1e876fe11",
+    "fact_id": null,
+    "cik": "0001489393",
+    "current_name": "LyondellBasell Industries N.V.",
+    "issuer_in_scope": true,
+    "calculation": {
+     "metric_id": "revenue_fy",
+     "period_label": "FY2025",
+     "period_start": "2025-01-01",
+     "period_end": "2025-12-31",
+     "value": "30153000000",
+     "unit": "USD",
+     "status": "ok",
+     "warnings": [],
+     "inputs": [
+      {
+       "role": "revenue",
+       "tag": "Revenues",
+       "value": 30153000000,
+       "unit": "USD",
+       "start": "2025-01-01",
+       "end": "2025-12-31",
+       "accession": "0001489393-26-000012",
+       "form": "10-K",
+       "companyfacts": {
+        "found": true,
+        "values": [
+         "30153000000"
+        ]
+       },
+       "companyfacts_match": true
+      }
+     ]
+    }
+   },
+   {
+    "evidence_label": "E3",
+    "evidence_kind": "calculation",
+    "is_cited": true,
+    "citation_no": 3,
+    "validation_status": "valid",
+    "validation_errors": [],
+    "accession_number": "0001437749-26-004524",
+    "form": "10-K",
+    "filing_date": "2026-02-18",
+    "report_period_end": "2025-12-31",
+    "section_code": null,
+    "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1307954/000143774926004524/hun20251231_10k.htm",
+    "quote_excerpt": null,
+    "retrieval_scores": null,
+    "index_id": null,
+    "calc_id": "70c24a84-0b30-4055-b352-1b2bc8bb5a37",
+    "fact_id": null,
+    "cik": "0001307954",
+    "current_name": "Huntsman CORP",
+    "issuer_in_scope": true,
+    "calculation": {
+     "metric_id": "net_income_fy",
+     "period_label": "FY2025",
+     "period_start": "2025-01-01",
+     "period_end": "2025-12-31",
+     "value": "-284000000",
+     "unit": "USD",
+     "status": "ok",
+     "warnings": [],
+     "inputs": [
+      {
+       "role": "ni",
+       "tag": "NetIncomeLoss",
+       "value": -284000000,
+       "unit": "USD",
+       "start": "2025-01-01",
+       "end": "2025-12-31",
+       "accession": "0001437749-26-004524",
+       "form": "10-K",
+       "companyfacts": {
+        "found": true,
+        "values": [
+         "-284000000"
+        ]
+       },
+       "companyfacts_match": true
+      }
+     ]
+    }
+   },
+   {
+    "evidence_label": "E4",
+    "evidence_kind": "calculation",
+    "is_cited": true,
+    "citation_no": 4,
+    "validation_status": "valid",
+    "validation_errors": [],
+    "accession_number": "0001489393-26-000012",
+    "form": "10-K",
+    "filing_date": "2026-02-20",
+    "report_period_end": "2025-12-31",
+    "section_code": null,
+    "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/lyb-20251231.htm",
+    "quote_excerpt": null,
+    "retrieval_scores": null,
+    "index_id": null,
+    "calc_id": "c29eb38d-3757-47e6-8b90-3fdde78bf289",
+    "fact_id": null,
+    "cik": "0001489393",
+    "current_name": "LyondellBasell Industries N.V.",
+    "issuer_in_scope": true,
+    "calculation": {
+     "metric_id": "net_income_fy",
+     "period_label": "FY2025",
+     "period_start": "2025-01-01",
+     "period_end": "2025-12-31",
+     "value": "-738000000",
+     "unit": "USD",
+     "status": "ok_with_warnings",
+     "warnings": [
+      {
+       "code": "CONCEPT_VARIANT_USED",
+       "details": {
+        "tag": "us-gaap:ProfitLoss",
+        "role": "ni",
+        "concept_group": "net_income"
+       },
+       "message": "The issuer used a different XBRL element for this concept (us-gaap:ProfitLoss); see the trace.",
+       "issuer_id": "e7f455a5-6b26-5a5e-b389-17d1943921c6"
+      }
+     ],
+     "inputs": [
+      {
+       "role": "ni",
+       "tag": "ProfitLoss",
+       "value": -738000000,
+       "unit": "USD",
+       "start": "2025-01-01",
+       "end": "2025-12-31",
+       "accession": "0001489393-26-000012",
+       "form": "10-K",
+       "companyfacts": {
+        "found": true,
+        "values": [
+         "-738000000"
+        ]
+       },
+       "companyfacts_match": true
+      }
+     ]
+    }
+   }
+  ],
+  "summary": {
+   "status": "completed",
+   "model_id": "Qwen/Qwen3-8B",
+   "index_id": null,
+   "plan_source": "deterministic_fallback",
+   "latency_ms": 64017,
+   "scope_size": 2,
+   "scope": [
+    "Huntsman CORP",
+    "LyondellBasell Industries N.V."
+   ],
+   "cited": 4,
+   "cited_chunks": 0,
+   "cited_chunks_verbatim": 0,
+   "cited_chunks_table_cells_in_order": 0,
+   "cited_issuer_in_scope": 4,
+   "cited_url_ok": 0,
+   "calc_inputs": 4,
+   "calc_inputs_match_companyfacts": 4,
+   "cited_issuers": [
+    "Huntsman CORP",
+    "LyondellBasell Industries N.V."
+   ],
+   "nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "planner:succeeded:llm2",
+    "executor:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ]
+  }
+ }
+]

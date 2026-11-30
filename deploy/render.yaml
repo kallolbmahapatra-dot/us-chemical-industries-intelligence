@@ -7,6 +7,9 @@
 # and CII_UI_API_TIMEOUT_S was set live but not here. The earlier claim "APPLIED ... the values below match
 # the live, end-to-end tested configuration" was wrong and is withdrawn. The live state actually deployed and
 # accepted is recorded in docs/verification/capstone_20261130/LIVE_ACCEPTANCE_REPORT.md.
+# RECONCILED 2026-11-30 04:45 UTC (Render API, read-only, after the capstone deploys): every fixed value below
+# equals the live value; every `sync: false` key and CII_SESSION_HMAC_KEY are set live (values not read into
+# Git); no bootstrap variable (CII_CONTAINER_ROLE, CII_BOOTSTRAP_*) is set, so the service runs the web role.
 #
 # Verified Render Free limits (render.com/docs/free, read 2026-11-29): 0.1 CPU / 512 MB RAM; ephemeral
 # filesystem (size not documented: the bootstrap `preflight` stage measures it); spins down after 15 minutes
