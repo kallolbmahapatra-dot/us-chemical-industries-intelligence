@@ -86,11 +86,11 @@ def test_apply_cli_requires_phrase_and_runs_only_after_confirmation(monkeypatch,
 
         def run(self, *, dry_run: bool):
             calls.append(dry_run)
-            return SimpleNamespace(
+            return RetentionReport(
                 started_at=datetime(2026, 12, 1, tzinfo=UTC),
                 cutoff=datetime(2026, 11, 28, tzinfo=UTC),
                 dry_run=dry_run,
-                counts=SimpleNamespace(
+                counts=RetentionCounts(
                     chat_session=2, query_run=3, query_step=4, answer_evidence=5
                 ),
             )
