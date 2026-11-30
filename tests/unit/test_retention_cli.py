@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from types import SimpleNamespace
 
 from cii.cli import retention
+from cii.platform.retention import RetentionCounts, RetentionReport
 
 
 def test_apply_refuses_without_exact_confirmation_before_building_app(monkeypatch) -> None:
@@ -46,11 +47,11 @@ def test_default_cli_path_is_preview_only_and_closes_application(monkeypatch, ca
 
         def run(self, *, dry_run: bool):
             calls.append(dry_run)
-            return SimpleNamespace(
+            return RetentionReport(
                 started_at=datetime(2026, 12, 1, tzinfo=UTC),
                 cutoff=datetime(2026, 11, 28, tzinfo=UTC),
                 dry_run=dry_run,
-                counts=SimpleNamespace(
+                counts=RetentionCounts(
                     chat_session=2, query_run=3, query_step=4, answer_evidence=5
                 ),
             )
