@@ -7,9 +7,13 @@ infrastructure's logging and retention have been verified.
 ## 1. Headline findings
 
 1. **Retention is not enforced.** The sealed data model (`E_DATA_MODEL.md` section 7) assigns deletion rules to a daily
-   `retention_gc` job. Owner decision ADR-0020 narrows visitor session/history retention to 3 days after last activity: visitor sessions, questions, steps and answer evidence **3 days after last activity** (owner decision ADR-0020, 2026-12-01), SEC request log 30 days, ingestion events and jobs 90 days, model usage ledger 180 days, superseded derived artifacts 14 days. The job type exists in the contracts, but **the backend has no handler for it** (`cii/app_services/jobs.py`: "Not
-   handled in this phase ... `retention_gc`"), and nothing schedules it. Until it exists, records accumulate with no end date,
-   and the visitor advisory's "proposed 30 days" is not true of the running system. **This blocks public launch.**
+   `retention_gc` job. Owner decision ADR-0020 (2026-12-01) approves **3 days after last activity** for visitor sessions
+   and their associated UI research history (questions, steps and answer evidence). The previously proposed 30-day visitor
+   period is superseded. Other categories remain unchanged proposals: SEC request log 30 days, ingestion events and jobs
+   90 days, model usage ledger 180 days, and superseded derived artifacts 14 days. The job type exists in the contracts,
+   but **the backend has no handler for it** (`cii/app_services/jobs.py`: "Not handled in this phase ... `retention_gc`"),
+   and nothing schedules it. Until it exists, records accumulate with no end date, and the approved 3-day visitor-history
+   period is not true of the running system. **This blocks public launch.**
 2. **Provider logging and retention are unverified** for the hosting platform, Supabase, Qdrant Cloud and the IIT services.
 3. **Backups copy visitor records** and so carry the same retention duty (`BACKUP_AND_RECOVERY.md`).
 
