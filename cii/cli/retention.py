@@ -10,11 +10,15 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Sequence
 from dataclasses import asdict
-from typing import Sequence
+
+from pydantic import ValidationError
+from sqlalchemy.exc import SQLAlchemyError
 
 from cii.app_services.composition import build_application
 from cii.config import Settings
+from cii.contracts.errors import CIIError
 from cii.platform.retention import (
     PostgresVisitorRetentionStore,
     VisitorRetentionService,
@@ -50,7 +54,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
     try:
         app = build_application(Settings.from_env())
-    except Exception as exc:
+    except (CIIError, ValidationError, SQLAlchemyError, OSError, ValueError) as exc:
         print(f"Could not initialize CII retention: {type(exc).__name__}", file=sys.stderr)
         return 2
     try:
