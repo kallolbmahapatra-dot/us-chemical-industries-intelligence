@@ -36,6 +36,9 @@ unset or unknown stage does nothing but report the error.
   reviews, availability with Company Facts, ingestion, eligibility. No index operation.
 * ``index``: create (if missing), build and verify ``CII_BOOTSTRAP_INDEX_ID`` (default ``c2_v1_e2``)
   over the filings already ingested for publishable issuers. The serving index is NOT changed.
+* ``probe``: read-only retrieval check of ``CII_BOOTSTRAP_INDEX_ID`` and of the serving index with the
+  committed probe queries (``config/acceptance/retrieval_probe_queries.v1.json``): ranked chunk ids,
+  issuers, hits of the citations verified on sec.gov, issuer correctness. Writes nothing.
 * ``activate``: re-verify and activate the index named by ``CII_BOOTSTRAP_ACTIVATE_INDEX`` (it must
   equal ``CII_BOOTSTRAP_INDEX_ID``), only if its dense generation matches this deployment; then one
   research smoke question. The previous serving index is kept for rollback.
@@ -273,7 +276,75 @@ def _drain_jobs(env: Mapping[str, str], state: BootstrapState, *, max_jobs: int 
         app.close()
 
 
-STAGES = ("preflight", "corpus", "index", "activate", "smoke")
+STAGES = ("preflight", "corpus", "index", "probe", "activate", "smoke")
+PROBE_FILE = "config/acceptance/retrieval_probe_queries.v1.json"
+PROBE_FINAL_K = 8
+
+
+def _probe(env: Mapping[str, str], state: BootstrapState, index_id: str) -> dict[str, Any]:
+    """Read-only retrieval check of ``index_id`` (ready, serving or not) and of the serving index.
+
+    Runs the committed probe queries through the real hybrid retriever (IIT query embedding, Qdrant
+    dense + BM25, roll-up, RRF) with each query's issuer scope, and reports per query and index the
+    ranked chunk ids, issuers and accessions (no document text), hits of the expected chunks (the
+    citations verified on sec.gov) and issuer correctness. Writes nothing.
+    """
+    import json as _json
+    from pathlib import Path
+
+    from cii.app_services.composition import build_application
+    from cii.cli.bootstrap import REPOSITORY_ROOT
+    from cii.config import Settings
+    from cii.contracts.ids import issuer_id_for
+    from cii.contracts.retrieval import RetrievalFilters, RetrievalRequest
+
+    queries = _json.loads(Path(REPOSITORY_ROOT, PROBE_FILE).read_text(encoding="utf-8"))["queries"]
+    app = build_application(Settings.from_env(env))
+    try:
+        if app.retriever is None or app.index_service is None:
+            raise RuntimeError("retrieval is not configured")
+        serving = app.index_service.serving_index().index_id
+        indexes = list(dict.fromkeys([index_id, serving]))
+        summary: dict[str, Any] = {"indexes": indexes, "queries": [], "totals": {}}
+        for index in indexes:
+            summary["totals"][index] = {"expected": 0, "hit_at_8": 0, "results": 0, "wrong_issuer": 0, "empty": 0}
+        for q in queries:
+            scope = [issuer_id_for(c) for c in q["issuer_ciks"]]
+            allowed = set(q["issuer_ciks"])
+            expected = set(q.get("expected_chunk_ids") or [])
+            row: dict[str, Any] = {"id": q["id"], "by_index": {}}
+            for index in indexes:
+                request = RetrievalRequest(
+                    query_text=q["query_text"], filters=RetrievalFilters(issuer_ids=scope),
+                    final_k=PROBE_FINAL_K, index_id=index,
+                )
+                result = app.retriever.retrieve(request)
+                items = [
+                    {
+                        "rank": item.scores.final_rank, "chunk_id": str(item.chunk_id), "cik": item.issuer.cik,
+                        "accession": item.filing.accession_number, "dense_rank": item.scores.dense_rank,
+                        "lexical_rank": item.scores.lexical_rank,
+                    }
+                    for item in result.items
+                ]
+                hits = sorted(expected & {i["chunk_id"] for i in items})
+                wrong = sum(1 for i in items if i["cik"] not in allowed)
+                totals = summary["totals"][index]
+                totals["expected"] += len(expected)
+                totals["hit_at_8"] += len(hits)
+                totals["results"] += len(items)
+                totals["wrong_issuer"] += wrong
+                totals["empty"] += int(not items)
+                row["by_index"][index] = {"items": items, "expected": len(expected), "hits": len(hits), "wrong_issuer": wrong}
+            summary["queries"].append(row)
+            state.add({"event": "probe_query", "id": q["id"],
+                       **{f"{k}_hits": v["hits"] for k, v in row["by_index"].items()},
+                       **{f"{k}_results": len(v["items"]) for k, v in row["by_index"].items()},
+                       **{f"{k}_wrong_issuer": v["wrong_issuer"] for k, v in row["by_index"].items()}})
+        state.add({"event": "probe_finished", "totals": summary["totals"]})
+        return summary
+    finally:
+        app.close()
 
 
 def platform_limits(temp_dir: str | None = None) -> dict[str, Any]:
@@ -365,6 +436,12 @@ def _work(env: dict[str, str], state: BootstrapState) -> None:
                 state.set(report=report.as_dict())
             finally:
                 app.close()
+            state.set(phase="finished", finished_at=time.time())
+            return
+        if stage == "probe":
+            state.set(phase="probing_retrieval")
+            plan = _plan(env)
+            state.set(report=_probe(env, state, plan.index_id))
             state.set(phase="finished", finished_at=time.time())
             return
         if stage == "activate":

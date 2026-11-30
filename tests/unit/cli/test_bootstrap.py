@@ -360,3 +360,52 @@ def test_switching_the_serving_index_clears_indexed_status_it_does_not_cover(tmp
         assert app.filings.get_filing(scenario.TENK).stage_status.index is StageStatus.succeeded
     finally:
         app.close()
+
+
+def test_the_probe_stage_reports_ranked_chunks_without_writing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pre-activation retrieval check (2026-11-30): the probe queries the named index and the serving
+    index with each query's issuer scope and reports chunk ids, issuers, expected-chunk hits and issuer
+    correctness; it changes nothing."""
+    import json as _json
+
+    from cii.app_services import composition
+    from cii.config import Settings
+    from cii.deploy import bootstrap_role
+
+    providers = scenario.providers(tmp_path, candidate_ciks=())
+    settings = scenario.settings(tmp_path / "work", extra={"CII_DISCOVERY_SEED_CIKS": scenario.CIK})
+    app = build_application(settings, overrides=providers.overrides(None))
+    try:
+        bootstrap.run_bootstrap(app, bootstrap.BootstrapPlan(index_id=scenario.INDEX_ID),
+                                seed_ciks=settings.discovery_seed_ciks, progress=lambda _e: None)
+        probe = tmp_path / "probe.json"
+        probe.write_text(_json.dumps({"queries": [
+            {"id": "q1", "query_text": "raw material and energy cost risks", "issuer_ciks": [scenario.CIK], "expected_chunk_ids": []}
+        ]}), encoding="utf-8")
+        monkeypatch.setattr(bootstrap_role, "PROBE_FILE", str(probe))
+        monkeypatch.setattr(composition, "build_application", lambda _settings: dataclasses.replace(app, closers=[]))
+        monkeypatch.setattr(Settings, "from_env", classmethod(lambda cls, env=None: settings))
+        serving_before = app.index_service.serving_index().index_id  # type: ignore[union-attr]
+        state = BootstrapState()
+        summary = bootstrap_role._probe({}, state, scenario.INDEX_ID)
+        row = summary["queries"][0]["by_index"][scenario.INDEX_ID]
+        assert row["items"] and row["wrong_issuer"] == 0
+        assert all(item["cik"] == scenario.CIK for item in row["items"])
+        assert summary["totals"][scenario.INDEX_ID]["empty"] == 0
+        assert app.index_service.serving_index().index_id == serving_before  # type: ignore[union-attr]
+        assert [e["event"] for e in state.snapshot()["events"]] == ["probe_query", "probe_finished"]
+    finally:
+        app.close()
+
+
+def test_the_committed_probe_queries_are_well_formed() -> None:
+    import json as _json
+
+    from cii.deploy import bootstrap_role
+
+    queries = _json.loads((bootstrap.REPOSITORY_ROOT / bootstrap_role.PROBE_FILE).read_text(encoding="utf-8"))["queries"]
+    assert len(queries) >= 11 and len({q["id"] for q in queries}) == len(queries)
+    for q in queries:
+        assert q["query_text"] and 1 <= len(q["issuer_ciks"]) <= 12
+        assert all(len(c) == 10 and c.isdigit() for c in q["issuer_ciks"])
+    assert sum(len(q["expected_chunk_ids"]) for q in queries) >= 50  # the verified live citations
