@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
-from cii.cli import coverage  # noqa: E402
+from cii.cli import coverage
 
 _IDENT = re.compile(r"^[A-Za-z0-9_]{1,64}$")
 _DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
