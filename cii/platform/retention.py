@@ -72,8 +72,8 @@ _LOCK_ELIGIBLE_RUNS = text("""
         OR (q.session_id IS NULL AND q.created_at <= :cutoff)
       )
     ORDER BY q.created_at, q.query_run_id
-    FOR UPDATE SKIP LOCKED
     LIMIT :batch_size
+    FOR UPDATE SKIP LOCKED
 """)
 
 _COUNT_ELIGIBLE = text("""
