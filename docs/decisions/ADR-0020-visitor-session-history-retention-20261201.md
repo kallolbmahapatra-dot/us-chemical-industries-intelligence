@@ -1,0 +1,57 @@
+# ADR-0020 — Visitor session and research-history retention (2026-12-01)
+
+**Status:** Owner decision recorded; implementation and deployment pending  
+**Authority:** Project owner  
+**Scope:** Visitor sessions and the associated UI research history only
+
+## Decision
+
+Retain anonymous visitor sessions and their associated UI research history for **3 days after the session's last activity**. After that period, the records become eligible for deletion by the retention process.
+
+The 3-day period replaces the previously proposed 30-day period for these visitor records only.
+
+## Records in scope
+
+For a qualifying inactive visitor session, the retention process must remove:
+
+- the `cii.chat_session` row;
+- UI-origin `cii.query_run` rows associated with that session;
+- each such run's `cii.query_step` rows;
+- each such run's `cii.answer_evidence` rows.
+
+The query-run dependency graph must be respected. The deployed schema has `query_run.session_id ON DELETE SET NULL`, while query steps and answer evidence cascade from query_run. Therefore, the implementation must explicitly delete eligible UI query runs before deleting the session, within bounded transactions. It must not rely on deleting the session alone.
+
+Evaluation-linked runs and evaluation records are not visitor history and must not be deleted by this policy. Any query run with an evaluation relationship or origin other than `ui` is excluded. Issuer, filing, financial fact, calculation, canonical chunk, index manifest, and citation source records are never in scope.
+
+## Clock and eligibility
+
+Use the session's `last_active_at` as the retention clock. A session becomes eligible only when `last_active_at <= now() - interval '3 days'`. The existing 24-hour session token expiry is an access-control expiry and is not the deletion deadline.
+
+Run cleanup daily, in small, restartable batches. A dry-run must report eligible session and child-row counts without changing data. The deletion operation must be idempotent and must not remove a session or run updated after the cutoff was calculated.
+
+## Backups and copies
+
+Any backup containing these visitor records is subject to the same 3-day retention requirement. The backup process must either rotate complete dumps no later than the approved period or otherwise ensure the visitor records are not retained beyond the approved limit in backup copies. Provider-managed logs and backups must be verified separately; this ADR does not claim their retention has been configured.
+
+## Explicitly unchanged
+
+This decision does not approve or change retention periods for:
+
+- SEC request logs;
+- ingestion events or jobs;
+- model usage ledger;
+- superseded derived artifacts;
+- evaluation datasets, runs, results, freezes or audit logs;
+- provider/platform logs.
+
+The periods previously proposed for those categories remain unapproved and unchanged.
+
+## Preconditions before production cleanup
+
+1. Implement the handler and daily scheduling in code.
+2. Test on a disposable restored database, including the foreign-key graph, concurrent session activity, evaluation-linked runs, dry-run accuracy, batch limits, restartability and idempotent reruns.
+3. Review dry-run evidence before the first production deletion.
+4. Update the visitor advisory only when the mechanism is deployed and verified.
+5. Verify provider and backup retention terms separately; do not claim that all infrastructure copies are covered until confirmed.
+
+No production data was deleted when this decision was recorded.
