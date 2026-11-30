@@ -6,10 +6,8 @@ infrastructure's logging and retention have been verified.
 
 ## 1. Headline findings
 
-1. **Retention is not enforced.** The sealed data model (`E_DATA_MODEL.md` section 7) assigns every deletion rule to a daily
-   `retention_gc` job: visitor sessions, questions, steps and answer evidence 30 days after last activity (decision D-24, still
-   open), SEC request log 30 days, ingestion events and jobs 90 days, model usage ledger 180 days, superseded derived artifacts
-   14 days. The job type exists in the contracts, but **the backend has no handler for it** (`cii/app_services/jobs.py`: "Not
+1. **Retention is not enforced.** The sealed data model (`E_DATA_MODEL.md` section 7) assigns deletion rules to a daily
+   `retention_gc` job. Owner decision ADR-0020 narrows visitor session/history retention to 3 days after last activity: visitor sessions, questions, steps and answer evidence **3 days after last activity** (owner decision ADR-0020, 2026-12-01), SEC request log 30 days, ingestion events and jobs 90 days, model usage ledger 180 days, superseded derived artifacts 14 days. The job type exists in the contracts, but **the backend has no handler for it** (`cii/app_services/jobs.py`: "Not
    handled in this phase ... `retention_gc`"), and nothing schedules it. Until it exists, records accumulate with no end date,
    and the visitor advisory's "proposed 30 days" is not true of the running system. **This blocks public launch.**
 2. **Provider logging and retention are unverified** for the hosting platform, Supabase, Qdrant Cloud and the IIT services.
@@ -63,13 +61,12 @@ Two ways to enforce a retention period; the owner chooses one and the choice is 
 
 Whichever is chosen, before launch:
 
-- [ ] The retention period is approved (the sealed proposal is 30 days after last activity; D-24 is open).
+- [x] Visitor session and associated UI research-history retention is approved at 3 days after last activity (ADR-0020). Other retention categories remain proposals.
 - [ ] The mechanism is deployed and **shown to work** on a test database: rows older than the period are gone, rows within it are untouched.
 - [ ] A backup rotation deletes dumps older than the period.
 - [ ] The advisory's retention statement matches what the system does, and its `verification.retention_policy_approved` flag is set only then.
 
-This branch did **not** implement either option: it changes what data is kept and for how long, which is an owner decision, and
-the handler is backend scope.
+The owner has approved the visitor-history period in ADR-0020. The enforcement mechanism remains unimplemented and must be reviewed and tested before production cleanup.
 
 ## 6. Platform log retention: actions for the operator
 
