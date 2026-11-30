@@ -75,6 +75,7 @@ from cii.registry.models import (
     ArchiveUrlBuilder,
     FilingIssuerRow,
     FilingProcessingState,
+    FilingRollup,
     FilingRow,
     HeaderFilerRow,
 )
@@ -220,15 +221,35 @@ class FilingRegistryService:
 
     def _list_filings(self, q: FilingQuery) -> list[Filing]:
         with self._store.unit() as unit:
-            rows = unit.query(q)
-            ids = [row.filing_id for row in rows]
-            links: dict[UUID, list[FilingIssuerRow]] = {fid: [] for fid in ids}
-            filers: dict[UUID, list[HeaderFilerRow]] = {fid: [] for fid in ids}
-            for link in unit.links(ids):
-                links[link.filing_id].append(link)
-            for filer in unit.header_filers(ids):
-                filers[filer.filing_id].append(filer)
+            return self._hydrate(unit, unit.query(q))
+
+    @staticmethod
+    def _hydrate(unit: FilingUnit, rows: Sequence[FilingRow]) -> list[Filing]:
+        ids = [row.filing_id for row in rows]
+        links: dict[UUID, list[FilingIssuerRow]] = {fid: [] for fid in ids}
+        filers: dict[UUID, list[HeaderFilerRow]] = {fid: [] for fid in ids}
+        for link in unit.links(ids):
+            links[link.filing_id].append(link)
+        for filer in unit.header_filers(ids):
+            filers[filer.filing_id].append(filer)
         return [to_filing(row, links[row.filing_id], filers[row.filing_id]) for row in rows]
+
+    def page_filings(
+        self, q: FilingQuery, *, forms: Sequence[str] | None = None, offset: int = 0, limit: int = 100
+    ) -> list[Filing]:
+        """One page of ``list_filings`` (same order), optionally limited to exact form types."""
+        with self._store.unit() as unit:
+            return self._hydrate(unit, unit.page(q, forms, max(offset, 0), max(limit, 0)))
+
+    def count_filings(self, q: FilingQuery, *, forms: Sequence[str] | None = None) -> int:
+        """How many filings ``page_filings`` pages through (``q.limit`` is ignored)."""
+        with self._store.unit() as unit:
+            return unit.count(q, forms)
+
+    def form_rollup(self, issuer_ids: Sequence[UUID]) -> FilingRollup:
+        """Per-form counts over the filings linked to ``issuer_ids``, computed in the store."""
+        with self._store.unit() as unit:
+            return unit.rollup(issuer_ids)
 
     def issuer_ids_for(self, filing_ids: Sequence[UUID]) -> dict[UUID, list[UUID]]:
         """Every linked issuer per filing (header order first, then CIK); ``[]`` when none."""

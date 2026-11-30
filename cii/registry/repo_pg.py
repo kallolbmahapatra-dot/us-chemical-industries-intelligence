@@ -50,7 +50,7 @@ from cii.contracts.filing import (
 from cii.contracts.sec_payloads import HeaderFiler
 from cii.platform.db import TransactionalDatabase
 from cii.registry.archive import SELECTION_BASIS
-from cii.registry.models import FilingIssuerRow, FilingRow, HeaderFilerRow
+from cii.registry.models import FilingIssuerRow, FilingRollup, FilingRow, FormRollup, HeaderFilerRow
 from cii.registry.repo import ArtifactUnit, FilingUnit, artifact_sort_key
 
 # --- JSON columns ------------------------------------------------------------------------------
@@ -186,8 +186,7 @@ _SELECT_ISSUER_FILINGS = text(
     "ON fi.filing_id = f.filing_id WHERE fi.issuer_id = :issuer_id ORDER BY f.accession_number"
 )
 # One static statement: every filter is a bound parameter that is NULL when not used.
-_QUERY_FILINGS = text(
-    f"SELECT {_F_COLUMNS} FROM cii.filing f WHERE "
+_FILING_FILTER = (
     "(CAST(:issuer_ids AS uuid[]) IS NULL OR EXISTS (SELECT 1 FROM cii.filing_issuer fi "
     "WHERE fi.filing_id = f.filing_id AND fi.issuer_id = ANY(CAST(:issuer_ids AS uuid[])))) "
     "AND (CAST(:families AS text[]) IS NULL OR f.form_family = ANY(CAST(:families AS text[]))) "
@@ -196,7 +195,30 @@ _QUERY_FILINGS = text(
     "AND (CAST(:period_from AS date) IS NULL OR f.report_date >= CAST(:period_from AS date)) "
     "AND (CAST(:period_to AS date) IS NULL OR f.report_date <= CAST(:period_to AS date)) "
     "AND (NOT CAST(:only_indexed AS boolean) OR f.index_status = 'succeeded') "
+)
+_QUERY_FILINGS = text(
+    f"SELECT {_F_COLUMNS} FROM cii.filing f WHERE {_FILING_FILTER}"
     "ORDER BY f.filing_date DESC, f.accession_number DESC LIMIT CAST(:limit AS integer)"
+)
+# Paging and counting for the public filing list and the dashboard (live acceptance 2026-11-30:
+# loading all 27,981 registered filings per request exhausted the 512 MiB instance).
+_FORMS_FILTER = "AND (CAST(:forms AS text[]) IS NULL OR f.form = ANY(CAST(:forms AS text[]))) "
+_PAGE_FILINGS = text(
+    f"SELECT {_F_COLUMNS} FROM cii.filing f WHERE {_FILING_FILTER}{_FORMS_FILTER}"
+    "ORDER BY f.filing_date DESC, f.accession_number DESC "
+    "LIMIT CAST(:limit AS integer) OFFSET CAST(:offset AS integer)"
+)
+_COUNT_FILINGS = text(f"SELECT count(*) AS n FROM cii.filing f WHERE {_FILING_FILTER}{_FORMS_FILTER}")
+_ROLLUP_FORMS = text(
+    "SELECT f.form, count(*) AS filings, "
+    "count(*) FILTER (WHERE f.index_status = 'succeeded') AS indexed FROM cii.filing f "
+    "WHERE EXISTS (SELECT 1 FROM cii.filing_issuer fi WHERE fi.filing_id = f.filing_id "
+    "AND fi.issuer_id = ANY(CAST(:issuer_ids AS uuid[]))) GROUP BY f.form"
+)
+_ROLLUP_CIKS = text(
+    "SELECT f.form, fi.cik, bool_or(f.parse_status = 'succeeded') AS parsed FROM cii.filing f "
+    "JOIN cii.filing_issuer fi ON fi.filing_id = f.filing_id "
+    "WHERE fi.issuer_id = ANY(CAST(:issuer_ids AS uuid[])) GROUP BY f.form, fi.cik"
 )
 
 
@@ -407,17 +429,53 @@ class _PostgresFilingUnit:
         return [_filing_row(r) for r in rows.all()]
 
     def query(self, q: FilingQuery) -> list[FilingRow]:
-        params = {
-            "issuer_ids": list(q.issuer_ids) or None,
-            "families": [f.value for f in q.form_families] if q.form_families is not None else None,
-            "date_from": q.filing_date_from,
-            "date_to": q.filing_date_to,
-            "period_from": q.report_period_from,
-            "period_to": q.report_period_to,
-            "only_indexed": q.only_indexed,
-            "limit": q.limit,
-        }
+        params = {**_query_params(q), "limit": q.limit}
         return [_filing_row(r) for r in self._c.execute(_QUERY_FILINGS, params).mappings().all()]
+
+    def page(
+        self, q: FilingQuery, forms: Sequence[str] | None, offset: int, limit: int
+    ) -> list[FilingRow]:
+        params = {**_query_params(q), "forms": _forms(forms), "limit": limit, "offset": offset}
+        return [_filing_row(r) for r in self._c.execute(_PAGE_FILINGS, params).mappings().all()]
+
+    def count(self, q: FilingQuery, forms: Sequence[str] | None) -> int:
+        params = {**_query_params(q), "forms": _forms(forms)}
+        return int(self._c.execute(_COUNT_FILINGS, params).scalar_one())
+
+    def rollup(self, issuer_ids: Sequence[UUID]) -> FilingRollup:
+        ids = list(issuer_ids)
+        if not ids:
+            return FilingRollup(forms=(), parsed_ciks=frozenset())
+        totals = self._c.execute(_ROLLUP_FORMS, {"issuer_ids": ids}).mappings().all()
+        ciks: dict[str, set[str]] = {}
+        parsed: set[str] = set()
+        for r in self._c.execute(_ROLLUP_CIKS, {"issuer_ids": ids}).mappings().all():
+            ciks.setdefault(r["form"], set()).add(r["cik"])
+            if r["parsed"]:
+                parsed.add(r["cik"])
+        return FilingRollup(
+            forms=tuple(
+                FormRollup(r["form"], int(r["filings"]), int(r["indexed"]), frozenset(ciks.get(r["form"], ())))
+                for r in sorted(totals, key=lambda r: str(r["form"]))
+            ),
+            parsed_ciks=frozenset(parsed),
+        )
+
+
+def _query_params(q: FilingQuery) -> dict[str, Any]:
+    return {
+        "issuer_ids": list(q.issuer_ids) or None,
+        "families": [f.value for f in q.form_families] if q.form_families is not None else None,
+        "date_from": q.filing_date_from,
+        "date_to": q.filing_date_to,
+        "period_from": q.report_period_from,
+        "period_to": q.report_period_to,
+        "only_indexed": q.only_indexed,
+    }
+
+
+def _forms(forms: Sequence[str] | None) -> list[str] | None:
+    return list(forms) if forms is not None else None
 
 
 class PostgresFilingStore:

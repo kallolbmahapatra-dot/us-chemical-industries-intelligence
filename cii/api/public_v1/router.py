@@ -61,7 +61,6 @@ from cii.contracts.enums import (
     FormFamily,
     IndustryClassification,
     RunStatus,
-    StageStatus,
 )
 from cii.contracts.errors import CIIError
 from cii.contracts.facts import PeriodSpec
@@ -79,6 +78,7 @@ COMPARE_METRIC_BATCH = 6  # cii.contracts.calc.ComparisonRequest: at most 6 metr
 _CIK = re.compile(r"^[0-9]{10}$")
 _ACCESSION = re.compile(r"^[0-9]{10}-[0-9]{2}-[0-9]{6}$")
 _CURSOR = re.compile(r"^o([0-9]{1,7})$")
+_FILING_BATCH = 500  # filings per store round trip when a processing filter is applied
 _FORM_FAMILY = {
     "10-K": FormFamily.form_10k,
     "10-K/A": FormFamily.form_10k,
@@ -449,32 +449,32 @@ class PublicApi:
             for e in entries
             if e.classification is IndustryClassification.review_required or (e.published_tier is not None and e.published_tier.value == "REVIEW_REQUIRED")
         )
-        all_filings = public.filings()
+        # Counted in the store, not by loading every filing (live acceptance 2026-11-30: 27,981
+        # registered filings as models per request ran the 512 MiB instance out of memory).
         eligible = {e.issuer.cik for e in entries if e.selectable}
-        parsed = {
-            link.cik
-            for f in all_filings
-            if f.stage_status.parse is StageStatus.succeeded
-            for link in f.linked_issuers
-        }
-        filings = [f for f in all_filings if m.form_code(f.form) is not None]
         visible = set(names)
-        filings = [f for f in filings if any(link.cik in visible for link in f.linked_issuers)]
+        visible_ids = [e.issuer.issuer_id for e in entries]
+        rollup = public.filing_rollup(visible_ids)
+        parsed = set(rollup.parsed_ciks)
+        by_form = {row.form: row for row in rollup.forms}
         coverage: list[ws.FormCoverage] = []
         for form in wc.FormCode:
-            subset = [f for f in filings if f.form == form.value]
+            row = by_form.get(form.value)
             coverage.append(
                 ws.FormCoverage(
                     form=form,
-                    filings_tracked=m.measure(len(subset)),
-                    filings_indexed=m.measure(sum(1 for f in subset if f.stage_status.index is StageStatus.succeeded)),
-                    issuers_with_filing=m.measure(len({link.cik for f in subset for link in f.linked_issuers if link.cik in visible})),
+                    filings_tracked=m.measure(row.filings if row else 0),
+                    filings_indexed=m.measure(row.indexed if row else 0),
+                    issuers_with_filing=m.measure(len(row.issuer_ciks & visible) if row else 0),
                 )
             )
+        recent: list[Filing] = []
+        if visible_ids:
+            _total, recent = public.filing_page(issuer_ids=visible_ids, forms=[f.value for f in wc.FormCode], limit=10)
         latest = [
             s
             for s in (
-                m.filing_summary(f, issuer_name=names.get(m.filing_cik(f), m.filing_cik(f)), cik=m.filing_cik(f)) for f in filings[:10]
+                m.filing_summary(f, issuer_name=names.get(m.filing_cik(f), m.filing_cik(f)), cik=m.filing_cik(f)) for f in recent
             )
             if s is not None
         ]
@@ -644,38 +644,66 @@ class PublicApi:
     # --- filings --------------------------------------------------------------------------------
 
     def list_filings(self, request: Request, q: wf.FilingFilters) -> Response:
+        """Filings of the public catalogue's issuers, newest first, one page at a time.
+
+        Counted and paged in the store (live acceptance 2026-11-30: listing all 27,981 registered
+        filings to show one page ran the 512 MiB instance out of memory). A processing-status
+        filter depends on the serving index's chunk entries, so it is applied to bounded batches.
+        """
         public = self.public
         entries = {e.issuer.cik: e for e in self._entries()}
         issuer_ids = [issuer_id_for(c) for c in q.cik if c in entries]
-        if q.cik and not issuer_ids:
-            filings: list[Filing] = []
-        else:
-            families = sorted({_FORM_FAMILY[f.value] for f in q.form}, key=lambda f: f.value) or None
-            filings = public.filings(issuer_ids=issuer_ids, form_families=families, filed_from=q.filed_from, filed_to=q.filed_to)
-        wanted_forms = {f.value for f in q.form}
-        wanted_processing = set(q.processing)
-        completeness = public.index_completeness(filings)
-        rows: list[wf.FilingSummary] = []
-        for filing in filings:
-            if wanted_forms and filing.form not in wanted_forms:
-                continue
-            preferred = next((c for c in q.cik if c in {link.cik for link in filing.linked_issuers}), None)
-            cik = m.filing_cik(filing, preferred)
-            entry = entries.get(cik)
-            if entry is None:
-                continue  # filings of issuers outside the public catalogue are not listed
-            summary = m.filing_summary(
-                filing,
-                issuer_name=entry.issuer.name,
-                cik=cik,
-                completeness=completeness.get(filing.filing_id),
-            )
-            if summary is None or (wanted_processing and summary.processing not in wanted_processing):
-                continue
-            rows.append(summary)
         offset = self._offset(q.cursor)
+        if q.cik and not issuer_ids:
+            data = wf.FilingPageData(items=[], total=0, next_cursor=None)
+            return _respond(wf.FilingPageResponse(meta=_meta(request), data=data))
+        scope = issuer_ids or [e.issuer.issuer_id for e in entries.values()]
+        families = sorted({_FORM_FAMILY[f.value] for f in q.form}, key=lambda f: f.value) or None
+        forms = sorted({f.value for f in q.form}) or [f.value for f in wc.FormCode]
+        wanted_processing = set(q.processing)
+
+        def summarize(batch: list[Filing]) -> list[wf.FilingSummary]:
+            completeness = public.index_completeness(batch)
+            out: list[wf.FilingSummary] = []
+            for filing in batch:
+                linked = [link.cik for link in filing.linked_issuers]
+                # the selected issuer if it filed it, else the first linked issuer of the public catalogue
+                preferred = next((c for c in q.cik if c in linked), None) or next((c for c in linked if c in entries), None)
+                cik = m.filing_cik(filing, preferred)
+                entry = entries.get(cik)
+                if entry is None:
+                    continue  # filings of issuers outside the public catalogue are not listed
+                summary = m.filing_summary(
+                    filing, issuer_name=entry.issuer.name, cik=cik, completeness=completeness.get(filing.filing_id)
+                )
+                if summary is not None:
+                    out.append(summary)
+            return out
+
+        def page(at: int, size: int) -> tuple[int, list[Filing]]:
+            return public.filing_page(
+                issuer_ids=scope, form_families=families, forms=forms,
+                filed_from=q.filed_from, filed_to=q.filed_to, offset=at, limit=size,
+            )
+
+        if not wanted_processing:
+            total, filings = page(offset, q.limit)
+            rows = summarize(filings)
+        else:
+            rows, total, at = [], 0, 0
+            while True:
+                _count, batch = page(at, _FILING_BATCH)
+                for summary in summarize(batch):
+                    if summary.processing not in wanted_processing:
+                        continue
+                    if offset <= total < offset + q.limit:
+                        rows.append(summary)
+                    total += 1
+                at += len(batch)
+                if len(batch) < _FILING_BATCH:
+                    break
         nxt = offset + q.limit
-        data = wf.FilingPageData(items=rows[offset:nxt], total=len(rows), next_cursor=f"o{nxt}" if nxt < len(rows) else None)
+        data = wf.FilingPageData(items=rows, total=total, next_cursor=f"o{nxt}" if nxt < total else None)
         return _respond(wf.FilingPageResponse(meta=_meta(request), data=data))
 
     def _filing_of(self, cik: str, accession: str) -> tuple[Filing, CatalogueEntry]:

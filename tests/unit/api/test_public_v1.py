@@ -317,3 +317,80 @@ def test_the_same_metric_for_different_issuers_keeps_each_issuers_calculation() 
     ids = {line.split(": USD")[0] + ":": f"calc-{n}" for n, line in enumerate(lines)}
     blocks, _notes = m.answer_blocks(envelope, {}, ids, {})
     assert [b.calculation_id for b in blocks] == ["calc-0", "calc-1", "calc-2"]
+
+
+# --- dashboard and filing list are counted and paged in the store -----------------------------------
+
+
+class _StorePagedRegistry(FakeFilingRegistry):
+    """Offers store-side paging; fails the test if the whole registry is listed."""
+
+    def __init__(self, filings: list[Any]) -> None:
+        super().__init__(filings)
+        self.calls: list[str] = []
+        self._plain = PublicReadService(FakeCatalogueQuery([]), FakeFilingRegistry(filings), FakeArtifactRegistry(), None, None, None)  # type: ignore[arg-type]
+
+    def list_filings(self, q: Any) -> list[Any]:
+        raise AssertionError(f"the whole registry was listed: {q}")
+
+    def page_filings(self, q: Any, *, forms: Any = None, offset: int = 0, limit: int = 100) -> list[Any]:
+        self.calls.append("page")
+        return self._plain.filing_page(issuer_ids=q.issuer_ids, form_families=q.form_families, forms=forms,
+                                       filed_from=q.filing_date_from, filed_to=q.filing_date_to, offset=offset, limit=limit)[1]
+
+    def count_filings(self, q: Any, *, forms: Any = None) -> int:
+        self.calls.append("count")
+        return self._plain.filing_page(issuer_ids=q.issuer_ids, form_families=q.form_families, forms=forms,
+                                       filed_from=q.filing_date_from, filed_to=q.filing_date_to)[0]
+
+    def form_rollup(self, issuer_ids: Any) -> Any:
+        self.calls.append("rollup")
+        return self._plain.filing_rollup(issuer_ids)
+
+
+def _filings() -> list[Any]:
+    from datetime import date as d
+
+    from cii.contracts.ids import issuer_id_for
+    from tests.fakes.catalogue import FilingSpec, make_filing
+
+    out = []
+    for n, cik in enumerate(READY[:3]):
+        out.append(make_filing(issuer_id_for(cik), cik, FilingSpec("10-K", d(2026, 2, 1 + n)), index=1, indexed=n == 0))
+        out.append(make_filing(issuer_id_for(cik), cik, FilingSpec("10-Q", d(2026, 5, 1 + n)), index=2))
+        out.append(make_filing(issuer_id_for(cik), cik, FilingSpec("8-K", d(2026, 6, 1 + n)), index=3))
+    # a filing of an issuer outside the public catalogue, and a form outside the research corpus
+    out.append(make_filing(issuer_id_for(EXCLUDED), EXCLUDED, FilingSpec("10-K", d(2026, 7, 1)), index=1))
+    out.append(make_filing(issuer_id_for(READY[0]), READY[0], FilingSpec("S-1", d(2026, 7, 2)), index=9))
+    return out
+
+
+def _client_with(registry: Any) -> TestClient:
+    container = _container()
+    public = container.public
+    container = dataclasses.replace(container, public=PublicReadService(public._catalogue, registry, FakeArtifactRegistry(), None, None, public._jobs))
+    return TestClient(create_app(container))
+
+
+def test_the_dashboard_and_filing_list_are_counted_and_paged_in_the_store() -> None:
+    """Live acceptance 2026-11-30: both loaded every registered filing (27,981 on production) per
+    request and ran the 512 MiB instance out of memory. Same answers, computed in the store."""
+    paged = _StorePagedRegistry(_filings())
+    with _client_with(paged) as store_client, _client_with(FakeFilingRegistry(_filings())) as plain_client:
+        dash = store_client.get(f"{API}/dashboard").json()["data"]
+        plain = plain_client.get(f"{API}/dashboard").json()["data"]
+        assert {k: v for k, v in dash.items() if k != "health"} == {k: v for k, v in plain.items() if k != "health"}  # health carries a clock
+        coverage = {c["form"]: (c["filings_tracked"]["value"], c["filings_indexed"]["value"], c["issuers_with_filing"]["value"]) for c in dash["coverage"]}
+        assert coverage["10-K"] == (3, 1, 3) and coverage["10-Q"] == (3, 0, 3) and coverage["8-K"] == (3, 0, 3)
+        assert [f["form"] for f in dash["latest_filings"]][:3] == ["8-K", "8-K", "8-K"]  # newest first, S-1 left out
+        assert "rollup" in paged.calls and "page" in paged.calls
+        for query in ("limit=4", "limit=4&cursor=o4", "form=10-K", f"cik={READY[1]}"):
+            listed = store_client.get(f"{API}/filings?{query}").json()["data"]
+            assert listed == plain_client.get(f"{API}/filings?{query}").json()["data"], query
+        first = store_client.get(f"{API}/filings?limit=4").json()["data"]
+        assert first["total"] == 9 and len(first["items"]) == 4 and first["next_cursor"] == "o4"
+        assert EXCLUDED not in {item["cik"] for item in first["items"]}
+        # a processing filter is applied to bounded batches, still never listing the whole registry
+        complete = store_client.get(f"{API}/filings?processing=complete").json()["data"]
+        assert complete == plain_client.get(f"{API}/filings?processing=complete").json()["data"]
+        assert complete["total"] == 1 and complete["items"][0]["form"] == "10-K"

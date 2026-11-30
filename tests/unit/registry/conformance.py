@@ -349,6 +349,43 @@ class RegistryConformance:
         indexed = self.filings.list_filings(FilingQuery(only_indexed=True))
         assert [f.accession_number for f in indexed] == [ACC_10Q]
 
+    def test_page_count_and_rollup_agree_with_list_filings(self) -> None:
+        """Live acceptance 2026-11-30: the dashboard and the filing list loaded every registered
+        filing; they now page, count and aggregate in the store, with the same results."""
+        ids = self.catalogue(ISSUER, CO_ISSUER)
+        self.upsert(ISSUER)
+        self.upsert(CO_ISSUER)
+        self.filings.set_stage_status(filing_id_for(ACC_10Q), PipelineStage.fetch, StageStatus.succeeded)
+        self.filings.set_stage_status(filing_id_for(ACC_10Q), PipelineStage.parse, StageStatus.succeeded)
+        self.filings.set_stage_status(filing_id_for(ACC_10Q), PipelineStage.index, StageStatus.succeeded)
+        every = self.filings.list_filings(FilingQuery())
+        assert self.filings.count_filings(FilingQuery()) == len(every)
+        pages = [self.filings.page_filings(FilingQuery(), offset=at, limit=2) for at in (0, 2, 4, 6)]
+        assert [f.accession_number for page in pages for f in page] == [f.accession_number for f in every]
+        assert pages[-1] == []
+        forms = ["8-K", "10-K"]
+        exact = [f for f in every if f.form in forms]
+        assert self.filings.count_filings(FilingQuery(), forms=forms) == len(exact)
+        assert [f.accession_number for f in self.filings.page_filings(FilingQuery(), forms=forms, limit=10)] == [
+            f.accession_number for f in exact
+        ]
+        co = FilingQuery(issuer_ids=[ids[CO_ISSUER]])
+        assert self.filings.count_filings(co) == 1
+        assert [f.accession_number for f in self.filings.page_filings(co)] == [ACC_CO_8K]
+        # the rollup counts the filings linked to the requested issuers, per form
+        rollup = self.filings.form_rollup([ids[ISSUER]])
+        mine = self.filings.list_filings(FilingQuery(issuer_ids=[ids[ISSUER]]))
+        expected: dict[str, tuple[int, int]] = {}
+        for f in mine:
+            n, idx = expected.get(f.form, (0, 0))
+            expected[f.form] = (n + 1, idx + (f.stage_status.index is StageStatus.succeeded))
+        assert {r.form: (r.filings, r.indexed) for r in rollup.forms} == expected
+        assert {r.form: r.issuer_ciks for r in rollup.forms}["8-K"] == frozenset({ISSUER})
+        assert rollup.parsed_ciks == frozenset({ISSUER})
+        both = self.filings.form_rollup([ids[ISSUER], ids[CO_ISSUER]])
+        assert {r.form: r.issuer_ciks for r in both.forms}["8-K"] == frozenset({ISSUER, CO_ISSUER})
+        assert self.filings.form_rollup([]).forms == ()
+
     def test_unknown_filings_are_not_found(self) -> None:
         for ref in (filing_id_for("0000000001-26-000001"), "0000000001-26-000001", "not-an-accn"):
             with pytest.raises(StorageError) as excinfo:
