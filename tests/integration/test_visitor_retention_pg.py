@@ -37,10 +37,11 @@ def _seed(db: PgDatabase) -> dict[str, uuid.UUID]:
         with engine.begin() as c:
             c.execute(
                 text(
-                    "INSERT INTO cii.issuer (issuer_id, cik, current_name) "
-                    "VALUES (:id, '0000000001', 'Retention Test Issuer')"
+                    "INSERT INTO cii.issuer "
+                    "(issuer_id, cik, current_name, first_seen_at, last_seen_at) "
+                    "VALUES (:id, '0000000001', 'Retention Test Issuer', :seen, :seen)"
                 ),
-                {"id": ids["issuer"]},
+                {"id": ids["issuer"], "seen": NOW},
             )
             for name, at in (
                 ("old_session", NOW - timedelta(days=4)),
