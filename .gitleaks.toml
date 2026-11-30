@@ -114,3 +114,24 @@ targetRules = ["generic-api-key"]
 regexTarget = "line"
 paths = ['''^tests/unit/sec/test_client\.py$''']
 regexes = ['''^.*\.\./\.\./.*etc/passwd.*$''']
+
+[[allowlists]]
+description = "The public SHA-256 digest of the committed tokenizer file config/models/bge-small-en-v1.5/tokenizer.json (sha256sum of that file), quoted where the loader's expected digest is documented and pinned. A digest of a committed public file is not a credential. Only this exact value, rule and these two files are exempt."
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['''^config/models/bge-small-en-v1\.5/README\.md$''', '''^tools/local_census\.py$''']
+regexes = ['''^d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66$''']
+
+[[allowlists]]
+description = "Public SHA-256 of the public BAAI/bge-small-en-v1.5 tokenizer.json assigned to a variable whose name contains 'TOKENIZER' (capstone commit; the working tree now derives it from KNOWN_REVISIONS)."
+condition = "AND"
+targetRules = ["generic-api-key"]
+commits = ["c48edb360782111c3bbcbaad0341f9030fdeacf4"]
+paths = ['''^tests/unit/platform/test_tokenizer\.py$''']
+
+[[allowlists]]
+description = "Public SHA-256 and Hugging Face revision of the public BGE tokenizer in the D06 benchmark tool's first commit (the working tree now derives both from KNOWN_REVISIONS)."
+condition = "AND"
+targetRules = ["generic-api-key"]
+commits = ["4c43a743a0f1b22eba930decbf7e9aa46748a2d9"]
+paths = ['''^tools/d06_benchmark/common\.py$''']
