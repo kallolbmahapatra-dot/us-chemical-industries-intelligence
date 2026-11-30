@@ -319,6 +319,23 @@ def test_the_same_metric_for_different_issuers_keeps_each_issuers_calculation() 
     assert [b.calculation_id for b in blocks] == ["calc-0", "calc-1", "calc-2"]
 
 
+def test_a_calculated_sentence_without_a_figure_is_not_shown_as_a_calculated_value() -> None:
+    """Live acceptance 2026-11-30 (L05): "Eastman's net income ... is not provided in the evidence [1]",
+    citing Dow's calculation, was displayed as a calculated value with Dow's figure."""
+    markdown = (
+        "**Calculated metrics**\n\n"
+        "- Dow Inc. reported total revenue of USD 39,968.0 million for fiscal year 2025 (FY2025) [1].\n"
+        "- Eastman's net income for fiscal year 2025 is not provided in the evidence (FY2025) [1].\n\n"
+        f"_{DISCLAIMER}_"
+    )
+    envelope = AnswerEnvelope(
+        query_run_id=__import__("uuid").uuid4(), status=RunStatus.completed, answer_markdown=markdown, citations=[],
+        calculations=[], warnings=[], freshness=[], refusal=None, disclaimer=DISCLAIMER, trace_id=None,
+    )
+    blocks, _notes = m.answer_blocks(envelope, {}, {}, {}, calculation_by_citation={1: "calc-dow-revenue"})
+    assert [(b.kind, b.calculation_id) for b in blocks] == [("calculation", "calc-dow-revenue"), ("calculation", None)]
+
+
 # --- dashboard and filing list are counted and paged in the store -----------------------------------
 
 

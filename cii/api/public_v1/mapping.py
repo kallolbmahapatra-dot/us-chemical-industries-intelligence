@@ -1122,6 +1122,15 @@ def answer_parts(
     return statements, notes
 
 
+_PERIOD_LABEL = re.compile(r"\b(?:Q[1-4]\s*)?FY\s?\d{4}\b|\b(?:19|20)\d{2}\b", re.IGNORECASE)
+_FIGURE = re.compile(r"\d")
+
+
+def _has_figure(text: str) -> bool:
+    """Whether ``text`` states a number other than a year or a fiscal-period label."""
+    return bool(_FIGURE.search(_PERIOD_LABEL.sub(" ", text)))
+
+
 def answer_blocks(
     envelope: AnswerEnvelope,
     labels: dict[int, str],
@@ -1160,7 +1169,11 @@ def answer_blocks(
         calculation_id = None
         if kind == "calculation":
             calculation_id = next((cid for prefix, cid in calculation_ids.items() if text.startswith(prefix)), None)
-            if calculation_id is None:
+            if calculation_id is None and _has_figure(text):
+                # A model sentence states a calculated value only if it carries a figure: "Eastman's
+                # net income for fiscal year 2025 is not provided in the evidence [3]" citing another
+                # issuer's calculation was shown with that calculation's value (live acceptance
+                # 2026-11-30, L05). Without a figure it keeps no id and the UI shows it as unverified.
                 linked = {by_citation[n] for n in numbers if n in by_citation}
                 calculation_id = linked.pop() if len(linked) == 1 else None
         blocks.append(

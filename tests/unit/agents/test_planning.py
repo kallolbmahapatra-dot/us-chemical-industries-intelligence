@@ -326,3 +326,22 @@ def test_a_qualitative_question_about_a_reported_metric_also_retrieves() -> None
     plan = fallback_plan(_review_inputs("What did Dow say about the drivers of revenue in fiscal 2025?", [DOW]))
     assert [s.tool for s in plan.steps] == ["calculate_metric", "hybrid_retrieve"]  # type: ignore[attr-defined]
     assert not validate_plan(plan, allowed_ciks={DOW.cik}, metric_ids=set(_BASIS))  # type: ignore[arg-type]
+
+
+def test_a_selected_company_named_by_its_short_name_stays_a_target() -> None:
+    """Live acceptance 2026-11-30 (L05): Dow and Eastman selected; "Dow" was recognized but "Eastman"
+    is held by a deregistered namesake (EASTMAN CO), so the fallback planned Dow alone."""
+    from tests.fakes.agents import issuer
+
+    eastman = issuer("EASTMAN CHEMICAL CO", "0000915389")
+    question = "Compare total revenue and net income of Dow and Eastman for fiscal year 2025."
+    both = inputs(question, scope=[DOW, eastman], mentions=[DOW])
+    assert [ref.cik for ref in both.targets] == [DOW.cik, eastman.cik]
+    plan = fallback_plan(both)
+    assert plan.intent is Intent.comparison and set(plan.target_ciks) == {DOW.cik, eastman.cik}
+    # a question about one selected company is still narrowed to it
+    only_dow = inputs("What did Dow say about tariffs?", scope=[DOW, eastman], mentions=[DOW])
+    assert [ref.cik for ref in only_dow.targets] == [DOW.cik]
+    # generic words never count as a name ("chemical" is not Eastman)
+    generic = inputs("How did Dow describe chemical demand?", scope=[DOW, eastman], mentions=[DOW])
+    assert [ref.cik for ref in generic.targets] == [DOW.cik]
