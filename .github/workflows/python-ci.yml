@@ -1,0 +1,209 @@
+name: Python CI
+
+on:
+  pull_request:
+    # Base branches whose PRs are validated: the M1 integration branch, and feature branches that
+    # stacked PRs target (e.g. PR #5 into feat/d39-qdrant-cloud-retrieval-decision). Pushes to
+    # feature branches are not a trigger, so each PR commit runs once.
+    branches:
+      - main
+      - implementation/m1-foundation
+      - "feat/**"
+      - "docs/**"
+      - "remediation/**"
+      - "integration/**" # stacked PRs that target the integration branch
+      - "deployment/**" # production-hosting validation PRs
+      # The deployed integration branch. PRs into it (e.g. #31) were not validated because it was
+      # missing from this list, so no check ran or reported a status on them.
+      - claude/zen-pascal-ay5u12
+  push:
+    branches:
+      - implementation/m1-foundation
+      - "fix/**" # run full CI, including disposable PostgreSQL, for corrective fixes
+
+permissions:
+  contents: read
+
+# A newer commit on the same PR (or branch) cancels the run it supersedes.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+# Unit tests, lint and security scans only. No secrets are referenced, no provider is called
+# (tests block all network and database connections), and the live checks / preflight are never
+# run here. The security-scans job talks to PyPI (vulnerability data) and github.com (one pinned,
+# checksum-verified release download); it reads no CII credential and contacts no CII provider.
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned uv
+        run: python -m pip install --upgrade pip && python -m pip install "uv==0.11.32"
+      - name: Verify dependency lock is current
+        run: uv lock --check
+      - name: Install locked package, tokenizer, UI and development dependencies
+        run: uv sync --locked --extra dev --extra tokenizer --extra ui --python 3.12
+      - name: Run unit tests (warnings are errors)
+        run: uv run --locked python -W error -m pytest -W error
+      - name: Lint
+        run: uv run --locked ruff check cii app tests tools api_contract
+      - name: Type-check the backend (strict mypy)
+        run: uv run --locked python -m mypy cii
+      - name: Verify the generated contracts are current
+        # The canonical public API v1 (docs/api/cii-api-v1.yaml), the backend's internal OpenAPI
+        # snapshot and the shared domain contracts snapshot.
+        run: |
+          uv run --locked python tools/export_openapi.py --check
+          uv run --locked python -m cii.api.openapi --check
+          uv run --locked python -m cii.contracts.export --check
+      - name: Validate the local compose file
+        run: docker compose -f compose.yaml config --quiet
+
+  # The same suite with a disposable PostgreSQL 16 service, so the database conformance, migration
+  # and end-to-end PostgreSQL tests (skipped in the job above) run on every PR. Loopback only; no
+  # CII credential is involved.
+  postgres-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 54329:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned uv
+        run: python -m pip install --upgrade pip && python -m pip install "uv==0.11.32"
+      - name: Install locked package, tokenizer, UI and development dependencies
+        run: uv sync --locked --extra dev --extra tokenizer --extra ui --python 3.12
+      - name: Run the whole suite against PostgreSQL (warnings are errors)
+        env:
+          CII_TEST_DATABASE_URL: postgresql://postgres@127.0.0.1:54329/postgres
+        run: uv run --locked python -W error -m pytest -W error
+
+  # The production image (docker/Dockerfile.production): builds, refuses an unsafe production
+  # configuration, starts the web role with no provider configured, answers its probes and stops
+  # cleanly on SIGTERM. No secret is referenced and no provider, database or registry other than the
+  # base-image and PyPI downloads of the build is contacted.
+  production-image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate the production compose file
+        run: |
+          export CII_SESSION_HMAC_KEY="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          docker compose -f compose.production.yaml config --quiet
+      - name: Build the production image
+        run: docker build -f docker/Dockerfile.production --build-arg VCS_REF="${GITHUB_SHA}" -t cii:production .
+      - name: The image runs as a non-root user without test or secret files
+        run: |
+          test "$(docker run --rm --entrypoint id cii:production -u)" = "10001"
+          docker run --rm --entrypoint sh cii:production -c \
+            '! find /srv/cii -name ".env*" -o -name "*.pem" -o -name "*.key" -o -path "*/tests*" | grep -q .'
+      - name: The start-up guard refuses an unsafe production configuration
+        run: |
+          set +e
+          docker run --rm \
+            -e CII_SEC_USER_AGENT_ORG="CII CI" -e CII_SEC_USER_AGENT_EMAIL="ci@cii-test.dev" \
+            -e CII_API_INTERNAL_ROUTES_ENABLED=true cii:production check > guard.json
+          code=$?
+          cat guard.json
+          test "$code" = "78"
+      - name: The web role starts, answers its probes and stops cleanly
+        run: |
+          set -e
+          key="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
+          docker run -d --name cii-smoke -e PORT=8501 -e CII_ENVIRONMENT=staging \
+            -e CII_SEC_USER_AGENT_ORG="CII CI" -e CII_SEC_USER_AGENT_EMAIL="ci@cii-test.dev" \
+            -e CII_OBJECT_STORE_PROVIDER=local -e CII_OBJECT_STORE_LOCAL_ROOT=/tmp/objects \
+            -e CII_API_INTERNAL_ROUTES_ENABLED=false -e CII_UI_TRUSTED_PROXY_HOPS=1 \
+            -e CII_SESSION_HMAC_KEY="$key" cii:production web
+          for i in $(seq 1 60); do
+            if docker exec cii-smoke python -m cii.deploy.healthcheck web; then ok=1; break; fi
+            sleep 2
+          done
+          test "${ok:-0}" = "1" || { docker logs cii-smoke; exit 1; }
+          docker exec cii-smoke python -m cii.deploy.validate public --url http://127.0.0.1:8501 \
+            | python3 -c 'import json,sys; r=json.load(sys.stdin); bad=[c for c in r["checks"] if c["status"]=="fail" and c["check"] not in ("https_certificate",)]; print(bad); sys.exit(1 if bad else 0)'
+          docker stop -t 30 cii-smoke
+          test "$(docker inspect cii-smoke --format '{{.State.ExitCode}}')" = "0"
+      - name: Show the container log on failure
+        if: failure()
+        run: docker logs cii-smoke || true
+
+  # N §2: "Security: pytest, gitleaks, pip-audit" on every merge.
+  security-scans:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository with full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the secret scan covers every commit, not only the tip
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned uv and pip-audit
+        run: python -m pip install --upgrade pip && python -m pip install "uv==0.11.32" "pip-audit==2.10.1"
+      - name: Audit the locked dependencies for known vulnerabilities
+        # The hash-locked runtime and development set, exactly as uv.lock resolves it. Fails on any
+        # known vulnerability, and on a requirement without a hash.
+        run: |
+          uv export --locked --extra dev --extra tokenizer --extra ui --no-emit-project --format requirements-txt \
+            -o "$RUNNER_TEMP/locked-requirements.txt"
+          pip-audit --require-hashes --disable-pip -r "$RUNNER_TEMP/locked-requirements.txt"
+      - name: Install gitleaks (pinned release, checksum verified)
+        env:
+          GITLEAKS_VERSION: "8.30.1"
+          GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+        run: |
+          archive="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          curl -sSfL -o "$RUNNER_TEMP/$archive" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$archive"
+          echo "${GITLEAKS_SHA256}  $RUNNER_TEMP/$archive" | sha256sum --check -
+          mkdir -p "$RUNNER_TEMP/gitleaks-bin"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP/gitleaks-bin" gitleaks
+      - name: Scan history and working tree for secrets
+        # .gitleaks.toml keeps the default rules and allowlists one rule on the sealed manifests.
+        run: |
+          "$RUNNER_TEMP/gitleaks-bin/gitleaks" detect --source . --config .gitleaks.toml \
+            --redact --no-banner --report-format json --report-path "$RUNNER_TEMP/gitleaks-history.json" --exit-code 1
+          "$RUNNER_TEMP/gitleaks-bin/gitleaks" detect --source . --no-git --config .gitleaks.toml \
+            --redact --no-banner --report-format json --report-path "$RUNNER_TEMP/gitleaks-working-tree.json" --exit-code 1
+      - name: Summarize redacted secret-scan findings
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          runner_temp = Path(os.environ["RUNNER_TEMP"])
+          for report in (runner_temp / "gitleaks-history.json", runner_temp / "gitleaks-working-tree.json"):
+              if report.exists():
+                  for finding in json.loads(report.read_text(encoding="utf-8")):
+                      print({
+                          "rule": finding.get("RuleID"),
+                          "file": finding.get("File"),
+                          "commit": finding.get("Commit"),
+                          "line": finding.get("StartLine"),
+                      })
+          PY

@@ -1,0 +1,367 @@
+{
+ "instances": [
+  {
+   "accessions": [
+    "0000021665-26-000006"
+   ],
+   "case_id": "CII-US-004",
+   "ciks": [
+    "0000021665"
+   ],
+   "gold_chunk_ids": [
+    "629e4ce5-a4b5-53eb-9769-221d1ae61800",
+    "62be12d5-fe09-5d26-b7da-f6cf9d82aef9"
+   ],
+   "query": "Summarize the issuer's principal raw materials, feedstocks and energy inputs."
+  },
+  {
+   "accessions": [
+    "0000079879-26-000046"
+   ],
+   "case_id": "CII-US-004",
+   "ciks": [
+    "0000079879"
+   ],
+   "gold_chunk_ids": [
+    "a5cdbc53-9c33-5060-ae80-d66afe1c2d23",
+    "9445702a-0be3-51f8-9671-9a71d947bad0",
+    "ae763765-c704-5644-b275-9a2daed84fcf"
+   ],
+   "query": "Summarize the issuer's principal raw materials, feedstocks and energy inputs."
+  },
+  {
+   "accessions": [
+    "0000021665-26-000006"
+   ],
+   "case_id": "CII-US-005",
+   "ciks": [
+    "0000021665"
+   ],
+   "gold_chunk_ids": [
+    "9c6c5bb3-692a-555c-af69-a102a02be160"
+   ],
+   "query": "What does the issuer disclose about manufacturing capacity and major production facilities?"
+  },
+  {
+   "accessions": [
+    "0000079879-26-000046"
+   ],
+   "case_id": "CII-US-005",
+   "ciks": [
+    "0000079879"
+   ],
+   "gold_chunk_ids": [
+    "184fa841-2426-5623-b041-582c2555b359"
+   ],
+   "query": "What does the issuer disclose about manufacturing capacity and major production facilities?"
+  },
+  {
+   "accessions": [
+    "0000021665-26-000006"
+   ],
+   "case_id": "CII-US-006",
+   "ciks": [
+    "0000021665"
+   ],
+   "gold_chunk_ids": [
+    "629e4ce5-a4b5-53eb-9769-221d1ae61800",
+    "62be12d5-fe09-5d26-b7da-f6cf9d82aef9"
+   ],
+   "query": "How does the issuer describe its competitive position and principal customer industries?"
+  },
+  {
+   "accessions": [
+    "0000084748-26-000007"
+   ],
+   "case_id": "CII-US-006",
+   "ciks": [
+    "0000084748"
+   ],
+   "gold_chunk_ids": [
+    "3d300772-e522-58af-b729-18b71e07d214"
+   ],
+   "query": "How does the issuer describe its competitive position and principal customer industries?"
+  },
+  {
+   "accessions": [
+    "0000079879-26-000046"
+   ],
+   "case_id": "CII-US-011",
+   "ciks": [
+    "0000079879"
+   ],
+   "gold_chunk_ids": [
+    "65337d97-056f-5da2-90f0-2d27a659ce6c"
+   ],
+   "query": "Describe the issuer's research, development and innovation activities."
+  },
+  {
+   "accessions": [
+    "0000100726-26-000012"
+   ],
+   "case_id": "CII-US-011",
+   "ciks": [
+    "0000100726"
+   ],
+   "gold_chunk_ids": [
+    "ad1d572d-d8e8-5388-9bed-8c427ad027e7",
+    "3da1cf4e-8638-56f6-b27b-06ccd5cf1341",
+    "df50fcc9-2d04-57f8-ae44-43aed1fb0c2e",
+    "cc83c346-6497-53e1-98a9-6a5c15aaebaa",
+    "2f8f461f-d731-53dd-a95f-bbfd13f304a9",
+    "603d42f6-5aa9-52b9-85ca-78e1066560d6"
+   ],
+   "query": "Describe the issuer's research, development and innovation activities."
+  },
+  {
+   "accessions": [
+    "0000021665-26-000006"
+   ],
+   "case_id": "CII-US-016",
+   "ciks": [
+    "0000021665"
+   ],
+   "gold_chunk_ids": [
+    "629e4ce5-a4b5-53eb-9769-221d1ae61800",
+    "62be12d5-fe09-5d26-b7da-f6cf9d82aef9",
+    "f630f754-4960-515f-b06e-bf2c628e9c48"
+   ],
+   "query": "Summarize the issuer's principal suppliers and supply-chain dependencies where disclosed."
+  },
+  {
+   "accessions": [
+    "0000079879-26-000046"
+   ],
+   "case_id": "CII-US-016",
+   "ciks": [
+    "0000079879"
+   ],
+   "gold_chunk_ids": [
+    "a5cdbc53-9c33-5060-ae80-d66afe1c2d23",
+    "9445702a-0be3-51f8-9671-9a71d947bad0",
+    "ae763765-c704-5644-b275-9a2daed84fcf"
+   ],
+   "query": "Summarize the issuer's principal suppliers and supply-chain dependencies where disclosed."
+  },
+  {
+   "accessions": [
+    "0000021665-26-000006"
+   ],
+   "case_id": "CII-US-049",
+   "ciks": [
+    "0000021665"
+   ],
+   "gold_chunk_ids": [
+    "08f97fd8-149e-5bd7-b761-05d0fbd80402",
+    "3b896aee-f487-5828-9794-2588d337fadf",
+    "7c93b76a-21d0-5449-9131-590b5cdc338d",
+    "cac6a69a-f276-5d63-9261-ad8661cb8f8d"
+   ],
+   "query": "What litigation and environmental contingencies are disclosed, and what status does the issuer report?"
+  },
+  {
+   "accessions": [
+    "0000079879-26-000046"
+   ],
+   "case_id": "CII-US-049",
+   "ciks": [
+    "0000079879"
+   ],
+   "gold_chunk_ids": [
+    "34818c21-e06f-5688-bde8-8e4ad4cb47c2",
+    "bce92c86-ee42-55f9-82e7-8a4a4ee0f296",
+    "7c608f27-67c3-5c4f-8c79-0875b82402aa",
+    "262c90fd-cb60-56f7-b844-663cc0db7f50",
+    "e55396b3-ec87-5573-921e-0e8722ba15d7",
+    "db1240ff-6711-5d89-9a90-2f83d4e961b2",
+    "fd110f63-417d-5e29-9eba-df9d220cf83b"
+   ],
+   "query": "What litigation and environmental contingencies are disclosed, and what status does the issuer report?"
+  },
+  {
+   "accessions": [
+    "0000021665-26-000006"
+   ],
+   "case_id": "CII-US-050",
+   "ciks": [
+    "0000021665"
+   ],
+   "gold_chunk_ids": [
+    "6936774a-c92d-5e92-a643-213b8727904e",
+    "08f97fd8-149e-5bd7-b761-05d0fbd80402",
+    "3b896aee-f487-5828-9794-2588d337fadf"
+   ],
+   "query": "What product-stewardship and chemical-regulation risks are described?"
+  },
+  {
+   "accessions": [
+    "0000079879-26-000046"
+   ],
+   "case_id": "CII-US-050",
+   "ciks": [
+    "0000079879"
+   ],
+   "gold_chunk_ids": [
+    "34818c21-e06f-5688-bde8-8e4ad4cb47c2",
+    "3faaea7a-c3d3-55d2-8f6f-212077d32472"
+   ],
+   "query": "What product-stewardship and chemical-regulation risks are described?"
+  },
+  {
+   "accessions": [
+    "0000021665-26-000006"
+   ],
+   "case_id": "CII-US-055",
+   "ciks": [
+    "0000021665"
+   ],
+   "gold_chunk_ids": [
+    "f638b691-78ec-57ac-9301-d09acc735180",
+    "541ec152-bc6d-53fa-8358-644f02bed0af",
+    "e8a0f7c9-4b58-5776-b44f-51ad0688fc7d",
+    "651408ea-3d9f-5486-8a76-f12f6f655eb3",
+    "29b70afa-a6cb-574f-a519-492936f7a29f",
+    "cea3dd49-269c-540c-89dc-182e6c6ac031",
+    "9d64193e-f9ed-5849-9674-35f56fdea8ba",
+    "2623b635-e5cd-5336-93d1-11aecfae7640"
+   ],
+   "query": "What cybersecurity, geopolitical or foreign-exchange risks are material to the issuer?"
+  },
+  {
+   "accessions": [
+    "0000079879-26-000046"
+   ],
+   "case_id": "CII-US-055",
+   "ciks": [
+    "0000079879"
+   ],
+   "gold_chunk_ids": [
+    "cabe09ad-3b6b-5344-8bd1-42be1e2f6eca",
+    "5c48e5d9-d68a-530b-a477-4ac892c22953",
+    "a0aada92-b736-5ab1-bc37-90f848e488f0",
+    "6b5d6c47-3193-589d-84ce-187ca487134a"
+   ],
+   "query": "What cybersecurity, geopolitical or foreign-exchange risks are material to the issuer?"
+  },
+  {
+   "accessions": [
+    "0000079879-26-000046",
+    "0000084748-26-000007"
+   ],
+   "case_id": "CII-US-043",
+   "ciks": [
+    "0000079879",
+    "0000084748"
+   ],
+   "gold_chunk_ids": [
+    "61373b50-9b7e-5052-aaaf-fb139809c652",
+    "fd110f63-417d-5e29-9eba-df9d220cf83b",
+    "262f9d11-8c8e-5979-83e4-f68f361b9402",
+    "8fc2b360-2b92-5406-828a-9715ce37e283"
+   ],
+   "query": "Compare two selected issuers' environmental contingencies and remediation disclosures."
+  },
+  {
+   "accessions": [
+    "0000021665-26-000006",
+    "0000079879-26-000046",
+    "0000084748-26-000007",
+    "0000100726-26-000012"
+   ],
+   "case_id": "CII-US-061",
+   "ciks": [
+    "0000021665",
+    "0000079879",
+    "0000084748",
+    "0000100726"
+   ],
+   "gold_chunk_ids": [
+    "42f05f0b-da71-5114-9cd4-6d16572ed55c",
+    "3bca3fcb-d08d-5885-95e3-d28df6b9fcd7",
+    "e7ddb41f-ffbf-533c-9159-62b5c81dd79d",
+    "f73fee21-57da-5fd4-9d4d-c352d65f131b",
+    "7a311a8f-88ad-57dd-a09f-670f4dd69148",
+    "9a86a305-da27-59d6-8591-c3956d27f8a3",
+    "6bd57f2d-6a2a-544a-81b2-12c8c7c09a29"
+   ],
+   "query": "Which issuers disclose restructuring or cost-reduction programs?"
+  }
+ ],
+ "label_type": "silver, structural (heading_path rule), model-defined",
+ "partition": "held-out core (exposed by this confirmation run)",
+ "rules": {
+  "CII-US-004": {
+   "heading": "raw material|feedstock|energy",
+   "items": [
+    "10K.ITEM_1",
+    "10K.ITEM_1A",
+    "10K.ITEM_7"
+   ]
+  },
+  "CII-US-005": {
+   "heading": "propert|facilit|manufactur|plant|capacity",
+   "items": [
+    "10K.ITEM_1",
+    "10K.ITEM_2"
+   ]
+  },
+  "CII-US-006": {
+   "heading": "compet|customer",
+   "items": [
+    "10K.ITEM_1"
+   ]
+  },
+  "CII-US-011": {
+   "heading": "research|development|innovation|technolog",
+   "items": [
+    "10K.ITEM_1",
+    "10K.ITEM_7"
+   ]
+  },
+  "CII-US-016": {
+   "heading": "raw material|supplier|supply",
+   "items": [
+    "10K.ITEM_1",
+    "10K.ITEM_1A"
+   ]
+  },
+  "CII-US-043": {
+   "heading": "environment|remediation",
+   "items": null
+  },
+  "CII-US-049": {
+   "heading": "legal|litigation|contingenc|environment",
+   "items": [
+    "10K.ITEM_1A",
+    "10K.ITEM_3",
+    "10K.ITEM_8"
+   ]
+  },
+  "CII-US-050": {
+   "heading": "regulat|stewardship|chemical control|reach|tsca",
+   "items": [
+    "10K.ITEM_1",
+    "10K.ITEM_1A"
+   ]
+  },
+  "CII-US-051": {
+   "heading": "pfas|perfluoro",
+   "items": null
+  },
+  "CII-US-055": {
+   "heading": "cyber|geopolit|foreign|currency",
+   "items": [
+    "10K.ITEM_1A",
+    "10K.ITEM_1C",
+    "10K.ITEM_7A"
+   ]
+  },
+  "CII-US-061": {
+   "heading": "restructur|cost reduction|cost-reduction|productivity",
+   "items": [
+    "10K.ITEM_7",
+    "10K.ITEM_8"
+   ]
+  }
+ }
+}

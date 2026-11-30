@@ -1,0 +1,20 @@
+# CII architecture package 0.9.4 — release verification
+## manifest
+MANIFEST.sha256.json sha256: 28f26520d73431376604d16e6711ef2afc6f29e44918a005a4a6172e012b9bb2
+manifest: PASS
+## release ZIP (portability, manifest equality, extraction to nested paths)
+archive: release/architecture-design-0.9.4.zip
+sha256:  5882d82bb16f9409b29d5d0cd98b9ed6d5987ec923feb75efa0bfaefbe20f222
+entries: 102 files
+RESULT   PASS
+## checksum file
+5882d82bb16f9409b29d5d0cd98b9ed6d5987ec923feb75efa0bfaefbe20f222  architecture-design-0.9.4.zip
+architecture-design-0.9.4.zip: OK
+## determinism: rebuilding the ZIP from the same tree gives the same bytes
+identical: 5882d82bb16f9409b29d5d0cd98b9ed6d5987ec923feb75efa0bfaefbe20f222
+## reproduction: the same checks on the historical 0.9.2 ZIP (expected FAIL; file not modified)
+archive: ../../architecture-design-0.9.2.zip
+sha256:  50440b0c9a62d19316339f1ff73bf9ad552aa3093d1bfae9b55c76c0775bca2e
+entries: 51 files
+PROBLEM  architecture-design-0.9.2.zip:B_ADRS\ADR-0004-modular-monolith.md: backslash path separator (APPNOTE 4.4.17 requires '/'; POSIX extractors create flat files)
+RESULT   FAIL (60 problems)

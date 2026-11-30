@@ -1,0 +1,42 @@
+/* CII design tokens. Light, institutional "research terminal" palette.
+   Text tokens meet WCAG 2.1 AA (4.5:1) on every surface they are used on (tests/unit/test_theme.py computes it).
+   Chart marks use the validated categorical/sequential blue of the data-viz palette; text never wears a series colour. */
+:root {
+  --cii-page: #f4f6f9;
+  --cii-surface: #ffffff;
+  --cii-surface-2: #eef2f7;
+  --cii-navy: #0f2740;
+  --cii-navy-2: #17365a;
+  --cii-border: #d5dce6;
+  --cii-border-strong: #b9c3d1;
+
+  --cii-ink: #14202e;
+  --cii-ink-2: #2f3d4f;
+  --cii-muted: #566477;
+  --cii-faint: #586578;
+
+  --cii-accent: #1757ac;
+  --cii-accent-ink: #0e3d7e;
+  --cii-accent-tint: #e8f0fa;
+  --cii-series: #257de0;
+  --cii-series-gray: #b8bfc9;
+
+  --cii-success: #006c10;
+  --cii-success-tint: #e6f4e8;
+  --cii-warning: #7a4b00;
+  --cii-warning-tint: #fdf3dc;
+  --cii-error: #a8201f;
+  --cii-error-tint: #fbe9e8;
+  --cii-info: #1757ac;
+  --cii-info-tint: #e8f0fa;
+  --cii-demo: #5a3d9e;
+  --cii-demo-tint: #efeaf9;
+  --cii-cached: #3d4b5e;
+  --cii-cached-tint: #e9edf2;
+
+  --cii-radius: 6px;
+  --cii-radius-lg: 10px;
+  --cii-shadow: 0 1px 2px rgba(15, 39, 64, 0.06), 0 1px 1px rgba(15, 39, 64, 0.04);
+  --cii-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --cii-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}

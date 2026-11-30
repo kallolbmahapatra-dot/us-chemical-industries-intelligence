@@ -1,0 +1,199 @@
+/* Component styles. Streamlit renders a container's key as the class st-key-KEY; styles match by key prefix. */
+/* Sidebar: the brand is the logo in the header, above Streamlit's own navigation; the dark variant of the wordmark
+   shows in the top bar while the sidebar is closed (always the case on a phone). */
+[data-testid="stSidebarHeader"] { height: 4.6rem; }
+[data-testid="stSidebarLogo"] { height: 2.5rem !important; max-width: 100% !important; }
+[data-testid="stHeaderLogo"] { height: 2.2rem !important; }
+[data-testid="stNavSectionHeader"] p { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #9fb2c9; }
+[data-testid="stSidebarNavLink"] { border-radius: var(--cii-radius); }
+[data-testid="stSidebarNavLink"]:hover { background: rgba(255, 255, 255, 0.1); }
+[data-testid="stSidebarNavLink"][aria-current="page"] { background: rgba(255, 255, 255, 0.16); }
+[data-testid="stSidebarNavLink"][aria-current="page"] span { font-weight: 650; }
+[data-testid="stSidebarNavSeparator"] { border-color: rgba(255, 255, 255, 0.14); }
+[data-testid="stSidebarUserContent"] { padding-top: 1rem; }
+
+/* The sidebar's primary action: start a new chat from any page */
+[data-testid="stSidebar"] .st-key-cii-new-chat button { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.4); margin: 0.35rem 0 0.25rem; }
+[data-testid="stSidebar"] .st-key-cii-new-chat button:hover { background: rgba(255, 255, 255, 0.2); }
+
+/* Page header band */
+.cii-pagehead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem; border-bottom: 1px solid var(--cii-border); padding-bottom: 0.7rem; margin-bottom: 0.9rem; }
+.cii-pagehead h1 { margin: 0; }
+.cii-pagehead p { margin: 0.15rem 0 0; color: var(--cii-muted); max-width: 70ch; }
+.cii-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+
+/* Chips: text + icon glyph, never colour alone */
+.cii-chip { display: inline-flex; align-items: center; gap: 0.3rem; border-radius: 999px; padding: 0.12rem 0.6rem; font-size: 0.76rem; font-weight: 650; line-height: 1.5; border: 1px solid transparent; white-space: nowrap; }
+.cii-chip-demo { background: var(--cii-demo-tint); color: var(--cii-demo); border-color: #cdbff0; }
+.cii-chip-live { background: var(--cii-success-tint); color: var(--cii-success); border-color: #b5dcba; }
+.cii-chip-cached { background: var(--cii-cached-tint); color: var(--cii-cached); border-color: #ccd4de; }
+.cii-chip-stale { background: var(--cii-warning-tint); color: var(--cii-warning); border-color: #ecd49a; }
+.cii-chip-unavailable { background: var(--cii-surface-2); color: var(--cii-ink-2); border: 1px dashed var(--cii-border-strong); }
+.cii-chip-ok { background: var(--cii-success-tint); color: var(--cii-success); border-color: #b5dcba; }
+.cii-chip-warn { background: var(--cii-warning-tint); color: var(--cii-warning); border-color: #ecd49a; }
+.cii-chip-bad { background: var(--cii-error-tint); color: var(--cii-error); border-color: #efb9b6; }
+.cii-chip-info { background: var(--cii-info-tint); color: var(--cii-info); border-color: #bcd2ee; }
+.cii-chip-neutral { background: var(--cii-surface-2); color: var(--cii-ink-2); border-color: var(--cii-border); }
+
+/* Banners */
+.cii-banner { display: flex; gap: 0.7rem; border: 1px solid var(--cii-border); border-left-width: 4px; border-radius: var(--cii-radius); background: var(--cii-surface); padding: 0.6rem 0.85rem; margin: 0 0 0.75rem; font-size: 0.9rem; }
+.cii-banner b { font-weight: 700; }
+.cii-banner-demo { border-left-color: var(--cii-demo); background: var(--cii-demo-tint); }
+.cii-banner-warn { border-left-color: #c68a00; background: var(--cii-warning-tint); }
+.cii-banner-bad { border-left-color: var(--cii-error); background: var(--cii-error-tint); }
+.cii-banner-info { border-left-color: var(--cii-accent); background: var(--cii-info-tint); }
+
+/* KPI tiles (keyed containers) */
+[class*="st-key-cii-kpi-"] { background: var(--cii-surface); border: 1px solid var(--cii-border); border-radius: var(--cii-radius-lg); padding: 0.85rem 1rem; box-shadow: var(--cii-shadow); min-height: 112px; }
+.cii-kpi-label { font-size: 0.78rem; font-weight: 650; color: var(--cii-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.cii-kpi-value { font-size: 2rem; font-weight: 700; color: var(--cii-ink); line-height: 1.15; font-variant-numeric: tabular-nums; }
+.cii-kpi-note { font-size: 0.8rem; color: var(--cii-muted); }
+.cii-kpi-na { font-size: 1.15rem; font-weight: 650; color: var(--cii-ink-2); }
+
+/* Panels (keyed containers) */
+[class*="st-key-cii-panel-"] { background: var(--cii-surface); border: 1px solid var(--cii-border); border-radius: var(--cii-radius-lg); padding: 1rem 1.1rem; box-shadow: var(--cii-shadow); }
+[class*="st-key-cii-panel-"] [data-testid="stMarkdownContainer"] h3 { font-size: 1.18rem; font-weight: 700; padding: 0.1rem 0 0.4rem; }
+
+/* Answer blocks: the evidence class is shown in text and by a left rule, never by colour alone */
+.cii-block { border: 1px solid var(--cii-border); border-left-width: 4px; border-radius: var(--cii-radius); background: var(--cii-surface); padding: 0.55rem 0.85rem; margin: 0.35rem 0; }
+.cii-block-kind { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; display: flex; gap: 0.35rem; align-items: center; margin-bottom: 0.15rem; }
+.cii-block-fact { border-left-color: var(--cii-series); }
+.cii-block-fact .cii-block-kind { color: var(--cii-accent-ink); }
+.cii-block-calculation { border-left-color: #006c10; }
+.cii-block-calculation .cii-block-kind { color: var(--cii-success); }
+.cii-block-interpretation { border-left-color: #8a6bd1; border-left-style: dashed; background: #faf8fe; }
+.cii-block-interpretation .cii-block-kind { color: var(--cii-demo); }
+.cii-block-missing_evidence { border-left-color: #c68a00; background: var(--cii-warning-tint); }
+.cii-block-missing_evidence .cii-block-kind { color: var(--cii-warning); }
+.cii-block-contradiction { border-left-color: var(--cii-error); background: var(--cii-error-tint); }
+.cii-block-contradiction .cii-block-kind { color: var(--cii-error); }
+.cii-block-unverified { border-left-color: #c68a00; border-left-style: dotted; background: var(--cii-warning-tint); }
+.cii-block-unverified .cii-block-kind { color: var(--cii-warning); }
+.cii-cite { font-family: var(--cii-mono); font-size: 0.78rem; font-weight: 500; color: var(--cii-accent-ink); background: var(--cii-accent-tint); border-radius: 4px; padding: 0.02rem 0.32rem; margin-left: 0.2rem; }
+
+/* Compact definition list for identity facts */
+.cii-dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; font-size: 0.9rem; margin: 0; }
+.cii-dl dt { color: var(--cii-muted); font-weight: 600; }
+.cii-dl dd { margin: 0; color: var(--cii-ink); }
+
+.cii-footer { border-top: 1px solid var(--cii-border); margin-top: 2rem; padding-top: 0.7rem; font-size: 0.82rem; color: var(--cii-muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; }
+
+/* Selection panel entries in the sidebar */
+.cii-sel-item { display: flex; align-items: baseline; gap: 0.45rem; font-size: 0.86rem; padding: 0.15rem 0; }
+.cii-sel-n { font-family: var(--cii-mono); font-size: 0.74rem; color: #9fb2c9; min-width: 1.4rem; }
+.cii-sel-tk { font-family: var(--cii-mono); font-size: 0.74rem; color: #b4c2d4; }
+
+/* Tablet and narrower: tighter gutters; column rows wrap so no panel is squeezed below a readable width */
+@media (max-width: 1100px) {
+  [data-testid="stMainBlockContainer"] { padding-left: 1.1rem; padding-right: 1.1rem; }
+  [data-testid="stMainBlockContainer"] [data-testid="stHorizontalBlock"] { flex-wrap: wrap; row-gap: 0.75rem; }
+  [data-testid="stMainBlockContainer"] [data-testid="stColumn"] { min-width: min(100%, 240px); flex: 1 1 240px; }
+  /* Chat toolbar: the scope line takes its own row; the two buttons share the next one */
+  .st-key-cii-chat-toolbar > [data-testid="stElementContainer"]:first-child { flex: 1 1 100%; }
+  .st-key-cii-chat-toolbar > :not(:first-child) { flex: 1 1 0; }
+  .st-key-cii-chat-toolbar [data-testid="stPopover"], .st-key-cii-chat-toolbar [data-testid="stPopoverButton"], .st-key-cii-chat-toolbar .stButton, .st-key-cii-chat-toolbar .stButton button { width: 100%; }
+  .cii-kpi-value { font-size: 1.65rem; }
+  h1 { font-size: 1.4rem; }
+}
+.cii-dl dd { min-width: 0; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+/* Icon-only remove buttons keep a screen-reader label: the text is visually hidden, not removed */
+[class*="st-key-cii-remove-"] button p { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+[class*="st-key-cii-remove-"] button { min-height: 1.9rem; padding: 0.1rem 0.35rem; }
+
+/* Suggested questions wrap instead of truncating */
+[class*="st-key-cii-sugg-"] button, [class*="-sugg-"] button, [class*="-fu-"] button { height: auto; min-height: 2.4rem; white-space: normal; text-align: left; justify-content: flex-start; }
+[class*="st-key-cii-sugg-"] button p, [class*="-sugg-"] button p, [class*="-fu-"] button p { white-space: normal; overflow: visible; text-overflow: clip; }
+
+/* ============================================================================================ Assistant (chat)
+   .st-key-cii-chat marks the assistant page (only that page renders it), so these rules cannot reach the data pages. */
+
+/* A readable conversation column, centred in the main area; the pinned composer lines up with it. */
+[data-testid="stMainBlockContainer"]:has(.st-key-cii-chat) { max-width: 58rem; margin-left: auto; margin-right: auto; padding-bottom: 1rem; }
+[data-testid="stMainBlockContainer"]:has(.st-key-cii-chat) h1 { font-size: 1.35rem; }
+[data-testid="stBottomBlockContainer"] { max-width: 58rem; margin-left: auto; margin-right: auto; padding-top: 0.6rem; padding-bottom: 1.1rem; }
+
+/* Headings inside a message are part of the conversation, not page titles; no anchor-link icon beside them. */
+.st-key-cii-chat [data-testid="stMarkdownContainer"] h3 { font-size: 1.18rem; font-weight: 700; padding: 0.2rem 0 0.4rem; }
+.st-key-cii-chat [data-testid="stMarkdownContainer"] h4 { font-size: 1.12rem; font-weight: 700; padding: 0.3rem 0 0.2rem; }
+.st-key-cii-chat [data-testid="stHeaderActionElements"] { display: none; }
+
+/* Toolbar: what a question covers, the scope and filter menu, new chat. One line; wraps on a narrow screen. */
+.st-key-cii-chat-toolbar { border-bottom: 1px solid var(--cii-border); padding-bottom: 0.65rem; }
+.cii-scope-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; min-width: 0; }
+.cii-scope-label { font-size: 0.8rem; font-weight: 650; color: var(--cii-muted); white-space: nowrap; }
+[data-testid="stPopoverBody"] { width: min(31rem, calc(100vw - 1.5rem)) !important; max-width: calc(100vw - 1.5rem) !important; }
+
+/* Empty chat: greeting and starter questions */
+.cii-welcome { text-align: center; padding: 1.7rem 0 0.5rem; }
+.cii-welcome-mark { width: 46px; height: 46px; border-radius: 12px; margin: 0 auto 0.75rem; background: linear-gradient(135deg, #257de0, #0e3d7e); display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 1.02rem; letter-spacing: 0.02em; }
+.cii-welcome h2 { font-size: 1.5rem; font-weight: 700; margin: 0 0 0.35rem; padding: 0; }
+.cii-welcome p { color: var(--cii-muted); max-width: 58ch; margin: 0 auto; }
+
+/* Messages. Avatars are Material icons, which Streamlit renders as "AvatarCustom"; the institutional palette
+   replaces its default red and orange. */
+.st-key-cii-chat [data-testid="stChatMessage"] { background: transparent; padding: 0.35rem 0; gap: 0.7rem; }
+[data-testid="stChatMessageAvatarUser"], [data-testid="stChatMessageAvatarAssistant"], [data-testid="stChatMessageAvatarCustom"] { background: var(--cii-accent) !important; color: #fff !important; border-color: transparent !important; }
+[data-testid="stChatMessageAvatarCustom"] [data-testid="stIconMaterial"] { color: #fff !important; }
+/* The visitor's question: a right-aligned bubble. The keyed wrapper (cii-msg-user-TURN) is the hook. */
+[class*="st-key-cii-msg-user-"] [data-testid="stChatMessage"] { flex-direction: row-reverse; }
+[class*="st-key-cii-msg-user-"] [data-testid="stChatMessageAvatarCustom"] { display: none; }
+[class*="st-key-cii-msg-user-"] [data-testid="stChatMessageContent"] { flex: 0 1 auto; width: auto; max-width: min(44rem, 84%); background: var(--cii-accent); border-radius: 16px 16px 4px 16px; padding: 0.55rem 0.95rem; overflow-wrap: anywhere; }
+[class*="st-key-cii-msg-user-"] [data-testid="stChatMessageContent"] p { color: #fff; }
+
+/* Composer: Streamlit draws the focus state on the box itself (an accent border), so the text area inside it does
+   not need the global outline as a second ring. */
+[data-testid="stChatInput"] { box-shadow: var(--cii-shadow); }
+[data-testid="stChatInputTextArea"]:focus-visible { outline: none !important; }
+
+/* The small print under the conversation stays small */
+.st-key-cii-chat-foot [data-testid="stCaptionContainer"] p { font-size: 0.78rem; }
+.st-key-cii-chat-foot [data-testid="stPageLink-NavLink"] p { font-size: 0.8rem; color: var(--cii-muted); }
+
+/* ============================================================================================ Phone (640px and narrower)
+   One column, thumb-sized targets, nothing wider than the screen. The sidebar starts closed (main.py, "auto"). */
+@media (max-width: 640px) {
+  [data-testid="stMainBlockContainer"] { padding: 3.3rem 0.9rem 1.5rem; }
+  [data-testid="stBottomBlockContainer"] { padding: 0.5rem 0.9rem calc(0.7rem + env(safe-area-inset-bottom)); }
+  /* Page titles sized for a phone (Streamlit's own heading rules outrank a bare h1, hence the longer selectors) */
+  [data-testid="stMainBlockContainer"] [data-testid="stHeading"] h1 { font-size: 1.5rem; }
+  [data-testid="stMainBlockContainer"] [data-testid="stHeading"] h2 { font-size: 1.25rem; }
+  [data-testid="stMainBlockContainer"] [data-testid="stHeading"] h3 { font-size: 1.12rem; }
+  [data-testid="stMainBlockContainer"]:has(.st-key-cii-chat) [data-testid="stHeading"] h1 { font-size: 1.2rem; }
+  .st-key-cii-chat [data-testid="stMarkdownContainer"] h3 { font-size: 1.1rem; }
+  .st-key-cii-chat [data-testid="stMarkdownContainer"] h4 { font-size: 1.05rem; }
+  /* iOS zooms the page when a focused field's text is under 16px; keep fields at 16px so the layout holds still */
+  input, textarea, [data-baseweb="select"] input { font-size: 16px !important; }
+  /* Thumb-sized targets (44px) */
+  /* 44px in pixels, not rem: the theme's base font size is 15px, so 2.75rem would be 41px (measured in a browser). */
+  .stButton button, .stDownloadButton button, .stLinkButton a, [data-testid="stPopoverButton"] { min-height: 44px; }
+  [data-testid="stChatInputSubmitButton"] { min-width: 44px; min-height: 44px; }
+  [class*="st-key-cii-remove-"] button { min-height: 2.4rem; min-width: 2.4rem; }
+
+  .cii-chip { white-space: normal; text-align: left; }
+  .cii-banner { font-size: 0.86rem; padding: 0.5rem 0.7rem; }
+  .cii-block { padding: 0.5rem 0.65rem; }
+  .cii-dl { grid-template-columns: 1fr; gap: 0; }
+  .cii-dl dt { margin-top: 0.45rem; }
+  .cii-footer { flex-direction: column; gap: 0.15rem; font-size: 0.76rem; margin-top: 1.2rem; }
+  [class*="st-key-cii-panel-"] { padding: 0.8rem 0.85rem; }
+
+  /* Chat: the full width belongs to the words */
+  .st-key-cii-chat [data-testid="stChatMessageAvatarCustom"] { display: none; }
+  .st-key-cii-chat [data-testid="stChatMessage"] { gap: 0; }
+  [class*="st-key-cii-msg-user-"] [data-testid="stChatMessageContent"] { max-width: 90%; }
+  .cii-welcome { padding-top: 0.7rem; }
+  .cii-welcome h2 { font-size: 1.25rem; }
+  .cii-welcome-mark { width: 40px; height: 40px; margin-bottom: 0.55rem; }
+
+  /* Data pages: tiles two across and small metrics three across, instead of one tall column */
+  [class*="st-key-cii-tiles-"] [data-testid="stColumn"], .st-key-cii-health [data-testid="stColumn"], [class*="st-key-cii-pairs-"] [data-testid="stColumn"] { min-width: calc(50% - 0.5rem); flex: 1 1 calc(50% - 0.5rem); }
+  [class*="st-key-cii-metrics-"] [data-testid="stColumn"] { min-width: calc(33.3% - 0.7rem); flex: 1 1 calc(33.3% - 0.7rem); }
+  [class*="st-key-cii-kpi-"] { min-height: 0; padding: 0.65rem 0.75rem; }
+  .cii-kpi-value { font-size: 1.45rem; }
+  .cii-kpi-label { font-size: 0.7rem; }
+  [data-testid="stMetricValue"] { font-size: 1.3rem; }
+}

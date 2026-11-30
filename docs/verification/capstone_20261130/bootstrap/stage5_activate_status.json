@@ -1,0 +1,248 @@
+{
+ "phase": "finished",
+ "started_at": 1796005856.251705,
+ "finished_at": 1796005978.2522123,
+ "elapsed_s": 122.0,
+ "checks": [
+  {
+   "check": "platform_limits",
+   "status": "info",
+   "details": {
+    "cgroup_memory_max": "536870912",
+    "cgroup_cpu_max": "15000 100000",
+    "mem_total_bytes": 32905744384,
+    "cpu_count": 8,
+    "temp_dir": "/tmp",
+    "temp_free_bytes": 65315045376,
+    "temp_total_bytes": 415381426176
+   }
+  },
+  {
+   "check": "postgres",
+   "status": "pass",
+   "details": {
+    "server_version": "17.12",
+    "server_version_supported": true,
+    "tls_in_use": true,
+    "read_only_transaction": true,
+    "statement_timeout_ms": 30000,
+    "statement_timeout_applied": true,
+    "latency_ms": 127
+   }
+  },
+  {
+   "check": "iit-models",
+   "status": "pass",
+   "details": {
+    "configured_model": "Qwen/Qwen3-8B",
+    "configured_model_listed": true,
+    "models_listed": 1
+   }
+  },
+  {
+   "check": "iit-chat",
+   "status": "pass",
+   "details": {
+    "model_id_matches_config": true,
+    "finish_reason": "stop",
+    "text_length": 2,
+    "usage_reported": true,
+    "raw_reasoning_present": false,
+    "latency_ms": 239
+   }
+  },
+  {
+   "check": "iit-embeddings",
+   "status": "pass",
+   "details": {
+    "model_id_matches_config": true,
+    "dimensions": 384,
+    "vector_count": 1,
+    "usage_estimated": false,
+    "vector_values_not_returned": true,
+    "latency_ms": 222
+   }
+  },
+  {
+   "check": "qdrant-inventory",
+   "status": "info",
+   "details": {
+    "collections": [
+     {
+      "name": "cii_inference_smoke_20261123",
+      "status": "green",
+      "points_count": 1,
+      "indexed_vectors_count": 0,
+      "segments_count": 2
+     },
+     {
+      "name": "cii_prod_c2_v1_e1",
+      "status": "green",
+      "points_count": 3734,
+      "indexed_vectors_count": 0,
+      "segments_count": 2
+     },
+     {
+      "name": "cii_prod_c2_v1_e2",
+      "status": "green",
+      "points_count": 17323,
+      "indexed_vectors_count": 14912,
+      "segments_count": 2
+     }
+    ]
+   }
+  }
+ ],
+ "report": {
+  "event": "index_activated",
+  "index_id": "c2_v1_e2",
+  "previous_serving_index": "c2_v1_e1",
+  "status": "ready",
+  "serving": true,
+  "points": 17323
+ },
+ "smoke": {
+  "question": "What are the main risk factors described in the company's latest annual report on Form 10-K?",
+  "cik": "0001751788",
+  "status": "completed",
+  "citations": 7,
+  "warnings": [],
+  "refusal": null,
+  "answer_chars": 668,
+  "answer_preview": "**Source facts**\n\n- The main risk factors described in the company's latest annual report on Form 10-K include public health crises, climate change-related risks, geopolitical conflicts such as the Russia-Ukraine conflict, cybersecurity vulnerabilities, goodwill impairment, macroeconomic risks including financial commitments and credit markets, environmental regulations and health safety concerns, and raw materials and energy cost volatility [1][2][3][4][5][6][7].\n\n**Limitations**\n\n- The evidence does not provide specific quantitative data or further details on the potential impact of each ris",
+  "latency_s": 34.1
+ },
+ "error": null,
+ "events": [
+  {
+   "event": "bootstrap_stage",
+   "stage": "activate"
+  },
+  {
+   "event": "platform_limits",
+   "cgroup_memory_max": "536870912",
+   "cgroup_cpu_max": "15000 100000",
+   "mem_total_bytes": 32905744384,
+   "cpu_count": 8,
+   "temp_dir": "/tmp",
+   "temp_free_bytes": 65315045376,
+   "temp_total_bytes": 415381426176
+  },
+  {
+   "event": "provider_check",
+   "check": "postgres",
+   "status": "pass",
+   "details": {
+    "server_version": "17.12",
+    "server_version_supported": true,
+    "tls_in_use": true,
+    "read_only_transaction": true,
+    "statement_timeout_ms": 30000,
+    "statement_timeout_applied": true,
+    "latency_ms": 127
+   }
+  },
+  {
+   "event": "provider_check",
+   "check": "iit-models",
+   "status": "pass",
+   "details": {
+    "configured_model": "Qwen/Qwen3-8B",
+    "configured_model_listed": true,
+    "models_listed": 1
+   }
+  },
+  {
+   "event": "provider_check",
+   "check": "iit-chat",
+   "status": "pass",
+   "details": {
+    "model_id_matches_config": true,
+    "finish_reason": "stop",
+    "text_length": 2,
+    "usage_reported": true,
+    "raw_reasoning_present": false,
+    "latency_ms": 239
+   }
+  },
+  {
+   "event": "provider_check",
+   "check": "iit-embeddings",
+   "status": "pass",
+   "details": {
+    "model_id_matches_config": true,
+    "dimensions": 384,
+    "vector_count": 1,
+    "usage_estimated": false,
+    "vector_values_not_returned": true,
+    "latency_ms": 222
+   }
+  },
+  {
+   "event": "provider_check",
+   "check": "qdrant-inventory",
+   "status": "info",
+   "details": {
+    "collections": [
+     {
+      "name": "cii_inference_smoke_20261123",
+      "status": "green",
+      "points_count": 1,
+      "indexed_vectors_count": 0,
+      "segments_count": 2
+     },
+     {
+      "name": "cii_prod_c2_v1_e1",
+      "status": "green",
+      "points_count": 3734,
+      "indexed_vectors_count": 0,
+      "segments_count": 2
+     },
+     {
+      "name": "cii_prod_c2_v1_e2",
+      "status": "green",
+      "points_count": 17323,
+      "indexed_vectors_count": 14912,
+      "segments_count": 2
+     }
+    ]
+   }
+  },
+  {
+   "event": "activation_entry_summary",
+   "index_id": "c2_v1_e2",
+   "by_status": {
+    "upserted": 17323
+   },
+   "failed_by_reason": {}
+  },
+  {
+   "event": "activation_verification",
+   "index_id": "c2_v1_e2",
+   "ok": true,
+   "points": 17323,
+   "expected": 17323,
+   "payload_mismatches": 0,
+   "text_hash_mismatches": 0
+  },
+  {
+   "event": "index_activated",
+   "index_id": "c2_v1_e2",
+   "previous_serving_index": "c2_v1_e1",
+   "status": "ready",
+   "serving": true,
+   "points": 17323
+  },
+  {
+   "event": "research_smoke",
+   "question": "What are the main risk factors described in the company's latest annual report on Form 10-K?",
+   "cik": "0001751788",
+   "status": "completed",
+   "citations": 7,
+   "warnings": [],
+   "refusal": null,
+   "answer_chars": 668,
+   "latency_s": 34.1
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+baseline (unmutated) tests: PASS
+M01 KILLED  C-07 candidate order not sorted (database order kept)  (tests/test_archive_cik.py)
+M02 KILLED  C-07 lexical instead of integer ordering  (tests/test_archive_cik.py)
+M03 KILLED  C-07 transient failure skips to the next candidate  (tests/test_archive_cik.py)
+M04 KILLED  C-07 submitting agent accepted without being a FILER  (tests/test_archive_cik.py)
+M05 KILLED  C-06 unbounded association (nearest marker anywhere)  (tests/test_nt_part2_parser.py)
+M06 KILLED  C-06 single box treated as both representations  (tests/test_nt_part2_parser.py)
+M07 KILLED  C-06 contradictory markers ignored  (tests/test_nt_part2_parser.py)
+M08 KILLED  C-06 statement (c) counted as a representation  (tests/test_nt_part2_parser.py)
+M09 KILLED  C-05 report filing ignored (established => satisfied)  (tests/test_rule_12b25.py)
+M10 KILLED  C-05 notice existence treated as an extension  (tests/test_rule_12b25.py)
+M11 KILLED  C-05 partial representation accepted  (tests/test_rule_12b25.py)
+RESULT PASS: 11/11 mutants killed

@@ -1,0 +1,110 @@
+"""Unsupported statements must never look like verified facts."""
+
+from __future__ import annotations
+
+from datetime import UTC, date, datetime
+
+from api_contract.models import (
+    AnswerBlock,
+    CalcInput,
+    CalculationResult,
+    Citation,
+    CitationLocator,
+    ContextExclusion,  # noqa: F401  (import check)
+    PeriodRef,
+    ResearchAnswer,
+    ResearchContext,
+)
+from app.domain.answer_audit import audit_answer
+
+CIK = "0099000101"
+ACC = "0099000101-26-000001"
+
+
+def cite(label: str, validation: str = "verified") -> Citation:
+    return Citation(
+        label=label, kind="filing_text", cik=CIK, issuer_name="Demo", form="10-K", accession=ACC, filing_date=date(2026, 2, 1),
+        locator=CitationLocator(label="Item 1A"), excerpt="text", validation=validation,
+    )
+
+
+def calc(status: str = "ok", *, with_inputs: bool = True) -> CalculationResult:
+    period = PeriodRef(end=date(2025, 12, 31), label="FY2025")
+    inputs = [CalcInput(label="Revenue", concept="us-gaap:Revenues", value="100", unit="USD", period=period, accession=ACC, cik=CIK)]
+    return CalculationResult(
+        calculation_id="calc-1", metric_id="gross_margin_fy", label="Gross margin", cik=CIK, issuer_name="Demo", status=status,
+        value="30.00" if status in ("ok", "ok_with_warnings") else None, unit="percent" if status in ("ok", "ok_with_warnings") else None,
+        formula="a / b", inputs=inputs if with_inputs else [],
+    )
+
+
+def answer(blocks, citations=(), calcs=()) -> ResearchAnswer:
+    return ResearchAnswer(
+        query_id="qry-00000001", outcome="answered", blocks=list(blocks), citations=list(citations), calculations=list(calcs),
+        context=ResearchContext(cap=12, effective=[CIK], user_selected=[CIK]), generated_at=datetime(2026, 11, 25, tzinfo=UTC),
+        trace_id="trace-0000000001", disclaimer="Not advice.",
+    )
+
+
+def kinds(a: ResearchAnswer) -> list[str]:
+    return [b.effective for b in audit_answer(a).blocks]
+
+
+def test_fact_with_validated_citation_is_a_fact():
+    a = answer([AnswerBlock(kind="fact", text="x", citation_labels=["E1"])], [cite("E1")])
+    assert kinds(a) == ["fact"] and not audit_answer(a).has_unverified
+
+
+def test_fact_without_any_citation_is_unverified():
+    assert kinds(answer([AnswerBlock(kind="fact", text="x")])) == ["unverified"]
+
+
+def test_fact_citing_unknown_label_is_unverified_and_label_reported():
+    a = answer([AnswerBlock(kind="fact", text="x", citation_labels=["E9"])], [cite("E1")])
+    audited = audit_answer(a)
+    assert [b.effective for b in audited.blocks] == ["unverified"] and audited.unresolved_labels == ("E9",)
+
+
+def test_fact_whose_only_citation_failed_validation_is_unverified():
+    a = answer([AnswerBlock(kind="fact", text="x", citation_labels=["E1"])], [cite("E1", "failed")])
+    assert kinds(a) == ["unverified"]
+
+
+def test_weak_support_is_flagged_but_still_a_fact():
+    a = answer([AnswerBlock(kind="fact", text="x", citation_labels=["E1"])], [cite("E1", "weak_support")])
+    block = audit_answer(a).blocks[0]
+    assert block.effective == "fact" and block.weak and block.notes
+
+
+def test_one_failed_one_valid_citation_keeps_fact():
+    a = answer([AnswerBlock(kind="fact", text="x", citation_labels=["E1", "E2"])], [cite("E1", "failed"), cite("E2")])
+    assert kinds(a) == ["fact"]
+
+
+def test_calculation_needs_a_computed_result_with_inputs():
+    ok = answer([AnswerBlock(kind="calculation", text="x", calculation_id="calc-1")], calcs=[calc()])
+    assert kinds(ok) == ["calculation"]
+    missing = answer([AnswerBlock(kind="calculation", text="x", calculation_id="calc-404")], calcs=[calc()])
+    assert kinds(missing) == ["unverified"]
+    not_computable = answer([AnswerBlock(kind="calculation", text="x", calculation_id="calc-1")], calcs=[calc("not_computable")])
+    assert kinds(not_computable) == ["unverified"]
+    no_inputs = answer([AnswerBlock(kind="calculation", text="x", calculation_id="calc-1")], calcs=[calc(with_inputs=False)])
+    assert kinds(no_inputs) == ["unverified"]
+
+
+def test_interpretation_is_never_promoted_to_fact_even_with_citations():
+    a = answer([AnswerBlock(kind="interpretation", text="x", citation_labels=["E1"])], [cite("E1")])
+    assert kinds(a) == ["interpretation"]
+
+
+def test_contradiction_with_fewer_than_two_sources_is_marked_unconfirmed():
+    one = audit_answer(answer([AnswerBlock(kind="contradiction", text="x", citation_labels=["E1"])], [cite("E1")])).blocks[0]
+    assert one.effective == "contradiction" and one.notes
+    two = audit_answer(answer([AnswerBlock(kind="contradiction", text="x", citation_labels=["E1", "E2"])], [cite("E1"), cite("E2")])).blocks[0]
+    assert not two.notes
+
+
+def test_missing_evidence_is_kept_and_counts_are_reported():
+    a = answer([AnswerBlock(kind="missing_evidence", text="none"), AnswerBlock(kind="fact", text="y")])
+    audited = audit_answer(a)
+    assert audited.counts == {"missing_evidence": 1, "unverified": 1} and audited.has_unverified

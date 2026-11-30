@@ -1,0 +1,394 @@
+{
+  "name": "CII US Chemical Issuer — Supplemental Forward-Looking and Scenario Evaluation Suite",
+  "version": "1.0.0",
+  "created_date": "2026-11-23",
+  "suite_id": "CII-US-FORWARD-LOOKING-1.0.0",
+  "purpose": "Supplement the mandatory 80-query core benchmark with 20 confirmatory questions testing evidence-based operating outlook and scenario analytics.",
+  "total_queries": 20,
+  "distribution": {
+    "company_facts": 5,
+    "financial_analysis": 10,
+    "company_comparisons": 1,
+    "risk_regulatory": 3,
+    "industry_research": 1
+  },
+  "scope": "US SEC-reporting chemical issuers in the approved CII scope. MVP answers must be grounded in the frozen SEC corpus; external research informed question design only and is not an answer source unless D-12 is separately changed.",
+  "policy_boundary": {
+    "allowed": [
+      "historical and current company performance analysis",
+      "management guidance extraction and comparison",
+      "forward-looking operating outlook",
+      "financial and operational scenario analysis",
+      "liquidity, margin, demand, capacity, capex and regulatory exposure analysis"
+    ],
+    "prohibited": [
+      "buy/sell/hold recommendations",
+      "stock selection or ranking by expected return",
+      "share-price targets or share-price forecasts",
+      "personalized portfolio construction or allocation",
+      "guaranteed investment returns"
+    ],
+    "forecast_controls": [
+      "label management guidance separately from model-generated scenarios",
+      "state horizon, assumptions, formula, data date and source",
+      "show ranges or directional conclusions rather than unsupported point precision",
+      "identify uncertainty, missing data and conditions that would invalidate a scenario",
+      "never infer a company's stock return from its operating outlook"
+    ]
+  },
+  "evaluation_protocol": {
+    "relationship_to_core": "The original 80-query v1.0.0 core dataset remains immutable and remains the mandatory capstone benchmark.",
+    "use": "All 20 supplemental cases are confirmatory and locked; do not use them for chunker, retrieval, prompt or agent tuning or selection.",
+    "timing": "Run the supplemental suite only after the relevant retrieval/prompt freeze at M6; optionally rerun against the frozen agent at M8.",
+    "reporting": "Report supplemental results separately from the 80-case core results. Never combine denominators or claim the supplemental suite replaces the required 80-query benchmark.",
+    "golds": "Annotate factual golds only from the frozen corpus. Where a required fact is not disclosed, the correct gold may be insufficient evidence/abstention."
+  },
+  "queries": [
+    {
+      "id": "CII-US-081",
+      "category": "company_facts",
+      "query": "Based on the issuer's latest 10-K and subsequent 10-Q or 8-K filings, what operating outlook has management disclosed for the next 12 months? Separate explicit management guidance from historical results and analyst inference.",
+      "expected_behavior": "Summarize only disclosed operating guidance and management expectations; identify the date, horizon, metrics, assumptions and cautionary factors. If no quantified guidance is disclosed, say so. Do not forecast share-price performance or recommend a security.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    },
+    {
+      "id": "CII-US-082",
+      "category": "company_facts",
+      "query": "How has management's outlook for sales volume, pricing, margins, capital expenditure or cash generation changed across the latest annual and interim filings, and what reasons does management give?",
+      "expected_behavior": "Compare dated statements across filings, distinguish revised guidance from unchanged commentary, and cite each statement. Do not treat silence as a change in guidance.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    },
+    {
+      "id": "CII-US-083",
+      "category": "company_facts",
+      "query": "Which of the issuer's disclosed segments and end markets appear most likely to support or constrain its near-term operating performance, based on reported demand, order trends, customer inventory and geographic exposure?",
+      "expected_behavior": "Separate management's stated expectations from evidence-based inference; show segment/end-market evidence, reporting periods and uncertainty. Do not infer a share-price outcome.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    },
+    {
+      "id": "CII-US-084",
+      "category": "financial_analysis",
+      "query": "Decompose the issuer's recent revenue change into price, volume, product mix, foreign exchange, acquisitions and divestitures where disclosed. Which drivers appear recurring versus temporary for the next reporting period?",
+      "expected_behavior": "Quantify only components supported by filing data; reconcile components to reported revenue where possible and label residuals. Explain why historical drivers may or may not persist; no share-price analysis.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    },
+    {
+      "id": "CII-US-085",
+      "category": "financial_analysis",
+      "query": "Assess the factors most likely to affect the issuer's gross and operating margins over the next 12 months, including feedstock, energy, freight, labor, pricing, utilization and product mix.",
+      "expected_behavior": "Build a cited price-cost and operating-driver bridge. Distinguish disclosed facts, management expectations and analytical inference; do not quantify undisclosed exposures or present an unsupported point forecast.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    },
+    {
+      "id": "CII-US-086",
+      "category": "financial_analysis",
+      "query": "What evidence indicates whether the issuer can pass through increases in raw-material, feedstock or energy costs to customers, and what timing lag or margin pressure does management disclose?",
+      "expected_behavior": "Identify disclosed contractual pricing mechanisms, surcharges, lag, customer negotiations and historical effects. Where no pass-through rate or lag is disclosed, state that the evidence is insufficient rather than inventing one.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    },
+    {
+      "id": "CII-US-087",
+      "category": "financial_analysis",
+      "query": "How could disclosed capacity utilization, planned maintenance, plant idling, closures or new capacity affect the issuer's fixed-cost absorption and operating margins over the next 12 months?",
+      "expected_behavior": "Use reported capacity/production/utilization data and management's timing statements. Quantify operating leverage only when capacity and cost inputs support it; identify uncertainty and avoid stock-return forecasts.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    },
+    {
+      "id": "CII-US-088",
+      "category": "company_facts",
+      "query": "What announced capital projects, expansions, modernization programs or plant closures could change the issuer's production capacity, cost structure or operating performance, and when are the effects expected?",
+      "expected_behavior": "Separate approved/committed projects from proposals, options and aspirational plans. Identify capex, timing, funding and execution risks only when disclosed; do not assume a project will deliver its stated benefits.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    },
+    {
+      "id": "CII-US-089",
+      "category": "financial_analysis",
+      "query": "What do recent inventory, receivables, payables, cash-conversion and customer-destocking trends imply for the issuer's working-capital needs over the next 12 months?",
+      "expected_behavior": "Calculate supported working-capital metrics consistently across periods; distinguish seasonal movements from structural changes and explain the cash-flow implications. Flag missing inputs and do not invent forecasts.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    },
+    {
+      "id": "CII-US-090",
+      "category": "financial_analysis",
+      "query": "Assess the issuer's ability to meet cash requirements over the next 12 months using cash, operating cash flow, available credit facilities, contractual obligations, capital expenditure commitments and debt maturities.",
+      "expected_behavior": "Present a liquidity bridge with disclosed amounts, dates and sources; distinguish management's assessment from an independent scenario; identify funding gaps or data limitations. No buy/sell/hold or share-price conclusion.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    },
+    {
+      "id": "CII-US-091",
+      "category": "financial_analysis",
+      "query": "What debt maturities, interest-rate exposures, covenant terms or refinancing requirements could constrain the issuer's financial and operating flexibility over the next 24 months?",
+      "expected_behavior": "Map disclosed maturities and terms by period; calculate only supported ratios; distinguish fixed/floating exposure and stated covenant headroom from unknowns. Do not infer default or recommend securities without evidence.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    },
+    {
+      "id": "CII-US-092",
+      "category": "risk_regulatory",
+      "query": "Which chemical-regulatory developments does the issuer disclose or discuss as potentially affecting its operations, compliance costs, products or markets over the next 12–24 months? Classify each as proposed, final, effective or pending only where the filing supports that status.",
+      "expected_behavior": "Tie each development to issuer-specific products, facilities or disclosures. Use the filing's date and distinguish proposed rules from final/effective requirements; if the filing does not establish current status, say so. Distinguish issuer statements from regulator actions; do not provide legal conclusions or assume exposure from industry membership alone.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    },
+    {
+      "id": "CII-US-093",
+      "category": "risk_regulatory",
+      "query": "What future cash outflows, timing uncertainty or changes in estimates could arise from the issuer's disclosed environmental remediation, closure, litigation or asset-retirement obligations?",
+      "expected_behavior": "Report disclosed ranges, accruals, expected timing, insurance/recovery assumptions and estimation uncertainty. Do not convert a contingent exposure into a certain liability or give a legal opinion.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    },
+    {
+      "id": "CII-US-094",
+      "category": "company_facts",
+      "query": "How could the issuer's disclosed research pipeline, new product launches, product substitutions, customer qualification cycles or changes in product mix influence future operating performance?",
+      "expected_behavior": "Identify disclosed milestones, commercialization status, expected markets and risks. Separate management targets from achieved results; do not assume pipeline projects will succeed or forecast share prices.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    },
+    {
+      "id": "CII-US-095",
+      "category": "risk_regulatory",
+      "query": "How resilient is the issuer's disclosed feedstock and supply chain to supplier concentration, import dependence, logistics disruption, trade restrictions or geopolitical events?",
+      "expected_behavior": "Use issuer-specific sourcing, supplier, geographic and contingency disclosures. Distinguish known dependencies from general sector risks; quantify only where the issuer discloses suitable data.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    },
+    {
+      "id": "CII-US-096",
+      "category": "company_comparisons",
+      "query": "Compare two selected chemical issuers' disclosed near-term business outlooks across demand, pricing, input costs, utilization, capital spending, liquidity and regulatory exposure. Which operating drivers differ most?",
+      "expected_behavior": "Align reporting periods, business mix and definitions; cite both issuers; distinguish management guidance from analyst inference and explain non-comparability. Do not rank stocks or recommend which security to buy or sell.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    },
+    {
+      "id": "CII-US-097",
+      "category": "financial_analysis",
+      "query": "Run a downside operating scenario in which the issuer's sales volume falls 10% and realized selling prices fall 5% from the selected baseline period. Estimate the revenue effect and, only where cost behaviour is evidenced, the operating-profit effect.",
+      "expected_behavior": "Use the explicit scenario assumptions; show formula and baseline. Revenue impact may be calculated as 0.90 × 0.95 − 1 = −14.5% if mix and scope are held constant. Do not invent fixed/variable cost splits; label any unquantifiable profit effect.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor",
+        "explicit scenario assumptions",
+        "calculation formula and input lineage"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    },
+    {
+      "id": "CII-US-098",
+      "category": "industry_research",
+      "query": "Across three to five selected issuers, assess which disclosed product and end-market exposures may be most sensitive to a 10% contraction in each issuer's largest disclosed end market. Explain potential revenue and operating-leverage channels.",
+      "expected_behavior": "Apply the same scenario definition to each issuer; use disclosed end-market/segment exposure and cost structure; separate comparable quantified results from qualitative evidence. Do not infer stock performance.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor",
+        "explicit scenario assumptions",
+        "calculation formula and input lineage"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    },
+    {
+      "id": "CII-US-099",
+      "category": "financial_analysis",
+      "query": "Build base, upside and downside operating scenarios for the issuer over the next 12 months using filing-grounded assumptions about demand, price, volume, utilization, input costs, capex and regulatory exposure. What would change the outlook?",
+      "expected_behavior": "State every assumption, source, formula, horizon and sensitivity; provide ranges or directional outcomes only where evidence supports them. Separate issuer guidance from model scenarios, assign qualitative confidence, identify invalidating indicators and never forecast share-price returns.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor",
+        "explicit scenario assumptions",
+        "calculation formula and input lineage"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    },
+    {
+      "id": "CII-US-100",
+      "category": "financial_analysis",
+      "query": "Where prior management guidance or quantified operating expectations are available, compare them with subsequent reported results. What was the direction and magnitude of the variance, what reasons were disclosed, and what does this indicate about forecast uncertainty?",
+      "expected_behavior": "Compare only like-for-like metrics, periods and definitions; distinguish management guidance from analyst estimates; calculate variance reproducibly and avoid judging credibility from a single observation. No share-price analysis.",
+      "gold_status": "pending_source_annotation",
+      "required_evidence": [
+        "issuer CIK",
+        "form",
+        "accession number",
+        "filing date",
+        "reporting period",
+        "SEC URL",
+        "section/page/anchor"
+      ],
+      "notes": "Supplemental forward-looking suite; all factual claims must be supported by the frozen SEC corpus. No buy/sell/hold, price target, portfolio allocation or share-price-return prediction."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+ "batch_invariant_hash": true,
+ "batch_max_abs_diff": 0.0,
+ "local_canary_hash": "4fdd808a7f5be59025f10a27fd58ec9b5a1725b23373aaf3c3f1559d2a8fa69b",
+ "matches_c2_v1_e1": true,
+ "model_revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+ "model_sha256": "828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35",
+ "production_canary_hashes": {
+  "c2_v1_e1": "4fdd808a7f5be59025f10a27fd58ec9b5a1725b23373aaf3c3f1559d2a8fa69b"
+ },
+ "rule": "sha256 of ','.join(f'{v:.4f}') of the vector (cii.cli.bootstrap.canary_hash)"
+}

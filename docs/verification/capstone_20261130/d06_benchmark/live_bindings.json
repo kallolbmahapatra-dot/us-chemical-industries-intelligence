@@ -1,0 +1,273 @@
+{
+ "instances": [
+  {
+   "case_id": "L01_company_albemarle_lithium",
+   "ciks": [
+    "0000915913"
+   ],
+   "gold_chunk_ids": [
+    "07ff3a92-9492-5665-9671-82e3de1446d2",
+    "2521b35f-a769-5417-aca5-47d510b63ba0",
+    "41bf4514-b65f-516c-8016-1c4695514482",
+    "56050fcf-a8ee-5bb7-b7bb-a5bae45bf302",
+    "981d12ef-c709-59d7-bccf-2c052b742cf5",
+    "bee3d40b-5dfc-5dba-b59c-48bc26c68177",
+    "bf7be2f5-d79f-50e4-83ad-e4ef3b8bc7a7"
+   ],
+   "query": "What are the main risks Albemarle describes for its lithium business?",
+   "verified_citations": 5
+  },
+  {
+   "case_id": "L02_industry_environmental",
+   "ciks": [
+    "0000002969",
+    "0000016040",
+    "0000031462",
+    "0000074303",
+    "0000094049",
+    "0000915389",
+    "0001262823",
+    "0001306830",
+    "0001627223"
+   ],
+   "gold_chunk_ids": [
+    "25435f71-4b1d-5101-b175-a27d1fc2f4e6",
+    "3cd122a7-87cb-52d0-8e80-9f68f8a2ef8d",
+    "49b59456-d1c6-50db-85fc-c30bab725ba9",
+    "8599444a-2d74-5eb4-ac5e-bfa67943551b",
+    "913f09d1-27b5-5d6b-acd5-3149c91f9a7e",
+    "a99c7b43-a438-51b8-82e6-7f3d7855dd22",
+    "b80c0cfb-208d-56ff-b5b3-a0755a19a259",
+    "c010a4e0-737e-573b-b130-2965b4901fee",
+    "c0b3779a-672c-54dc-89da-0811b7e183ce",
+    "c3bdc44d-cf82-5271-9b45-b90d5a8f2ee5"
+   ],
+   "query": "What environmental remediation obligations and regulatory risks do chemical companies describe?",
+   "verified_citations": 9
+  },
+  {
+   "case_id": "L03_process_cf_feedstock",
+   "ciks": [
+    "0001324404"
+   ],
+   "gold_chunk_ids": [
+    "0820f1bf-d526-551a-92a6-d80941c66dbf",
+    "45ff7734-b840-51c8-8547-b2a4a797c945",
+    "8b5815b9-a481-5f2c-bbcf-84a409ae81ea",
+    "a15593f5-4b7f-50ac-a928-714cf8ed3f17",
+    "b4f5121a-2711-52a8-a3fb-2ce6cd0a3594"
+   ],
+   "query": "What is the principal feedstock CF Industries uses to produce ammonia, and how do its costs affect the business?",
+   "verified_citations": 4
+  },
+  {
+   "case_id": "L05_compare_dow_eastman",
+   "ciks": [
+    "0001751788"
+   ],
+   "gold_chunk_ids": [
+    "02550ea3-86a2-5d13-9523-e7dab04579b1",
+    "328fd2ac-4344-5dad-9ddd-871a13b5b295",
+    "3630b162-56c0-596a-91c5-1ea62a8cdd5d",
+    "60204496-de4e-599b-a18a-9eaa9df116cb",
+    "61ed1d91-c510-52d9-a19f-cf4bc1fa8e7e",
+    "6bffa723-6b20-54bc-a917-eb4d3eed9c12",
+    "8cc8964a-e1ff-5710-9ee0-66e9e54d183e",
+    "a2701ebc-1cb7-5d3b-a7eb-7c756dc6a249",
+    "a542d864-bcd4-5f93-a8ef-b7eef735988c",
+    "a76cddec-bd08-5a7a-8838-fd3f7f836932",
+    "a95657e0-ba05-552c-9d2c-ca7ae0789087",
+    "bd76cfef-bba7-5248-90e5-4bf390b92f0a",
+    "c096c962-53f2-5a23-ae44-4181fa5d3695",
+    "d61a911f-8a9a-5953-b528-5ac07a38f2c2",
+    "f83b26ac-94a4-58cb-83e0-e171dc5e5765"
+   ],
+   "query": "Compare total revenue and net income of Dow and Eastman for fiscal year 2025.",
+   "verified_citations": 8
+  },
+  {
+   "case_id": "L08_historical_westlake_revenue",
+   "ciks": [
+    "0001262823"
+   ],
+   "gold_chunk_ids": [
+    "00861c50-c33e-5ca3-b274-f88e74f743f7",
+    "00fb7755-0309-54ba-95ed-dcc44a5503d2",
+    "01e07627-0441-5612-b123-1fde18a00f02",
+    "03ad3874-e548-5db7-bc3f-8d9362937a27",
+    "067bfb33-ac20-57ed-8c39-71f065df3e90",
+    "074b9722-7362-5d87-b114-ac1468f36f54",
+    "0b004e40-37a7-5d1b-8848-1e6a4f9096c5",
+    "0cfd1587-9c49-5157-b7b8-9194eb34e58c",
+    "10741bd1-346b-5082-9b26-43a4e3a44d3a",
+    "10d78911-9b10-5502-9fb9-b37c6e4b5a15",
+    "19d9926e-a11d-5b14-8e46-cab93811edda",
+    "1bb08110-562b-52ee-83fe-dfe9503ab95c",
+    "1d8d6b31-58ca-5bc2-bd2d-4c3b773bad5d",
+    "1ff07a3c-ef75-5de7-876a-ec5d0e4d626e",
+    "217e88a0-f397-5979-ae7e-7526fd823a20",
+    "29705ba3-be23-51fe-8c7b-ed011718f22f",
+    "2b129a3e-ef1f-5985-82cd-e69059959e72",
+    "2cf046c3-9a84-5ee3-840d-57a4b3d968f2",
+    "30d348cf-281a-542a-b804-93539a32eb95",
+    "316f22cb-520a-5ca6-ac88-ccfca28cd570",
+    "35145738-de4f-5bc2-bcb7-64b38c0eeaac",
+    "3676fd6e-5324-527f-b50e-90520296f74a",
+    "3b1376e7-7160-5eb8-98e1-0a62b9a4b2be",
+    "3b978e2f-503b-5e3c-b9a3-e67a7785bb10",
+    "3c03f936-b221-566e-b7e2-49d43377271b",
+    "3e27d1e5-ec10-52eb-8191-ca72cb19a30e",
+    "4056c444-3957-548d-adc2-9e3b6779adbb",
+    "42b2ebdd-1c91-51a4-982d-8a4dbe0c0b70",
+    "4539fb5c-43ff-5e9c-ae92-f5c33208c815",
+    "45ecac30-4f94-5b2a-8dae-9d64f56abb67",
+    "46650d14-2173-5924-af4b-eac6bf81964c",
+    "503f5f20-fa21-53bf-a4cc-d82b687aaa7c",
+    "5a9748c3-7b41-58d9-987c-3606afd847ef",
+    "5ab8bb6e-07fe-5508-9e33-4012d176cd74",
+    "5d390782-49ef-5f73-b0c5-331135ac551f",
+    "5dd4f264-01a0-54ff-a665-b37e8d19254e",
+    "6792b0f2-9a04-51a5-a352-2e4473265c51",
+    "6a1b1881-9730-5fbb-b6c2-9040bd252339",
+    "6b65a476-73c1-59e8-a339-17fd977bf26d",
+    "78336682-0302-5b3a-a467-54fd69449488",
+    "7aedd7aa-5425-5bbf-bae2-41830e3a3ac2",
+    "7b6c777b-b0ce-57cb-8e8b-9e4587e5b01f",
+    "7de88a69-26a9-5e6e-87d2-dfe08919ea0a",
+    "8833a50d-b5fd-511c-b9f3-447e5831403b",
+    "9db442e5-efd9-5527-8c34-1ba1d56c9b28",
+    "a0ff42de-09d1-5d9d-933e-3e25252d5c9c",
+    "a490f6a2-db72-57ba-bd1b-35158245c454",
+    "a71d291d-b563-5a46-a0a2-3d85f7a3d7ad",
+    "b1322b53-058d-5bd8-8a53-83c7289d5018",
+    "b2c1a655-0bc4-574f-a6f4-df730eabcab7",
+    "b3ffd39b-73ce-5777-8ba5-eae8fc1d66b9",
+    "b498951e-fcaa-51ba-a9de-2ac7dca3b2c6",
+    "c2d4a547-01bb-597d-a886-f800d0edca24",
+    "c32645fe-a842-5eb9-a6ed-3722b8e72450",
+    "c6815258-aaaf-5170-bc9e-2b0ecd70e90b",
+    "cbce94f4-dff7-5f9d-b965-d6fd013835a7",
+    "cd952234-46e6-561e-9968-15950e0fbdaa",
+    "cdd23503-3bf8-523a-826f-c194de4f3452",
+    "d511c5c0-ca2e-5aac-823c-ee88b8bd0c1b",
+    "d545adb1-cb58-57ae-b9d8-f0b0e7965432",
+    "deb16b79-1132-5f6b-b209-21f7784fa378",
+    "e0602ae7-1154-5d34-8ffc-f9ba76e13301",
+    "e1b51b81-659d-57c5-ac33-df2449d1b40d",
+    "e79f734d-bcf4-51a5-ae7c-8509101ae850",
+    "e9363e0b-0320-50dc-9770-76775b16f77a",
+    "eb86de1c-5988-5609-bb3a-4582605cad1b",
+    "edb4501c-0d54-5fa2-91a8-773752f024cf",
+    "ee6a2acd-4805-5ee0-9cac-27c2805691ad",
+    "efcdd4b3-1df0-5abb-b798-6629d5c268f1",
+    "f09aba5e-d6cd-5e0a-beae-7ead376546f9",
+    "f297bad4-254d-5b73-92ef-39ac63bed21c",
+    "f504a805-67e4-5e56-b501-41004c19ebfb",
+    "f6de0226-6ee3-5528-9460-9df562d677b0",
+    "f8f5ca07-24bb-5402-8be5-8f9c79d6a327",
+    "fb93dbe5-c2cc-5f21-85ff-a51cd84cf973",
+    "fe57ccbb-faa5-57ce-a0ff-8925d037fb5d"
+   ],
+   "query": "What was Westlake's revenue in fiscal 2018, and how does it compare with fiscal 2025?",
+   "verified_citations": 8
+  },
+  {
+   "case_id": "L09_historical_westlake_text",
+   "ciks": [
+    "0001262823"
+   ],
+   "gold_chunk_ids": [
+    "19213cb8-b0fe-5d0d-ab23-fd20128d2431",
+    "a462236c-a84e-5bc2-b9a6-3ca6b074c1f9",
+    "d5c217f1-3387-5e0f-b731-8fefd0a3913c"
+   ],
+   "query": "What did Westlake's 2018 annual report say about its main risk factors?",
+   "verified_citations": 3
+  },
+  {
+   "case_id": "L10_named_outside_scope",
+   "ciks": [
+    "0001751788"
+   ],
+   "gold_chunk_ids": [
+    "0195adfd-8f78-5df4-b350-2ff2dd659f4b",
+    "0231abb8-d2d0-5fae-ab6d-f4a22e21303a",
+    "02550ea3-86a2-5d13-9523-e7dab04579b1",
+    "59c8a1eb-f1df-5a46-97ae-1fbf03074385",
+    "5c990f88-ebac-521e-8a67-d00a1be2e7e4",
+    "7b60184d-6b5f-5ab2-9d01-87069e8a89a9",
+    "808d80a7-59ca-573a-835e-1d7dcd329a07",
+    "afa79425-34f6-54bf-9535-1059afddc975",
+    "bff7f2c6-5488-5fcd-baf8-89fe315ce41e",
+    "f5a1a0ed-6f5e-5727-8721-6e58ebed3f92"
+   ],
+   "query": "What does DuPont say about the separation of its electronics business?",
+   "verified_citations": 8
+  },
+  {
+   "case_id": "L11_insufficient_olin_crypto",
+   "ciks": [
+    "0000074303"
+   ],
+   "gold_chunk_ids": [
+    "09941b33-45c5-5f85-a57a-dadf10bf33b9",
+    "18f837eb-e19f-5e7a-856e-f8b38481e2ca",
+    "40db3ad8-fd9c-595d-b17a-71d408a1512e",
+    "4f4ff40f-26c8-5406-8e80-13331cf82e33",
+    "670eef27-48fc-5b23-b286-30c62e572f71",
+    "6de1bdd5-f55b-5a77-a7c8-71b9755e9e88",
+    "7a4b2c8c-5b04-531d-8398-ccac526ecb62",
+    "8784a03d-0bec-531b-932c-110c9d7855c5",
+    "c1c3d4f4-2d2d-5d2f-b4ca-2b3531a782b8",
+    "c2820061-54b9-5c0a-9e38-38397aeac8e6",
+    "ec11f04b-69d4-5bbe-b3b7-a28af524d0cb",
+    "f56cc1fd-9172-57dd-9b77-42a4b0160797"
+   ],
+   "query": "What does Olin say about its cryptocurrency mining operations?",
+   "verified_citations": 8
+  },
+  {
+   "case_id": "L12_qualifying_dupont_electronics",
+   "ciks": [
+    "0001666700"
+   ],
+   "gold_chunk_ids": [
+    "d06375a3-8fb3-5edd-8675-e8161fcba103",
+    "d6cfa144-c01e-51cf-948e-4fc1c4c017b6",
+    "f1e67892-e247-514a-a245-321f1fc9b2f9"
+   ],
+   "query": "Does DuPont still own its electronics business?",
+   "verified_citations": 2
+  },
+  {
+   "case_id": "L13_multi_feedstock",
+   "ciks": [
+    "0000074303",
+    "0001262823",
+    "0001751788"
+   ],
+   "gold_chunk_ids": [
+    "4ac2a373-0ec3-52d9-9b00-96ca36b614fe",
+    "53534b0b-5ba5-516f-8152-9ae55090755c",
+    "5883d707-b582-5bc4-b3fb-e73aa079a79b",
+    "f937bedb-6558-52c2-af13-a804971feff4"
+   ],
+   "query": "How do Dow, Westlake and Olin describe the impact of natural gas, ethane and energy costs on their businesses?",
+   "verified_citations": 3
+  },
+  {
+   "case_id": "L14_qualifying_chemours_pfas",
+   "ciks": [
+    "0001627223"
+   ],
+   "gold_chunk_ids": [
+    "1b2e48ab-096a-595a-8645-a8c899bd7e24",
+    "34ee9b4e-fea3-56ab-9417-05b93ff34cb5",
+    "6b946922-3948-56a2-bd9d-8cc1546ffb9c"
+   ],
+   "query": "How are PFAS-related liabilities shared between Chemours, DuPont and Corteva?",
+   "verified_citations": 3
+  }
+ ],
+ "partition": "live regression (acceptance only)"
+}

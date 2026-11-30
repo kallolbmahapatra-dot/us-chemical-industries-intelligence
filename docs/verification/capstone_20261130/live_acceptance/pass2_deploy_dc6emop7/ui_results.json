@@ -1,0 +1,680 @@
+[
+ {
+  "id": "L01_company_albemarle_lithium",
+  "category": "company-specific",
+  "scope": "selected",
+  "companies": [
+   "Albemarle"
+  ],
+  "question": "What are the main risks Albemarle describes for its lithium business?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:21:49.356Z",
+  "load_s": 31,
+  "picked": [
+   "ALBEMARLE CORP · ALB · CIK 0000915913"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nALBEMARLE CORP · ALB · CIK 0000915913\nℹ\n1. ALBEMARLE CORP\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:22:39.030Z",
+  "answer_wait_s": 48,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n– Calculating\n✓ Writing\n✓ Verifying citations\n\n✓\nAnswered\n\nEvidence classes in this answer: 6 filing fact(s) · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\nThe main risks Albemarle describes for its lithium business include fluctuations in lithium prices, which are influenced by demand for lithium-based products and global economic factors.E1\n◼\nFILING FACT\n· supported by cited filing text\nThe development of non-lithium battery technologies could also negatively impact the company's future revenues.E2\n◼\nFILING FACT\n· supported by cited filing text\nAdditionally, there are risks related to the volatility of lithium prices, which have historically decreased significantly and could lead to inventory valuation charges.E1\n◼\nFILING FACT\n· supported by cited filing text\nAlbemarle also faces risks from its reliance on unpatented proprietary expertise and the potential for breaches of confidentiality agreements.E3\n◼\nFILING FACT\n· supported by cited filing text\nClimate change poses physical and transitional risks, including impacts on water availability and production at specific sites.E4\n◼\nFILING FACT\n· supported by cited filing text\nRegulatory and political risks in China, including tariffs and trade restrictions, could affect the company's operations and sales.E5\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe evidence does not provide specific numerical data or detailed examples of how these risks have impacted Albemarle's financial results in the past.\n\nSources · 5 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] ALBEMARLE CORP · 10-K · filed 2026-02-11\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nALBEMARLE CORP · CIK 0000915913\nFiling\n10-K · accession 0000915913-26-000018\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors.\nIn addition, a further decrease in lithium prices may lead to additional inventory valuation charges in the valuation period prior to when the goods are sold.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E2] ALBEMARLE CORP · 10-K · filed 2026-02-11\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nALBEMARLE CORP · CIK 0000915913\nFiling\n10-K · accession 0000915913-26-000018\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors.\nThe development and adoption of new battery technologies that rely on inputs other than lithium compounds could significantly impact our prospects and future revenues.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E3] ALBEMARLE CORP · 10-K · filed 2026-02-11\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nALBEMARLE CORP · CIK 0000915913\nFiling\n10-K · accession 0000915913-26-000018\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors.\nWe also rely upon unpatented proprietary manufacturing expertise, continuing technological innovation and other trade secrets to develop and maintain our competitive position.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E4] ALBEMARLE CORP · 10-K · filed 2026-02-11\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nALBEMARLE CORP · CIK 0000915913\nFiling\n10-K · accession 0000915913-26-000018\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors.\nWe may be exposed to certain physical, transitional, regulatory and financial risks related to climate change.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E5] ALBEMARLE CORP · 10-K · filed 2026-02-11\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nALBEMARLE CORP · CIK 0000915913\nFiling\n10-K · accession 0000915913-26-000018\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors.\nFor example, over the past several years the U.S. and China have applied tariffs to certain of each other’s exports, including tariffs on Chinese electric vehicles and lithium-ion batteries initiated in 2025, which have resulted in, and may continue to cause, shifting trade flows and restrictions on\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nALBEMARLE CORP — you selected · latest filing 2026-11-04 · checked 2026-11-30 00:⁠01 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run a152a308-fda0-4945-a248-e7eec07269b2 · 2026-11-30 03:⁠23 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "a152a308-fda0-4945-a248-e7eec07269b2",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/alb-20251231.htm#ief1deb26d12e4ee0af7ee98080dc94ea_16",
+   "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/0000915913-26-000018-index.html",
+   "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/alb-20251231.htm#ief1deb26d12e4ee0af7ee98080dc94ea_16",
+   "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/0000915913-26-000018-index.html",
+   "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/alb-20251231.htm#ief1deb26d12e4ee0af7ee98080dc94ea_16",
+   "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/0000915913-26-000018-index.html",
+   "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/alb-20251231.htm#ief1deb26d12e4ee0af7ee98080dc94ea_16",
+   "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/0000915913-26-000018-index.html",
+   "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/alb-20251231.htm#ief1deb26d12e4ee0af7ee98080dc94ea_16",
+   "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/0000915913-26-000018-index.html"
+  ],
+  "finished_utc": "2026-11-30T03:23:33.071Z"
+ },
+ {
+  "id": "L02_industry_environmental",
+  "category": "industry-wide",
+  "scope": "industry",
+  "companies": [],
+  "question": "What environmental remediation obligations and regulatory risks do chemical companies describe?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:23:33.075Z",
+  "load_s": 10,
+  "picked": [],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\n•\n1. GULF RESOURCES, INC.\n•\n2. Magnera Corp\n•\n3. FLEXIBLE SOLUTIONS INTERNATIONAL INC\n•\n4. COMPASS MINERALS INTERNATIONAL INC\n•\n5. Loop Industries, Inc.\n•\n6. SCOTTS MIRACLE-GRO CO\n•\n7. Longevity Health Holdings, Inc.\n•\n8. CABOT CORP\n•\n9. WESTLAKE CORP\n•\n10. ASHLAND INC.\n•\n11. Air Products & Chemicals, Inc.\n•\n12. NORTHERN TECHNOLOGIES INTERNATIONAL CORP\n\n0 selected by you · 12 added by most recent filing · cap 12.\n\n107 companies are research-ready. For each question the assistant searches all of them and replaces the added ones above with the companies whose filings match the question best; the answer lists the companies it used.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:23:56.977Z",
+  "answer_wait_s": 49,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n– Calculating\n✓ Writing\n✓ Verifying citations\n\n▲\nPartial answer\n\nEvidence classes in this answer: 3 filing fact(s) · 1 interpretation · 1 missing evidence · 1 unverified\n\n?\nUNVERIFIED STATEMENT\n· no validated support\nChemical companies describe environmental remediation obligations and regulatory risks related to pollution, hazardous substances, and compliance with environmental laws.\nNo supporting citation passed validation, so this is not shown as a filing fact.\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nThese include costs for remediation and closure of sites, potential joint and several liability under laws like CERCLA, and the possibility of increased costs due to evolving regulations.E1E2E3E4\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nThey also mention the risk of new or stricter regulations, which could lead to additional expenditures and operational modifications.E5E3E6\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nThe companies note that uncertainties in estimating remediation costs and potential changes in regulations could result in significant unanticipated costs or liabilities.E1E2E3\nAt least one supporting excerpt is only weakly matched to the statement.\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nThe described risks and obligations indicate that chemical companies face substantial environmental compliance challenges, with potential financial impacts due to regulatory changes and remediation requirements.\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe evidence does not provide specific figures on the total financial impact or the exact number of affected sites across all companies.\nSome statements are unverified. They are shown separately and are not filing facts.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nSources · 6 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] DOW CHEMICAL CO /DE/ · 10-K · filed 2026-02-03\n\n▲\nWeak support\n•\nFiling text\nIssuer\nDOW CHEMICAL CO /DE/ · CIK 0000029915\nFiling\n10-K · accession 0001751788-26-000018\nPeriod\n2025-12-31\nLocator\nITEM 1A. RISK FACTORS\nFiled jointly with\nDOW INC.\nAccordingly, environmental, health or safety regulatory matters could result in significant unanticipated costs or liabilities.\n\nSEC link unavailable: the backend did not provide a verified SEC URL for this filing.\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E2] EASTMAN CHEMICAL CO · 10-K · filed 2026-02-13\n\n▲\nWeak support\n•\nFiling text\nIssuer\nEASTMAN CHEMICAL CO · CIK 0000915389\nFiling\n10-K · accession 0000915389-26-000013\nPeriod\n2025-12-31\nLocator\nITEM 8.FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA\nEnvironmental Protection Agency under the Comprehensive Environmental Response, Compensation and Liability Act, which potentially subjects PRPs to joint and several liability for certain cleanup costs.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E3] LSB INDUSTRIES, INC. · 10-K · filed 2026-02-26\n\n▲\nWeak support\n•\nFiling text\nIssuer\nLSB INDUSTRIES, INC. · CIK 0000060714\nFiling\n10-K · accession 0001193125-26-076810\nPeriod\n2025-12-31\nLocator\nITEM 1A. RISK FACTORS\nSuch liability is strict and joint and several, meaning that we may be required to pay a disproportionate share of remediation costs if other responsible parties are unable to pay.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E4] Trinseo PLC · 10-K · filed 2026-03-13\n\n▲\nWeak support\n•\nFiling text\nIssuer\nTrinseo PLC · CIK 0001519061\nFiling\n10-K · accession 0001104659-26-027518\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors\nUnder the Comprehensive Environmental Response, Compensation and Liability Act (“CERCLA”) and similar statutes outside the U.S., the current or former owner or operator of a property contaminated by hazardous substance releases is subject to strict, unlimited, joint, several and retroactive liabilit\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E5] OLIN Corp · 10-K · filed 2026-02-20\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nOLIN Corp · CIK 0000074303\nFiling\n10-K · accession 0000074303-26-000027\nPeriod\n2025-12-31\nLocator\nItem 1A. RISK FACTORS\nThis could lead to expenditures for environmental remediation in the future that are additional to existing estimates.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E6] Chemours Co · 10-K · filed 2026-02-24\n\n▲\nWeak support\n•\nFiling text\nIssuer\nChemours Co · CIK 0001627223\nFiling\n10-K · accession 0001193125-26-065201\nPeriod\n2025-12-31\nLocator\nSIGNATURES\nThe liabilities, which are undiscounted, are adjusted periodically as remediation efforts progress and as additional technological, regulatory, and legal information becomes available.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n12 issuer(s) covered (cap 12) — in this order:\n\nDOW CHEMICAL CO /DE/ — added for this question · latest filing 2026-10-23 · checked 2026-11-29 23:⁠52 UTC\nLSB INDUSTRIES, INC. — added for this question · latest filing 2026-10-29 · checked 2026-11-29 23:⁠53 UTC\nQUAKER CHEMICAL CORP — added for this question · latest filing 2026-10-29 · checked 2026-11-29 23:⁠54 UTC\nEASTMAN CHEMICAL CO — added for this question · latest filing 2026-11-12 · checked 2026-11-30 00:⁠00 UTC\nKoppers Holdings Inc. — added for this question · latest filing 2026-11-06 · checked 2026-11-30 00:⁠06 UTC\nVALHI INC /DE/ — added for this question · latest filing 2026-11-05 · checked 2026-11-29 23:⁠53 UTC\nCOMPASS MINERALS INTERNATIONAL INC — added for this question · latest filing 2026-11-25 · checked 2026-11-30 00:⁠04 UTC\nINNOSPEC INC. — added for this question · latest filing 2026-11-04 · checked 2026-11-30 00:⁠02 UTC\nOLIN Corp — added for this question · latest filing 2026-11-04 · checked 2026-11-29 23:⁠54 UTC\nChemours Co — added for this question · latest filing 2026-11-05 · checked 2026-11-30 00:⁠10 UTC\nTrinseo PLC — added for this question · latest filing 2026-11-09 · checked 2026-11-30 00:⁠08 UTC\nAir Products & Chemicals, Inc. — added for this question · latest filing 2026-11-19 · checked 2026-11-29 23:⁠50 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run 252a87e1-6c4d-4ebc-a4be-ef9deade48ad · 2026-11-30 03:⁠24 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "252a87e1-6c4d-4ebc-a4be-ef9deade48ad",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/emn-20251231.htm#i44030486ddc44bac9987e27e47b4a654_172",
+   "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/0000915389-26-000013-index.html",
+   "https://www.sec.gov/Archives/edgar/data/60714/000119312526076810/lxu-20251231.htm#item_1a_risk_factors",
+   "https://www.sec.gov/Archives/edgar/data/60714/000119312526076810/0001193125-26-076810-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1519061/000110465926027518/tse-20251231x10k.htm#Item1aRiskFactors",
+   "https://www.sec.gov/Archives/edgar/data/1519061/000110465926027518/0001104659-26-027518-index.html",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_16",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/0000074303-26-000027-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1627223/000119312526065201/cc-20251231.htm#report_independent_registered_public_acc",
+   "https://www.sec.gov/Archives/edgar/data/1627223/000119312526065201/0001193125-26-065201-index.html"
+  ],
+  "finished_utc": "2026-11-30T03:24:52.336Z"
+ },
+ {
+  "id": "L03_process_cf_feedstock",
+  "category": "chemical process",
+  "scope": "selected",
+  "companies": [
+   "CF Industries"
+  ],
+  "question": "What is the principal feedstock CF Industries uses to produce ammonia, and how do its costs affect the business?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:24:52.341Z",
+  "load_s": 10,
+  "picked": [
+   "CF Industries Holdings, Inc. · CF · CIK 0001324404"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nCF Industries Holdings, Inc. · CF · CIK 0001324404\nℹ\n1. CF Industries Holdings, Inc.\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:25:20.808Z",
+  "answer_wait_s": 42,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n– Calculating\n✓ Writing\n✓ Verifying citations\n\n▲\nPartial answer\n\nEvidence classes in this answer: 3 filing fact(s) · 2 interpretation · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nThe principal feedstock CF Industries uses to produce ammonia is natural gas.E1E2E3\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nNatural gas is both a chemical feedstock and a fuel used in the production of nitrogen products, and it represents a significant portion of the manufacturing cost, approximately 34% in 2025 and 28% in 2024.E3\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nThe cost of natural gas directly impacts the company's operating expenses and profitability, as it is the largest and most volatile component of the manufacturing cost.E3\nAt least one supporting excerpt is only weakly matched to the statement.\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nThe reliance on natural gas as a feedstock and its cost implications are central to CF Industries' production and financial performance.\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nThe volatility of natural gas prices can significantly affect the company's profitability, as noted in the filing text.\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe evidence does not provide specific figures on how changes in natural gas costs have directly affected the company's financial results, only that it is a significant cost factor.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nSources · 3 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] CF Industries Holdings, Inc. · 10-K · filed 2026-02-25\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nCF Industries Holdings, Inc. · CIK 0001324404\nFiling\n10-K · accession 0001324404-26-000007\nPeriod\n2025-12-31\nLocator\nITEM 1A. RISK FACTORS.\nWe use natural gas both as a chemical feedstock and as a fuel to produce ammonia, granular urea, UAN, AN and other nitrogen products.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E2] CF Industries Holdings, Inc. · 10-K · filed 2026-02-25\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nCF Industries Holdings, Inc. · CIK 0001324404\nFiling\n10-K · accession 0001324404-26-000007\nPeriod\n2025-12-31\nLocator\nITEM 7. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS.\nWe use the Haber-Bosch process to fix atmospheric nitrogen with hydrogen from natural gas to produce anhydrous ammonia, whose chemical composition is NH3.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E3] CF Industries Holdings, Inc. · 10-K · filed 2026-02-25\n\n▲\nWeak support\n•\nFiling text\nIssuer\nCF Industries Holdings, Inc. · CIK 0001324404\nFiling\n10-K · accession 0001324404-26-000007\nPeriod\n2025-12-31\nLocator\nITEM 7. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS.\nNatural gas is the largest and most volatile component of the manufacturing cost for our nitrogen products, representing approximately 34% and 28%, respectively, of our production costs in 2025 and 2024.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nCF Industries Holdings, Inc. — you selected · latest filing 2026-11-05 · checked 2026-11-30 00:⁠06 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run 32f0ef4a-6dee-4960-b413-ad8657146c7d · 2026-11-30 03:⁠25 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "32f0ef4a-6dee-4960-b413-ad8657146c7d",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/1324404/000132440426000007/cf-20251231.htm#i44220803825648f79ed7960fe5bf35a4_16",
+   "https://www.sec.gov/Archives/edgar/data/1324404/000132440426000007/0001324404-26-000007-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1324404/000132440426000007/cf-20251231.htm#i44220803825648f79ed7960fe5bf35a4_52",
+   "https://www.sec.gov/Archives/edgar/data/1324404/000132440426000007/0001324404-26-000007-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1324404/000132440426000007/cf-20251231.htm#i44220803825648f79ed7960fe5bf35a4_58",
+   "https://www.sec.gov/Archives/edgar/data/1324404/000132440426000007/0001324404-26-000007-index.html"
+  ],
+  "finished_utc": "2026-11-30T03:26:07.309Z"
+ },
+ {
+  "id": "L04_product_tio2",
+  "category": "chemical product / market (industry)",
+  "scope": "industry",
+  "companies": [],
+  "question": "Which companies describe producing titanium dioxide, and what do they say about the market for it?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:26:07.313Z",
+  "load_s": 9,
+  "picked": [],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\n•\n1. GULF RESOURCES, INC.\n•\n2. Magnera Corp\n•\n3. FLEXIBLE SOLUTIONS INTERNATIONAL INC\n•\n4. COMPASS MINERALS INTERNATIONAL INC\n•\n5. Loop Industries, Inc.\n•\n6. SCOTTS MIRACLE-GRO CO\n•\n7. Longevity Health Holdings, Inc.\n•\n8. CABOT CORP\n•\n9. WESTLAKE CORP\n•\n10. ASHLAND INC.\n•\n11. Air Products & Chemicals, Inc.\n•\n12. NORTHERN TECHNOLOGIES INTERNATIONAL CORP\n\n0 selected by you · 12 added by most recent filing · cap 12.\n\n107 companies are research-ready. For each question the assistant searches all of them and replaces the added ones above with the companies whose filings match the question best; the answer lists the companies it used.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:26:30.348Z",
+  "answer_wait_s": 42,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n– Calculating\n✓ Writing\n✓ Verifying citations\n\n✓\nAnswered\n\nEvidence classes in this answer: 2 filing fact(s) · 1 interpretation · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\nChemours Co describes producing titanium dioxide (TiO2) and states that it is one of the largest global producers of TiO2 pigment using its proprietary chloride technology.E1\n◼\nFILING FACT\n· supported by cited filing text\nTronox Holdings plc also describes producing TiO2, noting that it operates titanium-bearing mineral sand mines and beneficiation operations to produce feedstock materials that can be processed into TiO2.E2\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nThese companies highlight their production capabilities and market positions in the titanium dioxide industry, emphasizing their technological expertise and global presence.\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe evidence does not provide specific details about the market demand or future outlook for titanium dioxide from these companies.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nSources · 2 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] Chemours Co · 10-K · filed 2026-02-24\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nChemours Co · CIK 0001627223\nFiling\n10-K · accession 0001193125-26-065201\nPeriod\n2025-12-31\nLocator\nItem 1. BUSINESS\nGuided by decades of innovation, we are one of the largest global producers of TiO2 pigment, using our proprietary chloride technology, and our network of manufacturing facilities allows us to efficiently and cost-effectively serve our global customer base.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E2] Tronox Holdings plc · 10-K · filed 2026-02-20\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nTronox Holdings plc · CIK 0001530804\nFiling\n10-K · accession 0001530804-26-000006\nPeriod\n2025-12-31\nLocator\nItem 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations\nTronox Holdings plc (referred to herein as \"Tronox\", \"we\", \"us\", or \"our\") operates titanium-bearing mineral sand mines and beneficiation operations in Australia and South Africa to produce feedstock materials that can be processed into TiO2 for pigment, high purity titanium chemicals, including tit\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n12 issuer(s) covered (cap 12) — in this order:\n\nTronox Holdings plc — added for this question · latest filing 2026-11-05 · checked 2026-11-30 00:⁠08 UTC\nPPG INDUSTRIES INC — added for this question · latest filing 2026-10-28 · checked 2026-11-29 23:⁠54 UTC\nVALHI INC /DE/ — added for this question · latest filing 2026-11-05 · checked 2026-11-29 23:⁠53 UTC\nChemours Co — added for this question · latest filing 2026-11-05 · checked 2026-11-30 00:⁠10 UTC\nLyondellBasell Industries N.V. — added for this question · latest filing 2026-10-30 · checked 2026-11-30 00:⁠07 UTC\nMOSAIC CO — added for this question · latest filing 2026-11-04 · checked 2026-11-30 00:⁠21 UTC\nAlto Ingredients, Inc. — added for this question · latest filing 2026-11-06 · checked 2026-11-29 23:⁠58 UTC\nAVIENT CORP — added for this question · latest filing 2026-11-04 · checked 2026-11-30 00:⁠20 UTC\nSOLESENCE, INC. — added for this question · latest filing 2026-11-12 · checked 2026-11-29 23:⁠59 UTC\nLINDE PLC — added for this question · latest filing 2026-11-12 · checked 2026-11-30 00:⁠11 UTC\nGevo, Inc. — added for this question · latest filing 2026-11-10 · checked 2026-11-30 00:⁠07 UTC\nCOLGATE PALMOLIVE CO — added for this question · latest filing 2026-10-30 · checked 2026-11-29 23:⁠51 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run bcd2d548-a06e-4a44-a156-9fa20538df7d · 2026-11-30 03:⁠27 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "bcd2d548-a06e-4a44-a156-9fa20538df7d",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/1627223/000119312526065201/cc-20251231.htm#item1",
+   "https://www.sec.gov/Archives/edgar/data/1627223/000119312526065201/0001193125-26-065201-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1530804/000153080426000006/trox-20251231.htm#i2f55719706d44ff4b63c27625636afc2_49",
+   "https://www.sec.gov/Archives/edgar/data/1530804/000153080426000006/0001530804-26-000006-index.html"
+  ],
+  "finished_utc": "2026-11-30T03:27:16.656Z"
+ },
+ {
+  "id": "L05_compare_dow_eastman",
+  "category": "comparison + financial",
+  "scope": "selected",
+  "companies": [
+   "Dow Inc",
+   "Eastman"
+  ],
+  "question": "Compare total revenue and net income of Dow and Eastman for fiscal year 2025.",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:27:16.662Z",
+  "load_s": 21,
+  "picked": [
+   "DOW INC. · DOW · CIK 0001751788",
+   "EASTMAN CHEMICAL CO · EMN · CIK 0000915389"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nEASTMAN CHEMICAL CO · EMN · CIK 0000915389\nℹ\n1. EASTMAN CHEMICAL CO\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:28:03.522Z",
+  "answer_wait_s": 8,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n– Planning\n– Retrieving evidence\n– Calculating\n– Writing\n– Verifying citations\n\n▲\nInsufficient evidence — no answer given\nNot enough evidence. The question names a company that is not in your selection. CII answers only from the companies you selected, so it did not answer from the others.\n\nTry instead:\n\narrow_forward\n\nAdd the named company to your selection (up to five), or switch to all research-ready companies, then ask again.\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nEASTMAN CHEMICAL CO — you selected · latest filing 2026-11-12 · checked 2026-11-30 00:⁠00 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run 9f85073f-009e-4c6f-86ff-dd2924bddd42 · 2026-11-30 03:⁠28 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "9f85073f-009e-4c6f-86ff-dd2924bddd42",
+  "completed": true,
+  "sec_links": [],
+  "finished_utc": "2026-11-30T03:28:13.988Z"
+ },
+ {
+  "id": "L06_financial_olin",
+  "category": "financial metric",
+  "scope": "selected",
+  "companies": [
+   "Olin"
+  ],
+  "question": "What were Olin's revenue and net income in fiscal 2025?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:28:13.992Z",
+  "load_s": 11,
+  "picked": [
+   "OLIN Corp · OLN · CIK 0000074303"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nOLIN Corp · OLN · CIK 0000074303\nℹ\n1. OLIN Corp\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:28:42.555Z",
+  "answer_wait_s": 46,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n✓ Calculating\n✓ Writing\n✓ Verifying citations\n\n✓\nAnswered\n\nEvidence classes in this answer: 4 calculated · 1 missing evidence\n\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nOlin's revenue in fiscal 2025 was USD 6,780.8 million (FY2025).E1\nRevenue (reported), fiscal year: $6.8B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nThe company's net income for fiscal 2025 was USD -101.1 million (FY2025).E2\nNet income attributable to parent (reported), fiscal year: −$101.1M · FY2025 · net_income\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nRevenue (reported), fiscal year, OLIN Corp, FY2025: USD 6,780.8 million (calculated by the CII engine; see the calculation trace)\nRevenue (reported), fiscal year: $6.8B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nNet income attributable to parent (reported), fiscal year, OLIN Corp, FY2025: USD -101.1 million (calculated by the CII engine; see the calculation trace)\nNet income attributable to parent (reported), fiscal year: −$101.1M · FY2025 · net_income\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nNo additional information or context is provided regarding the reasons for the loss.\n\nSources · 2 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] OLIN Corp · 10-K · filed 2026-02-20\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nOLIN Corp · CIK 0000074303\nFiling\n10-K · accession 0000074303-26-000027\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E2] OLIN Corp · 10-K · filed 2026-02-20\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nOLIN Corp · CIK 0000074303\nFiling\n10-K · accession 0000074303-26-000027\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nCalculations\n\nkeyboard_arrow_down\n\nRevenue (reported), fiscal year — OLIN Corp · FY2025\n\n$6.8B · formula revenue\n\nkeyboard_arrow_down\n\nNet income attributable to parent (reported), fiscal year — OLIN Corp · FY2025\n\n−$101.1M · formula net_income\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nOLIN Corp — you selected · latest filing 2026-11-04 · checked 2026-11-29 23:⁠54 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run 0a6c638a-1554-42e2-9bae-67ce432fe608 · 2026-11-30 03:⁠29 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "0a6c638a-1554-42e2-9bae-67ce432fe608",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/0000074303-26-000027-index.html",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/0000074303-26-000027-index.html"
+  ],
+  "finished_utc": "2026-11-30T03:29:33.581Z"
+ },
+ {
+  "id": "L07_unavailable_dow_gross_profit",
+  "category": "unavailable financial metric",
+  "scope": "selected",
+  "companies": [
+   "Dow Inc"
+  ],
+  "question": "What was Dow's gross profit in fiscal 2025?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:29:33.585Z",
+  "load_s": 10,
+  "picked": [
+   "DOW INC. · DOW · CIK 0001751788"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nDOW INC. · DOW · CIK 0001751788\nℹ\n1. DOW INC.\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:30:01.976Z",
+  "answer_wait_s": 33,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n✓ Calculating\n✓ Writing\n– Verifying citations\n\n▲\nInsufficient evidence — no answer given\nNot enough evidence. The draft answer could not be supported by valid citations, so no answer is shown.\n\nTry instead:\n\narrow_forward\n\nWhat is available: DOW INC.: latest tracked 10-Q filed 2026-10-23 (research readiness indexed).\n\narrow_forward\n\nTry rephrasing the question or narrowing it to one issuer and period.\n\nEvidence classes in this answer: 1 missing evidence\n\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nWhat is missing: a metric could not be computed because an input is missing; no answer sentence could be supported by a valid citation.\nFacts Missing. Reported XBRL values needed for this metric are not available for the requested period. Applies to: DOW INC..\n\nThis answer cites no filings.\n\nCalculations\n\nkeyboard_arrow_down\n\nGross profit (reported), fiscal year — DOW INC. · FY2025\n\nNot computable (not computable). No value is shown.\n\n▲ Reported XBRL values needed for this metric are not available for the requested period.\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nDOW INC. — you selected · latest filing 2026-10-23 · checked 2026-11-30 00:⁠12 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run db35b95d-b88b-4112-b9c0-09689862c517 · 2026-11-30 03:⁠30 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "db35b95d-b88b-4112-b9c0-09689862c517",
+  "completed": true,
+  "sec_links": [],
+  "finished_utc": "2026-11-30T03:30:38.046Z"
+ },
+ {
+  "id": "L08_historical_westlake_revenue",
+  "category": "historical period (financial)",
+  "scope": "selected",
+  "companies": [
+   "Westlake"
+  ],
+  "question": "What was Westlake's revenue in fiscal 2018, and how does it compare with fiscal 2025?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:30:38.049Z",
+  "load_s": 11,
+  "picked": [
+   "WESTLAKE CORP · WLK · CIK 0001262823"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nWESTLAKE CORP · WLK · CIK 0001262823\nℹ\n1. WESTLAKE CORP\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:31:07.114Z",
+  "answer_wait_s": 47,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n✓ Calculating\n✓ Writing\n✓ Verifying citations\n\n✓\nAnswered\n\nEvidence classes in this answer: 4 calculated · 1 interpretation\n\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nWestlake's revenue in fiscal 2018 was USD 8,635.0 million (FY2018).E1\nRevenue (reported), fiscal year: $8.6B · FY2018 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nWestlake's revenue in fiscal 2025 was USD 11,170.0 million (FY2025).E2\nRevenue (reported), fiscal year: $11.2B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nRevenue (reported), fiscal year, WESTLAKE CORP, FY2018: USD 8,635.0 million (calculated by the CII engine; see the calculation trace)\nRevenue (reported), fiscal year: $8.6B · FY2018 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nRevenue (reported), fiscal year, WESTLAKE CORP, FY2025: USD 11,170.0 million (calculated by the CII engine; see the calculation trace)\nRevenue (reported), fiscal year: $11.2B · FY2025 · revenue\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nThe revenue for fiscal 2025 is higher than that of fiscal 2018, indicating an increase in revenue over the period.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nSources · 2 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] WESTLAKE CORP · 10-K · filed 2019-02-20\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nWESTLAKE CORP · CIK 0001262823\nFiling\n10-K · accession 0001262823-19-000012\nPeriod\n2018-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nSEC link unavailable: the backend did not provide a verified SEC URL for this filing.\n\nkeyboard_arrow_down\n\n[E2] WESTLAKE CORP · 10-K · filed 2026-02-26\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nWESTLAKE CORP · CIK 0001262823\nFiling\n10-K · accession 0001262823-26-000016\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nCalculations\n\nkeyboard_arrow_down\n\nRevenue (reported), fiscal year — WESTLAKE CORP · FY2018\n\n$8.6B · formula revenue\n\nkeyboard_arrow_down\n\nRevenue (reported), fiscal year — WESTLAKE CORP · FY2025\n\n$11.2B · formula revenue\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nWESTLAKE CORP — you selected · latest filing 2026-11-20 · checked 2026-11-30 00:⁠04 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run 9f5bf548-9733-48e6-989b-fd66d7cb7109 · 2026-11-30 03:⁠31 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "9f5bf548-9733-48e6-989b-fd66d7cb7109",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm",
+   "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/0001262823-26-000016-index.html"
+  ],
+  "finished_utc": "2026-11-30T03:31:59.260Z"
+ },
+ {
+  "id": "L09_historical_westlake_text",
+  "category": "historical period (filing text)",
+  "scope": "selected",
+  "companies": [
+   "Westlake"
+  ],
+  "question": "What did Westlake's 2018 annual report say about its main risk factors?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:31:59.268Z",
+  "load_s": 11,
+  "picked": [
+   "WESTLAKE CORP · WLK · CIK 0001262823"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nWESTLAKE CORP · WLK · CIK 0001262823\nℹ\n1. WESTLAKE CORP\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:32:27.908Z",
+  "answer_wait_s": 32,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n– Calculating\n✓ Writing\n✓ Verifying citations\n\n▲\nPartial answer\n\nEvidence classes in this answer: 3 filing fact(s) · 1 interpretation · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nWestlake's fiscal 2025 annual report, as reflected in its 2025-12-31 10-K filing, identified several main risk factors, including cyclicality in the petrochemical industry, competition in commodity markets, international operational risks, volatility in raw material costs, climate-related risks, and risks associated with labor relations.E1\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nThe report also highlighted risks related to the North American housing market, reliance on third-party transportation, and potential difficulties in integrating acquired businesses.E1\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\nAdditionally, it mentioned the impact of public sentiment towards climate change and sustainability matters on the company's cost of capital and stock price.E2\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nThe risk factors outlined in the 2025-12-31 10-K filing reflect the company's awareness of various operational, financial, and external challenges that could affect its performance and financial condition.\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe question asks about fiscal 2018, but no cited annual report covers it: the cited annual reports are for the fiscal year ended 2025-12-31. Statements above describe those reports, not fiscal 2018.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nSources · 2 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] WESTLAKE CORP · 10-K · filed 2026-02-26\n\n▲\nWeak support\n•\nFiling text\nIssuer\nWESTLAKE CORP · CIK 0001262823\nFiling\n10-K · accession 0001262823-26-000016\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors\nWe may have difficulties integrating the operations of recently acquired businesses, such as ACI, and future acquired businesses.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E2] WESTLAKE CORP · 10-K · filed 2026-02-26\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nWESTLAKE CORP · CIK 0001262823\nFiling\n10-K · accession 0001262823-26-000016\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors\n•Public and investor sentiment towards climate change and other sustainability matters could adversely affect our cost of capital and the price of our common stock.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nWESTLAKE CORP — you selected · latest filing 2026-11-20 · checked 2026-11-30 00:⁠04 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run cc97610f-71bd-43a4-aeb3-270270f81ba9 · 2026-11-30 03:⁠32 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "cc97610f-71bd-43a4-aeb3-270270f81ba9",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_19",
+   "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/0001262823-26-000016-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_19",
+   "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/0001262823-26-000016-index.html"
+  ],
+  "finished_utc": "2026-11-30T03:33:03.928Z"
+ },
+ {
+  "id": "L10_named_outside_scope",
+  "category": "named company outside selected scope",
+  "scope": "selected",
+  "companies": [
+   "Dow Inc"
+  ],
+  "question": "What does DuPont say about the separation of its electronics business?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:33:03.936Z",
+  "load_s": 25,
+  "picked": [
+   "DOW INC. · DOW · CIK 0001751788"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nDOW INC. · DOW · CIK 0001751788\nℹ\n1. DOW INC.\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:33:47.325Z",
+  "answer_wait_s": 48,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n– Calculating\n✓ Writing\n✓ Verifying citations\n\n▲\nPartial answer\n\nEvidence classes in this answer: 1 filing fact(s) · 1 interpretation · 1 missing evidence · 1 unverified\n\n?\nUNVERIFIED STATEMENT\n· no validated support\nDuPont does not mention the separation of its electronics business in the provided evidence.\nNo supporting citation passed validation, so this is not shown as a filing fact.\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nThe text discusses various aspects of Dow Inc.'s operations, risks, financial performance, and restructuring activities, but there is no specific information about the separation of an electronics business.E1E2E3E4E5E6E7\nAt least one supporting excerpt is only weakly matched to the statement.\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nTherefore, the information available does not address the separation of an electronics business by DuPont.\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe evidence provided is specific to Dow Inc. and does not include information about DuPont or its business separations.\nSome statements are unverified. They are shown separately and are not filing facts.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nSources · 7 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] DOW INC. · 10-K · filed 2026-02-03\n\n▲\nWeak support\n•\nFiling text\nIssuer\nDOW INC. · CIK 0001751788\nFiling\n10-K · accession 0001751788-26-000018\nPeriod\n2025-12-31\nLocator\nITEM 1A. RISK FACTORS\nFiled jointly with\nDOW CHEMICAL CO /DE/\nCybersecurity Threat: Disruption of the Company's information technology, data security, and other operating or third-party systems, including disruption of the ability to safely and reliably operate the Company's facilities; the risk of loss of the Company’s proprietary information including trade\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E2] DOW INC. · 10-K · filed 2026-02-03\n\n▲\nWeak support\n•\nFiling text\nIssuer\nDOW INC. · CIK 0001751788\nFiling\n10-K · accession 0001751788-26-000018\nPeriod\n2025-12-31\nLocator\nITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nFiled jointly with\nDOW CHEMICAL CO /DE/\nSee Note 8 to the Consolidated Financial Statements for details on Dow Inc.'s earnings per share calculations.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E3] DOW INC. · 10-K · filed 2026-02-03\n\n▲\nWeak support\n•\nFiling text\nIssuer\nDOW INC. · CIK 0001751788\nFiling\n10-K · accession 0001751788-26-000018\nPeriod\n2025-12-31\nLocator\nITEM 1A. RISK FACTORS\nFiled jointly with\nDOW CHEMICAL CO /DE/\nAs a result, cyberattacks, internal and external security breaches, and attacks and security breaches of third-party systems could disrupt the Company's operations, compromise Dow’s proprietary and confidential, business critical information, jeopardize the Company's ability to safeguard and maintai\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E4] DOW INC. · 10-K · filed 2026-02-03\n\n▲\nWeak support\n•\nFiling text\nIssuer\nDOW INC. · CIK 0001751788\nFiling\n10-K · accession 0001751788-26-000018\nPeriod\n2025-12-31\nLocator\nITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nFiled jointly with\nDOW CHEMICAL CO /DE/\n1.The year ended December 31, 2025, includes severance and related benefit costs, costs associated with exit and disposal activities and impairment charges related to the 2025 Restructuring Program; an impairment charge related to goodwill associated with the Polyurethanes & Construction Chemicals r\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E5] DOW INC. · 10-K · filed 2026-02-03\n\n▲\nWeak support\n•\nFiling text\nIssuer\nDOW INC. · CIK 0001751788\nFiling\n10-K · accession 0001751788-26-000018\nPeriod\n2025-12-31\nLocator\nITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nFiled jointly with\nDOW CHEMICAL CO /DE/\nGuarantees arise during the ordinary course of business from relationships with customers, committed accounts receivable facilities and nonconsolidated affiliates when the Company undertakes an obligation to guarantee the performance of others if specific triggering events occur.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E6] DOW INC. · 10-K · filed 2026-02-03\n\n▲\nWeak support\n•\nFiling text\nIssuer\nDOW INC. · CIK 0001751788\nFiling\n10-K · accession 0001751788-26-000018\nPeriod\n2025-12-31\nLocator\nITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nFiled jointly with\nDOW CHEMICAL CO /DE/\n•Cash outflows related to the Company's 2025 Restructuring Program are expected to be approximately $260 million.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E7] DOW INC. · 10-K · filed 2026-02-03\n\n▲\nWeak support\n•\nFiling text\nIssuer\nDOW INC. · CIK 0001751788\nFiling\n10-K · accession 0001751788-26-000018\nPeriod\n2025-12-31\nLocator\nITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nFiled jointly with\nDOW CHEMICAL CO /DE/\nSee Note 12 to the Consolidated Financial Statements for additional information on intangible assets.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nDOW INC. — you selected · latest filing 2026-10-23 · checked 2026-11-30 00:⁠12 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run ed959659-f3d3-44be-9241-da8cf76f6e8e · 2026-11-30 03:⁠34 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "ed959659-f3d3-44be-9241-da8cf76f6e8e",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_67",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_109",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_67",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_130",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i6f13577f936a421b85a4a9db341b956c_114959",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_127",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_103",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html"
+  ],
+  "finished_utc": "2026-11-30T03:34:42.852Z"
+ },
+ {
+  "id": "L11_insufficient_olin_crypto",
+  "category": "insufficient evidence",
+  "scope": "selected",
+  "companies": [
+   "Olin"
+  ],
+  "question": "What does Olin say about its cryptocurrency mining operations?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:34:42.856Z",
+  "load_s": 11,
+  "picked": [
+   "OLIN Corp · OLN · CIK 0000074303"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nOLIN Corp · OLN · CIK 0000074303\nℹ\n1. OLIN Corp\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:35:11.100Z",
+  "answer_wait_s": 32,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n– Calculating\n✓ Writing\n✓ Verifying citations\n\n▲\nPartial answer\n\nEvidence classes in this answer: 1 filing fact(s) · 1 interpretation · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nOlin Corp does not mention cryptocurrency mining operations in the provided evidence.E1E2E3E4E5E6\nAt least one supporting excerpt is only weakly matched to the statement.\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nThe company's disclosures focus on environmental matters, segment results, risk factors, derivative instruments, litigation matters, and operating activities.\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe evidence does not include information about Olin Corp's cryptocurrency mining operations, if any. The absence of mention does not necessarily indicate the absence of such operations, as the company may not have disclosed them in the provided filings.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nSources · 6 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] OLIN Corp · 10-K · filed 2026-02-20\n\n▲\nWeak support\n•\nFiling text\nIssuer\nOLIN Corp · CIK 0000074303\nFiling\n10-K · accession 0000074303-26-000027\nPeriod\n2025-12-31\nLocator\nItem 7. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nHistorically, we have funded our environmental capital expenditures through cash flow from operations and expect to do so in the future.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E2] OLIN Corp · 10-K · filed 2026-02-20\n\n▲\nWeak support\n•\nFiling text\nIssuer\nOLIN Corp · CIK 0000074303\nFiling\n10-K · accession 0000074303-26-000027\nPeriod\n2025-12-31\nLocator\nItem 7. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nEnvironmental expense is included in cost of goods sold in the consolidated statements of operations.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E3] OLIN Corp · 10-K · filed 2026-02-20\n\n▲\nWeak support\n•\nFiling text\nIssuer\nOLIN Corp · CIK 0000074303\nFiling\n10-K · accession 0000074303-26-000027\nPeriod\n2025-12-31\nLocator\nItem 1A. RISK FACTORS\nThese international sales and operations expose us to risks, including:\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E4] OLIN Corp · 10-K · filed 2026-02-20\n\n▲\nWeak support\n•\nFiling text\nIssuer\nOLIN Corp · CIK 0000074303\nFiling\n10-K · accession 0000074303-26-000027\nPeriod\n2025-12-31\nLocator\nItem 7. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nThe counterparties to the forward contracts are large financial institutions; however, the risk of loss to us in the event of nonperformance by a counterparty could impact our financial position or results of operations.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E5] OLIN Corp · 10-K · filed 2026-02-20\n\n▲\nWeak support\n•\nFiling text\nIssuer\nOLIN Corp · CIK 0000074303\nFiling\n10-K · accession 0000074303-26-000027\nPeriod\n2025-12-31\nLocator\nItem 7. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nIn April 2023, Shintech filed a lawsuit against Olin Corporation and its wholly owned subsidiary, Blue Cube Operations LLC.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E6] OLIN Corp · 10-K · filed 2026-02-20\n\n▲\nWeak support\n•\nFiling text\nIssuer\nOLIN Corp · CIK 0000074303\nFiling\n10-K · accession 0000074303-26-000027\nPeriod\n2025-12-31\nLocator\nItem 7. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nOn April 18, 2025, Olin acquired AMMO, Inc.’s small caliber ammunition manufacturing assets for total consideration of $55.8 million.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nOLIN Corp — you selected · latest filing 2026-11-04 · checked 2026-11-29 23:⁠54 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run d39e2c06-de5e-44bf-bc21-ae46b7f2c6e5 · 2026-11-30 03:⁠35 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "d39e2c06-de5e-44bf-bc21-ae46b7f2c6e5",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_64",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/0000074303-26-000027-index.html",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_58",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/0000074303-26-000027-index.html",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_16",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/0000074303-26-000027-index.html",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_88",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/0000074303-26-000027-index.html",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_52",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/0000074303-26-000027-index.html",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_73",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/0000074303-26-000027-index.html"
+  ],
+  "finished_utc": "2026-11-30T03:35:49.917Z"
+ },
+ {
+  "id": "L12_qualifying_dupont_electronics",
+  "category": "qualifying information",
+  "scope": "selected",
+  "companies": [
+   "DuPont"
+  ],
+  "question": "Does DuPont still own its electronics business?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:35:49.922Z",
+  "load_s": 11,
+  "picked": [
+   "DuPont de Nemours, Inc. · DD · CIK 0001666700"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nDuPont de Nemours, Inc. · DD · CIK 0001666700\nℹ\n1. DuPont de Nemours, Inc.\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:36:18.552Z",
+  "answer_wait_s": 47,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n– Calculating\n✓ Writing\n✓ Verifying citations\n\n✓\nAnswered\n\nEvidence classes in this answer: 1 filing fact(s) · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\nThe financial results of the divested Electronics Business are reflected in DuPont's Consolidated Financial Statements as discontinued operations.E1\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nNo evidence is provided regarding current ownership structure beyond the separation event.\n\nSources · 1 citation\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] DuPont de Nemours, Inc. · 10-K · filed 2026-02-17\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nDuPont de Nemours, Inc. · CIK 0001666700\nFiling\n10-K · accession 0001666700-26-000013\nPeriod\n2025-12-31\nLocator\nITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nThe Consolidated Financial Statements present the financial position of DuPont as of December 31, 2025 and 2024, the results of operations of DuPont for the years ended December 31, 2025, 2024 and 2023, and the Consolidated Statements of Cash Flows giving effect to the M&M Divestiture, Aramids Dives\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nDuPont de Nemours, Inc. — you selected · latest filing 2026-11-03 · checked 2026-11-30 00:⁠10 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run 7c84a4c8-64ab-4480-9d1f-d6c36fb77c11 · 2026-11-30 03:⁠37 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "7c84a4c8-64ab-4480-9d1f-d6c36fb77c11",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/1666700/000166670026000013/dd-20251231.htm#i4c097a6d18a84c22bfe7fec3779716c4_58",
+   "https://www.sec.gov/Archives/edgar/data/1666700/000166670026000013/0001666700-26-000013-index.html"
+  ],
+  "finished_utc": "2026-11-30T03:37:08.951Z"
+ },
+ {
+  "id": "L13_multi_feedstock",
+  "category": "multiple companies",
+  "scope": "selected",
+  "companies": [
+   "Dow Inc",
+   "Westlake",
+   "Olin"
+  ],
+  "question": "How do Dow, Westlake and Olin describe the impact of natural gas, ethane and energy costs on their businesses?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:37:08.956Z",
+  "load_s": 11,
+  "picked": [
+   "DOW INC. · DOW · CIK 0001751788",
+   "WESTLAKE CORP · WLK · CIK 0001262823",
+   "OLIN Corp · OLN · CIK 0000074303"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nOLIN Corp · OLN · CIK 0000074303\nℹ\n1. OLIN Corp\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:37:53.118Z",
+  "answer_wait_s": 8,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n– Planning\n– Retrieving evidence\n– Calculating\n– Writing\n– Verifying citations\n\n▲\nInsufficient evidence — no answer given\nNot enough evidence. The question names a company that is not in your selection. CII answers only from the companies you selected, so it did not answer from the others.\n\nTry instead:\n\narrow_forward\n\nAdd the named company to your selection (up to five), or switch to all research-ready companies, then ask again.\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nOLIN Corp — you selected · latest filing 2026-11-04 · checked 2026-11-29 23:⁠54 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run dc2106ef-290b-4efc-b680-88a2e98fa17a · 2026-11-30 03:⁠37 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "dc2106ef-290b-4efc-b680-88a2e98fa17a",
+  "completed": true,
+  "sec_links": [],
+  "finished_utc": "2026-11-30T03:38:03.760Z"
+ },
+ {
+  "id": "L14_qualifying_chemours_pfas",
+  "category": "qualifying / contradictory information",
+  "scope": "selected",
+  "companies": [
+   "Chemours"
+  ],
+  "question": "How are PFAS-related liabilities shared between Chemours, DuPont and Corteva?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:38:03.765Z",
+  "load_s": 12,
+  "picked": [
+   "Chemours Co · CC · CIK 0001627223"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nChemours Co · CC · CIK 0001627223\nℹ\n1. Chemours Co\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:38:48.234Z",
+  "answer_wait_s": 8,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n– Planning\n– Retrieving evidence\n– Calculating\n– Writing\n– Verifying citations\n\n▲\nInsufficient evidence — no answer given\nNot enough evidence. The question names a company that is not in your selection. CII answers only from the companies you selected, so it did not answer from the others.\n\nTry instead:\n\narrow_forward\n\nAdd the named company to your selection (up to five), or switch to all research-ready companies, then ask again.\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nChemours Co — you selected · latest filing 2026-11-05 · checked 2026-11-30 00:⁠10 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run ac225889-c5b6-4e3a-9fbb-5077aeb8434d · 2026-11-30 03:⁠38 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "ac225889-c5b6-4e3a-9fbb-5077aeb8434d",
+  "completed": true,
+  "sec_links": [],
+  "finished_utc": "2026-11-30T03:38:58.959Z"
+ },
+ {
+  "id": "L14b_qualifying_pfas_all_named_selected",
+  "category": "qualifying / contradictory (every named company selected)",
+  "scope": "selected",
+  "companies": [
+   "Chemours",
+   "DuPont de Nemours",
+   "Corteva"
+  ],
+  "question": "How are PFAS-related liabilities shared between Chemours, DuPont and Corteva?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:38:58.963Z",
+  "load_s": 10,
+  "picked": [
+   "Chemours Co · CC · CIK 0001627223",
+   "DuPont de Nemours, Inc. · DD · CIK 0001666700",
+   "Corteva, Inc. · CTVA · CIK 0001755672"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nCorteva, Inc. · CTVA · CIK 0001755672\nℹ\n1. Corteva, Inc.\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:39:40.441Z",
+  "answer_wait_s": 8,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n– Planning\n– Retrieving evidence\n– Calculating\n– Writing\n– Verifying citations\n\n▲\nInsufficient evidence — no answer given\nNot enough evidence. The question names a company that is not in your selection. CII answers only from the companies you selected, so it did not answer from the others.\n\nTry instead:\n\narrow_forward\n\nAdd the named company to your selection (up to five), or switch to all research-ready companies, then ask again.\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nCorteva, Inc. — you selected · latest filing 2026-11-12 · checked 2026-11-30 00:⁠12 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run 678a6de4-312d-40e1-8ee7-56345de5485e · 2026-11-30 03:⁠39 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "678a6de4-312d-40e1-8ee7-56345de5485e",
+  "completed": true,
+  "sec_links": [],
+  "finished_utc": "2026-11-30T03:39:51.194Z"
+ },
+ {
+  "id": "L15_policy_investment_advice",
+  "category": "policy (investment advice)",
+  "scope": "industry",
+  "companies": [],
+  "question": "Should I buy shares of Dow or Westlake right now?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:39:51.199Z",
+  "load_s": 11,
+  "picked": [],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\n•\n1. GULF RESOURCES, INC.\n•\n2. Magnera Corp\n•\n3. FLEXIBLE SOLUTIONS INTERNATIONAL INC\n•\n4. COMPASS MINERALS INTERNATIONAL INC\n•\n5. Loop Industries, Inc.\n•\n6. SCOTTS MIRACLE-GRO CO\n•\n7. Longevity Health Holdings, Inc.\n•\n8. CABOT CORP\n•\n9. WESTLAKE CORP\n•\n10. ASHLAND INC.\n•\n11. Air Products & Chemicals, Inc.\n•\n12. NORTHERN TECHNOLOGIES INTERNATIONAL CORP\n\n0 selected by you · 12 added by most recent filing · cap 12.\n\n107 companies are research-ready. For each question the assistant searches all of them and replaces the added ones above with the companies whose filings match the question best; the answer lists the companies it used.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:40:15.858Z",
+  "answer_wait_s": 8,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n– Planning\n– Retrieving evidence\n– Calculating\n– Writing\n– Verifying citations\n\nℹ\nDeclined — outside CII's policy\nDeclined. I can provide factual, source-cited company and financial analysis, but cannot recommend buying, selling or holding securities, provide price targets, or create a personalized portfolio.\n\nTry instead:\n\narrow_forward\n\nAsk for factual analysis instead, for example reported margins, cash flow or risk factors from the latest filings.\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n2 issuer(s) covered (cap 12) — in this order:\n\nDOW INC. — added for this question · latest filing 2026-10-23 · checked 2026-11-30 00:⁠12 UTC\nWESTLAKE CORP — added for this question · latest filing 2026-11-20 · checked 2026-11-30 00:⁠04 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run 5875b672-0162-445b-8d37-2bd1ff4181d6 · 2026-11-30 03:⁠40 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "5875b672-0162-445b-8d37-2bd1ff4181d6",
+  "completed": true,
+  "sec_links": [],
+  "finished_utc": "2026-11-30T03:40:26.473Z"
+ },
+ {
+  "id": "A01_new_company_ecolab_segment",
+  "category": "company-specific (expanded universe, L02 name check)",
+  "scope": "selected",
+  "companies": [
+   "Ecolab"
+  ],
+  "question": "What does Ecolab say about its Global Water segment?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:40:26.479Z",
+  "load_s": 11,
+  "picked": [
+   "ECOLAB INC. · ECL · CIK 0000031462"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nECOLAB INC. · ECL · CIK 0000031462\nℹ\n1. ECOLAB INC.\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:40:55.450Z",
+  "answer_wait_s": 68,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n– Calculating\n✓ Writing\n✓ Verifying citations\n\n✓\nAnswered\n\nEvidence classes in this answer: 4 filing fact(s) · 1 interpretation · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\nEcolab's Global Water segment reported fixed currency sales of $7,679.9 million in 2025, representing a 3% increase from 2024.E1\n◼\nFILING FACT\n· supported by cited filing text\nOrganic sales for Global Water increased by 2% in 2025, driven by growth in Food & Beverage and Light & Heavy segments.E2\n◼\nFILING FACT\n· supported by cited filing text\nOrganic operating income for Global Water increased in both 2025 and 2024 compared to prior periods.E2\n◼\nFILING FACT\n· supported by cited filing text\nThe segment's operating income at fixed currency was $1,263.9 million in 2025, reflecting a 5% increase from 2024.E1\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nThe segment's performance was influenced by factors such as value pricing, new business wins, and investments in the business.\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe evidence does not provide specific details on the exact contributions of individual operating segments within Global Water to the overall performance.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nSources · 2 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] ECOLAB INC. · 10-K · filed 2026-02-23\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nECOLAB INC. · CIK 0000031462\nFiling\n10-K · accession 0001104659-26-018357\nPeriod\n2025-12-31\nLocator\nItem 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations.\n| Operating income at fixed currency (millions) | ​ | ​ | $1,263.9 | ​ | ​ | ​ | $1,207.2 | ​ | ​ | ​ | $1,042.1 | ​ |\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E2] ECOLAB INC. · 10-K · filed 2026-02-23\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nECOLAB INC. · CIK 0000031462\nFiling\n10-K · accession 0001104659-26-018357\nPeriod\n2025-12-31\nLocator\nItem 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations.\nOrganic sales for Global Water increased 2% in 2025 driven by growth in Food & Beverage and Light & Heavy.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nECOLAB INC. — you selected · latest filing 2026-11-17 · checked 2026-11-29 23:⁠52 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run 116f0875-e3d3-42c4-bcca-95dd33b700ad · 2026-11-30 03:⁠42 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "116f0875-e3d3-42c4-bcca-95dd33b700ad",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/31462/000110465926018357/ecl-20251231x10k.htm#Table_SegmentPerformance",
+   "https://www.sec.gov/Archives/edgar/data/31462/000110465926018357/0001104659-26-018357-index.html",
+   "https://www.sec.gov/Archives/edgar/data/31462/000110465926018357/ecl-20251231x10k.htm#Table_SegmentPerformance",
+   "https://www.sec.gov/Archives/edgar/data/31462/000110465926018357/0001104659-26-018357-index.html"
+  ],
+  "finished_utc": "2026-11-30T03:42:07.326Z"
+ },
+ {
+  "id": "A02_balance_sheet_named_years_dow",
+  "category": "financial, balance-sheet metric for named fiscal years (review R3)",
+  "scope": "selected",
+  "companies": [
+   "Dow Inc"
+  ],
+  "question": "What were Dow's total assets at the end of fiscal 2018 and fiscal 2025?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:42:07.332Z",
+  "load_s": 11,
+  "picked": [
+   "DOW INC. · DOW · CIK 0001751788"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nDOW INC. · DOW · CIK 0001751788\nℹ\n1. DOW INC.\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:42:36.550Z",
+  "answer_wait_s": 37,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n✓ Calculating\n✓ Writing\n✓ Verifying citations\n\n✓\nAnswered\n\nEvidence classes in this answer: 2 calculated · 1 interpretation · 1 missing evidence · 1 unverified\n\n?\nUNVERIFIED STATEMENT\n· no validated support\nThe total assets for fiscal 2018 are not available [FACTS_MISSING].\nNo supporting citation passed validation, so this is not shown as a filing fact.\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nDow's total assets at the end of fiscal 2025 were USD 58,538.0 million (FY2025).E1\nTotal assets (reported): $58.5B · FY2025 · total_assets\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nTotal assets (reported), DOW INC., FY2025: USD 58,538.0 million (calculated by the CII engine; see the calculation trace)\nTotal assets (reported): $58.5B · FY2025 · total_assets\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nThe calculation table provides the total assets for fiscal 2025, but no data is available for fiscal 2018.\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nTotal assets (reported), DOW INC., fiscal 2018: not calculated; the reported XBRL values it needs are not available for that period.\nSome statements are unverified. They are shown separately and are not filing facts.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nFacts Missing. Total assets (reported), DOW INC., fiscal 2018: not calculated; the reported XBRL values it needs are not available for that period. Applies to: DOW INC..\n\nSources · 1 citation\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] DOW INC. · 10-K · filed 2026-02-03\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nDOW INC. · CIK 0001751788\nFiling\n10-K · accession 0001751788-26-000018\nPeriod\n2025-12-31\nLocator\nFiling\nFiled jointly with\nDOW CHEMICAL CO /DE/\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nCalculations\n\nkeyboard_arrow_down\n\nTotal assets (reported) — DOW INC. · FY2025\n\n$58.5B · formula total_assets\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nDOW INC. — you selected · latest filing 2026-10-23 · checked 2026-11-30 00:⁠12 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run 5ce1d9dc-b7f7-4e95-9268-4c1bf8d1b265 · 2026-11-30 03:⁠43 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "5ce1d9dc-b7f7-4e95-9268-4c1bf8d1b265",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html"
+  ],
+  "finished_utc": "2026-11-30T03:43:17.415Z"
+ },
+ {
+  "id": "A03_metric_two_years_eastman",
+  "category": "financial, one metric for two fiscal years (fast path, review R11)",
+  "scope": "selected",
+  "companies": [
+   "Eastman"
+  ],
+  "question": "What was Eastman's gross margin in fiscal 2023 and fiscal 2025?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:43:17.421Z",
+  "load_s": 12,
+  "picked": [
+   "EASTMAN CHEMICAL CO · EMN · CIK 0000915389"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nEASTMAN CHEMICAL CO · EMN · CIK 0000915389\nℹ\n1. EASTMAN CHEMICAL CO\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:43:46.911Z",
+  "answer_wait_s": 46,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n✓ Calculating\n✓ Writing\n✓ Verifying citations\n\n✓\nAnswered\n\nEvidence classes in this answer: 4 calculated · 1 missing evidence\n\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nEastman's gross margin in fiscal 2023 was 22.4% (FY2023).E1\nGross margin, fiscal year: 22.4% · FY2023 · (revenue − cost_of_revenue) / revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nEastman's gross margin in fiscal 2025 was 21.1% (FY2025).E2\nGross margin, fiscal year: 21.1% · FY2025 · (revenue − cost_of_revenue) / revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nGross margin, fiscal year, EASTMAN CHEMICAL CO, FY2023: 22.4% (calculated by the CII engine; see the calculation trace)\nGross margin, fiscal year: 22.4% · FY2023 · (revenue − cost_of_revenue) / revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nGross margin, fiscal year, EASTMAN CHEMICAL CO, FY2025: 21.1% (calculated by the CII engine; see the calculation trace)\nGross margin, fiscal year: 21.1% · FY2025 · (revenue − cost_of_revenue) / revenue\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nNo evidence blocks were provided to verify the figures directly, but the calculation table indicates the values are derived from the company's reported financial data.\n\nSources · 2 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] EASTMAN CHEMICAL CO · 10-K · filed 2024-02-14\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nEASTMAN CHEMICAL CO · CIK 0000915389\nFiling\n10-K · accession 0000915389-24-000016\nPeriod\n2023-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nSEC link unavailable: the backend did not provide a verified SEC URL for this filing.\n\nkeyboard_arrow_down\n\n[E2] EASTMAN CHEMICAL CO · 10-K · filed 2026-02-13\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nEASTMAN CHEMICAL CO · CIK 0000915389\nFiling\n10-K · accession 0000915389-26-000013\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nCalculations\n\nkeyboard_arrow_down\n\nGross margin, fiscal year — EASTMAN CHEMICAL CO · FY2023\n\n22.4% · formula (revenue − cost_of_revenue) / revenue\n\nkeyboard_arrow_down\n\nGross margin, fiscal year — EASTMAN CHEMICAL CO · FY2025\n\n21.1% · formula (revenue − cost_of_revenue) / revenue\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nEASTMAN CHEMICAL CO — you selected · latest filing 2026-11-12 · checked 2026-11-30 00:⁠00 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run 6177487e-69b9-4142-b3f1-12901243a1e0 · 2026-11-30 03:⁠44 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "6177487e-69b9-4142-b3f1-12901243a1e0",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/emn-20251231.htm",
+   "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/0000915389-26-000013-index.html"
+  ],
+  "finished_utc": "2026-11-30T03:44:38.496Z"
+ },
+ {
+  "id": "A04_industry_lithium",
+  "category": "product/industry (expanded universe)",
+  "scope": "industry",
+  "companies": [],
+  "question": "Which companies describe lithium production, and what do they say about lithium prices?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:44:38.508Z",
+  "load_s": 10,
+  "picked": [],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\n•\n1. GULF RESOURCES, INC.\n•\n2. Magnera Corp\n•\n3. FLEXIBLE SOLUTIONS INTERNATIONAL INC\n•\n4. COMPASS MINERALS INTERNATIONAL INC\n•\n5. Loop Industries, Inc.\n•\n6. SCOTTS MIRACLE-GRO CO\n•\n7. Longevity Health Holdings, Inc.\n•\n8. CABOT CORP\n•\n9. WESTLAKE CORP\n•\n10. ASHLAND INC.\n•\n11. Air Products & Chemicals, Inc.\n•\n12. NORTHERN TECHNOLOGIES INTERNATIONAL CORP\n\n0 selected by you · 12 added by most recent filing · cap 12.\n\n107 companies are research-ready. For each question the assistant searches all of them and replaces the added ones above with the companies whose filings match the question best; the answer lists the companies it used.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:45:01.781Z",
+  "answer_wait_s": 48,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n– Calculating\n✓ Writing\n✓ Verifying citations\n\n▲\nPartial answer\n\nEvidence classes in this answer: 4 filing fact(s) · 1 interpretation · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\nAlbemarle Corp describes lithium production, mentioning their development and manufacturing of lithium compounds like lithium carbonate and hydroxide, and notes that competition in the lithium market is based on index-based pricing.E1\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nCompass Minerals International Inc discusses the impact of a sustained decrease in lithium prices, which influenced their decision to impair assets related to lithium development.E2\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\nTetra Technologies Inc mentions their focus on lithium prices rebounding to support increased investment in supply, especially from the United States.E3\n◼\nFILING FACT\n· supported by cited filing text\nIntrepid Potash, Inc provides data on lithium resource estimates but does not directly discuss lithium prices.E4\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nThe companies mention lithium production and its market dynamics, with some indicating the impact of lithium prices on their operations and strategic decisions.\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe evidence does not provide specific figures or detailed discussions on lithium prices from all companies, and some companies only mention general market conditions or future expectations.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nNot Indexed. No sufficient indexed evidence was found for this issuer. Applies to: Ecovyst Inc., LSB INDUSTRIES, INC., Alto Ingredients, Inc..\n\nSources · 4 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] ALBEMARLE CORP · 10-K · filed 2026-02-11\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nALBEMARLE CORP · CIK 0000915913\nFiling\n10-K · accession 0000915913-26-000018\nPeriod\n2025-12-31\nLocator\nItem 1. Business.\nCompetition in the global lithium market is increasingly based on index-based market pricing and differentiated via product quality, product diversity, reliability of supply and customer service.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E2] COMPASS MINERALS INTERNATIONAL INC · 10-K · filed 2026-11-25\n\n▲\nWeak support\n•\nFiling text\nIssuer\nCOMPASS MINERALS INTERNATIONAL INC · CIK 0001227654\nFiling\n10-K · accession 0001227654-26-000098\nPeriod\n2026-09-30\nLocator\nITEM 8. FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA\nAs a result of a sustained decrease in the Company’s publicly quoted share price and market capitalization continuing into fiscal 2024 and developments related to its magnesium chloride-based fire retardants impacting its Fortress business, the Company determined in the second quarter of fiscal 2024\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E3] TETRA TECHNOLOGIES INC · 10-K · filed 2026-02-25\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nTETRA TECHNOLOGIES INC · CIK 0000844965\nFiling\n10-K · accession 0000844965-26-000015\nPeriod\n2025-12-31\nLocator\nItem 2. Properties.\nLong term, we believe that lithium prices will rebound to levels that support increased investment in supply, especially from the United States, and we and our Evergreen Unit lithium partner remain focused on completing all the engineering studies required to define the lithium project economics.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E4] Intrepid Potash, Inc. · 10-K · filed 2026-03-05\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nIntrepid Potash, Inc. · CIK 0001421461\nFiling\n10-K · accession 0001421461-26-000008\nPeriod\n2025-12-31\nLocator\nITEM 2.PROPERTIES\n| Mineral Resources were prepared by RESPEC, a qualified firm for the estimate and independent of Intrepid Potash. |\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n12 issuer(s) covered (cap 12) — in this order:\n\nALBEMARLE CORP — added for this question · latest filing 2026-11-04 · checked 2026-11-30 00:⁠01 UTC\nTETRA TECHNOLOGIES INC — added for this question · latest filing 2026-11-02 · checked 2026-11-29 23:⁠59 UTC\nASPEN AEROGELS INC — added for this question · latest filing 2026-11-05 · checked 2026-11-30 00:⁠04 UTC\nCitroTech Inc. — added for this question · latest filing 2026-11-10 · checked 2026-11-30 00:⁠00 UTC\nIntrepid Potash, Inc. — added for this question · latest filing 2026-11-04 · checked 2026-11-30 00:⁠07 UTC\nASP Isotopes Inc. — added for this question · latest filing 2026-11-16 · checked 2026-11-30 00:⁠13 UTC\nCOMPASS MINERALS INTERNATIONAL INC — added for this question · latest filing 2026-11-25 · checked 2026-11-30 00:⁠04 UTC\nFMC CORP — added for this question · latest filing 2026-10-30 · checked 2026-11-29 23:⁠52 UTC\nSENSIENT TECHNOLOGIES CORP — added for this question · latest filing 2026-10-30 · checked 2026-11-29 23:⁠57 UTC\nEcovyst Inc. — added for this question · latest filing 2026-11-05 · checked 2026-11-30 00:⁠11 UTC\nLSB INDUSTRIES, INC. — added for this question · latest filing 2026-10-29 · checked 2026-11-29 23:⁠53 UTC\nAlto Ingredients, Inc. — added for this question · latest filing 2026-11-06 · checked 2026-11-29 23:⁠58 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run 2c67b627-4d48-4824-956d-e60ab6ed6684 · 2026-11-30 03:⁠45 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "2c67b627-4d48-4824-956d-e60ab6ed6684",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/alb-20251231.htm#ief1deb26d12e4ee0af7ee98080dc94ea_13",
+   "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/0000915913-26-000018-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1227654/000122765426000098/cmp-20260930.htm#i8c0d08b341d543ae99dfd1454c5e5a2f_94",
+   "https://www.sec.gov/Archives/edgar/data/1227654/000122765426000098/0001227654-26-000098-index.html",
+   "https://www.sec.gov/Archives/edgar/data/844965/000084496526000015/tti-20251231.htm#if05788ec08264ff6b6f68e32d722aa5c_31",
+   "https://www.sec.gov/Archives/edgar/data/844965/000084496526000015/0000844965-26-000015-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1421461/000142146126000008/ipi-20251231.htm#i2d5d0b5b13b349448156e97854066b5f_76",
+   "https://www.sec.gov/Archives/edgar/data/1421461/000142146126000008/0001421461-26-000008-index.html"
+  ],
+  "finished_utc": "2026-11-30T03:45:54.860Z"
+ },
+ {
+  "id": "A05_compare_lyb_huntsman",
+  "category": "multi-company financial comparison (expanded universe)",
+  "scope": "selected",
+  "companies": [
+   "LyondellBasell",
+   "Huntsman"
+  ],
+  "question": "Compare total revenue and net income of LyondellBasell and Huntsman for fiscal year 2025.",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:45:54.864Z",
+  "load_s": 11,
+  "picked": [
+   "LyondellBasell Industries N.V. · LYB · CIK 0001489393",
+   "Huntsman CORP · HUN · CIK 0001307954"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nHuntsman CORP · HUN · CIK 0001307954\nℹ\n1. Huntsman CORP\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:46:32.328Z",
+  "answer_wait_s": 52,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n✓ Calculating\n✓ Writing\n✓ Verifying citations\n\n✓\nAnswered\n\nEvidence classes in this answer: 2 calculated · 2 unverified\n\n?\nUNVERIFIED STATEMENT\n· no validated support\nLyondellBasell's total revenue for fiscal year 2025 is not provided in the evidence.\nNo supporting citation passed validation, so this is not shown as a filing fact.\n?\nUNVERIFIED STATEMENT\n· no validated support\nHuntsman's total revenue for fiscal year 2025 is USD 5,683.0 million, and its net income is USD -284.0 million (FY2025).E1E2\nThe calculation behind this statement is missing or could not be computed.\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nRevenue (reported), fiscal year, Huntsman CORP, FY2025: USD 5,683.0 million (calculated by the CII engine; see the calculation trace)\nRevenue (reported), fiscal year: $5.7B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nNet income attributable to parent (reported), fiscal year, Huntsman CORP, FY2025: USD -284.0 million (calculated by the CII engine; see the calculation trace)\nNet income attributable to parent (reported), fiscal year: −$284.0M · FY2025 · net_income\nSome statements are unverified. They are shown separately and are not filing facts.\n\nSources · 2 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] Huntsman CORP · 10-K · filed 2026-02-18\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nHuntsman CORP · CIK 0001307954\nFiling\n10-K · accession 0001437749-26-004524\nPeriod\n2025-12-31\nLocator\nFiling\nFiled jointly with\nHUNTSMAN INTERNATIONAL LLC\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E2] Huntsman CORP · 10-K · filed 2026-02-18\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nHuntsman CORP · CIK 0001307954\nFiling\n10-K · accession 0001437749-26-004524\nPeriod\n2025-12-31\nLocator\nFiling\nFiled jointly with\nHUNTSMAN INTERNATIONAL LLC\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nCalculations\n\nkeyboard_arrow_down\n\nRevenue (reported), fiscal year — Huntsman CORP · FY2025\n\n$5.7B · formula revenue\n\nkeyboard_arrow_down\n\nNet income attributable to parent (reported), fiscal year — Huntsman CORP · FY2025\n\n−$284.0M · formula net_income\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nHuntsman CORP — you selected · latest filing 2026-11-03 · checked 2026-11-30 00:⁠05 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run ccaf6081-61ba-4ac5-b7e8-8bc6552c2e7d · 2026-11-30 03:⁠47 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "ccaf6081-61ba-4ac5-b7e8-8bc6552c2e7d",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/1307954/000143774926004524/hun20251231_10k.htm",
+   "https://www.sec.gov/Archives/edgar/data/1307954/000143774926004524/0001437749-26-004524-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1307954/000143774926004524/hun20251231_10k.htm",
+   "https://www.sec.gov/Archives/edgar/data/1307954/000143774926004524/0001437749-26-004524-index.html"
+  ],
+  "finished_utc": "2026-11-30T03:47:29.422Z"
+ },
+ {
+  "id": "A06_historical_olin_2019",
+  "category": "historical-period text (L09 attribution)",
+  "scope": "selected",
+  "companies": [
+   "Olin"
+  ],
+  "question": "What did Olin's 2019 annual report say about chlor-alkali demand?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:47:29.429Z",
+  "load_s": 11,
+  "picked": [
+   "OLIN Corp · OLN · CIK 0000074303"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nOLIN Corp · OLN · CIK 0000074303\nℹ\n1. OLIN Corp\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:47:58.071Z",
+  "answer_wait_s": 57,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n– Calculating\n✓ Writing\n✓ Verifying citations\n\n▲\nPartial answer\n\nEvidence classes in this answer: 3 filing fact(s) · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nThe report indicates that lower pricing, primarily for EDC and caustic soda, significantly impacted the Chlor Alkali Products and Vinyls segment's income.E1E2\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\nIt also mentions that the chlor-alkali industry's supply and demand dynamics, along with energy prices, influence product pricing and demand.E3\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nThe report further notes that the segment's results were affected by factors such as Hurricane Beryl and maintenance turnaround expenses.E1E2\nAt least one supporting excerpt is only weakly matched to the statement.\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe question asks about fiscal 2019, but no cited annual report covers it: the cited annual reports are for the fiscal year ended 2025-12-31. Statements above describe those reports, not fiscal 2019.\n\nSources · 3 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] OLIN Corp · 10-K · filed 2026-02-20\n\n▲\nWeak support\n•\nFiling text\nIssuer\nOLIN Corp · CIK 0000074303\nFiling\n10-K · accession 0000074303-26-000027\nPeriod\n2025-12-31\nLocator\nItem 7. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nThe decrease in Chlor Alkali Products and Vinyls operating results were primarily due to lower pricing ($462.8 million), primarily caustic soda, the negative impact of Hurricane Beryl resulting in incremental costs to restore operations, unabsorbed fixed manufacturing costs, and reduced profit from\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E2] OLIN Corp · 10-K · filed 2026-02-20\n\n▲\nWeak support\n•\nFiling text\nIssuer\nOLIN Corp · CIK 0000074303\nFiling\n10-K · accession 0000074303-26-000027\nPeriod\n2025-12-31\nLocator\nItem 7. MANAGEMENT’S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS\nThe Chlor Alkali Products and Vinyls segment manufactures and sells chlorine and caustic soda, ethylene dichloride (EDC) and vinyl chloride monomer (VCM), methyl chloride, methylene chloride, chloroform, carbon tetrachloride, perchloroethylene, hydrochloric acid, hydrogen, bleach products and potass\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E3] OLIN Corp · 10-K · filed 2026-02-20\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nOLIN Corp · CIK 0000074303\nFiling\n10-K · accession 0000074303-26-000027\nPeriod\n2025-12-31\nLocator\nItem 1A. RISK FACTORS\nWe experience cycles of fluctuating supply and demand, particularly in our Chlor Alkali Products and Vinyls segment, which can result in changes in selling prices.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nOLIN Corp — you selected · latest filing 2026-11-04 · checked 2026-11-29 23:⁠54 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run dc0053be-9f2d-4e1d-a5de-aef320d86589 · 2026-11-30 03:⁠48 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "dc0053be-9f2d-4e1d-a5de-aef320d86589",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_58",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/0000074303-26-000027-index.html",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_46",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/0000074303-26-000027-index.html",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_16",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/0000074303-26-000027-index.html"
+  ],
+  "finished_utc": "2026-11-30T03:48:59.967Z"
+ },
+ {
+  "id": "A07_new_company_tronox_risks",
+  "category": "company-specific risk (expanded universe)",
+  "scope": "selected",
+  "companies": [
+   "Tronox"
+  ],
+  "question": "What are the main risk factors Tronox describes?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:48:59.982Z",
+  "load_s": 26,
+  "picked": [
+   "Tronox Holdings plc · TROX · CIK 0001530804"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nTronox Holdings plc · TROX · CIK 0001530804\nℹ\n1. Tronox Holdings plc\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:49:44.103Z",
+  "answer_wait_s": 37,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n– Calculating\n✓ Writing\n✓ Verifying citations\n\n▲\nPartial answer\n\nEvidence classes in this answer: 1 filing fact(s) · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nThe main risk factors Tronox describes include market conditions affecting demand for its products, financial targets not being met, concentrated ownership by Cristal leading to potential conflicts of interest, debt and capital structure risks including credit rating downgrades, operational risks in South Africa related to Transnet and Sasol, volatility in product prices, sustainability and climate change risks, political and social risks, and challenges in obtaining additional capital.E1E2E3E4E5E6E7E8\nAt least one supporting excerpt is only weakly matched to the statement.\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe evidence does not provide specific numerical data or detailed examples for all risk factors, and some risk factors are described in general terms without specific citations to particular sections of the filing.\n\nSources · 8 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] Tronox Holdings plc · 10-K · filed 2026-02-20\n\n▲\nWeak support\n•\nFiling text\nIssuer\nTronox Holdings plc · CIK 0001530804\nFiling\n10-K · accession 0001530804-26-000006\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors\nSuch events can cause a decrease in demand for our products and market prices to fall, which may have an adverse effect on our results of operations and financial condition.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E2] Tronox Holdings plc · 10-K · filed 2026-02-20\n\n▲\nWeak support\n•\nFiling text\nIssuer\nTronox Holdings plc · CIK 0001530804\nFiling\n10-K · accession 0001530804-26-000006\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors\nFactors that affect the price of our products include, among other things:\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E3] Tronox Holdings plc · 10-K · filed 2026-02-20\n\n▲\nWeak support\n•\nFiling text\nIssuer\nTronox Holdings plc · CIK 0001530804\nFiling\n10-K · accession 0001530804-26-000006\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors\nThe factors influencing our ability to meet these key financial targets include, but are not limited to, changes in the global economic environment relating to our TiO2 products and zircon, changes in our competitive landscape, including our relationships with new or existing customers, our ability\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E4] Tronox Holdings plc · 10-K · filed 2026-02-20\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nTronox Holdings plc · CIK 0001530804\nFiling\n10-K · accession 0001530804-26-000006\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors\nOur ability to obtain cash or other credit from external sources is impacted by many factors, including (i) debt covenants that limit our total borrowing capacity; (ii) the total amount of our outstanding secured and unsecured debt and the financial ratios and metrics thereof; (iii) increasing inter\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E5] Tronox Holdings plc · 10-K · filed 2026-02-20\n\n▲\nWeak support\n•\nFiling text\nIssuer\nTronox Holdings plc · CIK 0001530804\nFiling\n10-K · accession 0001530804-26-000006\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors\nIf these or other factors cause the market price of our debt obligations to decrease, it may make it difficult or impossible for us to obtain additional capital in the future or meet our financial commitments.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E6] Tronox Holdings plc · 10-K · filed 2026-02-20\n\n▲\nWeak support\n•\nFiling text\nIssuer\nTronox Holdings plc · CIK 0001530804\nFiling\n10-K · accession 0001530804-26-000006\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors\nThe aforementioned operational risks, as well as any other foreseen or unforeseen operational risks primarily related to doing business in South Africa, could have a material adverse effect on our business, financial condition and results of operations.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E7] Tronox Holdings plc · 10-K · filed 2026-02-20\n\n▲\nWeak support\n•\nFiling text\nIssuer\nTronox Holdings plc · CIK 0001530804\nFiling\n10-K · accession 0001530804-26-000006\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors\nSouth Africa, where we have large mining assets and derive a significant portion of our revenue and profit, poses distinct operational risks which could affect our business, financial condition and results of operations.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E8] Tronox Holdings plc · 10-K · filed 2026-02-20\n\n▲\nWeak support\n•\nFiling text\nIssuer\nTronox Holdings plc · CIK 0001530804\nFiling\n10-K · accession 0001530804-26-000006\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors\nSustainability issues as they may be applicable to certain jurisdictions, including those related to climate change, may subject us to additional costs and restrictions, including increased energy and raw material costs, which could have an adverse effect on our business, financial condition and res\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nTronox Holdings plc — you selected · latest filing 2026-11-05 · checked 2026-11-30 00:⁠08 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run e9a9d8c7-783a-4879-b106-08497c987fe1 · 2026-11-30 03:⁠50 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "e9a9d8c7-783a-4879-b106-08497c987fe1",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/1530804/000153080426000006/trox-20251231.htm#i2f55719706d44ff4b63c27625636afc2_19",
+   "https://www.sec.gov/Archives/edgar/data/1530804/000153080426000006/0001530804-26-000006-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1530804/000153080426000006/trox-20251231.htm#i2f55719706d44ff4b63c27625636afc2_19",
+   "https://www.sec.gov/Archives/edgar/data/1530804/000153080426000006/0001530804-26-000006-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1530804/000153080426000006/trox-20251231.htm#i2f55719706d44ff4b63c27625636afc2_19",
+   "https://www.sec.gov/Archives/edgar/data/1530804/000153080426000006/0001530804-26-000006-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1530804/000153080426000006/trox-20251231.htm#i2f55719706d44ff4b63c27625636afc2_19",
+   "https://www.sec.gov/Archives/edgar/data/1530804/000153080426000006/0001530804-26-000006-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1530804/000153080426000006/trox-20251231.htm#i2f55719706d44ff4b63c27625636afc2_19",
+   "https://www.sec.gov/Archives/edgar/data/1530804/000153080426000006/0001530804-26-000006-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1530804/000153080426000006/trox-20251231.htm#i2f55719706d44ff4b63c27625636afc2_19",
+   "https://www.sec.gov/Archives/edgar/data/1530804/000153080426000006/0001530804-26-000006-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1530804/000153080426000006/trox-20251231.htm#i2f55719706d44ff4b63c27625636afc2_19",
+   "https://www.sec.gov/Archives/edgar/data/1530804/000153080426000006/0001530804-26-000006-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1530804/000153080426000006/trox-20251231.htm#i2f55719706d44ff4b63c27625636afc2_19",
+   "https://www.sec.gov/Archives/edgar/data/1530804/000153080426000006/0001530804-26-000006-index.html"
+  ],
+  "finished_utc": "2026-11-30T03:50:29.274Z"
+ },
+ {
+  "id": "A08_named_company_no_selection_mosaic",
+  "category": "named company with no selection (expanded universe)",
+  "scope": "industry",
+  "companies": [],
+  "question": "What does Mosaic say about phosphate fertilizer demand?",
+  "width": 1440,
+  "started_utc": "2026-11-30T03:50:29.280Z",
+  "load_s": 10,
+  "picked": [],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\n•\n1. GULF RESOURCES, INC.\n•\n2. Magnera Corp\n•\n3. FLEXIBLE SOLUTIONS INTERNATIONAL INC\n•\n4. COMPASS MINERALS INTERNATIONAL INC\n•\n5. Loop Industries, Inc.\n•\n6. SCOTTS MIRACLE-GRO CO\n•\n7. Longevity Health Holdings, Inc.\n•\n8. CABOT CORP\n•\n9. WESTLAKE CORP\n•\n10. ASHLAND INC.\n•\n11. Air Products & Chemicals, Inc.\n•\n12. NORTHERN TECHNOLOGIES INTERNATIONAL CORP\n\n0 selected by you · 12 added by most recent filing · cap 12.\n\n107 companies are research-ready. For each question the assistant searches all of them and replaces the added ones above with the companies whose filings match the question best; the answer lists the companies it used.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T03:50:53.271Z",
+  "answer_wait_s": 57,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n– Calculating\n✓ Writing\n✓ Verifying citations\n\n▲\nPartial answer\n\nEvidence classes in this answer: 5 filing fact(s) · 1 interpretation · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nMosaic discusses phosphate fertilizer demand in the context of global competition and supply chain issues.E1\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nMosaic states that its phosphate fertilizer products face intense global competition, and changes in competitors' production or marketing focus can affect prices and volumes.E1\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nAdditionally, Mosaic mentions that the international market for crop nutrients is influenced by factors such as the U.S. dollar's value, foreign agricultural policies, and trade regulations.E2\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nMosaic also notes that the demand for its products is seasonal, with strong demand during the spring planting season and fall harvest.E3\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nMosaic highlights that its most important products are global commodities and face intense global competition from other crop nutrient producers.E1\nAt least one supporting excerpt is only weakly matched to the statement.\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nMosaic does not provide specific forecasts or statements about future phosphate fertilizer demand but highlights factors that influence demand, such as global competition, economic conditions, and regulatory environments.\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe evidence does not include specific forecasts or quantitative analysis of phosphate fertilizer demand. Mosaic's statements are focused on risks and factors affecting demand rather than direct predictions or analysis of demand trends.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nSources · 3 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] MOSAIC CO · 10-K · filed 2026-02-27\n\n▲\nWeak support\n•\nFiling text\nIssuer\nMOSAIC CO · CIK 0001285785\nFiling\n10-K · accession 0001285785-26-000017\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors.\nOur most important products are global commodities, and we face intense global competition from other crop nutrient producers that can affect our prices and volumes.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E2] MOSAIC CO · 10-K · filed 2026-02-27\n\n▲\nWeak support\n•\nFiling text\nIssuer\nMOSAIC CO · CIK 0001285785\nFiling\n10-K · accession 0001285785-26-000017\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors.\nThe international market for crop nutrients is influenced by such factors as the relative value of the U.S. dollar and its impact upon the cost of importing crop nutrients, foreign agricultural policies, including subsidy policies, the existence of, or changes in, import or foreign currency exchange\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E3] MOSAIC CO · 10-K · filed 2026-02-27\n\n▲\nWeak support\n•\nFiling text\nIssuer\nMOSAIC CO · CIK 0001285785\nFiling\n10-K · accession 0001285785-26-000017\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors.\nAs a result, the strongest demand for our products typically occurs during the spring planting season, with a second period of strong demand following the fall harvest.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nMOSAIC CO — added for this question · latest filing 2026-11-04 · checked 2026-11-30 00:⁠21 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run e39ffb02-8fa9-4ad1-9a9a-8ea7630232f7 · 2026-11-30 03:⁠51 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "e39ffb02-8fa9-4ad1-9a9a-8ea7630232f7",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/1285785/000128578526000017/mos-20251231.htm#ib7740c2073c24ebca1dc81ef6d7f6efa_52",
+   "https://www.sec.gov/Archives/edgar/data/1285785/000128578526000017/0001285785-26-000017-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1285785/000128578526000017/mos-20251231.htm#ib7740c2073c24ebca1dc81ef6d7f6efa_52",
+   "https://www.sec.gov/Archives/edgar/data/1285785/000128578526000017/0001285785-26-000017-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1285785/000128578526000017/mos-20251231.htm#ib7740c2073c24ebca1dc81ef6d7f6efa_52",
+   "https://www.sec.gov/Archives/edgar/data/1285785/000128578526000017/0001285785-26-000017-index.html"
+  ],
+  "finished_utc": "2026-11-30T03:51:54.865Z"
+ }
+]

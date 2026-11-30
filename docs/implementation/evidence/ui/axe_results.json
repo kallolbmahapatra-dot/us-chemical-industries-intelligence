@@ -1,0 +1,133 @@
+{
+ "axe": "4.14.1",
+ "tags": [
+  "wcag2a",
+  "wcag2aa",
+  "wcag21a",
+  "wcag21aa"
+ ],
+ "scans": [
+  {
+   "state": "dashboard",
+   "violations": [],
+   "passes": 29,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 3
+    }
+   ]
+  },
+  {
+   "state": "explorer with 3 companies selected",
+   "violations": [],
+   "passes": 30,
+   "incomplete": [
+    {
+     "id": "aria-prohibited-attr",
+     "nodes": 6
+    },
+    {
+     "id": "color-contrast",
+     "nodes": 4
+    }
+   ]
+  },
+  {
+   "state": "research workspace: advisory gate",
+   "violations": [],
+   "passes": 28,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 5
+    }
+   ]
+  },
+  {
+   "state": "research workspace: answer and evidence panel",
+   "violations": [],
+   "passes": 27,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 6
+    }
+   ]
+  },
+  {
+   "state": "comparison",
+   "violations": [],
+   "passes": 31,
+   "incomplete": [
+    {
+     "id": "aria-prohibited-attr",
+     "nodes": 18
+    },
+    {
+     "id": "color-contrast",
+     "nodes": 7
+    }
+   ]
+  },
+  {
+   "state": "financial analysis",
+   "violations": [],
+   "passes": 33,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 21
+    }
+   ]
+  },
+  {
+   "state": "filings",
+   "violations": [],
+   "passes": 32,
+   "incomplete": [
+    {
+     "id": "aria-prohibited-attr",
+     "nodes": 3
+    },
+    {
+     "id": "color-contrast",
+     "nodes": 4
+    }
+   ]
+  },
+  {
+   "state": "status",
+   "violations": [],
+   "passes": 27,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 11
+    }
+   ]
+  },
+  {
+   "state": "advisory",
+   "violations": [],
+   "passes": 24,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 4
+    }
+   ]
+  },
+  {
+   "state": "issuer detail (empty state)",
+   "violations": [],
+   "passes": 26,
+   "incomplete": [
+    {
+     "id": "color-contrast",
+     "nodes": 2
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,213 @@
+{
+ "version": "retrieval_probe_queries.v1",
+ "created": "2026-11-30",
+ "purpose": "Read-only pre-activation retrieval check (bootstrap stage 'probe'). Core queries: the questions of the 2026-11-29 live evaluation with filing-text citations; expected_chunk_ids are the C2 chunks holding the 61 citations verified verbatim on sec.gov (docs/verification/closure_20261129/live_evaluation.json). Expanded-universe queries have no expected chunks: they check issuer correctness and non-empty retrieval.",
+ "queries": [
+  {
+   "id": "L01_company_albemarle_lithium",
+   "query_text": "What are the main risks Albemarle describes for its lithium business?",
+   "issuer_ciks": [
+    "0000915913"
+   ],
+   "expected_chunk_ids": [
+    "32d050c9-85b6-5de8-bf48-9681dbf31f80",
+    "b3f83d48-1d7c-5fb7-9d39-a46ae84cd470",
+    "b7763dac-2bfc-560c-ba15-5ee83a0ece16",
+    "bf4d73d1-9adf-59fd-9947-80393d576f02",
+    "d65c2bd8-ad09-59e5-971d-ca47faff7304"
+   ]
+  },
+  {
+   "id": "L02_industry_environmental",
+   "query_text": "What environmental remediation obligations and regulatory risks do chemical companies describe?",
+   "issuer_ciks": [
+    "0000915389",
+    "0000074303",
+    "0001627223",
+    "0001306830",
+    "0001262823",
+    "0000094049",
+    "0000002969",
+    "0000031462",
+    "0000016040"
+   ],
+   "expected_chunk_ids": [
+    "0b9e1285-3117-5e63-a3f1-b9a98916079a",
+    "356e998a-6e9a-5b03-923b-6769b3cd28e8",
+    "539e675f-6499-5461-9677-0ddf7c7b48f2",
+    "9cf6e89e-fc19-5797-ba50-a03a31a6e139",
+    "9d8b4440-343a-56da-b6d5-047fd344b7c6",
+    "a5c5c690-41b1-5473-9322-acf6277ad80c",
+    "cc575b4a-2b53-5d5b-9f45-47b23409ea82",
+    "e83d801d-d045-50b6-a8cd-e378dd77dbbc",
+    "fd5aa195-b79a-53ba-a7c3-0af4a53fd5a5"
+   ]
+  },
+  {
+   "id": "L03_process_cf_feedstock",
+   "query_text": "What is the principal feedstock CF Industries uses to produce ammonia, and how do its costs affect the business?",
+   "issuer_ciks": [
+    "0001324404"
+   ],
+   "expected_chunk_ids": [
+    "1657619d-1371-5777-9d65-2b929d3febb3",
+    "888e7e9d-7210-5f12-b1bf-cd4a99a1a8c6",
+    "b20f1e28-4d10-5767-ad32-f9514cda2f13",
+    "e00737df-45eb-53f0-bc90-45f585cbc14b"
+   ]
+  },
+  {
+   "id": "L05_compare_dow_eastman",
+   "query_text": "Compare total revenue and net income of Dow and Eastman for fiscal year 2025.",
+   "issuer_ciks": [
+    "0001751788"
+   ],
+   "expected_chunk_ids": [
+    "332e0de6-95d0-529f-a85c-f937f8cef6c7",
+    "44d575d6-b82f-5e6c-8ac9-bede044fa855",
+    "582d4ca0-5adf-5c1e-8515-c947458a1b36",
+    "69042680-79a0-5a80-83c7-b955c8af7857",
+    "831fdf1a-0d80-5462-b525-f83c52a85e33",
+    "950dd354-ab43-5252-83c3-142fd99707c4",
+    "9cda9d52-8bd9-5ab2-960a-108d51d059d3"
+   ]
+  },
+  {
+   "id": "L08_historical_westlake_revenue",
+   "query_text": "What was Westlake's revenue in fiscal 2018, and how does it compare with fiscal 2025?",
+   "issuer_ciks": [
+    "0001262823"
+   ],
+   "expected_chunk_ids": [
+    "6d6502d9-c96f-5384-98a5-60702fb5f914",
+    "830c194a-2ad7-5a04-ac4d-85e5b7fefb2c",
+    "8ff32c23-5693-52e4-9854-0bcb841953d8",
+    "9445c549-0960-5a38-85cf-1f3bb88463b3",
+    "b3892d84-401a-5ce2-a69e-80b9c85cafd6",
+    "c04a6e50-86b7-5e60-8411-a75dd4196b1a"
+   ]
+  },
+  {
+   "id": "L09_historical_westlake_text",
+   "query_text": "What did Westlake's 2018 annual report say about its main risk factors?",
+   "issuer_ciks": [
+    "0001262823"
+   ],
+   "expected_chunk_ids": [
+    "40e9559e-d8b7-5e48-bad9-81f0b173b70b",
+    "6b97b587-6637-5053-b547-d8447b0e36a5"
+   ]
+  },
+  {
+   "id": "L10_named_outside_scope",
+   "query_text": "What does DuPont say about the separation of its electronics business?",
+   "issuer_ciks": [
+    "0001751788"
+   ],
+   "expected_chunk_ids": [
+    "069f74a1-cfea-5db7-b91a-acf5e32f36dc",
+    "0c77ba9f-a55d-5493-b9b2-a66ab5e4f15c",
+    "3baf478c-4a8b-5b47-a0b7-403891cd9a91",
+    "60ae6f2d-5266-560c-828d-cf6a9db6bb11",
+    "6c75597e-824b-5325-bb65-ad096b066b6a",
+    "75438d54-5876-5653-a336-0e73e2120df1",
+    "b19cb5d0-de88-5634-958d-c1177e869b62",
+    "de286dea-3f83-5269-9f77-da5cdc850334"
+   ]
+  },
+  {
+   "id": "L11_insufficient_olin_crypto",
+   "query_text": "What does Olin say about its cryptocurrency mining operations?",
+   "issuer_ciks": [
+    "0000074303"
+   ],
+   "expected_chunk_ids": [
+    "1a7d4933-c47c-5995-bf8d-e578f7c55775",
+    "1cb2add7-e0c2-5d07-8bfc-5b3b6bc8aab5",
+    "34c12660-b61f-59c3-9098-80532ff0298d",
+    "9f27b2cd-fa82-5741-af10-c639348c4bbe",
+    "dfc58240-e7cf-51a0-a559-99f3087c9b4e",
+    "e1138d4e-e065-58a1-b270-d0f1580d7f1f",
+    "f6d9bec8-8572-5a39-bc4a-c1c7ec211418"
+   ]
+  },
+  {
+   "id": "L12_qualifying_dupont_electronics",
+   "query_text": "Does DuPont still own its electronics business?",
+   "issuer_ciks": [
+    "0001666700"
+   ],
+   "expected_chunk_ids": [
+    "1e242e87-4513-51e3-b85c-8648ab2bcd5a",
+    "f814ca04-d0b4-58c8-a832-7cb55fc24bf1"
+   ]
+  },
+  {
+   "id": "L13_multi_feedstock",
+   "query_text": "How do Dow, Westlake and Olin describe the impact of natural gas, ethane and energy costs on their businesses?",
+   "issuer_ciks": [
+    "0001751788",
+    "0001262823",
+    "0000074303"
+   ],
+   "expected_chunk_ids": [
+    "061138a9-1f31-5aea-ae7e-2c0d4b649fbd",
+    "2f29647b-2f62-5df0-a840-b87f181a7f75",
+    "b09be8e2-6200-5af7-817a-e46811ffa7d9"
+   ]
+  },
+  {
+   "id": "L14_qualifying_chemours_pfas",
+   "query_text": "How are PFAS-related liabilities shared between Chemours, DuPont and Corteva?",
+   "issuer_ciks": [
+    "0001627223"
+   ],
+   "expected_chunk_ids": [
+    "13407529-f7e3-50c6-a95e-6dc27e7bcc90",
+    "4255a3cf-d146-566e-82d3-1c4d5a9a777e",
+    "4716be00-debc-5d22-b96c-db31d913c2c7"
+   ]
+  },
+  {
+   "id": "X01_ecolab_global_water",
+   "query_text": "What does Ecolab say about its Global Water segment?",
+   "issuer_ciks": [
+    "0000031462"
+   ],
+   "expected_chunk_ids": []
+  },
+  {
+   "id": "X02_lyb_huntsman_feedstock",
+   "query_text": "What do LyondellBasell and Huntsman say about feedstock and energy costs?",
+   "issuer_ciks": [
+    "0001489393",
+    "0001307954"
+   ],
+   "expected_chunk_ids": []
+  },
+  {
+   "id": "X03_tronox_risks",
+   "query_text": "What are the main risk factors Tronox describes?",
+   "issuer_ciks": [
+    "0001530804"
+   ],
+   "expected_chunk_ids": []
+  },
+  {
+   "id": "X04_mosaic_phosphate",
+   "query_text": "What does Mosaic say about phosphate fertilizer demand?",
+   "issuer_ciks": [
+    "0001285785"
+   ],
+   "expected_chunk_ids": []
+  },
+  {
+   "id": "X05_linde_hydrogen",
+   "query_text": "What does Linde say about its hydrogen projects?",
+   "issuer_ciks": [
+    "0001707925"
+   ],
+   "expected_chunk_ids": []
+  }
+ ]
+}

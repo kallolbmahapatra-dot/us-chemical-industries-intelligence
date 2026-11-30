@@ -1,0 +1,64 @@
+/* Base chrome: page canvas, typographic scale, sidebar, focus, tables. Static, code-owned CSS only. */
+html { font-feature-settings: "cv11", "ss01"; }
+[data-testid="stApp"] { background: var(--cii-page); color: var(--cii-ink); font-family: var(--cii-sans); }
+[data-testid="stMainBlockContainer"] { max-width: 1480px; padding-top: 3.4rem; padding-bottom: 3rem; }
+
+h1, h2, h3, h4 { font-family: var(--cii-sans); color: var(--cii-ink); letter-spacing: -0.012em; }
+h1 { font-weight: 700; font-size: 1.65rem; margin: 0; padding: 0.15rem 0 0.1rem; }
+h2 { font-weight: 650; font-size: 1.22rem; }
+h3 { font-weight: 650; font-size: 1.04rem; }
+p, li, label, [data-testid="stCaptionContainer"] { line-height: 1.5; }
+/* Streamlit dims captions with its own colour and opacity (about 2.5:1); axe-core flagged it. Force an AA ink. */
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: var(--cii-muted) !important; opacity: 1 !important; }
+code, kbd, pre { font-family: var(--cii-mono) !important; font-size: 0.86em; }
+code { background: var(--cii-surface-2); color: var(--cii-ink-2); border-radius: 4px; padding: 0.05em 0.35em; }
+.cii-num, [data-testid="stMetricValue"], [data-testid="stDataFrame"] { font-variant-numeric: tabular-nums; }
+
+/* Keyboard focus is always visible. */
+:focus-visible { outline: 2px solid var(--cii-accent) !important; outline-offset: 2px !important; }
+
+/* Skip link target: the page title. */
+.cii-skip { position: absolute; left: -9999px; top: 0; background: var(--cii-navy); color: #fff; padding: 0.5rem 0.9rem; z-index: 1000; }
+.cii-skip:focus { left: 0.5rem; top: 0.5rem; }
+
+/* Sidebar: a navy rail with light text, like a terminal's watchlist panel. */
+[data-testid="stSidebar"] { background: var(--cii-navy); border-right: 1px solid var(--cii-navy-2); }
+[data-testid="stSidebar"] * { color: #e6edf6; }
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"], [data-testid="stSidebar"] [data-testid="stCaptionContainer"] p { color: #b4c2d4 !important; }
+[data-testid="stSidebar"] a { color: #e6edf6; }
+/* Chips keep their own ink on their own tint, also inside the sidebar. The rail's light text (the rule above) must
+   not leak into a chip: on a pale tint it is unreadable. Every chip kind restates its ink here, because
+   "[stSidebar] *" outranks the plain ".cii-chip-KIND" rule (tests/unit/test_ui_theme.py checks the list is complete). */
+[data-testid="stSidebar"] .cii-chip * { color: inherit; }
+[data-testid="stSidebar"] .cii-chip-demo { color: var(--cii-demo); }
+[data-testid="stSidebar"] .cii-chip-live, [data-testid="stSidebar"] .cii-chip-ok { color: var(--cii-success); }
+[data-testid="stSidebar"] .cii-chip-cached { color: var(--cii-cached); }
+[data-testid="stSidebar"] .cii-chip-stale, [data-testid="stSidebar"] .cii-chip-warn { color: var(--cii-warning); }
+[data-testid="stSidebar"] .cii-chip-bad { color: var(--cii-error); }
+[data-testid="stSidebar"] .cii-chip-info { color: var(--cii-info); }
+[data-testid="stSidebar"] .cii-chip-unavailable, [data-testid="stSidebar"] .cii-chip-neutral { color: var(--cii-ink-2); }
+[data-testid="stPageLink-NavLink"] { border-radius: var(--cii-radius); }
+[data-testid="stSidebar"] hr { border-color: rgba(255, 255, 255, 0.14); }
+[data-testid="stSidebar"] .stButton button { background: transparent; border: 1px solid rgba(255, 255, 255, 0.35); color: #e6edf6; }
+[data-testid="stSidebar"] .stButton button:hover { background: rgba(255, 255, 255, 0.1); border-color: #fff; }
+
+/* Buttons and inputs */
+.stButton button, .stDownloadButton button { border-radius: var(--cii-radius); font-weight: 600; }
+[data-baseweb="select"] > div, [data-baseweb="input"] > div, textarea { border-radius: var(--cii-radius) !important; }
+
+/* Dense data tables */
+[data-testid="stDataFrame"] { border: 1px solid var(--cii-border); border-radius: var(--cii-radius); background: var(--cii-surface); }
+[data-testid="stTable"] table { font-variant-numeric: tabular-nums; }
+
+/* Multiselect tags: quiet tint instead of a solid primary block */
+[data-testid="stMultiSelectTagsContainer"] [data-tag] { background: var(--cii-accent-tint) !important; color: var(--cii-accent-ink) !important; border: 1px solid #bcd2ee; }
+[data-testid="stMultiSelectTagsContainer"] [data-tag] span, [data-testid="stMultiSelectTagsContainer"] [data-tag] svg { color: var(--cii-accent-ink) !important; fill: var(--cii-accent-ink) !important; }
+
+/* Metric values never truncate ("Unavailable" must stay readable) */
+[data-testid="stMetricValue"] { font-size: 1.7rem; overflow: visible; text-overflow: clip; white-space: normal; line-height: 1.2; }
+
+/* Empty date-input placeholders (yyyy-mm-dd) are text too */
+[data-testid="stDateInput"] [role="spinbutton"] { color: var(--cii-muted); }
+
+/* Streamlit's success alert text measured 4.18:1 (axe-core); every alert keeps the icon colour but uses the AA ink for text */
+[data-testid="stAlert"] p, [data-testid="stAlert"] li { color: var(--cii-ink) !important; }

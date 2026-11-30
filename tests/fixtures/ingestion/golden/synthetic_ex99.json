@@ -1,0 +1,60 @@
+{
+  "chunks": {
+    "c1_fixed_window_v1": {
+      "count": 2,
+      "embed_sha256": "5edf95acd461936047f5fa90834d7d3d78837bb640e13a14759ee3d903abfc5d",
+      "locators_sha256": "5974fad3c4bf3e194aba7826ce353ce5839e1a8378d10b1857e81e10cf54b129",
+      "spans_sha256": "44e9cba58e732d13ae0cce733bd01c322df49363575fcd3159eaf2df5c97732f"
+    },
+    "c2_section_recursive_v1": {
+      "count": 2,
+      "embed_sha256": "f2a5b91b2a8b8ac8bd8b54edbe52ab42761a009aed982137339dd7495ca47a87",
+      "locators_sha256": "bef1d1db79886aa3935d5d8de69f28c275ac6c18c0aca449f69875e387bacc9b",
+      "spans_sha256": "4f62cfc44e201da814ec64404be90e07351cafa5d10d233699c5ed557e0b0c16"
+    },
+    "c3_section_paragraph_table_v1": {
+      "count": 4,
+      "embed_sha256": "dc4d331678a9b5157cab7b6cccc99dd68b524e36ba581fba677caac347b5e805",
+      "locators_sha256": "d14f5bf4b2785df9537abe428d38af8242e5b9365a9bdff9f15fab0400a93fc0",
+      "spans_sha256": "d40ea438faca8a9d6e847a95ba3a5eccd2adea92358d7f5a537d6a6dbdca57fe"
+    }
+  },
+  "fixture": "synthetic_ex99.htm",
+  "normalized": {
+    "block_count": 8,
+    "char_count": 3420,
+    "decode": {
+      "charset": "utf-8",
+      "source": "fallback"
+    },
+    "jsonl_sha256": "9ef891f503d86b1abcfa87b9810d6cbe2fd5bbb0ef8865be5c48ee8b05a02d63",
+    "page_breaks": 0,
+    "tables": 1,
+    "text_sha256": "9254d37e8ab6ab8401b0e54e369d8dd64187b6afbdd9339b973f896207b4beb6"
+  },
+  "sectioning": {
+    "confidence": "medium",
+    "coverage": "1.0000",
+    "duplicate_codes": [],
+    "items_found": [],
+    "method": "heading_fallback",
+    "order_violation": false,
+    "sections": [
+      {
+        "anchor_id": null,
+        "char_end": 3420,
+        "char_start": 0,
+        "code": "EX99.BODY",
+        "confidence": "medium",
+        "flags": [],
+        "heading_path": [],
+        "method": "heading_fallback",
+        "page_hint": null,
+        "title": null
+      }
+    ],
+    "toc_blocks": []
+  },
+  "source_sha256": "2620bdf8fb510060c80a6cf8110dc7655db6a060081d0c76579357176eee59a7",
+  "synthetic": true
+}

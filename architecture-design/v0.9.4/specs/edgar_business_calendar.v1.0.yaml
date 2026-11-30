@@ -1,0 +1,53 @@
+# CII EDGAR business calendar — PROPOSED v1.0.0 (ADR-0015, G §5.3). Added in package 0.9.1 (R2-05).
+# Used only for filing-deadline arithmetic (Rule 0-3 roll-forward, Rule 12b-25 notice window and extension end).
+# Loaded by cii.platform.business_calendar; pure and deterministic; never fetched at runtime.
+version: "1.0.0"
+status: proposed
+timezone: "America/New_York"
+
+business_days: [MON, TUE, WED, THU, FRI]                  # minus federal holidays (observed dates) and EDGAR closures below
+
+federal_holidays:                                         # [C] 5 U.S.C. 6103(a) as listed by OPM (E-33)
+  - {name: "New Year's Day",                         rule: "fixed 01-01"}
+  - {name: "Birthday of Martin Luther King, Jr.",    rule: "nth_weekday 01 MON 3"}
+  - {name: "Washington's Birthday",                  rule: "nth_weekday 02 MON 3"}
+  - {name: "Memorial Day",                           rule: "last_weekday 05 MON"}
+  - {name: "Juneteenth National Independence Day",   rule: "fixed 06-19"}
+  - {name: "Independence Day",                       rule: "fixed 07-04"}
+  - {name: "Labor Day",                              rule: "nth_weekday 09 MON 1"}
+  - {name: "Columbus Day",                           rule: "nth_weekday 10 MON 2"}
+  - {name: "Veterans Day",                           rule: "fixed 11-11"}
+  - {name: "Thanksgiving Day",                       rule: "nth_weekday 11 THU 4"}
+  - {name: "Christmas Day",                          rule: "fixed 12-25"}
+
+observance:                                               # [C] OPM: Saturday -> preceding Friday (5 U.S.C. 6103(b)); Sunday -> following Monday (E.O. 11582)
+  fixed_date_on_saturday: preceding_friday                # e.g. New Year's Day on Sat 2028-01-01 is observed Fri 2027-12-31
+  fixed_date_on_sunday: following_monday
+
+edgar_closures:                                           # [C] SEC announcements: "treated as a federal holiday for filing purposes" (E-34)
+  - {date: "2024-12-24", source: "https://www.sec.gov/newsroom/whats-new/edgar-closed-24-25-december-2024"}
+  - {date: "2025-01-09", source: "https://www.sec.gov/newsroom/whats-new/edgar-closed-january-9-2025"}
+  - {date: "2025-12-24", source: "https://www.sec.gov/newsroom/whats-new/edgar-will-be-closed-december-24-2025-through-december-26-2025"}
+  - {date: "2025-12-26", source: "https://www.sec.gov/newsroom/whats-new/edgar-will-be-closed-december-24-2025-through-december-26-2025"}
+
+closure_coverage:                                         # A-26: the closure list is believed complete for this range only
+  verified_from: "2024-01-01"
+  verified_to: "2026-11-23"
+  outside_range: rules_only                               # computations flag calendar_coverage = rules_only in ExpectedCoverage
+  maintenance: "operator adds SEC-announced closures (runbook); each addition bumps the patch version"
+
+not_modelled:
+  - "Inauguration Day (5 U.S.C. 6103(c), Washington DC area): added as an EDGAR closure only if SEC announces one"
+  - "EDGAR operating hours and next-day dissemination after 17:30 ET (E-12): covered by the operational grace, not by this calendar"
+
+functions:                                                # normative semantics
+  is_business_day: "weekday in business_days and date not in observed_federal_holidays and date not in edgar_closures"
+  on_or_next_business_day: "d if is_business_day(d) else on_or_next_business_day(d + 1 day)"
+  next_business_day: "on_or_next_business_day(d + 1 day)"
+
+test_vectors:                                             # golden values (AV-U-05); derived from the rules above
+  observed_holidays_2026: ["2026-01-01", "2026-01-19", "2026-02-16", "2026-05-25", "2026-06-19", "2026-07-03",
+                           "2026-09-07", "2026-10-12", "2026-11-11", "2026-11-26", "2026-12-25"]   # equals the OPM 2026 table
+  saturday_new_year: {holiday: "2028-01-01", observed: "2027-12-31"}
+  closure_roll_forward: {due: "2025-01-09", adjusted: "2025-01-10"}                        # SEC notice: timely if filed by Jan 10
+  multi_day_closure: {after: "2025-12-23", next_business_day: "2025-12-29"}               # Dec 24-26 closed, Dec 27-28 weekend

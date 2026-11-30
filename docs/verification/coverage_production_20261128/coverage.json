@@ -1,0 +1,519 @@
+{
+ "generated_at": "2026-11-28T09:39:14+00:00",
+ "serving_index": "c2_v1_e1",
+ "census": {
+  "issuers_discovered": 18,
+  "by_reporting_status": {
+   "active": 18
+  },
+  "by_entity_type": {
+   "operating": 18
+  }
+ },
+ "active_operating": {
+  "issuers": 18,
+  "by_classification": {
+   "core": 14,
+   "adjacent": 4
+  },
+  "by_domicile": {
+   "us": 18
+  }
+ },
+ "funnel": {
+  "discovered": 18,
+  "active_operating": 18,
+  "core_or_adjacent_active": 18,
+  "eligible": 18,
+  "eligible_by_classification": {
+   "core": 14,
+   "adjacent": 4
+  },
+  "eligible_by_tier": {
+   "A": 18
+  },
+  "eligible_by_domicile": {
+   "us": 18
+  },
+  "eligible_us_domiciled": 18,
+  "ingested": 18,
+  "searchable": 18,
+  "distinct_eligible_companies": 18
+ },
+ "same_company": [],
+ "filings": {
+  "tracked_all_issuers": 3293,
+  "tracked_eligible": 3293,
+  "tracked_eligible_by_form": {
+   "8-K": 2488,
+   "10-Q": 590,
+   "10-K": 195,
+   "DELIST": 18,
+   "NT": 2
+  },
+  "ingested_eligible": 18,
+  "index_states_of_ingested": {
+   "partial": 4,
+   "complete": 14
+  },
+  "reporting_periods_ingested": {
+   "10-K": {
+    "filings": 18,
+    "issuers": 18,
+    "earliest_period_end": "2025-12-31",
+    "latest_period_end": "2026-09-30",
+    "period_end_years": {
+     "2025": 15,
+     "2026": 3
+    }
+   }
+  }
+ },
+ "exclusions": {
+  "not_active": {},
+  "not_operating_entity": 0,
+  "excluded_classification_active_operating": {},
+  "review_required_active_operating": 0,
+  "core_adjacent_not_tier_ab": {}
+ },
+ "failures": {
+  "filings_with_error": {},
+  "quarantined_filings": 0,
+  "availability_failure_reasons": {}
+ },
+ "companies": [
+  {
+   "cik": "0000002969",
+   "name": "Air Products & Chemicals, Inc.",
+   "tickers": [
+    "APD"
+   ],
+   "sic": "2810",
+   "classification": "core",
+   "business_category": "industrial_inorganic",
+   "decision_basis": "rule",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-11-19",
+   "filings_tracked": 163,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 4385
+  },
+  {
+   "cik": "0000915913",
+   "name": "ALBEMARLE CORP",
+   "tickers": [
+    "ALB",
+    "ALB-PA"
+   ],
+   "sic": "2821",
+   "classification": "core",
+   "business_category": "plastics_resins_elastomers",
+   "decision_basis": "rule",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Virginia",
+   "eligible": true,
+   "latest_10k": "2026-02-11",
+   "filings_tracked": 223,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "partial": 1
+   },
+   "searchable": true,
+   "facts": 4279
+  },
+  {
+   "cik": "0000016040",
+   "name": "CABOT CORP",
+   "tickers": [
+    "CBT"
+   ],
+   "sic": "2890",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "rule",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-11-20",
+   "filings_tracked": 118,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 4229
+  },
+  {
+   "cik": "0001306830",
+   "name": "Celanese Corp",
+   "tickers": [
+    "CE"
+   ],
+   "sic": "2820",
+   "classification": "core",
+   "business_category": "plastics_resins_elastomers",
+   "decision_basis": "rule",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-24",
+   "filings_tracked": 232,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3939
+  },
+  {
+   "cik": "0001324404",
+   "name": "CF Industries Holdings, Inc.",
+   "tickers": [
+    "CF"
+   ],
+   "sic": "2870",
+   "classification": "core",
+   "business_category": "agricultural_chemicals",
+   "decision_basis": "rule",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-25",
+   "filings_tracked": 232,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 4198
+  },
+  {
+   "cik": "0001627223",
+   "name": "Chemours Co",
+   "tickers": [
+    "CC"
+   ],
+   "sic": "2800",
+   "classification": "core",
+   "business_category": "industrial_inorganic",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-24",
+   "filings_tracked": 240,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3088
+  },
+  {
+   "cik": "0001751788",
+   "name": "DOW INC.",
+   "tickers": [
+    "DOW"
+   ],
+   "sic": "2821",
+   "classification": "core",
+   "business_category": "plastics_resins_elastomers",
+   "decision_basis": "rule",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-03",
+   "filings_tracked": 125,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "partial": 1
+   },
+   "searchable": true,
+   "facts": 1719
+  },
+  {
+   "cik": "0001666700",
+   "name": "DuPont de Nemours, Inc.",
+   "tickers": [
+    "DD"
+   ],
+   "sic": "2821",
+   "classification": "core",
+   "business_category": "plastics_resins_elastomers",
+   "decision_basis": "rule",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-17",
+   "filings_tracked": 146,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "partial": 1
+   },
+   "searchable": true,
+   "facts": 2132
+  },
+  {
+   "cik": "0000915389",
+   "name": "EASTMAN CHEMICAL CO",
+   "tickers": [
+    "EMN"
+   ],
+   "sic": "2821",
+   "classification": "core",
+   "business_category": "plastics_resins_elastomers",
+   "decision_basis": "rule",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-13",
+   "filings_tracked": 153,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 4033
+  },
+  {
+   "cik": "0000031462",
+   "name": "ECOLAB INC.",
+   "tickers": [
+    "ECL"
+   ],
+   "sic": "2840",
+   "classification": "adjacent",
+   "business_category": "soaps_detergents_cleaning",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-23",
+   "filings_tracked": 111,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 4095
+  },
+  {
+   "cik": "0000037785",
+   "name": "FMC CORP",
+   "tickers": [
+    "FMC"
+   ],
+   "sic": "2800",
+   "classification": "core",
+   "business_category": "agricultural_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-27",
+   "filings_tracked": 153,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 4671
+  },
+  {
+   "cik": "0001307954",
+   "name": "Huntsman CORP",
+   "tickers": [
+    "HUN"
+   ],
+   "sic": "2800",
+   "classification": "core",
+   "business_category": "specialty_chemicals",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-18",
+   "filings_tracked": 183,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 4013
+  },
+  {
+   "cik": "0000051253",
+   "name": "INTERNATIONAL FLAVORS & FRAGRANCES INC",
+   "tickers": [
+    "IFF"
+   ],
+   "sic": "2860",
+   "classification": "adjacent",
+   "business_category": "specialty_ingredients",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "New York",
+   "eligible": true,
+   "latest_10k": "2026-02-27",
+   "filings_tracked": 143,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3553
+  },
+  {
+   "cik": "0001282637",
+   "name": "NEWMARKET CORP",
+   "tickers": [
+    "NEU"
+   ],
+   "sic": "2860",
+   "classification": "core",
+   "business_category": "industrial_organic",
+   "decision_basis": "rule",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Virginia",
+   "eligible": true,
+   "latest_10k": "2026-02-12",
+   "filings_tracked": 320,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3900
+  },
+  {
+   "cik": "0000074303",
+   "name": "OLIN Corp",
+   "tickers": [
+    "OLN"
+   ],
+   "sic": "2800",
+   "classification": "core",
+   "business_category": "industrial_inorganic",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Virginia",
+   "eligible": true,
+   "latest_10k": "2026-02-20",
+   "filings_tracked": 222,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 4010
+  },
+  {
+   "cik": "0000110621",
+   "name": "RPM INTERNATIONAL INC/DE/",
+   "tickers": [
+    "RPM"
+   ],
+   "sic": "2851",
+   "classification": "adjacent",
+   "business_category": "paints_coatings",
+   "decision_basis": "rule",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-07-22",
+   "filings_tracked": 192,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "partial": 1
+   },
+   "searchable": true,
+   "facts": 3648
+  },
+  {
+   "cik": "0000094049",
+   "name": "STEPAN CO",
+   "tickers": [
+    "SCL"
+   ],
+   "sic": "2840",
+   "classification": "adjacent",
+   "business_category": "surface_active_agents",
+   "decision_basis": "manual",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-26",
+   "filings_tracked": 136,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3726
+  },
+  {
+   "cik": "0001262823",
+   "name": "WESTLAKE CORP",
+   "tickers": [
+    "WLK"
+   ],
+   "sic": "2860",
+   "classification": "core",
+   "business_category": "industrial_organic",
+   "decision_basis": "rule",
+   "tier": "A",
+   "domicile": "us",
+   "jurisdiction": "Delaware",
+   "eligible": true,
+   "latest_10k": "2026-02-26",
+   "filings_tracked": 201,
+   "filings_ingested": 1,
+   "filings_indexed": 1,
+   "index_states": {
+    "complete": 1
+   },
+   "searchable": true,
+   "facts": 3977
+  }
+ ]
+}

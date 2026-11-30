@@ -1,0 +1,291 @@
+"""Job handlers of the worker (G §11; F §6 rule 2): thin adapters from a job to one service call.
+
+Each handler validates the stored payload with the contract model of its job type
+(``parse_job_payload``), calls the domain service and lets ``CIIError`` propagate, so the
+generic ``Worker`` records retry, dead-letter or failure. Handlers hold no domain logic and are
+idempotent because the services they call are (G §7.4).
+
+Only job types whose services are configured get a handler, so a worker never leases a job it
+cannot run: index jobs need the indexing service (Qdrant store, embeddings and the approved D06
+layout). Nothing here bypasses a live-operation gate: SEC egress, artifact uploads and Qdrant
+writes are refused inside the adapters the services were built with.
+
+Refresh chain (Fix 6): an ``availability_refresh`` that finds a publishable issuer's latest
+original 10-K not yet ingested queues its ``filing_ingest``; a successful ``filing_ingest`` queues
+an ``index_build`` of that filing for the serving index. Without the chain a refresh registered new
+filings but never made them searchable. Every chained job carries an idempotency key, so a rerun
+never queues duplicates. A ``filing_ingest`` whose outcome reports an error now FAILS (it used to
+be recorded as succeeded, which hid the failure from the status page).
+
+Second eligibility pass (as the bootstrap's step 3b; PR #31 review, Correction B): a new issuer is
+first classified from its SIC and name, before any 10-K is stored, so its Item 1 (Business) excerpt
+can only be read once its 10-K is ingested. After a successful ingest, ``filing_ingest`` therefore
+re-evaluates eligibility for every catalogued issuer of the filing from the stored Item 1 (no SEC
+request; a manual decision stays sticky unless the rules' material-change triggers fire),
+re-evaluates availability when the stored run and the issuer disagree on the one thing availability
+reads from the classification (under review or not; see ``_publishable``), and queues the
+``index_build`` only when at least one issuer of the filing is publishable afterwards (core or
+adjacent, SEC-active, tier A or B). An issuer that the second pass sends to review is never indexed
+for research. As in the bootstrap, a refresh also ingests the latest 10-K of an issuer
+awaiting classification review: its Item 1 is the evidence the review and the rules need.
+
+Not handled in this phase (no handler, so such jobs stay queued): ``companyfacts_refresh`` (the
+availability refresh loads company facts itself), ``integrity_check``, ``retention_gc``,
+``eval_run`` and ``preflight`` (owner-run CLI).
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Mapping
+from uuid import UUID
+
+from cii.app_services.composition import Application
+from cii.contracts.availability import AvailabilityScope
+from cii.contracts.enums import (
+    AvailabilityReason,
+    ErrorCode,
+    FormFamily,
+    IndustryClassification,
+    JobSubjectType,
+    JobType,
+    PublishedTier,
+    SecReportingStatus,
+    StageStatus,
+)
+from cii.contracts.errors import CIIError, ToolInputError
+from cii.contracts.filing import FilingQuery
+from cii.contracts.issuer import DiscoverySource
+from cii.contracts.jobs import (
+    AvailabilityRefreshPayload,
+    DiscoveryRunPayload,
+    FilingIngestPayload,
+    FilingReparsePayload,
+    IndexActivatePayload,
+    IndexBuildPayload,
+    JobSpec,
+    LeasedJob,
+    SubmissionsRefreshPayload,
+    parse_job_payload,
+)
+from cii.platform.jobs.worker import JobHandler
+
+_log = logging.getLogger(__name__)
+_PUBLISHABLE = (PublishedTier.A, PublishedTier.B)
+# The bootstrap ingests these too: an issuer awaiting review needs its Item 1 as evidence.
+_INGEST_TIERS = (*_PUBLISHABLE, PublishedTier.REVIEW_REQUIRED)
+_RESEARCH_CLASSES = (IndustryClassification.core, IndustryClassification.adjacent)
+
+
+def _unknown_issuer(issuer_id: UUID) -> ToolInputError:
+    return ToolInputError(
+        ErrorCode.INPUT_INVALID_ISSUER,
+        retryable=False,
+        user_message="The company is not in the catalogue.",
+        details={"failure": "unknown_issuer"},
+    )
+
+
+class JobHandlers:
+    """The handler set for one ``Application``."""
+
+    def __init__(self, app: Application) -> None:
+        self._app = app
+
+    def availability_refresh(self, job: LeasedJob) -> None:
+        """Refresh the submissions snapshot of each issuer, then re-evaluate availability.
+
+        A user-triggered refresh (``POST /issuers/{cik}/refresh``) names its issuers; a
+        scheduled refresh without ``issuer_ids`` evaluates every research-eligible issuer from
+        the stored snapshots (``refresh_batch``).
+        """
+        payload = parse_job_payload(job.job_type, job.payload)
+        assert isinstance(payload, AvailabilityRefreshPayload)
+        app = self._app
+        if payload.issuer_ids is None:
+            app.availability.refresh_batch(
+                AvailabilityScope(issuer_ids=None, download_test=payload.download_test)
+            )
+            return
+        for issuer_id in payload.issuer_ids:
+            record = app.catalogue_repo.get_issuer(issuer_id)
+            if record is None:
+                raise _unknown_issuer(issuer_id)
+            app.discovery.refresh_issuer(record.cik)
+            result = app.availability.evaluate(issuer_id, download_test=payload.download_test)
+            if result.published_tier in _INGEST_TIERS:
+                self._queue_latest_ingest(
+                    issuer_id, requested_by=f"chain:{job.job_id}", tier=result.published_tier
+                )
+
+    def submissions_refresh(self, job: LeasedJob) -> None:
+        payload = parse_job_payload(job.job_type, job.payload)
+        assert isinstance(payload, SubmissionsRefreshPayload)
+        self._app.discovery.refresh_issuer(payload.cik, history_since=payload.history_since)
+
+    def discovery_run(self, job: LeasedJob) -> None:
+        payload = parse_job_payload(job.job_type, job.payload)
+        assert isinstance(payload, DiscoveryRunPayload)
+        self._app.discovery.run_discovery(
+            DiscoverySource(kind=payload.source_kind), dry_run=payload.dry_run
+        )
+
+    def filing_ingest(self, job: LeasedJob) -> None:
+        payload = parse_job_payload(job.job_type, job.payload)
+        assert isinstance(payload, FilingIngestPayload)
+        outcome = self._app.ingestion.ingest_filing(payload.filing_id, options=payload.options)
+        if outcome.error_code is not None:
+            raise CIIError(
+                outcome.error_code,
+                retryable=False,
+                user_message="The filing could not be processed.",
+                details={"failure": "ingest_stage_failed", "stage": str(outcome.last_successful_stage)},
+            )
+        filing = self._app.filings.get_filing(payload.filing_id)
+        publishable = [
+            link.issuer_id for link in filing.linked_issuers if self._publishable(link.issuer_id)
+        ]
+        if not publishable:
+            _log.info(
+                "filing ingested, not indexed: no issuer of filing_id=%s is publishable after "
+                "the second eligibility pass",
+                payload.filing_id,
+            )
+            return
+        self._queue_index_build(payload.filing_id, requested_by=f"chain:{job.job_id}")
+
+    # --- second eligibility pass -------------------------------------------------------------
+
+    def _publishable(self, issuer_id: UUID) -> bool:
+        """Re-evaluate one issuer after its filing was ingested; True when it may be indexed.
+
+        Eligibility reads the Item 1 excerpt of the issuer's newest ingested 10-K from the document
+        store (``Item1ExcerptProvider``); it appends a decision only when the outcome changed, and
+        leaves a sticky manual decision alone.
+
+        Availability reads the classification in exactly one way: ``review_required`` or not. That
+        sets the published tier to ``REVIEW_REQUIRED`` and adds the ``CLASSIFICATION_REVIEW`` reason
+        (``cii.catalogue.availability``: ``published_tier`` and ``_evaluate``); core, adjacent and
+        excluded issuers get identical results, and business category and domicile are not read at
+        all. Its other inputs (SEC reporting status, filings, Company Facts, listing status) are not
+        changed by an eligibility decision. So the latest successful run is still valid unless it
+        and the issuer disagree on "under review": then, and only then, availability runs again
+        (the issuer entered or left review, or a retry follows an attempt that stopped between the
+        two steps). A change between core and adjacent keeps the stored run. An excluded issuer is
+        never evaluated here, as in the bootstrap and the scheduled refresh; it is not publishable
+        whatever its tier. A retry therefore adds neither an availability run nor a decision.
+        """
+        app = self._app
+        app.eligibility.evaluate(issuer_id)
+        issuer = app.catalogue_repo.get_issuer(issuer_id)
+        if issuer is None:
+            return False
+        latest = app.catalogue_repo.latest_successful_availability(issuer_id)
+        under_review = issuer.classification is IndustryClassification.review_required
+        computed_for_review = (
+            latest is not None
+            and AvailabilityReason.CLASSIFICATION_REVIEW in latest.result.failure_reasons
+        )
+        stale = latest is None or computed_for_review != under_review
+        if stale and (under_review or issuer.classification in _RESEARCH_CLASSES):
+            tier = app.availability.evaluate(issuer_id, download_test=True).published_tier
+        else:
+            tier = latest.result.published_tier if latest is not None else PublishedTier.C
+        return (
+            issuer.classification in _RESEARCH_CLASSES
+            and issuer.sec_reporting_status is SecReportingStatus.active
+            and tier in _PUBLISHABLE
+        )
+
+    # --- refresh chain -----------------------------------------------------------------------
+
+    def _queue_latest_ingest(
+        self, issuer_id: UUID, *, requested_by: str, tier: PublishedTier
+    ) -> None:
+        filings = self._app.filings.list_filings(
+            FilingQuery(issuer_ids=[issuer_id], form_families=[FormFamily.form_10k], limit=10)
+        )
+        latest = next((f for f in filings if not f.is_amendment), None)
+        if latest is None:
+            return
+        if latest.stage_status.parse is StageStatus.succeeded:
+            # Ingested earlier but never indexed: typically as evidence while the issuer was under
+            # classification review, which ended after that ingest (filing_ingest, the only other
+            # place an index build is queued, has run and will not run again). Index it now if the
+            # issuer may be published; the index build's idempotency key prevents a second build.
+            issuer = self._app.catalogue_repo.get_issuer(issuer_id)
+            if (
+                latest.stage_status.index is not StageStatus.succeeded
+                and issuer is not None
+                and issuer.classification in _RESEARCH_CLASSES
+                and issuer.sec_reporting_status is SecReportingStatus.active
+                and tier in _PUBLISHABLE
+            ):
+                self._queue_index_build(latest.filing_id, requested_by=requested_by)
+            return
+        self._app.jobs.enqueue(
+            JobSpec(
+                job_type=JobType.filing_ingest,
+                subject_type=JobSubjectType.filing,
+                subject_key=latest.accession_number,
+                idempotency_key=f"filing_ingest:{latest.accession_number}",
+                requested_by=requested_by,
+                payload={"filing_id": str(latest.filing_id)},
+            )
+        )
+
+    def _queue_index_build(self, filing_id: UUID, *, requested_by: str) -> None:
+        service = self._app.index_service
+        if service is None:
+            return
+        try:
+            serving = service.serving_index()
+        except CIIError:
+            return  # no serving index yet: the bootstrap builds and activates the first one
+        filing = self._app.filings.get_filing(filing_id)
+        self._app.jobs.enqueue(
+            JobSpec(
+                job_type=JobType.index_build,
+                subject_type=JobSubjectType.index,
+                subject_key=serving.index_id,
+                idempotency_key=f"index_build:{serving.index_id}:{filing.accession_number}",
+                requested_by=requested_by,
+                payload={"index_id": serving.index_id, "scope": {"filing_ids": [str(filing_id)]}},
+            )
+        )
+
+    def filing_reparse(self, job: LeasedJob) -> None:
+        payload = parse_job_payload(job.job_type, job.payload)
+        assert isinstance(payload, FilingReparsePayload)
+        self._app.ingestion.reparse(payload.filing_id, parser_version=payload.parser_version)
+
+    def index_build(self, job: LeasedJob) -> None:
+        payload = parse_job_payload(job.job_type, job.payload)
+        assert isinstance(payload, IndexBuildPayload)
+        assert self._app.index_service is not None
+        self._app.index_service.build(payload.index_id, payload.scope)
+
+    def index_activate(self, job: LeasedJob) -> None:
+        payload = parse_job_payload(job.job_type, job.payload)
+        assert isinstance(payload, IndexActivatePayload)
+        assert self._app.index_service is not None
+        self._app.index_service.activate(payload.index_id)
+
+
+def job_handlers(app: Application) -> Mapping[JobType, JobHandler]:
+    """Handlers for every job type this application can run."""
+    handlers = JobHandlers(app)
+    table: dict[JobType, JobHandler] = {
+        JobType.availability_refresh: handlers.availability_refresh,
+        JobType.submissions_refresh: handlers.submissions_refresh,
+        JobType.discovery_run: handlers.discovery_run,
+        JobType.filing_ingest: handlers.filing_ingest,
+        JobType.filing_reparse: handlers.filing_reparse,
+    }
+    if app.index_service is not None:
+        table[JobType.index_build] = handlers.index_build
+        table[JobType.index_activate] = handlers.index_activate
+    return table
+
+
+__all__ = ["JobHandlers", "job_handlers"]

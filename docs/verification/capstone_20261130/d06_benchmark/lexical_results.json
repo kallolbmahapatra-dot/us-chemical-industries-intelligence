@@ -1,0 +1,1016 @@
+{
+ "dev": {
+  "instances": 20,
+  "mean": {
+   "hit@10": 0.8,
+   "hit@100": 1.0,
+   "hit@20": 0.9,
+   "hit@40": 1.0,
+   "hit@5": 0.6,
+   "hit@8": 0.75,
+   "mrr@10": 0.3314,
+   "ndcg@10": 0.2674,
+   "precision@10": 0.145,
+   "precision@100": 0.038,
+   "precision@20": 0.115,
+   "precision@40": 0.0775,
+   "precision@5": 0.14,
+   "precision@8": 0.1562,
+   "recall@10": 0.357,
+   "recall@100": 0.822,
+   "recall@20": 0.5043,
+   "recall@40": 0.6824,
+   "recall@5": 0.2667,
+   "recall@8": 0.3323
+  },
+  "per_instance": [
+   {
+    "accessions": [
+     "0000002969-26-000050"
+    ],
+    "case_id": "CII-US-001",
+    "gold": 4,
+    "hit@10": 1,
+    "hit@100": 1,
+    "hit@20": 1,
+    "hit@40": 1,
+    "hit@5": 0,
+    "hit@8": 0,
+    "mrr@10": 0.1,
+    "ndcg@10": 0.11284514134893527,
+    "precision@10": 0.1,
+    "precision@100": 0.04,
+    "precision@20": 0.15,
+    "precision@40": 0.075,
+    "precision@5": 0.0,
+    "precision@8": 0.0,
+    "recall@10": 0.25,
+    "recall@100": 1.0,
+    "recall@20": 0.75,
+    "recall@40": 0.75,
+    "recall@5": 0.0,
+    "recall@8": 0.0
+   },
+   {
+    "accessions": [
+     "0000037785-26-000041"
+    ],
+    "case_id": "CII-US-001",
+    "gold": 1,
+    "hit@10": 1,
+    "hit@100": 1,
+    "hit@20": 1,
+    "hit@40": 1,
+    "hit@5": 1,
+    "hit@8": 1,
+    "mrr@10": 0.25,
+    "ndcg@10": 0.43067655807339306,
+    "precision@10": 0.1,
+    "precision@100": 0.01,
+    "precision@20": 0.05,
+    "precision@40": 0.025,
+    "precision@5": 0.2,
+    "precision@8": 0.125,
+    "recall@10": 1.0,
+    "recall@100": 1.0,
+    "recall@20": 1.0,
+    "recall@40": 1.0,
+    "recall@5": 1.0,
+    "recall@8": 1.0
+   },
+   {
+    "accessions": [
+     "0000051253-26-000006"
+    ],
+    "case_id": "CII-US-001",
+    "gold": 2,
+    "hit@10": 0,
+    "hit@100": 1,
+    "hit@20": 0,
+    "hit@40": 1,
+    "hit@5": 0,
+    "hit@8": 0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "precision@10": 0.0,
+    "precision@100": 0.02,
+    "precision@20": 0.0,
+    "precision@40": 0.05,
+    "precision@5": 0.0,
+    "precision@8": 0.0,
+    "recall@10": 0.0,
+    "recall@100": 1.0,
+    "recall@20": 0.0,
+    "recall@40": 1.0,
+    "recall@5": 0.0,
+    "recall@8": 0.0
+   },
+   {
+    "accessions": [
+     "0000002969-26-000050"
+    ],
+    "case_id": "CII-US-002",
+    "gold": 2,
+    "hit@10": 1,
+    "hit@100": 1,
+    "hit@20": 1,
+    "hit@40": 1,
+    "hit@5": 0,
+    "hit@8": 1,
+    "mrr@10": 0.14285714285714285,
+    "ndcg@10": 0.20438239758848611,
+    "precision@10": 0.1,
+    "precision@100": 0.01,
+    "precision@20": 0.05,
+    "precision@40": 0.025,
+    "precision@5": 0.0,
+    "precision@8": 0.125,
+    "recall@10": 0.5,
+    "recall@100": 0.5,
+    "recall@20": 0.5,
+    "recall@40": 0.5,
+    "recall@5": 0.0,
+    "recall@8": 0.5
+   },
+   {
+    "accessions": [
+     "0000037785-26-000041"
+    ],
+    "case_id": "CII-US-002",
+    "gold": 2,
+    "hit@10": 0,
+    "hit@100": 1,
+    "hit@20": 0,
+    "hit@40": 1,
+    "hit@5": 0,
+    "hit@8": 0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "precision@10": 0.0,
+    "precision@100": 0.02,
+    "precision@20": 0.0,
+    "precision@40": 0.025,
+    "precision@5": 0.0,
+    "precision@8": 0.0,
+    "recall@10": 0.0,
+    "recall@100": 1.0,
+    "recall@20": 0.0,
+    "recall@40": 0.5,
+    "recall@5": 0.0,
+    "recall@8": 0.0
+   },
+   {
+    "accessions": [
+     "0000074303-26-000027"
+    ],
+    "case_id": "CII-US-002",
+    "gold": 3,
+    "hit@10": 0,
+    "hit@100": 1,
+    "hit@20": 1,
+    "hit@40": 1,
+    "hit@5": 0,
+    "hit@8": 0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "precision@10": 0.0,
+    "precision@100": 0.03,
+    "precision@20": 0.05,
+    "precision@40": 0.05,
+    "precision@5": 0.0,
+    "precision@8": 0.0,
+    "recall@10": 0.0,
+    "recall@100": 1.0,
+    "recall@20": 0.3333333333333333,
+    "recall@40": 0.6666666666666666,
+    "recall@5": 0.0,
+    "recall@8": 0.0
+   },
+   {
+    "accessions": [
+     "0000002969-26-000050"
+    ],
+    "case_id": "CII-US-013",
+    "gold": 6,
+    "hit@10": 1,
+    "hit@100": 1,
+    "hit@20": 1,
+    "hit@40": 1,
+    "hit@5": 0,
+    "hit@8": 1,
+    "mrr@10": 0.14285714285714285,
+    "ndcg@10": 0.10086747116627115,
+    "precision@10": 0.1,
+    "precision@100": 0.03,
+    "precision@20": 0.1,
+    "precision@40": 0.075,
+    "precision@5": 0.0,
+    "precision@8": 0.125,
+    "recall@10": 0.16666666666666666,
+    "recall@100": 0.5,
+    "recall@20": 0.3333333333333333,
+    "recall@40": 0.5,
+    "recall@5": 0.0,
+    "recall@8": 0.16666666666666666
+   },
+   {
+    "accessions": [
+     "0000037785-26-000041"
+    ],
+    "case_id": "CII-US-013",
+    "gold": 2,
+    "hit@10": 0,
+    "hit@100": 1,
+    "hit@20": 1,
+    "hit@40": 1,
+    "hit@5": 0,
+    "hit@8": 0,
+    "mrr@10": 0.0,
+    "ndcg@10": 0.0,
+    "precision@10": 0.0,
+    "precision@100": 0.02,
+    "precision@20": 0.05,
+    "precision@40": 0.025,
+    "precision@5": 0.0,
+    "precision@8": 0.0,
+    "recall@10": 0.0,
+    "recall@100": 1.0,
+    "recall@20": 0.5,
+    "recall@40": 0.5,
+    "recall@5": 0.0,
+    "recall@8": 0.0
+   },
+   {
+    "accessions": [
+     "0000051253-26-000006"
+    ],
+    "case_id": "CII-US-013",
+    "gold": 5,
+    "hit@10": 1,
+    "hit@100": 1,
+    "hit@20": 1,
+    "hit@40": 1,
+    "hit@5": 1,
+    "hit@8": 1,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.21398626473452756,
+    "precision@10": 0.1,
+    "precision@100": 0.05,
+    "precision@20": 0.1,
+    "precision@40": 0.125,
+    "precision@5": 0.2,
+    "precision@8": 0.125,
+    "recall@10": 0.2,
+    "recall@100": 1.0,
+    "recall@20": 0.4,
+    "recall@40": 1.0,
+    "recall@5": 0.2,
+    "recall@8": 0.2
+   },
+   {
+    "accessions": [
+     "0000002969-26-000050",
+     "0000037785-26-000041"
+    ],
+    "case_id": "CII-US-037",
+    "gold": 8,
+    "hit@10": 1,
+    "hit@100": 1,
+    "hit@20": 1,
+    "hit@40": 1,
+    "hit@5": 1,
+    "hit@8": 1,
+    "mrr@10": 1.0,
+    "ndcg@10": 0.2529427027676571,
+    "precision@10": 0.1,
+    "precision@100": 0.05,
+    "precision@20": 0.15,
+    "precision@40": 0.1,
+    "precision@5": 0.2,
+    "precision@8": 0.125,
+    "recall@10": 0.125,
+    "recall@100": 0.625,
+    "recall@20": 0.375,
+    "recall@40": 0.5,
+    "recall@5": 0.2,
+    "recall@8": 0.125
+   },
+   {
+    "accessions": [
+     "0000051253-26-000006",
+     "0000074303-26-000027"
+    ],
+    "case_id": "CII-US-037",
+    "gold": 9,
+    "hit@10": 1,
+    "hit@100": 1,
+    "hit@20": 1,
+    "hit@40": 1,
+    "hit@5": 0,
+    "hit@8": 1,
+    "mrr@10": 0.125,
+    "ndcg@10": 0.07414861528507456,
+    "precision@10": 0.1,
+    "precision@100": 0.08,
+    "precision@20": 0.2,
+    "precision@40": 0.15,
+    "precision@5": 0.0,
+    "precision@8": 0.125,
+    "recall@10": 0.1111111111111111,
+    "recall@100": 0.8888888888888888,
+    "recall@20": 0.4444444444444444,
+    "recall@40": 0.6666666666666666,
+    "recall@5": 0.0,
+    "recall@8": 0.125
+   },
+   {
+    "accessions": [
+     "0000915389-26-000013",
+     "0000915913-26-000018"
+    ],
+    "case_id": "CII-US-037",
+    "gold": 15,
+    "hit@10": 1,
+    "hit@100": 1,
+    "hit@20": 1,
+    "hit@40": 1,
+    "hit@5": 1,
+    "hit@8": 1,
+    "mrr@10": 0.2,
+    "ndcg@10": 0.08514311764162098,
+    "precision@10": 0.1,
+    "precision@100": 0.04,
+    "precision@20": 0.05,
+    "precision@40": 0.025,
+    "precision@5": 0.2,
+    "precision@8": 0.125,
+    "recall@10": 0.1,
+    "recall@100": 0.26666666666666666,
+    "recall@20": 0.06666666666666667,
+    "recall@40": 0.06666666666666667,
+    "recall@5": 0.2,
+    "recall@8": 0.125
+   },
+   {
+    "accessions": [
+     "0000002969-26-000050"
+    ],
+    "case_id": "CII-US-046",
+    "gold": 6,
+    "hit@10": 1,
+    "hit@100": 1,
+    "hit@20": 1,
+    "hit@40": 1,
+    "hit@5": 1,
+    "hit@8": 1,
+    "mrr@10": 0.3333333333333333,
+    "ndcg@10": 0.4387215142286033,
+    "precision@10": 0.4,
+    "precision@100": 0.06,
+    "precision@20": 0.25,
+    "precision@40": 0.15,
+    "precision@5": 0.2,
+    "precision@8": 0.375,
+    "recall@10": 0.6666666666666666,
+    "recall@100": 1.0,
+    "recall@20": 0.8333333333333334,
+    "recall@40": 1.0,
+    "recall@5": 0.2,
+    "recall@8": 0.5
+   },
+   {
+    "accessions": [
+     "0000037785-26-000041"
+    ],
+    "case_id": "CII-US-046",
+    "gold": 11,
+    "hit@10": 1,
+    "hit@100": 1,
+    "hit@20": 1,
+    "hit@40": 1,
+    "hit@5": 1,
+    "hit@8": 1,
+    "mrr@10": 0.25,
+    "ndcg@10": 0.4011248950259844,
+    "precision@10": 0.5,
+    "precision@100": 0.1,
+    "precision@20": 0.35,
+    "precision@40": 0.225,
+    "precision@5": 0.4,
+    "precision@8": 0.625,
+    "recall@10": 0.5,
+    "recall@100": 0.9090909090909091,
+    "recall@20": 0.6363636363636364,
+    "recall@40": 0.8181818181818182,
+    "recall@5": 0.4,
+    "recall@8": 0.625
+   },
+   {
+    "accessions": [
+     "0000074303-26-000027"
+    ],
+    "case_id": "CII-US-046",
+    "gold": 7,
+    "hit@10": 1,
+    "hit@100": 1,
+    "hit@20": 1,
+    "hit@40": 1,
+    "hit@5": 1,
+    "hit@8": 1,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.5528957440478057,
+    "precision@10": 0.5,
+    "precision@100": 0.07,
+    "precision@20": 0.3,
+    "precision@40": 0.175,
+    "precision@5": 0.4,
+    "precision@8": 0.5,
+    "recall@10": 0.7142857142857143,
+    "recall@100": 1.0,
+    "recall@20": 0.8571428571428571,
+    "recall@40": 1.0,
+    "recall@5": 0.4,
+    "recall@8": 0.5714285714285714
+   },
+   {
+    "accessions": [
+     "0000037785-26-000041"
+    ],
+    "case_id": "CII-US-047",
+    "gold": 1,
+    "hit@10": 1,
+    "hit@100": 1,
+    "hit@20": 1,
+    "hit@40": 1,
+    "hit@5": 1,
+    "hit@8": 1,
+    "mrr@10": 0.5,
+    "ndcg@10": 0.6309297535714575,
+    "precision@10": 0.1,
+    "precision@100": 0.01,
+    "precision@20": 0.05,
+    "precision@40": 0.025,
+    "precision@5": 0.2,
+    "precision@8": 0.125,
+    "recall@10": 1.0,
+    "recall@100": 1.0,
+    "recall@20": 1.0,
+    "recall@40": 1.0,
+    "recall@5": 1.0,
+    "recall@8": 1.0
+   },
+   {
+    "accessions": [
+     "0000074303-26-000027"
+    ],
+    "case_id": "CII-US-047",
+    "gold": 1,
+    "hit@10": 1,
+    "hit@100": 1,
+    "hit@20": 1,
+    "hit@40": 1,
+    "hit@5": 1,
+    "hit@8": 1,
+    "mrr@10": 1.0,
+    "ndcg@10": 1.0,
+    "precision@10": 0.1,
+    "precision@100": 0.01,
+    "precision@20": 0.05,
+    "precision@40": 0.025,
+    "precision@5": 0.2,
+    "precision@8": 0.125,
+    "recall@10": 1.0,
+    "recall@100": 1.0,
+    "recall@20": 1.0,
+    "recall@40": 1.0,
+    "recall@5": 1.0,
+    "recall@8": 1.0
+   },
+   {
+    "accessions": [
+     "0000915389-26-000013"
+    ],
+    "case_id": "CII-US-047",
+    "gold": 3,
+    "hit@10": 1,
+    "hit@100": 1,
+    "hit@20": 1,
+    "hit@40": 1,
+    "hit@5": 1,
+    "hit@8": 1,
+    "mrr@10": 1.0,
+    "ndcg@10": 0.46927872602275644,
+    "precision@10": 0.1,
+    "precision@100": 0.02,
+    "precision@20": 0.05,
+    "precision@40": 0.025,
+    "precision@5": 0.2,
+    "precision@8": 0.125,
+    "recall@10": 0.3333333333333333,
+    "recall@100": 0.6666666666666666,
+    "recall@20": 0.3333333333333333,
+    "recall@40": 0.3333333333333333,
+    "recall@5": 0.3333333333333333,
+    "recall@8": 0.3333333333333333
+   },
+   {
+    "accessions": [
+     "0000037785-26-000041",
+     "0000074303-26-000027",
+     "0001104659-26-018357",
+     "0001193125-26-312142"
+    ],
+    "case_id": "CII-US-057",
+    "gold": 8,
+    "hit@10": 1,
+    "hit@100": 1,
+    "hit@20": 1,
+    "hit@40": 1,
+    "hit@5": 1,
+    "hit@8": 1,
+    "mrr@10": 0.3333333333333333,
+    "ndcg@10": 0.21078558563971428,
+    "precision@10": 0.2,
+    "precision@100": 0.06,
+    "precision@20": 0.2,
+    "precision@40": 0.125,
+    "precision@5": 0.2,
+    "precision@8": 0.25,
+    "recall@10": 0.25,
+    "recall@100": 0.75,
+    "recall@20": 0.5,
+    "recall@40": 0.625,
+    "recall@5": 0.2,
+    "recall@8": 0.25
+   },
+   {
+    "accessions": [
+     "0001193125-26-469897",
+     "0001262823-26-000016",
+     "0001282637-26-000005",
+     "0001324404-26-000007"
+    ],
+    "case_id": "CII-US-057",
+    "gold": 9,
+    "hit@10": 1,
+    "hit@100": 1,
+    "hit@20": 1,
+    "hit@40": 1,
+    "hit@5": 1,
+    "hit@8": 1,
+    "mrr@10": 0.25,
+    "ndcg@10": 0.16917200913059097,
+    "precision@10": 0.2,
+    "precision@100": 0.03,
+    "precision@20": 0.1,
+    "precision@40": 0.05,
+    "precision@5": 0.2,
+    "precision@8": 0.125,
+    "recall@10": 0.2222222222222222,
+    "recall@100": 0.3333333333333333,
+    "recall@20": 0.2222222222222222,
+    "recall@40": 0.2222222222222222,
+    "recall@5": 0.2,
+    "recall@8": 0.125
+   }
+  ]
+ },
+ "engine": "local Qdrant 1.20.2, production BM25 text index and query body (k=1.2, b=0.75)",
+ "live_regression_acceptance_bm25": {
+  "citations": 61,
+  "found_in_corpus": 61,
+  "per_citation": [
+   {
+    "bm25_rank": 17,
+    "case": "L01_company_albemarle_lithium",
+    "found_in_corpus": true,
+    "production_dense_rank": 2,
+    "production_lexical_rank": 1
+   },
+   {
+    "bm25_rank": 14,
+    "case": "L01_company_albemarle_lithium",
+    "found_in_corpus": true,
+    "production_dense_rank": 1,
+    "production_lexical_rank": 3
+   },
+   {
+    "bm25_rank": 12,
+    "case": "L01_company_albemarle_lithium",
+    "found_in_corpus": true,
+    "production_dense_rank": 3,
+    "production_lexical_rank": 2
+   },
+   {
+    "bm25_rank": 24,
+    "case": "L01_company_albemarle_lithium",
+    "found_in_corpus": true,
+    "production_dense_rank": 9,
+    "production_lexical_rank": 4
+   },
+   {
+    "bm25_rank": 9,
+    "case": "L01_company_albemarle_lithium",
+    "found_in_corpus": true,
+    "production_dense_rank": 7,
+    "production_lexical_rank": 6
+   },
+   {
+    "bm25_rank": 2,
+    "case": "L02_industry_environmental",
+    "found_in_corpus": true,
+    "production_dense_rank": 8,
+    "production_lexical_rank": 1
+   },
+   {
+    "bm25_rank": 6,
+    "case": "L02_industry_environmental",
+    "found_in_corpus": true,
+    "production_dense_rank": 5,
+    "production_lexical_rank": 7
+   },
+   {
+    "bm25_rank": 4,
+    "case": "L02_industry_environmental",
+    "found_in_corpus": true,
+    "production_dense_rank": 27,
+    "production_lexical_rank": 2
+   },
+   {
+    "bm25_rank": 31,
+    "case": "L02_industry_environmental",
+    "found_in_corpus": true,
+    "production_dense_rank": 4,
+    "production_lexical_rank": 34
+   },
+   {
+    "bm25_rank": 18,
+    "case": "L02_industry_environmental",
+    "found_in_corpus": true,
+    "production_dense_rank": 21,
+    "production_lexical_rank": 20
+   },
+   {
+    "bm25_rank": 33,
+    "case": "L02_industry_environmental",
+    "found_in_corpus": true,
+    "production_dense_rank": 10,
+    "production_lexical_rank": 35
+   },
+   {
+    "bm25_rank": 10,
+    "case": "L02_industry_environmental",
+    "found_in_corpus": true,
+    "production_dense_rank": 34,
+    "production_lexical_rank": 13
+   },
+   {
+    "bm25_rank": 30,
+    "case": "L02_industry_environmental",
+    "found_in_corpus": true,
+    "production_dense_rank": 17,
+    "production_lexical_rank": 39
+   },
+   {
+    "bm25_rank": 14,
+    "case": "L02_industry_environmental",
+    "found_in_corpus": true,
+    "production_dense_rank": null,
+    "production_lexical_rank": 12
+   },
+   {
+    "bm25_rank": 1,
+    "case": "L03_process_cf_feedstock",
+    "found_in_corpus": true,
+    "production_dense_rank": 2,
+    "production_lexical_rank": 1
+   },
+   {
+    "bm25_rank": 4,
+    "case": "L03_process_cf_feedstock",
+    "found_in_corpus": true,
+    "production_dense_rank": 3,
+    "production_lexical_rank": 4
+   },
+   {
+    "bm25_rank": 7,
+    "case": "L03_process_cf_feedstock",
+    "found_in_corpus": true,
+    "production_dense_rank": 6,
+    "production_lexical_rank": 6
+   },
+   {
+    "bm25_rank": 3,
+    "case": "L03_process_cf_feedstock",
+    "found_in_corpus": true,
+    "production_dense_rank": 10,
+    "production_lexical_rank": 3
+   },
+   {
+    "bm25_rank": 1,
+    "case": "L05_compare_dow_eastman",
+    "found_in_corpus": true,
+    "production_dense_rank": 1,
+    "production_lexical_rank": 1
+   },
+   {
+    "bm25_rank": 4,
+    "case": "L05_compare_dow_eastman",
+    "found_in_corpus": true,
+    "production_dense_rank": 3,
+    "production_lexical_rank": 4
+   },
+   {
+    "bm25_rank": 11,
+    "case": "L05_compare_dow_eastman",
+    "found_in_corpus": true,
+    "production_dense_rank": 4,
+    "production_lexical_rank": 9
+   },
+   {
+    "bm25_rank": 3,
+    "case": "L05_compare_dow_eastman",
+    "found_in_corpus": true,
+    "production_dense_rank": 21,
+    "production_lexical_rank": 2
+   },
+   {
+    "bm25_rank": 9,
+    "case": "L05_compare_dow_eastman",
+    "found_in_corpus": true,
+    "production_dense_rank": 10,
+    "production_lexical_rank": 11
+   },
+   {
+    "bm25_rank": 14,
+    "case": "L05_compare_dow_eastman",
+    "found_in_corpus": true,
+    "production_dense_rank": 6,
+    "production_lexical_rank": 18
+   },
+   {
+    "bm25_rank": 11,
+    "case": "L05_compare_dow_eastman",
+    "found_in_corpus": true,
+    "production_dense_rank": 14,
+    "production_lexical_rank": 15
+   },
+   {
+    "bm25_rank": 5,
+    "case": "L05_compare_dow_eastman",
+    "found_in_corpus": true,
+    "production_dense_rank": 35,
+    "production_lexical_rank": 5
+   },
+   {
+    "bm25_rank": 11,
+    "case": "L08_historical_westlake_revenue",
+    "found_in_corpus": true,
+    "production_dense_rank": 3,
+    "production_lexical_rank": 9
+   },
+   {
+    "bm25_rank": 6,
+    "case": "L08_historical_westlake_revenue",
+    "found_in_corpus": true,
+    "production_dense_rank": 10,
+    "production_lexical_rank": 7
+   },
+   {
+    "bm25_rank": 8,
+    "case": "L08_historical_westlake_revenue",
+    "found_in_corpus": true,
+    "production_dense_rank": 15,
+    "production_lexical_rank": 5
+   },
+   {
+    "bm25_rank": 1,
+    "case": "L08_historical_westlake_revenue",
+    "found_in_corpus": true,
+    "production_dense_rank": 5,
+    "production_lexical_rank": 18
+   },
+   {
+    "bm25_rank": 1,
+    "case": "L08_historical_westlake_revenue",
+    "found_in_corpus": true,
+    "production_dense_rank": 1,
+    "production_lexical_rank": 25
+   },
+   {
+    "bm25_rank": 5,
+    "case": "L08_historical_westlake_revenue",
+    "found_in_corpus": true,
+    "production_dense_rank": 26,
+    "production_lexical_rank": 6
+   },
+   {
+    "bm25_rank": 6,
+    "case": "L08_historical_westlake_revenue",
+    "found_in_corpus": true,
+    "production_dense_rank": 6,
+    "production_lexical_rank": 27
+   },
+   {
+    "bm25_rank": 30,
+    "case": "L08_historical_westlake_revenue",
+    "found_in_corpus": true,
+    "production_dense_rank": 18,
+    "production_lexical_rank": 22
+   },
+   {
+    "bm25_rank": 35,
+    "case": "L09_historical_westlake_text",
+    "found_in_corpus": true,
+    "production_dense_rank": 1,
+    "production_lexical_rank": 1
+   },
+   {
+    "bm25_rank": 35,
+    "case": "L09_historical_westlake_text",
+    "found_in_corpus": true,
+    "production_dense_rank": 7,
+    "production_lexical_rank": 5
+   },
+   {
+    "bm25_rank": 50,
+    "case": "L09_historical_westlake_text",
+    "found_in_corpus": true,
+    "production_dense_rank": 5,
+    "production_lexical_rank": 7
+   },
+   {
+    "bm25_rank": 41,
+    "case": "L10_named_outside_scope",
+    "found_in_corpus": true,
+    "production_dense_rank": 2,
+    "production_lexical_rank": 6
+   },
+   {
+    "bm25_rank": 50,
+    "case": "L10_named_outside_scope",
+    "found_in_corpus": true,
+    "production_dense_rank": 4,
+    "production_lexical_rank": 8
+   },
+   {
+    "bm25_rank": 48,
+    "case": "L10_named_outside_scope",
+    "found_in_corpus": true,
+    "production_dense_rank": 9,
+    "production_lexical_rank": 7
+   },
+   {
+    "bm25_rank": 3,
+    "case": "L10_named_outside_scope",
+    "found_in_corpus": true,
+    "production_dense_rank": 17,
+    "production_lexical_rank": 1
+   },
+   {
+    "bm25_rank": 77,
+    "case": "L10_named_outside_scope",
+    "found_in_corpus": true,
+    "production_dense_rank": 1,
+    "production_lexical_rank": 18
+   },
+   {
+    "bm25_rank": 22,
+    "case": "L10_named_outside_scope",
+    "found_in_corpus": true,
+    "production_dense_rank": 15,
+    "production_lexical_rank": 3
+   },
+   {
+    "bm25_rank": 73,
+    "case": "L10_named_outside_scope",
+    "found_in_corpus": true,
+    "production_dense_rank": 6,
+    "production_lexical_rank": 16
+   },
+   {
+    "bm25_rank": 19,
+    "case": "L10_named_outside_scope",
+    "found_in_corpus": true,
+    "production_dense_rank": 24,
+    "production_lexical_rank": 2
+   },
+   {
+    "bm25_rank": null,
+    "case": "L11_insufficient_olin_crypto",
+    "found_in_corpus": true,
+    "production_dense_rank": 3,
+    "production_lexical_rank": 2
+   },
+   {
+    "bm25_rank": null,
+    "case": "L11_insufficient_olin_crypto",
+    "found_in_corpus": true,
+    "production_dense_rank": 5,
+    "production_lexical_rank": 3
+   },
+   {
+    "bm25_rank": 33,
+    "case": "L11_insufficient_olin_crypto",
+    "found_in_corpus": true,
+    "production_dense_rank": 7,
+    "production_lexical_rank": 4
+   },
+   {
+    "bm25_rank": null,
+    "case": "L11_insufficient_olin_crypto",
+    "found_in_corpus": true,
+    "production_dense_rank": 1,
+    "production_lexical_rank": 20
+   },
+   {
+    "bm25_rank": 10,
+    "case": "L11_insufficient_olin_crypto",
+    "found_in_corpus": true,
+    "production_dense_rank": 9,
+    "production_lexical_rank": 13
+   },
+   {
+    "bm25_rank": 12,
+    "case": "L11_insufficient_olin_crypto",
+    "found_in_corpus": true,
+    "production_dense_rank": 19,
+    "production_lexical_rank": 7
+   },
+   {
+    "bm25_rank": null,
+    "case": "L11_insufficient_olin_crypto",
+    "found_in_corpus": true,
+    "production_dense_rank": 17,
+    "production_lexical_rank": 10
+   },
+   {
+    "bm25_rank": 64,
+    "case": "L11_insufficient_olin_crypto",
+    "found_in_corpus": true,
+    "production_dense_rank": 11,
+    "production_lexical_rank": 18
+   },
+   {
+    "bm25_rank": 8,
+    "case": "L12_qualifying_dupont_electronics",
+    "found_in_corpus": true,
+    "production_dense_rank": 3,
+    "production_lexical_rank": 4
+   },
+   {
+    "bm25_rank": 5,
+    "case": "L12_qualifying_dupont_electronics",
+    "found_in_corpus": true,
+    "production_dense_rank": 9,
+    "production_lexical_rank": 3
+   },
+   {
+    "bm25_rank": 1,
+    "case": "L13_multi_feedstock",
+    "found_in_corpus": true,
+    "production_dense_rank": 2,
+    "production_lexical_rank": 2
+   },
+   {
+    "bm25_rank": 7,
+    "case": "L13_multi_feedstock",
+    "found_in_corpus": true,
+    "production_dense_rank": 4,
+    "production_lexical_rank": 4
+   },
+   {
+    "bm25_rank": 15,
+    "case": "L13_multi_feedstock",
+    "found_in_corpus": true,
+    "production_dense_rank": 3,
+    "production_lexical_rank": 6
+   },
+   {
+    "bm25_rank": 13,
+    "case": "L14_qualifying_chemours_pfas",
+    "found_in_corpus": true,
+    "production_dense_rank": 2,
+    "production_lexical_rank": 1
+   },
+   {
+    "bm25_rank": 10,
+    "case": "L14_qualifying_chemours_pfas",
+    "found_in_corpus": true,
+    "production_dense_rank": 6,
+    "production_lexical_rank": 3
+   },
+   {
+    "bm25_rank": 12,
+    "case": "L14_qualifying_chemours_pfas",
+    "found_in_corpus": true,
+    "production_dense_rank": 3,
+    "production_lexical_rank": 2
+   }
+  ],
+  "retrieved_within_100": 57,
+  "retrieved_within_20": 41,
+  "retrieved_within_40": 50,
+  "retrieved_within_8": 22
+ }
+}

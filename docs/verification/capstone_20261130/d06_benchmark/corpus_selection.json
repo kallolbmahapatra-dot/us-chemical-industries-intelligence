@@ -1,0 +1,643 @@
+{
+ "approved_candidates": 90,
+ "filings": [
+  {
+   "accession": "0000002969-26-000050",
+   "cik": "0000002969",
+   "filing_date": "2026-11-19",
+   "fiscal_year_end": "0930",
+   "form": "10-K",
+   "group": "production_c2_v1_e1",
+   "header_names": [
+    "Air Products & Chemicals, Inc."
+   ],
+   "name": "Air Products & Chemicals, Inc.",
+   "primary_document": "apd-20260930.htm",
+   "report_date": "2026-09-30"
+  },
+  {
+   "accession": "0000915913-26-000018",
+   "cik": "0000915913",
+   "filing_date": "2026-02-11",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "production_c2_v1_e1",
+   "header_names": [
+    "ALBEMARLE CORP"
+   ],
+   "name": "ALBEMARLE CORP",
+   "primary_document": "alb-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001193125-26-469897",
+   "cik": "0000016040",
+   "filing_date": "2026-11-20",
+   "fiscal_year_end": "0930",
+   "form": "10-K",
+   "group": "production_c2_v1_e1",
+   "header_names": [
+    "CABOT CORP"
+   ],
+   "name": "CABOT CORP",
+   "primary_document": "cbt-20260930.htm",
+   "report_date": "2026-09-30"
+  },
+  {
+   "accession": "0001306830-26-000031",
+   "cik": "0001306830",
+   "filing_date": "2026-02-24",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "production_c2_v1_e1",
+   "header_names": [
+    "Celanese Corp"
+   ],
+   "name": "Celanese Corp",
+   "primary_document": "ce-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001324404-26-000007",
+   "cik": "0001324404",
+   "filing_date": "2026-02-25",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "production_c2_v1_e1",
+   "header_names": [
+    "CF Industries Holdings, Inc."
+   ],
+   "name": "CF Industries Holdings, Inc.",
+   "primary_document": "cf-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001193125-26-065201",
+   "cik": "0001627223",
+   "filing_date": "2026-02-24",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "production_c2_v1_e1",
+   "header_names": [
+    "Chemours Co"
+   ],
+   "name": "Chemours Co",
+   "primary_document": "cc-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001751788-26-000018",
+   "cik": "0001751788",
+   "filing_date": "2026-02-03",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "production_c2_v1_e1",
+   "header_names": [
+    "DOW INC.",
+    "DOW CHEMICAL CO /DE/"
+   ],
+   "name": "DOW INC.",
+   "primary_document": "dow-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001666700-26-000013",
+   "cik": "0001666700",
+   "filing_date": "2026-02-17",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "production_c2_v1_e1",
+   "header_names": [
+    "DuPont de Nemours, Inc."
+   ],
+   "name": "DuPont de Nemours, Inc.",
+   "primary_document": "dd-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0000915389-26-000013",
+   "cik": "0000915389",
+   "filing_date": "2026-02-13",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "production_c2_v1_e1",
+   "header_names": [
+    "EASTMAN CHEMICAL CO"
+   ],
+   "name": "EASTMAN CHEMICAL CO",
+   "primary_document": "emn-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001104659-26-018357",
+   "cik": "0000031462",
+   "filing_date": "2026-02-23",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "production_c2_v1_e1",
+   "header_names": [
+    "ECOLAB INC."
+   ],
+   "name": "ECOLAB INC.",
+   "primary_document": "ecl-20251231x10k.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0000037785-26-000041",
+   "cik": "0000037785",
+   "filing_date": "2026-02-27",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "production_c2_v1_e1",
+   "header_names": [
+    "FMC CORP"
+   ],
+   "name": "FMC CORP",
+   "primary_document": "fmc-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001437749-26-004524",
+   "cik": "0001307954",
+   "filing_date": "2026-02-18",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "production_c2_v1_e1",
+   "header_names": [
+    "Huntsman CORP",
+    "HUNTSMAN INTERNATIONAL LLC"
+   ],
+   "name": "Huntsman CORP",
+   "primary_document": "hun20251231_10k.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0000051253-26-000006",
+   "cik": "0000051253",
+   "filing_date": "2026-02-27",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "production_c2_v1_e1",
+   "header_names": [
+    "INTERNATIONAL FLAVORS & FRAGRANCES INC"
+   ],
+   "name": "INTERNATIONAL FLAVORS & FRAGRANCES INC",
+   "primary_document": "iff-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001282637-26-000005",
+   "cik": "0001282637",
+   "filing_date": "2026-02-12",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "production_c2_v1_e1",
+   "header_names": [
+    "NEWMARKET CORP"
+   ],
+   "name": "NEWMARKET CORP",
+   "primary_document": "neu-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0000074303-26-000027",
+   "cik": "0000074303",
+   "filing_date": "2026-02-20",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "production_c2_v1_e1",
+   "header_names": [
+    "OLIN Corp"
+   ],
+   "name": "OLIN Corp",
+   "primary_document": "oln-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001193125-26-312142",
+   "cik": "0000110621",
+   "filing_date": "2026-07-22",
+   "fiscal_year_end": "0531",
+   "form": "10-K",
+   "group": "production_c2_v1_e1",
+   "header_names": [
+    "RPM INTERNATIONAL INC/DE/"
+   ],
+   "name": "RPM INTERNATIONAL INC/DE/",
+   "primary_document": "rpm-20260531.htm",
+   "report_date": "2026-05-31"
+  },
+  {
+   "accession": "0001193125-26-074976",
+   "cik": "0000094049",
+   "filing_date": "2026-02-26",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "production_c2_v1_e1",
+   "header_names": [
+    "STEPAN CO"
+   ],
+   "name": "STEPAN CO",
+   "primary_document": "scl-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001262823-26-000016",
+   "cik": "0001262823",
+   "filing_date": "2026-02-26",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "production_c2_v1_e1",
+   "header_names": [
+    "WESTLAKE CORP"
+   ],
+   "name": "WESTLAKE CORP",
+   "primary_document": "wlk-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001193125-26-108593",
+   "business_category": "agricultural_chemicals",
+   "cik": "0000005981",
+   "classification": "core",
+   "filing_date": "2026-03-16",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "AMERICAN VANGUARD CORP"
+   ],
+   "name": "AMERICAN VANGUARD CORP",
+   "primary_document": "avd-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0000021665-26-000006",
+   "business_category": "personal_care_consumer",
+   "cik": "0000021665",
+   "classification": "adjacent",
+   "filing_date": "2026-02-23",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "COLGATE PALMOLIVE CO"
+   ],
+   "name": "COLGATE PALMOLIVE CO",
+   "primary_document": "cl-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001437749-26-001767",
+   "business_category": "adhesives_sealants",
+   "cik": "0000039368",
+   "classification": "core",
+   "filing_date": "2026-01-22",
+   "fiscal_year_end": "1128",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "FULLER H B CO"
+   ],
+   "name": "FULLER H B CO",
+   "primary_document": "ful20251130_10k.htm",
+   "report_date": "2025-11-29"
+  },
+  {
+   "accession": "0001104659-26-025847",
+   "business_category": "industrial_inorganic",
+   "cik": "0000059255",
+   "classification": "core",
+   "filing_date": "2026-03-10",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "VALHI INC /DE/"
+   ],
+   "name": "VALHI INC /DE/",
+   "primary_document": "vhl-20251231x10k.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0000079879-26-000046",
+   "business_category": "paints_coatings",
+   "cik": "0000079879",
+   "classification": "adjacent",
+   "filing_date": "2026-02-19",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "PPG INDUSTRIES INC"
+   ],
+   "name": "PPG INDUSTRIES INC",
+   "primary_document": "ppg-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0000084748-26-000007",
+   "business_category": "plastics_resins_elastomers",
+   "cik": "0000084748",
+   "classification": "adjacent",
+   "filing_date": "2026-02-19",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "ROGERS CORP"
+   ],
+   "name": "ROGERS CORP",
+   "primary_document": "rog-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0000100726-26-000012",
+   "business_category": "plastics_resins_elastomers",
+   "cik": "0000100726",
+   "classification": "adjacent",
+   "filing_date": "2026-08-26",
+   "fiscal_year_end": "0703",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "UNIFI INC"
+   ],
+   "name": "UNIFI INC",
+   "primary_document": "ufi-20260628.htm",
+   "report_date": "2026-06-28"
+  },
+  {
+   "accession": "0000105132-26-000091",
+   "business_category": "specialty_chemicals",
+   "cik": "0000105132",
+   "classification": "adjacent",
+   "filing_date": "2026-10-26",
+   "fiscal_year_end": "0831",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "WD 40 CO"
+   ],
+   "name": "WD 40 CO",
+   "primary_document": "wdfc-20260831.htm",
+   "report_date": "2026-08-31"
+  },
+  {
+   "accession": "0001193125-26-046377",
+   "business_category": "plastics_resins_elastomers",
+   "cik": "0000717605",
+   "classification": "adjacent",
+   "filing_date": "2026-02-11",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "HEXCEL CORP /DE/"
+   ],
+   "name": "HEXCEL CORP /DE/",
+   "primary_document": "hxl-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001213900-26-027687",
+   "business_category": "industrial_organic",
+   "cik": "0000778164",
+   "classification": "core",
+   "filing_date": "2026-03-13",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "Alto Ingredients, Inc."
+   ],
+   "name": "Alto Ingredients, Inc.",
+   "primary_document": "ea0280136-10k_alto.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0000844965-26-000015",
+   "business_category": "industrial_inorganic",
+   "cik": "0000844965",
+   "classification": "adjacent",
+   "filing_date": "2026-02-25",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "TETRA TECHNOLOGIES INC"
+   ],
+   "name": "TETRA TECHNOLOGIES INC",
+   "primary_document": "tti-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001437749-26-006926",
+   "business_category": "soaps_detergents_cleaning",
+   "cik": "0000880242",
+   "classification": "adjacent",
+   "filing_date": "2026-03-04",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "BIOLARGO, INC."
+   ],
+   "name": "BIOLARGO, INC.",
+   "primary_document": "blgo20251231_10k.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0000891014-26-000067",
+   "business_category": "industrial_inorganic",
+   "cik": "0000891014",
+   "classification": "adjacent",
+   "filing_date": "2026-02-20",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "MINERALS TECHNOLOGIES INC"
+   ],
+   "name": "MINERALS TECHNOLOGIES INC",
+   "primary_document": "form10k.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0000928054-26-000020",
+   "business_category": "specialty_chemicals",
+   "cik": "0000928054",
+   "classification": "core",
+   "filing_date": "2026-03-16",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "FLOTEK INDUSTRIES INC/CN/"
+   ],
+   "name": "FLOTEK INDUSTRIES INC/CN/",
+   "primary_document": "ftk-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001493152-26-049272",
+   "business_category": "soaps_detergents_cleaning",
+   "cik": "0001006028",
+   "classification": "adjacent",
+   "filing_date": "2026-10-29",
+   "fiscal_year_end": "0731",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "PURE BIOSCIENCE, INC."
+   ],
+   "name": "PURE BIOSCIENCE, INC.",
+   "primary_document": "form10-k.htm",
+   "report_date": "2026-07-31"
+  },
+  {
+   "accession": "0001193125-26-056502",
+   "business_category": "specialty_chemicals",
+   "cik": "0001054905",
+   "classification": "core",
+   "filing_date": "2026-02-18",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "INNOSPEC INC."
+   ],
+   "name": "INNOSPEC INC.",
+   "primary_document": "iosp-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001096056-26-000015",
+   "business_category": "industrial_inorganic",
+   "cik": "0001096056",
+   "classification": "adjacent",
+   "filing_date": "2026-02-24",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "LUXFER HOLDINGS PLC"
+   ],
+   "name": "LUXFER HOLDINGS PLC",
+   "primary_document": "lxfr-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001122976-26-000039",
+   "business_category": "specialty_chemicals",
+   "cik": "0001122976",
+   "classification": "core",
+   "filing_date": "2026-02-17",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "AVIENT CORP"
+   ],
+   "name": "AVIENT CORP",
+   "primary_document": "avnt-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001104659-26-025219",
+   "business_category": "industrial_inorganic",
+   "cik": "0001257640",
+   "classification": "core",
+   "filing_date": "2026-03-09",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "KRONOS WORLDWIDE INC"
+   ],
+   "name": "KRONOS WORLDWIDE INC",
+   "primary_document": "kro-20251231x10k.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001315257-26-000012",
+   "business_category": "specialty_chemicals",
+   "cik": "0001315257",
+   "classification": "core",
+   "filing_date": "2026-02-26",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "Koppers Holdings Inc."
+   ],
+   "name": "Koppers Holdings Inc.",
+   "primary_document": "kop-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001392380-26-000006",
+   "business_category": "industrial_organic",
+   "cik": "0001392380",
+   "classification": "core",
+   "filing_date": "2026-03-05",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "Gevo, Inc."
+   ],
+   "name": "Gevo, Inc.",
+   "primary_document": "gevo-20251231x10k.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001489393-26-000012",
+   "business_category": "industrial_organic",
+   "cik": "0001489393",
+   "classification": "core",
+   "filing_date": "2026-02-20",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "LyondellBasell Industries N.V."
+   ],
+   "name": "LyondellBasell Industries N.V.",
+   "primary_document": "lyb-20251231.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001104659-26-027518",
+   "business_category": "plastics_resins_elastomers",
+   "cik": "0001519061",
+   "classification": "core",
+   "filing_date": "2026-03-13",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "Trinseo PLC"
+   ],
+   "name": "Trinseo PLC",
+   "primary_document": "tse-20251231x10k.htm",
+   "report_date": "2025-12-31"
+  },
+  {
+   "accession": "0001590714-26-000018",
+   "business_category": "specialty_chemicals",
+   "cik": "0001590714",
+   "classification": "core",
+   "filing_date": "2026-02-18",
+   "fiscal_year_end": "1231",
+   "form": "10-K",
+   "group": "approved_universe",
+   "header_names": [
+    "Element Solutions Inc"
+   ],
+   "name": "Element Solutions Inc",
+   "primary_document": "esi-20251231.htm",
+   "report_date": "2025-12-31"
+  }
+ ]
+}

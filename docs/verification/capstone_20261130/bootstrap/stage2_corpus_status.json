@@ -1,0 +1,746 @@
+{
+ "phase": "finished",
+ "started_at": 1795994850.3200579,
+ "finished_at": 1795998146.3554926,
+ "elapsed_s": 3296.0,
+ "checks": [
+  {
+   "check": "platform_limits",
+   "status": "info",
+   "details": {
+    "cgroup_memory_max": "536870912",
+    "cgroup_cpu_max": "15000 100000",
+    "mem_total_bytes": 32911294464,
+    "cpu_count": 8,
+    "temp_dir": "/tmp",
+    "temp_free_bytes": 67727470592,
+    "temp_total_bytes": 414921494528
+   }
+  },
+  {
+   "check": "postgres",
+   "status": "pass",
+   "details": {
+    "server_version": "17.12",
+    "server_version_supported": true,
+    "tls_in_use": true,
+    "read_only_transaction": true,
+    "statement_timeout_ms": 30000,
+    "statement_timeout_applied": true,
+    "latency_ms": 188
+   }
+  },
+  {
+   "check": "iit-models",
+   "status": "pass",
+   "details": {
+    "configured_model": "Qwen/Qwen3-8B",
+    "configured_model_listed": true,
+    "models_listed": 1
+   }
+  },
+  {
+   "check": "iit-chat",
+   "status": "pass",
+   "details": {
+    "model_id_matches_config": true,
+    "finish_reason": "stop",
+    "text_length": 3,
+    "usage_reported": true,
+    "raw_reasoning_present": false,
+    "latency_ms": 336
+   }
+  },
+  {
+   "check": "iit-embeddings",
+   "status": "pass",
+   "details": {
+    "model_id_matches_config": true,
+    "dimensions": 384,
+    "vector_count": 1,
+    "usage_estimated": false,
+    "vector_values_not_returned": true,
+    "latency_ms": 194
+   }
+  },
+  {
+   "check": "qdrant-inventory",
+   "status": "info",
+   "details": {
+    "collections": [
+     {
+      "name": "cii_inference_smoke_20261123",
+      "status": "green",
+      "points_count": 1,
+      "indexed_vectors_count": 0,
+      "segments_count": 2
+     },
+     {
+      "name": "cii_prod_c2_v1_e1",
+      "status": "green",
+      "points_count": 3734,
+      "indexed_vectors_count": 0,
+      "segments_count": 2
+     }
+    ]
+   }
+  }
+ ],
+ "report": {
+  "nominated": 16,
+  "discovered": 1355,
+  "evaluated": 109,
+  "publishable": 107,
+  "filings_selected": 108,
+  "filings_ingested": 108,
+  "filings_failed": 0,
+  "index_status": null,
+  "index_upserted": 0,
+  "index_failed": 0,
+  "errors": []
+ },
+ "smoke": null,
+ "error": null,
+ "events": [
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2918.8,
+   "cik": "0001006028",
+   "form": "10-K",
+   "accession": "0001493152-26-049272",
+   "filing_date": "2026-10-29"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2924.5,
+   "cik": "0001024305",
+   "form": "10-K",
+   "accession": "0001024305-26-000048",
+   "filing_date": "2026-08-20"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2927.5,
+   "cik": "0001026655",
+   "form": "10-K",
+   "accession": "0001026655-26-000009",
+   "filing_date": "2026-03-10"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2933.6,
+   "cik": "0001054905",
+   "form": "10-K",
+   "accession": "0001193125-26-056502",
+   "filing_date": "2026-02-18"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2936.4,
+   "cik": "0001069394",
+   "form": "10-K",
+   "accession": "0001493152-26-016796",
+   "filing_date": "2026-04-15"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2936.8,
+   "cik": "0001089748",
+   "form": "10-K",
+   "accession": "0001437749-26-004524",
+   "filing_date": "2026-02-18"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2941.4,
+   "cik": "0001096056",
+   "form": "10-K",
+   "accession": "0001096056-26-000015",
+   "filing_date": "2026-02-24"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2946.2,
+   "cik": "0001096752",
+   "form": "10-K",
+   "accession": "0001628280-26-073923",
+   "filing_date": "2026-11-13"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2950.1,
+   "cik": "0001101302",
+   "form": "10-K",
+   "accession": "0001101302-26-000012",
+   "filing_date": "2026-02-11"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2952.3,
+   "cik": "0001106861",
+   "form": "10-K",
+   "accession": "0001214659-26-004694",
+   "filing_date": "2026-04-15"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2955.5,
+   "cik": "0001122976",
+   "form": "10-K",
+   "accession": "0001122976-26-000039",
+   "filing_date": "2026-02-17"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2961.3,
+   "cik": "0001145986",
+   "form": "10-K",
+   "accession": "0001193125-26-106453",
+   "filing_date": "2026-03-13"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2966.8,
+   "cik": "0001227654",
+   "form": "10-K",
+   "accession": "0001227654-26-000098",
+   "filing_date": "2026-11-25"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2971.2,
+   "cik": "0001257640",
+   "form": "10-K",
+   "accession": "0001104659-26-025219",
+   "filing_date": "2026-03-09"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2971.6,
+   "cik": "0001262823",
+   "form": "10-K",
+   "accession": "0001262823-26-000016",
+   "filing_date": "2026-02-26"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2973.0,
+   "cik": "0001282637",
+   "form": "10-K",
+   "accession": "0001282637-26-000005",
+   "filing_date": "2026-02-12"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2978.9,
+   "cik": "0001285785",
+   "form": "10-K",
+   "accession": "0001285785-26-000017",
+   "filing_date": "2026-02-27"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2979.4,
+   "cik": "0001306830",
+   "form": "10-K",
+   "accession": "0001306830-26-000031",
+   "filing_date": "2026-02-24"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2979.8,
+   "cik": "0001307954",
+   "form": "10-K",
+   "accession": "0001437749-26-004524",
+   "filing_date": "2026-02-18"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2984.1,
+   "cik": "0001309402",
+   "form": "10-K",
+   "accession": "0001309402-26-000019",
+   "filing_date": "2026-02-10"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2987.8,
+   "cik": "0001315257",
+   "form": "10-K",
+   "accession": "0001315257-26-000012",
+   "filing_date": "2026-02-26"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2988.1,
+   "cik": "0001324404",
+   "form": "10-K",
+   "accession": "0001324404-26-000007",
+   "filing_date": "2026-02-25"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2992.5,
+   "cik": "0001337298",
+   "form": "10-K",
+   "accession": "0001437749-26-008411",
+   "filing_date": "2026-03-16"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 2996.1,
+   "cik": "0001371451",
+   "form": "10-K",
+   "accession": "0001628280-26-002999",
+   "filing_date": "2026-01-22"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3001.2,
+   "cik": "0001392380",
+   "form": "10-K",
+   "accession": "0001392380-26-000006",
+   "filing_date": "2026-03-05"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3005.5,
+   "cik": "0001421461",
+   "form": "10-K",
+   "accession": "0001421461-26-000008",
+   "filing_date": "2026-03-05"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3009.9,
+   "cik": "0001425292",
+   "form": "10-K",
+   "accession": "0001425292-26-000011",
+   "filing_date": "2026-02-18"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3016.3,
+   "cik": "0001489393",
+   "form": "10-K",
+   "accession": "0001489393-26-000012",
+   "filing_date": "2026-02-20"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3019.9,
+   "cik": "0001504678",
+   "form": "10-K",
+   "accession": "0001437749-26-018576",
+   "filing_date": "2026-05-27"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3023.5,
+   "cik": "0001515156",
+   "form": "10-K",
+   "accession": "0001515156-26-000021",
+   "filing_date": "2026-03-10"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3030.4,
+   "cik": "0001519061",
+   "form": "10-K",
+   "accession": "0001104659-26-027518",
+   "filing_date": "2026-03-13"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3035.5,
+   "cik": "0001530804",
+   "form": "10-K",
+   "accession": "0001530804-26-000006",
+   "filing_date": "2026-02-20"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3038.8,
+   "cik": "0001575858",
+   "form": "10-K",
+   "accession": "0001493152-26-011296",
+   "filing_date": "2026-03-18"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3043.2,
+   "cik": "0001590714",
+   "form": "10-K",
+   "accession": "0001590714-26-000018",
+   "filing_date": "2026-02-18"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3048.3,
+   "cik": "0001597672",
+   "form": "10-K",
+   "accession": "0001597672-26-000010",
+   "filing_date": "2026-03-05"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3052.2,
+   "cik": "0001600033",
+   "form": "10-K",
+   "accession": "0001600033-26-000020",
+   "filing_date": "2026-05-21"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3055.9,
+   "cik": "0001604665",
+   "form": "10-K",
+   "accession": "0001604665-26-000010",
+   "filing_date": "2026-03-04"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3060.9,
+   "cik": "0001609804",
+   "form": "10-K",
+   "accession": "0001628280-26-008601",
+   "filing_date": "2026-02-17"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3067.6,
+   "cik": "0001616862",
+   "form": "10-K",
+   "accession": "0001628280-26-008008",
+   "filing_date": "2026-02-13"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3071.4,
+   "cik": "0001624794",
+   "form": "10-K",
+   "accession": "0001624794-26-000027",
+   "filing_date": "2026-05-26"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3071.9,
+   "cik": "0001627223",
+   "form": "10-K",
+   "accession": "0001193125-26-065201",
+   "filing_date": "2026-02-24"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3077.7,
+   "cik": "0001653477",
+   "form": "10-K",
+   "accession": "0001653477-26-000014",
+   "filing_date": "2026-02-26"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3078.3,
+   "cik": "0001666700",
+   "form": "10-K",
+   "accession": "0001666700-26-000013",
+   "filing_date": "2026-02-17"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3081.9,
+   "cik": "0001673985",
+   "form": "10-K",
+   "accession": "0001673985-26-000008",
+   "filing_date": "2026-02-20"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3090.9,
+   "cik": "0001674862",
+   "form": "10-K",
+   "accession": "0001193125-26-469716",
+   "filing_date": "2026-11-20"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3094.8,
+   "cik": "0001680378",
+   "form": "10-K",
+   "accession": "0001628280-26-017384",
+   "filing_date": "2026-03-13"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3099.4,
+   "cik": "0001707925",
+   "form": "10-K",
+   "accession": "0001628280-26-011430",
+   "filing_date": "2026-02-25"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3104.5,
+   "cik": "0001708035",
+   "form": "10-K",
+   "accession": "0001708035-26-000053",
+   "filing_date": "2026-02-27"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3104.9,
+   "cik": "0001751788",
+   "form": "10-K",
+   "accession": "0001751788-26-000018",
+   "filing_date": "2026-02-03"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3105.6,
+   "cik": "0001755672",
+   "form": "10-K",
+   "accession": "0001755672-26-000004",
+   "filing_date": "2026-02-12"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3110.7,
+   "cik": "0001830033",
+   "form": "10-K",
+   "accession": "0001193125-26-076801",
+   "filing_date": "2026-02-26"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3114.9,
+   "cik": "0001842939",
+   "form": "10-K",
+   "accession": "0001193125-26-134698",
+   "filing_date": "2026-03-31"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3119.1,
+   "cik": "0001880319",
+   "form": "10-K",
+   "accession": "0001880319-26-000013",
+   "filing_date": "2026-02-26"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3126.1,
+   "cik": "0001921865",
+   "form": "10-K",
+   "accession": "0001193125-26-151294",
+   "filing_date": "2026-04-10"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3135.5,
+   "cik": "0002013745",
+   "form": "10-K",
+   "accession": "0002013745-26-000007",
+   "filing_date": "2026-02-27"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3140.0,
+   "cik": "0002058873",
+   "form": "10-K",
+   "accession": "0002058873-26-000010",
+   "filing_date": "2026-02-26"
+  },
+  {
+   "event": "filing_ingested",
+   "elapsed_s": 3144.7,
+   "cik": "0002064953",
+   "form": "10-K",
+   "accession": "0002064953-26-000008",
+   "filing_date": "2026-02-19"
+  },
+  {
+   "event": "eligibility_reevaluated",
+   "elapsed_s": 3150.0,
+   "cik": "0001024305",
+   "classification": null,
+   "reasons": []
+  },
+  {
+   "event": "availability_evaluated",
+   "elapsed_s": 3161.3,
+   "cik": "0001024305",
+   "tier": "A",
+   "companyfacts": "ok",
+   "reasons": []
+  },
+  {
+   "event": "eligibility_reevaluated",
+   "elapsed_s": 3164.0,
+   "cik": "0001122976",
+   "classification": null,
+   "reasons": []
+  },
+  {
+   "event": "availability_evaluated",
+   "elapsed_s": 3172.9,
+   "cik": "0001122976",
+   "tier": "A",
+   "companyfacts": "ok",
+   "reasons": []
+  },
+  {
+   "event": "eligibility_reevaluated",
+   "elapsed_s": 3178.4,
+   "cik": "0001257640",
+   "classification": null,
+   "reasons": []
+  },
+  {
+   "event": "availability_evaluated",
+   "elapsed_s": 3188.5,
+   "cik": "0001257640",
+   "tier": "A",
+   "companyfacts": "ok",
+   "reasons": []
+  },
+  {
+   "event": "eligibility_reevaluated",
+   "elapsed_s": 3192.2,
+   "cik": "0001285785",
+   "classification": null,
+   "reasons": []
+  },
+  {
+   "event": "availability_evaluated",
+   "elapsed_s": 3203.6,
+   "cik": "0001285785",
+   "tier": "A",
+   "companyfacts": "ok",
+   "reasons": []
+  },
+  {
+   "event": "eligibility_reevaluated",
+   "elapsed_s": 3207.2,
+   "cik": "0001371451",
+   "classification": null,
+   "reasons": []
+  },
+  {
+   "event": "availability_evaluated",
+   "elapsed_s": 3212.7,
+   "cik": "0001371451",
+   "tier": "B",
+   "companyfacts": "ok",
+   "reasons": [
+    "CORE_CONCEPT_MISSING"
+   ]
+  },
+  {
+   "event": "eligibility_reevaluated",
+   "elapsed_s": 3216.4,
+   "cik": "0001515156",
+   "classification": null,
+   "reasons": []
+  },
+  {
+   "event": "availability_evaluated",
+   "elapsed_s": 3224.5,
+   "cik": "0001515156",
+   "tier": "A",
+   "companyfacts": "ok",
+   "reasons": []
+  },
+  {
+   "event": "eligibility_reevaluated",
+   "elapsed_s": 3227.9,
+   "cik": "0001590714",
+   "classification": null,
+   "reasons": []
+  },
+  {
+   "event": "availability_evaluated",
+   "elapsed_s": 3235.9,
+   "cik": "0001590714",
+   "tier": "A",
+   "companyfacts": "ok",
+   "reasons": []
+  },
+  {
+   "event": "eligibility_reevaluated",
+   "elapsed_s": 3238.4,
+   "cik": "0001609804",
+   "classification": null,
+   "reasons": []
+  },
+  {
+   "event": "availability_evaluated",
+   "elapsed_s": 3245.1,
+   "cik": "0001609804",
+   "tier": "A",
+   "companyfacts": "ok",
+   "reasons": []
+  },
+  {
+   "event": "eligibility_reevaluated",
+   "elapsed_s": 3248.4,
+   "cik": "0001830033",
+   "classification": null,
+   "reasons": []
+  },
+  {
+   "event": "availability_evaluated",
+   "elapsed_s": 3255.2,
+   "cik": "0001830033",
+   "tier": "A",
+   "companyfacts": "ok",
+   "reasons": []
+  },
+  {
+   "event": "eligibility_reevaluated",
+   "elapsed_s": 3256.6,
+   "cik": "0001880319",
+   "classification": null,
+   "reasons": []
+  },
+  {
+   "event": "availability_evaluated",
+   "elapsed_s": 3261.4,
+   "cik": "0001880319",
+   "tier": "A",
+   "companyfacts": "ok",
+   "reasons": []
+  },
+  {
+   "event": "eligibility_reevaluated",
+   "elapsed_s": 3262.5,
+   "cik": "0002013745",
+   "classification": null,
+   "reasons": []
+  },
+  {
+   "event": "availability_evaluated",
+   "elapsed_s": 3268.5,
+   "cik": "0002013745",
+   "tier": "A",
+   "companyfacts": "ok",
+   "reasons": []
+  },
+  {
+   "event": "bootstrap_finished",
+   "elapsed_s": 3268.6,
+   "report": {
+    "nominated": 16,
+    "discovered": 1355,
+    "evaluated": 109,
+    "publishable": 107,
+    "filings_selected": 108,
+    "filings_ingested": 108,
+    "filings_failed": 0,
+    "index_status": null,
+    "index_upserted": 0,
+    "index_failed": 0,
+    "errors": []
+   }
+  }
+ ]
+}

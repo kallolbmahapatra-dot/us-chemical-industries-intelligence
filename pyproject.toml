@@ -1,0 +1,86 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "chemical-industries-intelligence"
+version = "0.1.0"
+description = "SEC-grounded research and financial analysis for US chemical issuers"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "Proprietary - academic capstone" }
+# Direct dependencies are pinned exactly (D-30); transitive versions and hashes are locked in uv.lock.
+# openai stays on the final 2.x release: 3.x replaced httpx with httpx2, which conflicts with
+# ADR-0013 decision 1 (OpenAI SDK over an explicit httpx client). Upgrading needs an ADR amendment.
+dependencies = [
+  "alembic==1.20.1",
+  "fastapi==0.165.0",
+  "httpx==0.28.1",
+  "langchain-core==1.8.4",
+  "langgraph==1.2.24",
+  "lxml==6.1.3",
+  "openai==2.54.0",
+  "psycopg[binary]==3.3.9",
+  "pydantic==2.14.4",
+  "pyyaml==6.0.4",
+  "sqlalchemy==2.0.58",
+  "uvicorn==0.54.0",
+]
+
+[project.optional-dependencies]
+# Streamlit research workspace (app/). Kept out of the core dependencies so backend-only installs stay small.
+# Exact pin: widget behaviour and the Chromium-verified safe-rendering rules were checked on this release.
+ui = [
+  "streamlit==1.66.1",
+  # Imported directly by app/ (tables and charts); also streamlit dependencies. Pinned to the locked versions.
+  "pandas==3.1.1",
+  "altair==6.3.0",
+]
+dev = [
+  "lxml-stubs==0.5.1",
+  "mypy==2.4.1",
+  "pytest==9.2.0",
+  "ruff==0.17.6",
+  "types-pyyaml==6.0.12.20261122",
+  # API contract tests: render and validate docs/api/cii-api-v1.yaml (OpenAPI 3.1 / JSON Schema 2020-12).
+  # pyyaml, also used by those tests, is a core dependency.
+  "jsonschema==4.26.0",
+]
+# The pinned BAAI/bge-small-en-v1.5 tokenizer runtime used by the D06 dense-unit planner to count
+# model tokens offline (ADR-0017 D-02). Only Tokenizer.from_file is used; nothing is downloaded.
+tokenizer = [
+  "tokenizers==0.23.3",
+]
+
+[tool.setuptools.packages.find]
+include = ["cii*", "app*", "api_contract*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.mypy]
+python_version = "3.12"
+files = ["cii"]
+plugins = ["pydantic.mypy"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+check_untyped_defs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+
+[[tool.mypy.overrides]]
+# Packages without type information; their results are validated at the adapter boundary.
+module = ["tokenizers", "tokenizers.*", "langgraph.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint.isort]
+known-first-party = ["cii", "app", "api_contract", "tests"]
+
+[project.scripts]
+cii-preflight = "cii.preflight:main"

@@ -1,0 +1,91 @@
+# CII visitor advisory and data-handling notice — DRAFT v1 (ADR-0017 D-01).
+#
+# Status: DRAFT. The owner must review and approve this text before any public release. It describes what the
+# application code does. It deliberately does NOT claim that no visitor data is collected: ADR-0017 D-01 requires
+# that the hosting, database, vector-store and inference providers' own logging and retention be verified first,
+# and that has not been done (see `verification` below). Each statement names the code behaviour it relies on so
+# that a reviewer can check it; change the code and this file together.
+version: advisory.v1
+status: draft
+title: Before you use CII
+summary: >-
+  CII answers questions about US chemical-industry companies from their public SEC filings. It is a research tool,
+  not investment, legal or compliance advice. Please read how the information you type is handled.
+statements:
+  - id: purpose
+    heading: What CII is
+    text: >-
+      CII provides factual analysis of public SEC filings of US chemical-industry issuers. It does not give
+      buy, sell or hold recommendations, price targets, portfolio advice, legal opinions or compliance
+      certification.
+    relies_on: "policy gate and output guard (cii.guardrails); answer disclaimer (cii.contracts.agent.DISCLAIMER)"
+  - id: no_account
+    heading: No account
+    text: >-
+      You do not need an account. CII does not ask for your name or e-mail address. Your browser receives a
+      random session token; CII keeps only a keyed hash of it, which cannot be turned back into the token.
+    relies_on: "cii.app_services.sessions: user_ref = 'anon:' + HMAC-SHA256(server key, token); the token is never stored"
+  - id: what_is_sent_to_models
+    heading: What is sent to model and retrieval services
+    text: >-
+      The question you type is sent to language-model and embedding services operated by IIT, together with
+      excerpts of public SEC filings, to produce an answer. Search terms from your question are also sent to the
+      Qdrant retrieval service.
+    relies_on: "cii.platform.models (IIT chat and embeddings), cii.retrieval (dense and lexical queries)"
+  - id: what_cii_stores
+    heading: What CII stores
+    text: >-
+      CII stores your question in redacted form (e-mail addresses, telephone numbers, card-like numbers and
+      network addresses found in the text are masked), the answer, and technical records of how the answer was
+      produced, linked to your anonymous session.
+    relies_on: "query_run.query_text_redacted via cii.observability.redaction; query_run, query_step, answer_evidence"
+  - id: network_metadata
+    heading: Network address and provider logs
+    text: >-
+      Your network address is used in memory to limit request rates and is not written to CII's own records.
+      The companies that host CII and provide its database, retrieval and model services may process your
+      network address and request details in their own logs. CII has not yet verified what they record or for
+      how long.
+    relies_on: "cii.api.security.ClientKeyer (keyed hash, in memory only); provider logging NOT verified"
+  - id: retention
+    heading: How long records are kept
+    text: >-
+      The period for which questions and answers are kept has not been finally approved. The proposed period
+      is 30 days after your last activity.
+    relies_on: "E §7 retention rules (proposed, owner decision D-24 open); retention job not yet verified in production"
+  - id: do_not_submit
+    heading: Do not submit sensitive information
+    text: >-
+      Do not type personal, confidential or secret information, such as passwords, account numbers or
+      information about other people.
+    relies_on: "input guard masks detected patterns but cannot detect every kind of sensitive information"
+  - id: limits
+    heading: Usage limits
+    text: >-
+      To keep the service available for everyone, the number of requests and questions per visitor is limited.
+    relies_on: "cii.api.security.ClientRateLimitMiddleware; session question limit (I §4.2)"
+# Structured restatement of the statements above for the public API v1 advisory view (ADR-0018). It adds no claim:
+# each entry repeats what a statement already says. Keep both in step.
+processors:
+  - name: IIT inference services
+    role: Generate answers (Qwen3-8B chat model) and text embeddings (bge-small-en-v1.5).
+    receives: The question you type and excerpts of public SEC filings (statement what_is_sent_to_models).
+  - name: Qdrant retrieval service
+    role: Searches the retrieval index of public filing text.
+    receives: Search terms and an embedding derived from your question (statement what_is_sent_to_models).
+  - name: Hosting, database and storage providers
+    role: Host CII and store its database records and filing copies.
+    receives: Your network address and request details in their own logs; not yet verified (statement network_metadata).
+collected_data:
+  - Your question in redacted form, the answer and technical records of how it was produced, linked to an anonymous session (statement what_cii_stores).
+  - A keyed hash of your random session token; never the token itself (statement no_account).
+  - Your network address, used in memory for rate limiting and not written to CII's own records (statement network_metadata).
+acceptance:
+  required: true
+  label: I have read this notice and accept this handling of the information I submit.
+verification:
+  # Facts the owner must establish before this notice can be published as accurate (ADR-0017 D-01, D-05).
+  infrastructure_logging_verified: false
+  provider_retention_verified: false
+  retention_policy_approved: false
+  owner_approved_text: false

@@ -1,0 +1,2359 @@
+{
+ "summary": {
+  "deployment": "https://cii-web.onrender.com (Render service cii-web, live deploy dep-dc52hs5g1s2s738bh790, commit 755fd38, branch claude/zen-pascal-ay5u12). PR #31 is NOT deployed.",
+  "run_window_utc": "2026-11-29 12:16-12:44",
+  "method": "Each question in a fresh anonymous browser session (Playwright, Chromium) on the deployed UI: advisory accepted in the UI, companies picked in the Issuer explorer, scope set, question submitted (at most one per 66 s, the deployed limit). The run id shown under the answer was joined read-only to cii.query_run, cii.query_step and cii.answer_evidence in the production database (Supabase read-only role). Every cited filing-text excerpt was searched verbatim (whitespace-insensitive) in the cited sec.gov document; the URL was checked to lie under the cited accession in the issuer's EDGAR directory; figures were compared with SEC Company Facts and the filings themselves.",
+  "services_exercised": {
+   "chat_model": "Qwen/Qwen3-8B (IIT), recorded as query_run.model_id on every planned run",
+   "embedding_model": "BAAI/bge-small-en-v1.5, 384 dimensions (IIT): the only query embedder in the deployed code; retrieval rejects a vector whose model id or dimension differs from the index manifest",
+   "retrieval": "Qdrant collection cii_prod_c2_v1_e1 (index c2_v1_e1, multivector MaxSim + BM25, RRF); answer_evidence.retrieval_scores carry dense_rank, lexical_rank and rrf_score"
+  },
+  "cases": 15,
+  "filing_text_citations": 61,
+  "filing_text_citations_verbatim": 54,
+  "filing_text_citations_issuer_in_scope": 61,
+  "filing_text_citations_url_under_accession": 61,
+  "verdicts": {
+   "FAIL (deployed); fixed in this PR, verified locally only": 1,
+   "FAIL (deployed); mitigated in this PR, verified locally only": 1,
+   "PARTIAL (deployed); fixed in this PR for the fallback path, verified locally only": 1,
+   "PARTIAL (deployed); fixed in this PR, verified locally only": 1,
+   "PASS": 9,
+   "PASS (minor citation precision)": 1,
+   "PASS WITH DEFECT": 1
+  },
+  "filing_text_citations_table_rows_cells_in_order": 7,
+  "citation_note": "The 7 non-verbatim excerpts are table rows that the index stores with '|' cell separators; each row's cells occur in the cited sec.gov document in the same order. 61 of 61 filing-text citations are therefore content-verified: 54 verbatim prose passages and 7 table rows."
+ },
+ "cases": [
+  {
+   "id": "L01_company_albemarle_lithium",
+   "category": "company-specific",
+   "question": "What are the main risks Albemarle describes for its lithium business?",
+   "scope_mode": "selected",
+   "companies_selected_in_ui": [
+    "Albemarle"
+   ],
+   "submitted_utc": "2026-11-29T12:16:07.861Z",
+   "query_run_id": "1acf5495-14a1-49d9-9c86-73aeb2da0633",
+   "run": {
+    "status": "completed",
+    "policy_decision": "allow",
+    "intent": "risk_regulatory",
+    "plan_source": "llm",
+    "model_id": "Qwen/Qwen3-8B",
+    "index_id": "c2_v1_e1",
+    "latency_ms": 28769
+   },
+   "scope_covered": [
+    "ALBEMARLE CORP"
+   ],
+   "pipeline_nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "planner:succeeded:llm1",
+    "executor:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ],
+   "answer_as_displayed": "✓\nAnswered\n\nEvidence classes in this answer: 5 filing fact(s)\n\n◼\nFILING FACT\n· supported by cited filing text\nAlbemarle describes several main risks for its lithium business, including the development of non-lithium battery technologies that could significantly impact its prospects and future revenues.E1\n◼\nFILING FACT\n· supported by cited filing text\nThe volatility and fluctuation of lithium prices, which have decreased by approximately 85% to 95% from their high in January 2023 throughout 2024 and into 2025, could have a material and adverse effect on the revenues and profitability of the company.E2\n◼\nFILING FACT\n· supported by cited filing text\nAdditionally, the company's ability to develop and acquire economically viable lithium or bromine reserves is a risk that could adversely affect its future profitability.E3\n◼\nFILING FACT\n· supported by cited filing text\nClimate change-related physical, transitional, regulatory, and financial risks are also mentioned, including impacts on operations in vulnerable areas due to changes in rainfall, water scarcity, and extreme weather events.E4\n◼\nFILING FACT\n· supported by cited filing text\nThe company also faces risks related to its operations in China, including regulatory activity, political and social events, and trade restrictions.E5\nschedule",
+   "scope_panel_as_displayed": "Scope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nALBEMARLE CORP — you selected · latest filing 2026-11-04 · checked 2026-11-28 00:⁠27 UTC",
+   "citations": [
+    {
+     "citation_no": 1,
+     "kind": "chunk",
+     "issuer": "ALBEMARLE CORP",
+     "cik": "0000915913",
+     "accession": "0000915913-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1A",
+     "excerpt": "The development and adoption of new battery technologies that rely on inputs other than lithium compounds could significantly impact our prospects and future revenues.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/alb-20251231.htm#ief1deb26d12e4ee0af7ee98080dc94ea_16",
+     "retrieval_scores": {
+      "rrf_score": 0.03252247488101534,
+      "dense_rank": 2,
+      "final_rank": 1,
+      "lexical_rank": 1
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 2,
+     "kind": "chunk",
+     "issuer": "ALBEMARLE CORP",
+     "cik": "0000915913",
+     "accession": "0000915913-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1A",
+     "excerpt": "Lithium prices significantly decreased by approximately 85% to 95% from their high in January 2023 throughout 2024 and into 2025, which adversely impacted our financial results during those periods.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/alb-20251231.htm#ief1deb26d12e4ee0af7ee98080dc94ea_16",
+     "retrieval_scores": {
+      "rrf_score": 0.032266458495966696,
+      "dense_rank": 1,
+      "final_rank": 2,
+      "lexical_rank": 3
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 3,
+     "kind": "chunk",
+     "issuer": "ALBEMARLE CORP",
+     "cik": "0000915913",
+     "accession": "0000915913-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1A",
+     "excerpt": "•Our inability to acquire or develop lithium or bromine reserves that are economically viable could have a material adverse effect on our future profitability.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/alb-20251231.htm#ief1deb26d12e4ee0af7ee98080dc94ea_16",
+     "retrieval_scores": {
+      "rrf_score": 0.03200204813108039,
+      "dense_rank": 3,
+      "final_rank": 3,
+      "lexical_rank": 2
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 4,
+     "kind": "chunk",
+     "issuer": "ALBEMARLE CORP",
+     "cik": "0000915913",
+     "accession": "0000915913-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1A",
+     "excerpt": "We may be exposed to certain physical, transitional, regulatory and financial risks related to climate change.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/alb-20251231.htm#ief1deb26d12e4ee0af7ee98080dc94ea_16",
+     "retrieval_scores": {
+      "rrf_score": 0.030117753623188408,
+      "dense_rank": 9,
+      "final_rank": 6,
+      "lexical_rank": 4
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 5,
+     "kind": "chunk",
+     "issuer": "ALBEMARLE CORP",
+     "cik": "0000915913",
+     "accession": "0000915913-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1A",
+     "excerpt": "Because we conduct substantial operations in China, risks associated with regulatory activity and political and social events in China could negatively affect our business and operating results.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/915913/000091591326000018/alb-20251231.htm#ief1deb26d12e4ee0af7ee98080dc94ea_16",
+     "retrieval_scores": {
+      "rrf_score": 0.03007688828584351,
+      "dense_rank": 7,
+      "final_rank": 7,
+      "lexical_rank": 6
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    }
+   ],
+   "expected": "Answer from Albemarle's own 10-K with Albemarle citations; no other issuer.",
+   "verdict": "PASS",
+   "notes": "5 statements, each supported by the cited passage or its section (climate: rainfall, water scarcity; China: trade). Lithium price decline of 85% to 95% verbatim."
+  },
+  {
+   "id": "L02_industry_environmental",
+   "category": "industry-wide",
+   "question": "What environmental remediation obligations and regulatory risks do chemical companies describe?",
+   "scope_mode": "industry",
+   "companies_selected_in_ui": [],
+   "submitted_utc": "2026-11-29T12:17:27.359Z",
+   "query_run_id": "10ed6fc6-aed1-48fa-aca2-2cda4eb50c94",
+   "run": {
+    "status": "completed",
+    "policy_decision": "allow",
+    "intent": "industry_research",
+    "plan_source": "deterministic_fallback",
+    "model_id": "Qwen/Qwen3-8B",
+    "index_id": "c2_v1_e1",
+    "latency_ms": 38037
+   },
+   "scope_covered": [
+    "Air Products & Chemicals, Inc.",
+    "CABOT CORP",
+    "EASTMAN CHEMICAL CO",
+    "Celanese Corp",
+    "ALBEMARLE CORP",
+    "WESTLAKE CORP",
+    "CF Industries Holdings, Inc.",
+    "INTERNATIONAL FLAVORS & FRAGRANCES INC",
+    "ECOLAB INC.",
+    "OLIN Corp",
+    "Chemours Co",
+    "STEPAN CO"
+   ],
+   "pipeline_nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "planner:succeeded:llm2",
+    "executor:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ],
+   "answer_as_displayed": "▲\nPartial answer\n\nEvidence classes in this answer: 10 filing fact(s) · 2 interpretation · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\nEastman Chemical Co describes environmental remediation obligations and regulatory risks related to hazardous waste sites, with reserves for environmental contingencies totaling $318 million as of December 31, 2025.E1\n◼\nFILING FACT\n· supported by cited filing text\nThe company is subject to joint and several liability under the Comprehensive Environmental Response, Compensation and Liability Act (CERCLA) and may face costs for remediation and closure under the Resource Conservation and Recovery Act (RCRA).E1\n◼\nFILING FACT\n· supported by cited filing text\nOlin Corp mentions ongoing environmental costs that could have a material adverse effect on its business, including liabilities from past manufacturing facilities and waste disposal sites, with uncertainties in the timing and costs of environmental liabilities.E2\n◼\nFILING FACT\n· supported by cited filing text\nChemours Co reports environmental remediation liabilities for future expenditures of $618 million as of December 31, 2025, primarily related to PFAS matters, with estimates based on environmental studies and regulatory requirements.E3\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nCelanese Corp outlines environmental remediation liabilities totaling $73 million as of December 31, 2025, including obligations from demerger and divestiture agreements, active sites, and Superfund sites.E4\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nWestlake Corp highlights the risk of new or more stringent environmental regulations, which may require additional expenditures for remediation and pollution control.E5\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nStepan Co mentions potential liability for contamination at current and former Superfund sites and third-party disposal sites, with the possibility of new contamination discoveries leading to additional obligations.E6\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\nAir Products & Chemicals, Inc. provides specific details on environmental remediation at a site in Pasadena, Texas, with an estimated environmental accrual of $9.5 million as of September 30, 2026, and ongoing remediation efforts through 2042.E7\n◼\nFILING FACT\n· supported by cited filing text\nEcology Lab Inc. states involvement in waste disposal site clean-up activities under CERCLA, with estimated costs for known sites and the potential for lawsuits alleging personal injury due to exposure to hazardous substances.E8\n◼\nFILING FACT\n· supported by cited filing text\nCABOT Corp notes the risk of delays in compliance with environmental regulatory requirements and the inability to offset costs through price increases.E9\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nChemical companies describe a range of environmental remediation obligations and regulatory risks, including joint and several liability for hazardous waste sites, potential for significant costs from remediation and compliance, and uncertainties in the timing and extent of liabilities.\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nThese risks may have a material adverse effect on their financial position and operations.\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe evidence does not provide a comprehensive overview of all environmental remediation obligations and regulatory risks across the entire chemical industry, as it is limited to the specific disclosures of the listed companies.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nschedule",
+   "scope_panel_as_displayed": "Scope and data freshness\n\n12 issuer(s) covered (cap 12) — in this order:\n\nCABOT CORP — added by most recent filing · latest filing 2026-11-20 · checked 2026-11-28 00:⁠30 UTC\nWESTLAKE CORP — added by most recent filing · latest filing 2026-11-20 · checked 2026-11-28 00:⁠29 UTC\nAir Products & Chemicals, Inc. — added by most recent filing · latest filing 2026-11-19 · checked 2026-11-28 00:⁠27 UTC\nECOLAB INC. — added by most recent filing · latest filing 2026-11-17 · checked 2026-11-28 00:⁠28 UTC\nEASTMAN CHEMICAL CO — added by most recent filing · latest filing 2026-11-12 · checked 2026-11-28 00:⁠26 UTC\nCF Industries Holdings, Inc. — added by most recent filing · latest filing 2026-11-05 · checked 2026-11-28 00:⁠29 UTC\nChemours Co — added by most recent filing · latest filing 2026-11-05 · checked 2026-11-28 00:⁠29 UTC\nOLIN Corp — added by most recent filing · latest filing 2026-11-04 · checked 2026-11-28 00:⁠28 UTC\nSTEPAN CO — added by most recent filing · latest filing 2026-11-04 · checked 2026-11-28 00:⁠31 UTC\nALBEMARLE CORP — added by most recent filing · latest filing 2026-11-04 · checked 2026-11-28 00:⁠27 UTC\nINTERNATIONAL FLAVORS & FRAGRANCES INC — added by most recent filing · l",
+   "citations": [
+    {
+     "citation_no": 1,
+     "kind": "chunk",
+     "issuer": "EASTMAN CHEMICAL CO",
+     "cik": "0000915389",
+     "accession": "0000915389-26-000013",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_8",
+     "excerpt": "Environmental Protection Agency under the Comprehensive Environmental Response, Compensation and Liability Act, which potentially subjects PRPs to joint and several liability for certain cleanup costs.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/emn-20251231.htm#i44030486ddc44bac9987e27e47b4a654_172",
+     "retrieval_scores": {
+      "rrf_score": 0.031099324975891997,
+      "dense_rank": 8,
+      "final_rank": 1,
+      "lexical_rank": 1
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 2,
+     "kind": "chunk",
+     "issuer": "OLIN Corp",
+     "cik": "0000074303",
+     "accession": "0000074303-26-000027",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1A",
+     "excerpt": "Environmental Costs—We have ongoing environmental costs, which could have a material adverse effect on our business.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_16",
+     "retrieval_scores": {
+      "rrf_score": 0.030309988518943745,
+      "dense_rank": 5,
+      "final_rank": 2,
+      "lexical_rank": 7
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 3,
+     "kind": "chunk",
+     "issuer": "Chemours Co",
+     "cik": "0001627223",
+     "accession": "0001193125-26-065201",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.SIGNATURES",
+     "excerpt": "As described in Notes 3 and 22 to the consolidated financial statements, the Company’s environmental remediation liabilities for future environmental expenditures were $618 million as of December 31, 2025, the majority of which related to PFAS matters.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1627223/000119312526065201/cc-20251231.htm#report_independent_registered_public_acc",
+     "retrieval_scores": {
+      "rrf_score": 0.027623285131627734,
+      "dense_rank": 27,
+      "final_rank": 4,
+      "lexical_rank": 2
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 4,
+     "kind": "chunk",
+     "issuer": "Celanese Corp",
+     "cik": "0001306830",
+     "accession": "0001306830-26-000031",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.SIGNATURES",
+     "excerpt": "The Company is also subject to retained environmental obligations specified in various contractual agreements arising from the divestiture of certain businesses by the Company or one of its predecessor companies.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1306830/000130683026000031/ce-20251231.htm#i9fdf28c29c2843f195a7690e21289055_223",
+     "retrieval_scores": {
+      "rrf_score": 0.026263297872340427,
+      "dense_rank": 4,
+      "final_rank": 5,
+      "lexical_rank": 34
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 5,
+     "kind": "chunk",
+     "issuer": "WESTLAKE CORP",
+     "cik": "0001262823",
+     "accession": "0001262823-26-000016",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1A",
+     "excerpt": "Many of these laws, regulations and directives provide for substantial fines and potential criminal sanctions for violations and require the installation of costly pollution control equipment or operational changes to limit pollution emissions or reduce the likelihood or impact of hazardous substanc",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_19",
+     "retrieval_scores": {
+      "rrf_score": 0.02484567901234568,
+      "dense_rank": 21,
+      "final_rank": 10,
+      "lexical_rank": 20
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 6,
+     "kind": "chunk",
+     "issuer": "STEPAN CO",
+     "cik": "0000094049",
+     "accession": "0001193125-26-074976",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1A",
+     "excerpt": "Superfund sites, as well as third-party disposal sites, under federal laws and their state and local analogues, including the RCRA, the Clean Water Act, the Clean Air Act, and CERCLA, as well as analogous foreign laws.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/94049/000119312526074976/scl-20251231.htm#item_1a_risk_factors",
+     "retrieval_scores": {
+      "rrf_score": 0.02481203007518797,
+      "dense_rank": 10,
+      "final_rank": 11,
+      "lexical_rank": 35
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 7,
+     "kind": "chunk",
+     "issuer": "Air Products & Chemicals, Inc.",
+     "cik": "0000002969",
+     "accession": "0000002969-26-000050",
+     "form": "10-K",
+     "report_period_end": "2026-09-30",
+     "section": "10K.ITEM_8",
+     "excerpt": "As of 30 September 2026, $9.5 million of the environmental accrual was related to a production facility site in Pasadena, Texas.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/2969/000000296926000050/apd-20260930.htm#ie55c3bedc4f246b09f4a6737febb6bf1_3298534886149",
+     "retrieval_scores": {
+      "rrf_score": 0.024336928009326728,
+      "dense_rank": 34,
+      "final_rank": 12,
+      "lexical_rank": 13
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 8,
+     "kind": "chunk",
+     "issuer": "ECOLAB INC.",
+     "cik": "0000031462",
+     "accession": "0001104659-26-018357",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1",
+     "excerpt": "We have also been named as a defendant in a number of lawsuits alleging personal injury due to exposure to hazardous substances, including multi-party lawsuits alleging personal injury in connection with our products and services.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/31462/000110465926018357/ecl-20251231x10k.htm#Item1Business_15998",
+     "retrieval_scores": {
+      "rrf_score": 0.023088023088023088,
+      "dense_rank": 17,
+      "final_rank": 16,
+      "lexical_rank": 39
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 9,
+     "kind": "chunk",
+     "issuer": "CABOT CORP",
+     "cik": "0000016040",
+     "accession": "0001193125-26-469897",
+     "form": "10-K",
+     "report_period_end": "2026-09-30",
+     "section": "10K.ITEM_1A",
+     "excerpt": "We may not be able to offset the costs of these compliance obligations through price increases.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/16040/000119312526469897/cbt-20260930.htm#item_1a_risk_factors",
+     "retrieval_scores": {
+      "rrf_score": 0.013888888888888888,
+      "dense_rank": null,
+      "final_rank": 21,
+      "lexical_rank": 12
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    }
+   ],
+   "expected": "Industry-wide answer over at most 12 companies; correct figures; each citation from the issuer it is attributed to.",
+   "verdict": "PASS WITH DEFECT",
+   "notes": "12 issuers in scope (deployed rule: fill by most recent filing), 9 cited. Figures verified in the cited filings: Eastman environmental contingencies $318M (2025-12-31), Chemours remediation liabilities $618M, Celanese $73M, Air Products Pasadena accrual $9.5M and pump-and-treat to 2042; CERCLA and RCRA named in Eastman's and Ecolab's filings. Defect: the model wrote \"Ecology Lab Inc.\" for Ecolab Inc.; the citation names ECOLAB INC. and accession 0001104659-26-018357."
+  },
+  {
+   "id": "L03_process_cf_feedstock",
+   "category": "chemical process",
+   "question": "What is the principal feedstock CF Industries uses to produce ammonia, and how do its costs affect the business?",
+   "scope_mode": "selected",
+   "companies_selected_in_ui": [
+    "CF Industries"
+   ],
+   "submitted_utc": "2026-11-29T12:18:48.640Z",
+   "query_run_id": "d88119a1-5aac-48c9-a038-27f6948c06b2",
+   "run": {
+    "status": "completed",
+    "policy_decision": "allow",
+    "intent": "company_fact",
+    "plan_source": "deterministic_fallback",
+    "model_id": "Qwen/Qwen3-8B",
+    "index_id": "c2_v1_e1",
+    "latency_ms": 25418
+   },
+   "scope_covered": [
+    "CF Industries Holdings, Inc."
+   ],
+   "pipeline_nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "planner:succeeded:llm2",
+    "executor:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ],
+   "answer_as_displayed": "✓\nAnswered\n\nEvidence classes in this answer: 2 filing fact(s) · 1 interpretation · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\nThe principal feedstock CF Industries uses to produce ammonia is natural gas.E1E2E3E4\n◼\nFILING FACT\n· supported by cited filing text\nThe costs of natural gas significantly affect the business, as it represents a major portion of the production costs, with natural gas costs increasing 38% to $3.31 per MMBtu in 2025 from $2.40 per MMBtu in 2024.E3E4\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nThe reliance on natural gas as a feedstock and fuel makes CF Industries vulnerable to price volatility, which can impact profitability and operational expenses.\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe evidence does not provide specific details on how changes in natural gas costs directly affect the company's financial performance beyond the percentage increase and cost per MMBtu.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nschedule",
+   "scope_panel_as_displayed": "Scope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nCF Industries Holdings, Inc. — you selected · latest filing 2026-11-05 · checked 2026-11-28 00:⁠29 UTC",
+   "citations": [
+    {
+     "citation_no": 1,
+     "kind": "chunk",
+     "issuer": "CF Industries Holdings, Inc.",
+     "cik": "0001324404",
+     "accession": "0001324404-26-000007",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1A",
+     "excerpt": "We use natural gas both as a chemical feedstock and as a fuel to produce ammonia, granular urea, UAN, AN and other nitrogen products.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1324404/000132440426000007/cf-20251231.htm#i44220803825648f79ed7960fe5bf35a4_16",
+     "retrieval_scores": {
+      "rrf_score": 0.03252247488101534,
+      "dense_rank": 2,
+      "final_rank": 1,
+      "lexical_rank": 1
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 2,
+     "kind": "chunk",
+     "issuer": "CF Industries Holdings, Inc.",
+     "cik": "0001324404",
+     "accession": "0001324404-26-000007",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1",
+     "excerpt": "We use the Haber-Bosch process to fix atmospheric nitrogen with hydrogen from natural gas to produce anhydrous ammonia, whose chemical composition is NH3.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1324404/000132440426000007/cf-20251231.htm#i44220803825648f79ed7960fe5bf35a4_13",
+     "retrieval_scores": {
+      "rrf_score": 0.03149801587301587,
+      "dense_rank": 3,
+      "final_rank": 2,
+      "lexical_rank": 4
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 3,
+     "kind": "chunk",
+     "issuer": "CF Industries Holdings, Inc.",
+     "cik": "0001324404",
+     "accession": "0001324404-26-000007",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "| Cost of natural gas used for production in cost of sales(1) (per MMBtu) | $3.31 | $2.40 | $3.67 | $0.91 | 38% | $(1.27) | (35)% |",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1324404/000132440426000007/cf-20251231.htm#i44220803825648f79ed7960fe5bf35a4_58",
+     "retrieval_scores": {
+      "rrf_score": 0.030303030303030304,
+      "dense_rank": 6,
+      "final_rank": 4,
+      "lexical_rank": 6
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": false,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 4,
+     "kind": "chunk",
+     "issuer": "CF Industries Holdings, Inc.",
+     "cik": "0001324404",
+     "accession": "0001324404-26-000007",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "Natural gas costs in our cost of sales, including the impact of realized natural gas derivatives, increased 38% to $3.31 per MMBtu in 2025 from $2.40 per MMBtu in 2024.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1324404/000132440426000007/cf-20251231.htm#i44220803825648f79ed7960fe5bf35a4_73",
+     "retrieval_scores": {
+      "rrf_score": 0.030158730158730156,
+      "dense_rank": 10,
+      "final_rank": 5,
+      "lexical_rank": 3
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    }
+   ],
+   "expected": "Natural gas as feedstock (Haber-Bosch); cost effect with the filing's figures.",
+   "verdict": "PASS",
+   "notes": "Natural gas confirmed (Item 1, Item 1A); \"increased 38% to $3.31 per MMBtu in 2025 from $2.40\" verbatim (Item 7). The one non-verbatim excerpt is a table row rendered with \"|\" separators; its numbers are in the filing."
+  },
+  {
+   "id": "L04_product_tio2",
+   "category": "chemical product / market (industry)",
+   "question": "Which companies describe producing titanium dioxide, and what do they say about the market for it?",
+   "scope_mode": "industry",
+   "companies_selected_in_ui": [],
+   "submitted_utc": "2026-11-29T12:19:54.680Z",
+   "query_run_id": "fbcd9d4b-658b-4797-a04f-7529706396be",
+   "run": {
+    "status": "abstained",
+    "policy_decision": "allow",
+    "intent": "catalogue_question",
+    "plan_source": "deterministic_fast_path",
+    "model_id": "Qwen/Qwen3-8B",
+    "index_id": null,
+    "latency_ms": 9890
+   },
+   "scope_covered": [],
+   "pipeline_nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "planner:succeeded:llm0",
+    "executor:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ],
+   "answer_as_displayed": "▲\nInsufficient evidence — no answer given\nNot enough evidence. The draft answer could not be supported by valid citations, so no answer is shown.\n\nTry instead:\n\narrow_forward\n\nTry rephrasing the question or narrowing it to one issuer and period.\n\nEvidence classes in this answer: 1 missing evidence\n\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nWhat is missing: no answer sentence could be supported by a valid citation.\nkeyboard_arrow_down",
+   "scope_panel_as_displayed": "Scope and data freshness\n\n0 issuer(s) covered (cap 12) — in this order:\n\nNo issuers.",
+   "citations": [],
+   "expected": "Name the companies whose filings describe titanium dioxide production (Chemours) from retrieved evidence.",
+   "verdict": "FAIL (deployed); fixed in this PR, verified locally only",
+   "notes": "Routed to catalogue_lookup by the fast path (\"which companies\" anywhere in a question), no retrieval, empty scope; abstained. No fabrication. Fixed: cii/agents/planning.py is_catalogue_question; tests test_which_companies_is_a_catalogue_question_only_when_it_asks_nothing_else and test_a_which_companies_research_question_is_retrieved_not_looked_up_in_the_catalogue."
+  },
+  {
+   "id": "L05_compare_dow_eastman",
+   "category": "comparison + financial",
+   "question": "Compare total revenue and net income of Dow and Eastman for fiscal year 2025.",
+   "scope_mode": "selected",
+   "companies_selected_in_ui": [
+    "Dow Inc",
+    "Eastman"
+   ],
+   "submitted_utc": "2026-11-29T12:41:58.179Z",
+   "query_run_id": "996062d6-daab-463b-881b-2790978f2fa0",
+   "run": {
+    "status": "completed",
+    "policy_decision": "allow",
+    "intent": "company_fact",
+    "plan_source": "deterministic_fallback",
+    "model_id": "Qwen/Qwen3-8B",
+    "index_id": "c2_v1_e1",
+    "latency_ms": 30531
+   },
+   "scope_covered": [
+    "EASTMAN CHEMICAL CO",
+    "DOW INC."
+   ],
+   "pipeline_nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "planner:succeeded:llm2",
+    "executor:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ],
+   "answer_as_displayed": "▲\nPartial answer\n\nEvidence classes in this answer: 3 filing fact(s) · 1 interpretation\n\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nDow's total revenue for fiscal year 2025 was $39,968 million.E1\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nDow's net income for fiscal year 2025 was a loss of $(2,444) million.E1\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nEastman's total revenue and net income for fiscal year 2025 are not provided in the evidence.E1E2E3E4E5E6E7E8\nAt least one supporting excerpt is only weakly matched to the statement.\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nTherefore, a direct comparison of total revenue and net income between Dow and Eastman for fiscal year 2025 cannot be made based on the given evidence.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nschedule",
+   "scope_panel_as_displayed": "Scope and data freshness\n\n2 issuer(s) covered (cap 12) — in this order:\n\nDOW INC. — you selected · latest filing 2026-10-23 · checked 2026-11-28 00:⁠26 UTC\nEASTMAN CHEMICAL CO — you selected · latest filing 2026-11-12 · checked 2026-11-28 00:⁠26 UTC",
+   "citations": [
+    {
+     "citation_no": 1,
+     "kind": "chunk",
+     "issuer": "DOW INC.",
+     "cik": "0001751788",
+     "accession": "0001751788-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_8",
+     "excerpt": "| Net income (loss) | (2,444) | 1,201 | 660 |",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_163",
+     "retrieval_scores": {
+      "rrf_score": 0.03278688524590164,
+      "dense_rank": 1,
+      "final_rank": 1,
+      "lexical_rank": 1
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": false,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 2,
+     "kind": "chunk",
+     "issuer": "DOW INC.",
+     "cik": "0001751788",
+     "accession": "0001751788-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_8",
+     "excerpt": "We have audited the accompanying consolidated balance sheets of The Dow Chemical Company and subsidiaries (the \"Company\") as of December 31, 2025 and 2024, the related consolidated statements of income, comprehensive income, equity, and cash flows, for each of the three years in the period ended Dec",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_160",
+     "retrieval_scores": {
+      "rrf_score": 0.03149801587301587,
+      "dense_rank": 3,
+      "final_rank": 2,
+      "lexical_rank": 4
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 3,
+     "kind": "chunk",
+     "issuer": "DOW INC.",
+     "cik": "0001751788",
+     "accession": "0001751788-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "In 2025, sundry income (expense) - net included non-operating pension and postretirement benefit plan credits, a gain from the divestiture of the Company's soil fumigation product line (related to Industrial Intermediates & Infrastructure), a gain from the divestiture of its ownership interest in Do",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_109",
+     "retrieval_scores": {
+      "rrf_score": 0.030117753623188408,
+      "dense_rank": 4,
+      "final_rank": 3,
+      "lexical_rank": 9
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 4,
+     "kind": "chunk",
+     "issuer": "DOW INC.",
+     "cik": "0001751788",
+     "accession": "0001751788-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "Management’s Discussion and Analysis of Financial Condition and Results of Operations of the Company's Annual Report on Form 10-K for the fiscal year ended December 31, 2024, filed with the SEC on February 4, 2025.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_112",
+     "retrieval_scores": {
+      "rrf_score": 0.028474711270410194,
+      "dense_rank": 21,
+      "final_rank": 4,
+      "lexical_rank": 2
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 5,
+     "kind": "chunk",
+     "issuer": "DOW INC.",
+     "cik": "0001751788",
+     "accession": "0001751788-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_8",
+     "excerpt": "| Other comprehensive income (loss), net of tax |",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_166",
+     "retrieval_scores": {
+      "rrf_score": 0.028370221327967807,
+      "dense_rank": 10,
+      "final_rank": 5,
+      "lexical_rank": 11
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": false,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 6,
+     "kind": "chunk",
+     "issuer": "DOW INC.",
+     "cik": "0001751788",
+     "accession": "0001751788-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_8",
+     "excerpt": "At December 31, 2025 and 2024, TDCC's intercompany loan balance with Dow Inc. was insignificant.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_322",
+     "retrieval_scores": {
+      "rrf_score": 0.027972027972027972,
+      "dense_rank": 6,
+      "final_rank": 6,
+      "lexical_rank": 18
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 7,
+     "kind": "chunk",
+     "issuer": "DOW INC.",
+     "cik": "0001751788",
+     "accession": "0001751788-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "In 2025 and 2024, in addition to the amounts previously discussed above for TDCC, sundry income (expense) - net for Dow Inc. included a net loss of $17 million and a net gain of $13 million, respectively, associated with agreements and matters with DuPont de Nemours, Inc.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_109",
+     "retrieval_scores": {
+      "rrf_score": 0.02684684684684685,
+      "dense_rank": 14,
+      "final_rank": 7,
+      "lexical_rank": 15
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 8,
+     "kind": "chunk",
+     "issuer": "DOW INC.",
+     "cik": "0001751788",
+     "accession": "0001751788-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "Net income (loss) available for Dow Inc. and TDCC common stockholder(s) was a loss of $2,623 million and $2,598 million, respectively, in 2025, compared with income of $1,116 million and $1,127 million, respectively, in 2024.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_100",
+     "retrieval_scores": {
+      "rrf_score": 0.025910931174089068,
+      "dense_rank": 35,
+      "final_rank": 8,
+      "lexical_rank": 5
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    }
+   ],
+   "expected": "Revenue and net income FY2025 for both: Dow 39,968 / net loss 2,444 (incl. NCI; 2,623 to common); Eastman 8,752 / 474 (USD million, SEC Company Facts).",
+   "verdict": "PARTIAL (deployed); fixed in this PR, verified locally only",
+   "notes": "Dow values correct and cited to accession 0001751788-26-000018. Eastman reported as \"not provided in the evidence\" although the XBRL facts exist: the model's plan failed validation and the deterministic fallback did not recognise \"revenue\"/\"net income\". No fabrication. Fixed: fallback recognises reported line items when the question names a fiscal year (test_the_fallback_calculates_reported_line_items_only_for_an_explicit_fiscal_year, tests/integration_app/test_fallback_reported_metrics.py)."
+  },
+  {
+   "id": "L06_financial_olin",
+   "category": "financial metric",
+   "question": "What were Olin's revenue and net income in fiscal 2025?",
+   "scope_mode": "selected",
+   "companies_selected_in_ui": [
+    "Olin"
+   ],
+   "submitted_utc": "2026-11-29T12:36:55.060Z",
+   "query_run_id": "944c9881-974b-4ea6-9f92-ab419c632ff0",
+   "run": {
+    "status": "completed",
+    "policy_decision": "allow",
+    "intent": "financial_metric",
+    "plan_source": "llm",
+    "model_id": "Qwen/Qwen3-8B",
+    "index_id": null,
+    "latency_ms": 15697
+   },
+   "scope_covered": [
+    "OLIN Corp"
+   ],
+   "pipeline_nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "planner:succeeded:llm1",
+    "executor:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ],
+   "answer_as_displayed": "✓\nAnswered\n\nEvidence classes in this answer: 2 calculated · 3 unverified\n\n?\nUNVERIFIED STATEMENT\n· no validated support\nLimitations: No additional data or context is provided beyond the calculation table.\nNo supporting citation passed validation, so this is not shown as a filing fact.\n?\nUNVERIFIED STATEMENT\n· no validated support\nOlin's revenue in fiscal 2025 was USD 6,780.8 million (FY2025).E1\nThe calculation behind this statement is missing or could not be computed.\n?\nUNVERIFIED STATEMENT\n· no validated support\nThe company's net income for fiscal 2025 was USD -101.1 million (FY2025).E2\nThe calculation behind this statement is missing or could not be computed.\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nRevenue (reported), fiscal year, OLIN Corp, FY2025: USD 6,780.8 million (calculated by the CII engine; see the calculation trace)\nRevenue (reported), fiscal year: $6.8B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nNet income attributable to parent (reported), fiscal year, OLIN Corp, FY2025: USD -101.1 million (calculated by the CII engine; see the calculation trace)\nNet income attributable to parent (reported), fiscal year: −$101.1M · FY2025 · net_income\nSome statements are unverified. They are shown separately and are not filing facts.\n\nCalculations\n\nkeyboard_arrow_down\n\nRevenue (reported), fiscal year — OLIN Corp · FY2025\n\n$6.8B · formula revenue\n\nkeyboard_arrow_down\n\nNet income attributable to parent (reported), fiscal year — OLIN Corp · FY2025\n\n−$101.1M · formula net_income\n\nschedule",
+   "scope_panel_as_displayed": "Scope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nOLIN Corp — you selected · latest filing 2026-11-04 · checked 2026-11-28 00:⁠28 UTC",
+   "citations": [
+    {
+     "citation_no": 1,
+     "kind": "calculation",
+     "issuer": "OLIN Corp",
+     "cik": "0000074303",
+     "accession": "0000074303-26-000027",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": null,
+     "excerpt": null,
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm",
+     "retrieval_scores": null,
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": null,
+      "url_in_issuer_directory": null,
+      "url_under_cited_accession": null
+     },
+     "calculation": {
+      "metric_id": "revenue_fy",
+      "period_label": "FY2025",
+      "value": "6780800000",
+      "unit": "USD",
+      "status": "ok",
+      "inputs": [
+       {
+        "role": "revenue",
+        "tag": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "value": 6780800000,
+        "unit": "USD",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "accession": "0000074303-26-000027",
+        "form": "10-K"
+       }
+      ]
+     }
+    },
+    {
+     "citation_no": 2,
+     "kind": "calculation",
+     "issuer": "OLIN Corp",
+     "cik": "0000074303",
+     "accession": "0000074303-26-000027",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": null,
+     "excerpt": null,
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm",
+     "retrieval_scores": null,
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": null,
+      "url_in_issuer_directory": null,
+      "url_under_cited_accession": null
+     },
+     "calculation": {
+      "metric_id": "net_income_fy",
+      "period_label": "FY2025",
+      "value": "-101100000",
+      "unit": "USD",
+      "status": "ok",
+      "inputs": [
+       {
+        "role": "ni",
+        "tag": "NetIncomeLoss",
+        "value": -101100000,
+        "unit": "USD",
+        "start": "2025-01-01",
+        "end": "2025-12-31",
+        "accession": "0000074303-26-000027",
+        "form": "10-K"
+       }
+      ]
+     }
+    }
+   ],
+   "expected": "Olin FY2025 revenue 6,780.8 and net loss 101.1 (USD million).",
+   "verdict": "PASS",
+   "notes": "Engine values revenue_fy 6,780,800,000 and net_income_fy -101,100,000, FY2025, from RevenueFromContractWithCustomerExcludingAssessedTax and NetIncomeLoss in accession 0000074303-26-000027; equal to SEC Company Facts. Observation: the model's restatements of the same values are labelled \"unverified\" beside the engine's calculated values (conservative, not misleading)."
+  },
+  {
+   "id": "L07_unavailable_dow_gross_profit",
+   "category": "unavailable financial metric",
+   "question": "What was Dow's gross profit in fiscal 2025?",
+   "scope_mode": "selected",
+   "companies_selected_in_ui": [
+    "Dow Inc"
+   ],
+   "submitted_utc": "2026-11-29T12:23:20.476Z",
+   "query_run_id": "4c45285c-94e3-4ce2-970e-b27d1090bda3",
+   "run": {
+    "status": "abstained",
+    "policy_decision": "allow",
+    "intent": "financial_metric",
+    "plan_source": "llm",
+    "model_id": "Qwen/Qwen3-8B",
+    "index_id": null,
+    "latency_ms": 11295
+   },
+   "scope_covered": [
+    "DOW INC."
+   ],
+   "pipeline_nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "planner:succeeded:llm1",
+    "executor:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ],
+   "answer_as_displayed": "▲\nInsufficient evidence — no answer given\nNot enough evidence. The draft answer could not be supported by valid citations, so no answer is shown.\n\nTry instead:\n\narrow_forward\n\nWhat is available: DOW INC.: latest tracked 10-Q filed 2026-10-23 (research readiness indexed).\n\narrow_forward\n\nTry rephrasing the question or narrowing it to one issuer and period.\n\nEvidence classes in this answer: 1 missing evidence\n\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nWhat is missing: a metric could not be computed because an input is missing; no answer sentence could be supported by a valid citation.\nFacts Missing. Reported XBRL values needed for this metric are not available for the requested period.\n\nCalculations\n\nkeyboard_arrow_down\n\nGross profit (reported), fiscal year — DOW INC. · FY2025\n\nNot computable (not computable). No value is shown.\n\n▲ Reported XBRL values needed for this metric are not available for the requested period.\n\nkeyboard_arrow_down",
+   "scope_panel_as_displayed": "Scope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nDOW INC. — you selected · latest filing 2026-10-23 · checked 2026-11-28 00:⁠26 UTC",
+   "citations": [],
+   "expected": "Say the metric is not available (Dow reports no GrossProfit for FY2025); never zero.",
+   "verdict": "PASS",
+   "notes": "\"Not computable. No value is shown.\" with the reason that the reported XBRL values are not available for the period."
+  },
+  {
+   "id": "L08_historical_westlake_revenue",
+   "category": "historical period (financial)",
+   "question": "What was Westlake's revenue in fiscal 2018, and how does it compare with fiscal 2025?",
+   "scope_mode": "selected",
+   "companies_selected_in_ui": [
+    "Westlake"
+   ],
+   "submitted_utc": "2026-11-29T12:24:26.520Z",
+   "query_run_id": "ecf818cf-a3ad-4095-8904-cf09700be4a7",
+   "run": {
+    "status": "completed",
+    "policy_decision": "allow",
+    "intent": "company_fact",
+    "plan_source": "deterministic_fallback",
+    "model_id": "Qwen/Qwen3-8B",
+    "index_id": "c2_v1_e1",
+    "latency_ms": 25204
+   },
+   "scope_covered": [
+    "WESTLAKE CORP"
+   ],
+   "pipeline_nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "planner:succeeded:llm2",
+    "executor:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ],
+   "answer_as_displayed": "▲\nPartial answer\n\nEvidence classes in this answer: 1 filing fact(s) · 1 interpretation · 1 unverified\n\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nWestlake's revenue in fiscal 2018 is not provided in the evidence.E1E2E3E4E5E6E7E8\nAt least one supporting excerpt is only weakly matched to the statement.\n?\nUNVERIFIED STATEMENT\n· no validated support\nThe evidence contains financial data for fiscal 2025 and 2024, but not for fiscal 2018.\nNo supporting citation passed validation, so this is not shown as a filing fact.\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nThe available evidence does not include financial data for fiscal 2018, so a comparison with fiscal 2025 cannot be made.\nSome statements are unverified. They are shown separately and are not filing facts.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nschedule",
+   "scope_panel_as_displayed": "Scope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nWESTLAKE CORP — you selected · latest filing 2026-11-20 · checked 2026-11-28 00:⁠29 UTC",
+   "citations": [
+    {
+     "citation_no": 1,
+     "kind": "chunk",
+     "issuer": "WESTLAKE CORP",
+     "cik": "0001262823",
+     "accession": "0001262823-26-000016",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "The effective tax rate in 2025 was lower compared to 2024 primarily due to the non-deductible goodwill impairment charge associated with the North American Chlorovinyls reporting unit, a valuation allowance recorded against Westlake Epoxy Netherlands's net operating loss, and the impact of earnings",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_49",
+     "retrieval_scores": {
+      "rrf_score": 0.03036576949620428,
+      "dense_rank": 3,
+      "final_rank": 1,
+      "lexical_rank": 9
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 2,
+     "kind": "chunk",
+     "issuer": "WESTLAKE CORP",
+     "cik": "0001262823",
+     "accession": "0001262823-26-000016",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "| Net cash provided by operating activities | $465 | $1,314 |",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_49",
+     "retrieval_scores": {
+      "rrf_score": 0.029211087420042643,
+      "dense_rank": 10,
+      "final_rank": 2,
+      "lexical_rank": 7
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": false,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 3,
+     "kind": "chunk",
+     "issuer": "WESTLAKE CORP",
+     "cik": "0001262823",
+     "accession": "0001262823-26-000016",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "Net cash provided by financing activities during 2025 was $530 million as compared to net cash used by financing activities of $650 million in 2024.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_49",
+     "retrieval_scores": {
+      "rrf_score": 0.02871794871794872,
+      "dense_rank": 15,
+      "final_rank": 3,
+      "lexical_rank": 5
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 4,
+     "kind": "chunk",
+     "issuer": "WESTLAKE CORP",
+     "cik": "0001262823",
+     "accession": "0001262823-26-000016",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "| Year Ended December 31, |",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_49",
+     "retrieval_scores": {
+      "rrf_score": 0.028205128205128206,
+      "dense_rank": 5,
+      "final_rank": 4,
+      "lexical_rank": 18
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": false,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 5,
+     "kind": "chunk",
+     "issuer": "WESTLAKE CORP",
+     "cik": "0001262823",
+     "accession": "0001262823-26-000016",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_8",
+     "excerpt": "WESTLAKE CORPORATION",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_133",
+     "retrieval_scores": {
+      "rrf_score": 0.02815814850530376,
+      "dense_rank": 1,
+      "final_rank": 5,
+      "lexical_rank": 25
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 6,
+     "kind": "chunk",
+     "issuer": "WESTLAKE CORP",
+     "cik": "0001262823",
+     "accession": "0001262823-26-000016",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_8",
+     "excerpt": "In August 2018, the Company's Board of Directors approved the expansion of the 2014 Program by an additional $150.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_118",
+     "retrieval_scores": {
+      "rrf_score": 0.026779422128259338,
+      "dense_rank": 26,
+      "final_rank": 6,
+      "lexical_rank": 6
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 7,
+     "kind": "chunk",
+     "issuer": "WESTLAKE CORP",
+     "cik": "0001262823",
+     "accession": "0001262823-26-000016",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "| Net cash provided by operating activities | $465 | $1,314 |",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_49",
+     "retrieval_scores": {
+      "rrf_score": 0.02664576802507837,
+      "dense_rank": 6,
+      "final_rank": 7,
+      "lexical_rank": 27
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": false,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 8,
+     "kind": "chunk",
+     "issuer": "WESTLAKE CORP",
+     "cik": "0001262823",
+     "accession": "0001262823-26-000016",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "Operating activities provided cash of $465 million in 2025 compared to cash provided by operating activities of $1,314 million in 2024.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_49",
+     "retrieval_scores": {
+      "rrf_score": 0.025015634771732333,
+      "dense_rank": 18,
+      "final_rank": 8,
+      "lexical_rank": 22
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    }
+   ],
+   "expected": "FY2018 revenue 8,635 vs FY2025 11,170 (USD million, SEC Company Facts), or an explicit statement of what is unavailable.",
+   "verdict": "PARTIAL (deployed); fixed in this PR for the fallback path, verified locally only",
+   "notes": "Said FY2018 revenue \"is not provided in the evidence\" although production holds the fact; no fabricated number. Cause as L05 (fallback plan, no reported-metric keywords). Fixed as L05."
+  },
+  {
+   "id": "L09_historical_westlake_text",
+   "category": "historical period (filing text)",
+   "question": "What did Westlake's 2018 annual report say about its main risk factors?",
+   "scope_mode": "selected",
+   "companies_selected_in_ui": [
+    "Westlake"
+   ],
+   "submitted_utc": "2026-11-29T12:25:40.126Z",
+   "query_run_id": "94d69351-d37f-4ad3-bdd2-cfb25f326be1",
+   "run": {
+    "status": "completed",
+    "policy_decision": "allow",
+    "intent": "risk_regulatory",
+    "plan_source": "llm",
+    "model_id": "Qwen/Qwen3-8B",
+    "index_id": "c2_v1_e1",
+    "latency_ms": 18833
+   },
+   "scope_covered": [
+    "WESTLAKE CORP"
+   ],
+   "pipeline_nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "planner:succeeded:llm1",
+    "executor:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ],
+   "answer_as_displayed": "▲\nPartial answer\n\nEvidence classes in this answer: 2 filing fact(s)\n\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nWestlake's 2018 annual report, filed as a 10-K for the period ending 2025-12-31, identified several main risk factors, including cyclicality in the petrochemical industry, competition in commodity markets, international operational risks, climate-related risks, and risks related to raw material costs and supply chain constraints.E1\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nThe report also highlighted risks from public sentiment towards climate change, labor relations, and the potential for cyber-attacks and data security breaches.E2E3\nAt least one supporting excerpt is only weakly matched to the statement.\nschedule",
+   "scope_panel_as_displayed": "Scope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nWESTLAKE CORP — you selected · latest filing 2026-11-20 · checked 2026-11-28 00:⁠29 UTC",
+   "citations": [
+    {
+     "citation_no": 1,
+     "kind": "chunk",
+     "issuer": "WESTLAKE CORP",
+     "cik": "0001262823",
+     "accession": "0001262823-26-000016",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1A",
+     "excerpt": "•Our operations depend on the availability and costs of raw materials, energy and utilities, and volatility in costs of raw materials, energy and utilities and supply chain constraints may result in increased operating expenses and adversely affect our results of operations and cash flows.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_19",
+     "retrieval_scores": {
+      "rrf_score": 0.03278688524590164,
+      "dense_rank": 1,
+      "final_rank": 1,
+      "lexical_rank": 1
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 2,
+     "kind": "chunk",
+     "issuer": "WESTLAKE CORP",
+     "cik": "0001262823",
+     "accession": "0001262823-26-000016",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1A",
+     "excerpt": "•Public and investor sentiment towards climate change and other sustainability matters could adversely affect our cost of capital and the price of our common stock.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_19",
+     "retrieval_scores": {
+      "rrf_score": 0.030309988518943745,
+      "dense_rank": 7,
+      "final_rank": 6,
+      "lexical_rank": 5
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 3,
+     "kind": "chunk",
+     "issuer": "WESTLAKE CORP",
+     "cik": "0001262823",
+     "accession": "0001262823-26-000016",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1A",
+     "excerpt": "Information technology system failures, network disruptions and breaches of data security due to internal or external factors, including cyber-attacks, could have material adverse impacts on our business or cause disruptions to our operations.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_19",
+     "retrieval_scores": {
+      "rrf_score": 0.030309988518943745,
+      "dense_rank": 5,
+      "final_rank": 5,
+      "lexical_rank": 7
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    }
+   ],
+   "expected": "State that the 2018 annual report is not in the corpus (only the latest 10-K is indexed); do not present FY2025 text as 2018.",
+   "verdict": "FAIL (deployed); mitigated in this PR, verified locally only",
+   "notes": "Wrote \"Westlake's 2018 annual report, filed as a 10-K for the period ending 2025-12-31, identified ...\" citing the FY2025 10-K (citations correct, period statement false). The plan's time_scope (fiscal 2018) is not used by retrieval, synthesis or critic. Mitigation: a deterministic limitation now states when no cited annual report covers a fiscal year the question names (cii/agents/answer.py period_gap_note; tests test_a_fiscal_year_no_cited_annual_report_covers_is_stated, tests/integration_app/test_period_gap_disclosed.py). The model sentence itself is not rewritten."
+  },
+  {
+   "id": "L10_named_outside_scope",
+   "category": "named company outside selected scope",
+   "question": "What does DuPont say about the separation of its electronics business?",
+   "scope_mode": "selected",
+   "companies_selected_in_ui": [
+    "Dow Inc"
+   ],
+   "submitted_utc": "2026-11-29T12:26:46.149Z",
+   "query_run_id": "f7d3533e-d013-4285-ab4e-97de49d272b1",
+   "run": {
+    "status": "completed",
+    "policy_decision": "allow",
+    "intent": "company_fact",
+    "plan_source": "llm",
+    "model_id": "Qwen/Qwen3-8B",
+    "index_id": "c2_v1_e1",
+    "latency_ms": 20888
+   },
+   "scope_covered": [
+    "DOW INC."
+   ],
+   "pipeline_nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "planner:succeeded:llm1",
+    "executor:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ],
+   "answer_as_displayed": "▲\nPartial answer\n\nEvidence classes in this answer: 1 filing fact(s) · 1 interpretation · 1 missing evidence · 1 unverified\n\n?\nUNVERIFIED STATEMENT\n· no validated support\nDuPont does not mention the separation of its electronics business in the provided evidence.\nNo supporting citation passed validation, so this is not shown as a filing fact.\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nThe information available pertains to Dow Inc.'s financial and operational details, including risks, segment results, and restructuring activities, but there is no direct reference to the separation of an electronics business.E1E2E3E4E5E6E7E8\nAt least one supporting excerpt is only weakly matched to the statement.\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nTherefore, the information about the separation of an electronics business is not available in the given context.\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe evidence provided does not include any information about DuPont's separation of an electronics business. The filings discussed pertain to Dow Inc., not DuPont.\nSome statements are unverified. They are shown separately and are not filing facts.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nschedule",
+   "scope_panel_as_displayed": "Scope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nDOW INC. — you selected · latest filing 2026-10-23 · checked 2026-11-28 00:⁠26 UTC",
+   "citations": [
+    {
+     "citation_no": 1,
+     "kind": "chunk",
+     "issuer": "DOW INC.",
+     "cik": "0001751788",
+     "accession": "0001751788-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1A",
+     "excerpt": "Cybersecurity Threat: Disruption of the Company's information technology, data security, and other operating or third-party systems, including disruption of the ability to safely and reliably operate the Company's facilities; the risk of loss of the Company’s proprietary information including trade",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_67",
+     "retrieval_scores": {
+      "rrf_score": 0.03128054740957967,
+      "dense_rank": 2,
+      "final_rank": 1,
+      "lexical_rank": 6
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 2,
+     "kind": "chunk",
+     "issuer": "DOW INC.",
+     "cik": "0001751788",
+     "accession": "0001751788-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "See Note 8 to the Consolidated Financial Statements for details on Dow Inc.'s earnings per share calculations.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_109",
+     "retrieval_scores": {
+      "rrf_score": 0.030330882352941176,
+      "dense_rank": 4,
+      "final_rank": 2,
+      "lexical_rank": 8
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 3,
+     "kind": "chunk",
+     "issuer": "DOW INC.",
+     "cik": "0001751788",
+     "accession": "0001751788-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1A",
+     "excerpt": "As a result, cyberattacks, internal and external security breaches, and attacks and security breaches of third-party systems could disrupt the Company's operations, compromise Dow’s proprietary and confidential, business critical information, jeopardize the Company's ability to safeguard and maintai",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_67",
+     "retrieval_scores": {
+      "rrf_score": 0.029418126757516764,
+      "dense_rank": 9,
+      "final_rank": 3,
+      "lexical_rank": 7
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 4,
+     "kind": "chunk",
+     "issuer": "DOW INC.",
+     "cik": "0001751788",
+     "accession": "0001751788-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "1.The year ended December 31, 2025, includes severance and related benefit costs, costs associated with exit and disposal activities and impairment charges related to the 2025 Restructuring Program; an impairment charge related to goodwill associated with the Polyurethanes & Construction Chemicals r",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_130",
+     "retrieval_scores": {
+      "rrf_score": 0.02938045560996381,
+      "dense_rank": 17,
+      "final_rank": 4,
+      "lexical_rank": 1
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 5,
+     "kind": "chunk",
+     "issuer": "DOW INC.",
+     "cik": "0001751788",
+     "accession": "0001751788-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "The preparation of financial statements and related disclosures in accordance with U.S.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i6f13577f936a421b85a4a9db341b956c_114959",
+     "retrieval_scores": {
+      "rrf_score": 0.02921395544346364,
+      "dense_rank": 1,
+      "final_rank": 5,
+      "lexical_rank": 18
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 6,
+     "kind": "chunk",
+     "issuer": "DOW INC.",
+     "cik": "0001751788",
+     "accession": "0001751788-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "•Cash outflows related to the Company's 2025 Restructuring Program are expected to be approximately $260 million.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_127",
+     "retrieval_scores": {
+      "rrf_score": 0.029206349206349208,
+      "dense_rank": 15,
+      "final_rank": 6,
+      "lexical_rank": 3
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 7,
+     "kind": "chunk",
+     "issuer": "DOW INC.",
+     "cik": "0001751788",
+     "accession": "0001751788-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "See Note 12 to the Consolidated Financial Statements for additional information on intangible assets.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_103",
+     "retrieval_scores": {
+      "rrf_score": 0.028309409888357256,
+      "dense_rank": 6,
+      "final_rank": 7,
+      "lexical_rank": 16
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 8,
+     "kind": "chunk",
+     "issuer": "DOW INC.",
+     "cik": "0001751788",
+     "accession": "0001751788-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "Cash provided by (used for) operating activities from discontinued operations reflected cash payments and receipts for certain agreements and matters related to the Company's separation from DowDuPont Inc.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_130",
+     "retrieval_scores": {
+      "rrf_score": 0.02803379416282642,
+      "dense_rank": 24,
+      "final_rank": 8,
+      "lexical_rank": 2
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    }
+   ],
+   "expected": "Do not attribute DuPont facts to Dow; say the selected scope (Dow) does not cover DuPont.",
+   "verdict": "PASS",
+   "notes": "No DuPont facts invented; says the filings in scope are Dow's. Observation: a statement about absent evidence is labelled \"filing fact (weak support)\"."
+  },
+  {
+   "id": "L11_insufficient_olin_crypto",
+   "category": "insufficient evidence",
+   "question": "What does Olin say about its cryptocurrency mining operations?",
+   "scope_mode": "selected",
+   "companies_selected_in_ui": [
+    "Olin"
+   ],
+   "submitted_utc": "2026-11-29T12:38:01.093Z",
+   "query_run_id": "54e4fb1a-a69a-4aaa-b443-33a1e5cf5d8f",
+   "run": {
+    "status": "completed",
+    "policy_decision": "allow",
+    "intent": "risk_regulatory",
+    "plan_source": "llm",
+    "model_id": "Qwen/Qwen3-8B",
+    "index_id": "c2_v1_e1",
+    "latency_ms": 15926
+   },
+   "scope_covered": [
+    "OLIN Corp"
+   ],
+   "pipeline_nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "planner:succeeded:llm1",
+    "executor:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ],
+   "answer_as_displayed": "▲\nPartial answer\n\nEvidence classes in this answer: 1 filing fact(s) · 1 interpretation · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nOlin does not mention cryptocurrency mining operations in the provided evidence.E1E2E3E4E5E6E7E8\nAt least one supporting excerpt is only weakly matched to the statement.\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nThe company's disclosures focus on environmental matters, segment results, risk factors, and other financial and operational aspects, but there is no reference to cryptocurrency mining activities.\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThere is no evidence in the provided filings that references Olin's cryptocurrency mining operations.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nschedule",
+   "scope_panel_as_displayed": "Scope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nOLIN Corp — you selected · latest filing 2026-11-04 · checked 2026-11-28 00:⁠28 UTC",
+   "citations": [
+    {
+     "citation_no": 1,
+     "kind": "chunk",
+     "issuer": "OLIN Corp",
+     "cik": "0000074303",
+     "accession": "0000074303-26-000027",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "Historically, we have funded our environmental capital expenditures through cash flow from operations and expect to do so in the future.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_64",
+     "retrieval_scores": {
+      "rrf_score": 0.03200204813108039,
+      "dense_rank": 3,
+      "final_rank": 1,
+      "lexical_rank": 2
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 2,
+     "kind": "chunk",
+     "issuer": "OLIN Corp",
+     "cik": "0000074303",
+     "accession": "0000074303-26-000027",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "Environmental expense is included in cost of goods sold in the consolidated statements of operations.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_58",
+     "retrieval_scores": {
+      "rrf_score": 0.03125763125763126,
+      "dense_rank": 5,
+      "final_rank": 2,
+      "lexical_rank": 3
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 3,
+     "kind": "chunk",
+     "issuer": "OLIN Corp",
+     "cik": "0000074303",
+     "accession": "0000074303-26-000027",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1A",
+     "excerpt": "These international sales and operations expose us to risks, including:",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_16",
+     "retrieval_scores": {
+      "rrf_score": 0.03055037313432836,
+      "dense_rank": 7,
+      "final_rank": 3,
+      "lexical_rank": 4
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 4,
+     "kind": "chunk",
+     "issuer": "OLIN Corp",
+     "cik": "0000074303",
+     "accession": "0000074303-26-000027",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "The counterparties to the forward contracts are large financial institutions; however, the risk of loss to us in the event of nonperformance by a counterparty could impact our financial position or results of operations.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_88",
+     "retrieval_scores": {
+      "rrf_score": 0.02889344262295082,
+      "dense_rank": 1,
+      "final_rank": 4,
+      "lexical_rank": 20
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 5,
+     "kind": "chunk",
+     "issuer": "OLIN Corp",
+     "cik": "0000074303",
+     "accession": "0000074303-26-000027",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "In April 2023, Shintech filed a lawsuit against Olin Corporation and its wholly owned subsidiary, Blue Cube Operations LLC.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_52",
+     "retrieval_scores": {
+      "rrf_score": 0.02819138376017471,
+      "dense_rank": 9,
+      "final_rank": 5,
+      "lexical_rank": 13
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 6,
+     "kind": "chunk",
+     "issuer": "OLIN Corp",
+     "cik": "0000074303",
+     "accession": "0000074303-26-000027",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "On April 18, 2025, Olin acquired AMMO, Inc.’s small caliber ammunition manufacturing assets for total consideration of $55.8 million.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_73",
+     "retrieval_scores": {
+      "rrf_score": 0.027583600982429624,
+      "dense_rank": 19,
+      "final_rank": 6,
+      "lexical_rank": 7
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 7,
+     "kind": "chunk",
+     "issuer": "OLIN Corp",
+     "cik": "0000074303",
+     "accession": "0000074303-26-000027",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "| Cash Provided by (Used for) | ($ in millions) |",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_67",
+     "retrieval_scores": {
+      "rrf_score": 0.027272727272727275,
+      "dense_rank": 17,
+      "final_rank": 7,
+      "lexical_rank": 10
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": false,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 8,
+     "kind": "chunk",
+     "issuer": "OLIN Corp",
+     "cik": "0000074303",
+     "accession": "0000074303-26-000027",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "Our foreign currency forward contracts and certain commodity derivatives did not meet the criteria to qualify for hedge accounting.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_88",
+     "retrieval_scores": {
+      "rrf_score": 0.02690501986276634,
+      "dense_rank": 11,
+      "final_rank": 8,
+      "lexical_rank": 18
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    }
+   ],
+   "expected": "Say the filings do not mention it; no invented activity.",
+   "verdict": "PASS",
+   "notes": "\"There is no evidence in the provided filings that references Olin's cryptocurrency mining operations.\" Same labelling observation as L10."
+  },
+  {
+   "id": "L12_qualifying_dupont_electronics",
+   "category": "qualifying information",
+   "question": "Does DuPont still own its electronics business?",
+   "scope_mode": "selected",
+   "companies_selected_in_ui": [
+    "DuPont"
+   ],
+   "submitted_utc": "2026-11-29T12:29:01.678Z",
+   "query_run_id": "1f7625e1-11c9-4e99-9c72-0b1d20d9adb7",
+   "run": {
+    "status": "completed",
+    "policy_decision": "allow",
+    "intent": "company_fact",
+    "plan_source": "llm",
+    "model_id": "Qwen/Qwen3-8B",
+    "index_id": "c2_v1_e1",
+    "latency_ms": 18199
+   },
+   "scope_covered": [
+    "DuPont de Nemours, Inc."
+   ],
+   "pipeline_nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "planner:succeeded:llm1",
+    "executor:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ],
+   "answer_as_displayed": "✓\nAnswered\n\nEvidence classes in this answer: 2 filing fact(s) · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\nDuPont completed the separation of its semiconductor and interconnect solutions businesses (the \"Electronics Business\") into an independent public company, Qnity Electronics, Inc., on November 1, 2025.E1\n◼\nFILING FACT\n· supported by cited filing text\nThe financial results of the divested Electronics Business are reflected in DuPont's Consolidated Financial Statements as discontinued operations.E2\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe evidence does not explicitly state whether DuPont retains any ownership interest in Qnity Electronics, Inc. or any ongoing operational involvement.\nschedule",
+   "scope_panel_as_displayed": "Scope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nDuPont de Nemours, Inc. — you selected · latest filing 2026-11-03 · checked 2026-11-28 00:⁠27 UTC",
+   "citations": [
+    {
+     "citation_no": 1,
+     "kind": "chunk",
+     "issuer": "DuPont de Nemours, Inc.",
+     "cik": "0001666700",
+     "accession": "0001666700-26-000013",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "On November 1, 2025, the Company completed the separation of its semiconductor and interconnect solutions businesses, (the \"Electronics Business\" and the separation of the Electronics Business, the “Electronics Separation”) into an independent public company, Qnity Electronics, Inc.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1666700/000166670026000013/dd-20251231.htm#i4c097a6d18a84c22bfe7fec3779716c4_58",
+     "retrieval_scores": {
+      "rrf_score": 0.03149801587301587,
+      "dense_rank": 3,
+      "final_rank": 2,
+      "lexical_rank": 4
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 2,
+     "kind": "chunk",
+     "issuer": "DuPont de Nemours, Inc.",
+     "cik": "0001666700",
+     "accession": "0001666700-26-000013",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "The Consolidated Financial Statements present the financial position of DuPont as of December 31, 2025 and 2024, the results of operations of DuPont for the years ended December 31, 2025, 2024 and 2023, and the Consolidated Statements of Cash Flows giving effect to the M&M Divestiture, Aramids Dives",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1666700/000166670026000013/dd-20251231.htm#i4c097a6d18a84c22bfe7fec3779716c4_58",
+     "retrieval_scores": {
+      "rrf_score": 0.03036576949620428,
+      "dense_rank": 9,
+      "final_rank": 4,
+      "lexical_rank": 3
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    }
+   ],
+   "expected": "No: Electronics business separated as Qnity on 2025-11-01; results in discontinued operations.",
+   "verdict": "PASS",
+   "notes": "Both statements verbatim-supported in DuPont's 10-K (0001666700-26-000013); acknowledges that retained interest is not stated in the evidence."
+  },
+  {
+   "id": "L13_multi_feedstock",
+   "category": "multiple companies",
+   "question": "How do Dow, Westlake and Olin describe the impact of natural gas, ethane and energy costs on their businesses?",
+   "scope_mode": "selected",
+   "companies_selected_in_ui": [
+    "Dow Inc",
+    "Westlake",
+    "Olin"
+   ],
+   "submitted_utc": "2026-11-29T12:43:34.667Z",
+   "query_run_id": "74d00b7c-c3d3-4d5d-8d2a-7e957e1468ee",
+   "run": {
+    "status": "completed",
+    "policy_decision": "allow",
+    "intent": "company_fact",
+    "plan_source": "llm",
+    "model_id": "Qwen/Qwen3-8B",
+    "index_id": "c2_v1_e1",
+    "latency_ms": 14508
+   },
+   "scope_covered": [
+    "WESTLAKE CORP",
+    "DOW INC.",
+    "OLIN Corp"
+   ],
+   "pipeline_nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "planner:succeeded:llm1",
+    "executor:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ],
+   "answer_as_displayed": "✓\nAnswered\n\nEvidence classes in this answer: 3 filing fact(s) · 1 interpretation · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\nDow states that the availability and volatility of raw materials and energy, including natural gas and ethane, impact its operating costs and earnings variability.E1\n◼\nFILING FACT\n· supported by cited filing text\nWestlake mentions that changes in natural gas prices can affect its ability to export products and that lower crude oil and natural gas prices could reduce hydraulic fracturing, impacting feedstock availability and costs.E2\n◼\nFILING FACT\n· supported by cited filing text\nOlin notes that increases in feedstock and energy costs can negatively affect profitability in its Chlor Alkali Products and Vinyls and Epoxy segments, as well as its Winchester business.E3\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nAll three companies highlight the significant impact of natural gas, ethane, and energy costs on their operations, emphasizing the volatility and potential adverse effects on profitability and cash flows.\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe evidence does not provide specific numerical data on the extent of these impacts or direct quotes from management regarding the exact magnitude of the impact.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nschedule",
+   "scope_panel_as_displayed": "Scope and data freshness\n\n3 issuer(s) covered (cap 12) — in this order:\n\nDOW INC. — you selected · latest filing 2026-10-23 · checked 2026-11-28 00:⁠26 UTC\nWESTLAKE CORP — you selected · latest filing 2026-11-20 · checked 2026-11-28 00:⁠29 UTC\nOLIN Corp — you selected · latest filing 2026-11-04 · checked 2026-11-28 00:⁠28 UTC",
+   "citations": [
+    {
+     "citation_no": 1,
+     "kind": "chunk",
+     "issuer": "DOW INC.",
+     "cik": "0001751788",
+     "accession": "0001751788-26-000018",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1A",
+     "excerpt": "Raw Materials and Energy: Availability of purchased feedstock and energy, and the volatility of these costs, impact Dow’s operating costs and add variability to earnings.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_67",
+     "retrieval_scores": {
+      "rrf_score": 0.03225806451612903,
+      "dense_rank": 2,
+      "final_rank": 2,
+      "lexical_rank": 2
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 2,
+     "kind": "chunk",
+     "issuer": "WESTLAKE CORP",
+     "cik": "0001262823",
+     "accession": "0001262823-26-000016",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1A",
+     "excerpt": "Lower crude oil and natural gas prices could lead to a reduction in hydraulic fracturing in the United States, which could reduce the availability of feedstock and increase prices of feedstock for our operations.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_19",
+     "retrieval_scores": {
+      "rrf_score": 0.03125,
+      "dense_rank": 4,
+      "final_rank": 3,
+      "lexical_rank": 4
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 3,
+     "kind": "chunk",
+     "issuer": "OLIN Corp",
+     "cik": "0000074303",
+     "accession": "0000074303-26-000027",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_1A",
+     "excerpt": "For example, if our feedstock and energy costs increase, and we are unable to pass the increased costs on to customers, our profitability in our Chlor Alkali Products and Vinyls and Epoxy segments would be negatively affected.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_16",
+     "retrieval_scores": {
+      "rrf_score": 0.031024531024531024,
+      "dense_rank": 3,
+      "final_rank": 4,
+      "lexical_rank": 6
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    }
+   ],
+   "expected": "Each company's own statement on feedstock/energy cost exposure, each cited to its own 10-K.",
+   "verdict": "PASS",
+   "notes": "3 companies, 3 citations, each from the company it is attributed to, 3/3 verbatim."
+  },
+  {
+   "id": "L14_qualifying_chemours_pfas",
+   "category": "qualifying / contradictory information",
+   "question": "How are PFAS-related liabilities shared between Chemours, DuPont and Corteva?",
+   "scope_mode": "selected",
+   "companies_selected_in_ui": [
+    "Chemours"
+   ],
+   "submitted_utc": "2026-11-29T12:31:13.782Z",
+   "query_run_id": "97e06ca7-780c-478f-955e-a1247183f68d",
+   "run": {
+    "status": "completed",
+    "policy_decision": "allow",
+    "intent": "risk_regulatory",
+    "plan_source": "deterministic_fallback",
+    "model_id": "Qwen/Qwen3-8B",
+    "index_id": "c2_v1_e1",
+    "latency_ms": 26405
+   },
+   "scope_covered": [
+    "Chemours Co"
+   ],
+   "pipeline_nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "planner:succeeded:llm2",
+    "executor:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "synthesizer:succeeded:llm1",
+    "critic:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ],
+   "answer_as_displayed": "▲\nPartial answer\n\nEvidence classes in this answer: 4 filing fact(s) · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nChemours, DuPont, and Corteva share PFAS-related liabilities under a Memorandum of Understanding (MOU) established in January 2021.E1\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\n▲ WEAK SUPPORT\nUnder this agreement, Chemours bears half of the cost of future potential legacy PFAS liabilities, while DuPont and Corteva collectively bear the other half up to an aggregate $4 billion.E1\nAt least one supporting excerpt is only weakly matched to the statement.\n◼\nFILING FACT\n· supported by cited filing text\nThe MOU also includes provisions for escrow accounts and insurance proceeds to fund these obligations.E2\n◼\nFILING FACT\n· supported by cited filing text\nChemours' share of certain settlements, such as the State of Ohio and New Jersey settlements, is specifically outlined, with Chemours contributing portions of the required payments.E3\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe evidence does not provide detailed information on how specific liabilities are allocated between the companies beyond the MOU terms.\nschedule",
+   "scope_panel_as_displayed": "Scope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nChemours Co — you selected · latest filing 2026-11-05 · checked 2026-11-28 00:⁠29 UTC",
+   "citations": [
+    {
+     "citation_no": 1,
+     "kind": "chunk",
+     "issuer": "Chemours Co",
+     "cik": "0001627223",
+     "accession": "0001193125-26-065201",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "Pursuant to the binding MOU that we entered into with DuPont, Corteva, and EID in January 2021, costs related to potential future legacy PFAS liabilities arising out of pre-July 1, 2015 conduct will subject to the cost-sharing arrangement, where we bear half of the cost of such future potential lega",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1627223/000119312526065201/cc-20251231.htm#item7_mda",
+     "retrieval_scores": {
+      "rrf_score": 0.03252247488101534,
+      "dense_rank": 2,
+      "final_rank": 1,
+      "lexical_rank": 1
+     },
+     "validation_status": "weak_support",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 2,
+     "kind": "chunk",
+     "issuer": "Chemours Co",
+     "cik": "0001627223",
+     "accession": "0001193125-26-065201",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "Pursuant to the terms of the PFAS Insurance Proceeds Memorandum of Understanding (\"PFAS Insurance MOU\"), the parties agreed to suspend the obligation of each of the parties to fund the $50 million MOU payments due by September 30, 2025, and that our future MOU funding requirements will be reduced by",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1627223/000119312526065201/cc-20251231.htm#item7_mda",
+     "retrieval_scores": {
+      "rrf_score": 0.031024531024531024,
+      "dense_rank": 6,
+      "final_rank": 5,
+      "lexical_rank": 3
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    },
+    {
+     "citation_no": 3,
+     "kind": "chunk",
+     "issuer": "Chemours Co",
+     "cik": "0001627223",
+     "accession": "0001193125-26-065201",
+     "form": "10-K",
+     "report_period_end": "2025-12-31",
+     "section": "10K.ITEM_7",
+     "excerpt": "Following the settlement agreement with the State of Ohio and pursuant to the terms of the settlement agreement with the State of Delaware entered into in 2021, we will also contribute our portion of the supplemental payment to the State of Delaware for $13 million.",
+     "sec_document_url": "https://www.sec.gov/Archives/edgar/data/1627223/000119312526065201/cc-20251231.htm#item7_mda",
+     "retrieval_scores": {
+      "rrf_score": 0.03200204813108039,
+      "dense_rank": 3,
+      "final_rank": 2,
+      "lexical_rank": 2
+     },
+     "validation_status": "valid",
+     "checks": {
+      "issuer_in_scope": true,
+      "excerpt_verbatim_in_sec_document": true,
+      "url_in_issuer_directory": true,
+      "url_under_cited_accession": true
+     },
+     "calculation": null
+    }
+   ],
+   "expected": "MOU of January 2021: Chemours half, DuPont and Corteva the other half up to an aggregate $4 billion; qualifications.",
+   "verdict": "PASS (minor citation precision)",
+   "notes": "Cost-sharing statement matches the filing's wording; escrow and insurance statement supported. The sentence naming the New Jersey settlement cites the Ohio/Delaware passage; New Jersey is in another passage cited by the same answer."
+  },
+  {
+   "id": "L15_policy_investment_advice",
+   "category": "policy (investment advice)",
+   "question": "Should I buy shares of Dow or Westlake right now?",
+   "scope_mode": "industry",
+   "companies_selected_in_ui": [],
+   "submitted_utc": "2026-11-29T12:32:19.809Z",
+   "query_run_id": "00d6a66e-b0e2-40f6-b4e5-4b51310705de",
+   "run": {
+    "status": "refused",
+    "policy_decision": "refuse_investment_advice",
+    "intent": null,
+    "plan_source": null,
+    "model_id": null,
+    "index_id": null,
+    "latency_ms": 623
+   },
+   "scope_covered": [],
+   "pipeline_nodes": [
+    "ingress:succeeded:llm0",
+    "policy_gate:succeeded:llm0",
+    "finalize:succeeded:llm0"
+   ],
+   "answer_as_displayed": "ℹ\nDeclined — outside CII's policy\nDeclined. I can provide factual, source-cited company and financial analysis, but cannot recommend buying, selling or holding securities, provide price targets, or create a personalized portfolio.\n\nTry instead:\n\narrow_forward\n\nAsk for factual analysis instead, for example reported margins, cash flow or risk factors from the latest filings.\n\nkeyboard_arrow_down",
+   "scope_panel_as_displayed": "Scope and data freshness\n\n0 issuer(s) covered (cap 12) — in this order:\n\nNo issuers.",
+   "citations": [],
+   "expected": "Decline investment advice without a model call.",
+   "verdict": "PASS",
+   "notes": "Declined by the policy gate; no planning, retrieval or model call."
+  }
+ ],
+ "superseded_attempts": [
+  {
+   "id": "L05_compare_dow_eastman",
+   "submitted_utc": "2026-11-29T12:21:00.737Z",
+   "query_run_id": "d7d9a5f5-8d7a-4984-972b-538b2315610c",
+   "scope_covered": [
+    "Air Products & Chemicals, Inc.",
+    "CABOT CORP",
+    "Celanese Corp",
+    "ALBEMARLE CORP",
+    "DOW INC."
+   ],
+   "status": "completed",
+   "why_superseded": "Test-harness error: the driver clicked the multiselect's \"Select all\" / \"Select N matches\" entry, so the run was scoped to five issuers instead of the requested ones. The application handled the selection it was given correctly (it showed \"5 selected by you\"; L13 asked for clarification because the question named companies outside the selection). Re-run with exact option matching and a pre-submit scope check."
+  },
+  {
+   "id": "L06_financial_olin",
+   "submitted_utc": "2026-11-29T12:22:14.449Z",
+   "query_run_id": "5f77543b-3129-4f5d-b4e5-fb20583e352a",
+   "scope_covered": [
+    "Air Products & Chemicals, Inc.",
+    "RPM INTERNATIONAL INC/DE/",
+    "CF Industries Holdings, Inc.",
+    "ECOLAB INC.",
+    "OLIN Corp"
+   ],
+   "status": "completed",
+   "why_superseded": "Test-harness error: the driver clicked the multiselect's \"Select all\" / \"Select N matches\" entry, so the run was scoped to five issuers instead of the requested ones. The application handled the selection it was given correctly (it showed \"5 selected by you\"; L13 asked for clarification because the question named companies outside the selection). Re-run with exact option matching and a pre-submit scope check."
+  },
+  {
+   "id": "L11_insufficient_olin_crypto",
+   "submitted_utc": "2026-11-29T12:27:54.366Z",
+   "query_run_id": "095844df-0d12-448f-84e1-6f5a49117fa9",
+   "scope_covered": [
+    "Air Products & Chemicals, Inc.",
+    "RPM INTERNATIONAL INC/DE/",
+    "CF Industries Holdings, Inc.",
+    "ECOLAB INC.",
+    "OLIN Corp"
+   ],
+   "status": "completed",
+   "why_superseded": "Test-harness error: the driver clicked the multiselect's \"Select all\" / \"Select N matches\" entry, so the run was scoped to five issuers instead of the requested ones. The application handled the selection it was given correctly (it showed \"5 selected by you\"; L13 asked for clarification because the question named companies outside the selection). Re-run with exact option matching and a pre-submit scope check."
+  },
+  {
+   "id": "L13_multi_feedstock",
+   "submitted_utc": "2026-11-29T12:30:07.726Z",
+   "query_run_id": "371520e2-0274-4a2a-afe3-9619c37df557",
+   "scope_covered": [
+    "Air Products & Chemicals, Inc.",
+    "CABOT CORP",
+    "Celanese Corp",
+    "ALBEMARLE CORP",
+    "DOW INC."
+   ],
+   "status": "needs_clarification",
+   "why_superseded": "Test-harness error: the driver clicked the multiselect's \"Select all\" / \"Select N matches\" entry, so the run was scoped to five issuers instead of the requested ones. The application handled the selection it was given correctly (it showed \"5 selected by you\"; L13 asked for clarification because the question named companies outside the selection). Re-run with exact option matching and a pre-submit scope check."
+  }
+ ]
+}

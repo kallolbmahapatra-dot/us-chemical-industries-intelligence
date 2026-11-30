@@ -1,0 +1,134 @@
+# gitleaks configuration for CII (N §2 security tests: gitleaks on every merge).
+# Everything in the default rule set stays on. Narrow allowlists cover only sealed manifests
+# and exact nonfunctional synthetic test credentials.
+
+title = "CII gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Sealed architecture manifests list file names next to SHA-256 digests. A name that contains 'access' (ADR-0014-sec-access-compliance.md, sec_access_policy.*.yaml) followed by a 64-hex digest looks like an API key to generic-api-key. The manifests are sealed and must not be edited."
+targetRules = ["generic-api-key"]
+paths = ['''^architecture-design/v[0-9][0-9.]*/MANIFEST\.sha256\.json$''']
+
+[[allowlists]]
+description = "Exact Streamlit widget identifiers flagged as generic API keys in historical UI tests; these are UI identifiers, not credentials."
+targetRules = ["generic-api-key"]
+paths = ['''^tests/e2e/test_service_degradation\.py$''', '''^tests/e2e/test_app_reliability\.py$''']
+regexes = ['''^hist-replace-0$''', '''^hist-replace-1$''']
+
+# Historical test-only false positives. Each exception requires the exact rule, commit and path.
+# AND semantics ensure no other commit, path or rule is exempted. These files are tests/fixtures;
+# the AWS-shaped value is an intentionally fake guardrail test vector and the SHA is a known
+# deterministic hash assertion. Re-scan the working tree separately (CI does this below).
+[[allowlists]]
+description = "Synthetic AWS access-token-shaped guardrail test vector in one historical test commit."
+condition = "AND"
+targetRules = ["aws-access-token"]
+commits = ["825fda9d84a6b4f086fe11adadf4a519fb546fac"]
+paths = ['''^tests/unit/guardrails/test_output_guard\.py$''']
+
+[[allowlists]]
+description = "Synthetic generic-api-key false positive in one historical ingestion pipeline test."
+condition = "AND"
+targetRules = ["generic-api-key"]
+commits = ["ea59147e6d8405dea901fd47bd20aa103d8abd8c"]
+paths = ['''^tests/unit/ingestion/test_pipeline\.py$''']
+
+[[allowlists]]
+description = "Synthetic test-only generic-api-key false positive in one historical ingestion helper."
+condition = "AND"
+targetRules = ["generic-api-key"]
+commits = ["b02aa9c06b82a3b8d87cf48697a59f03ccf565e9"]
+paths = ['''^tests/unit/ingestion/helpers\.py$''']
+
+[[allowlists]]
+description = "Synthetic test-only generic-api-key false positive in one historical registry conformance test."
+condition = "AND"
+targetRules = ["generic-api-key"]
+commits = ["1c863ebc6d7abb06a9d0e21692aa159ad163bfaf"]
+paths = ['''^tests/unit/registry/conformance\.py$''']
+
+[[allowlists]]
+description = "Synthetic SEC URL test data falsely matched as a generic API key in one historical commit."
+condition = "AND"
+targetRules = ["generic-api-key"]
+commits = ["1c863ebc6d7abb06a9d0e21692aa159ad163bfaf"]
+paths = ['''^tests/unit/sec/test_urls\.py$''']
+
+[[allowlists]]
+description = "Synthetic SEC client test data falsely matched as a generic API key in one historical commit."
+condition = "AND"
+targetRules = ["generic-api-key"]
+commits = ["1c863ebc6d7abb06a9d0e21692aa159ad163bfaf"]
+paths = ['''^tests/unit/sec/test_client\.py$''']
+
+[[allowlists]]
+description = "Known SHA-256 test-vector assertion falsely matched as a generic API key in one historical commit."
+condition = "AND"
+targetRules = ["generic-api-key"]
+commits = ["84deb16df5ef347e24de102efb3e5854909f48c6"]
+paths = ['''^tests/unit/contracts/test_deterministic_ids\.py$''']
+
+[[allowlists]]
+description = "Synthetic path-traversal input in the SEC client test was flagged in the one commit that split the literal."
+condition = "AND"
+targetRules = ["generic-api-key"]
+commits = ["bb10599efb96f84a47bfefa83f454f617dc8918e"]
+paths = ['''^tests/unit/sec/test_client\.py$''']
+
+# The remaining working-tree matches are confined to these four exact synthetic test lines.
+# Match the whole source line as well as the file and rule; no other line in these files is exempt.
+[[allowlists]]
+description = "Exact synthetic exhibit filename expression in the ingestion fixture helper."
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+paths = ['''^tests/unit/ingestion/helpers\.py$''']
+regexes = ['''^.*spc-ex.*991\.htm.*$''']
+
+[[allowlists]]
+description = "Exact synthetic exhibit filename expression in the ingestion pipeline test."
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+paths = ['''^tests/unit/ingestion/test_pipeline\.py$''']
+regexes = ['''^.*spc-ex.*991\.htm.*$''']
+
+[[allowlists]]
+description = "Exact synthetic document filename expression in the registry conformance test."
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+paths = ['''^tests/unit/registry/conformance\.py$''']
+regexes = ['''^.*syn-.*20251231\.htm.*$''']
+
+[[allowlists]]
+description = "Exact synthetic path-traversal expression in the SEC client test."
+condition = "AND"
+targetRules = ["generic-api-key"]
+regexTarget = "line"
+paths = ['''^tests/unit/sec/test_client\.py$''']
+regexes = ['''^.*\.\./\.\./.*etc/passwd.*$''']
+
+[[allowlists]]
+description = "The public SHA-256 digest of the committed tokenizer file config/models/bge-small-en-v1.5/tokenizer.json (sha256sum of that file), quoted where the loader's expected digest is documented and pinned. A digest of a committed public file is not a credential. Only this exact value, rule and these two files are exempt."
+condition = "AND"
+targetRules = ["generic-api-key"]
+paths = ['''^config/models/bge-small-en-v1\.5/README\.md$''', '''^tools/local_census\.py$''']
+regexes = ['''^d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66$''']
+
+[[allowlists]]
+description = "Public SHA-256 of the public BAAI/bge-small-en-v1.5 tokenizer.json assigned to a variable whose name contains 'TOKENIZER' (capstone commit; the working tree now derives it from KNOWN_REVISIONS)."
+condition = "AND"
+targetRules = ["generic-api-key"]
+commits = ["c48edb360782111c3bbcbaad0341f9030fdeacf4"]
+paths = ['''^tests/unit/platform/test_tokenizer\.py$''']
+
+[[allowlists]]
+description = "Public SHA-256 and Hugging Face revision of the public BGE tokenizer in the D06 benchmark tool's first commit (the working tree now derives both from KNOWN_REVISIONS)."
+condition = "AND"
+targetRules = ["generic-api-key"]
+commits = ["4c43a743a0f1b22eba930decbf7e9aa46748a2d9"]
+paths = ['''^tools/d06_benchmark/common\.py$''']
