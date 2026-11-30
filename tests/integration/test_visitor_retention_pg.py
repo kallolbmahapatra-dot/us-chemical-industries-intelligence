@@ -143,8 +143,8 @@ def test_three_day_policy_preview_then_apply_is_bounded_and_idempotent(
         assert preview.counts.query_run == 3
         assert preview.counts.query_step == 2
         assert preview.counts.answer_evidence == 2
-        assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 4
-        assert _scalar(pg_db, "SELECT count(*) FROM cii.query_run") == 7
+        assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 5
+        assert _scalar(pg_db, "SELECT count(*) FROM cii.query_run") == 8
         assert events.events == []  # preview is SELECT-only, including no audit write
 
         applied = service.run(dry_run=False)
