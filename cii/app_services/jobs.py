@@ -65,8 +65,8 @@ from cii.contracts.jobs import (
     IndexBuildPayload,
     JobSpec,
     LeasedJob,
-    SubmissionsRefreshPayload,
     RetentionGcPayload,
+    SubmissionsRefreshPayload,
     parse_job_payload,
 )
 from cii.platform.jobs.worker import JobHandler
