@@ -29,7 +29,7 @@ services:
     runtime: docker
     dockerfilePath: ./docker/Dockerfile.production
     dockerContext: .
-    plan: free # owner decision: $0 only. Never change to a paid plan without a new owner decision.
+    plan: free # $0 compute; accepts Free-tier sleep and resource limits. Never a paid plan without a new owner decision.
     region: singapore # near Qdrant (Seoul) and IIT; confirm against the Supabase project's region
     numInstances: 1 # must stay 1 (see above)
     healthCheckPath: /_stcore/health
