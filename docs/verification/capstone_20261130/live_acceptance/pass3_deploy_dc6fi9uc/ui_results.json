@@ -1,0 +1,132 @@
+[
+ {
+  "id": "L05_compare_dow_eastman",
+  "category": "comparison + financial",
+  "scope": "selected",
+  "companies": [
+   "Dow Inc",
+   "Eastman"
+  ],
+  "question": "Compare total revenue and net income of Dow and Eastman for fiscal year 2025.",
+  "width": 1440,
+  "started_utc": "2026-11-30T04:28:43.394Z",
+  "load_s": 11,
+  "picked": [
+   "DOW INC. · DOW · CIK 0001751788",
+   "EASTMAN CHEMICAL CO · EMN · CIK 0000915389"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nDOW INC. · DOW · CIK 0001751788\nEASTMAN CHEMICAL CO · EMN · CIK 0000915389\nℹ\n1. DOW INC.\nℹ\n2. EASTMAN CHEMICAL CO\n\n2 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T04:29:16.835Z",
+  "answer_wait_s": 59,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n✓ Calculating\n✓ Writing\n✓ Verifying citations\n\n✓\nAnswered\n\nEvidence classes in this answer: 6 calculated\n\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nDow Inc. reported total revenue of USD 39,968.0 million for fiscal year 2025 (FY2025).E1\nRevenue (reported), fiscal year: $40.0B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nEastman's total revenue and net income for fiscal year 2025 are not provided in the evidence (FY2025).E1\nRevenue (reported), fiscal year: $40.0B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nDow Inc. reported a net income of USD -2,444.0 million for fiscal year 2025 (FY2025).E2\nNet income attributable to parent (reported), fiscal year: −$2.4B · FY2025 · net_income\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nEastman's net income for fiscal year 2025 is not provided in the evidence (FY2025).E1\nRevenue (reported), fiscal year: $40.0B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nRevenue (reported), fiscal year, DOW INC., FY2025: USD 39,968.0 million (calculated by the CII engine; see the calculation trace)\nRevenue (reported), fiscal year: $40.0B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nNet income attributable to parent (reported), fiscal year, DOW INC., FY2025: USD -2,444.0 million (with warnings) (calculated by the CII engine; see the calculation trace)\nNet income attributable to parent (reported), fiscal year: −$2.4B · FY2025 · net_income\nConcept Variant Used. The issuer used a different XBRL element for this concept (us-gaap:ProfitLoss); see the trace. Applies to: DOW INC..\n\nSources · 2 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] DOW INC. · 10-K · filed 2026-02-03\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nDOW INC. · CIK 0001751788\nFiling\n10-K · accession 0001751788-26-000018\nPeriod\n2025-12-31\nLocator\nFiling\nFiled jointly with\nDOW CHEMICAL CO /DE/\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E2] DOW INC. · 10-K · filed 2026-02-03\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nDOW INC. · CIK 0001751788\nFiling\n10-K · accession 0001751788-26-000018\nPeriod\n2025-12-31\nLocator\nFiling\nFiled jointly with\nDOW CHEMICAL CO /DE/\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nCalculations\n\nkeyboard_arrow_down\n\nRevenue (reported), fiscal year — DOW INC. · FY2025\n\n$40.0B · formula revenue\n\nkeyboard_arrow_down\n\nNet income attributable to parent (reported), fiscal year — DOW INC. · FY2025\n\n−$2.4B · formula net_income\n\n▲ The issuer used a different XBRL element for this concept (us-gaap:⁠ProfitLoss); see the trace.\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n2 issuer(s) covered (cap 12) — in this order:\n\nDOW INC. — you selected · latest filing 2026-10-23 · checked 2026-11-30 00:⁠12 UTC\nEASTMAN CHEMICAL CO — you selected · latest filing 2026-11-12 · checked 2026-11-30 00:⁠00 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run eaad56eb-3c03-4353-bdd7-425f5c91c451 · 2026-11-30 04:⁠30 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "eaad56eb-3c03-4353-bdd7-425f5c91c451",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html"
+  ],
+  "finished_utc": "2026-11-30T04:30:20.722Z"
+ },
+ {
+  "id": "L13_multi_feedstock",
+  "category": "multiple companies",
+  "scope": "selected",
+  "companies": [
+   "Dow Inc",
+   "Westlake",
+   "Olin"
+  ],
+  "question": "How do Dow, Westlake and Olin describe the impact of natural gas, ethane and energy costs on their businesses?",
+  "width": 1440,
+  "started_utc": "2026-11-30T04:30:20.732Z",
+  "load_s": 11,
+  "picked": [
+   "DOW INC. · DOW · CIK 0001751788",
+   "WESTLAKE CORP · WLK · CIK 0001262823",
+   "OLIN Corp · OLN · CIK 0000074303"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nDOW INC. · DOW · CIK 0001751788\nWESTLAKE CORP · WLK · CIK 0001262823\nOLIN Corp · OLN · CIK 0000074303\nℹ\n1. DOW INC.\nℹ\n2. WESTLAKE CORP\nℹ\n3. OLIN Corp\n\n3 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T04:31:05.758Z",
+  "answer_wait_s": 34,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n– Calculating\n✓ Writing\n✓ Verifying citations\n\n✓\nAnswered\n\nEvidence classes in this answer: 3 filing fact(s) · 1 interpretation · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\nDow states that the volatility of raw materials and energy costs, including natural gas and ethane, impacts its operating costs and earnings variability.E1\n◼\nFILING FACT\n· supported by cited filing text\nWestlake mentions that changes in natural gas prices can affect its ability to export products and impact margins and cash flows.E2\n◼\nFILING FACT\n· supported by cited filing text\nOlin notes that increases in feedstock and energy costs can negatively affect profitability in its Chlor Alkali Products and Vinyls and Epoxy segments if it cannot pass on the costs to customers.E3\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nAll three companies recognize that natural gas, ethane, and energy costs are significant factors influencing their operational costs and profitability, with varying degrees of impact based on market conditions and their ability to pass on costs to customers.\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe evidence does not provide specific numerical data on the extent of the impact or direct quotes from management regarding the exact financial implications of these costs.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nSources · 3 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] DOW INC. · 10-K · filed 2026-02-03\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nDOW INC. · CIK 0001751788\nFiling\n10-K · accession 0001751788-26-000018\nPeriod\n2025-12-31\nLocator\nITEM 1A. RISK FACTORS\nFiled jointly with\nDOW CHEMICAL CO /DE/\nRaw Materials and Energy: Availability of purchased feedstock and energy, and the volatility of these costs, impact Dow’s operating costs and add variability to earnings.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E2] WESTLAKE CORP · 10-K · filed 2026-02-26\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nWESTLAKE CORP · CIK 0001262823\nFiling\n10-K · accession 0001262823-26-000016\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors\nHigher natural gas prices could also adversely affect our ability to export products that we produce in the United States.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E3] OLIN Corp · 10-K · filed 2026-02-20\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nOLIN Corp · CIK 0000074303\nFiling\n10-K · accession 0000074303-26-000027\nPeriod\n2025-12-31\nLocator\nItem 1A. RISK FACTORS\nFor example, if our feedstock and energy costs increase, and we are unable to pass the increased costs on to customers, our profitability in our Chlor Alkali Products and Vinyls and Epoxy segments would be negatively affected.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n3 issuer(s) covered (cap 12) — in this order:\n\nDOW INC. — you selected · latest filing 2026-10-23 · checked 2026-11-30 00:⁠12 UTC\nWESTLAKE CORP — you selected · latest filing 2026-11-20 · checked 2026-11-30 00:⁠04 UTC\nOLIN Corp — you selected · latest filing 2026-11-04 · checked 2026-11-29 23:⁠54 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run 1e38979c-fc49-43db-a985-3456b42fbf9d · 2026-11-30 04:⁠31 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "1e38979c-fc49-43db-a985-3456b42fbf9d",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_67",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_19",
+   "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/0001262823-26-000016-index.html",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_16",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/0000074303-26-000027-index.html"
+  ],
+  "finished_utc": "2026-11-30T04:31:44.383Z"
+ },
+ {
+  "id": "L14b_qualifying_pfas_all_named_selected",
+  "category": "qualifying / contradictory (every named company selected)",
+  "scope": "selected",
+  "companies": [
+   "Chemours",
+   "DuPont de Nemours",
+   "Corteva"
+  ],
+  "question": "How are PFAS-related liabilities shared between Chemours, DuPont and Corteva?",
+  "width": 1440,
+  "started_utc": "2026-11-30T04:31:44.389Z",
+  "load_s": 27,
+  "picked": [
+   "Chemours Co · CC · CIK 0001627223",
+   "DuPont de Nemours, Inc. · DD · CIK 0001666700",
+   "Corteva, Inc. · CTVA · CIK 0001755672"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nChemours Co · CC · CIK 0001627223\nDuPont de Nemours, Inc. · DD · CIK 0001666700\nCorteva, Inc. · CTVA · CIK 0001755672\nℹ\n1. Chemours Co\nℹ\n2. DuPont de Nemours, Inc.\nℹ\n3. Corteva, Inc.\n\n3 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T04:32:43.226Z",
+  "answer_wait_s": 62,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n– Calculating\n✓ Writing\n✓ Verifying citations\n\n✓\nAnswered\n\nEvidence classes in this answer: 2 filing fact(s) · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\nChemours, DuPont, and Corteva share PFAS-related liabilities through indemnification agreements and memoranda of understanding.E1\n◼\nFILING FACT\n· supported by cited filing text\nChemours may be required to indemnify EID for certain liabilities under separation agreements.E2\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe evidence does not specify the exact nature of Chemours' indemnification obligations beyond referencing separation agreements. The sharing mechanism between Chemours and DuPont is outlined in the MOU, but the exact allocation of costs beyond the MOU's terms is not detailed in the provided evidence.\nNot Indexed. No sufficient indexed evidence was found for this issuer. Applies to: Corteva, Inc..\n\nSources · 2 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] DuPont de Nemours, Inc. · 10-K · filed 2026-02-17\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nDuPont de Nemours, Inc. · CIK 0001666700\nFiling\n10-K · accession 0001666700-26-000013\nPeriod\n2025-12-31\nLocator\nITEM 16. FORM 10-K SUMMARY\nThe Company’s accruals for indemnification liabilities related to the binding Memorandum of Understanding (“MOU”) between Chemours, Corteva, EIDP and the Company and to the DowDuPont (\"DWDP\") Separation and Distribution Agreement and the Letter Agreement between the Company and Corteva (together the\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E2] Chemours Co · 10-K · filed 2026-02-24\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nChemours Co · CIK 0001627223\nFiling\n10-K · accession 0001193125-26-065201\nPeriod\n2025-12-31\nLocator\nItem 1A. RISK FACTORS\nAdditionally, we may be required to indemnify EID with regard to liabilities allocated to, or assumed by, us under each of the separation agreement, the employee matters agreement, the tax matters agreement, and the intellectual property cross-license agreement that were executed prior to the Separa\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n3 issuer(s) covered (cap 12) — in this order:\n\nChemours Co — you selected · latest filing 2026-11-05 · checked 2026-11-30 00:⁠10 UTC\nDuPont de Nemours, Inc. — you selected · latest filing 2026-11-03 · checked 2026-11-30 00:⁠10 UTC\nCorteva, Inc. — you selected · latest filing 2026-11-12 · checked 2026-11-30 00:⁠12 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run 5aa562a2-53b9-4dcc-9721-cf897bd5c7ed · 2026-11-30 04:⁠33 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "5aa562a2-53b9-4dcc-9721-cf897bd5c7ed",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/1666700/000166670026000013/dd-20251231.htm#i4c097a6d18a84c22bfe7fec3779716c4_229",
+   "https://www.sec.gov/Archives/edgar/data/1666700/000166670026000013/0001666700-26-000013-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1627223/000119312526065201/cc-20251231.htm#item1a_risk_factors",
+   "https://www.sec.gov/Archives/edgar/data/1627223/000119312526065201/0001193125-26-065201-index.html"
+  ],
+  "finished_utc": "2026-11-30T04:33:49.849Z"
+ },
+ {
+  "id": "A05_compare_lyb_huntsman",
+  "category": "multi-company financial comparison (expanded universe)",
+  "scope": "selected",
+  "companies": [
+   "LyondellBasell",
+   "Huntsman"
+  ],
+  "question": "Compare total revenue and net income of LyondellBasell and Huntsman for fiscal year 2025.",
+  "width": 1440,
+  "started_utc": "2026-11-30T04:33:49.854Z",
+  "load_s": 11,
+  "picked": [
+   "LyondellBasell Industries N.V. · LYB · CIK 0001489393",
+   "Huntsman CORP · HUN · CIK 0001307954"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nLyondellBasell Industries N.V. · LYB · CIK 0001489393\nHuntsman CORP · HUN · CIK 0001307954\nℹ\n1. LyondellBasell Industries N.V.\nℹ\n2. Huntsman CORP\n\n2 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T04:34:27.377Z",
+  "answer_wait_s": 54,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n✓ Calculating\n✓ Writing\n✓ Verifying citations\n\n✓\nAnswered\n\nEvidence classes in this answer: 8 calculated · 1 missing evidence\n\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nLyondellBasell Industries N.V. reported total revenue of USD 30,153.0 million for fiscal year 2025 (FY2025).E1\nRevenue (reported), fiscal year: $30.2B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nHuntsman CORP reported total revenue of USD 5,683.0 million for fiscal year 2025 (FY2025).E2\nRevenue (reported), fiscal year: $5.7B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nLyondellBasell Industries N.V. reported a net income of USD -738.0 million for fiscal year 2025 (FY2025).E3\nNet income attributable to parent (reported), fiscal year: −$738.0M · FY2025 · net_income\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nHuntsman CORP reported a net income of USD -284.0 million for fiscal year 2025 (FY2025).E4\nNet income attributable to parent (reported), fiscal year: −$284.0M · FY2025 · net_income\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nRevenue (reported), fiscal year, LyondellBasell Industries N.V., FY2025: USD 30,153.0 million (calculated by the CII engine; see the calculation trace)\nRevenue (reported), fiscal year: $30.2B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nRevenue (reported), fiscal year, Huntsman CORP, FY2025: USD 5,683.0 million (calculated by the CII engine; see the calculation trace)\nRevenue (reported), fiscal year: $5.7B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nNet income attributable to parent (reported), fiscal year, LyondellBasell Industries N.V., FY2025: USD -738.0 million (with warnings) (calculated by the CII engine; see the calculation trace)\nNet income attributable to parent (reported), fiscal year: −$738.0M · FY2025 · net_income\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nNet income attributable to parent (reported), fiscal year, Huntsman CORP, FY2025: USD -284.0 million (calculated by the CII engine; see the calculation trace)\nNet income attributable to parent (reported), fiscal year: −$284.0M · FY2025 · net_income\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nNo additional information or context is provided regarding the reasons for the net losses or the factors affecting the revenue figures.\nTag Switch. Issuers report net_income with different XBRL elements; see each calculation trace.\n\nSources · 4 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] LyondellBasell Industries N.V. · 10-K · filed 2026-02-20\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nLyondellBasell Industries N.V. · CIK 0001489393\nFiling\n10-K · accession 0001489393-26-000012\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E2] Huntsman CORP · 10-K · filed 2026-02-18\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nHuntsman CORP · CIK 0001307954\nFiling\n10-K · accession 0001437749-26-004524\nPeriod\n2025-12-31\nLocator\nFiling\nFiled jointly with\nHUNTSMAN INTERNATIONAL LLC\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E3] LyondellBasell Industries N.V. · 10-K · filed 2026-02-20\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nLyondellBasell Industries N.V. · CIK 0001489393\nFiling\n10-K · accession 0001489393-26-000012\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E4] Huntsman CORP · 10-K · filed 2026-02-18\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nHuntsman CORP · CIK 0001307954\nFiling\n10-K · accession 0001437749-26-004524\nPeriod\n2025-12-31\nLocator\nFiling\nFiled jointly with\nHUNTSMAN INTERNATIONAL LLC\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nCalculations\n\nkeyboard_arrow_down\n\nRevenue (reported), fiscal year — LyondellBasell Industries N.V. · FY2025\n\n$30.2B · formula revenue\n\nkeyboard_arrow_down\n\nRevenue (reported), fiscal year — Huntsman CORP · FY2025\n\n$5.7B · formula revenue\n\nkeyboard_arrow_down\n\nNet income attributable to parent (reported), fiscal year — LyondellBasell Industries N.V. · FY2025\n\n−$738.0M · formula net_income\n\n▲ The issuer used a different XBRL element for this concept (us-gaap:⁠ProfitLoss); see the trace.\n\nkeyboard_arrow_down\n\nNet income attributable to parent (reported), fiscal year — Huntsman CORP · FY2025\n\n−$284.0M · formula net_income\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n2 issuer(s) covered (cap 12) — in this order:\n\nLyondellBasell Industries N.V. — you selected · latest filing 2026-10-30 · checked 2026-11-30 00:⁠07 UTC\nHuntsman CORP — you selected · latest filing 2026-11-03 · checked 2026-11-30 00:⁠05 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run 2a41b3d8-828b-4e89-8601-2247925d3ec3 · 2026-11-30 04:⁠35 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "2a41b3d8-828b-4e89-8601-2247925d3ec3",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/lyb-20251231.htm",
+   "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/0001489393-26-000012-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1307954/000143774926004524/hun20251231_10k.htm",
+   "https://www.sec.gov/Archives/edgar/data/1307954/000143774926004524/0001437749-26-004524-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/lyb-20251231.htm",
+   "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/0001489393-26-000012-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1307954/000143774926004524/hun20251231_10k.htm",
+   "https://www.sec.gov/Archives/edgar/data/1307954/000143774926004524/0001437749-26-004524-index.html"
+  ],
+  "finished_utc": "2026-11-30T04:35:28.993Z"
+ }
+]

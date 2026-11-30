@@ -61,6 +61,11 @@ postgres-tests, production-image) green on its head, and was merged with the hea
 | [#34](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/34) | zen-pascal | `942364b` | Read-only pre-activation probe stage; bootstrap and migration evidence | 2026-11-30 02:27 |
 | [#35](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/35) | zen-pascal | `846dd47` | Live-acceptance fix R18 (industry fast path); acceptance-driver fix | 2026-11-30 02:52 |
 | [#36](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/36) | zen-pascal | `68fdc18` | Live-acceptance fixes R19–R21; live answer verifier | 2026-11-30 03:19 |
+| [#37](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/37) | zen-pascal | `525e40a` | R23: dashboard and filing list counted and paged in the store (out-of-memory restarts); pass-1 evidence; harness fixes | 2026-11-30 04:18 |
+| [#38](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/38) | zen-pascal | `1bc5a1f` | R24 processing filter in the store; R25 L05 targets and figure-less calculated sentences; pass-2 evidence | 2026-11-30 04:42 |
+
+After these, one documentation PR (live acceptance passes 3–4, final reports) goes into zen-pascal, and the promotion
+PR takes zen-pascal into `main` (`MAIN_PROMOTION_REPORT.md`).
 
 Open PRs from the audit were left as dispositioned above: none was merged or closed to tidy the list.
 

@@ -1,0 +1,158 @@
+[
+ {
+  "id": "L05_compare_dow_eastman",
+  "category": "comparison + financial",
+  "scope": "selected",
+  "companies": [
+   "Dow Inc",
+   "Eastman"
+  ],
+  "question": "Compare total revenue and net income of Dow and Eastman for fiscal year 2025.",
+  "width": 1440,
+  "started_utc": "2026-11-30T04:48:08.537Z",
+  "load_s": 12,
+  "picked": [
+   "DOW INC. · DOW · CIK 0001751788",
+   "EASTMAN CHEMICAL CO · EMN · CIK 0000915389"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nDOW INC. · DOW · CIK 0001751788\nEASTMAN CHEMICAL CO · EMN · CIK 0000915389\nℹ\n1. DOW INC.\nℹ\n2. EASTMAN CHEMICAL CO\n\n2 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T04:48:46.913Z",
+  "answer_wait_s": 59,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n✓ Calculating\n✓ Writing\n✓ Verifying citations\n\n✓\nAnswered\n\nEvidence classes in this answer: 8 calculated · 1 missing evidence\n\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nDow Inc. had a total revenue of USD 39,968.0 million for fiscal year 2025 (FY2025).E1\nRevenue (reported), fiscal year: $40.0B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nEastman Chemical Co. had a total revenue of USD 8,752.0 million for fiscal year 2025 (FY2025).E2\nRevenue (reported), fiscal year: $8.8B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nDow Inc. reported a net income of USD -2,444.0 million for fiscal year 2025 (FY2025).E3\nNet income attributable to parent (reported), fiscal year: −$2.4B · FY2025 · net_income\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nEastman Chemical Co. reported a net income of USD 474.0 million for fiscal year 2025 (FY2025).E4\nNet income attributable to parent (reported), fiscal year: $474.0M · FY2025 · net_income\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nRevenue (reported), fiscal year, DOW INC., FY2025: USD 39,968.0 million (calculated by the CII engine; see the calculation trace)\nRevenue (reported), fiscal year: $40.0B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nRevenue (reported), fiscal year, EASTMAN CHEMICAL CO, FY2025: USD 8,752.0 million (calculated by the CII engine; see the calculation trace)\nRevenue (reported), fiscal year: $8.8B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nNet income attributable to parent (reported), fiscal year, DOW INC., FY2025: USD -2,444.0 million (with warnings) (calculated by the CII engine; see the calculation trace)\nNet income attributable to parent (reported), fiscal year: −$2.4B · FY2025 · net_income\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nNet income attributable to parent (reported), fiscal year, EASTMAN CHEMICAL CO, FY2025: USD 474.0 million (calculated by the CII engine; see the calculation trace)\nNet income attributable to parent (reported), fiscal year: $474.0M · FY2025 · net_income\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nNo evidence provided for the actual filings or XBRL facts used in the calculation table.\nTag Switch. Issuers report net_income with different XBRL elements; see each calculation trace.\n\nSources · 4 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] DOW INC. · 10-K · filed 2026-02-03\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nDOW INC. · CIK 0001751788\nFiling\n10-K · accession 0001751788-26-000018\nPeriod\n2025-12-31\nLocator\nFiling\nFiled jointly with\nDOW CHEMICAL CO /DE/\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E2] EASTMAN CHEMICAL CO · 10-K · filed 2026-02-13\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nEASTMAN CHEMICAL CO · CIK 0000915389\nFiling\n10-K · accession 0000915389-26-000013\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E3] DOW INC. · 10-K · filed 2026-02-03\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nDOW INC. · CIK 0001751788\nFiling\n10-K · accession 0001751788-26-000018\nPeriod\n2025-12-31\nLocator\nFiling\nFiled jointly with\nDOW CHEMICAL CO /DE/\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E4] EASTMAN CHEMICAL CO · 10-K · filed 2026-02-13\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nEASTMAN CHEMICAL CO · CIK 0000915389\nFiling\n10-K · accession 0000915389-26-000013\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nCalculations\n\nkeyboard_arrow_down\n\nRevenue (reported), fiscal year — DOW INC. · FY2025\n\n$40.0B · formula revenue\n\nkeyboard_arrow_down\n\nRevenue (reported), fiscal year — EASTMAN CHEMICAL CO · FY2025\n\n$8.8B · formula revenue\n\nkeyboard_arrow_down\n\nNet income attributable to parent (reported), fiscal year — DOW INC. · FY2025\n\n−$2.4B · formula net_income\n\n▲ The issuer used a different XBRL element for this concept (us-gaap:⁠ProfitLoss); see the trace.\n\nkeyboard_arrow_down\n\nNet income attributable to parent (reported), fiscal year — EASTMAN CHEMICAL CO · FY2025\n\n$474.0M · formula net_income\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n2 issuer(s) covered (cap 12) — in this order:\n\nDOW INC. — you selected · latest filing 2026-10-23 · checked 2026-11-30 00:⁠12 UTC\nEASTMAN CHEMICAL CO — you selected · latest filing 2026-11-12 · checked 2026-11-30 00:⁠00 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run 21d34129-e2d4-48a7-a10a-ded0b834a8d9 · 2026-11-30 04:⁠49 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "21d34129-e2d4-48a7-a10a-ded0b834a8d9",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html",
+   "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/emn-20251231.htm",
+   "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/0000915389-26-000013-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html",
+   "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/emn-20251231.htm",
+   "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/0000915389-26-000013-index.html"
+  ],
+  "finished_utc": "2026-11-30T04:49:53.685Z"
+ },
+ {
+  "id": "L06_financial_olin",
+  "category": "financial metric",
+  "scope": "selected",
+  "companies": [
+   "Olin"
+  ],
+  "question": "What were Olin's revenue and net income in fiscal 2025?",
+  "width": 1440,
+  "started_utc": "2026-11-30T04:49:53.692Z",
+  "load_s": 11,
+  "picked": [
+   "OLIN Corp · OLN · CIK 0000074303"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nOLIN Corp · OLN · CIK 0000074303\nℹ\n1. OLIN Corp\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T04:50:37.252Z",
+  "answer_wait_s": 47,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n✓ Calculating\n✓ Writing\n✓ Verifying citations\n\n✓\nAnswered\n\nEvidence classes in this answer: 4 calculated · 1 unverified\n\n?\nUNVERIFIED STATEMENT\n· no validated support\nLimitations: No additional details or context are provided regarding the factors affecting these financial results.\nNo supporting citation passed validation, so this is not shown as a filing fact.\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nOlin's revenue in fiscal 2025 was USD 6,780.8 million (FY2025).E1\nRevenue (reported), fiscal year: $6.8B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nThe company's net income for fiscal 2025 was USD -101.1 million (FY2025).E2\nNet income attributable to parent (reported), fiscal year: −$101.1M · FY2025 · net_income\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nRevenue (reported), fiscal year, OLIN Corp, FY2025: USD 6,780.8 million (calculated by the CII engine; see the calculation trace)\nRevenue (reported), fiscal year: $6.8B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nNet income attributable to parent (reported), fiscal year, OLIN Corp, FY2025: USD -101.1 million (calculated by the CII engine; see the calculation trace)\nNet income attributable to parent (reported), fiscal year: −$101.1M · FY2025 · net_income\nSome statements are unverified. They are shown separately and are not filing facts.\n\nSources · 2 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] OLIN Corp · 10-K · filed 2026-02-20\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nOLIN Corp · CIK 0000074303\nFiling\n10-K · accession 0000074303-26-000027\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E2] OLIN Corp · 10-K · filed 2026-02-20\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nOLIN Corp · CIK 0000074303\nFiling\n10-K · accession 0000074303-26-000027\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nCalculations\n\nkeyboard_arrow_down\n\nRevenue (reported), fiscal year — OLIN Corp · FY2025\n\n$6.8B · formula revenue\n\nkeyboard_arrow_down\n\nNet income attributable to parent (reported), fiscal year — OLIN Corp · FY2025\n\n−$101.1M · formula net_income\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nOLIN Corp — you selected · latest filing 2026-11-04 · checked 2026-11-29 23:⁠54 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run 12ca008e-1d08-4544-9ef2-ee05f6f8a403 · 2026-11-30 04:⁠51 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "12ca008e-1d08-4544-9ef2-ee05f6f8a403",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/0000074303-26-000027-index.html",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/0000074303-26-000027-index.html"
+  ],
+  "finished_utc": "2026-11-30T04:51:29.527Z"
+ },
+ {
+  "id": "L13_multi_feedstock",
+  "category": "multiple companies",
+  "scope": "selected",
+  "companies": [
+   "Dow Inc",
+   "Westlake",
+   "Olin"
+  ],
+  "question": "How do Dow, Westlake and Olin describe the impact of natural gas, ethane and energy costs on their businesses?",
+  "width": 1440,
+  "started_utc": "2026-11-30T04:51:29.531Z",
+  "load_s": 11,
+  "picked": [
+   "DOW INC. · DOW · CIK 0001751788",
+   "WESTLAKE CORP · WLK · CIK 0001262823",
+   "OLIN Corp · OLN · CIK 0000074303"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nDOW INC. · DOW · CIK 0001751788\nWESTLAKE CORP · WLK · CIK 0001262823\nOLIN Corp · OLN · CIK 0000074303\nℹ\n1. DOW INC.\nℹ\n2. WESTLAKE CORP\nℹ\n3. OLIN Corp\n\n3 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T04:52:14.398Z",
+  "answer_wait_s": 37,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n– Calculating\n✓ Writing\n✓ Verifying citations\n\n✓\nAnswered\n\nEvidence classes in this answer: 3 filing fact(s) · 1 interpretation · 1 missing evidence\n\n◼\nFILING FACT\n· supported by cited filing text\nDow states that the availability and volatility of raw materials and energy, including natural gas and ethane, impact its operating costs and earnings variability.E1\n◼\nFILING FACT\n· supported by cited filing text\nWestlake mentions that lower crude oil and natural gas prices can reduce the cost advantage of natural gas liquids-based ethylene crackers, negatively affecting margins and cash flows.E2\n◼\nFILING FACT\n· supported by cited filing text\nOlin notes that increases in feedstock and energy costs, particularly if they cannot be passed on to customers, can negatively affect profitability in its Chlor Alkali Products and Vinyls and Epoxy segments.E3\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nAll three companies highlight the significant impact of natural gas, ethane, and energy costs on their operations, emphasizing the volatility and the potential for adverse effects on profitability and cash flows.\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nThe evidence does not provide specific figures or detailed examples of how each company has been affected by these costs in the past year.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nSources · 3 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] DOW INC. · 10-K · filed 2026-02-03\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nDOW INC. · CIK 0001751788\nFiling\n10-K · accession 0001751788-26-000018\nPeriod\n2025-12-31\nLocator\nITEM 1A. RISK FACTORS\nFiled jointly with\nDOW CHEMICAL CO /DE/\nRaw Materials and Energy: Availability of purchased feedstock and energy, and the volatility of these costs, impact Dow’s operating costs and add variability to earnings.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E2] WESTLAKE CORP · 10-K · filed 2026-02-26\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nWESTLAKE CORP · CIK 0001262823\nFiling\n10-K · accession 0001262823-26-000016\nPeriod\n2025-12-31\nLocator\nItem 1A. Risk Factors\nLower prices of crude oil, such as those experienced from the third quarter of 2014 through 2020, led to a reduction in the cost advantage for natural gas liquids-based ethylene crackers in North America, such as ours, as compared to naphtha-based ethylene crackers.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\n[E3] OLIN Corp · 10-K · filed 2026-02-20\n\n✓\nExcerpt verified\n•\nFiling text\nIssuer\nOLIN Corp · CIK 0000074303\nFiling\n10-K · accession 0000074303-26-000027\nPeriod\n2025-12-31\nLocator\nItem 1A. RISK FACTORS\nFor example, if our feedstock and energy costs increase, and we are unable to pass the increased costs on to customers, our profitability in our Chlor Alkali Products and Vinyls and Epoxy segments would be negatively affected.\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nShow surrounding section text\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n3 issuer(s) covered (cap 12) — in this order:\n\nDOW INC. — you selected · latest filing 2026-10-23 · checked 2026-11-30 00:⁠12 UTC\nWESTLAKE CORP — you selected · latest filing 2026-11-20 · checked 2026-11-30 00:⁠04 UTC\nOLIN Corp — you selected · latest filing 2026-11-04 · checked 2026-11-29 23:⁠54 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run 6f7009c7-fe4b-4ebe-b9f8-5db1cbf29c8a · 2026-11-30 04:⁠52 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "6f7009c7-fe4b-4ebe-b9f8-5db1cbf29c8a",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm#i8043b8521579403cb55aca1af291a3b8_67",
+   "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/wlk-20251231.htm#icd476db2f3e64adc9c660fce66948544_19",
+   "https://www.sec.gov/Archives/edgar/data/1262823/000126282326000016/0001262823-26-000016-index.html",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/oln-20251231.htm#i7e2806232be348449a3aeb9a0cf0c6b0_16",
+   "https://www.sec.gov/Archives/edgar/data/74303/000007430326000027/0000074303-26-000027-index.html"
+  ],
+  "finished_utc": "2026-11-30T04:52:56.177Z"
+ },
+ {
+  "id": "A03_metric_two_years_eastman",
+  "category": "financial, one metric for two fiscal years (fast path, review R11)",
+  "scope": "selected",
+  "companies": [
+   "Eastman"
+  ],
+  "question": "What was Eastman's gross margin in fiscal 2023 and fiscal 2025?",
+  "width": 1440,
+  "started_utc": "2026-11-30T04:52:56.183Z",
+  "load_s": 11,
+  "picked": [
+   "EASTMAN CHEMICAL CO · EMN · CIK 0000915389"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nEASTMAN CHEMICAL CO · EMN · CIK 0000915389\nℹ\n1. EASTMAN CHEMICAL CO\n\n1 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T04:53:25.194Z",
+  "answer_wait_s": 38,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n✓ Calculating\n✓ Writing\n✓ Verifying citations\n\n✓\nAnswered\n\nEvidence classes in this answer: 4 calculated · 1 missing evidence\n\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nEastman's gross margin in fiscal 2023 was 22.4% (FY2023).E1\nGross margin, fiscal year: 22.4% · FY2023 · (revenue − cost_of_revenue) / revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nEastman's gross margin in fiscal 2025 was 21.1% (FY2025).E2\nGross margin, fiscal year: 21.1% · FY2025 · (revenue − cost_of_revenue) / revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nGross margin, fiscal year, EASTMAN CHEMICAL CO, FY2023: 22.4% (calculated by the CII engine; see the calculation trace)\nGross margin, fiscal year: 22.4% · FY2023 · (revenue − cost_of_revenue) / revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nGross margin, fiscal year, EASTMAN CHEMICAL CO, FY2025: 21.1% (calculated by the CII engine; see the calculation trace)\nGross margin, fiscal year: 21.1% · FY2025 · (revenue − cost_of_revenue) / revenue\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nNo evidence blocks were provided to verify the data directly, but the calculation table values are cited with their corresponding labels.\n\nSources · 2 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] EASTMAN CHEMICAL CO · 10-K · filed 2024-02-14\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nEASTMAN CHEMICAL CO · CIK 0000915389\nFiling\n10-K · accession 0000915389-24-000016\nPeriod\n2023-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nSEC link unavailable: the backend did not provide a verified SEC URL for this filing.\n\nkeyboard_arrow_down\n\n[E2] EASTMAN CHEMICAL CO · 10-K · filed 2026-02-13\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nEASTMAN CHEMICAL CO · CIK 0000915389\nFiling\n10-K · accession 0000915389-26-000013\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nCalculations\n\nkeyboard_arrow_down\n\nGross margin, fiscal year — EASTMAN CHEMICAL CO · FY2023\n\n22.4% · formula (revenue − cost_of_revenue) / revenue\n\nkeyboard_arrow_down\n\nGross margin, fiscal year — EASTMAN CHEMICAL CO · FY2025\n\n21.1% · formula (revenue − cost_of_revenue) / revenue\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n1 issuer(s) covered (cap 12) — in this order:\n\nEASTMAN CHEMICAL CO — you selected · latest filing 2026-11-12 · checked 2026-11-30 00:⁠00 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run bfd302de-6f6a-4452-8081-97f9fb2a615e · 2026-11-30 04:⁠54 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "bfd302de-6f6a-4452-8081-97f9fb2a615e",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/emn-20251231.htm",
+   "https://www.sec.gov/Archives/edgar/data/915389/000091538926000013/0000915389-26-000013-index.html"
+  ],
+  "finished_utc": "2026-11-30T04:54:08.300Z"
+ },
+ {
+  "id": "A05_compare_lyb_huntsman",
+  "category": "multi-company financial comparison (expanded universe)",
+  "scope": "selected",
+  "companies": [
+   "LyondellBasell",
+   "Huntsman"
+  ],
+  "question": "Compare total revenue and net income of LyondellBasell and Huntsman for fiscal year 2025.",
+  "width": 1440,
+  "started_utc": "2026-11-30T04:54:08.306Z",
+  "load_s": 11,
+  "picked": [
+   "LyondellBasell Industries N.V. · LYB · CIK 0001489393",
+   "Huntsman CORP · HUN · CIK 0001307954"
+  ],
+  "scope_panel": "Answer from\n\nAll research-ready companies\n\nOnly the companies I pick\n\nCompanies\n\nLyondellBasell Industries N.V. · LYB · CIK 0001489393\nHuntsman CORP · HUN · CIK 0001307954\nℹ\n1. LyondellBasell Industries N.V.\nℹ\n2. Huntsman CORP\n\n2 selected by you · 0 added by most recent filing · cap 12.\n\nFilters\n\nFiled from\n\nyyyy\n-\nmm\n-\ndd\n\nFiled to\n\nyyyy\n-\nmm\n-\ndd\n\nFiscal years\n\nFiling types\n\nInclude amendments\n\nResearch mode\n\nCited answers from 10-K, 10-Q and selected 8-K filings, with deterministic calculations.",
+  "submitted_utc": "2026-11-30T04:54:45.842Z",
+  "answer_wait_s": 69,
+  "answer_text": "\n\nscience\ncheck\n\nDone\n\n✓ Checking scope\n✓ Planning\n✓ Retrieving evidence\n✓ Calculating\n✓ Writing\n✓ Verifying citations\n\n✓\nAnswered\n\nEvidence classes in this answer: 8 calculated · 1 interpretation · 1 missing evidence\n\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nHuntsman CORP reported total revenue of USD 5,683.0 million for fiscal year 2025 (FY2025).E1\nRevenue (reported), fiscal year: $5.7B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nLyondellBasell Industries N.V. reported total revenue of USD 30,153.0 million for fiscal year 2025 (FY2025).E2\nRevenue (reported), fiscal year: $30.2B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nHuntsman CORP recorded a net income of USD -284.0 million for fiscal year 2025 (FY2025).E3\nNet income attributable to parent (reported), fiscal year: −$284.0M · FY2025 · net_income\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nLyondellBasell Industries N.V. reported a net income of USD -738.0 million for fiscal year 2025 (FY2025).E4\nNet income attributable to parent (reported), fiscal year: −$738.0M · FY2025 · net_income\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nRevenue (reported), fiscal year, Huntsman CORP, FY2025: USD 5,683.0 million (calculated by the CII engine; see the calculation trace)\nRevenue (reported), fiscal year: $5.7B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nRevenue (reported), fiscal year, LyondellBasell Industries N.V., FY2025: USD 30,153.0 million (calculated by the CII engine; see the calculation trace)\nRevenue (reported), fiscal year: $30.2B · FY2025 · revenue\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nNet income attributable to parent (reported), fiscal year, Huntsman CORP, FY2025: USD -284.0 million (calculated by the CII engine; see the calculation trace)\nNet income attributable to parent (reported), fiscal year: −$284.0M · FY2025 · net_income\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nNet income attributable to parent (reported), fiscal year, LyondellBasell Industries N.V., FY2025: USD -738.0 million (with warnings) (calculated by the CII engine; see the calculation trace)\nNet income attributable to parent (reported), fiscal year: −$738.0M · FY2025 · net_income\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nThe net income figures are based on different XBRL elements, which may affect comparability (FY2025).\n∅\nMISSING EVIDENCE\n· the filings in scope do not say\nNo filing evidence was provided to verify the accuracy of the calculation table values.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nTag Switch. Issuers report net_income with different XBRL elements; see each calculation trace.\n\nSources · 4 citations\n\nOpen a source to read the quoted excerpt and follow it to the SEC filing.\n\nkeyboard_arrow_down\n\n[E1] Huntsman CORP · 10-K · filed 2026-02-18\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nHuntsman CORP · CIK 0001307954\nFiling\n10-K · accession 0001437749-26-004524\nPeriod\n2025-12-31\nLocator\nFiling\nFiled jointly with\nHUNTSMAN INTERNATIONAL LLC\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E2] LyondellBasell Industries N.V. · 10-K · filed 2026-02-20\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nLyondellBasell Industries N.V. · CIK 0001489393\nFiling\n10-K · accession 0001489393-26-000012\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E3] Huntsman CORP · 10-K · filed 2026-02-18\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nHuntsman CORP · CIK 0001307954\nFiling\n10-K · accession 0001437749-26-004524\nPeriod\n2025-12-31\nLocator\nFiling\nFiled jointly with\nHUNTSMAN INTERNATIONAL LLC\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nkeyboard_arrow_down\n\n[E4] LyondellBasell Industries N.V. · 10-K · filed 2026-02-20\n\n✓\nExcerpt verified\n•\nCalculation input\nIssuer\nLyondellBasell Industries N.V. · CIK 0001489393\nFiling\n10-K · accession 0001489393-26-000012\nPeriod\n2025-12-31\nLocator\nFiling\n\nNo text excerpt: this citation is a reported XBRL value.\n\nopen_in_new\n\nOpen on SEC.gov\n\nfolder_open\n\nFiling index\n\nCalculations\n\nkeyboard_arrow_down\n\nRevenue (reported), fiscal year — Huntsman CORP · FY2025\n\n$5.7B · formula revenue\n\nkeyboard_arrow_down\n\nRevenue (reported), fiscal year — LyondellBasell Industries N.V. · FY2025\n\n$30.2B · formula revenue\n\nkeyboard_arrow_down\n\nNet income attributable to parent (reported), fiscal year — Huntsman CORP · FY2025\n\n−$284.0M · formula net_income\n\nkeyboard_arrow_down\n\nNet income attributable to parent (reported), fiscal year — LyondellBasell Industries N.V. · FY2025\n\n−$738.0M · formula net_income\n\n▲ The issuer used a different XBRL element for this concept (us-gaap:⁠ProfitLoss); see the trace.\n\nkeyboard_arrow_down\n\nScope and data freshness\n\n2 issuer(s) covered (cap 12) — in this order:\n\nLyondellBasell Industries N.V. — you selected · latest filing 2026-10-30 · checked 2026-11-30 00:⁠07 UTC\nHuntsman CORP — you selected · latest filing 2026-11-03 · checked 2026-11-30 00:⁠05 UTC\n\nFactual analysis of SEC filings. Not investment advice. · Run 1ebf3d5b-f054-48ca-9bd2-67d29c642dc3 · 2026-11-30 04:⁠55 UTC\n\nFactual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each. Each question is answered on its own: earlier questions in this chat are not used as context.\n\nverified_user\n\nVisitor advisory accepted (version advisory.v1)",
+  "trace_id": "1ebf3d5b-f054-48ca-9bd2-67d29c642dc3",
+  "completed": true,
+  "sec_links": [
+   "https://www.sec.gov/Archives/edgar/data/1307954/000143774926004524/hun20251231_10k.htm",
+   "https://www.sec.gov/Archives/edgar/data/1307954/000143774926004524/0001437749-26-004524-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/lyb-20251231.htm",
+   "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/0001489393-26-000012-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1307954/000143774926004524/hun20251231_10k.htm",
+   "https://www.sec.gov/Archives/edgar/data/1307954/000143774926004524/0001437749-26-004524-index.html",
+   "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/lyb-20251231.htm",
+   "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/0001489393-26-000012-index.html"
+  ],
+  "finished_utc": "2026-11-30T04:56:02.428Z"
+ }
+]

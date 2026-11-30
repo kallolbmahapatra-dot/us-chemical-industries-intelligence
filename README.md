@@ -2,8 +2,29 @@
 
 CII is a research and financial-analysis assistant for publicly reporting US chemical-industry issuers discoverable through SEC EDGAR. It does not provide buy/sell/hold recommendations, share-price targets, portfolio construction or personalized investment advice.
 
+## Current status (2026-11-30)
+
+- **Deployed:** https://cii-web.onrender.com — Render Free (`cii-web`, one instance, manual deploys of
+  `claude/zen-pascal-ay5u12`), Supabase Free (`cii-production`, migration 0018), Qdrant Cloud free tier
+  (serving index `c2_v1_e2`; the earlier collection `cii_prod_c2_v1_e1` is retained untouched), IIT Qwen3-8B chat
+  and IIT BGE embeddings. No paid resource.
+- **Data:** SEC census of 1,355 discovered issuers; **107 eligible and research-ready issuers (101 companies)**,
+  each with its latest 10-K parsed and indexed (17,323 canonical chunks), plus XBRL Company Facts.
+- **Accepted live:** the 15-question regression and 9 further questions, driven through the deployed UI and checked
+  against production run records and the SEC (every cited excerpt found in the sec.gov document, every calculation
+  input equal to SEC Company Facts), plus UI journeys at 1440, 820 and 390 px. Defects found live were fixed and
+  redeployed before acceptance.
+- **Reports:** [final capstone report](docs/verification/capstone_20261130/FINAL_CAPSTONE_REPORT.md) ·
+  [live acceptance](docs/verification/capstone_20261130/LIVE_ACCEPTANCE_REPORT.md) ·
+  [owner authorization ADR-0019](docs/decisions/ADR-0019-owner-authorization-capstone-launch-20261130.md) ·
+  [D06 decision](docs/decisions/D06_BENCHMARK_DECISION_20261130.md).
+
+The phase sections below ("Implementation status") record the state of 2026-11-25 and are kept as history; where
+they say "not deployed" or "local only", the status above supersedes them.
+
 ## Current authority and decisions
 
+- [Owner authorization for the capstone launch — ADR-0019](docs/decisions/ADR-0019-owner-authorization-capstone-launch-20261130.md)
 - [Owner-directed remediation decisions — ADR-0017](docs/decisions/ADR-0017-owner-directed-remediation-decisions.md)
 - [Consolidated contradiction and dependency register](docs/remediation/CONTRADICTION_AND_DEPENDENCY_REGISTER_20261125.md)
 - [AMB-08 current Qdrant decision register](docs/architecture-proposals/AMB-08-QDRANT-RECONCILIATION/CURRENT_DECISION_REGISTER.md)
