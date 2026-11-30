@@ -20,6 +20,7 @@ Usage comes from the endpoint when reported, otherwise the gateway's estimate (f
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Literal
@@ -36,9 +37,22 @@ from cii.platform.models.gateway import ChatModel
 _TRANSIENT = frozenset({ErrorCode.LLM_TIMEOUT, ErrorCode.LLM_HTTP_5XX, ErrorCode.LLM_RATE_LIMITED})
 
 
+_DIGIT_OR_SYMBOL = re.compile(r"[0-9]|[^\w\s]")
+
+
 def estimate_tokens(text: str) -> int:
-    """Conservative token estimate (4 characters per token, rounded up)."""
-    return math.ceil(len(text) / 4)
+    """Conservative prompt-token estimate: each digit and symbol one token, other text 4 characters.
+
+    Used for the H §7 prompt budget (the chunker keeps its own ``ceil(chars / 4)``, H §2). Plain
+    ``ceil(chars / 4)`` undercounts filing tables for the served model, whose tokenizer splits
+    numbers into single digits: live acceptance 2026-11-30 (A01, Ecolab) packed 8 chunks estimated
+    at 5,122 tokens that were 6,412 Qwen3 tokens, and the provider rejected the request as over
+    its 8,192-token context. Measured on 460 ~2,600-character windows of three 10-K filings (Ecolab,
+    Olin, CF Industries; text as the normalizer produces it), real/estimate was at most 2.21 for
+    ``ceil(chars / 4)`` and at most 0.96 for this estimate (median 0.74).
+    """
+    special = len(_DIGIT_OR_SYMBOL.findall(text))
+    return math.ceil((len(text) - special) / 4) + special
 
 
 @dataclass(frozen=True, slots=True)

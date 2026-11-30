@@ -139,8 +139,21 @@ def test_mention_outside_the_scope_needs_clarification() -> None:
     text = "What does LyondellBasell disclose about EPA matters?"
     result = decide(text, scope=[DOW], mentions=[mention(LYB, 10, 24)])
     assert result.decision is PolicyDecision.clarify  # type: ignore[attr-defined]
+    # something is selected: the text says the named company is not in the selection
+    assert result.template_key == "clarify_named_not_selected"  # type: ignore[attr-defined]
     nothing_selected = decide(text, scope=[], mentions=[mention(LYB, 10, 24)])  # named, not research-ready
     assert nothing_selected.rule_ids == ["clarify.mention_outside_scope"]  # type: ignore[attr-defined]
+    assert nothing_selected.template_key == "clarify_scope"  # type: ignore[attr-defined]
+
+
+def test_a_selected_company_named_with_an_unselected_one_still_needs_clarification() -> None:
+    """Live acceptance 2026-11-30 (L14): Chemours selected; the question also names Corteva."""
+    text = "How are liabilities shared between Dow and LyondellBasell?"
+    result = decide(text, scope=[DOW], mentions=[mention(DOW, 33, 36), mention(LYB, 41, 55)])
+    assert result.decision is PolicyDecision.clarify  # type: ignore[attr-defined]
+    assert result.template_key == "clarify_named_not_selected"  # type: ignore[attr-defined]
+    both = decide(text, scope=[DOW, LYB], mentions=[mention(DOW, 33, 36), mention(LYB, 41, 55)])
+    assert both.decision is PolicyDecision.allow  # type: ignore[attr-defined]
 
 
 def test_ambiguous_mention_needs_clarification() -> None:
