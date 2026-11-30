@@ -191,6 +191,34 @@ def test_duplicate_steps_and_bad_args_are_reported() -> None:
     assert any(m.startswith("steps[0].args.query_text") for m in validate_plan(plan, allowed_ciks={DOW.cik}, metric_ids=METRIC_IDS))
 
 
+def test_ciks_written_without_leading_zeros_are_restored_and_still_scope_checked() -> None:
+    """Live acceptance 2026-11-30: 3 of 8 single-company plans fell back only because the model wrote
+    the CIK without its leading zeros (``plan.target_ciks.0: String should match pattern``)."""
+    short = str(int(DOW.cik))
+    text = plan_json(
+        "company_fact",
+        [
+            retrieve_step("s1", [short]),
+            {"step_id": "s2", "tool": "calculate_metric", "args": {"metric_id": "gross_margin_fy", "issuer_cik": int(short), "period": {"kind": "latest_fy"}}, "depends_on": [], "purpose": "x"},
+        ],
+        ciks=[f"CIK {DOW.cik}"],
+    )
+    plan, errors = parse_plan(text)
+    assert errors == [] and plan is not None
+    assert plan.target_ciks == [DOW.cik]
+    assert plan.steps[0].args["issuer_ciks"] == [DOW.cik]
+    assert plan.steps[1].args["issuer_cik"] == DOW.cik
+    # restoring the zeros never widens the scope: an out-of-scope CIK is still rejected
+    plan, errors = parse_plan(plan_json("company_fact", [retrieve_step("s1", ["999"])], ciks=["999"]))
+    assert errors == [] and plan is not None
+    messages = validate_plan(plan, allowed_ciks={DOW.cik}, metric_ids=METRIC_IDS)
+    assert "target_ciks[0]: CIK not in scope" in messages and "steps[0].args: CIK not in scope" in messages
+    # values that are not a CIK are left for the schema to reject
+    for bad in ("12345678901", "0", "abc", "Dow"):
+        plan, errors = parse_plan(plan_json("company_fact", [retrieve_step("s1", [DOW.cik])], ciks=[bad]))
+        assert plan is None and errors and errors[0].startswith("plan.target_ciks.0"), bad
+
+
 def test_parse_errors_never_echo_model_output() -> None:
     plan, errors = parse_plan("Sure! Here is my secret reasoning")
     assert plan is None and errors == ["output: output is not valid JSON (line 1, column 1)"]

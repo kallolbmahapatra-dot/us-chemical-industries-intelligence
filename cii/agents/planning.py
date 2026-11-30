@@ -513,10 +513,52 @@ def validate_plan(
     return errors
 
 
+_CIK_TEXT = re.compile(r"^(?:CIK)?\s*0*([0-9]{1,10})$", re.IGNORECASE)
+
+
+def _canonical_cik(value: Any) -> Any:
+    """``1324404``, ``"1324404"`` or ``"CIK 0001324404"`` → ``"0001324404"``; anything else unchanged.
+
+    The live acceptance of 2026-11-30 had 3 of 8 single-company plans rejected only because the model
+    wrote a CIK without its leading zeros (``plan.target_ciks.0: String should match pattern``), and the
+    run then spent a repair call before falling back. A CIK is a number; the zero padding is its display
+    form, so restoring it changes no meaning. Scope is still enforced afterwards by ``validate_plan``:
+    a canonicalized CIK that is not in scope is rejected exactly as before.
+    """
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int) and 0 < value < 10**10:
+        return f"{value:010d}"
+    if isinstance(value, str):
+        match = _CIK_TEXT.match(value.strip())
+        if match and int(match.group(1)) > 0:
+            return f"{int(match.group(1)):010d}"
+    return value
+
+
+def _canonicalize_ciks(obj: Any) -> Any:
+    if not isinstance(obj, dict):
+        return obj
+    if isinstance(obj.get("target_ciks"), list):
+        obj["target_ciks"] = [_canonical_cik(item) for item in obj["target_ciks"]]
+    for step in obj.get("steps") or []:
+        args = step.get("args") if isinstance(step, dict) else None
+        if not isinstance(args, dict):
+            continue
+        if isinstance(args.get("issuer_ciks"), list):
+            args["issuer_ciks"] = [_canonical_cik(item) for item in args["issuer_ciks"]]
+        if "issuer_cik" in args:
+            args["issuer_cik"] = _canonical_cik(args["issuer_cik"])
+    return obj
+
+
 def parse_plan(text: str) -> tuple[Plan | None, list[str]]:
-    """I §8 steps 1-4: strict extraction, ``json.loads``, Pydantic (messages are structural)."""
+    """I §8 steps 1-4: strict extraction, ``json.loads``, Pydantic (messages are structural).
+
+    Before the Pydantic step, CIKs are restored to their 10-digit form (``_canonical_cik``).
+    """
     try:
-        obj = extract_json_object(text)
+        obj = _canonicalize_ciks(extract_json_object(text))
     except JsonExtractionError as exc:
         return None, [f"output: {exc}"[:160]]
     try:
