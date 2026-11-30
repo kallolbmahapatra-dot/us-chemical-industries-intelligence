@@ -1,11 +1,18 @@
-# CII on Render: a Blueprint for the RECOMMENDED platform (docs/deployment/PLATFORM_SELECTION.md).
+# CII on Render: a Blueprint for the owner-selected platform (owner decision of 2026-11-26: Render,
+# real launch, FREE ONLY: $0 recurring and $0 one-time).
 #
-# STATUS: PREPARED, NOT APPLIED. Applying this Blueprint creates a PAID resource (the `starter` plan
-# below) and therefore needs the project owner's explicit approval first (docs/deployment/DEPLOYMENT_GUIDE.md,
-# gate G0). This file was written without access to Render's documentation (the build sandbox could not
-# reach render.com), using only the Blueprint keys the author is most sure of. Validate it in the Render
-# dashboard (Blueprints > New Blueprint Instance shows errors before anything is created) or with
-# `render blueprints validate deploy/render.yaml` before relying on it.
+# STATUS: PREPARED, NOT APPLIED. The web service uses Render's `free` compute plan (0.1 CPU, 512 MB RAM).
+# Verified on 2026-11-26 against Render's official pages (render.com/docs/free, /docs/blueprint-spec,
+# /pricing): plan ids are `free` (web: 0.1 CPU / 512 MB) and paid ids such as `0.5c-512mb`; `starter`,
+# which an earlier version of this file used, is not a current plan id. Free web services spin down after
+# 15 minutes without traffic (about one minute to spin up), have an ephemeral filesystem and no persistent
+# disk, may be restarted at any time, share 750 free instance hours per workspace per month, and may be
+# suspended for an uncommonly high volume of service-initiated traffic. Render's documentation says not to
+# use free instances for production. Background workers and cron jobs have NO free plan, so the two
+# commented services at the end of this file cannot be used under the $0 decision. Applying this Blueprint
+# still needs the owner's go-ahead and the external dependencies of docs/launch/final-20261126/
+# EXECUTION_REPORT_20261126_R2.md. Validate it in the dashboard (Blueprints > New Blueprint Instance shows
+# errors before anything is created) or with `render blueprints validate deploy/render.yaml`.
 #
 # NO VALUE OF ANY SECRET IS IN THIS FILE. Every variable marked `sync: false` is typed into the Render
 # dashboard when the Blueprint is first applied (Render prompts for it) and is never written to Git.
@@ -22,11 +29,11 @@ services:
     runtime: docker
     dockerfilePath: ./docker/Dockerfile.production
     dockerContext: .
-    plan: free # $0 compute; accepts Free-tier sleep and resource limits.
+    plan: free # $0 compute; accepts Free-tier sleep and resource limits. Never a paid plan without a new owner decision.
     region: singapore # near Qdrant (Seoul) and IIT; confirm against the Supabase project's region
     numInstances: 1 # must stay 1 (see above)
     healthCheckPath: /_stcore/health
-    autoDeploy: false # deploys are deliberate: the owner (or the operator) triggers each one
+    autoDeployTrigger: "off" # deploys are deliberate (replaces the deprecated autoDeploy: false)
     envVars:
       # ---- fixed, non-secret -----------------------------------------------------------------
       - key: CII_ENVIRONMENT
@@ -81,8 +88,9 @@ services:
         sync: false
 
   # ---------------------------------------------------------------------------------------------
-  # Background worker: DO NOT ENABLE until the owner has authorized SEC ingestion / index builds
-  # (ADR-0017). It is a second paid resource. Uncomment, then add the same Supabase, IIT, Qdrant and SEC
+  # Background worker: NOT AVAILABLE UNDER THE $0 DECISION (Render has no free background workers;
+  # render.com/docs/free). Kept only as a record of the paid topology. DO NOT ENABLE without a new owner
+  # decision and owner authorization of SEC ingestion / index builds (ADR-0017). Uncomment, then add the same Supabase, IIT, Qdrant and SEC
   # variables as above, with the worker's own database role (cii_worker) in CII_DATABASE_URL and the
   # live-operation gates the owner authorizes (CII_SEC_EGRESS_AUTHORIZED, CII_OBJECT_STORE_WRITE_AUTHORIZED_BUCKET,
   # CII_QDRANT_WRITE_AUTHORIZED_COLLECTION). Its container command is `worker`.
@@ -93,7 +101,55 @@ services:
   #   dockerfilePath: ./docker/Dockerfile.production
   #   dockerContext: .
   #   dockerCommand: python -m cii.deploy.entrypoint worker
-  #   plan: starter
+  #   plan: 0.5c-512mb # paid
   #   region: singapore
   #   numInstances: 1
-  #   autoDeploy: false
+  #   autoDeployTrigger: "off"
+
+  # ---------------------------------------------------------------------------------------------
+  # Daily retention without an always-on worker (E §7; added 2026-11-26). NOT AVAILABLE UNDER THE $0
+  # DECISION: Render cron jobs have no free plan (render.com/docs/free; billed by run time). Kept only as a
+  # record; the $0 retention options are an owner decision (PD-11 in EXECUTION_REPORT_20261126_R2.md).
+  # Retention runs in the worker (`retention_gc`); the single web service above runs no worker, so
+  # without this job (or the background worker above) nothing is ever deleted. Enabling it needs:
+  #   * owner approval of a separately billed cron job (gate G0; Render bills cron runtime per minute,
+  #     price not verified from the build environment: render.com is blocked there);
+  #   * the owner-approved visitor period (D-24) in CII_RETENTION_VISITOR_DAYS;
+  #   * the worker's own database role (cii_worker) in CII_DATABASE_URL and its CA.
+  # `worker --once` enqueues the day's retention job (from 07:00 ET) and runs every due job, then
+  # exits. 12:15 UTC is 07:15 EST / 08:15 EDT, after the 07:00 ET slot in both seasons. SEC egress,
+  # object-store and Qdrant writes stay off unless separately authorized. Confirm with Render's
+  # Blueprint reference that `dockerCommand` replaces the image CMD for a cron job before applying.
+  #
+  # - type: cron
+  #   name: cii-retention
+  #   runtime: docker
+  #   dockerfilePath: ./docker/Dockerfile.production
+  #   dockerContext: .
+  #   dockerCommand: python -m cii.deploy.entrypoint worker --once
+  #   plan: 0.5c-512mb # paid
+  #   region: singapore
+  #   schedule: "15 12 * * *"
+  #   envVars:
+  #     - key: CII_ENVIRONMENT
+  #       value: production
+  #     - key: CII_RETENTION_VISITOR_DAYS
+  #       sync: false
+  #     - key: CII_DATABASE_URL
+  #       sync: false
+  #     - key: CII_DATABASE_SSL_ROOT_CERT_PEM
+  #       sync: false
+  #     - key: CII_SEC_USER_AGENT_ORG
+  #       sync: false
+  #     - key: CII_SEC_USER_AGENT_EMAIL
+  #       sync: false
+  #     - key: CII_OBJECT_STORE_ENDPOINT_URL
+  #       sync: false
+  #     - key: CII_OBJECT_STORE_REGION
+  #       sync: false
+  #     - key: CII_OBJECT_STORE_BUCKET
+  #       sync: false
+  #     - key: CII_OBJECT_STORE_ACCESS_KEY_ID
+  #       sync: false
+  #     - key: CII_OBJECT_STORE_SECRET_ACCESS_KEY
+  #       sync: false

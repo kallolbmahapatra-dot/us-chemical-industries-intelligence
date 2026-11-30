@@ -113,3 +113,12 @@ def test_an_unset_api_hop_count_is_not_a_mismatch_because_the_web_role_defaults_
     """Regression: the validator, run inside the container, does not see the entrypoint's default."""
     findings = _review(CII_API_TRUSTED_PROXY_HOPS=None)
     assert "proxy_hops_mismatch" not in {f.code for f in findings}
+
+
+def test_an_unset_visitor_retention_period_is_reported_but_does_not_block() -> None:
+    findings = _review()
+    assert "visitor_retention_unset" in _codes(findings, "warning")
+    assert blocking(findings) == []
+    assert "visitor_retention_unset" not in _codes(
+        _review(CII_RETENTION_VISITOR_DAYS="30"), "warning"
+    )

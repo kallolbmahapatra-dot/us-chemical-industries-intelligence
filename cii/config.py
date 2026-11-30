@@ -296,8 +296,11 @@ class Settings:
     api_trusted_proxy_hops: int = 0
     api_advisory_version: str = "advisory.v1"
     api_session_ttl_hours: int = 24
+    # Retention of visitor records (E §7; owner decision D-24, open): days after a session's last
+    # activity. No default: unset means visitor records are not deleted, and the guard says so.
+    retention_visitor_days: int | None = None
     # The backend's original HTTP routes, kept under /api/internal/v1 during the ADR-0018 transition.
-    # Default: on outside production, off in production.
+    # Default: on for local and test only; off in staging and production.
     api_internal_routes_enabled: bool = True
 
     @classmethod
@@ -468,12 +471,19 @@ class Settings:
             api_trusted_proxy_hops=_non_negative_int(
                 source, "CII_API_TRUSTED_PROXY_HOPS", default=0, maximum=5
             ),
+            retention_visitor_days=_optional_bounded_int(
+                source, "CII_RETENTION_VISITOR_DAYS", minimum=1, maximum=365
+            ),
             api_advisory_version=_optional(source, "CII_API_ADVISORY_VERSION") or "advisory.v1",
             api_session_ttl_hours=_bounded_int(
                 source, "CII_API_SESSION_TTL_HOURS", default=24, minimum=1, maximum=720
             ),
+            # Default on only for local development and tests: a staging deployment may be
+            # reachable from outside and the internal routes are not part of the public contract.
             api_internal_routes_enabled=_flag(
-                source, "CII_API_INTERNAL_ROUTES_ENABLED", default=environment != "production"
+                source,
+                "CII_API_INTERNAL_ROUTES_ENABLED",
+                default=environment in ("local", "test"),
             ),
         )
 

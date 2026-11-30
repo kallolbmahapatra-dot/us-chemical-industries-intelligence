@@ -118,7 +118,7 @@ if show:
             charts.chart_with_table(
                 charts.ranked_bars(df, "Issuer", "Value", title=mdef.label, value_title=mdef.label, text_col="Label", axis_format="$.2s" if mdef.unit == "usd" else None),
                 df[["Issuer", "Label"]].rename(columns={"Label": mdef.label}),
-                caption=f"{plain(mdef.label)}: highest {plain(df.loc[df['Value'].idxmax(), 'Issuer'])}, lowest {plain(df.loc[df['Value'].idxmin(), 'Issuer'])}. As reported by the backend.",
+                caption=charts.extremes_caption(plain(mdef.label), df, name_col="Issuer", value_col="Value", clean=plain),
                 key=f"cii-cmp-chart-{n}",
             )
 

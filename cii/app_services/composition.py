@@ -77,6 +77,7 @@ from cii.contracts.agent import CapabilityFlags, ChatCapabilityFlags
 from cii.contracts.app_views import ServiceMode
 from cii.contracts.enums import ErrorCode, StorageProvider
 from cii.contracts.errors import CIIError, StorageError
+from cii.contracts.facts import FinancialFact
 from cii.contracts.issuer import IssuerRef
 from cii.finance.catalogue import (
     NORMATIVE_CATALOGUE,
@@ -85,6 +86,7 @@ from cii.finance.catalogue import (
 )
 from cii.finance.catalogue import load_concept_groups as load_finance_concept_groups
 from cii.finance.engine import DeterministicCalculationEngine
+from cii.finance.lineage import CalculationLineageVerifier
 from cii.finance.periods import FactBackedPeriodResolver
 from cii.finance.repo import InMemoryCalculationRepository, PostgresCalculationRepository
 from cii.finance.standard_metrics import StandardMetrics
@@ -112,6 +114,11 @@ from cii.ingestion.repo import (
 from cii.platform.clock import Clock, SystemClock
 from cii.platform.db import SqlAlchemyDatabase, TransactionalDatabase
 from cii.platform.jobs.events import InMemoryJobEventLog, JobEventLog, PostgresJobEventLog
+from cii.platform.jobs.heartbeat_store import (
+    InMemoryWorkerHeartbeatStore,
+    PostgresWorkerHeartbeatStore,
+    WorkerHeartbeatStore,
+)
 from cii.platform.jobs.queue import InMemoryJobQueue, JobQueue, PostgresJobQueue
 from cii.platform.models.gateway import ChatModel
 from cii.platform.models.tokenizer import TokenCounter
@@ -122,6 +129,11 @@ from cii.platform.vectorstore.qdrant_search import QdrantStoreConfig, QdrantVect
 from cii.platform.vectorstore.search_port import DenseLayout, VectorIndexStore
 from cii.registry.artifacts import ArtifactRegistryService
 from cii.registry.filings import FilingRegistryService
+from cii.registry.integrity import (
+    InMemoryIntegrityScope,
+    IntegrityScopeSource,
+    PostgresIntegrityScope,
+)
 from cii.registry.repo import InMemoryArtifactStore, InMemoryFilingStore
 from cii.registry.repo_pg import PostgresArtifactStore, PostgresFilingStore
 from cii.retrieval.citations import CitationBuilderImpl, CitationValidatorImpl
@@ -237,6 +249,7 @@ class Application:
     metrics: YamlMetricCatalogue
     engine: DeterministicCalculationEngine
     standard_metrics: StandardMetrics
+    lineage: CalculationLineageVerifier  # LIN-02 (N §4): replay from stored facts and snapshots
     documents: InMemoryDocumentRepository | PostgresDocumentRepository
     dense_units: InMemoryDenseUnitRepository | PostgresDenseUnitRepository
     chunk_texts: ArtifactChunkTextReader
@@ -244,6 +257,8 @@ class Application:
     ingestion: IngestionPipelineService
     jobs: JobQueue
     job_events: JobEventLog
+    worker_heartbeats: WorkerHeartbeatStore  # cross-service worker liveness (E §3.2)
+    integrity_scope: IntegrityScopeSource  # integrity_check scope (corpus or all originals)
     query_runs: InMemoryQueryRunRepository | PostgresQueryRunRepository
     run_query: QueryRunQueryImpl
     chat: ChatModel | None
@@ -369,8 +384,11 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
         artifact_store: InMemoryArtifactStore | PostgresArtifactStore = PostgresArtifactStore(
             database
         )
+        integrity_scope: IntegrityScopeSource = PostgresIntegrityScope(database)
     else:
-        filing_store, artifact_store = InMemoryFilingStore(), InMemoryArtifactStore()
+        memory_artifacts = InMemoryArtifactStore()
+        filing_store, artifact_store = InMemoryFilingStore(), memory_artifacts
+        integrity_scope = InMemoryIntegrityScope(memory_artifacts)
     filings = FilingRegistryService(filing_store, urls=urls, clock=clock)
     artifacts = ArtifactRegistryService(
         artifact_store,
@@ -418,12 +436,16 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
         )
         job_events: JobEventLog = PostgresJobEventLog(database)
         jobs: JobQueue = PostgresJobQueue(database, clock)
+        worker_heartbeats: WorkerHeartbeatStore = PostgresWorkerHeartbeatStore(
+            database, clock=clock
+        )
     else:
         memory_documents = InMemoryDocumentRepository()
         documents = memory_documents
         dense_units = InMemoryDenseUnitRepository(memory_documents)
         job_events = InMemoryJobEventLog(clock)
         jobs = InMemoryJobQueue(clock)
+        worker_heartbeats = InMemoryWorkerHeartbeatStore(clock)
     ingestion = IngestionPipelineService(
         sec=sec,
         urls=urls,
@@ -491,6 +513,12 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
         clock=clock,
     )
     standard_metrics = StandardMetrics(engine, metrics)
+    lineage = CalculationLineageVerifier(
+        catalogue=metrics,
+        calculations=calculations,
+        facts=_StoredFactsAdapter(fact_repo),
+        artifacts=artifacts,
+    )
 
     # --- providers, indexing and retrieval -------------------------------------------------------
     chat = overrides.chat or build_chat_model(settings)
@@ -633,6 +661,7 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
         metrics=metrics,
         engine=engine,
         standard_metrics=standard_metrics,
+        lineage=lineage,
         documents=documents,
         dense_units=dense_units,
         chunk_texts=chunk_texts,
@@ -640,6 +669,8 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
         ingestion=ingestion,
         jobs=jobs,
         job_events=job_events,
+        worker_heartbeats=worker_heartbeats,
+        integrity_scope=integrity_scope,
         query_runs=query_runs,
         run_query=run_query,
         chat=chat,
@@ -651,6 +682,17 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
         unavailable=unavailable,
         closers=closers,
     )
+
+
+class _StoredFactsAdapter:
+    """``StoredFacts`` (LIN-02) over the XBRL fact repository's ``get_stored``."""
+
+    def __init__(self, repository: InMemoryFactRepository | PostgresFactRepository) -> None:
+        self._repository = repository
+
+    def get_fact(self, fact_id: UUID) -> FinancialFact | None:
+        stored = self._repository.get_stored(fact_id)
+        return stored.fact if stored is not None else None
 
 
 def _serving_index_known(app: Application) -> bool:
@@ -670,8 +712,14 @@ class _UnavailableAgent:
         raise ConfigurationError("research chat is not available in this deployment")
 
 
-def build_container(app: Application, *, expose_docs: bool = True) -> ServiceContainer:
-    """The facades of the HTTP API. Refuses to start without the session HMAC key."""
+def build_container(
+    app: Application, *, expose_docs: bool = True, mode: ServiceMode = ServiceMode.live
+) -> ServiceContainer:
+    """The facades of the HTTP API. Refuses to start without the session HMAC key.
+
+    ``mode=ServiceMode.demo`` marks a container whose providers are synthetic fixtures (the local
+    synthetic backend): every public response then says ``provenance: demo_fixture``.
+    """
     settings = app.settings
     missing = settings.missing_session_requirements()
     if missing:
@@ -718,9 +766,11 @@ def build_container(app: Application, *, expose_docs: bool = True) -> ServiceCon
             sec_egress_authorized=settings.sec_egress_authorized,
             serving_index_known=_serving_index_known(app),
         ),
-        mode=ServiceMode.live,
+        mode=mode,
         database=app.database if isinstance(app.database, SqlAlchemyDatabase) else None,
         clock=app.clock,
+        serving_index=lambda: _serving_index_known(app),
+        worker_beat=app.worker_heartbeats.latest_beat_at if app.database is not None else None,
     )
     public = PublicReadService(
         app.catalogue,
@@ -732,6 +782,7 @@ def build_container(app: Application, *, expose_docs: bool = True) -> ServiceCon
         facts=app.facts,
     )
     return ServiceContainer(
+        service_mode=mode,
         sessions=sessions,
         advisory=advisory,
         catalogue=catalogue,

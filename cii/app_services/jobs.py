@@ -10,9 +10,17 @@ cannot run: index jobs need the indexing service (Qdrant store, embeddings and t
 layout). Nothing here bypasses a live-operation gate: SEC egress, artifact uploads and Qdrant
 writes are refused inside the adapters the services were built with.
 
+Maintenance jobs:
+
+* ``retention_gc`` (E §7, G §12) runs ``RetentionService`` over PostgreSQL, so it has a handler
+  only when a database is configured (in-memory storage keeps nothing past the process). The
+  visitor-record period comes from ``CII_RETENTION_VISITOR_DAYS`` (D-24, no default); the job is
+  scheduled daily by the worker (``MaintenanceScheduler``).
+* ``integrity_check`` (G §8, §9.2) re-hashes stored originals; it has a handler only when an
+  object store is configured.
+
 Not handled in this phase (no handler, so such jobs stay queued): ``companyfacts_refresh`` (the
-availability refresh loads company facts itself), ``integrity_check``, ``retention_gc``,
-``eval_run`` and ``preflight`` (owner-run CLI).
+availability refresh loads company facts itself), ``eval_run`` and ``preflight`` (owner-run CLI).
 """
 
 from __future__ import annotations
@@ -24,7 +32,7 @@ from uuid import UUID
 from cii.app_services.composition import Application
 from cii.contracts.availability import AvailabilityScope
 from cii.contracts.enums import ErrorCode, JobType
-from cii.contracts.errors import ToolInputError
+from cii.contracts.errors import CIIError, ToolInputError
 from cii.contracts.issuer import DiscoverySource
 from cii.contracts.jobs import (
     AvailabilityRefreshPayload,
@@ -33,11 +41,15 @@ from cii.contracts.jobs import (
     FilingReparsePayload,
     IndexActivatePayload,
     IndexBuildPayload,
+    IntegrityCheckPayload,
     LeasedJob,
+    RetentionGcPayload,
     SubmissionsRefreshPayload,
     parse_job_payload,
 )
 from cii.platform.jobs.worker import JobHandler
+from cii.platform.retention import PostgresRetentionStore, RetentionPolicy, RetentionService
+from cii.registry.integrity import IntegrityService
 
 _log = logging.getLogger(__name__)
 
@@ -113,6 +125,48 @@ class JobHandlers:
         assert self._app.index_service is not None
         self._app.index_service.activate(payload.index_id)
 
+    def retention_gc(self, job: LeasedJob) -> None:
+        payload = parse_job_payload(job.job_type, job.payload)
+        assert isinstance(payload, RetentionGcPayload)
+        app = self._app
+        assert app.database is not None
+        service = RetentionService(
+            PostgresRetentionStore(app.database), app.job_events, clock=app.clock
+        )
+        report = service.run(
+            RetentionPolicy(visitor_days=app.settings.retention_visitor_days),
+            dry_run=payload.dry_run,
+            job_id=job.job_id,
+        )
+        _log.info(
+            "retention run dry_run=%s rules_executed=%d rows=%d",
+            report.dry_run,
+            sum(1 for outcome in report.outcomes if outcome.executed),
+            sum(outcome.total for outcome in report.outcomes if outcome.executed),
+        )
+
+    def integrity_check(self, job: LeasedJob) -> None:
+        payload = parse_job_payload(job.job_type, job.payload)
+        assert isinstance(payload, IntegrityCheckPayload)
+        app = self._app
+        service = IntegrityService(
+            app.artifacts,
+            app.integrity_scope,
+            app.job_events,
+            serving_corpus=lambda: _serving_corpus(app),
+        )
+        report = service.run(payload.corpus_manifest_id, job_id=job.job_id)
+        _log.info("integrity check checked=%d verified=%d", report.checked, report.verified)
+
+
+def _serving_corpus(app: Application) -> UUID | None:
+    if app.index_service is None:
+        return None
+    try:
+        return app.index_service.serving_index().corpus_manifest_id
+    except CIIError:
+        return None
+
 
 def job_handlers(app: Application) -> Mapping[JobType, JobHandler]:
     """Handlers for every job type this application can run."""
@@ -127,6 +181,10 @@ def job_handlers(app: Application) -> Mapping[JobType, JobHandler]:
     if app.index_service is not None:
         table[JobType.index_build] = handlers.index_build
         table[JobType.index_activate] = handlers.index_activate
+    if app.database is not None:
+        table[JobType.retention_gc] = handlers.retention_gc
+    if app.object_store.configured:
+        table[JobType.integrity_check] = handlers.integrity_check
     return table
 
 

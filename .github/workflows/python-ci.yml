@@ -12,9 +12,13 @@ on:
       - "docs/**"
       - "remediation/**"
       - "integration/**" # stacked PRs that target the integration branch
+      - "deployment/**" # the hosting branch (PR #24) and the closeout PR into it
   push:
     branches:
       - implementation/m1-foundation
+      # Agent working branches: a push is validated even before a PR exists (the closeout branch
+      # claude/pensive-fermi-ndfyta was never validated in CI because nothing triggered on it).
+      - "claude/**"
 
 permissions:
   contents: read
@@ -60,6 +64,35 @@ jobs:
           uv run --locked python -m cii.contracts.export --check
       - name: Validate the local compose file
         run: docker compose -f compose.yaml config --quiet
+
+  # Python 3.13 compatibility (pyproject requires >= 3.12; 3.12 stays the reference interpreter).
+  # The unit suite without a database plus the contract snapshots, which must be byte-identical on
+  # both interpreters (18e743e fixed a 3.13-only drift in the OpenAPI error phrases).
+  unit-tests-py313:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Every uv command of this job uses 3.13; without it `uv run` follows .python-version (3.12)
+      # and rebuilds the environment without the development extras.
+      UV_PYTHON: "3.13"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install pinned uv
+        run: python -m pip install --upgrade pip && python -m pip install "uv==0.11.32"
+      - name: Install locked package, tokenizer, UI and development dependencies
+        run: uv sync --locked --extra dev --extra tokenizer --extra ui --python 3.13
+      - name: Run unit tests (warnings are errors)
+        run: uv run --locked python -W error -m pytest -W error
+      - name: Verify the generated contracts are current on 3.13
+        run: |
+          uv run --locked python tools/export_openapi.py --check
+          uv run --locked python -m cii.api.openapi --check
+          uv run --locked python -m cii.contracts.export --check
 
   # The same suite with a disposable PostgreSQL 16 service, so the database conformance, migration
   # and end-to-end PostgreSQL tests (skipped in the job above) run on every PR. Loopback only; no
@@ -140,6 +173,19 @@ jobs:
             | python3 -c 'import json,sys; r=json.load(sys.stdin); bad=[c for c in r["checks"] if c["status"]=="fail" and c["check"] not in ("https_certificate",)]; print(bad); sys.exit(1 if bad else 0)'
           docker stop -t 30 cii-smoke
           test "$(docker inspect cii-smoke --format '{{.State.ExitCode}}')" = "0"
+      - name: Scan the image for known vulnerabilities (Trivy, pinned by digest)
+        # OS packages and Python libraries in the built image. Fails on a CRITICAL vulnerability that
+        # has a fix; HIGH findings are listed for review (a base-image digest bump is a reviewed change,
+        # tests/unit/deploy/test_deployment_artifacts.py). The scanner image is pinned by its index
+        # digest (resolved from ghcr.io for tag 0.58.1); its vulnerability database is downloaded at
+        # scan time. No CII credential is involved.
+        env:
+          TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.58.1@sha256:ab70a02200597efa04748f210f793936eb647cbcdb0ea69cc30b226d6f5a22c7
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
+            --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --no-progress --exit-code 0 cii:production
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
+            --scanners vuln --severity CRITICAL --ignore-unfixed --no-progress --exit-code 1 cii:production
       - name: Show the container log on failure
         if: failure()
         run: docker logs cii-smoke || true

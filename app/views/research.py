@@ -149,8 +149,9 @@ with main:
         st.info(f"Rate limit reached. You can ask again after {fmt_utc(until)}.", icon=":material/timer:")
         st.button("Check again", key="cii-rate-check")
     st.caption(
-        f"Limits: {cap.limits.queries_per_minute} questions per minute, one at a time; questions up to {cap.question_max_chars:,} characters. "
-        "Your question is processed by an external inference provider — do not include personal or confidential information."
+        f"Limits: {cap.limits.queries_per_minute} question{'s' if cap.limits.queries_per_minute != 1 else ''} per minute, one at a time; questions up to {cap.question_max_chars:,} characters. "
+        "Your question is processed by an external inference provider — do not include personal or confidential information. "
+        "Each question is answered on its own: earlier questions in this conversation are not used as context."
     )
 
     if will_run:

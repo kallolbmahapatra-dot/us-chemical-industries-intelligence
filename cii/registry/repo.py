@@ -358,6 +358,16 @@ class InMemoryArtifactStore:
     def unit(self) -> AbstractContextManager[ArtifactUnit]:
         return self._unit()
 
+    def original_artifact_ids(self) -> list[UUID]:
+        """Every original artifact that is not deleted (the integrity check's fallback scope)."""
+        with self._lock:
+            return sorted(
+                artifact.artifact_id
+                for artifact in self._state.artifacts.values()
+                if artifact.artifact_class is ArtifactClass.original
+                and artifact.status is not ArtifactStatus.deleted
+            )
+
 
 __all__ = [
     "ArtifactStore",

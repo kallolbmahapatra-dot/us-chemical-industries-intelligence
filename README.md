@@ -15,6 +15,10 @@ CII is a research and financial-analysis assistant for publicly reporting US che
 
 ## Implementation status
 
+**M6 / M7 / M8 closeout (2026-11-26), branch `claude/pensive-fermi-ndfyta` (from `deployment/production-hosting-20261125` @ `8faa52e`): M6 PARTIALLY IMPLEMENTED; M7 and M8 IMPLEMENTED — ACCEPTANCE BLOCKED; no milestone accepted; not release-ready.** Added: the `cii.evaluation` harness (Recall@k/MRR, refusal and calculation metrics, held-out and freeze pre-checks, dev-only selection rules, QU-D-11 custody controls), EV-I-02 on the full migration chain, LIN-02 lineage verification, the SEC-T-01 injection corpus with gate fixes, and honest demo provenance and readiness reporting. Acceptance is blocked by the M5 frozen corpus, golds, provider/index access and open owner decisions (D-19, D-24, D-25, D-35, the D06 tokenizer, budget and layout). See [the closeout](docs/closeout/m6-m8-20261126/README.md), the [traceability matrix](docs/closeout/m6-m8-20261126/TRACEABILITY_MATRIX.md) and the [decision and blocker register](docs/closeout/m6-m8-20261126/DECISIONS_AND_BLOCKERS.md). Owner decisions of 2026-11-24 (AMB08-D06/D07, D-37, QU-D-02, QU-D-11): [record](docs/decision-records/OWNER_DECISIONS_M6_M8_20261124.md).
+
+The phase entries below describe each phase as it was delivered.
+
 **Backend (Phase 2), branch `feat/backend-full-application-20261125`, draft PR against `remediation/consolidated-audit-20261125`: implemented and tested offline, not deployed.**
 - SEC connector (egress gate, 5/s shared limiter with a 9/s ceiling, circuit breaker, cache, bounded retries), filing and artifact registry (content-addressed, immutable), issuer discovery, eligibility, availability and the catalogue read model;
 - resumable filing ingestion (normalizer, form sectioners, chunking v1.0) and the D06 dense-unit planner, which refuses to run without the owner-approved token budget and pinned tokenizer;
@@ -22,7 +26,7 @@ CII is a research and financial-analysis assistant for publicly reporting US che
 - Qdrant search/index adapter that enforces the AMB-08 payload and scope rules and refuses writes without a per-collection authorization; hybrid dense + BM25 retrieval with roll-up before RRF and abstention;
 - guardrails and a bounded LangGraph planner/executor/critic research agent with validated citations;
 - PostgreSQL migrations (sealed 0001–0014 verbatim plus additive 0015–0017), Supabase Storage S3 adapter, separate IIT chat and embedding adapters with the single-request queue;
-- anonymous public HTTP API v1 with visitor advisory acceptance, sessions, rate and size limits ([API contract](docs/implementation/API_CONTRACT_V1.md)), a job worker, and the composition root.
+- anonymous public HTTP API v1 with visitor advisory acceptance, sessions, rate and size limits ([internal API contract](docs/implementation/API_CONTRACT_V1.md), now served under `/api/internal/v1`; the canonical public contract is [`docs/api/cii-api-v1.yaml`](docs/api/cii-api-v1.yaml)), a job worker, and the composition root.
 
 Reports: [implementation](docs/implementation/PHASE_BACKEND_IMPLEMENTATION_REPORT.md) · [test evidence](docs/implementation/PHASE_BACKEND_TEST_EVIDENCE.md) · [file changes](docs/implementation/PHASE_BACKEND_FILE_CHANGE_REGISTER.md) · [open issues and owner decisions](docs/implementation/PHASE_BACKEND_OPEN_ISSUES_AND_OWNER_DECISIONS.md) · [decision log](docs/implementation/PHASE_BACKEND_DECISION_LOG.md).
 
@@ -46,6 +50,8 @@ Not claimed: no live SEC request, IIT chat or embedding call, Qdrant write, Supa
 On the backend branch, run locally (see the [test evidence](docs/implementation/PHASE_BACKEND_TEST_EVIDENCE.md) for commands and output): the full suite passed with a disposable PostgreSQL 16 (no test skipped), Ruff and mypy were clean, the contracts and OpenAPI snapshots matched, and pip-audit found no known vulnerabilities. Gitleaks runs in CI only (open issue E-2). Live provider availability, Qdrant schema read-back, SEC ingestion, Supabase Storage behaviour, capacity/latency and retrieval quality remain unverified.
 
 The last CI run of the parent remediation branch: GitHub Actions run [45513276249](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/runs/45513276249) (573 tests, Ruff, pip-audit and Gitleaks passed).
+
+M6/M7/M8 closeout, local run on 2026-11-26 after the independent review (Python 3.12, disposable PostgreSQL 16, warnings as errors): 5,893 passed, 0 failed, 0 skipped; Python 3.13 without a database: 5,737 passed, 0 failed. Ruff, strict mypy, contract snapshots (3.12 and 3.13), lock check, pip-audit, Gitleaks (CI pin) and the production image build, guard and smoke steps passed locally. Details: [test execution report](docs/closeout/m6-m8-20261126/TEST_EXECUTION_REPORT.md).
 
 ## Development checks
 

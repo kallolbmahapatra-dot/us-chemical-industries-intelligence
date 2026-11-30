@@ -258,3 +258,25 @@ def test_streaming_paths_are_exempt_from_the_request_timeout() -> None:
     assert TestClient(app).get("/stream/events").status_code == 200
     with pytest.raises(ValueError):
         RequestTimeoutMiddleware(app, timeout_s=0)
+
+
+def test_a_downstream_429_never_carries_the_per_client_remaining_budget() -> None:
+    """The question limit answers 429 itself; the per-client headers must not say 'requests remain'."""
+    app = FastAPI()
+
+    @app.get("/limited")
+    def limited() -> Any:
+        from fastapi.responses import JSONResponse
+
+        return JSONResponse({"error": "questions"}, status_code=429, headers={"Retry-After": "900"})
+
+    app.add_middleware(
+        ClientRateLimitMiddleware,
+        limiter=FixedWindowLimiter(60, 60, clock=lambda: 0.0),
+        keyer=ClientKeyer("limiter-secret-DO-NOT-LEAK-12345678"),
+    )
+    app.add_middleware(RequestContextMiddleware)
+    response = TestClient(app).get("/limited")
+    assert response.status_code == 429 and response.headers["retry-after"] == "900"
+    assert "ratelimit-remaining" not in response.headers
+    assert "ratelimit-limit" not in response.headers

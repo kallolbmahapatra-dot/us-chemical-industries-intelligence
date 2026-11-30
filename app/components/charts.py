@@ -11,7 +11,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from decimal import Decimal
 
 import altair as alt
@@ -124,6 +124,18 @@ def line_series(
         .encode(x=alt.X(f"{x}:O"), y=alt.Y(f"{y}:Q"), text=alt.Text(f"{text_col}:N") if text_col else alt.Text(f"{y}:Q", format=value_format))
     )
     return _style((line + dots + end).properties(title=title), height=height)
+
+
+def extremes_caption(
+    label: str, df: pd.DataFrame, *, name_col: str, value_col: str, clean: Callable[[str], str] = str
+) -> str:
+    """Highest and lowest names for a chart caption; a tie is said as a tie, never as one name twice."""
+    top, bottom = df[value_col].max(), df[value_col].min()
+    if top == bottom:
+        return f"{label}: all issuers report the same value. As reported by the backend."
+    highest = ", ".join(clean(name) for name in df.loc[df[value_col] == top, name_col])
+    lowest = ", ".join(clean(name) for name in df.loc[df[value_col] == bottom, name_col])
+    return f"{label}: highest {highest}, lowest {lowest}. As reported by the backend."
 
 
 def chart_with_table(chart: alt.Chart | alt.LayerChart, table: pd.DataFrame, *, caption: str, key: str) -> None:

@@ -6,12 +6,19 @@ infrastructure's logging and retention have been verified.
 
 ## 1. Headline findings
 
-1. **Retention is not enforced.** The sealed data model (`E_DATA_MODEL.md` section 7) assigns every deletion rule to a daily
-   `retention_gc` job: visitor sessions, questions, steps and answer evidence 30 days after last activity (decision D-24, still
-   open), SEC request log 30 days, ingestion events and jobs 90 days, model usage ledger 180 days, superseded derived artifacts
-   14 days. The job type exists in the contracts, but **the backend has no handler for it** (`cii/app_services/jobs.py`: "Not
-   handled in this phase ... `retention_gc`"), and nothing schedules it. Until it exists, records accumulate with no end date,
-   and the visitor advisory's "proposed 30 days" is not true of the running system. **This blocks public launch.**
+1. **Retention is implemented; the visitor period still needs owner decision D-24.** (Updated 2026-11-26, branch
+   `claude/awesome-bell-hchifv`; the previous text said no handler existed.) The worker now has a `retention_gc` handler
+   (`cii/platform/retention.py`, wired in `cii/app_services/jobs.py`) and schedules it daily at 07:00 ET
+   (`cii/platform/jobs/scheduler.py`, idempotency key `retention_gc:<date>`). Each run records one `ingestion_event(stage = gc)`
+   per rule with counts only, and is idempotent. Applied: `sec_request_log` 30 days, `ingestion_event` 90 days (the latest event
+   per corpus filing and stage is kept), terminal `ingestion_job` 90 days (jobs still named by a `discovery_run` are kept), and
+   visitor sessions with their questions, steps and answer evidence **only when `CII_RETENTION_VISITOR_DAYS` is set**. That
+   variable has no default because D-24 is open; while it is unset the run records `visitor_period_not_configured`, deletes no
+   visitor record, and the start-up guard warns `visitor_retention_unset`. Not executed by the job (reported each run): the model
+   usage ledger (E §7 requires the daily view to be exported to reports first; the export is not automated; the ledger holds no
+   visitor identity) and stored-artifact GC (needs object-store write authorization and an owner-reviewed purge). Verified on
+   PostgreSQL 16 as `cii_worker` (`tests/integration/test_retention_pg.py`). **Launch remains blocked until the owner approves the
+   D-24 period, it is set, and a worker runs** (the single-web-service plan has no worker: see `DEPLOYMENT_GUIDE.md`).
 2. **Provider logging and retention are unverified** for the hosting platform, Supabase, Qdrant Cloud and the IIT services.
 3. **Backups copy visitor records** and so carry the same retention duty (`BACKUP_AND_RECOVERY.md`).
 
@@ -68,8 +75,9 @@ Whichever is chosen, before launch:
 - [ ] A backup rotation deletes dumps older than the period.
 - [ ] The advisory's retention statement matches what the system does, and its `verification.retention_policy_approved` flag is set only then.
 
-This branch did **not** implement either option: it changes what data is kept and for how long, which is an owner decision, and
-the handler is backend scope.
+Option A's handler now exists (see §1). What remains an owner decision is the period (D-24) and running a worker: the job is
+enqueued and executed by `python -m cii.cli.worker` (or `python -m cii.cli.worker --once` from a daily scheduled job), so a
+deployment without any worker process enforces nothing.
 
 ## 6. Platform log retention: actions for the operator
 

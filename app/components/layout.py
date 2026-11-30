@@ -38,10 +38,13 @@ def freshness_line(fetched: Fetched | None) -> None:
 
 def footer(fetched: Fetched | None = None) -> None:
     freshness = ""
+    source = "Source: SEC EDGAR filings."
     if fetched is not None:
         label = {"demo_fixture": "demo fixture", "live": "live", "cached": "service cache"}[fetched.meta.provenance.value]
         freshness = f"Data: {escape(label)} · generated {escape(fmt_utc(fetched.meta.generated_at))}"
+        if fetched.meta.provenance.value == "demo_fixture":
+            source = "Source: synthetic demo fixtures, not SEC filings."
     st.html(
-        f'<div class="cii-footer"><span>{escape(DISCLAIMER)} Source: SEC EDGAR filings.</span>'
+        f'<div class="cii-footer"><span>{escape(DISCLAIMER)} {escape(source)}</span>'
         f"<span>{freshness}</span></div>"
     )

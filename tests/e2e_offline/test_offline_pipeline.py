@@ -38,6 +38,8 @@ from fastapi.testclient import TestClient
 
 from cii.api.app import SESSION_HEADER, create_app
 from cii.app_services.composition import Application, build_application, build_container
+from cii.contracts.calc import CalculationRequest
+from cii.contracts.facts import PeriodSpec
 from tests.e2e_offline.scenario import (
     ARCHIVE_DIR,
     CHUNKER_ID,
@@ -207,8 +209,28 @@ def test_one_issuer_flows_through_the_composed_application_offline(
     app, fakes = scenario
     assert app.database is None and app.unavailable == {}
     run_pipeline(app)
+    assert_lin02(app)
     exercise_api(app, fakes.chat)
     assert_offline(fakes.sec, fakes.qdrant)
+
+
+# --- LIN-02: calculations replay from stored facts and the stored snapshot ----------------------
+
+
+def assert_lin02(app: Application) -> None:
+    """N §4 LIN-02 through the composed stores: re-run each calculation from its stored fact IDs
+    (identical value and ``calc_key``) and find every input fact in the stored Company Facts
+    snapshot artifact (SHA-256 verified on read)."""
+    for metric_id in ("gross_margin_fy", "net_profit_margin_fy", "operating_cash_flow_margin_fy"):
+        result = app.engine.calculate(
+            CalculationRequest(
+                metric_id=metric_id, issuer_id=ISSUER_ID, period=PeriodSpec(kind="latest_fy")
+            )
+        )
+        assert result.status.value in ("ok", "ok_with_warnings"), (metric_id, result.reasons)
+        lineage = app.lineage.verify(result)
+        assert lineage.passed, (metric_id, lineage.failures())
+        assert any(check.name.startswith("snapshot:") for check in lineage.checks)
 
 
 # --- PostgreSQL variant (CII_TEST_DATABASE_URL; see tests/integration/pg.py) ----------------------
@@ -250,6 +272,7 @@ def test_the_same_flow_on_postgresql_with_the_worker_and_api_roles(
         assert worker.database is worker_db and api.database is api_db
         assert worker.unavailable == {} and api.unavailable == {}
         run_pipeline(worker)  # the worker process, as cii_worker
+        assert_lin02(worker)  # LIN-02 against PostgreSQL rows and the stored snapshot
         exercise_api(api, fakes.chat)  # the API process, as cii_app, over the same database
         assert_offline(fakes.sec, fakes.qdrant)
     finally:

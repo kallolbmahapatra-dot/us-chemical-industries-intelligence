@@ -166,3 +166,16 @@ def test_the_api_hop_default_is_applied_before_the_guard_reads_the_settings(
 def test_streamlit_is_started_through_the_launcher_that_skips_the_public_ip_lookup() -> None:
     argv = entrypoint._streamlit_argv(8501)
     assert argv[1:4] == ("-m", "cii.deploy.streamlit_launcher", "run")
+
+
+def test_the_worker_role_passes_only_its_known_flags(monkeypatch: pytest.MonkeyPatch) -> None:
+    _environment(monkeypatch, {**SAFE, **SECRETS})
+    launched: list[list[str]] = []
+
+    def fake_exec(_file: str, argv: list[str], _env: dict[str, str]) -> None:
+        launched.append(argv)
+
+    monkeypatch.setattr(entrypoint.os, "execvpe", fake_exec)
+    main(["worker", "--once"])
+    assert launched[-1][-3:] == ["-m", "cii.cli.worker", "--once"]
+    assert main(["worker", "--evil"]) == 2 and len(launched) == 1

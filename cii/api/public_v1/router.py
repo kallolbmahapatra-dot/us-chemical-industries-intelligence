@@ -123,17 +123,25 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
+DEMO_NOTICE = "Synthetic demo data: invented issuers and documents, not SEC filings."
+
+
 def _meta(
-    request: Request, *, as_of: datetime | None = None, notice: str | None = None
+    request: Request,
+    *,
+    as_of: datetime | None = None,
+    notice: str | None = None,
+    demo: bool = False,
 ) -> wc.ResponseMeta:
+    """Response metadata. A demo container (synthetic providers) is never labelled live."""
     request_id = request_id_of(request.scope) or "unidentified"
     return wc.ResponseMeta(
         api_version=API_VERSION,
         request_id=request_id,
-        provenance=wc.Provenance.LIVE,
+        provenance=wc.Provenance.DEMO_FIXTURE if demo else wc.Provenance.LIVE,
         generated_at=_now(),
         as_of=as_of,
-        notice=notice,
+        notice=(notice or DEMO_NOTICE) if demo else notice,
     )
 
 
@@ -251,6 +259,12 @@ class PublicApi:
     def _status(self) -> SystemStatus:
         return self._container.status.system_status()
 
+    def _meta(
+        self, request: Request, *, as_of: datetime | None = None, notice: str | None = None
+    ) -> wc.ResponseMeta:
+        demo = self._container.service_mode is ServiceMode.demo
+        return _meta(request, as_of=as_of, notice=notice, demo=demo)
+
     def _session(self, request: Request, *, accepted: bool) -> SessionRecord:
         token = request.headers.get(SESSION_HEADER)
         sessions = self._container.sessions
@@ -278,7 +292,7 @@ class PublicApi:
 
     def health(self, request: Request) -> Response:
         data = ws.Health(status="ok", api_version=API_VERSION, server_time=_now())
-        return _respond(ws.HealthResponse(meta=_meta(request), data=data))
+        return _respond(ws.HealthResponse(meta=self._meta(request), data=data))
 
     def capabilities(self, request: Request) -> Response:
         status = self._status()
@@ -310,7 +324,7 @@ class PublicApi:
             comparison_enabled=status.calculations_available,
             financial_analysis_enabled=status.calculations_available,
         )
-        return _respond(wr.CapabilitiesResponse(meta=_meta(request), data=data))
+        return _respond(wr.CapabilitiesResponse(meta=self._meta(request), data=data))
 
     def _components(self, status: SystemStatus) -> list[ws.ComponentHealth]:
         def health(component: ComponentStatus, cid: Any, label: str) -> ws.ComponentHealth:
@@ -383,7 +397,16 @@ class PublicApi:
             for s in [m.job_summary(j)]
             if s is not None
         ][:10]
-        embeddings_ready = any(c.id == "iit_embeddings" and c.state != "down" for c in components)
+        embedding = next((c for c in components if c.id == "iit_embeddings"), None)
+        # Ready only when a check succeeded; configured-but-unprobed is "unknown", never ready.
+        embeddings_ready = embedding is not None and embedding.state == "ok"
+        embeddings_detail = (
+            "The embedding service answered its last check."
+            if embeddings_ready
+            else "The embedding service is configured; its reachability is not verified by this deployment."
+            if embedding is not None and embedding.state == "unknown"
+            else "The embedding service is not available or not configured."
+        )
         data = ws.SystemStatus(
             overall=overall,
             checked_at=_now(),
@@ -393,7 +416,7 @@ class PublicApi:
             failures=failures,
             embeddings=ws.EmbeddingReadiness(
                 ready=embeddings_ready,
-                detail="Embeddings are configured." if embeddings_ready else "The embedding service is not configured.",
+                detail=embeddings_detail,
                 model="bge-small-en-v1.5",
                 dimensions=384,
                 chunks_embedded=m.measure(None, "Embedding progress is not reported by this deployment."),
@@ -401,17 +424,21 @@ class PublicApi:
             ),
             index=ws.IndexReadiness(
                 ready=status.chat_available,
-                detail=m.clip(status.chat_unavailable_reason, 200) if not status.chat_available else "A retrieval index is serving.",
+                detail=m.clip(status.chat_unavailable_reason, 200)
+                if not status.chat_available
+                else "A verified index is recorded as serving; vector-store reachability is not probed by this page.",
                 schema_version=None,
                 points=m.measure(None, "Index size is not reported by this deployment."),
             ),
             retrieval=ws.ComponentReadiness(
                 ready=status.chat_available,
-                detail=m.clip(status.chat_unavailable_reason, 200) if not status.chat_available else "Hybrid retrieval is available.",
+                detail=m.clip(status.chat_unavailable_reason, 200)
+                if not status.chat_available
+                else "Hybrid retrieval is configured over the recorded serving index; not probed by this page.",
             ),
             limits=self._limits(),
         )
-        return _respond(ws.SystemStatusResponse(meta=_meta(request, as_of=status.catalogue_as_of), data=data))
+        return _respond(ws.SystemStatusResponse(meta=self._meta(request, as_of=status.catalogue_as_of), data=data))
 
     def dashboard(self, request: Request) -> Response:
         status = self._status()
@@ -469,7 +496,7 @@ class PublicApi:
             ),
             health=self._components(status),
         )
-        return _respond(ws.DashboardResponse(meta=_meta(request, as_of=status.catalogue_as_of), data=data))
+        return _respond(ws.DashboardResponse(meta=self._meta(request, as_of=status.catalogue_as_of), data=data))
 
     # --- advisory and session -------------------------------------------------------------------
 
@@ -504,7 +531,7 @@ class PublicApi:
             retention_verified=bool(verification.get("retention_policy_approved")) and bool(verification.get("provider_retention_verified")),
             acceptance_label=m.clip(view.get("acceptance_label"), 200) or "I accept.",
         )
-        return _respond(ws.AdvisoryResponse(meta=_meta(request, notice="Draft notice: provider logging and retention are not yet verified." if data.status == "draft" else None), data=data))
+        return _respond(ws.AdvisoryResponse(meta=self._meta(request, notice="Draft notice: provider logging and retention are not yet verified." if data.status == "draft" else None), data=data))
 
     def create_session(self, request: Request, body: ws.SessionCreateRequest) -> Response:
         opened = self._container.sessions.create_pending()
@@ -517,7 +544,7 @@ class PublicApi:
             advisory_accepted=False,
             limits=self._limits(),
         )
-        return _respond(ws.SessionResponse(meta=_meta(request), data=data), 201)
+        return _respond(ws.SessionResponse(meta=self._meta(request), data=data), 201)
 
     def accept_advisory(self, request: Request, body: ws.AdvisoryAcceptanceRequest) -> Response:
         record = self._session(request, accepted=False)
@@ -527,7 +554,7 @@ class PublicApi:
             raise PublicApiError(ApiErrorCode.advisory_version_mismatch) from None
         assert accepted.advisory_accepted_at is not None and accepted.advisory_version is not None
         data = ws.AdvisoryAcceptance(accepted_at=accepted.advisory_accepted_at, advisory_version=accepted.advisory_version)
-        return _respond(ws.AdvisoryAcceptanceResponse(meta=_meta(request), data=data))
+        return _respond(ws.AdvisoryAcceptanceResponse(meta=self._meta(request), data=data))
 
     # --- catalogue ------------------------------------------------------------------------------
 
@@ -572,7 +599,7 @@ class PublicApi:
             next_cursor=f"o{nxt}" if nxt < len(entries) else None,
             snapshot_at=self._status().catalogue_as_of,
         )
-        return _respond(wi.IssuerPageResponse(meta=_meta(request, as_of=data.snapshot_at), data=data))
+        return _respond(wi.IssuerPageResponse(meta=self._meta(request, as_of=data.snapshot_at), data=data))
 
     @staticmethod
     def _offset(cursor: str | None) -> int:
@@ -586,7 +613,7 @@ class PublicApi:
     def facets(self, request: Request) -> Response:
         entries = self._entries()
         sic_of = {e.issuer.cik: m.sic_pair(self._profile(e)) for e in entries}
-        return _respond(wi.FacetsResponse(meta=_meta(request), data=m.facets(entries, sic_of)))
+        return _respond(wi.FacetsResponse(meta=self._meta(request), data=m.facets(entries, sic_of)))
 
     def issuer(self, request: Request, cik: str) -> Response:
         entry = self._visible_entry(_cik(cik))
@@ -594,7 +621,7 @@ class PublicApi:
         profile = public.profile(entry.issuer.issuer_id)
         filings = public.filings(issuer_ids=[entry.issuer.issuer_id])
         data = m.issuer_detail(entry, profile, research_ready=public.research_ready(entry), filings=filings)
-        return _respond(wi.IssuerDetailResponse(meta=_meta(request, as_of=entry.last_success_at), data=data))
+        return _respond(wi.IssuerDetailResponse(meta=self._meta(request, as_of=entry.last_success_at), data=data))
 
     # --- filings --------------------------------------------------------------------------------
 
@@ -625,7 +652,7 @@ class PublicApi:
         offset = self._offset(q.cursor)
         nxt = offset + q.limit
         data = wf.FilingPageData(items=rows[offset:nxt], total=len(rows), next_cursor=f"o{nxt}" if nxt < len(rows) else None)
-        return _respond(wf.FilingPageResponse(meta=_meta(request), data=data))
+        return _respond(wf.FilingPageResponse(meta=self._meta(request), data=data))
 
     def _filing_of(self, cik: str, accession: str) -> tuple[Filing, CatalogueEntry]:
         entry = self._visible_entry(_cik(cik))
@@ -653,7 +680,7 @@ class PublicApi:
         )
         if detail is None:
             raise PublicApiError(ApiErrorCode.not_found)
-        return _respond(wf.FilingDetailResponse(meta=_meta(request), data=detail))
+        return _respond(wf.FilingDetailResponse(meta=self._meta(request), data=detail))
 
     def section(self, request: Request, cik: str, accession: str, section_id: str) -> Response:
         filing, _entry = self._filing_of(cik, accession)
@@ -664,7 +691,7 @@ class PublicApi:
         text = self.public.section_text(filing, section_uuid)
         if text is None:
             raise PublicApiError(ApiErrorCode.not_found)
-        return _respond(wf.SectionExcerptResponse(meta=_meta(request), data=m.section_excerpt(text, filing)))
+        return _respond(wf.SectionExcerptResponse(meta=self._meta(request), data=m.section_excerpt(text, filing)))
 
     # --- analysis -------------------------------------------------------------------------------
 
@@ -673,7 +700,7 @@ class PublicApi:
 
     def metrics(self, request: Request) -> Response:
         data = wa.MetricCatalogue(metrics=list(self._definitions().values()))
-        return _respond(wa.MetricCatalogueResponse(meta=_meta(request), data=data))
+        return _respond(wa.MetricCatalogueResponse(meta=self._meta(request), data=data))
 
     @staticmethod
     def _period(selector: wa.PeriodSelector) -> tuple[PeriodSpec, str]:
@@ -783,7 +810,7 @@ class PublicApi:
                 notes=notes,
             ),
         )
-        return _respond(wa.ComparisonResponse(meta=_meta(request), data=data))
+        return _respond(wa.ComparisonResponse(meta=self._meta(request), data=data))
 
     def _calculate(self, cik: str, metric_id: str, spec: PeriodSpec) -> CalculationResult | str:
         try:
@@ -859,7 +886,7 @@ class PublicApi:
         data = wa.FinancialSeries(
             cik=cik, issuer_name=m.clip(entry.issuer.name, 200) or cik, frequency=body.frequency, series=series, notes=notes
         )
-        return _respond(wa.FinancialSeriesResponse(meta=_meta(request), data=data))
+        return _respond(wa.FinancialSeriesResponse(meta=self._meta(request), data=data))
 
     def _latest_label(self, cik: str, metric_ids: Sequence[str], spec: PeriodSpec) -> str | None:
         for mid in metric_ids:
@@ -946,7 +973,7 @@ class PublicApi:
             deadline_seconds=self._container.limits.research_poll_deadline_s,
             queue_position=None,
         )
-        return _respond(wr.QueryAcceptedResponse(meta=_meta(request), data=data), 202)
+        return _respond(wr.QueryAcceptedResponse(meta=self._meta(request), data=data), 202)
 
     def poll(self, request: Request, query_id: str) -> Response:
         session = self._session(request, accepted=True)
@@ -968,7 +995,7 @@ class PublicApi:
                 started_at=view.started_at,
                 updated_at=now,
             )
-            return _respond(wr.QueryStateResponse(meta=_meta(request), data=state))
+            return _respond(wr.QueryStateResponse(meta=self._meta(request), data=state))
         envelope = view.answer
         request_id = request_id_of(request.scope)
         if envelope.status in (RunStatus.failed, RunStatus.timed_out, RunStatus.budget_exhausted):
@@ -980,7 +1007,7 @@ class PublicApi:
                 updated_at=now,
                 error=m.failure_error(envelope, request_id),
             )
-            return _respond(wr.QueryStateResponse(meta=_meta(request), data=state))
+            return _respond(wr.QueryStateResponse(meta=self._meta(request), data=state))
         answer = self._answer(session, run_id, view.requested_issuer_ids, envelope)
         state = wr.QueryState(
             query_id=query_id,
@@ -990,7 +1017,7 @@ class PublicApi:
             updated_at=now,
             result=answer,
         )
-        return _respond(wr.QueryStateResponse(meta=_meta(request), data=state))
+        return _respond(wr.QueryStateResponse(meta=self._meta(request), data=state))
 
     def _answer(
         self, session: SessionRecord, run_id: UUID, requested_ids: Sequence[UUID], envelope: Any

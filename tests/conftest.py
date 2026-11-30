@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import socket
 import ssl
+from collections.abc import Iterator
 from typing import Any, NoReturn
 
 import psycopg
@@ -39,6 +40,16 @@ def ca_bundle_loads(monkeypatch: pytest.MonkeyPatch) -> list[tuple[ssl.SSLContex
 
     monkeypatch.setattr(ssl.SSLContext, "load_verify_locations", spy)
     return calls
+
+
+@pytest.fixture(autouse=True)
+def _outbound_sec_links_reset() -> Iterator[None]:
+    """The UI's outbound-link switch is process-wide; a demo-mode page test must not leak it."""
+    from app.components.sec_links import set_outbound_links_enabled
+
+    set_outbound_links_enabled(True)
+    yield
+    set_outbound_links_enabled(True)
 
 
 @pytest.fixture(autouse=True)

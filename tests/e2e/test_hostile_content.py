@@ -112,7 +112,28 @@ def test_calculation_without_a_computed_result_is_unverified(app, serve):
     _ = (period, CalcInput)
 
 
-def test_only_validated_sec_archive_urls_become_links(app, serve):
+@pytest.fixture
+def live_capabilities(env, monkeypatch):
+    """The backend reports live data: outbound SEC links are allowed (demo data never links out).
+
+    Requested before ``app``, whose first run fetches the capabilities."""
+    original = env.mock._h_getCapabilities
+
+    def live(p, q, b, s):  # type: ignore[no-untyped-def]
+        caps, headers = original(p, q, b, s)
+        return caps.model_copy(update={"service_mode": "live"}), headers
+
+    monkeypatch.setattr(env.mock, "_h_getCapabilities", live)
+
+
+def test_demo_data_never_links_out_even_with_a_valid_archive_url(app, serve):
+    index_url = f"https://www.sec.gov/Archives/edgar/data/99000101/{ACC.replace('-', '')}/{ACC}-index.htm"
+    ans = answer([AnswerBlock(kind="fact", text="x", citation_labels=["E1"])], [citation("E1", url=GOOD_URL, index_url=index_url)])
+    run(app, serve, ans)
+    assert not app.get("link_button")
+
+
+def test_only_validated_sec_archive_urls_become_links(live_capabilities, app, serve):
     ans = answer(
         [AnswerBlock(kind="fact", text="x", citation_labels=["E1", "E2", "E3"])],
         [

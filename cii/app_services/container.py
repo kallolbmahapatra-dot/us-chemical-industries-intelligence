@@ -10,6 +10,7 @@ from cii.app_services.public_views import PublicReadService
 from cii.app_services.research import ResearchAppService
 from cii.app_services.sessions import VisitorSessionService
 from cii.app_services.status import SystemStatusService, VisitorAdvisory
+from cii.contracts.app_views import ServiceMode
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,8 +46,10 @@ class ServiceContainer:
     # the internal routes, in which case the public routes answer 503.
     public: PublicReadService | None = None
     # Mount the backend's original routes under /api/internal/v1 (not part of the public
-    # contract). Off by default in production (CII_API_INTERNAL_ROUTES_ENABLED).
+    # contract). On by default only for local and test (CII_API_INTERNAL_ROUTES_ENABLED).
     internal_routes_enabled: bool = True
+    # demo: synthetic providers and data; public responses are labelled demo_fixture (ADR-0018).
+    service_mode: ServiceMode = ServiceMode.live
 
 
 __all__ = ["ApiLimits", "ServiceContainer"]
