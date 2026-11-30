@@ -179,12 +179,46 @@ class FilingRollup:
     parsed_ciks: frozenset[str]  # requested issuers linked to a filing whose parse succeeded
 
 
+@dataclass(frozen=True, slots=True)
+class FilingSlice:
+    """Filters of the public filing list beyond ``FilingQuery`` (applied in the store).
+
+    ``index_requested``: ``True`` keeps filings whose index stage was requested (any status but
+    ``not_requested``), ``False`` the others. ``unindexed_processing`` keeps a filing without an index
+    stage only if ``unindexed_processing_of`` gives one of the listed states; filings with an index
+    stage always pass, because their state also depends on the serving index (checked by the caller).
+    """
+
+    forms: tuple[str, ...] | None = None
+    index_requested: bool | None = None
+    unindexed_processing: tuple[str, ...] | None = None
+
+
+def unindexed_processing_of(fetch: StageStatus, parse: StageStatus, validate: StageStatus) -> str:
+    """Processing state of a filing whose index stage was never requested.
+
+    The same rule as ``cii.api.public_v1.mapping.processing`` for such a filing (no index
+    completeness exists for it): failed > in_progress > partial > not_started. The PostgreSQL store
+    evaluates the same rule in SQL.
+    """
+    stages = (fetch, parse, validate)
+    if StageStatus.failed in stages:
+        return "failed"
+    if StageStatus.running in stages:
+        return "in_progress"
+    if StageStatus.succeeded in stages:
+        return "partial"
+    return "not_started"
+
+
 __all__ = [
     "ArchiveUrlBuilder",
     "FilingIssuerRow",
     "FilingProcessingState",
     "FilingRollup",
     "FilingRow",
+    "FilingSlice",
     "FormRollup",
     "HeaderFilerRow",
+    "unindexed_processing_of",
 ]

@@ -385,6 +385,15 @@ class RegistryConformance:
         both = self.filings.form_rollup([ids[ISSUER], ids[CO_ISSUER]])
         assert {r.form: r.issuer_ciks for r in both.forms}["8-K"] == frozenset({ISSUER, CO_ISSUER})
         assert self.filings.form_rollup([]).forms == ()
+        # FilingSlice: index stage requested or not, and the stage-only state of unindexed filings
+        assert [f.accession_number for f in self.filings.page_filings(FilingQuery(), index_requested=True)] == [ACC_10Q]
+        assert self.filings.count_filings(FilingQuery(), index_requested=False) == len(every) - 1
+        self.filings.set_stage_status(filing_id_for(ACC_10K), PipelineStage.fetch, StageStatus.failed)
+        failed = self.filings.page_filings(FilingQuery(), unindexed_processing=["failed"])
+        assert {f.accession_number for f in failed} == {ACC_10K, ACC_10Q}  # indexed filings always pass
+        assert self.filings.count_filings(FilingQuery(), index_requested=False, unindexed_processing=["failed"]) == 1
+        untouched = self.filings.count_filings(FilingQuery(), index_requested=False, unindexed_processing=["not_started"])
+        assert untouched == len(every) - 2
 
     def test_unknown_filings_are_not_found(self) -> None:
         for ref in (filing_id_for("0000000001-26-000001"), "0000000001-26-000001", "not-an-accn"):

@@ -319,6 +319,23 @@ def test_the_same_metric_for_different_issuers_keeps_each_issuers_calculation() 
     assert [b.calculation_id for b in blocks] == ["calc-0", "calc-1", "calc-2"]
 
 
+def test_a_calculated_sentence_without_a_figure_is_not_shown_as_a_calculated_value() -> None:
+    """Live acceptance 2026-11-30 (L05): "Eastman's net income ... is not provided in the evidence [1]",
+    citing Dow's calculation, was displayed as a calculated value with Dow's figure."""
+    markdown = (
+        "**Calculated metrics**\n\n"
+        "- Dow Inc. reported total revenue of USD 39,968.0 million for fiscal year 2025 (FY2025) [1].\n"
+        "- Eastman's net income for fiscal year 2025 is not provided in the evidence (FY2025) [1].\n\n"
+        f"_{DISCLAIMER}_"
+    )
+    envelope = AnswerEnvelope(
+        query_run_id=__import__("uuid").uuid4(), status=RunStatus.completed, answer_markdown=markdown, citations=[],
+        calculations=[], warnings=[], freshness=[], refusal=None, disclaimer=DISCLAIMER, trace_id=None,
+    )
+    blocks, _notes = m.answer_blocks(envelope, {}, {}, {}, calculation_by_citation={1: "calc-dow-revenue"})
+    assert [(b.kind, b.calculation_id) for b in blocks] == [("calculation", "calc-dow-revenue"), ("calculation", None)]
+
+
 # --- dashboard and filing list are counted and paged in the store -----------------------------------
 
 
@@ -333,15 +350,17 @@ class _StorePagedRegistry(FakeFilingRegistry):
     def list_filings(self, q: Any) -> list[Any]:
         raise AssertionError(f"the whole registry was listed: {q}")
 
-    def page_filings(self, q: Any, *, forms: Any = None, offset: int = 0, limit: int = 100) -> list[Any]:
+    def page_filings(self, q: Any, *, offset: int = 0, limit: int = 100, **narrow: Any) -> list[Any]:
         self.calls.append("page")
-        return self._plain.filing_page(issuer_ids=q.issuer_ids, form_families=q.form_families, forms=forms,
-                                       filed_from=q.filing_date_from, filed_to=q.filing_date_to, offset=offset, limit=limit)[1]
+        return self._plain.filing_page(issuer_ids=q.issuer_ids, form_families=q.form_families, filed_from=q.filing_date_from,
+                                       filed_to=q.filing_date_to, offset=offset, limit=limit, **narrow)[1]
 
-    def count_filings(self, q: Any, *, forms: Any = None) -> int:
+    def count_filings(self, q: Any, **narrow: Any) -> int:
         self.calls.append("count")
-        return self._plain.filing_page(issuer_ids=q.issuer_ids, form_families=q.form_families, forms=forms,
-                                       filed_from=q.filing_date_from, filed_to=q.filing_date_to)[0]
+        total = self._plain.filing_page(issuer_ids=q.issuer_ids, form_families=q.form_families, filed_from=q.filing_date_from,
+                                        filed_to=q.filing_date_to, **narrow)[0]
+        assert total is not None
+        return total
 
     def form_rollup(self, issuer_ids: Any) -> Any:
         self.calls.append("rollup")
@@ -384,7 +403,8 @@ def test_the_dashboard_and_filing_list_are_counted_and_paged_in_the_store() -> N
         assert coverage["10-K"] == (3, 1, 3) and coverage["10-Q"] == (3, 0, 3) and coverage["8-K"] == (3, 0, 3)
         assert [f["form"] for f in dash["latest_filings"]][:3] == ["8-K", "8-K", "8-K"]  # newest first, S-1 left out
         assert "rollup" in paged.calls and "page" in paged.calls
-        for query in ("limit=4", "limit=4&cursor=o4", "form=10-K", f"cik={READY[1]}"):
+        for query in ("limit=4", "limit=4&cursor=o4", "form=10-K", f"cik={READY[1]}", "processing=not_started&limit=4",
+                      "processing=not_started&limit=4&cursor=o4", "processing=complete&processing=not_started&form=10-K"):
             listed = store_client.get(f"{API}/filings?{query}").json()["data"]
             assert listed == plain_client.get(f"{API}/filings?{query}").json()["data"], query
         first = store_client.get(f"{API}/filings?limit=4").json()["data"]

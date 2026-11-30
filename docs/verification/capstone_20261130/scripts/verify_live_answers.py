@@ -75,7 +75,7 @@ def nows(s: str | None) -> str:
 def table_cells_in_order(excerpt: str, document: str) -> bool:
     """A table-row excerpt (``| a | b |``) is serialized by the chunker; its cells must occur in order."""
     cells = [nows(c) for c in excerpt.split("|") if nows(c)]
-    if len(cells) < 2:
+    if not cells:  # a one-cell row ("| text |") is checked like any other
         return False
     text, pos = nows(document), 0
     for cell in cells:

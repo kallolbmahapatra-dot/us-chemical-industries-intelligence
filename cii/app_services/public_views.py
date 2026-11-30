@@ -45,7 +45,7 @@ from cii.contracts.jobs import JobStatusView
 from cii.ingestion.api import ChunkQuery, ChunkTextReader
 from cii.platform.jobs.queue import JobQueue
 from cii.registry.api import ArtifactRegistry, FilingRegistry
-from cii.registry.models import FilingRollup, FormRollup
+from cii.registry.models import FilingRollup, FormRollup, unindexed_processing_of
 from cii.xbrl.api import FactService
 
 _log = logging.getLogger(__name__)
@@ -208,14 +208,18 @@ class PublicReadService:
         forms: Sequence[str] | None = None,
         filed_from: date | None = None,
         filed_to: date | None = None,
+        index_requested: bool | None = None,
+        unindexed_processing: Sequence[str] | None = None,
         offset: int = 0,
         limit: int = 100,
-    ) -> tuple[int, list[Filing]]:
-        """``(total, page)`` of ``filings`` limited to exact ``forms``, counted and paged in the store.
+        with_total: bool = True,
+    ) -> tuple[int | None, list[Filing]]:
+        """``(total, page)`` of ``filings`` narrowed by the ``FilingSlice`` filters, in the store.
 
         Live acceptance 2026-11-30: listing every registered filing (27,981 on production) to show
         one page ran the 512 MiB instance out of memory. Registries without store-side paging
-        (test doubles) are paged here from ``filings``, with the same result.
+        (test doubles) are paged here from ``filings``, with the same result. ``total`` is ``None``
+        when ``with_total`` is false.
         """
         query = FilingQuery(
             issuer_ids=list(issuer_ids),
@@ -223,16 +227,20 @@ class PublicReadService:
             filing_date_from=filed_from,
             filing_date_to=filed_to,
         )
+        narrow = {"forms": forms, "index_requested": index_requested, "unindexed_processing": unindexed_processing}
         page = getattr(self._filings, "page_filings", None)
         count = getattr(self._filings, "count_filings", None)
         if page is not None and count is not None:
-            return int(count(query, forms=forms)), list(page(query, forms=forms, offset=offset, limit=limit))
-        rows = self.filings(
-            issuer_ids=issuer_ids, form_families=form_families, filed_from=filed_from, filed_to=filed_to
-        )
-        if forms is not None:
-            rows = [f for f in rows if f.form in set(forms)]
-        return len(rows), rows[offset : offset + limit]
+            total = int(count(query, **narrow)) if with_total else None
+            return total, list(page(query, offset=offset, limit=limit, **narrow))
+        rows = [
+            f
+            for f in self.filings(
+                issuer_ids=issuer_ids, form_families=form_families, filed_from=filed_from, filed_to=filed_to
+            )
+            if _in_slice(f, forms, index_requested, unindexed_processing)
+        ]
+        return (len(rows) if with_total else None), rows[offset : offset + limit]
 
     def filing_rollup(self, issuer_ids: Sequence[UUID]) -> FilingRollup:
         """Per-form dashboard counts over the filings linked to ``issuer_ids`` (see ``FilingRollup``)."""
@@ -383,6 +391,26 @@ class PublicReadService:
         except CIIError:
             return []
 
+
+
+def _in_slice(
+    f: Filing,
+    forms: Sequence[str] | None,
+    index_requested: bool | None,
+    unindexed_processing: Sequence[str] | None,
+) -> bool:
+    """``FilingSlice`` semantics on a ``Filing`` (registries without store-side paging)."""
+    stages = f.stage_status
+    requested = stages.index is not StageStatus.not_requested
+    if forms is not None and f.form not in forms:
+        return False
+    if index_requested is not None and requested != index_requested:
+        return False
+    return (
+        unindexed_processing is None
+        or requested
+        or unindexed_processing_of(stages.fetch, stages.parse, stages.validate) in unindexed_processing
+    )
 
 __all__ = [
     "PREFERRED_CHUNKERS",

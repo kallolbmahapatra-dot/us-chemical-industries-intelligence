@@ -145,12 +145,41 @@ class PlanningInputs:
 
     @property
     def targets(self) -> list[IssuerRef]:
+        """The named issuers of the selection, or the whole selection when none is named.
+
+        A selected issuer also counts as named when the question uses its distinctive first name word
+        ("Compare Dow and Eastman" with EASTMAN CHEMICAL CO selected): catalogue matching needs the
+        full name, and a deregistered namesake ("EASTMAN CO") can hold the short one. Live acceptance
+        2026-11-30 (L05): only Dow was recognized, so the fallback plan dropped selected Eastman.
+        Only selected issuers are considered, so this never widens the scope.
+        """
         in_scope = {ref.issuer_id for ref in self.scope}
         named = [ref for ref in self.mentions if ref.issuer_id in in_scope]
+        if named:
+            words = set(_NAME_WORD.findall(self.question.lower()))
+            named += [ref for ref in self.scope if _short_name(ref.name) in words]
         unique: dict[UUID, IssuerRef] = {}
         for ref in named or self.scope:
             unique.setdefault(ref.issuer_id, ref)
         return list(unique.values())
+
+
+_NAME_WORD = re.compile(r"[a-z0-9]+")
+# Words that do not identify a company on their own (legal forms and common name words).
+_GENERIC_NAME_WORDS = frozenset({
+    "the", "inc", "corp", "corporation", "co", "company", "companies", "ltd", "limited", "plc", "llc",
+    "lp", "nv", "sa", "ag", "se", "holdings", "holding", "group", "international", "industries",
+    "industrial", "chemical", "chemicals", "american", "national", "united", "global", "resources",
+    "partners", "products", "materials", "technologies", "solutions", "new", "us", "usa",
+})
+
+
+def _short_name(name: str) -> str | None:
+    """First distinctive word of a company name (``None`` when it has none of 3+ letters)."""
+    for word in _NAME_WORD.findall(name.lower()):
+        if word not in _GENERIC_NAME_WORDS and len(word) >= 3 and not word.isdigit():
+            return word
+    return None
 
 
 def detect_metrics(question: str, keyword_map: Mapping[str, Sequence[str]]) -> list[str]:

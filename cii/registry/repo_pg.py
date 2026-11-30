@@ -50,7 +50,14 @@ from cii.contracts.filing import (
 from cii.contracts.sec_payloads import HeaderFiler
 from cii.platform.db import TransactionalDatabase
 from cii.registry.archive import SELECTION_BASIS
-from cii.registry.models import FilingIssuerRow, FilingRollup, FilingRow, FormRollup, HeaderFilerRow
+from cii.registry.models import (
+    FilingIssuerRow,
+    FilingRollup,
+    FilingRow,
+    FilingSlice,
+    FormRollup,
+    HeaderFilerRow,
+)
 from cii.registry.repo import ArtifactUnit, FilingUnit, artifact_sort_key
 
 # --- JSON columns ------------------------------------------------------------------------------
@@ -202,7 +209,17 @@ _QUERY_FILINGS = text(
 )
 # Paging and counting for the public filing list and the dashboard (live acceptance 2026-11-30:
 # loading all 27,981 registered filings per request exhausted the 512 MiB instance).
-_FORMS_FILTER = "AND (CAST(:forms AS text[]) IS NULL OR f.form = ANY(CAST(:forms AS text[]))) "
+_FORMS_FILTER = (
+    "AND (CAST(:forms AS text[]) IS NULL OR f.form = ANY(CAST(:forms AS text[]))) "
+    "AND (CAST(:index_requested AS boolean) IS NULL "
+    "OR (f.index_status <> 'not_requested') = CAST(:index_requested AS boolean)) "
+    # cii.registry.models.unindexed_processing_of, in SQL (a filing without an index stage)
+    "AND (CAST(:unindexed AS text[]) IS NULL OR f.index_status <> 'not_requested' OR (CASE "
+    "WHEN 'failed' IN (f.fetch_status, f.parse_status, f.validate_status) THEN 'failed' "
+    "WHEN 'running' IN (f.fetch_status, f.parse_status, f.validate_status) THEN 'in_progress' "
+    "WHEN 'succeeded' IN (f.fetch_status, f.parse_status, f.validate_status) THEN 'partial' "
+    "ELSE 'not_started' END) = ANY(CAST(:unindexed AS text[]))) "
+)
 _PAGE_FILINGS = text(
     f"SELECT {_F_COLUMNS} FROM cii.filing f WHERE {_FILING_FILTER}{_FORMS_FILTER}"
     "ORDER BY f.filing_date DESC, f.accession_number DESC "
@@ -432,14 +449,12 @@ class _PostgresFilingUnit:
         params = {**_query_params(q), "limit": q.limit}
         return [_filing_row(r) for r in self._c.execute(_QUERY_FILINGS, params).mappings().all()]
 
-    def page(
-        self, q: FilingQuery, forms: Sequence[str] | None, offset: int, limit: int
-    ) -> list[FilingRow]:
-        params = {**_query_params(q), "forms": _forms(forms), "limit": limit, "offset": offset}
+    def page(self, q: FilingQuery, s: FilingSlice, offset: int, limit: int) -> list[FilingRow]:
+        params = {**_query_params(q), **_slice_params(s), "limit": limit, "offset": offset}
         return [_filing_row(r) for r in self._c.execute(_PAGE_FILINGS, params).mappings().all()]
 
-    def count(self, q: FilingQuery, forms: Sequence[str] | None) -> int:
-        params = {**_query_params(q), "forms": _forms(forms)}
+    def count(self, q: FilingQuery, s: FilingSlice) -> int:
+        params = {**_query_params(q), **_slice_params(s)}
         return int(self._c.execute(_COUNT_FILINGS, params).scalar_one())
 
     def rollup(self, issuer_ids: Sequence[UUID]) -> FilingRollup:
@@ -474,8 +489,12 @@ def _query_params(q: FilingQuery) -> dict[str, Any]:
     }
 
 
-def _forms(forms: Sequence[str] | None) -> list[str] | None:
-    return list(forms) if forms is not None else None
+def _slice_params(s: FilingSlice) -> dict[str, Any]:
+    return {
+        "forms": list(s.forms) if s.forms is not None else None,
+        "index_requested": s.index_requested,
+        "unindexed": list(s.unindexed_processing) if s.unindexed_processing is not None else None,
+    }
 
 
 class PostgresFilingStore:
