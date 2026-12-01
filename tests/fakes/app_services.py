@@ -12,9 +12,10 @@ import uuid
 from collections.abc import Callable, Sequence
 from datetime import UTC, date, datetime
 from decimal import Decimal
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
+from cii.app_services.sessions import InMemorySessionRepository, SessionRecord
 from cii.contracts.agent import DISCLAIMER, AnswerEnvelope, ResearchRequest
 from cii.contracts.app_views import (
     CatalogueSearch,
@@ -257,6 +258,42 @@ class FakeAgent:
             on_progress(ProgressEvent(stage=ProgressStage.writing, state="completed",
                                       elapsed_ms=2))
         return envelope(req.query_run_id)
+
+
+class VanishingSessionRepository(InMemorySessionRepository):
+    """A session store in which a session is deleted while a request is using it.
+
+    This is what the visitor-history retention of ADR-0020 looks like to a request that waited for
+    a deleting batch: the row was there when the request read it and is gone when it writes.
+    ``delete_after = "read"`` deletes the session right after the next lookup by token (so the
+    request's activity update finds no row); ``"write"`` deletes it right after the next successful
+    write (so a later write of the same request finds no row). It applies once.
+    """
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.delete_after: Literal["read", "write"] | None = None
+
+    def _delete(self, session_id: UUID) -> None:
+        with self._lock:
+            self._by_id.pop(session_id, None)
+        self.delete_after = None
+
+    def by_user_ref(self, user_ref: str) -> SessionRecord | None:
+        record = super().by_user_ref(user_ref)
+        if record is not None and self.delete_after == "read":
+            self._delete(record.session_id)
+        return record
+
+    def save(self, record: SessionRecord) -> bool:
+        saved = super().save(record)
+        if saved and self.delete_after == "write":
+            self._delete(record.session_id)
+        return saved
+
+    def count(self) -> int:
+        with self._lock:
+            return len(self._by_id)
 
 
 class FakeQueryRunQuery:

@@ -56,6 +56,34 @@ def test_open_resolve_select_and_expire_as_the_ui_role(pg_db: PgDatabase) -> Non
         database.dispose()  # type: ignore[attr-defined]
 
 
+def test_a_write_to_a_deleted_session_reports_it_and_never_recreates_the_row(
+    pg_db: PgDatabase,
+) -> None:
+    """The UPDATE of a session that was deleted (visitor-history retention, ADR-0020) matches no
+    row. The repository reports that; the service refuses the request; nothing is inserted."""
+    service, database = _service(pg_db, FixedClock(NOW))
+    repository = PostgresSessionRepository(database)  # type: ignore[arg-type]
+    engine = pg_db.engine()
+    try:
+        opened = service.open(accepted=True, advisory_version="advisory.v1")
+        assert repository.save(opened.record) is True
+        with engine.begin() as connection:  # the UI role cannot delete; retention's role can
+            connection.execute(text("DELETE FROM cii.chat_session"))
+
+        assert repository.save(opened.record) is False
+        with pytest.raises(SessionAccessError) as refused:
+            service.update_selection(opened.record, [uuid4()], QueryFilters())
+        assert refused.value.reason == "session_invalid"
+        with pytest.raises(SessionAccessError):
+            service.resolve(opened.token)
+        service.close(opened.record)  # nothing left to close: not an error
+        with engine.connect() as connection:
+            assert connection.execute(text("SELECT count(*) FROM cii.chat_session")).scalar_one() == 0
+    finally:
+        engine.dispose()
+        database.dispose()  # type: ignore[attr-defined]
+
+
 def test_the_database_holds_no_token_and_records_the_advisory(pg_db: PgDatabase) -> None:
     clock = FixedClock(NOW)
     service, database = _service(pg_db, clock)

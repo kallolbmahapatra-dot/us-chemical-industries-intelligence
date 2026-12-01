@@ -6,12 +6,14 @@ infrastructure's logging and retention have been verified.
 
 ## 1. Headline findings
 
-1. **Retention is not enforced.** The sealed data model (`E_DATA_MODEL.md` section 7) assigns every deletion rule to a daily
-   `retention_gc` job: visitor sessions, questions, steps and answer evidence 30 days after last activity (decision D-24, still
-   open), SEC request log 30 days, ingestion events and jobs 90 days, model usage ledger 180 days, superseded derived artifacts
-   14 days. The job type exists in the contracts, but **the backend has no handler for it** (`cii/app_services/jobs.py`: "Not
-   handled in this phase ... `retention_gc`"), and nothing schedules it. Until it exists, records accumulate with no end date,
-   and the visitor advisory's "proposed 30 days" is not true of the running system. **This blocks public launch.**
+1. **The 3-day visitor policy is approved, but production enforcement is not deployed.** ADR-0020 approves
+   deletion of visitor sessions and associated UI research history after 3 days of inactivity. The feature branch
+   now contains a bounded PostgreSQL cleanup service, a worker handler, and an operator CLI. The CLI defaults to
+   SELECT-only preview; deletion requires `--apply` plus an exact confirmation phrase. The feature is not merged
+   or deployed, and no production cleanup has run. Render's current Free service has no background worker or cron
+   resource; therefore automatic daily execution is not configured. Do not add a paid resource or keep-awake monitor
+   to work around that limitation. Other categories remain proposals: SEC request log 30 days, ingestion events/jobs
+   90 days, model usage ledger 180 days, and superseded derived artifacts 14 days.
 2. **Provider logging and retention are unverified** for the hosting platform, Supabase, Qdrant Cloud and the IIT services.
 3. **Backups copy visitor records** and so carry the same retention duty (`BACKUP_AND_RECOVERY.md`).
 
@@ -52,25 +54,56 @@ statement and carries `verification` flags that are all `false`.
 Until these are answered, the visitor advisory says only that these parties "may process" the network address and request details
 and that CII "has not yet verified" it. That wording is accurate and is kept.
 
-## 5. Retention: what must exist before launch (owner decisions D-1 and D-2)
+## 5. Retention: approved visitor-history policy and implementation status
 
-Two ways to enforce a retention period; the owner chooses one and the choice is recorded as an ADR.
+ADR-0020 approves **3 days after last activity** for visitor sessions and associated UI research history only:
+`chat_session`, UI-origin `query_run`, and their `query_step` / `answer_evidence` children.
 
-| Option | What | Effort | Risk |
-|---|---|---|---|
-| **A (recommended)** | Implement the `retention_gc` handler as designed (a reviewed backend change with tests) and schedule it daily; deploy the worker | a backend change plus the worker's cost | follows the sealed design; also covers logs, ledgers and derived artifacts |
-| **B (interim)** | A reviewed, owner-approved SQL statement run on a schedule (for example Supabase's scheduled jobs) that redacts or deletes only visitor records past the approved period | small | not the sealed design; covers visitor data only; must be kept in step with the schema |
+The current hardening branch implements (source of truth: `cii/platform/retention.py`):
 
-Whichever is chosen, before launch:
+- **Eligibility, identical for preview and apply.** A session is eligible when it is anonymous (`user_ref` starts with `anon:`), `last_active_at <= cutoff` (run start minus 3 days) and none of its query runs is protected: a non-UI run, a running run, a run created or completed after the cutoff, an evaluation-linked run, or a run referenced by `evaluation_result` or by `model_usage_ledger`. A protected session is retained whole. A UI run is deleted only with an eligible session; **UI runs without a session (`session_id IS NULL`) are out of scope and never deleted** (ADR-0020 covers history associated with a qualifying session).
+- **No out-of-scope row is deleted or rewritten.** The foreign keys into the deleted tables are: `query_step` and `answer_evidence` (cascade; in scope), `evaluation_result` (no action; its runs are protected), `model_usage_ledger.query_run_id` (`ON DELETE SET NULL`; its runs are protected, because ADR-0020 leaves the ledger unchanged) and `query_run.session_id` (`ON DELETE SET NULL`; a session is deleted only when no query run references it). The application writes no ledger rows today, so the ledger rule costs nothing now; if a future writer links UI runs to the ledger, those sessions are retained and show up in `retained_sessions` until the owner decides the ledger's own retention.
+- **Least privilege.** The job runs as `cii_worker`. That role cannot see evaluation-linked runs (row-level security) or `evaluation_result` (no privilege), so the protection check is the `SECURITY DEFINER` function `cii.visitor_retention_session_protected(uuid)` of **migration 0019**, executable by `cii_worker` only; the migration refuses to finish unless the function's owner also owns the tables it reads. **Migration 0019 must be applied (with the usual backup, rehearsal and owner approval) before the job can run; without it every run fails closed** (the function does not exist).
+- **Bounded, concurrency-safe batches of whole sessions** (default 100, maximum 1,000 sessions and runs per transaction): lock eligible sessions `FOR UPDATE SKIP LOCKED`, re-check them under the lock, choose the sessions whose runs fit in the batch (whole sessions, in order; the first is always taken, so a session with more runs than the batch size gets a batch of its own), lock every UI run of the chosen sessions (`SKIP LOCKED`), re-check those sessions once more (with the runs locked, no new evaluation or ledger reference can be added), then delete each session together with all of its runs (steps and evidence cascade). **A session and its history are deleted in one transaction or not at all**: a session with a run the batch could not lock is left untouched, runs included, for a later run, and a batch that deleted a session's runs but could not delete the session raises and rolls back. So a session that is kept (it became active or protected in the meantime, or the run stopped part-way) never has part of its history missing. A session a visitor is touching is skipped, and once that update has committed the session is recent and is kept. A visitor request that arrives while a batch holds its session waits on its activity update; if the batch deletes the session, the update matches no row, the session repository reports it and the request is refused as an invalid session (401 `SESSION_INVALID` on the internal routes, 410 `SESSION_EXPIRED` on the public API) before any research run starts, any model is called or anything is stored. If the batch rolls back, the request proceeds on the surviving session. A query run also cannot be inserted for a deleted session (foreign key), so no orphan run can exist.
+- **Audit in the same transaction.** Each batch writes its `gc` event (counts, cutoff, policy, batch number, job id; no visitor content) in the transaction that deletes; if the audit write fails the batch rolls back. A summary event follows the last batch (with `batches` and `retained_chat_session`); if it fails the run raises, while committed batches keep their own events. A run is identified by `job_id` and `cutoff` (batch numbers restart at 1 on every run). Dry-run is SELECT-only, inside a `READ ONLY` transaction, and writes nothing. Every batch pins `READ COMMITTED`, so a database or role default cannot change the locking semantics.
+- **Retained sessions are reported.** Preview and apply report `retained_sessions`: anonymous sessions past the cutoff kept because they are protected or still in use. Non-zero means some visitor history is held longer than 3 days (for example behind a run left `running` by a crash; there is no sweeper for those, and changing that would be a new rule needing owner approval).
+- **Sessions a run could not take are reported too.** An apply run reports `pending_sessions` (`pending_chat_session` in its summary event): sessions that were still eligible when it ended, because another transaction held the session row or one of its runs while the run was there. They are left whole and the next run takes them. After a run, `retained_sessions` plus `pending_sessions` is every anonymous session past the cutoff that still exists; "deleted N, retained 0" alone does not mean nothing older than 3 days is left.
+- `python -m cii.cli.retention`: preview by default. Apply requires `--apply --confirm "DELETE VISITOR HISTORY OLDER THAN 3 DAYS"`. Invalid confirmation or batch size is refused before the application connects to anything. Errors print only the exception type; a failed apply also says that committed batches stay deleted with their own audit events and that a rerun is safe.
+- `retention_gc` worker handler: an omitted `dry_run` is a preview; deletion needs the JSON boolean `"dry_run": false` in the stored payload. Any other value the payload model accepts (`0`, `"false"`, `"no"`) is a preview as well. Nothing enqueues this job automatically, and the web role cannot enqueue it (row-level security). The payload model's own default is still `false` (the sealed contract is unchanged), so code that enqueues this job must spell the flag out; the handler does not rely on the default.
 
-- [ ] The retention period is approved (the sealed proposal is 30 days after last activity; D-24 is open).
-- [ ] The mechanism is deployed and **shown to work** on a test database: rows older than the period are gone, rows within it are untouched.
-- [ ] A backup rotation deletes dumps older than the period.
-- [ ] The advisory's retention statement matches what the system does, and its `verification.retention_policy_approved` flag is set only then.
+| State | Status |
+|---|---|
+| Implemented in source (this branch) | yes |
+| Tested on disposable PostgreSQL as `cii_worker` | yes (`tests/integration/test_visitor_retention_pg.py`; the visitor-request race on two connections in `tests/integration/test_visitor_retention_race_pg.py`) |
+| Merged into `main` | no |
+| Migration 0019 applied to production | no |
+| Deployed / enabled in production | no (no worker or scheduler exists on Render Free) |
+| Executed against production data | **never** |
 
-This branch did **not** implement either option: it changes what data is kept and for how long, which is an owner decision, and
-the handler is backend scope.
+**Known limitations (accepted for review, not hidden):**
 
+- Preview and apply each compute their cutoff from their own start time; an apply run later than the reviewed preview can delete sessions that became eligible in between (all of them still past 3 days).
+- With `CII_API_SESSION_TTL_HOURS` above 72, a visitor whose session a batch deletes while their request waits is told that the session is no longer valid and must start a new one; the request does nothing else. With the default 24 hours an eligible session's token is already refused, so this cannot happen. The research agent itself still returns an answer when its run row cannot be stored (its existing contract, unchanged here); the session gate is what stops a request for a deleted session before the agent is reached.
+- The cutoff is computed from the clock of the machine that runs the job, and `last_active_at` from the web service's clock. The operator must run the CLI from a machine with a correct clock: a clock running ahead shortens the effective period by that much, and one running three days or more ahead makes sessions in current use eligible (a request already past the session gate could then lose its session while its answer is being written). The preview prints the cutoff it used; check it before applying.
+- An evaluation result or ledger row cannot be added for a run while a batch holds it locked; one committed between the session re-check and the run lock is caught by the second re-check (tested). One still being written when the batch reaches the run (not committed) makes the batch leave that whole session for a later run (tested).
+- A batch holds at most the batch size in runs, except that one session's runs are never split: a session with more runs than the batch size is deleted in a single transaction of its own size.
+- Each batch scans `chat_session` (no index on `last_active_at`) and calls the protection function per candidate. At the current scale this is cheap; at a much larger scale a statement timeout would fail the run closed. `model_usage_ledger.query_run_id` and `evaluation_result.query_run_id` have no index either, which costs nothing while the ledger is empty and would slow the function once a ledger writer exists.
+- Batches are taken in a fixed order and a batch error ends the run. A session whose deletion fails every time (for example one so large that its transaction exceeds the statement timeout) would stop every run at the same place until it is dealt with by hand.
+- The protection function is correct only while its owner is exempt from row-level security on the tables it reads. Migration 0019 checks that once, when it is applied. Any later DDL that changes the owner of `query_run`, `evaluation_result` or `model_usage_ledger`, or sets `FORCE ROW LEVEL SECURITY` on them, must re-check it first: the function would then see fewer rows and report a protected session as unprotected.
+- Anything that runs the job worker runs queued `retention_gc` jobs: `python -m cii.cli.worker` (the image's `worker` role; not deployed on Render Free) and the unused job-drain helper `_drain_jobs` in `cii/deploy/bootstrap_role.py`. Such a job deletes only with `"dry_run": false`. **Before a worker is ever started against production, check `cii.ingestion_job` for queued `retention_gc` rows**: this has not been checked, and a queued row with `"dry_run": false` would be applied by the first worker that leases it.
+
+**Execution limitation:** no automatic scheduler is configured. Render Free has no worker or cron resource, and the current deployment must not be kept awake with monitoring traffic. The operator CLI can be run from an approved environment with the worker database role. An automated daily trigger remains a separate operational gap.
+
+Before production cleanup:
+
+- [x] Owner approval: 3-day visitor-history period (ADR-0020).
+- [ ] CI passes the disposable-PostgreSQL tests for cutoff, protected records, cascade deletion, concurrency, audit atomicity, batch restartability and idempotence.
+- [ ] Migration 0019 rehearsed on a disposable restored copy, backed up and approved before it is applied to production.
+- [ ] Operator reviews a production dry-run count report before the first apply.
+- [ ] Backup retention is separately reconciled with the same 3-day policy; provider-managed backup/log retention remains unverified.
+- [ ] Visitor advisory wording and its verification flag are updated only after the deployed mechanism and provider/backup retention are verified.
+
+No production records have been deleted by this change.
 ## 6. Platform log retention: actions for the operator
 
 - [ ] Find the platform's log retention and whether request logs can be shortened. Record it here: ______.

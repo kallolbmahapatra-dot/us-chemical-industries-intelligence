@@ -131,13 +131,16 @@ itself, and the deployment does not run them.
 **Review procedure (before approval):**
 
 1. `db/migrations/sql/0001` to `0014` are byte-identical copies of the sealed v0.9.3 DDL (a test compares the bytes);
-   review only `0015_backend_runtime_additions`, `0016_reference_location_codes_us`, `0017_read_model_view_privileges` and
+   review only `0015_backend_runtime_additions`, `0016_reference_location_codes_us`, `0017_read_model_view_privileges`,
    `0018_reference_location_codes_foreign` (reference data only: 253 SEC EDGAR Canadian-province and country codes inserted
-   with `ON CONFLICT (code) DO NOTHING`; no existing row changes).
-2. Note that `0016` and `0018` are forward-only and the down scripts of `0014`, `0015` and `0017` are development-only: on a live database the
+   with `ON CONFLICT (code) DO NOTHING`; no existing row changes) and `0019_visitor_retention_protection` (one
+   `SECURITY DEFINER` function executable by `cii_worker` only, which the ADR-0020 visitor-history retention job needs; no
+   table, row or privilege on a table changes; `DATA_RETENTION_AND_LOGGING.md` section 5).
+2. Note that `0016` and `0018` are forward-only and the down scripts of `0014`, `0015`, `0017` and `0019` are development-only: on a live database the
    rollback is a **restore from backup** (`ROLLBACK_PROCEDURE.md` section 4), so a tested backup is a precondition of the run.
 3. Run the migrations against a **disposable** Supabase project or the local stack first (the local stack in section 1 applies
-   them to head `0018`; `0018` has been applied only to local and CI disposable databases).
+   them to head `0019`; `0018` is applied in production, `0019` only to local and CI disposable databases and needs its
+   own approval).
 4. Take a backup first (`BACKUP_AND_RECOVERY.md`).
 
 **Run (after approval):**
@@ -164,8 +167,12 @@ both variables afterwards. Check with `alembic current`.
 * The production database was migrated to `0017` as `cii_migrator` through the Supabase SQL API (`SET ROLE cii_migrator`,
   the same SQL files, and the `cii_meta.alembic_version` row Alembic writes), so later `alembic upgrade` runs continue from
   `0017`. The `cii_app`, `cii_worker` and `cii_migrator` passwords must match the URLs configured on the service.
-* `0018` (PR #31) has **not** been applied to production. It must be applied, with the procedure above, before the census
-  bootstrap: without it foreign-incorporated issuers are reported as "domicile not determined" instead of foreign.
+* `0018` (PR #31) had to be applied, with the procedure above, before the census bootstrap: without it
+  foreign-incorporated issuers are reported as "domicile not determined" instead of foreign. It has since been applied:
+  the read-only production audit of 2026-12-01 records schema revision 0018
+  (`docs/verification/resource_hardening_20261201/RESOURCE_HARDENING_BASELINE.md`).
+* `0019` has **not** been applied to production. It needs its own approval, backup and rehearsal, and the
+  visitor-history retention job cannot run without it (`DATA_RETENTION_AND_LOGGING.md` section 5).
 
 ### Loading the corpus (the `bootstrap` role)
 
@@ -279,8 +286,9 @@ owns a domain:
 These are owner decisions (ADR-0017 D-01) and are listed in `PHASE_HOSTING_OPEN_ISSUES_AND_OWNER_DECISIONS.md`:
 
 1. The visitor advisory text is approved (it is a draft; `verification.*` are all `false`).
-2. **Retention enforcement exists and is verified.** The code has no `retention_gc` handler, so stored questions are not
-   being redacted after any period. This blocks launch (`DATA_RETENTION_AND_LOGGING.md`).
+2. **Production retention is not yet enforced.** The `retention_gc` handler and operator CLI are implemented, but migration
+   0019 has not been applied to production and no production worker or approved scheduler is configured. No cleanup has run.
+   This blocks launch (`DATA_RETENTION_AND_LOGGING.md`).
 3. Each provider's logging and retention terms (platform, Supabase, Qdrant, IIT) are obtained in writing and the advisory
    states them accurately. Do not claim that no visitor data is collected.
 4. G1 passed (IIT reachable), G6 done, G7 passed, a backup was restored once in a test (`BACKUP_AND_RECOVERY.md`), and a

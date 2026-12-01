@@ -39,6 +39,7 @@ from tests.fakes.app_services import (
     FakeFilingRegistry,
     FakeMetrics,
     FakeQueryRunQuery,
+    VanishingSessionRepository,
     catalogue_entry,
 )
 
@@ -53,9 +54,10 @@ class Harness:
         agent: FakeAgent | None = None,
         limits: ApiLimits | None = None,
         questions_per_hour: int = 20,
+        session_repo: InMemorySessionRepository | None = None,
     ) -> None:
         self.clock = FixedClock(NOW)
-        self.session_repo = InMemorySessionRepository()
+        self.session_repo = session_repo or InMemorySessionRepository()
         self.advisory = VisitorAdvisory.load()
         self.sessions = VisitorSessionService(
             self.session_repo,
@@ -230,6 +232,41 @@ def test_an_expired_or_closed_session_is_refused(harness: Harness) -> None:
         harness.client.get("/api/internal/v1/sessions/current", headers=harness.headers(token)).status_code
         == 401
     )
+
+
+def test_a_session_deleted_while_a_request_waits_for_it_is_refused_and_starts_no_research() -> None:
+    """Visitor-history retention (ADR-0020) deletes a session between a request's lookup and its
+    activity update. The request is refused like any invalid session; no research run starts."""
+    repository = VanishingSessionRepository()
+    h = Harness(session_repo=repository)
+    try:
+        token = h.open_session()["session_token"]
+        repository.delete_after = "read"
+        refused = h.client.post(
+            "/api/internal/v1/research",
+            json={"question": "What are Dow's risk factors?"},
+            headers=h.headers(token),
+        )
+        assert refused.status_code == 401, refused.text
+        assert refused.json()["error"]["code"] == "SESSION_INVALID"
+        assert h.agent.requests == []  # the agent was never asked
+        assert repository.count() == 0  # and the session was not brought back
+        again = h.client.get("/api/internal/v1/sessions/current", headers=h.headers(token))
+        assert again.status_code == 401
+
+        # Deleted after the activity update: the request's own later write is refused as well.
+        token = h.open_session()["session_token"]
+        repository.delete_after = "write"
+        selection = h.client.put(
+            "/api/internal/v1/sessions/current/selection",
+            json={"issuer_ciks": [DOW_CIK], "filters": {}},
+            headers=h.headers(token),
+        )
+        assert selection.status_code == 401, selection.text
+        assert selection.json()["error"]["code"] == "SESSION_INVALID"
+        assert repository.count() == 0
+    finally:
+        h.runner.shutdown()
 
 
 def test_catalogue_reads_are_public_and_paginated(harness: Harness) -> None:

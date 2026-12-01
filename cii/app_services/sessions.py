@@ -19,6 +19,11 @@ Rules implemented here:
 * The selection holds at most five issuers (D-35; DDL CHECK) and is validated by the caller.
 * Tokens are compared only through their keyed hash; a malformed token is refused without a
   database lookup.
+* A session row can disappear between a request's read and its write: the visitor-history
+  retention of ADR-0020 deletes eligible sessions, and a request's activity update waits for a
+  retention batch that holds the row. ``SessionRepository.save`` therefore reports whether the row
+  still exists and never re-creates it, and a request whose session is gone is refused with
+  ``session_invalid`` exactly like an unknown token. It is never served as if the session existed.
 
 The HMAC key is a deployment secret (``CII_SESSION_HMAC_KEY``). Without it, the composition root
 uses a random per-process key outside production (sessions then end with the process) and refuses
@@ -112,7 +117,12 @@ class SessionRepository(Protocol):
 
     def by_id(self, session_id: UUID) -> SessionRecord | None: ...
 
-    def save(self, record: SessionRecord) -> None: ...
+    def save(self, record: SessionRecord) -> bool:
+        """Update the stored session; ``False`` when its row no longer exists.
+
+        Never inserts: a session deleted since it was read (retention, ADR-0020) stays deleted.
+        """
+        ...
 
 
 class InMemorySessionRepository:
@@ -139,9 +149,12 @@ class InMemorySessionRepository:
         with self._lock:
             return self._by_id.get(session_id)
 
-    def save(self, record: SessionRecord) -> None:
+    def save(self, record: SessionRecord) -> bool:
         with self._lock:
+            if record.session_id not in self._by_id:
+                return False
             self._by_id[record.session_id] = record
+            return True
 
 
 _SESSION_COLUMNS = (
@@ -183,9 +196,12 @@ class PostgresSessionRepository:
                 self._parameters(record),
             )
 
-    def save(self, record: SessionRecord) -> None:
+    def save(self, record: SessionRecord) -> bool:
+        # The UPDATE waits for a transaction that holds the row (a retention batch locks the
+        # sessions it is about to delete). If that transaction deleted the row, the UPDATE matches
+        # nothing: the row count is the only sign, so it is returned and never ignored.
         with self._database.transaction() as connection:
-            connection.execute(
+            updated = connection.execute(
                 text(
                     "UPDATE cii.chat_session SET status = :status, "
                     "selected_issuer_ids = CAST(:selected AS uuid[]), "
@@ -194,7 +210,8 @@ class PostgresSessionRepository:
                     "advisory_accepted_at = :advisory_accepted_at WHERE session_id = :session_id"
                 ),
                 self._parameters(record),
-            )
+            ).rowcount
+        return updated == 1
 
     def by_user_ref(self, user_ref: str) -> SessionRecord | None:
         with self._database.transaction() as connection:
@@ -268,6 +285,15 @@ class VisitorSessionService:
         digest = hmac.new(self._key, token.encode(), hashlib.sha256).hexdigest()
         return _USER_REF_PREFIX + digest
 
+    def _save(self, record: SessionRecord) -> None:
+        """Write ``record``; refuse the request when the session row no longer exists.
+
+        The row was there when this request read it. If it is gone now (deleted by the retention
+        job while the write waited for it), the request must not continue as if it had a session.
+        """
+        if not self._repository.save(record):
+            raise session_invalid()
+
     def open(self, *, accepted: bool, advisory_version: str) -> OpenedSession:
         if not accepted or advisory_version != self._advisory_version:
             raise SessionAccessError("advisory_not_accepted")
@@ -326,7 +352,7 @@ class VisitorSessionService:
             advisory_version=advisory_version,
             advisory_accepted_at=self._clock.now(),
         )
-        self._repository.save(updated)
+        self._save(updated)
         return updated
 
     def resolve_accepted(self, token: str | None, *, touch: bool = True) -> SessionRecord:
@@ -337,7 +363,12 @@ class VisitorSessionService:
         return record
 
     def resolve(self, token: str | None, *, touch: bool = True) -> SessionRecord:
-        """The active session of ``token``; raises ``session_invalid`` otherwise."""
+        """The active session of ``token``; raises ``session_invalid`` otherwise.
+
+        With ``touch`` the activity update is also the proof that the session still exists: a
+        session deleted after it was read is refused here, before the request does anything else.
+        A committed touch makes the session recent, so retention leaves it alone for three days.
+        """
         if token is None or not _TOKEN.fullmatch(token):
             raise session_invalid()
         record = self._repository.by_user_ref(self.user_ref_for(token))
@@ -349,7 +380,7 @@ class VisitorSessionService:
             raise session_invalid()
         if touch:
             record = replace(record, last_active_at=now, expires_at=now + self._ttl)
-            self._repository.save(record)
+            self._save(record)
         return record
 
     def update_selection(
@@ -364,10 +395,11 @@ class VisitorSessionService:
                 details={"max_issuers": MAX_SELECTED_ISSUERS},
             )
         updated = replace(record, selected_issuer_ids=tuple(unique), filters=filters)
-        self._repository.save(updated)
+        self._save(updated)
         return updated
 
     def close(self, record: SessionRecord) -> None:
+        # Closing a session whose row is already gone leaves nothing to close: not an error.
         self._repository.save(replace(record, status=ChatSessionStatus.closed))
 
     def get(self, session_id: UUID) -> SessionRecord | None:

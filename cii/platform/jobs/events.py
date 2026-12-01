@@ -16,6 +16,7 @@ from typing import Protocol, runtime_checkable
 from uuid import UUID
 
 from sqlalchemy import text
+from sqlalchemy.engine import Connection
 
 from cii.contracts.base import JsonScalar
 from cii.contracts.enums import ErrorCode, EventStage, EventType
@@ -109,6 +110,35 @@ _EVENT_COLUMNS = (
 )
 
 
+def insert_event(connection: Connection, event: JobEvent, *, occurred_at: datetime) -> None:
+    """Write one event on the caller's open connection, inside the caller's transaction.
+
+    For writes that must commit or roll back together with their audit row (the visitor-history
+    retention of ADR-0020: a deletion batch and its audit event are one transaction).
+    ``PostgresJobEventLog.record`` runs the same statement in a transaction of its own.
+    """
+    connection.execute(
+        text(
+            f"INSERT INTO cii.ingestion_event ({_EVENT_COLUMNS}) VALUES (:occurred_at, "
+            ":job_id, :issuer_id, :filing_id, :artifact_id, :stage, :event_type, "
+            ":error_code, :retryable, :message, CAST(:details AS jsonb))"
+        ),
+        {
+            "occurred_at": event.occurred_at or occurred_at,
+            "job_id": event.job_id,
+            "issuer_id": event.issuer_id,
+            "filing_id": event.filing_id,
+            "artifact_id": event.artifact_id,
+            "stage": event.stage.value,
+            "event_type": event.event_type.value,
+            "error_code": event.error_code.value if event.error_code else None,
+            "retryable": event.retryable,
+            "message": event.message,
+            "details": json.dumps(event.details, sort_keys=True),
+        },
+    )
+
+
 class PostgresJobEventLog:
     def __init__(self, database: TransactionalDatabase, clock: Clock | None = None) -> None:
         self._database = database
@@ -116,26 +146,7 @@ class PostgresJobEventLog:
 
     def record(self, event: JobEvent) -> None:
         with self._database.transaction() as connection:
-            connection.execute(
-                text(
-                    f"INSERT INTO cii.ingestion_event ({_EVENT_COLUMNS}) VALUES (:occurred_at, "
-                    ":job_id, :issuer_id, :filing_id, :artifact_id, :stage, :event_type, "
-                    ":error_code, :retryable, :message, CAST(:details AS jsonb))"
-                ),
-                {
-                    "occurred_at": event.occurred_at or self._clock.now(),
-                    "job_id": event.job_id,
-                    "issuer_id": event.issuer_id,
-                    "filing_id": event.filing_id,
-                    "artifact_id": event.artifact_id,
-                    "stage": event.stage.value,
-                    "event_type": event.event_type.value,
-                    "error_code": event.error_code.value if event.error_code else None,
-                    "retryable": event.retryable,
-                    "message": event.message,
-                    "details": json.dumps(event.details, sort_keys=True),
-                },
-            )
+            insert_event(connection, event, occurred_at=self._clock.now())
 
     def _select(self, column: str, value: UUID, limit: int) -> list[JobEvent]:
         if column not in ("filing_id", "job_id"):  # constants only; never caller text
@@ -178,4 +189,5 @@ __all__ = [
     "JobEvent",
     "JobEventLog",
     "PostgresJobEventLog",
+    "insert_event",
 ]

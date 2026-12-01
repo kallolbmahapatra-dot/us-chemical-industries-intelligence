@@ -561,7 +561,9 @@ class PublicApi:
         record = self._session(request, accepted=False)
         try:
             accepted = self._container.sessions.accept(record, advisory_version=body.advisory_version)
-        except SessionAccessError:
+        except SessionAccessError as exc:
+            if exc.reason != "advisory_not_accepted":
+                raise  # the session itself is gone: answered like any invalid session
             raise PublicApiError(ApiErrorCode.advisory_version_mismatch) from None
         assert accepted.advisory_accepted_at is not None and accepted.advisory_version is not None
         data = ws.AdvisoryAcceptance(accepted_at=accepted.advisory_accepted_at, advisory_version=accepted.advisory_version)

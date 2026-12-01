@@ -133,7 +133,8 @@ Chat and embedding credentials and certificates are separate variables, separate
 4. **The worker's readiness is not visible from the web container.** The sealed schema has `cii.worker_heartbeat`, but the
    worker does not write to it yet; the file heartbeat serves the container health check. Writing the table would let
    `validate internal` report worker readiness from the web container.
-5. **Retention enforcement does not exist yet** (no `retention_gc` handler). Blocks public launch.
+5. **Production retention is not enforced yet.** The `retention_gc` handler and operator CLI are implemented, but migration
+   0019 has not been applied and no production worker or approved scheduler is configured. Blocks public launch.
 6. **IIT reachability from a hosting provider is unverified** and may require an allow-listed source address.
 7. Rate limits are in-process; a distributed client is only limited by the platform edge, which must be configured by the
    owner (`SECURITY_CHECKLIST.md`).
