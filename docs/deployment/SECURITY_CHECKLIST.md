@@ -114,6 +114,7 @@ a public address, list only exact `https://` origins; the guard refuses a plain-
 2. In-process limits are single-instance and address-based; an edge limit is needed.
 3. No script/style CSP on the UI.
 4. No image vulnerability scan was available.
-5. Retention is not enforced (no `retention_gc` handler).
+5. Production retention is not enforced: the `retention_gc` handler exists, but migration 0019 has not been applied and no
+   production worker or approved scheduler is configured.
 6. Provider retention terms are unknown; the platform's request logs hold visitor addresses.
 7. The shared IIT chat key is a single point of contention: any other user of the key (including a developer's laptop) can make the public chat return 429.

@@ -286,8 +286,9 @@ owns a domain:
 These are owner decisions (ADR-0017 D-01) and are listed in `PHASE_HOSTING_OPEN_ISSUES_AND_OWNER_DECISIONS.md`:
 
 1. The visitor advisory text is approved (it is a draft; `verification.*` are all `false`).
-2. **Retention enforcement exists and is verified.** The code has no `retention_gc` handler, so stored questions are not
-   being redacted after any period. This blocks launch (`DATA_RETENTION_AND_LOGGING.md`).
+2. **Production retention is not yet enforced.** The `retention_gc` handler and operator CLI are implemented, but migration
+   0019 has not been applied to production and no production worker or approved scheduler is configured. No cleanup has run.
+   This blocks launch (`DATA_RETENTION_AND_LOGGING.md`).
 3. Each provider's logging and retention terms (platform, Supabase, Qdrant, IIT) are obtained in writing and the advisory
    states them accurately. Do not claim that no visitor data is collected.
 4. G1 passed (IIT reachable), G6 done, G7 passed, a backup was restored once in a test (`BACKUP_AND_RECOVERY.md`), and a
