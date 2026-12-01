@@ -167,8 +167,12 @@ both variables afterwards. Check with `alembic current`.
 * The production database was migrated to `0017` as `cii_migrator` through the Supabase SQL API (`SET ROLE cii_migrator`,
   the same SQL files, and the `cii_meta.alembic_version` row Alembic writes), so later `alembic upgrade` runs continue from
   `0017`. The `cii_app`, `cii_worker` and `cii_migrator` passwords must match the URLs configured on the service.
-* `0018` (PR #31) has **not** been applied to production. It must be applied, with the procedure above, before the census
-  bootstrap: without it foreign-incorporated issuers are reported as "domicile not determined" instead of foreign.
+* `0018` (PR #31) had to be applied, with the procedure above, before the census bootstrap: without it
+  foreign-incorporated issuers are reported as "domicile not determined" instead of foreign. It has since been applied:
+  the read-only production audit of 2026-12-01 records schema revision 0018
+  (`docs/verification/resource_hardening_20261201/RESOURCE_HARDENING_BASELINE.md`).
+* `0019` has **not** been applied to production. It needs its own approval, backup and rehearsal, and the
+  visitor-history retention job cannot run without it (`DATA_RETENTION_AND_LOGGING.md` section 5).
 
 ### Loading the corpus (the `bootstrap` role)
 

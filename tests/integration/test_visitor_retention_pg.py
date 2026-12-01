@@ -820,6 +820,46 @@ def test_a_session_found_undeletable_under_lock_does_not_end_the_run_for_the_oth
     assert _service(worker).run(dry_run=True).counts == RetentionCounts()
 
 
+def test_sessions_a_run_could_not_take_are_reported_as_pending(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase
+) -> None:
+    """Three eligible sessions. One connection holds the row of the first; another is in the
+    middle of linking a run of the second to the ledger. The run deletes the third and leaves
+    the other two whole. They are still eligible, so they are not "retained": the report and the
+    summary event count them as pending, and the next run deletes them."""
+    locked_session, linked_session, free_session = _seed_sessions(pg_db, 3, runs_per_session=2)
+    linked_run = _scalar(
+        pg_db, "SELECT query_run_id FROM cii.query_run WHERE session_id = :id LIMIT 1",
+        id=linked_session,
+    )
+    holder, linker = pg_db.engine(), pg_db.engine()
+    try:
+        with holder.connect() as hold, linker.connect() as link:
+            holding, linking = hold.begin(), link.begin()
+            hold.execute(text("SELECT 1 FROM cii.chat_session WHERE session_id = :id FOR UPDATE"),
+                         {"id": locked_session})
+            _ledger(link, linked_run)  # not committed
+            first = _service(worker).run(dry_run=False)
+            holding.rollback()
+            linking.rollback()
+    finally:
+        holder.dispose()
+        linker.dispose()
+    assert first.counts == RetentionCounts(chat_session=1, query_run=2)
+    assert (first.retained_sessions, first.pending_sessions) == (0, 2)
+    [summary] = _gc_events(pg_db, "run")
+    assert (summary["retained_chat_session"], summary["pending_chat_session"]) == (0, 2)
+    assert _runs_by_session(pg_db) == {str(locked_session): 2, str(linked_session): 2}
+    assert free_session not in {
+        uuid.UUID(s) for s in _ids(pg_db, "SELECT session_id FROM cii.chat_session")
+    }
+
+    second = _service(worker).run(dry_run=False)
+    assert second.counts == RetentionCounts(chat_session=2, query_run=4)
+    assert (second.retained_sessions, second.pending_sessions) == (0, 0)
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 0
+
+
 def test_runs_are_never_committed_without_their_session(
     pg_db: PgDatabase, worker: SqlAlchemyDatabase, monkeypatch: pytest.MonkeyPatch
 ) -> None:

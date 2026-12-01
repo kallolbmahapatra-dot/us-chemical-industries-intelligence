@@ -28,6 +28,10 @@ Eligibility (the same predicate for preview and apply)
     defines no clock for them.
     Anonymous sessions past the cutoff that are kept because they are protected or in use are
     counted (``retained_sessions``) so that history kept beyond three days is visible, never silent.
+    An apply run also counts the sessions that were still eligible when it ended
+    (``pending_sessions``): it met them while another transaction held the session row or one of
+    its runs, left them whole, and the next run takes them. After a run the two counts together
+    are every anonymous session past the cutoff that still exists.
 
 Concurrency (PostgreSQL, READ COMMITTED, set explicitly on every batch)
     Each batch is one transaction:
@@ -143,6 +147,9 @@ class RetentionReport:
     # Anonymous sessions past the cutoff kept because they are protected or still in use (after the
     # run, for apply). Non-zero means some visitor history is kept longer than three days.
     retained_sessions: int = 0
+    # Apply only: sessions still eligible when the run ended. The run could not take them (another
+    # transaction held the session or one of its runs) and left them whole for the next run.
+    pending_sessions: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -238,13 +245,6 @@ _COUNT_ELIGIBLE = text(f"""
          WHERE ae.query_run_id IN (SELECT query_run_id FROM eligible_runs)) AS evidence
 """)
 
-_COUNT_RETAINED = text(f"""
-    SELECT count(*)
-    FROM cii.chat_session s
-    WHERE s.user_ref LIKE 'anon:%' AND s.last_active_at <= :cutoff
-      AND NOT ({_SESSION_ELIGIBLE})
-""")
-
 # The concurrency argument above relies on READ COMMITTED (each statement sees the commits made
 # before it; a locked row is re-checked against its newest version). It is set explicitly so that
 # a database or role default of REPEATABLE READ / SERIALIZABLE cannot change the semantics.
@@ -298,7 +298,11 @@ class PostgresVisitorRetentionStore:
         self._clock = clock or SystemClock()
 
     def preview(self, cutoff: datetime) -> tuple[RetentionCounts, int]:
-        """What an apply at ``cutoff`` would delete, and how many sessions it would retain."""
+        """What an apply at ``cutoff`` would delete, and how many sessions it would retain.
+
+        Read in one statement, so the two numbers describe the same moment. After an apply run
+        the first is what that run left behind and the second what is kept past the cutoff.
+        """
         with self._database.transaction() as connection:
             connection.execute(_READ_ONLY)  # the database itself refuses any write in a preview
             row = connection.execute(_COUNT_ELIGIBLE, {"cutoff": cutoff}).one()
@@ -309,12 +313,6 @@ class PostgresVisitorRetentionStore:
             answer_evidence=int(row.evidence),
         )
         return counts, int(row.retained)
-
-    def retained(self, cutoff: datetime) -> int:
-        """Anonymous sessions past ``cutoff`` that are kept because they are protected or in use."""
-        with self._database.transaction() as connection:
-            connection.execute(_READ_ONLY)
-            return int(connection.execute(_COUNT_RETAINED, {"cutoff": cutoff}).scalar_one())
 
     # --- the steps of one batch (separate methods so that tests can interleave other sessions) ---
 
@@ -505,7 +503,10 @@ class VisitorRetentionService:
             return RetentionReport(started, cutoff, True, preview, retained_sessions=retained)
         result = self._store.delete(cutoff, job_id=job_id)
         counts = result.counts
-        retained = self._store.retained(cutoff)
+        # What is still there past the cutoff, read after the last batch: sessions the run could
+        # not take (still eligible; the next run takes them) and sessions that are kept.
+        left, retained = self._store.preview(cutoff)
+        pending = left.chat_session
         # Every deletion is already audited by its batch event (same transaction). The summary
         # is written afterwards; if it fails, the error propagates so the run is not reported as
         # succeeded, and the batch events still prove what was deleted.
@@ -517,7 +518,8 @@ class VisitorRetentionService:
                 message=(
                     f"Visitor-history retention finished: {result.batches} audited batches, "
                     f"{counts.chat_session} sessions and {counts.query_run} query runs deleted, "
-                    f"{retained} sessions past the cutoff retained."
+                    f"{retained} sessions past the cutoff retained, {pending} still eligible and "
+                    "left for the next run."
                 ),
                 details={
                     "policy": POLICY,
@@ -531,11 +533,18 @@ class VisitorRetentionService:
                     "deleted_query_step": counts.query_step,
                     "deleted_answer_evidence": counts.answer_evidence,
                     "retained_chat_session": retained,
+                    "pending_chat_session": pending,
                 },
             )
         )
         return RetentionReport(
-            started, cutoff, False, counts, batches=result.batches, retained_sessions=retained
+            started,
+            cutoff,
+            False,
+            counts,
+            batches=result.batches,
+            retained_sessions=retained,
+            pending_sessions=pending,
         )
 
 
