@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -172,3 +173,20 @@ def test_the_example_environment_file_is_loadable_and_holds_no_secret_values() -
         "CII_SEC_EGRESS_AUTHORIZED", "CII_DENSE_UNIT_TOKEN_BUDGET", "CII_SESSION_HMAC_KEY",
     ):
         assert name in documented, name
+
+
+def test_the_example_environment_file_lists_every_variable_settings_reads() -> None:
+    """Every ``CII_*`` name ``cii/config.py`` reads appears in ``.env.example``.
+
+    Derived from the source, not a hand-kept list, so a new setting cannot be added without its
+    example entry. (``Settings.from_env`` reads every variable by its literal name.)
+    """
+    source = Path(REPO_ROOT, "cii", "config.py").read_text(encoding="utf-8")
+    read_by_settings = set(re.findall(r'"(CII_[A-Z0-9_]+)"', source))
+    assert len(read_by_settings) > 50, "expected to find the settings' variable names"
+    documented = {
+        line.partition("=")[0]
+        for line in Path(REPO_ROOT, ".env.example").read_text(encoding="utf-8").splitlines()
+        if line and not line.startswith("#")
+    }
+    assert sorted(read_by_settings - documented) == []
