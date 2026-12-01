@@ -7,19 +7,24 @@ Scope
     event or usage log, no issuer, filing, fact, calculation, chunk, index or source record.
 
 Eligibility (the same predicate for preview and apply)
-    A session is eligible when ``last_active_at <= cutoff`` (cutoff = run start minus 3 days) and
-    none of its query runs is still protected:
+    A session is eligible when it is anonymous (``user_ref`` starts with ``anon:``), its
+    ``last_active_at <= cutoff`` (cutoff = run start minus 3 days) and none of its query runs is
+    still protected:
 
     * a run of another origin than ``ui`` (CLI history must not be rewritten);
     * a running run, or a run created or completed after the cutoff (the session was in use);
-    * an evaluation-linked run, or a run referenced by ``evaluation_result``. ``cii_worker`` cannot
-      see these rows (row-level security, no privilege), so they are checked through the
-      ``SECURITY DEFINER`` function ``cii.visitor_retention_session_protected`` (migration 0019).
+    * an evaluation-linked run, a run referenced by ``evaluation_result``, or a run referenced by
+      ``model_usage_ledger``. Deleting a run would set the ledger row's ``query_run_id`` to NULL
+      (``ON DELETE SET NULL``), and ADR-0020 leaves the ledger unchanged. ``cii_worker`` cannot see
+      the evaluation rows (row-level security, no privilege), so these three are checked through
+      the ``SECURITY DEFINER`` function ``cii.visitor_retention_session_protected`` (migration 0019).
 
     A protected session is retained whole, so deleting it never fires ``ON DELETE SET NULL`` on a
     record outside the policy. A UI run is deleted only together with an eligible session: runs
     without a session (``session_id IS NULL``) are **out of scope** and are never deleted, because
     ADR-0020 covers history *associated with* a qualifying session and defines no clock for them.
+    Anonymous sessions past the cutoff that are kept because they are protected or in use are
+    counted (``retained_sessions``) so that history kept beyond three days is visible, never silent.
 
 Concurrency (PostgreSQL, READ COMMITTED, set explicitly on every batch)
     Each batch is one transaction:
@@ -31,16 +36,22 @@ Concurrency (PostgreSQL, READ COMMITTED, set explicitly on every batch)
        no visitor can update it and no new query run can reference it (the foreign-key check takes
        ``FOR KEY SHARE`` on the session, which conflicts with ``FOR UPDATE``), so this snapshot is
        final for the rest of the transaction;
-    3. lock up to ``batch_size`` UI runs of the confirmed sessions (``SKIP LOCKED``) and delete them;
-    4. delete the confirmed sessions that no query run references any more;
-    5. write the batch's audit event (counts only) **in the same transaction**: if the audit write
+    3. lock up to ``batch_size`` UI runs of the confirmed sessions (``SKIP LOCKED``);
+    4. re-check the sessions once more. With their runs locked, no new ``evaluation_result`` or
+       ledger row can reference those runs any more (foreign-key ``FOR KEY SHARE`` again), so a
+       reference committed between steps 2 and 3 is seen here and the session is left alone;
+    5. delete the locked runs of the sessions that passed step 4, then those sessions that no query
+       run references any more;
+    6. write the batch's audit event (counts only) **in the same transaction**: if the audit write
        fails, the batch's deletions roll back with it.
 
     A visitor request that arrives while a batch holds a session waits; if the batch deletes the
-    session, the request's update finds no row and a new query run cannot be inserted (foreign-key
-    violation): the request fails visibly and nothing is stored without its session. With the
-    default 24-hour session lifetime an eligible session's token has already expired, so this only
-    concerns deployments that set ``CII_API_SESSION_TTL_HOURS`` above 72.
+    session, the request's activity update matches no row (the session repository does not check
+    the row count, so a request that only reads completes) and a new query run cannot be inserted
+    (foreign-key violation): a research request fails visibly and nothing is stored without its
+    session. A session expires 24 hours after its last activity by default, so an eligible
+    session's token is already refused; this only concerns deployments that set
+    ``CII_API_SESSION_TTL_HOURS`` above 72.
 
 Restartability and audit
     Every committed batch carries its own audit event (stage ``gc``, rule ``visitor_history``,
@@ -102,6 +113,9 @@ class RetentionReport:
     dry_run: bool
     counts: RetentionCounts
     batches: int = 0  # committed deletion batches, each with its own audit event (apply only)
+    # Anonymous sessions past the cutoff kept because they are protected or still in use (after the
+    # run, for apply). Non-zero means some visitor history is kept longer than three days.
+    retained_sessions: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -112,7 +126,8 @@ class DeletionResult:
 
 # One eligibility predicate, used by the preview, the lock and the re-check.
 _SESSION_ELIGIBLE = """
-    s.last_active_at <= :cutoff
+    s.user_ref LIKE 'anon:%'
+    AND s.last_active_at <= :cutoff
     AND NOT EXISTS (
       SELECT 1 FROM cii.query_run q
       WHERE q.session_id = s.session_id
@@ -155,7 +170,7 @@ _CONFIRM_SESSIONS = text(f"""
 """)
 
 _LOCK_RUNS = text(f"""
-    SELECT q.query_run_id
+    SELECT q.query_run_id, q.session_id
     FROM cii.query_run q
     WHERE q.session_id = ANY(CAST(:session_ids AS uuid[]))
       AND {_RUN_ELIGIBLE}
@@ -176,11 +191,21 @@ _COUNT_ELIGIBLE = text(f"""
     )
     SELECT
       (SELECT count(*) FROM eligible_sessions) AS sessions,
+      (SELECT count(*) FROM cii.chat_session s
+         WHERE s.user_ref LIKE 'anon:%' AND s.last_active_at <= :cutoff
+           AND s.session_id NOT IN (SELECT session_id FROM eligible_sessions)) AS retained,
       (SELECT count(*) FROM eligible_runs) AS runs,
       (SELECT count(*) FROM cii.query_step st
          WHERE st.query_run_id IN (SELECT query_run_id FROM eligible_runs)) AS steps,
       (SELECT count(*) FROM cii.answer_evidence ae
          WHERE ae.query_run_id IN (SELECT query_run_id FROM eligible_runs)) AS evidence
+""")
+
+_COUNT_RETAINED = text(f"""
+    SELECT count(*)
+    FROM cii.chat_session s
+    WHERE s.user_ref LIKE 'anon:%' AND s.last_active_at <= :cutoff
+      AND NOT ({_SESSION_ELIGIBLE})
 """)
 
 # The concurrency argument above relies on READ COMMITTED (each statement sees the commits made
@@ -210,8 +235,12 @@ _DELETE_SESSIONS = text("""
 """)
 
 
+def _uuid(value: object) -> UUID:
+    return value if isinstance(value, UUID) else UUID(str(value))
+
+
 def _ids(values: Sequence[object]) -> list[UUID]:
-    return [value if isinstance(value, UUID) else UUID(str(value)) for value in values]
+    return [_uuid(value) for value in values]
 
 
 class PostgresVisitorRetentionStore:
@@ -230,16 +259,24 @@ class PostgresVisitorRetentionStore:
         self._batch_size = batch_size
         self._clock = clock or SystemClock()
 
-    def preview(self, cutoff: datetime) -> RetentionCounts:
+    def preview(self, cutoff: datetime) -> tuple[RetentionCounts, int]:
+        """What an apply at ``cutoff`` would delete, and how many sessions it would retain."""
         with self._database.transaction() as connection:
             connection.execute(_READ_ONLY)  # the database itself refuses any write in a preview
             row = connection.execute(_COUNT_ELIGIBLE, {"cutoff": cutoff}).one()
-        return RetentionCounts(
+        counts = RetentionCounts(
             chat_session=int(row.sessions),
             query_run=int(row.runs),
             query_step=int(row.steps),
             answer_evidence=int(row.evidence),
         )
+        return counts, int(row.retained)
+
+    def retained(self, cutoff: datetime) -> int:
+        """Anonymous sessions past ``cutoff`` that are kept because they are protected or in use."""
+        with self._database.transaction() as connection:
+            connection.execute(_READ_ONLY)
+            return int(connection.execute(_COUNT_RETAINED, {"cutoff": cutoff}).scalar_one())
 
     # --- the steps of one batch (separate methods so that tests can interleave other sessions) ---
 
@@ -259,19 +296,21 @@ class PostgresVisitorRetentionStore:
         params = {"cutoff": cutoff, "session_ids": [str(session_id) for session_id in locked]}
         return _ids(list(connection.execute(_CONFIRM_SESSIONS, params).scalars()))
 
-    def _delete_runs(
+    def _lock_runs(
         self, connection: Connection, cutoff: datetime, sessions: list[UUID]
-    ) -> RetentionCounts:
-        run_ids = list(
-            connection.execute(
-                _LOCK_RUNS,
-                {
-                    "cutoff": cutoff,
-                    "batch_size": self._batch_size,
-                    "session_ids": [str(session_id) for session_id in sessions],
-                },
-            ).scalars()
-        )
+    ) -> list[tuple[UUID, UUID]]:
+        """Lock up to ``batch_size`` UI runs of ``sessions``: (query_run_id, session_id) pairs."""
+        rows = connection.execute(
+            _LOCK_RUNS,
+            {
+                "cutoff": cutoff,
+                "batch_size": self._batch_size,
+                "session_ids": [str(session_id) for session_id in sessions],
+            },
+        ).all()
+        return [(_uuid(row.query_run_id), _uuid(row.session_id)) for row in rows]
+
+    def _delete_runs(self, connection: Connection, run_ids: list[UUID]) -> RetentionCounts:
         if not run_ids:
             return RetentionCounts()
         ids = [str(run_id) for run_id in run_ids]
@@ -341,9 +380,16 @@ class PostgresVisitorRetentionStore:
                 confirmed = self._confirm_sessions(connection, cutoff, locked)
                 counts = RetentionCounts()
                 if confirmed:
-                    counts = self._delete_runs(connection, cutoff, confirmed)
+                    runs = self._lock_runs(connection, cutoff, confirmed)
+                    # References to the locked runs are final now: check the sessions again.
+                    final = set(self._confirm_sessions(connection, cutoff, confirmed))
+                    counts = self._delete_runs(
+                        connection, [run_id for run_id, session_id in runs if session_id in final]
+                    )
                     counts = counts + RetentionCounts(
-                        chat_session=self._delete_sessions(connection, confirmed)
+                        chat_session=self._delete_sessions(
+                            connection, [s for s in confirmed if s in final]
+                        )
                     )
                 if counts.deleted_anything:
                     batches += 1
@@ -374,9 +420,11 @@ class VisitorRetentionService:
         started = self._clock.now()
         cutoff = started - timedelta(days=VISITOR_HISTORY_DAYS)
         if dry_run:
-            return RetentionReport(started, cutoff, True, self._store.preview(cutoff))
+            preview, retained = self._store.preview(cutoff)
+            return RetentionReport(started, cutoff, True, preview, retained_sessions=retained)
         result = self._store.delete(cutoff, job_id=job_id)
         counts = result.counts
+        retained = self._store.retained(cutoff)
         # Every deletion is already audited by its batch event (same transaction). The summary
         # is written afterwards; if it fails, the error propagates so the run is not reported as
         # succeeded, and the batch events still prove what was deleted.
@@ -387,7 +435,8 @@ class VisitorRetentionService:
                 job_id=job_id,
                 message=(
                     f"Visitor-history retention finished: {result.batches} audited batches, "
-                    f"{counts.chat_session} sessions and {counts.query_run} query runs deleted."
+                    f"{counts.chat_session} sessions and {counts.query_run} query runs deleted, "
+                    f"{retained} sessions past the cutoff retained."
                 ),
                 details={
                     "policy": POLICY,
@@ -400,10 +449,13 @@ class VisitorRetentionService:
                     "deleted_query_run": counts.query_run,
                     "deleted_query_step": counts.query_step,
                     "deleted_answer_evidence": counts.answer_evidence,
+                    "retained_chat_session": retained,
                 },
             )
         )
-        return RetentionReport(started, cutoff, False, counts, batches=result.batches)
+        return RetentionReport(
+            started, cutoff, False, counts, batches=result.batches, retained_sessions=retained
+        )
 
 
 __all__ = [

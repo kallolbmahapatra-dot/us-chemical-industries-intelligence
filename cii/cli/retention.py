@@ -75,6 +75,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     except (CIIError, ValidationError, SQLAlchemyError, OSError, ValueError) as exc:
         print(f"Retention operation failed: {type(exc).__name__}", file=sys.stderr)
+        if args.apply:
+            print(
+                "Batches committed before the failure stay deleted, each with its own audit event "
+                "(cii.ingestion_event, stage 'gc', details rule 'visitor_history', scope 'batch'); "
+                "no run summary was written. Rerunning is safe: it continues with what is still "
+                "eligible.",
+                file=sys.stderr,
+            )
         return 1
     finally:
         app.close()

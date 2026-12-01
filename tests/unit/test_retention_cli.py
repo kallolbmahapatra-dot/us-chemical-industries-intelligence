@@ -119,3 +119,53 @@ def test_apply_cli_requires_phrase_and_runs_only_after_confirmation(monkeypatch,
     ) == 0
     assert calls == [False]
     assert '"dry_run": false' in capsys.readouterr().out
+
+
+def _failing_cli(monkeypatch):
+    closed: list[bool] = []
+    app = SimpleNamespace(
+        database=object(),
+        job_events=object(),
+        clock=object(),
+        close=lambda: closed.append(True),
+    )
+
+    class FakeStore:
+        def __init__(self, database, *, batch_size: int, clock) -> None:
+            pass
+
+    class FailingService:
+        def __init__(self, store, events, *, clock) -> None:
+            pass
+
+        def run(self, *, dry_run: bool):
+            raise ValueError("postgresql://user:secret@db.example/cii row 7 'visitor question'")
+
+    monkeypatch.setattr(retention.Settings, "from_env", lambda: object())
+    monkeypatch.setattr(retention, "build_application", lambda settings: app)
+    monkeypatch.setattr(retention, "PostgresVisitorRetentionStore", FakeStore)
+    monkeypatch.setattr(retention, "VisitorRetentionService", FailingService)
+    return closed
+
+
+def test_a_failed_apply_explains_committed_batches_without_leaking_details(
+    monkeypatch, capsys
+) -> None:
+    closed = _failing_cli(monkeypatch)
+
+    assert retention.main(["--apply", "--confirm", retention.CONFIRMATION]) == 1
+    err = capsys.readouterr().err
+    assert "Retention operation failed: ValueError" in err
+    assert "audit event" in err and "Rerunning is safe" in err
+    assert "secret" not in err and "visitor question" not in err and "example" not in err
+    assert closed == [True]
+
+
+def test_a_failed_preview_does_not_mention_deleted_batches(monkeypatch, capsys) -> None:
+    closed = _failing_cli(monkeypatch)
+
+    assert retention.main([]) == 1
+    err = capsys.readouterr().err
+    assert "Retention operation failed: ValueError" in err
+    assert "audit event" not in err and "secret" not in err
+    assert closed == [True]

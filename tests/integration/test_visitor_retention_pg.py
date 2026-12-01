@@ -76,13 +76,15 @@ def _ids(db: PgDatabase, sql: str) -> set[str]:
         engine.dispose()
 
 
-def _session(c: Connection, session_id: uuid.UUID, last_active: datetime) -> None:
+def _session(
+    c: Connection, session_id: uuid.UUID, last_active: datetime, *, ref: str | None = None
+) -> None:
     c.execute(
         text(
             "INSERT INTO cii.chat_session (session_id, user_ref, created_at, last_active_at) "
             "VALUES (:id, :ref, :created, :active)"
         ),
-        {"id": session_id, "ref": f"anon:{session_id}", "created": OLD - timedelta(days=5),
+        {"id": session_id, "ref": ref or f"anon:{session_id}", "created": OLD - timedelta(days=5),
          "active": last_active},
     )
 
@@ -172,6 +174,17 @@ def _evaluation_run(c: Connection) -> uuid.UUID:
     return run
 
 
+def _ledger(c: Connection, query_run: uuid.UUID) -> None:
+    """A model-usage row linked to a query run (out of scope for ADR-0020: never rewritten)."""
+    c.execute(
+        text(
+            "INSERT INTO cii.model_usage_ledger (occurred_at, endpoint, model_id, purpose, status, "
+            "query_run_id) VALUES (:at, 'chat', 'test-model', 'synthesis', 'ok', :run)"
+        ),
+        {"at": OLD, "run": query_run},
+    )
+
+
 def _evaluation_result(c: Connection, eval_run: uuid.UUID, query_run: uuid.UUID) -> None:
     c.execute(
         text(
@@ -225,10 +238,11 @@ def _seed_policy(db: PgDatabase) -> dict[str, uuid.UUID]:
     names = (
         "old_session", "boundary_session", "just_after_session", "recent_session",
         "running_session", "recent_run_session", "cli_linked_session", "eval_linked_session",
-        "result_linked_session", "empty_old_session",
+        "result_linked_session", "empty_old_session", "ledger_linked_session", "user_session",
         "old_run", "old_run_2", "boundary_run", "just_after_run", "recent_session_run",
         "running_run", "recent_run", "cli_linked_ui_run", "cli_linked_cli_run",
         "eval_linked_run", "result_linked_run", "orphan_run", "cli_run", "eval_origin_run",
+        "ledger_linked_run", "user_run",
     )
     ids = {name: uuid.uuid4() for name in names}
     engine = db.engine()
@@ -247,8 +261,11 @@ def _seed_policy(db: PgDatabase) -> dict[str, uuid.UUID]:
                 ("eval_linked_session", NOW - timedelta(days=4)),
                 ("result_linked_session", NOW - timedelta(days=4)),
                 ("empty_old_session", NOW - timedelta(days=4)),
+                ("ledger_linked_session", NOW - timedelta(days=4)),
             ):
                 _session(c, ids[name], active)
+            # Not an anonymous visitor session: out of scope however old it is.
+            _session(c, ids["user_session"], NOW - timedelta(days=30), ref="user:retention-test")
             _run(c, ids["old_run"], ids["old_session"])
             _run(c, ids["old_run_2"], ids["old_session"], completed=OLD + timedelta(minutes=1))
             _run(c, ids["boundary_run"], ids["boundary_session"])
@@ -261,6 +278,9 @@ def _seed_policy(db: PgDatabase) -> dict[str, uuid.UUID]:
             _run(c, ids["eval_linked_run"], ids["eval_linked_session"], eval_run_id=eval_run)
             _run(c, ids["result_linked_run"], ids["result_linked_session"])
             _evaluation_result(c, eval_run, ids["result_linked_run"])
+            _run(c, ids["ledger_linked_run"], ids["ledger_linked_session"])
+            _ledger(c, ids["ledger_linked_run"])
+            _run(c, ids["user_run"], ids["user_session"], created=NOW - timedelta(days=30))
             _run(c, ids["orphan_run"], None)  # no session: out of scope (correction A)
             _run(c, ids["cli_run"], None, origin="cli")
             _run(c, ids["eval_origin_run"], None, origin="eval")
@@ -287,6 +307,9 @@ def test_preview_equals_apply_and_only_qualifying_history_is_deleted(
     preview = service.run(dry_run=True)
     expected = RetentionCounts(chat_session=3, query_run=3, query_step=3, answer_evidence=3)
     assert preview.cutoff == CUTOFF and preview.counts == expected and preview.batches == 0
+    # Anonymous sessions past the cutoff that are kept: running, recent run, CLI-, eval-,
+    # result- and ledger-linked. The non-anonymous session is out of scope, not "retained".
+    assert preview.retained_sessions == 6
     # The preview is SELECT-only: no row changed and no event written.
     assert _ids(pg_db, "SELECT session_id FROM cii.chat_session") == sessions_before
     assert _ids(pg_db, "SELECT query_run_id FROM cii.query_run") == runs_before
@@ -294,6 +317,7 @@ def test_preview_equals_apply_and_only_qualifying_history_is_deleted(
 
     applied = service.run(dry_run=False)
     assert applied.counts == expected  # preview and apply agree
+    assert applied.retained_sessions == 6
 
     deleted_sessions = {str(ids[n]) for n in ("old_session", "boundary_session", "empty_old_session")}
     deleted_runs = {str(ids[n]) for n in ("old_run", "old_run_2", "boundary_run")}
@@ -316,6 +340,8 @@ def test_preview_equals_apply_and_only_qualifying_history_is_deleted(
         id=ids["cli_linked_cli_run"],
     ) == ids["cli_linked_session"]
     assert _scalar(pg_db, "SELECT count(*) FROM cii.evaluation_result") == 1
+    # The model usage ledger is not rewritten (its query_run_id would be SET NULL by a deletion).
+    assert _scalar(pg_db, "SELECT query_run_id FROM cii.model_usage_ledger") == ids["ledger_linked_run"]
 
     # Audit: one event per committed batch (written by cii_worker in the deleting transaction)
     # and one run summary; the batch counts add up to the run's totals.
@@ -326,6 +352,7 @@ def test_preview_equals_apply_and_only_qualifying_history_is_deleted(
     assert all(b["policy"] == "ADR-0020" and b["cutoff"] == CUTOFF.isoformat() for b in batches)
     [summary] = _gc_events(pg_db, "run")
     assert summary["deleted_query_run"] == 3 and summary["batches"] == applied.batches
+    assert summary["retained_chat_session"] == 6
     # No visitor content in the audit: only counts, cutoff and identifiers of the policy.
     assert all(set(b) <= {
         "job_id", "policy", "rule", "scope", "batch", "retention_days", "cutoff",
@@ -362,7 +389,9 @@ def test_batches_pin_read_committed_and_previews_are_read_only(
     pg_db: PgDatabase, worker: SqlAlchemyDatabase, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _seed_sessions(pg_db, 2)
-    _exec(pg_db, "ALTER ROLE cii_worker SET default_transaction_isolation = 'serializable'")
+    # Roles are cluster-wide: scope the default to this throwaway database and always reset it.
+    _exec(pg_db, f"ALTER ROLE cii_worker IN DATABASE {pg_db.name} "
+                 "SET default_transaction_isolation = 'serializable'")
     seen: list[tuple[str, str]] = []
     store = PostgresVisitorRetentionStore(worker, clock=FixedClock(NOW))
     original = store._lock_sessions
@@ -382,6 +411,8 @@ def test_batches_pin_read_committed_and_previews_are_read_only(
         assert service.run(dry_run=False).counts.chat_session == 2
     finally:
         fresh.dispose()
+        _exec(pg_db, f"ALTER ROLE cii_worker IN DATABASE {pg_db.name} "
+                     "RESET default_transaction_isolation")
     assert seen and all(level == ("read committed", "off") for level in seen)
 
 
@@ -395,7 +426,7 @@ def test_a_preview_transaction_cannot_write(
         "_COUNT_ELIGIBLE",
         text(
             "WITH gone AS (DELETE FROM cii.chat_session RETURNING 1) "
-            "SELECT 0 AS sessions, 0 AS runs, 0 AS steps, 0 AS evidence"
+            "SELECT 0 AS sessions, 0 AS retained, 0 AS runs, 0 AS steps, 0 AS evidence"
         ),
     )
     with pytest.raises(StorageError) as refused:
@@ -505,6 +536,82 @@ def test_a_query_inserted_during_cleanup_fails_visibly_and_leaves_no_orphan(
     error = outcome["visitor_error"]
     assert getattr(getattr(error, "orig", None), "sqlstate", None) == "23503"  # foreign key
     assert _scalar(pg_db, "SELECT count(*) FROM cii.query_run") == 0  # nothing orphaned
+
+
+def test_a_run_committed_just_before_the_session_lock_is_caught_by_the_re_check(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The lock statement judges eligibility on its snapshot, then locks the row. A run committed
+    in between is invisible to that statement (locking does not re-check a row that was not itself
+    updated). This simulates it: right after the lock, a recent run of the locked session exists.
+    The re-check under the lock must keep the session and its old history."""
+    target, other = _seed_sessions(pg_db, 2)
+    old_run = _scalar(pg_db, "SELECT query_run_id FROM cii.query_run WHERE session_id = :id", id=target)
+    store = PostgresVisitorRetentionStore(worker, clock=FixedClock(NOW))
+    original = store._lock_sessions
+
+    def lock_then_new_run(connection: Connection, cutoff: datetime, skip: set[uuid.UUID]) -> list[uuid.UUID]:
+        locked = original(connection, cutoff, skip)
+        if target in locked:
+            _run(connection, uuid.uuid4(), target, created=NOW)
+        return locked
+
+    monkeypatch.setattr(store, "_lock_sessions", lock_then_new_run)
+    result = VisitorRetentionService(
+        store, PostgresJobEventLog(worker, FixedClock(NOW)), clock=FixedClock(NOW)
+    ).run(dry_run=False)
+    assert result.counts == RetentionCounts(chat_session=1, query_run=1)
+    assert _ids(pg_db, "SELECT session_id FROM cii.chat_session") == {str(target)}
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.query_run WHERE query_run_id = :id", id=old_run) == 1
+    assert other not in {uuid.UUID(s) for s in _ids(pg_db, "SELECT session_id FROM cii.chat_session")}
+
+
+def test_a_reference_committed_before_the_runs_are_locked_protects_the_session(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Between confirming a session and locking its runs, another transaction links one run to the
+    model usage ledger and another run to an evaluation result, and commits. The second re-check
+    (after the runs are locked, when no further reference can be added) keeps both sessions: no
+    ledger row is rewritten and the batch does not abort on the evaluation_result foreign key."""
+    ledger_session, result_session, plain_session = _seed_sessions(pg_db, 3)
+    engine = pg_db.engine()
+    try:
+        with engine.begin() as c:
+            eval_run = _evaluation_run(c)
+    finally:
+        engine.dispose()
+    run_of = {
+        session: _scalar(pg_db, "SELECT query_run_id FROM cii.query_run WHERE session_id = :id", id=session)
+        for session in (ledger_session, result_session, plain_session)
+    }
+    store = PostgresVisitorRetentionStore(worker, clock=FixedClock(NOW))
+    original = store._lock_runs
+    linked = {"done": False}
+
+    def link_then_lock(
+        connection: Connection, cutoff: datetime, sessions: list[uuid.UUID]
+    ) -> list[tuple[uuid.UUID, uuid.UUID]]:
+        if not linked["done"]:
+            linked["done"] = True
+            seed = pg_db.engine()  # an independent transaction that commits now
+            try:
+                with seed.begin() as c:
+                    _ledger(c, run_of[ledger_session])
+                    _evaluation_result(c, eval_run, run_of[result_session])
+            finally:
+                seed.dispose()
+        return original(connection, cutoff, sessions)
+
+    monkeypatch.setattr(store, "_lock_runs", link_then_lock)
+    result = VisitorRetentionService(
+        store, PostgresJobEventLog(worker, FixedClock(NOW)), clock=FixedClock(NOW)
+    ).run(dry_run=False)
+    assert linked["done"]
+    assert result.counts == RetentionCounts(chat_session=1, query_run=1)
+    assert result.retained_sessions == 2
+    assert _ids(pg_db, "SELECT session_id FROM cii.chat_session") == {str(ledger_session), str(result_session)}
+    assert _scalar(pg_db, "SELECT query_run_id FROM cii.model_usage_ledger") == run_of[ledger_session]
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.evaluation_result") == 1
 
 
 def test_two_concurrent_cleanups_share_the_work_without_double_counting(
@@ -652,8 +759,20 @@ def test_the_worker_role_has_exactly_what_the_job_needs(pg_db: PgDatabase) -> No
             ).scalar_one() is True
             assert c.execute(
                 text("SELECT cii.visitor_retention_session_protected(:id)"),
+                {"id": ids["ledger_linked_session"]},
+            ).scalar_one() is True
+            assert c.execute(
+                text("SELECT cii.visitor_retention_session_protected(:id)"),
                 {"id": ids["old_session"]},
             ).scalar_one() is False
+            # SECURITY DEFINER with the tables' owner (not subject to their row-level security).
+            assert c.execute(
+                text(
+                    "SELECT p.proowner = c.relowner AND p.prosecdef FROM pg_proc p, pg_class c "
+                    "WHERE p.oid = 'cii.visitor_retention_session_protected(uuid)'::regprocedure "
+                    "AND c.oid = 'cii.query_run'::regclass"
+                )
+            ).scalar_one() is True
         with worker_engine.connect() as c, pytest.raises(DBAPIError) as denied:
             c.execute(text("SELECT count(*) FROM cii.evaluation_result"))
         assert getattr(denied.value.orig, "sqlstate", None) == "42501"
