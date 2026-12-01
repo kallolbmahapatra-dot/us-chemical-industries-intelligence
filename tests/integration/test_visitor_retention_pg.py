@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from psycopg.errors import RaiseException
 from sqlalchemy import event, text
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import DBAPIError
@@ -1078,7 +1079,7 @@ def test_migration_0019_refuses_invalid_table_owner_or_force_rls(
     function = "cii.visitor_retention_session_protected(uuid)"
     try:
         with engine.begin() as c:
-            c.execute(text("SET ROLE cii_migrator"))
+            c.execute(text("SET LOCAL ROLE cii_migrator"))
             downgrade(c, "0018")
 
         with engine.begin() as c:
@@ -1088,11 +1089,11 @@ def test_migration_0019_refuses_invalid_table_owner_or_force_rls(
                 c.execute(text(f"ALTER TABLE cii.{table_name} FORCE ROW LEVEL SECURITY"))
 
         with pytest.raises(
-            DBAPIError, match="0019: cii.visitor_retention_session_protected"
-        ):
-            with engine.begin() as c:
-                c.execute(text("SET ROLE cii_migrator"))
-                upgrade(c)
+            (DBAPIError, RaiseException),
+            match="0019: cii.visitor_retention_session_protected",
+        ), engine.begin() as c:
+            c.execute(text("SET LOCAL ROLE cii_migrator"))
+            upgrade(c)
 
         with engine.connect() as c:
             assert current_revision(c) == "0018"
@@ -1106,7 +1107,7 @@ def test_migration_0019_refuses_invalid_table_owner_or_force_rls(
                 c.execute(text(f"ALTER TABLE cii.{table_name} OWNER TO cii_migrator"))
             else:
                 c.execute(text(f"ALTER TABLE cii.{table_name} NO FORCE ROW LEVEL SECURITY"))
-            c.execute(text("SET ROLE cii_migrator"))
+            c.execute(text("SET LOCAL ROLE cii_migrator"))
             upgrade(c)
 
         with engine.connect() as c:
