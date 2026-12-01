@@ -31,6 +31,7 @@ from cii.platform.clock import FixedClock
 from cii.platform.db import SqlAlchemyDatabase
 from cii.platform.jobs.events import InMemoryJobEventLog, JobEvent, PostgresJobEventLog
 from cii.platform.jobs.worker import Worker
+from cii.platform.migrations import current_revision, downgrade, head_revision, upgrade
 from cii.platform.retention import (
     PostgresVisitorRetentionStore,
     RetentionCounts,
@@ -783,6 +784,62 @@ def test_the_worker_role_has_exactly_what_the_job_needs(pg_db: PgDatabase) -> No
     finally:
         worker_engine.dispose()
         app_engine.dispose()
+
+
+def test_migration_0019_downgrades_and_reapplies_and_the_job_fails_closed_without_it(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase
+) -> None:
+    """0019 only adds the protection function; its (development-only) downgrade only drops it.
+    Without the function neither a preview nor an apply can run, so nothing is ever deleted
+    unprotected. Re-applying the migration restores the function, its owner and its grants."""
+    _seed_sessions(pg_db, 1)
+    function = "cii.visitor_retention_session_protected(uuid)"
+    engine = pg_db.engine()
+
+    def state() -> tuple[str | None, Any]:
+        with engine.connect() as c:
+            return current_revision(c), c.execute(
+                text("SELECT to_regprocedure(:name)::text"), {"name": function}
+            ).scalar_one()
+
+    def tables() -> set[str]:
+        return _ids(pg_db, "SELECT tablename FROM pg_tables WHERE schemaname = 'cii'")
+
+    try:
+        assert head_revision() == "0019" and state() == ("0019", function)
+        before = tables()
+        with engine.begin() as c:
+            c.execute(text("SET ROLE cii_migrator"))
+            downgrade(c, "0018")
+        assert state() == ("0018", None)
+        assert tables() == before  # the downgrade drops the function and nothing else
+
+        for dry_run in (True, False):
+            with pytest.raises(StorageError) as missing:
+                _service(worker).run(dry_run=dry_run)
+            assert missing.value.details.get("sqlstate") == "42883"  # undefined function
+        assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 1
+        assert _scalar(pg_db, "SELECT count(*) FROM cii.query_run") == 1
+        assert _scalar(pg_db, "SELECT count(*) FROM cii.ingestion_event") == 0
+
+        with engine.begin() as c:
+            c.execute(text("SET ROLE cii_migrator"))
+            upgrade(c)
+        assert state() == ("0019", function) and tables() == before
+        with engine.connect() as c:
+            owner, definer, grants = c.execute(
+                text(
+                    "SELECT pg_get_userbyid(proowner), prosecdef, proacl::text FROM pg_proc "
+                    "WHERE oid = CAST(:name AS regprocedure)"
+                ),
+                {"name": function},
+            ).one()
+        # Owner (who owns the tables it reads) and cii_worker only: no PUBLIC, no other role.
+        assert (owner, definer) == ("cii_migrator", True)
+        assert grants == "{cii_migrator=X/cii_migrator,cii_worker=X/cii_migrator}"
+        assert _service(worker).run(dry_run=False).counts.chat_session == 1
+    finally:
+        engine.dispose()
 
 
 # --- the worker job path ----------------------------------------------------------------------
