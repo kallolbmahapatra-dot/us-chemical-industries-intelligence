@@ -45,13 +45,27 @@ Concurrency (PostgreSQL, READ COMMITTED, set explicitly on every batch)
     6. write the batch's audit event (counts only) **in the same transaction**: if the audit write
        fails, the batch's deletions roll back with it.
 
-    A visitor request that arrives while a batch holds a session waits; if the batch deletes the
-    session, the request's activity update matches no row (the session repository does not check
-    the row count, so a request that only reads completes) and a new query run cannot be inserted
-    (foreign-key violation): a research request fails visibly and nothing is stored without its
-    session. A session expires 24 hours after its last activity by default, so an eligible
-    session's token is already refused; this only concerns deployments that set
-    ``CII_API_SESSION_TTL_HOURS`` above 72.
+    A visitor request that arrives while a batch holds its session waits: every session-gated
+    request first updates the session's activity, and that ``UPDATE`` needs the locked row.
+
+    * If the batch deletes the session, the update matches no row. The session repository reports
+      that (``SessionRepository.save`` returns ``False``) and the session service refuses the
+      request as an invalid session before it does anything else: HTTP 401 ``SESSION_INVALID`` on
+      the internal routes, 410 ``SESSION_EXPIRED`` on the public API. No research run starts, no
+      model is called and nothing is stored without its session.
+    * If the batch rolls back, the update applies to the surviving row and the request proceeds.
+    * If the visitor's update comes first, the batch skips the locked row; once the update has
+      committed the session is recent, and retention leaves it alone for three days. This is why
+      a request that passed the session gate cannot lose its session to retention while it runs.
+
+    The session gate is the guard that matters, not the foreign key: ``query_run.session_id``
+    refuses a run of a deleted session, but the research agent logs a persistence failure and
+    still returns its answer (``cii.agents.agent``: a persistence failure never changes the
+    envelope), so without the gate the request would look accepted while nothing was stored. A
+    session expires 24 hours after its last activity by default, so an eligible session's token
+    is already refused; a still-valid token can meet a deleting batch only in deployments that
+    set ``CII_API_SESSION_TTL_HOURS`` above 72.
+    ``tests/integration/test_visitor_retention_race_pg.py`` runs both orders on two connections.
 
 Restartability and audit
     Every committed batch carries its own audit event (stage ``gc``, rule ``visitor_history``,

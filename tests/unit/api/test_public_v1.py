@@ -41,6 +41,7 @@ from tests.fakes.app_services import (
     FakeFilingRegistry,
     FakeMetrics,
     FakeQueryRunQuery,
+    VanishingSessionRepository,
     catalogue_entry,
 )
 
@@ -51,11 +52,17 @@ EXCLUDED = "0000000300"
 API = "/api/v1"
 
 
-def _container(*, internal_routes: bool = True, entries: list[Any] | None = None) -> ServiceContainer:
+def _container(
+    *,
+    internal_routes: bool = True,
+    entries: list[Any] | None = None,
+    session_repo: InMemorySessionRepository | None = None,
+    agent: FakeAgent | None = None,
+) -> ServiceContainer:
     clock = FixedClock(NOW)
     advisory = VisitorAdvisory.load()
     sessions = VisitorSessionService(
-        InMemorySessionRepository(), hmac_key=HMAC_KEY, advisory_version=advisory.version, ttl=timedelta(hours=1), clock=clock
+        session_repo or InMemorySessionRepository(), hmac_key=HMAC_KEY, advisory_version=advisory.version, ttl=timedelta(hours=1), clock=clock
     )
     excluded = catalogue_entry(EXCLUDED, "Excluded Pharma").model_copy(update={"classification": IndustryClassification.excluded})
     catalogue = FakeCatalogueQuery(
@@ -65,7 +72,7 @@ def _container(*, internal_routes: bool = True, entries: list[Any] | None = None
         + [catalogue_entry(NOT_READY, "Not Ready Corp", selectable=False), excluded]
     )
     jobs = InMemoryJobQueue(clock)
-    runner = ResearchRunner(FakeAgent(), FakeQueryRunQuery())
+    runner = ResearchRunner(agent or FakeAgent(), FakeQueryRunQuery())
     return ServiceContainer(
         sessions=sessions,
         advisory=advisory,
@@ -183,6 +190,31 @@ def test_session_errors_use_the_canonical_codes(client: TestClient) -> None:
     assert pending.status_code == 403 and pending.json()["error"]["code"] == "ADVISORY_REQUIRED"
     wrong = client.post(f"{API}/sessions/current/advisory-acceptance", json={"advisory_version": "advisory.v0", "accepted": True}, headers={SESSION_HEADER: token})
     assert wrong.status_code == 400 and wrong.json()["error"]["code"] == "ADVISORY_VERSION_MISMATCH"
+
+
+def test_a_session_deleted_while_a_request_waits_for_it_is_refused_and_starts_no_research() -> None:
+    """Visitor-history retention (ADR-0020) deletes a session between a request's lookup and its
+    activity update: 410 ``SESSION_EXPIRED`` like any missing session, and no research run starts."""
+    repository, agent = VanishingSessionRepository(), FakeAgent()
+    with TestClient(create_app(_container(session_repo=repository, agent=agent))) as client:
+        headers = _accepted(client)
+        repository.delete_after = "read"
+        refused = client.post(f"{API}/research/queries", json={"question": "Risk factors?", "selected_ciks": READY[:1]}, headers=headers)
+        assert refused.status_code == 410, refused.text
+        assert refused.json()["error"]["code"] == "SESSION_EXPIRED" and "data" not in refused.json()
+        assert agent.requests == []  # the agent was never asked
+        assert repository.count() == 0  # and the session was not brought back
+        assert client.post(f"{API}/research/queries", json={"question": "Risk factors?"}, headers=headers).status_code == 410
+
+        # Deleted after the activity update of an acceptance request: the acceptance itself finds
+        # no row. That is a missing session, not a wrong advisory version.
+        version = client.get(f"{API}/advisory").json()["data"]["version"]
+        token = client.post(f"{API}/sessions", json={}).json()["data"]["session_id"]
+        repository.delete_after = "write"
+        accepted = client.post(f"{API}/sessions/current/advisory-acceptance", json={"advisory_version": version, "accepted": True}, headers={SESSION_HEADER: token})
+        assert accepted.status_code == 410, accepted.text
+        assert accepted.json()["error"]["code"] == "SESSION_EXPIRED"
+        assert repository.count() == 0
 
 
 def test_a_pending_public_session_cannot_use_the_internal_routes(client: TestClient) -> None:
