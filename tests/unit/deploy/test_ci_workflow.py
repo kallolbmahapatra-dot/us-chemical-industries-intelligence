@@ -39,8 +39,17 @@ def test_ci_can_be_rerun_without_a_commit() -> None:
 
 
 def test_runs_on_main_are_never_cancelled_by_a_later_commit() -> None:
-    cancel = str(_workflow()["concurrency"]["cancel-in-progress"])
-    assert "refs/heads/main" in cancel and "!=" in cancel
+    """Each commit on main has its own concurrency group (its SHA) and is never cancelled.
+
+    Turning off cancel-in-progress alone is not enough: a group holds at most one pending run, and
+    GitHub cancels the pending one when another is queued.
+    """
+    concurrency = _workflow()["concurrency"]
+    assert concurrency["group"] == (
+        "${{ github.workflow }}-${{ github.event.pull_request.number || "
+        "(github.ref == 'refs/heads/main' && github.sha) || github.ref }}"
+    )
+    assert concurrency["cancel-in-progress"] == "${{ github.ref != 'refs/heads/main' }}"
 
 
 def test_the_postgresql_suite_runs_on_the_production_major_version() -> None:
