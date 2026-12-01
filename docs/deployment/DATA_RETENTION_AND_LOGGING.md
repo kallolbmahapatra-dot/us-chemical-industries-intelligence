@@ -59,20 +59,31 @@ and that CII "has not yet verified" it. That wording is accurate and is kept.
 ADR-0020 approves **3 days after last activity** for visitor sessions and associated UI research history only:
 `chat_session`, UI-origin `query_run`, and their `query_step` / `answer_evidence` children.
 
-The current hardening branch implements:
+The current hardening branch implements (source of truth: `cii/platform/retention.py`):
 
-- `PostgresVisitorRetentionStore`: bounded batches (default 100, maximum 1,000), restartable transactions, run-first deletion, and cascade removal of steps/evidence.
-- Protection for running UI requests and evaluation-linked runs. Non-UI history, issuer/filing/fact records, canonical chunks and source artifacts are out of scope.
-- `VisitorRetentionService`: fixed three-day cutoff. Dry-run is SELECT-only and writes no audit event. Apply records counts in a `gc` event.
-- `python -m cii.cli.retention`: preview by default. Apply requires `--apply --confirm "DELETE VISITOR HISTORY OLDER THAN 3 DAYS"`.
-- `retention_gc` worker handler: job payload defaults to dry-run.
+- **Eligibility, identical for preview and apply.** A session is eligible when `last_active_at <= cutoff` (run start minus 3 days) and none of its query runs is protected: a non-UI run, a running run, a run created or completed after the cutoff, an evaluation-linked run, or a run referenced by `evaluation_result`. A protected session is retained whole. A UI run is deleted only with an eligible session; **UI runs without a session (`session_id IS NULL`) are out of scope and never deleted** (ADR-0020 covers history associated with a qualifying session).
+- **Least privilege.** The job runs as `cii_worker`. That role cannot see evaluation-linked runs (row-level security) or `evaluation_result` (no privilege), so the protection check is the `SECURITY DEFINER` function `cii.visitor_retention_session_protected(uuid)` of **migration 0019**, executable by `cii_worker` only. **Migration 0019 must be applied (with the usual backup, rehearsal and owner approval) before the job can run; without it every run fails closed** (the function does not exist).
+- **Bounded, concurrency-safe batches** (default 100, maximum 1,000 sessions and runs per transaction): lock eligible sessions `FOR UPDATE SKIP LOCKED`, re-check them under the lock, delete their UI runs (steps and evidence cascade), then delete sessions no query run references. A session a visitor is touching is skipped; a query run cannot be inserted for a session a batch holds (foreign-key lock), so a request racing a deletion fails visibly instead of leaving an orphan.
+- **Audit in the same transaction.** Each batch writes its `gc` event (counts, cutoff, policy, batch number, job id; no visitor content) in the transaction that deletes; if the audit write fails the batch rolls back. A summary event follows the last batch; if it fails the run raises, while committed batches keep their own events. Dry-run is SELECT-only, inside a `READ ONLY` transaction, and writes nothing. Every batch pins `READ COMMITTED`, so a database or role default cannot change the locking semantics.
+- `python -m cii.cli.retention`: preview by default. Apply requires `--apply --confirm "DELETE VISITOR HISTORY OLDER THAN 3 DAYS"`. Invalid confirmation or batch size is refused before the application connects to anything.
+- `retention_gc` worker handler: an omitted `dry_run` is a preview; deletion needs an explicit `"dry_run": false`. Nothing enqueues this job automatically.
+
+| State | Status |
+|---|---|
+| Implemented in source (this branch) | yes |
+| Tested on disposable PostgreSQL as `cii_worker` | yes (`tests/integration/test_visitor_retention_pg.py`) |
+| Merged into `main` | no |
+| Migration 0019 applied to production | no |
+| Deployed / enabled in production | no (no worker or scheduler exists on Render Free) |
+| Executed against production data | **never** |
 
 **Execution limitation:** no automatic scheduler is configured. Render Free has no worker or cron resource, and the current deployment must not be kept awake with monitoring traffic. The operator CLI can be run from an approved environment with the worker database role. An automated daily trigger remains a separate operational gap.
 
 Before production cleanup:
 
 - [x] Owner approval: 3-day visitor-history period (ADR-0020).
-- [ ] CI passes the disposable-PostgreSQL tests for cutoff, protected records, cascade deletion, batch restartability and idempotence.
+- [ ] CI passes the disposable-PostgreSQL tests for cutoff, protected records, cascade deletion, concurrency, audit atomicity, batch restartability and idempotence.
+- [ ] Migration 0019 rehearsed on a disposable restored copy, backed up and approved before it is applied to production.
 - [ ] Operator reviews a production dry-run count report before the first apply.
 - [ ] Backup retention is separately reconciled with the same 3-day policy; provider-managed backup/log retention remains unverified.
 - [ ] Visitor advisory wording and its verification flag are updated only after the deployed mechanism and provider/backup retention are verified.

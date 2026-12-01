@@ -1,198 +1,699 @@
-"""Three-day visitor-history retention against disposable PostgreSQL.
+"""Three-day visitor-history retention (ADR-0020) against disposable PostgreSQL 0001-0019.
 
-The suite verifies cutoff semantics, dry-run read-only behaviour, bounded deletion,
-foreign-key cascades, preservation of active/recent/evaluation/CLI history, and rerun
-idempotence. It never connects to the production Supabase project.
+Every retention run here connects as ``cii_worker``, the role the job is meant to use; visitor
+traffic is simulated as ``cii_app``. Only seed data is written by the superuser. Assertions read the
+persisted database state, never just the returned counts. Nothing connects to a hosted database.
 """
 
 from __future__ import annotations
 
+import threading
+import time
 import uuid
+from collections.abc import Iterator
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import Any
 
+import pytest
 from sqlalchemy import text
+from sqlalchemy.engine import Connection
+from sqlalchemy.exc import DBAPIError
 
+from cii.app_services.composition import Overrides, build_application
+from cii.app_services.jobs import job_handlers
+from cii.config import Settings
+from cii.contracts.enums import JobSubjectType, JobType
+from cii.contracts.errors import StorageError
+from cii.contracts.jobs import JobSpec
+from cii.platform import retention as retention_module
 from cii.platform.clock import FixedClock
 from cii.platform.db import SqlAlchemyDatabase
-from cii.platform.jobs.events import InMemoryJobEventLog
+from cii.platform.jobs.events import InMemoryJobEventLog, JobEvent, PostgresJobEventLog
+from cii.platform.jobs.worker import Worker
 from cii.platform.retention import (
     PostgresVisitorRetentionStore,
+    RetentionCounts,
     VisitorRetentionService,
 )
+from tests.helpers import BASE_ENV
 from tests.integration.pg import PgDatabase
 
 NOW = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
 CUTOFF = NOW - timedelta(days=3)
+OLD = NOW - timedelta(days=5)
 SHA = "a" * 64
+DEV_CASE = "CII-US-001"
 
 
-def _seed(db: PgDatabase) -> dict[str, uuid.UUID]:
-    ids = {name: uuid.uuid4() for name in (
-        "old_session", "boundary_session", "recent_session", "running_session", "recent_activity_session",
-        "old_run", "boundary_run", "recent_run", "running_run", "recent_activity_run", "orphan_run",
-        "cli_run", "eval_run", "issuer",
-    )}
+# --- seed helpers (superuser) ----------------------------------------------------------------
+
+
+def _exec(db: PgDatabase, sql: str, **params: object) -> None:
     engine = db.engine()
     try:
         with engine.begin() as c:
-            c.execute(
+            c.execute(text(sql), params)
+    finally:
+        engine.dispose()
+
+
+def _scalar(db: PgDatabase, sql: str, **params: object) -> Any:
+    engine = db.engine()
+    try:
+        with engine.connect() as c:
+            return c.execute(text(sql), params).scalar_one()
+    finally:
+        engine.dispose()
+
+
+def _ids(db: PgDatabase, sql: str) -> set[str]:
+    engine = db.engine()
+    try:
+        with engine.connect() as c:
+            return {str(value) for value in c.execute(text(sql)).scalars()}
+    finally:
+        engine.dispose()
+
+
+def _session(c: Connection, session_id: uuid.UUID, last_active: datetime) -> None:
+    c.execute(
+        text(
+            "INSERT INTO cii.chat_session (session_id, user_ref, created_at, last_active_at) "
+            "VALUES (:id, :ref, :created, :active)"
+        ),
+        {"id": session_id, "ref": f"anon:{session_id}", "created": OLD - timedelta(days=5),
+         "active": last_active},
+    )
+
+
+def _run(
+    c: Connection,
+    run_id: uuid.UUID,
+    session_id: uuid.UUID | None,
+    *,
+    origin: str = "ui",
+    status: str = "completed",
+    created: datetime = OLD,
+    completed: datetime | None = None,
+    eval_run_id: uuid.UUID | None = None,
+) -> None:
+    c.execute(
+        text(
+            "INSERT INTO cii.query_run (query_run_id, session_id, origin, eval_run_id, query_sha256, "
+            "graph_version, status, created_at, completed_at) VALUES (:id, :session, :origin, "
+            ":eval, :sha, 'test-graph', :status, :created, :completed)"
+        ),
+        {"id": run_id, "session": session_id, "origin": origin, "eval": eval_run_id, "sha": SHA,
+         "status": status, "created": created, "completed": completed},
+    )
+
+
+def _children(c: Connection, run_id: uuid.UUID, issuer_id: uuid.UUID) -> None:
+    c.execute(
+        text(
+            "INSERT INTO cii.query_step (query_run_id, step_no, node, status, started_at, "
+            "duration_ms, input_digest) VALUES (:run, 1, 'ingress', 'succeeded', :at, 1, :sha)"
+        ),
+        {"run": run_id, "at": OLD, "sha": SHA},
+    )
+    c.execute(
+        text(
+            "INSERT INTO cii.answer_evidence (query_run_id, evidence_label, evidence_kind, issuer_id) "
+            "VALUES (:run, 'E1', 'catalogue', :issuer)"
+        ),
+        {"run": run_id, "issuer": issuer_id},
+    )
+
+
+def _issuer(c: Connection) -> uuid.UUID:
+    issuer_id = uuid.uuid4()
+    c.execute(
+        text(
+            "INSERT INTO cii.issuer (issuer_id, cik, current_name, first_seen_at, last_seen_at) "
+            "VALUES (:id, '0000000001', 'Retention Test Issuer', :seen, :seen)"
+        ),
+        {"id": issuer_id, "seen": NOW},
+    )
+    return issuer_id
+
+
+def _evaluation_run(c: Connection) -> uuid.UUID:
+    """A running dev-case evaluation run (the minimum the 0014 guards accept)."""
+    c.execute(
+        text(
+            "INSERT INTO cii.evaluation_case (case_id, dataset_version, category, query_text, "
+            "expected_behavior, gold_status, required_evidence, errata_version, "
+            "effective_required_evidence, expected_policy_outcome, scoring_profile, is_dev_subset, "
+            "dataset_sha256) VALUES (:case, '1.0.0', 'company_facts', 'q', 'answer', 'pending', "
+            "'{}'::jsonb, '1.0.2', '{}'::jsonb, 'answer', 'narrative', true, :sha)"
+        ),
+        {"case": DEV_CASE, "sha": SHA},
+    )
+    manifest = uuid.uuid4()
+    c.execute(
+        text(
+            "INSERT INTO cii.corpus_manifest (corpus_manifest_id, name, version, status, "
+            "selection_rules) VALUES (:id, 'retention-test', '1', 'draft', '{}'::jsonb)"
+        ),
+        {"id": manifest},
+    )
+    run = uuid.uuid4()
+    c.execute(
+        text(
+            "INSERT INTO cii.evaluation_run (eval_run_id, name, protocol, dataset_version, "
+            "errata_version, binding_version, gold_version, corpus_manifest_id, case_selection, "
+            "git_commit, config_hash, status, case_ids) VALUES (:id, 'retention-test', 'agent', "
+            "'1.0.0', '1.0.2', 'b1', 'g1', :manifest, 'dev', :commit, :sha, 'running', "
+            "ARRAY[:case])"
+        ),
+        {"id": run, "manifest": manifest, "commit": "c" * 40, "sha": SHA, "case": DEV_CASE},
+    )
+    return run
+
+
+def _evaluation_result(c: Connection, eval_run: uuid.UUID, query_run: uuid.UUID) -> None:
+    c.execute(
+        text(
+            "INSERT INTO cii.evaluation_result (eval_run_id, case_id, query_run_id) "
+            "VALUES (:run, :case, :query)"
+        ),
+        {"run": eval_run, "case": DEV_CASE, "query": query_run},
+    )
+
+
+@pytest.fixture
+def worker(pg_db: PgDatabase) -> Iterator[SqlAlchemyDatabase]:
+    database = pg_db.database("cii_worker")
+    try:
+        yield database
+    finally:
+        database.dispose()
+
+
+def _service(
+    worker: SqlAlchemyDatabase, *, batch_size: int = 100, events: Any = None
+) -> VisitorRetentionService:
+    clock = FixedClock(NOW)
+    return VisitorRetentionService(
+        PostgresVisitorRetentionStore(worker, batch_size=batch_size, clock=clock),
+        events if events is not None else PostgresJobEventLog(worker, clock),
+        clock=clock,
+    )
+
+
+def _gc_events(db: PgDatabase, scope: str) -> list[dict[str, Any]]:
+    engine = db.engine()
+    try:
+        with engine.connect() as c:
+            rows = c.execute(
                 text(
-                    "INSERT INTO cii.issuer "
-                    "(issuer_id, cik, current_name, first_seen_at, last_seen_at) "
-                    "VALUES (:id, '0000000001', 'Retention Test Issuer', :seen, :seen)"
+                    "SELECT job_id, details FROM cii.ingestion_event WHERE stage = 'gc' "
+                    "AND details->>'scope' = :scope ORDER BY event_id"
                 ),
-                {"id": ids["issuer"], "seen": NOW},
-            )
-            for name, at in (
+                {"scope": scope},
+            ).all()
+    finally:
+        engine.dispose()
+    return [{"job_id": row.job_id, **row.details} for row in rows]
+
+
+# --- policy scenario --------------------------------------------------------------------------
+
+
+def _seed_policy(db: PgDatabase) -> dict[str, uuid.UUID]:
+    names = (
+        "old_session", "boundary_session", "just_after_session", "recent_session",
+        "running_session", "recent_run_session", "cli_linked_session", "eval_linked_session",
+        "result_linked_session", "empty_old_session",
+        "old_run", "old_run_2", "boundary_run", "just_after_run", "recent_session_run",
+        "running_run", "recent_run", "cli_linked_ui_run", "cli_linked_cli_run",
+        "eval_linked_run", "result_linked_run", "orphan_run", "cli_run", "eval_origin_run",
+    )
+    ids = {name: uuid.uuid4() for name in names}
+    engine = db.engine()
+    try:
+        with engine.begin() as c:
+            issuer = _issuer(c)
+            eval_run = _evaluation_run(c)
+            for name, active in (
                 ("old_session", NOW - timedelta(days=4)),
-                ("boundary_session", CUTOFF),
+                ("boundary_session", CUTOFF),  # exactly at the cutoff: eligible (<=)
+                ("just_after_session", CUTOFF + timedelta(microseconds=1)),
                 ("recent_session", NOW - timedelta(days=2)),
                 ("running_session", NOW - timedelta(days=4)),
-                ("recent_activity_session", NOW - timedelta(days=4)),
+                ("recent_run_session", NOW - timedelta(days=4)),
+                ("cli_linked_session", NOW - timedelta(days=4)),
+                ("eval_linked_session", NOW - timedelta(days=4)),
+                ("result_linked_session", NOW - timedelta(days=4)),
+                ("empty_old_session", NOW - timedelta(days=4)),
             ):
-                c.execute(
-                    text(
-                        "INSERT INTO cii.chat_session "
-                        "(session_id, user_ref, created_at, last_active_at) "
-                        "VALUES (:id, :ref, :created, :active)"
-                    ),
-                    {
-                        "id": ids[name],
-                        "ref": f"anon:{name}",
-                        "created": NOW - timedelta(days=10),
-                        "active": at,
-                    },
-                )
-
-            run_rows = (
-                ("old_run", "old_session", "ui", "completed", NOW - timedelta(days=5)),
-                ("boundary_run", "boundary_session", "ui", "completed", NOW - timedelta(days=4)),
-                # Old question, but session was active within 3 days: retain the full session history.
-                ("recent_run", "recent_session", "ui", "completed", NOW - timedelta(days=5)),
-                # Never delete a running request, even when its session is old.
-                ("running_run", "running_session", "ui", "running", NOW - timedelta(days=5)),
-                # A newer question protects a session even if its activity timestamp is stale.
-                ("recent_activity_run", "recent_activity_session", "ui", "completed", NOW - timedelta(days=1)),
-                ("orphan_run", None, "ui", "completed", NOW - timedelta(days=5)),
-                ("cli_run", None, "cli", "completed", NOW - timedelta(days=5)),
-                ("eval_run", None, "eval", "completed", NOW - timedelta(days=5)),
-            )
-            for run_name, session_name, origin, status, created in run_rows:
-                c.execute(
-                    text(
-                        "INSERT INTO cii.query_run "
-                        "(query_run_id, session_id, origin, query_sha256, graph_version, status, created_at) "
-                        "VALUES (:id, :session, :origin, :sha, 'test-graph', :status, :created)"
-                    ),
-                    {
-                        "id": ids[run_name],
-                        "session": ids[session_name] if session_name else None,
-                        "origin": origin,
-                        "sha": SHA,
-                        "status": status,
-                        "created": created,
-                    },
-                )
-
-            for run_name in ("old_run", "boundary_run"):
-                c.execute(
-                    text(
-                        "INSERT INTO cii.query_step "
-                        "(query_run_id, step_no, node, status, started_at, duration_ms, input_digest) "
-                        "VALUES (:run, 1, 'ingress', 'succeeded', :at, 1, :sha)"
-                    ),
-                    {"run": ids[run_name], "at": NOW - timedelta(days=4), "sha": SHA},
-                )
-                c.execute(
-                    text(
-                        "INSERT INTO cii.answer_evidence "
-                        "(query_run_id, evidence_label, evidence_kind, issuer_id) "
-                        "VALUES (:run, 'E1', 'catalogue', :issuer)"
-                    ),
-                    {"run": ids[run_name], "issuer": ids["issuer"]},
-                )
+                _session(c, ids[name], active)
+            _run(c, ids["old_run"], ids["old_session"])
+            _run(c, ids["old_run_2"], ids["old_session"], completed=OLD + timedelta(minutes=1))
+            _run(c, ids["boundary_run"], ids["boundary_session"])
+            _run(c, ids["just_after_run"], ids["just_after_session"])
+            _run(c, ids["recent_session_run"], ids["recent_session"])  # old run, active session
+            _run(c, ids["running_run"], ids["running_session"], status="running")
+            _run(c, ids["recent_run"], ids["recent_run_session"], created=NOW - timedelta(days=1))
+            _run(c, ids["cli_linked_ui_run"], ids["cli_linked_session"])
+            _run(c, ids["cli_linked_cli_run"], ids["cli_linked_session"], origin="cli")
+            _run(c, ids["eval_linked_run"], ids["eval_linked_session"], eval_run_id=eval_run)
+            _run(c, ids["result_linked_run"], ids["result_linked_session"])
+            _evaluation_result(c, eval_run, ids["result_linked_run"])
+            _run(c, ids["orphan_run"], None)  # no session: out of scope (correction A)
+            _run(c, ids["cli_run"], None, origin="cli")
+            _run(c, ids["eval_origin_run"], None, origin="eval")
+            for name in ("old_run", "old_run_2", "boundary_run", "orphan_run",
+                         "recent_session_run", "result_linked_run"):
+                _children(c, ids[name], issuer)
     finally:
         engine.dispose()
     return ids
 
 
-def _scalar(db: PgDatabase, sql: str, **params: object) -> int:
-    engine = db.engine()
+def test_preview_equals_apply_and_only_qualifying_history_is_deleted(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase
+) -> None:
+    ids = _seed_policy(pg_db)
+    sessions_before = _ids(pg_db, "SELECT session_id FROM cii.chat_session")
+    runs_before = _ids(pg_db, "SELECT query_run_id FROM cii.query_run")
+    eval_session_before = _scalar(
+        pg_db, "SELECT session_id FROM cii.query_run WHERE query_run_id = :id",
+        id=ids["eval_linked_run"],
+    )
+    service = _service(worker, batch_size=1)
+
+    preview = service.run(dry_run=True)
+    expected = RetentionCounts(chat_session=3, query_run=3, query_step=3, answer_evidence=3)
+    assert preview.cutoff == CUTOFF and preview.counts == expected and preview.batches == 0
+    # The preview is SELECT-only: no row changed and no event written.
+    assert _ids(pg_db, "SELECT session_id FROM cii.chat_session") == sessions_before
+    assert _ids(pg_db, "SELECT query_run_id FROM cii.query_run") == runs_before
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.ingestion_event") == 0
+
+    applied = service.run(dry_run=False)
+    assert applied.counts == expected  # preview and apply agree
+
+    deleted_sessions = {str(ids[n]) for n in ("old_session", "boundary_session", "empty_old_session")}
+    deleted_runs = {str(ids[n]) for n in ("old_run", "old_run_2", "boundary_run")}
+    assert _ids(pg_db, "SELECT session_id FROM cii.chat_session") == sessions_before - deleted_sessions
+    assert _ids(pg_db, "SELECT query_run_id FROM cii.query_run") == runs_before - deleted_runs
+    # Children of the deleted runs cascaded; every other child row is untouched.
+    assert _ids(pg_db, "SELECT DISTINCT query_run_id FROM cii.query_step") == {
+        str(ids[n]) for n in ("orphan_run", "recent_session_run", "result_linked_run")
+    }
+    assert _ids(pg_db, "SELECT DISTINCT query_run_id FROM cii.answer_evidence") == {
+        str(ids[n]) for n in ("orphan_run", "recent_session_run", "result_linked_run")
+    }
+    # Protected links were not rewritten by ON DELETE SET NULL.
+    assert _scalar(
+        pg_db, "SELECT session_id FROM cii.query_run WHERE query_run_id = :id",
+        id=ids["eval_linked_run"],
+    ) == eval_session_before
+    assert _scalar(
+        pg_db, "SELECT session_id FROM cii.query_run WHERE query_run_id = :id",
+        id=ids["cli_linked_cli_run"],
+    ) == ids["cli_linked_session"]
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.evaluation_result") == 1
+
+    # Audit: one event per committed batch (written by cii_worker in the deleting transaction)
+    # and one run summary; the batch counts add up to the run's totals.
+    batches = _gc_events(pg_db, "batch")
+    assert len(batches) == applied.batches >= 1
+    assert sum(b["deleted_query_run"] for b in batches) == 3
+    assert sum(b["deleted_chat_session"] for b in batches) == 3
+    assert all(b["policy"] == "ADR-0020" and b["cutoff"] == CUTOFF.isoformat() for b in batches)
+    [summary] = _gc_events(pg_db, "run")
+    assert summary["deleted_query_run"] == 3 and summary["batches"] == applied.batches
+    # No visitor content in the audit: only counts, cutoff and identifiers of the policy.
+    assert all(set(b) <= {
+        "job_id", "policy", "rule", "scope", "batch", "retention_days", "cutoff",
+        "deleted_chat_session", "deleted_query_run", "deleted_query_step", "deleted_answer_evidence",
+    } for b in batches)
+
+    again = service.run(dry_run=False)
+    assert again.counts == RetentionCounts() and again.batches == 0
+    assert len(_gc_events(pg_db, "batch")) == len(batches)  # an idle rerun audits no batch
+    assert len(_gc_events(pg_db, "run")) == 2
+
+
+def test_an_orphan_ui_run_survives_preview_and_apply_with_its_children(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase
+) -> None:
+    orphan = uuid.uuid4()
+    engine = pg_db.engine()
     try:
-        with engine.connect() as c:
-            return int(c.execute(text(sql), params).scalar_one())
+        with engine.begin() as c:
+            issuer = _issuer(c)
+            _run(c, orphan, None, created=NOW - timedelta(days=30))
+            _children(c, orphan, issuer)
     finally:
         engine.dispose()
+    service = _service(worker)
+    assert service.run(dry_run=True).counts == RetentionCounts()
+    assert service.run(dry_run=False).counts == RetentionCounts()
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.query_run WHERE query_run_id = :id", id=orphan) == 1
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.query_step WHERE query_run_id = :id", id=orphan) == 1
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.answer_evidence WHERE query_run_id = :id", id=orphan) == 1
 
 
-def test_three_day_policy_preview_then_apply_is_bounded_and_idempotent(
+def test_batches_pin_read_committed_and_previews_are_read_only(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _seed_sessions(pg_db, 2)
+    _exec(pg_db, "ALTER ROLE cii_worker SET default_transaction_isolation = 'serializable'")
+    seen: list[tuple[str, str]] = []
+    store = PostgresVisitorRetentionStore(worker, clock=FixedClock(NOW))
+    original = store._lock_sessions
+
+    def observing(connection: Connection, cutoff: datetime, skip: set[uuid.UUID]) -> list[uuid.UUID]:
+        seen.append((
+            connection.execute(text("SHOW transaction_isolation")).scalar_one(),
+            connection.execute(text("SHOW transaction_read_only")).scalar_one(),
+        ))
+        return original(connection, cutoff, skip)
+
+    monkeypatch.setattr(store, "_lock_sessions", observing)
+    fresh = pg_db.database("cii_worker")  # a new connection picks up the role default
+    try:
+        store._database = fresh
+        service = VisitorRetentionService(store, PostgresJobEventLog(fresh, FixedClock(NOW)), clock=FixedClock(NOW))
+        assert service.run(dry_run=False).counts.chat_session == 2
+    finally:
+        fresh.dispose()
+    assert seen and all(level == ("read committed", "off") for level in seen)
+
+
+def test_a_preview_transaction_cannot_write(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _seed_sessions(pg_db, 2)
+    # Swap the preview's query for one that tries to delete: the read-only transaction refuses it.
+    monkeypatch.setattr(
+        retention_module,
+        "_COUNT_ELIGIBLE",
+        text(
+            "WITH gone AS (DELETE FROM cii.chat_session RETURNING 1) "
+            "SELECT 0 AS sessions, 0 AS runs, 0 AS steps, 0 AS evidence"
+        ),
+    )
+    with pytest.raises(StorageError) as refused:
+        _service(worker).run(dry_run=True)
+    assert refused.value.details.get("sqlstate") == "25006"  # read-only SQL transaction
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 2
+
+
+# --- concurrency --------------------------------------------------------------------------------
+
+
+def _seed_sessions(db: PgDatabase, count: int, *, runs_per_session: int = 1) -> list[uuid.UUID]:
+    sessions = [uuid.uuid4() for _ in range(count)]
+    engine = db.engine()
+    try:
+        with engine.begin() as c:
+            for session_id in sessions:
+                _session(c, session_id, NOW - timedelta(days=4))
+                for _ in range(runs_per_session):
+                    _run(c, uuid.uuid4(), session_id)
+    finally:
+        engine.dispose()
+    return sessions
+
+
+def test_an_uncommitted_visitor_touch_is_skipped_and_its_commit_protects_the_session(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase
+) -> None:
+    touched, other = _seed_sessions(pg_db, 2)
+    app = pg_db.engine("cii_app")
+    try:
+        with app.connect() as visitor:
+            transaction = visitor.begin()
+            visitor.execute(
+                text("UPDATE cii.chat_session SET last_active_at = :now WHERE session_id = :id"),
+                {"now": NOW, "id": touched},
+            )  # row locked, not committed
+            result = _service(worker).run(dry_run=False)
+            assert result.counts.chat_session == 1  # SKIP LOCKED: only the other session
+            transaction.commit()
+    finally:
+        app.dispose()
+    remaining = _ids(pg_db, "SELECT session_id FROM cii.chat_session")
+    assert remaining == {str(touched)}
+    assert other not in {uuid.UUID(s) for s in remaining}
+    # After the touch committed, the session is recent: a rerun keeps it and its history.
+    assert _service(worker).run(dry_run=False).counts == RetentionCounts()
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.query_run WHERE session_id = :id", id=touched) == 1
+
+
+def _wait_for_lock_waiter(db: PgDatabase, timeout: float = 20.0) -> None:
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        waiting = _scalar(
+            db,
+            "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() "
+            "AND wait_event_type = 'Lock'",
+        )
+        if waiting:
+            return
+        time.sleep(0.05)
+    raise AssertionError("the visitor statement never waited on the cleanup's lock")
+
+
+def test_a_query_inserted_during_cleanup_fails_visibly_and_leaves_no_orphan(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (session,) = _seed_sessions(pg_db, 1)
+    locked = threading.Event()
+    proceed = threading.Event()
+    store = PostgresVisitorRetentionStore(worker, clock=FixedClock(NOW))
+    original_confirm = store._confirm_sessions
+
+    def pausing_confirm(connection: Connection, cutoff: datetime, ids: list[uuid.UUID]) -> list[uuid.UUID]:
+        locked.set()  # the batch holds FOR UPDATE on the session row now
+        assert proceed.wait(30)
+        return original_confirm(connection, cutoff, ids)
+
+    monkeypatch.setattr(store, "_confirm_sessions", pausing_confirm)
+    service = VisitorRetentionService(store, InMemoryJobEventLog(FixedClock(NOW)), clock=FixedClock(NOW))
+    outcome: dict[str, Any] = {}
+
+    def cleanup() -> None:
+        outcome["cleanup"] = service.run(dry_run=False)
+
+    def visitor() -> None:
+        app = pg_db.engine("cii_app")
+        try:
+            with app.begin() as c:
+                c.execute(text("SET LOCAL lock_timeout = '30s'"))
+                _run(c, uuid.uuid4(), session, created=NOW)
+        except Exception as exc:  # noqa: BLE001 - the expected outcome is a database error
+            outcome["visitor_error"] = exc
+        finally:
+            app.dispose()
+
+    cleaner = threading.Thread(target=cleanup)
+    cleaner.start()
+    assert locked.wait(30)
+    inserter = threading.Thread(target=visitor)
+    inserter.start()
+    _wait_for_lock_waiter(pg_db)  # the INSERT waits for FOR KEY SHARE on the locked session
+    proceed.set()
+    cleaner.join(30)
+    inserter.join(30)
+    assert outcome["cleanup"].counts.chat_session == 1
+    error = outcome["visitor_error"]
+    assert getattr(getattr(error, "orig", None), "sqlstate", None) == "23503"  # foreign key
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.query_run") == 0  # nothing orphaned
+
+
+def test_two_concurrent_cleanups_share_the_work_without_double_counting(
     pg_db: PgDatabase,
 ) -> None:
-    ids = _seed(pg_db)
-    worker: SqlAlchemyDatabase = pg_db.database("cii_worker")
+    _seed_sessions(pg_db, 12, runs_per_session=2)
+    databases = [pg_db.database("cii_worker") for _ in range(2)]
+    results: list[Any] = []
+    errors: list[BaseException] = []
+    start = threading.Barrier(2)
+
+    def run(database: SqlAlchemyDatabase) -> None:
+        try:
+            start.wait(10)
+            results.append(_service(database, batch_size=1).run(dry_run=False))
+        except BaseException as exc:  # noqa: BLE001 - surfaced by the assertions below
+            errors.append(exc)
+
+    threads = [threading.Thread(target=run, args=(database,)) for database in databases]
     try:
-        events = InMemoryJobEventLog(FixedClock(NOW))
-        service = VisitorRetentionService(
-            PostgresVisitorRetentionStore(worker, batch_size=1),
-            events,
-            clock=FixedClock(NOW),
-        )
-
-        preview = service.run(dry_run=True)
-        assert preview.cutoff == CUTOFF
-        assert preview.counts.chat_session == 2
-        assert preview.counts.query_run == 3
-        assert preview.counts.query_step == 2
-        assert preview.counts.answer_evidence == 2
-        assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 5
-        assert _scalar(pg_db, "SELECT count(*) FROM cii.query_run") == 8
-        assert events.events == []  # preview is SELECT-only, including no audit write
-
-        applied = service.run(dry_run=False)
-        assert applied.counts.chat_session == 2  # running session is deliberately retained
-        assert applied.counts.query_run == 3
-        assert applied.counts.query_step == 2
-        assert applied.counts.answer_evidence == 2
-
-        remaining_sessions = {
-            str(row)
-            for row in _rows(
-                pg_db,
-                "SELECT session_id FROM cii.chat_session",
-            )
-        }
-        assert remaining_sessions == {
-            str(ids["recent_session"]),
-            str(ids["running_session"]),
-            str(ids["recent_activity_session"]),
-        }
-        remaining_runs = {
-            str(row)
-            for row in _rows(pg_db, "SELECT query_run_id FROM cii.query_run")
-        }
-        assert remaining_runs == {
-            str(ids["recent_run"]),
-            str(ids["running_run"]),
-            str(ids["recent_activity_run"]),
-            str(ids["cli_run"]),
-            str(ids["eval_run"]),
-        }
-        assert _scalar(pg_db, "SELECT count(*) FROM cii.query_step") == 0
-        assert _scalar(pg_db, "SELECT count(*) FROM cii.answer_evidence") == 0
-        assert len(events.events) == 1
-        assert events.events[0].details["retention_days"] == 3
-
-        again = service.run(dry_run=False)
-        assert again.counts == type(again.counts)()
-        assert len(events.events) == 2
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(60)
     finally:
-        worker.dispose()
+        for database in databases:
+            database.dispose()
+    assert not errors
+    assert sum(r.counts.chat_session for r in results) == 12
+    assert sum(r.counts.query_run for r in results) == 24
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 0
+    assert sum(b["deleted_query_run"] for b in _gc_events(pg_db, "batch")) == 24
 
 
-def _rows(db: PgDatabase, sql: str) -> list[object]:
-    engine = db.engine()
+def test_a_session_locked_elsewhere_is_skipped_and_the_run_still_terminates(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase
+) -> None:
+    held = _seed_sessions(pg_db, 3)[0]
+    owner = pg_db.engine()
     try:
-        with engine.connect() as c:
-            return list(c.execute(text(sql)).scalars())
+        with owner.connect() as c:
+            transaction = c.begin()
+            c.execute(text("SELECT 1 FROM cii.chat_session WHERE session_id = :id FOR UPDATE"),
+                      {"id": held})
+            first = _service(worker, batch_size=1).run(dry_run=False)
+            transaction.rollback()
     finally:
-        engine.dispose()
+        owner.dispose()
+    assert first.counts.chat_session == 2
+    assert _ids(pg_db, "SELECT session_id FROM cii.chat_session") == {str(held)}
+    second = _service(worker, batch_size=1).run(dry_run=False)
+    assert second.counts.chat_session == 1
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 0
+
+
+# --- audit reliability and restartability ---------------------------------------------------
+
+
+def test_a_failing_batch_audit_rolls_the_batch_back(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase
+) -> None:
+    sessions = _seed_sessions(pg_db, 2)
+    _exec(pg_db, "REVOKE INSERT ON cii.ingestion_event FROM cii_worker")
+    with pytest.raises(StorageError):
+        _service(worker, events=InMemoryJobEventLog()).run(dry_run=False)
+    # The deletions of the batch whose audit failed did not commit.
+    assert _ids(pg_db, "SELECT session_id FROM cii.chat_session") == {str(s) for s in sessions}
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.query_run") == 2
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.ingestion_event") == 0
+
+
+class _FailingEvents:
+    def record(self, event: JobEvent) -> None:
+        raise RuntimeError("summary sink unavailable")
+
+    def for_filing(self, filing_id: uuid.UUID, *, limit: int = 100) -> list[JobEvent]:
+        return []
+
+    def for_job(self, job_id: uuid.UUID, *, limit: int = 100) -> list[JobEvent]:
+        return []
+
+
+def test_a_failed_summary_is_reported_and_committed_batches_stay_audited(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase
+) -> None:
+    _seed_sessions(pg_db, 3)
+    with pytest.raises(RuntimeError):
+        _service(worker, batch_size=1, events=_FailingEvents()).run(dry_run=False)
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 0  # batches committed
+    batches = _gc_events(pg_db, "batch")
+    assert len(batches) == 3 and sum(b["deleted_chat_session"] for b in batches) == 3
+    assert _gc_events(pg_db, "run") == []  # no success summary was written
+    rerun = _service(worker, batch_size=1).run(dry_run=False)  # a retry is idempotent
+    assert rerun.counts == RetentionCounts() and len(_gc_events(pg_db, "run")) == 1
+
+
+def test_an_interrupted_run_leaves_only_audited_batches_and_a_rerun_completes(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _seed_sessions(pg_db, 4)
+    store = PostgresVisitorRetentionStore(worker, batch_size=1, clock=FixedClock(NOW))
+    original = store._delete_sessions
+    calls = {"n": 0}
+
+    def crash_on_second_batch(connection: Connection, sessions: list[uuid.UUID]) -> int:
+        calls["n"] += 1
+        if calls["n"] == 2:
+            raise RuntimeError("worker killed mid-batch")
+        return original(connection, sessions)
+
+    monkeypatch.setattr(store, "_delete_sessions", crash_on_second_batch)
+    service = VisitorRetentionService(store, PostgresJobEventLog(worker, FixedClock(NOW)), clock=FixedClock(NOW))
+    with pytest.raises(RuntimeError):
+        service.run(dry_run=False)
+    # The first batch committed with its audit; the second rolled back entirely (its run too).
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 3
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.query_run") == 3
+    assert [b["deleted_chat_session"] for b in _gc_events(pg_db, "batch")] == [1]
+
+    rerun = _service(worker, batch_size=1).run(dry_run=False)
+    assert rerun.counts.chat_session == 3
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 0
+    assert sum(b["deleted_chat_session"] for b in _gc_events(pg_db, "batch")) == 4
+
+
+# --- privileges -----------------------------------------------------------------------------
+
+
+def test_the_worker_role_has_exactly_what_the_job_needs(pg_db: PgDatabase) -> None:
+    ids = _seed_policy(pg_db)
+    worker_engine = pg_db.engine("cii_worker")
+    app_engine = pg_db.engine("cii_app")
+    try:
+        with worker_engine.connect() as c:
+            # RLS hides evaluation-linked runs and the role has no privilege on evaluation_result:
+            # the reason the protection check is a SECURITY DEFINER function (migration 0019).
+            hidden = c.execute(
+                text("SELECT count(*) FROM cii.query_run WHERE query_run_id = :id"),
+                {"id": ids["eval_linked_run"]},
+            ).scalar_one()
+            assert hidden == 0
+            assert c.execute(
+                text("SELECT cii.visitor_retention_session_protected(:id)"),
+                {"id": ids["eval_linked_session"]},
+            ).scalar_one() is True
+            assert c.execute(
+                text("SELECT cii.visitor_retention_session_protected(:id)"),
+                {"id": ids["old_session"]},
+            ).scalar_one() is False
+        with worker_engine.connect() as c, pytest.raises(DBAPIError) as denied:
+            c.execute(text("SELECT count(*) FROM cii.evaluation_result"))
+        assert getattr(denied.value.orig, "sqlstate", None) == "42501"
+        with app_engine.connect() as c, pytest.raises(DBAPIError) as not_granted:
+            c.execute(text("SELECT cii.visitor_retention_session_protected(:id)"),
+                      {"id": ids["old_session"]})
+        assert getattr(not_granted.value.orig, "sqlstate", None) == "42501"
+    finally:
+        worker_engine.dispose()
+        app_engine.dispose()
+
+
+# --- the worker job path ----------------------------------------------------------------------
+
+
+def test_the_worker_job_previews_by_default_and_applies_only_when_asked(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase, tmp_path: Path
+) -> None:
+    _seed_sessions(pg_db, 2)
+    settings = Settings.from_env({**BASE_ENV, "CII_WORK_DIR": str(tmp_path)})
+    app = build_application(settings, overrides=Overrides(database=worker, clock=FixedClock(NOW)))
+    try:
+        runner = Worker(app.jobs, job_handlers(app), worker_id="test-worker", events=app.job_events)
+
+        def enqueue(payload: dict[str, Any], key: str) -> uuid.UUID:
+            return app.jobs.enqueue(
+                JobSpec(job_type=JobType.retention_gc, subject_type=JobSubjectType.global_,
+                        requested_by="test", idempotency_key=key, payload=payload)
+            ).job_id
+
+        enqueue({}, "retention:preview")
+        assert runner.run_once() is not None
+        assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 2  # omitted: preview
+        assert _gc_events(pg_db, "batch") == []
+
+        apply_job = enqueue({"dry_run": False}, "retention:apply")
+        run = runner.run_once()
+        assert run is not None and run.outcome.outcome == "succeeded"
+        assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 0
+        batches = _gc_events(pg_db, "batch")
+        assert batches and all(b["job_id"] == apply_job for b in batches)
+    finally:
+        app.close()

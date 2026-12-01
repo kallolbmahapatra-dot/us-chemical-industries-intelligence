@@ -131,13 +131,16 @@ itself, and the deployment does not run them.
 **Review procedure (before approval):**
 
 1. `db/migrations/sql/0001` to `0014` are byte-identical copies of the sealed v0.9.3 DDL (a test compares the bytes);
-   review only `0015_backend_runtime_additions`, `0016_reference_location_codes_us`, `0017_read_model_view_privileges` and
+   review only `0015_backend_runtime_additions`, `0016_reference_location_codes_us`, `0017_read_model_view_privileges`,
    `0018_reference_location_codes_foreign` (reference data only: 253 SEC EDGAR Canadian-province and country codes inserted
-   with `ON CONFLICT (code) DO NOTHING`; no existing row changes).
-2. Note that `0016` and `0018` are forward-only and the down scripts of `0014`, `0015` and `0017` are development-only: on a live database the
+   with `ON CONFLICT (code) DO NOTHING`; no existing row changes) and `0019_visitor_retention_protection` (one
+   `SECURITY DEFINER` function executable by `cii_worker` only, which the ADR-0020 visitor-history retention job needs; no
+   table, row or privilege on a table changes; `DATA_RETENTION_AND_LOGGING.md` section 5).
+2. Note that `0016` and `0018` are forward-only and the down scripts of `0014`, `0015`, `0017` and `0019` are development-only: on a live database the
    rollback is a **restore from backup** (`ROLLBACK_PROCEDURE.md` section 4), so a tested backup is a precondition of the run.
 3. Run the migrations against a **disposable** Supabase project or the local stack first (the local stack in section 1 applies
-   them to head `0018`; `0018` has been applied only to local and CI disposable databases).
+   them to head `0019`; `0018` is applied in production, `0019` only to local and CI disposable databases and needs its
+   own approval).
 4. Take a backup first (`BACKUP_AND_RECOVERY.md`).
 
 **Run (after approval):**

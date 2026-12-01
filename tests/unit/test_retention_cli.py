@@ -25,6 +25,19 @@ def test_confirmation_is_rejected_without_apply(monkeypatch) -> None:
     assert retention.main(["--confirm", retention.CONFIRMATION]) == 2
 
 
+def test_an_out_of_range_batch_size_is_refused_before_building_app(monkeypatch) -> None:
+    def unexpected(*args, **kwargs):
+        raise AssertionError("application must not be initialized for an invalid batch size")
+
+    monkeypatch.setattr(retention, "build_application", unexpected)
+
+    assert retention.main(["--batch-size", "0"]) == 2
+    assert retention.main(["--batch-size", str(retention.MAX_BATCH_SIZE + 1)]) == 2
+    assert retention.main(
+        ["--apply", "--confirm", retention.CONFIRMATION, "--batch-size", "0"]
+    ) == 2
+
+
 def test_default_cli_path_is_preview_only_and_closes_application(monkeypatch, capsys) -> None:
     calls: list[bool] = []
     closed: list[bool] = []
@@ -36,9 +49,10 @@ def test_default_cli_path_is_preview_only_and_closes_application(monkeypatch, ca
     )
 
     class FakeStore:
-        def __init__(self, database, *, batch_size: int) -> None:
+        def __init__(self, database, *, batch_size: int, clock) -> None:
             assert database is app.database
             assert batch_size == 100
+            assert clock is app.clock
 
     class FakeService:
         def __init__(self, store, events, *, clock) -> None:
@@ -77,7 +91,7 @@ def test_apply_cli_requires_phrase_and_runs_only_after_confirmation(monkeypatch,
     )
 
     class FakeStore:
-        def __init__(self, database, *, batch_size: int) -> None:
+        def __init__(self, database, *, batch_size: int, clock) -> None:
             assert batch_size == 100
 
     class FakeService:

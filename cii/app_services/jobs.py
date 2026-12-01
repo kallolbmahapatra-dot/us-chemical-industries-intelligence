@@ -281,7 +281,7 @@ class JobHandlers:
         if database is None:
             raise RuntimeError("retention_gc requires the PostgreSQL database")
         report = VisitorRetentionService(
-            PostgresVisitorRetentionStore(database),
+            PostgresVisitorRetentionStore(database, clock=self._app.clock),
             self._app.job_events,
             clock=self._app.clock,
         ).run(

@@ -55,3 +55,11 @@ The periods previously proposed for those categories remain unapproved and uncha
 5. Verify provider and backup retention terms separately; do not claim that all infrastructure copies are covered until confirmed.
 
 No production data was deleted when this decision was recorded.
+
+## Implementation notes (2026-12-01, PR #42; the decision above is unchanged)
+
+- Runs without a session (`session_id IS NULL`) are not deleted: this decision covers UI history associated with a qualifying session and sets no clock for history without one.
+- A session linked to any record outside this policy (a non-UI run, an evaluation-linked run, a run referenced by `evaluation_result`) is retained whole, because deleting the session would fire `ON DELETE SET NULL` on that record. The check runs through the `SECURITY DEFINER` function of migration 0019, since the worker role cannot see those rows.
+- "Must not remove a session or run updated after the cutoff was calculated" is enforced per batch: sessions are locked (`FOR UPDATE SKIP LOCKED`) and re-checked under the lock before any run or session is deleted; a visitor update or a new query run for a locked session waits and cannot commit against a deleted session.
+- Each deletion batch and its audit event are one transaction.
+- Implemented and tested on disposable PostgreSQL only. Not merged, not deployed, never run against production data.

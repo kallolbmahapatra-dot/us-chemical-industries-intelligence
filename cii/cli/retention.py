@@ -19,7 +19,12 @@ from sqlalchemy.exc import SQLAlchemyError
 from cii.app_services.composition import build_application
 from cii.config import Settings
 from cii.contracts.errors import CIIError
-from cii.platform.retention import PostgresVisitorRetentionStore, VisitorRetentionService
+from cii.platform.retention import (
+    DEFAULT_BATCH_SIZE,
+    MAX_BATCH_SIZE,
+    PostgresVisitorRetentionStore,
+    VisitorRetentionService,
+)
 
 CONFIRMATION = "DELETE VISITOR HISTORY OLDER THAN 3 DAYS"
 
@@ -36,7 +41,7 @@ def _parser() -> argparse.ArgumentParser:
         default="",
         help=f'exact phrase required with --apply: "{CONFIRMATION}"',
     )
-    parser.add_argument("--batch-size", type=int, default=100)
+    parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
     return parser
 
 
@@ -48,6 +53,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not args.apply and args.confirm:
         print("--confirm is valid only with --apply.", file=sys.stderr)
         return 2
+    if not 1 <= args.batch_size <= MAX_BATCH_SIZE:
+        print(f"--batch-size must be between 1 and {MAX_BATCH_SIZE}.", file=sys.stderr)
+        return 2
     try:
         app = build_application(Settings.from_env())
     except (CIIError, ValidationError, SQLAlchemyError, OSError, ValueError) as exc:
@@ -57,7 +65,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         if app.database is None:
             print("CII_DATABASE_URL is required; no retention work was performed.", file=sys.stderr)
             return 2
-        store = PostgresVisitorRetentionStore(app.database, batch_size=args.batch_size)
+        store = PostgresVisitorRetentionStore(
+            app.database, batch_size=args.batch_size, clock=app.clock
+        )
         report = VisitorRetentionService(store, app.job_events, clock=app.clock).run(
             dry_run=not args.apply
         )
