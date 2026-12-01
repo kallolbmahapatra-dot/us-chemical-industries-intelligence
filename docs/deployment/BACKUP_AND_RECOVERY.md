@@ -2,8 +2,8 @@
 
 Status: **two logical exports of production were taken and each was restored once into a disposable database; there is no
 backup of the current revision and no backup routine.** The plan has two parts that are firm (what must be backed up, and
-why) and two that need the owner (the recovery objectives, and what each provider's plan really includes, which could not be
-verified from the build environment).
+why) and two that need the owner (the recovery objectives, and the providers' terms that are still unconfirmed). Supabase's
+own backup offer is now known: the project is on the Free plan, with none (section 3).
 
 What exists (evidence in `docs/verification/capstone_20261130/backup/`, taken under ADR-0019 condition 3 before
 migration 0018):
@@ -20,6 +20,9 @@ migration 0018):
   of the exports above returns the database to 0017 and loses everything written since.
 - Neither the storage location nor the retention of the export files is recorded in this repository. They contain the
   visitor-history tables, so ADR-0020's 3-day limit applies to them (section 3 and `DATA_RETENTION_AND_LOGGING.md`).
+  Copies may exist wherever the exports were written and in data derived from them: the D06 offline benchmark read the
+  2026-11-29 export (`tools/d06_benchmark/README.md`), and its cache (`$D06_CACHE`, default a session scratchpad) lives
+  outside the repository.
 - No restore into production has ever been performed.
 
 ## 1. What matters, in order
@@ -39,8 +42,9 @@ Proposed for a capstone service: **RPO 24 hours** (lose at most a day of visitor
 
 ## 3. PostgreSQL
 
-**Provider backups.** Supabase's plans differ in whether they include scheduled backups and point-in-time recovery. **Confirm what the chosen plan includes** and
-write it here before launch: ______. If the plan includes none, the logical backup below is the only protection.
+**Provider backups.** Supabase's plans differ in whether they include scheduled backups and point-in-time recovery. **The production project (`cii-production`) is on the Free plan: no scheduled backups and no point-in-time recovery**
+(Management API: `database/backups` → `backups: []`, `pitr_enabled: false`;
+`docs/verification/capstone_20261130/FREE_TIER_CAPACITY_REPORT.md`). The logical backup below is therefore the only protection.
 
 **Logical backup** (works on any plan; take one before every migration and at least daily once visitors exist):
 

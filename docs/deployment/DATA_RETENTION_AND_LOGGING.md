@@ -76,7 +76,7 @@ ADR-0020 approves **3 days after last activity** for visitor sessions and associ
 | State | Status |
 |---|---|
 | Implemented in source | yes (`main`) |
-| Tested on disposable PostgreSQL as `cii_worker` | yes (`tests/integration/test_visitor_retention_pg.py`; the visitor-request race on two connections in `tests/integration/test_visitor_retention_race_pg.py`). CI runs them on PostgreSQL 16 (run `46702988477`, PR #42 head `de5a36d`); production reports PostgreSQL 17.12 |
+| Tested on disposable PostgreSQL as `cii_worker` | yes (`tests/integration/test_visitor_retention_pg.py`; the visitor-request race on two connections in `tests/integration/test_visitor_retention_race_pg.py`). CI runs them on PostgreSQL 16 (run `46702988477`, PR #42 head `de5a36d`); production reports PostgreSQL 17.12, which PR #44 adds to CI |
 | Merged into `main` | yes (PR #42, `68497f6`, 2026-12-01) |
 | In the deployed code | no (production runs `43322c9`, which predates PR #42) |
 | Migration 0019 applied to production | no |
@@ -99,8 +99,8 @@ ADR-0020 approves **3 days after last activity** for visitor sessions and associ
 
 **What the operator CLI needs (from the code; no such environment has been identified or tested yet):**
 
-- `CII_DATABASE_URL` = the **`cii_worker`** connection (session pooler, port 5432). The protection function is executable by `cii_worker` only: with the `cii_app` URL even a preview is refused (SQLSTATE 42501, `test_the_worker_role_has_exactly_what_the_job_needs`), so it fails closed. Do not use the `cii_migrator` (table owner) URL: row-level security would not apply to it.
-- `CII_DATABASE_SSL_ROOT_CERT` = the path of the Supabase CA **file** (or `system` only if that CA is in the machine's trust store). The CLI runs outside the container entrypoint, which is the only code that turns `*_PEM` variables into files (`cii/deploy/entrypoint.py`, `cii/deploy/pem.py`). TLS is always `verify-full`.
+- `CII_DATABASE_URL` = the **`cii_worker`** connection (session pooler, port 5432). The protection function is executable by `cii_worker` only: `cii_app` calling it is refused with SQLSTATE 42501 (`test_the_worker_role_has_exactly_what_the_job_needs`), and the preview's eligibility predicate calls it, so a preview with the `cii_app` URL fails closed as well. Do not use the `cii_migrator` (table owner) URL: row-level security would not apply to it.
+- `CII_DATABASE_SSL_ROOT_CERT` = the path of the Supabase CA **file** (or `system` only if that CA is in the machine's trust store). The retention CLI does not read `*_PEM` variables: only the container roles and `cii.deploy.validate` turn them into files (`cii/deploy/pem.py`), and the CLI runs outside them. TLS is always `verify-full`.
 - `CII_SEC_USER_AGENT_ORG` and `CII_SEC_USER_AGENT_EMAIL`: required by the settings for every command, retention included. Without them the CLI prints `Could not initialize CII retention: ConfigurationError` and exits 2 before it connects to anything.
 - A clock synchronised with NTP (see the clock limitation above).
 - Migration 0019 applied: preview calls the protection function too, so without 0019 a preview fails closed as well.
@@ -110,7 +110,7 @@ CLI runs write their audit events with `job_id` NULL; such a run is identified b
 Before production cleanup:
 
 - [x] Owner approval: 3-day visitor-history period (ADR-0020).
-- [x] CI passes the disposable-PostgreSQL tests for cutoff, protected records, cascade deletion, concurrency, audit atomicity, batch restartability and idempotence: run `46702988477` on PR #42's head `de5a36d`, PostgreSQL 16. Production's major version (17) is not covered by CI yet.
+- [x] CI passes the disposable-PostgreSQL tests for cutoff, protected records, cascade deletion, concurrency, audit atomicity, batch restartability and idempotence: run `46702988477` on PR #42's head `de5a36d`, PostgreSQL 16. Production's major version (17) is added to CI by PR #44; until that is merged it is not covered.
 - [ ] Migration 0019 rehearsed on a disposable restored copy, backed up and approved before it is applied to production.
 - [ ] Operator reviews a production dry-run count report before the first apply.
 - [ ] Backup retention is separately reconciled with the same 3-day policy; provider-managed backup/log retention remains unverified. The two logical exports of 2026-11-29 (`docs/verification/capstone_20261130/backup/`, revision 0017) contain the visitor-history tables (`chat_session` 29 rows, `query_run` 58, `query_step` 396, `answer_evidence` 365: table totals from the manifests, not only visitor rows) and pass 3 days old at 2026-12-02 21:01 UTC and 23:12 UTC. Where the export files are kept is not recorded in this repository (`BACKUP_AND_RECOVERY.md`).
