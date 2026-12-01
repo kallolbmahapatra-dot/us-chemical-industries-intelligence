@@ -21,7 +21,6 @@ from cii.config import Settings
 from cii.contracts.errors import CIIError
 from cii.platform.retention import PostgresVisitorRetentionStore, VisitorRetentionService
 
-
 CONFIRMATION = "DELETE VISITOR HISTORY OLDER THAN 3 DAYS"
 
 
