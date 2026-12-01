@@ -7,10 +7,12 @@ infrastructure's logging and retention have been verified.
 ## 1. Headline findings
 
 1. **The 3-day visitor policy is approved, but production enforcement is not deployed.** ADR-0020 approves
-   deletion of visitor sessions and associated UI research history after 3 days of inactivity. The feature branch
-   now contains a bounded PostgreSQL cleanup service, a worker handler, and an operator CLI. The CLI defaults to
-   SELECT-only preview; deletion requires `--apply` plus an exact confirmation phrase. The feature is not merged
-   or deployed, and no production cleanup has run. Render's current Free service has no background worker or cron
+   deletion of visitor sessions and associated UI research history after 3 days of inactivity. `main` contains a
+   bounded PostgreSQL cleanup service, a worker handler, and an operator CLI (PR #42, merge commit `68497f6`,
+   2026-12-01). The CLI defaults to SELECT-only preview; deletion requires `--apply` plus an exact confirmation
+   phrase. The feature is merged but **not deployed**: production runs `43322c9` from `claude/zen-pascal-ay5u12`,
+   which predates PR #42; migration 0019 is not applied, and no production preview or cleanup has run. Render's
+   current Free service has no background worker or cron
    resource; therefore automatic daily execution is not configured. Do not add a paid resource or keep-awake monitor
    to work around that limitation. Other categories remain proposals: SEC request log 30 days, ingestion events/jobs
    90 days, model usage ledger 180 days, and superseded derived artifacts 14 days.
@@ -59,7 +61,7 @@ and that CII "has not yet verified" it. That wording is accurate and is kept.
 ADR-0020 approves **3 days after last activity** for visitor sessions and associated UI research history only:
 `chat_session`, UI-origin `query_run`, and their `query_step` / `answer_evidence` children.
 
-The current hardening branch implements (source of truth: `cii/platform/retention.py`):
+`main` implements (merged in PR #42; source of truth: `cii/platform/retention.py`):
 
 - **Eligibility, identical for preview and apply.** A session is eligible when it is anonymous (`user_ref` starts with `anon:`), `last_active_at <= cutoff` (run start minus 3 days) and none of its query runs is protected: a non-UI run, a running run, a run created or completed after the cutoff, an evaluation-linked run, or a run referenced by `evaluation_result` or by `model_usage_ledger`. A protected session is retained whole. A UI run is deleted only with an eligible session; **UI runs without a session (`session_id IS NULL`) are out of scope and never deleted** (ADR-0020 covers history associated with a qualifying session).
 - **No out-of-scope row is deleted or rewritten.** The foreign keys into the deleted tables are: `query_step` and `answer_evidence` (cascade; in scope), `evaluation_result` (no action; its runs are protected), `model_usage_ledger.query_run_id` (`ON DELETE SET NULL`; its runs are protected, because ADR-0020 leaves the ledger unchanged) and `query_run.session_id` (`ON DELETE SET NULL`; a session is deleted only when no query run references it). The application writes no ledger rows today, so the ledger rule costs nothing now; if a future writer links UI runs to the ledger, those sessions are retained and show up in `retained_sessions` until the owner decides the ledger's own retention.
@@ -73,9 +75,10 @@ The current hardening branch implements (source of truth: `cii/platform/retentio
 
 | State | Status |
 |---|---|
-| Implemented in source (this branch) | yes |
-| Tested on disposable PostgreSQL as `cii_worker` | yes (`tests/integration/test_visitor_retention_pg.py`; the visitor-request race on two connections in `tests/integration/test_visitor_retention_race_pg.py`) |
-| Merged into `main` | no |
+| Implemented in source | yes (`main`) |
+| Tested on disposable PostgreSQL as `cii_worker` | yes (`tests/integration/test_visitor_retention_pg.py`; the visitor-request race on two connections in `tests/integration/test_visitor_retention_race_pg.py`). CI runs them on PostgreSQL 16 (run `46702988477`, PR #42 head `de5a36d`); production reports PostgreSQL 17.12, which PR #44 adds to CI |
+| Merged into `main` | yes (PR #42, `68497f6`, 2026-12-01) |
+| In the deployed code | no (production runs `43322c9`, which predates PR #42) |
 | Migration 0019 applied to production | no |
 | Deployed / enabled in production | no (no worker or scheduler exists on Render Free) |
 | Executed against production data | **never** |
@@ -94,13 +97,23 @@ The current hardening branch implements (source of truth: `cii/platform/retentio
 
 **Execution limitation:** no automatic scheduler is configured. Render Free has no worker or cron resource, and the current deployment must not be kept awake with monitoring traffic. The operator CLI can be run from an approved environment with the worker database role. An automated daily trigger remains a separate operational gap.
 
+**What the operator CLI needs (from the code; no such environment has been identified or tested yet):**
+
+- `CII_DATABASE_URL` = the **`cii_worker`** connection (session pooler, port 5432). The protection function is executable by `cii_worker` only: `cii_app` calling it is refused with SQLSTATE 42501 (`test_the_worker_role_has_exactly_what_the_job_needs`), and the preview's eligibility predicate calls it, so a preview with the `cii_app` URL fails closed as well. Do not use the `cii_migrator` (table owner) URL: row-level security would not apply to it.
+- `CII_DATABASE_SSL_ROOT_CERT` = the path of the Supabase CA **file** (or `system` only if that CA is in the machine's trust store). The retention CLI does not read `*_PEM` variables: only the container roles and `cii.deploy.validate` turn them into files (`cii/deploy/pem.py`), and the CLI runs outside them. TLS is always `verify-full`.
+- `CII_SEC_USER_AGENT_ORG` and `CII_SEC_USER_AGENT_EMAIL`: required by the settings for every command, retention included. Without them the CLI prints `Could not initialize CII retention: ConfigurationError` and exits 2 before it connects to anything.
+- A clock synchronised with NTP (see the clock limitation above).
+- Migration 0019 applied: preview calls the protection function too, so without 0019 a preview fails closed as well.
+
+CLI runs write their audit events with `job_id` NULL; such a run is identified by its `cutoff` (printed in the report).
+
 Before production cleanup:
 
 - [x] Owner approval: 3-day visitor-history period (ADR-0020).
-- [ ] CI passes the disposable-PostgreSQL tests for cutoff, protected records, cascade deletion, concurrency, audit atomicity, batch restartability and idempotence.
+- [x] CI passes the disposable-PostgreSQL tests for cutoff, protected records, cascade deletion, concurrency, audit atomicity, batch restartability and idempotence: run `46702988477` on PR #42's head `de5a36d`, PostgreSQL 16. Production's major version (17) is added to CI by PR #44; until that is merged it is not covered.
 - [ ] Migration 0019 rehearsed on a disposable restored copy, backed up and approved before it is applied to production.
 - [ ] Operator reviews a production dry-run count report before the first apply.
-- [ ] Backup retention is separately reconciled with the same 3-day policy; provider-managed backup/log retention remains unverified.
+- [ ] Backup retention is separately reconciled with the same 3-day policy; provider-managed backup/log retention remains unverified. The two logical exports of 2026-11-29 (`docs/verification/capstone_20261130/backup/`, revision 0017) contain the visitor-history tables (`chat_session` 29 rows, `query_run` 58, `query_step` 396, `answer_evidence` 365: table totals from the manifests, not only visitor rows) and pass 3 days old at 2026-12-02 21:01 UTC and 23:12 UTC. Where the export files are kept is not recorded in this repository (`BACKUP_AND_RECOVERY.md`).
 - [ ] Visitor advisory wording and its verification flag are updated only after the deployed mechanism and provider/backup retention are verified.
 
 No production records have been deleted by this change.
