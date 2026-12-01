@@ -1,8 +1,26 @@
 # Backup and recovery
 
-Status: **plan only. No backup has been taken and no restore has been tested.** The plan has two parts that are firm (what must
-be backed up, and why) and two that need the owner (the recovery objectives, and what each provider's plan really includes,
-which could not be verified from the build environment).
+Status: **two logical exports of production were taken and each was restored once into a disposable database; there is no
+backup of the current revision and no backup routine.** The plan has two parts that are firm (what must be backed up, and
+why) and two that need the owner (the recovery objectives, and what each provider's plan really includes, which could not be
+verified from the build environment).
+
+What exists (evidence in `docs/verification/capstone_20261130/backup/`, taken under ADR-0019 condition 3 before
+migration 0018):
+
+| Export | Taken (UTC) | Revision | Restore check |
+|---|---|---|---|
+| `backup_prod_0017_manifest.json` | 2026-11-29 21:01 | 0017 | `restore_verification_cii_restore_0017.json`: 46/46 tables match, into a disposable local PostgreSQL 16 |
+| `backup_prod_pre0018_manifest.json` | 2026-11-29 23:12 | 0017 | `restore_verification_pre0018.json`: 46/46 tables match, same method |
+
+- Method: `tools/supabase_logical_backup.py` (gzip JSON lines per table through the Supabase Management API's read-only SQL
+  endpoint), not the `pg_dump` command below: the Free plan has no managed backups or point-in-time recovery, and the
+  operator environment had no direct PostgreSQL connection. Production runs PostgreSQL 17.12; the restores were into 16.
+- Production has been at revision **0018** since 2026-11-29 23:23 UTC. **No export at 0018 (or later) exists**; a restore
+  of the exports above returns the database to 0017 and loses everything written since.
+- Neither the storage location nor the retention of the export files is recorded in this repository. They contain the
+  visitor-history tables, so ADR-0020's 3-day limit applies to them (section 3 and `DATA_RETENTION_AND_LOGGING.md`).
+- No restore into production has ever been performed.
 
 ## 1. What matters, in order
 
