@@ -1,0 +1,21 @@
+{
+    "projects": [
+        {
+            "ref": "pkysnwtvyhkrfmlwdxoc",
+            "name": "cii-production",
+            "region": "ap-southeast-1",
+            "status": "ACTIVE_HEALTHY",
+            "created_at": "2026-11-27T13:20:03.246584Z",
+            "postgres_version": "17.12.0.002"
+        }
+    ],
+    "database_backups": {
+        "region": "ap-southeast-1",
+        "walg_enabled": true,
+        "pitr_enabled": false,
+        "backups": [],
+        "physical_backup_data": {}
+    },
+    "retrieved_utc": "2026-12-01T22:32:42Z",
+    "method": "GET /v1/projects and GET /v1/projects/{ref}/database/backups (read-only)"
+}

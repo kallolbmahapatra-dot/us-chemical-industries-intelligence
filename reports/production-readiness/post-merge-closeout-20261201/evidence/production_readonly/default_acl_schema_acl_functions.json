@@ -1,0 +1,121 @@
+[
+ {
+  "kind": "function",
+  "for_role": "cii_migrator",
+  "schema": "cii",
+  "objtype": "cii.eval_binding_set_digest(text) secdef=true cfg=search_path=pg_catalog, pg_temp",
+  "acl": "{cii_migrator=X/cii_migrator}"
+ },
+ {
+  "kind": "function",
+  "for_role": "cii_migrator",
+  "schema": "cii",
+  "objtype": "cii.eval_case_set_digest() secdef=true cfg=search_path=pg_catalog, pg_temp",
+  "acl": "{cii_migrator=X/cii_migrator}"
+ },
+ {
+  "kind": "function",
+  "for_role": "cii_migrator",
+  "schema": "cii",
+  "objtype": "cii.eval_gold_set_digest(text) secdef=true cfg=search_path=pg_catalog, pg_temp",
+  "acl": "{cii_migrator=X/cii_migrator}"
+ },
+ {
+  "kind": "function",
+  "for_role": "cii_migrator",
+  "schema": "cii",
+  "objtype": "cii.eval_linked_query(uuid) secdef=true cfg=search_path=pg_catalog, pg_temp",
+  "acl": "{cii_migrator=X/cii_migrator,cii_worker=X/cii_migrator,cii_app=X/cii_migrator,cii_eval=X/cii_migrator}"
+ },
+ {
+  "kind": "function",
+  "for_role": "cii_migrator",
+  "schema": "cii",
+  "objtype": "cii.tg_eval_audit() secdef=true cfg=search_path=pg_catalog, pg_temp",
+  "acl": "{cii_migrator=X/cii_migrator}"
+ },
+ {
+  "kind": "function",
+  "for_role": "cii_migrator",
+  "schema": "cii",
+  "objtype": "cii.tg_eval_audit_guard() secdef=true cfg=search_path=pg_catalog, pg_temp",
+  "acl": "{cii_migrator=X/cii_migrator}"
+ },
+ {
+  "kind": "function",
+  "for_role": "cii_migrator",
+  "schema": "cii",
+  "objtype": "cii.tg_eval_binding_guard() secdef=true cfg=search_path=pg_catalog, pg_temp",
+  "acl": "{cii_migrator=X/cii_migrator}"
+ },
+ {
+  "kind": "function",
+  "for_role": "cii_migrator",
+  "schema": "cii",
+  "objtype": "cii.tg_eval_case_guard() secdef=true cfg=search_path=pg_catalog, pg_temp",
+  "acl": "{cii_migrator=X/cii_migrator}"
+ },
+ {
+  "kind": "function",
+  "for_role": "cii_migrator",
+  "schema": "cii",
+  "objtype": "cii.tg_eval_freeze_guard() secdef=true cfg=search_path=pg_catalog, pg_temp",
+  "acl": "{cii_migrator=X/cii_migrator}"
+ },
+ {
+  "kind": "function",
+  "for_role": "cii_migrator",
+  "schema": "cii",
+  "objtype": "cii.tg_eval_gold_guard() secdef=true cfg=search_path=pg_catalog, pg_temp",
+  "acl": "{cii_migrator=X/cii_migrator}"
+ },
+ {
+  "kind": "function",
+  "for_role": "cii_migrator",
+  "schema": "cii",
+  "objtype": "cii.tg_eval_linked_query_guard() secdef=true cfg=search_path=pg_catalog, pg_temp",
+  "acl": "{cii_migrator=X/cii_migrator}"
+ },
+ {
+  "kind": "function",
+  "for_role": "cii_migrator",
+  "schema": "cii",
+  "objtype": "cii.tg_eval_no_truncate() secdef=true cfg=search_path=pg_catalog, pg_temp",
+  "acl": "{cii_migrator=X/cii_migrator}"
+ },
+ {
+  "kind": "function",
+  "for_role": "cii_migrator",
+  "schema": "cii",
+  "objtype": "cii.tg_eval_pack_guard() secdef=true cfg=search_path=pg_catalog, pg_temp",
+  "acl": "{cii_migrator=X/cii_migrator}"
+ },
+ {
+  "kind": "function",
+  "for_role": "cii_migrator",
+  "schema": "cii",
+  "objtype": "cii.tg_eval_result_guard() secdef=true cfg=search_path=pg_catalog, pg_temp",
+  "acl": "{cii_migrator=X/cii_migrator}"
+ },
+ {
+  "kind": "function",
+  "for_role": "cii_migrator",
+  "schema": "cii",
+  "objtype": "cii.tg_eval_run_guard() secdef=true cfg=search_path=pg_catalog, pg_temp",
+  "acl": "{cii_migrator=X/cii_migrator}"
+ },
+ {
+  "kind": "schema",
+  "for_role": "cii_migrator",
+  "schema": "cii",
+  "objtype": "n",
+  "acl": "{cii_migrator=UC/cii_migrator,cii_worker=U/cii_migrator,cii_app=U/cii_migrator,cii_eval=U/cii_migrator}"
+ },
+ {
+  "kind": "schema",
+  "for_role": "cii_migrator",
+  "schema": "cii_meta",
+  "objtype": "n",
+  "acl": null
+ }
+]

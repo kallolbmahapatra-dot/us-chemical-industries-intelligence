@@ -1,0 +1,50 @@
+[
+ {
+  "relname": "answer_evidence",
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false,
+  "policies": "p_app_insert:permissive:cii_app, p_app_read:permissive:cii_app, p_eval_ae:permissive:cii_eval, p_eval_read:permissive:cii_eval, p_no_eval_rows:RESTRICTIVE:cii_worker|cii_app, p_worker_all:permissive:cii_worker",
+  "acl": "{cii_migrator=arwdDxtm/cii_migrator,cii_eval=ar/cii_migrator,cii_worker=arwd/cii_migrator,cii_app=ar/cii_migrator}"
+ },
+ {
+  "relname": "chat_session",
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false,
+  "policies": "p_app_insert:permissive:cii_app, p_app_read:permissive:cii_app, p_app_update:permissive:cii_app, p_eval_read:permissive:cii_eval, p_worker_all:permissive:cii_worker",
+  "acl": "{cii_migrator=arwdDxtm/cii_migrator,cii_eval=r/cii_migrator,cii_worker=arwd/cii_migrator,cii_app=arw/cii_migrator}"
+ },
+ {
+  "relname": "evaluation_result",
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false,
+  "policies": "p_eval_read:permissive:cii_eval, p_eval_write:permissive:cii_eval",
+  "acl": "{cii_migrator=arwdDxtm/cii_migrator,cii_eval=arw/cii_migrator}"
+ },
+ {
+  "relname": "model_usage_ledger",
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false,
+  "policies": "p_app_insert:permissive:cii_app, p_app_read:permissive:cii_app, p_eval_read:permissive:cii_eval, p_eval_usage:permissive:cii_eval, p_worker_all:permissive:cii_worker",
+  "acl": "{cii_migrator=arwdDxtm/cii_migrator,cii_eval=ar/cii_migrator,cii_worker=arwd/cii_migrator,cii_app=ar/cii_migrator}"
+ },
+ {
+  "relname": "query_run",
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false,
+  "policies": "p_app_insert:permissive:cii_app, p_app_read:permissive:cii_app, p_app_update:permissive:cii_app, p_eval_qr:permissive:cii_eval, p_eval_read:permissive:cii_eval, p_no_eval_rows:RESTRICTIVE:cii_worker|cii_app, p_worker_all:permissive:cii_worker",
+  "acl": "{cii_migrator=arwdDxtm/cii_migrator,cii_eval=arw/cii_migrator,cii_worker=arwd/cii_migrator,cii_app=arw/cii_migrator}"
+ },
+ {
+  "relname": "query_step",
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false,
+  "policies": "p_app_insert:permissive:cii_app, p_app_read:permissive:cii_app, p_eval_qs:permissive:cii_eval, p_eval_read:permissive:cii_eval, p_no_eval_rows:RESTRICTIVE:cii_worker|cii_app, p_worker_all:permissive:cii_worker",
+  "acl": "{cii_migrator=arwdDxtm/cii_migrator,cii_eval=ar/cii_migrator,cii_worker=arwd/cii_migrator,cii_app=ar/cii_migrator}"
+ }
+]

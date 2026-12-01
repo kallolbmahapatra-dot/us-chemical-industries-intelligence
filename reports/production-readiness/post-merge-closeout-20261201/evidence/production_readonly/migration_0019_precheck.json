@@ -1,0 +1,10 @@
+[
+ {
+  "revision": "0018",
+  "function_absent": true,
+  "prerequisites_ok": true,
+  "postgres_can_set_role": true,
+  "default_acls": 0,
+  "server_time": "2026-12-01 22:37:50.904406+00"
+ }
+]

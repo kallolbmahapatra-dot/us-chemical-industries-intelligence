@@ -1,0 +1,15 @@
+[
+ {
+  "role": "supabase_read_only_user",
+  "read_only": "on",
+  "server_version": "PostgreSQL 17.12 on aarch64-unknown-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit",
+  "server_version_short": "17.12",
+  "db": "postgres",
+  "database_bytes": 449640115,
+  "pretty": "429 MB",
+  "alembic_revision": "0018",
+  "alembic_rows": 1,
+  "fn_0019_present": false,
+  "server_time": "2026-12-01 22:15:26.264019+00"
+ }
+]

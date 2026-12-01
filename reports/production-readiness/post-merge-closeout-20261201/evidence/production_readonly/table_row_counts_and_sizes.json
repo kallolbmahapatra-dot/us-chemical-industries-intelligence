@@ -1,0 +1,462 @@
+[
+ {
+  "schema": "cii",
+  "table": "answer_evidence",
+  "rows": 939,
+  "total_bytes": 917504,
+  "heap_bytes": 811008,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "availability_run",
+  "rows": 138,
+  "total_bytes": 516096,
+  "heap_bytes": 229376,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "calculation_input",
+  "rows": 195,
+  "total_bytes": 65536,
+  "heap_bytes": 16384,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "calculation_result",
+  "rows": 147,
+  "total_bytes": 491520,
+  "heap_bytes": 147456,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "chat_session",
+  "rows": 98,
+  "total_bytes": 131072,
+  "heap_bytes": 49152,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "chunk_index_entry",
+  "rows": 21061,
+  "total_bytes": 4292608,
+  "heap_bytes": 2007040,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "chunker_config",
+  "rows": 3,
+  "total_bytes": 49152,
+  "heap_bytes": 8192,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "corpus_document",
+  "rows": 0,
+  "total_bytes": 24576,
+  "heap_bytes": 0,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "corpus_manifest",
+  "rows": 0,
+  "total_bytes": 24576,
+  "heap_bytes": 0,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "dense_unit",
+  "rows": 38009,
+  "total_bytes": 12206080,
+  "heap_bytes": 6627328,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "dense_unit_plan",
+  "rows": 21061,
+  "total_bytes": 7512064,
+  "heap_bytes": 5267456,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "discovery_run",
+  "rows": 2,
+  "total_bytes": 49152,
+  "heap_bytes": 8192,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "document_chunk",
+  "rows": 32367,
+  "total_bytes": 33734656,
+  "heap_bytes": 24526848,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "document_section",
+  "rows": 2538,
+  "total_bytes": 1695744,
+  "heap_bytes": 1204224,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "evaluation_audit_log",
+  "rows": 0,
+  "total_bytes": 16384,
+  "heap_bytes": 0,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "evaluation_binding",
+  "rows": 0,
+  "total_bytes": 24576,
+  "heap_bytes": 0,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "evaluation_case",
+  "rows": 0,
+  "total_bytes": 16384,
+  "heap_bytes": 0,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "evaluation_freeze",
+  "rows": 0,
+  "total_bytes": 24576,
+  "heap_bytes": 0,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "evaluation_result",
+  "rows": 0,
+  "total_bytes": 16384,
+  "heap_bytes": 0,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "evaluation_run",
+  "rows": 0,
+  "total_bytes": 16384,
+  "heap_bytes": 0,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "evidence_pack",
+  "rows": 0,
+  "total_bytes": 24576,
+  "heap_bytes": 0,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "filing",
+  "rows": 27981,
+  "total_bytes": 15785984,
+  "heap_bytes": 11444224,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "filing_header_filer",
+  "rows": 215,
+  "total_bytes": 139264,
+  "heap_bytes": 32768,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "filing_issuer",
+  "rows": 28192,
+  "total_bytes": 6995968,
+  "heap_bytes": 2875392,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "financial_fact",
+  "rows": 328285,
+  "total_bytes": 333750272,
+  "heap_bytes": 138280960,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "gold_annotation",
+  "rows": 0,
+  "total_bytes": 24576,
+  "heap_bytes": 0,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "index_manifest",
+  "rows": 2,
+  "total_bytes": 65536,
+  "heap_bytes": 8192,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "ingestion_event",
+  "rows": 2624,
+  "total_bytes": 835584,
+  "heap_bytes": 475136,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "ingestion_job",
+  "rows": 0,
+  "total_bytes": 49152,
+  "heap_bytes": 0,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "integration_preflight_run",
+  "rows": 0,
+  "total_bytes": 16384,
+  "heap_bytes": 0,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "issuer",
+  "rows": 1355,
+  "total_bytes": 843776,
+  "heap_bytes": 581632,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "issuer_alias",
+  "rows": 2043,
+  "total_bytes": 835584,
+  "heap_bytes": 335872,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "issuer_eligibility_decision",
+  "rows": 1527,
+  "total_bytes": 2138112,
+  "heap_bytes": 1916928,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "issuer_relationship",
+  "rows": 0,
+  "total_bytes": 24576,
+  "heap_bytes": 0,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "issuer_sic_observation",
+  "rows": 1355,
+  "total_bytes": 491520,
+  "heap_bytes": 262144,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "issuer_ticker_observation",
+  "rows": 193,
+  "total_bytes": 139264,
+  "heap_bytes": 32768,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "late_filing_notice",
+  "rows": 0,
+  "total_bytes": 16384,
+  "heap_bytes": 0,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "model_usage_ledger",
+  "rows": 0,
+  "total_bytes": 24576,
+  "heap_bytes": 0,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "query_run",
+  "rows": 128,
+  "total_bytes": 671744,
+  "heap_bytes": 253952,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "query_step",
+  "rows": 904,
+  "total_bytes": 393216,
+  "heap_bytes": 294912,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "ref_edgar_location_code",
+  "rows": 309,
+  "total_bytes": 98304,
+  "heap_bytes": 49152,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "sec_request_log",
+  "rows": 598,
+  "total_bytes": 204800,
+  "heap_bytes": 106496,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "source_artifact",
+  "rows": 2281,
+  "total_bytes": 1974272,
+  "heap_bytes": 876544,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "storage_location",
+  "rows": 2281,
+  "total_bytes": 1417216,
+  "heap_bytes": 786432,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii",
+  "table": "worker_heartbeat",
+  "rows": 0,
+  "total_bytes": 16384,
+  "heap_bytes": 0,
+  "owner": "cii_migrator",
+  "rls": true,
+  "force_rls": false
+ },
+ {
+  "schema": "cii_meta",
+  "table": "alembic_version",
+  "rows": 1,
+  "total_bytes": 24576,
+  "heap_bytes": 8192,
+  "owner": "cii_migrator",
+  "rls": false,
+  "force_rls": false
+ }
+]

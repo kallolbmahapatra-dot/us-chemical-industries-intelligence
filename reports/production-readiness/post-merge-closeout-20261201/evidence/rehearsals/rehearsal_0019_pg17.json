@@ -1,0 +1,599 @@
+{
+ "rehearsal": "migration 0019 on disposable PostgreSQL (never production)",
+ "meta": {
+  "server_version": "17.12",
+  "version": "PostgreSQL 17.12 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+  "apply_payload_sha256": "6208ab2109501faa564947ad51bfdd7251cf01ce43105b57324d85fee4bdf14b",
+  "rollback_payload_sha256": "71bf15a0adcda5e58d54a9a04e1d787f3435c9537cb835bec18bb13da0601bdf",
+  "fingerprint_sql_sha256": "8442e6bbc4a0520d8f15cebc58b8f30ec58b35da03ab4d6dd003250e4655744a",
+  "repo_commit": "3b8d7f4c88c4945e6e9d38a3882e333ab157aff1",
+  "started_utc": "2026-12-01T22:41:53.640056+00:00"
+ },
+ "production_fingerprint_objects": 1527,
+ "rehearsal_fingerprint_objects_pre_0019": 1527,
+ "steps": [
+  {
+   "step": "starting revision is 0018",
+   "expected": {
+    "revision": "0018",
+    "function_present": false
+   },
+   "observed": {
+    "revision": "0018",
+    "function_present": false
+   },
+   "pass": true
+  },
+  {
+   "step": "migration-built 0018 catalog equals production's catalog (all objects)",
+   "expected": {
+    "only_in_first": [],
+    "only_in_second": []
+   },
+   "observed": {
+    "only_in_first": [],
+    "only_in_second": []
+   },
+   "pass": true
+  },
+  {
+   "step": "prerequisite tables owned by cii_migrator, FORCE RLS off",
+   "expected": [
+    [
+     "evaluation_result",
+     "cii_migrator",
+     false
+    ],
+    [
+     "model_usage_ledger",
+     "cii_migrator",
+     false
+    ],
+    [
+     "query_run",
+     "cii_migrator",
+     false
+    ]
+   ],
+   "observed": [
+    [
+     "evaluation_result",
+     "cii_migrator",
+     false
+    ],
+    [
+     "model_usage_ledger",
+     "cii_migrator",
+     false
+    ],
+    [
+     "query_run",
+     "cii_migrator",
+     false
+    ]
+   ],
+   "pass": true
+  },
+  {
+   "step": "execution role can SET ROLE cii_migrator",
+   "expected": true,
+   "observed": true,
+   "pass": true
+  },
+  {
+   "step": "execution role is not a superuser and bypasses RLS (models Supabase postgres)",
+   "expected": [
+    false,
+    true
+   ],
+   "observed": [
+    false,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "step": "without SET ROLE cii_migrator the owner guard refuses",
+   "expected": [
+    1,
+    true
+   ],
+   "observed": [
+    1,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "step": "refused apply left revision 0018 and no function",
+   "expected": {
+    "revision": "0018",
+    "function_present": false
+   },
+   "observed": {
+    "revision": "0018",
+    "function_present": false
+   },
+   "pass": true
+  },
+  {
+   "step": "owner guard refuses when cii.query_run has another owner",
+   "expected": [
+    1,
+    true
+   ],
+   "observed": [
+    1,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "step": "state unchanged after owner-guard refusal (query_run)",
+   "expected": {
+    "revision": "0018",
+    "function_present": false
+   },
+   "observed": {
+    "revision": "0018",
+    "function_present": false
+   },
+   "pass": true
+  },
+  {
+   "step": "FORCE RLS guard refuses when cii.query_run forces RLS",
+   "expected": [
+    1,
+    true
+   ],
+   "observed": [
+    1,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "step": "state unchanged after FORCE-RLS refusal (query_run)",
+   "expected": {
+    "revision": "0018",
+    "function_present": false
+   },
+   "observed": {
+    "revision": "0018",
+    "function_present": false
+   },
+   "pass": true
+  },
+  {
+   "step": "owner guard refuses when cii.evaluation_result has another owner",
+   "expected": [
+    1,
+    true
+   ],
+   "observed": [
+    1,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "step": "state unchanged after owner-guard refusal (evaluation_result)",
+   "expected": {
+    "revision": "0018",
+    "function_present": false
+   },
+   "observed": {
+    "revision": "0018",
+    "function_present": false
+   },
+   "pass": true
+  },
+  {
+   "step": "FORCE RLS guard refuses when cii.evaluation_result forces RLS",
+   "expected": [
+    1,
+    true
+   ],
+   "observed": [
+    1,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "step": "state unchanged after FORCE-RLS refusal (evaluation_result)",
+   "expected": {
+    "revision": "0018",
+    "function_present": false
+   },
+   "observed": {
+    "revision": "0018",
+    "function_present": false
+   },
+   "pass": true
+  },
+  {
+   "step": "owner guard refuses when cii.model_usage_ledger has another owner",
+   "expected": [
+    1,
+    true
+   ],
+   "observed": [
+    1,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "step": "state unchanged after owner-guard refusal (model_usage_ledger)",
+   "expected": {
+    "revision": "0018",
+    "function_present": false
+   },
+   "observed": {
+    "revision": "0018",
+    "function_present": false
+   },
+   "pass": true
+  },
+  {
+   "step": "FORCE RLS guard refuses when cii.model_usage_ledger forces RLS",
+   "expected": [
+    1,
+    true
+   ],
+   "observed": [
+    1,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "step": "state unchanged after FORCE-RLS refusal (model_usage_ledger)",
+   "expected": {
+    "revision": "0018",
+    "function_present": false
+   },
+   "observed": {
+    "revision": "0018",
+    "function_present": false
+   },
+   "pass": true
+  },
+  {
+   "step": "catalog restored exactly after the negative tests",
+   "expected": {
+    "only_in_first": [],
+    "only_in_second": []
+   },
+   "observed": {
+    "only_in_first": [],
+    "only_in_second": []
+   },
+   "pass": true
+  },
+  {
+   "step": "production payload applies (exit 0, no output)",
+   "expected": [
+    0,
+    ""
+   ],
+   "observed": [
+    0,
+    ""
+   ],
+   "pass": true
+  },
+  {
+   "step": "revision 0019 and function present",
+   "expected": {
+    "revision": "0019",
+    "function_present": true
+   },
+   "observed": {
+    "revision": "0019",
+    "function_present": true
+   },
+   "pass": true
+  },
+  {
+   "step": "function owner, SECURITY DEFINER, STABLE, search_path, ACL, result type",
+   "expected": [
+    "cii_migrator",
+    true,
+    "s",
+    [
+     "search_path=pg_catalog, pg_temp"
+    ],
+    "{cii_migrator=X/cii_migrator,cii_worker=X/cii_migrator}",
+    "boolean"
+   ],
+   "observed": [
+    "cii_migrator",
+    true,
+    "s",
+    [
+     "search_path=pg_catalog, pg_temp"
+    ],
+    "{cii_migrator=X/cii_migrator,cii_worker=X/cii_migrator}",
+    "boolean"
+   ],
+   "pass": true
+  },
+  {
+   "step": "EXECUTE privilege by role (supa_admin inherits cii_worker, as Supabase postgres does)",
+   "expected": {
+    "public": false,
+    "cii_worker": true,
+    "cii_migrator": true,
+    "cii_app": false,
+    "cii_eval": false,
+    "ro_reader": false,
+    "outsider": false,
+    "supa_admin": true
+   },
+   "observed": {
+    "public": false,
+    "cii_worker": true,
+    "cii_migrator": true,
+    "cii_app": false,
+    "cii_eval": false,
+    "ro_reader": false,
+    "outsider": false,
+    "supa_admin": true
+   },
+   "pass": true
+  },
+  {
+   "step": "catalog change is exactly the one function (nothing else added, changed or removed)",
+   "expected": [
+    [],
+    [
+     [
+      "function",
+      "cii.visitor_retention_session_protected(uuid)"
+     ]
+    ]
+   ],
+   "observed": [
+    [],
+    [
+     [
+      "function",
+      "cii.visitor_retention_session_protected(uuid)"
+     ]
+    ]
+   ],
+   "pass": true
+  },
+  {
+   "step": "data change is exactly the Alembic version row",
+   "expected": [
+    "cii_meta.alembic_version"
+   ],
+   "observed": [
+    "cii_meta.alembic_version"
+   ],
+   "pass": true
+  },
+  {
+   "step": "cii_worker gets the correct answer for every protection case",
+   "expected": {
+    "ui_only": false,
+    "empty": false,
+    "eval_linked": true,
+    "cli_linked": true,
+    "result_linked": true,
+    "ledger_linked": true
+   },
+   "observed": {
+    "ui_only": false,
+    "empty": false,
+    "eval_linked": true,
+    "cli_linked": true,
+    "result_linked": true,
+    "ledger_linked": true
+   },
+   "pass": true
+  },
+  {
+   "step": "unknown session id is not protected",
+   "expected": false,
+   "observed": false,
+   "pass": true
+  },
+  {
+   "step": "RLS hides the evaluation-linked run from cii_worker (why the function exists)",
+   "expected": 0,
+   "observed": 0,
+   "pass": true
+  },
+  {
+   "step": "cii_worker cannot read cii.evaluation_result directly",
+   "expected": "permission denied",
+   "observed": "permission denied",
+   "pass": true
+  },
+  {
+   "step": "cii_app is refused EXECUTE (function ACL)",
+   "expected": "permission denied for function",
+   "observed": "permission denied for function",
+   "pass": true
+  },
+  {
+   "step": "cii_eval is refused EXECUTE (function ACL)",
+   "expected": "permission denied for function",
+   "observed": "permission denied for function",
+   "pass": true
+  },
+  {
+   "step": "ro_reader is refused EXECUTE (function ACL)",
+   "expected": "permission denied for function",
+   "observed": "permission denied for function",
+   "pass": true
+  },
+  {
+   "step": "outsider (PUBLIC only) is refused at the schema",
+   "expected": "permission denied for schema",
+   "observed": "permission denied for schema",
+   "pass": true
+  },
+  {
+   "step": "outsider with schema USAGE is still refused (REVOKE FROM PUBLIC holds by itself)",
+   "expected": "permission denied for function",
+   "observed": "permission denied for function",
+   "pass": true
+  },
+  {
+   "step": "catalog unchanged after the temporary USAGE grant",
+   "expected": {
+    "only_in_first": [],
+    "only_in_second": []
+   },
+   "observed": {
+    "only_in_first": [],
+    "only_in_second": []
+   },
+   "pass": true
+  },
+  {
+   "step": "re-running the payload at 0019 is refused",
+   "expected": [
+    1,
+    true
+   ],
+   "observed": [
+    1,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "step": "payload refuses when the function already exists at 0018",
+   "expected": [
+    1,
+    true
+   ],
+   "observed": [
+    1,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "step": "catalog unchanged by refused re-runs",
+   "expected": {
+    "only_in_first": [],
+    "only_in_second": []
+   },
+   "observed": {
+    "only_in_first": [],
+    "only_in_second": []
+   },
+   "pass": true
+  },
+  {
+   "step": "rollback payload applies (exit 0)",
+   "expected": [
+    0,
+    ""
+   ],
+   "observed": [
+    0,
+    ""
+   ],
+   "pass": true
+  },
+  {
+   "step": "after rollback: revision 0018, no function",
+   "expected": {
+    "revision": "0018",
+    "function_present": false
+   },
+   "observed": {
+    "revision": "0018",
+    "function_present": false
+   },
+   "pass": true
+  },
+  {
+   "step": "after rollback the catalog equals the pre-0019 catalog exactly",
+   "expected": {
+    "only_in_first": [],
+    "only_in_second": []
+   },
+   "observed": {
+    "only_in_first": [],
+    "only_in_second": []
+   },
+   "pass": true
+  },
+  {
+   "step": "after rollback all table data equals the pre-0019 data",
+   "expected": true,
+   "observed": true,
+   "pass": true
+  },
+  {
+   "step": "re-running the rollback at 0018 is refused",
+   "expected": [
+    1,
+    true
+   ],
+   "observed": [
+    1,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "step": "re-apply after rollback succeeds",
+   "expected": [
+    0,
+    ""
+   ],
+   "observed": [
+    0,
+    ""
+   ],
+   "pass": true
+  },
+  {
+   "step": "after re-apply the catalog equals the first post-0019 catalog exactly",
+   "expected": {
+    "only_in_first": [],
+    "only_in_second": []
+   },
+   "observed": {
+    "only_in_first": [],
+    "only_in_second": []
+   },
+   "pass": true
+  },
+  {
+   "step": "after re-apply worker answers are unchanged",
+   "expected": {
+    "ui_only": false,
+    "empty": false,
+    "eval_linked": true,
+    "cli_linked": true,
+    "result_linked": true,
+    "ledger_linked": true
+   },
+   "observed": {
+    "ui_only": false,
+    "empty": false,
+    "eval_linked": true,
+    "cli_linked": true,
+    "result_linked": true,
+    "ledger_linked": true
+   },
+   "pass": true
+  }
+ ],
+ "passed": true,
+ "checks": 47,
+ "failed": [],
+ "seconds": 2.7,
+ "database_kept": false
+}
