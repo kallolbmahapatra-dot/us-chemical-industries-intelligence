@@ -1,0 +1,105 @@
+{
+  "environment": "disposable local PostgreSQL 16.15 on 127.0.0.1:54329 (TLS verify-full with a throwaway CA); never a hosted database",
+  "repository_sha": "68497f61f32e312f1c4065b3e44ec32a343b927d",
+  "executed_at_utc": "2026-12-01",
+  "migration_0019_rehearsal": {
+    "start_revision": "0018",
+    "guard_force_rls_query_run": "REFUSED: 0019: cii.visitor_retention_session_protected must be owned by the owner of the tables it reads",
+    "guard_force_rls_evaluation_result": "REFUSED: 0019: cii.visitor_retention_session_protected must be owned by the owner of the tables it reads",
+    "guard_owner_mismatch_ledger": "REFUSED: 0019: cii.visitor_retention_session_protected must be owned by the owner of the tables it reads",
+    "payload_revision_after": "0019",
+    "function": {
+      "owner": "cii_migrator",
+      "security_definer": true,
+      "volatile": "s",
+      "acl": "{cii_migrator=X/cii_migrator,cii_worker=X/cii_migrator}",
+      "config": "search_path=pg_catalog, pg_temp"
+    },
+    "execute_privilege": {
+      "cii_worker": true,
+      "cii_app": false,
+      "cii_eval": false,
+      "cii_migrator": true
+    },
+    "public_execute": false,
+    "table_owners": {
+      "chat_session": "cii_migrator",
+      "evaluation_result": "cii_migrator",
+      "model_usage_ledger": "cii_migrator",
+      "query_run": "cii_migrator"
+    },
+    "dependents_on_function": 0,
+    "payload_reapply": "REFUSED: migration 0019 refused: database is not at revision 0018",
+    "rollback_revision_after": "0018",
+    "rollback_function_exists": false
+  },
+  "cli_seed_expectation": {
+    "chat_session": 2,
+    "query_run": 3,
+    "query_step": 1,
+    "answer_evidence": 0,
+    "retained_sessions": 2
+  },
+  "cli_preview_output": {
+    "batches": 0,
+    "counts": {
+      "answer_evidence": 0,
+      "chat_session": 2,
+      "query_run": 3,
+      "query_step": 1
+    },
+    "cutoff": "2026-11-28 17:48:26.711142+00:00",
+    "dry_run": true,
+    "pending_sessions": 0,
+    "retained_sessions": 2,
+    "started_at": "2026-12-01 17:48:26.711142+00:00"
+  },
+  "cli_apply_output_disposable_db_only": {
+    "batches": 1,
+    "counts": {
+      "answer_evidence": 0,
+      "chat_session": 2,
+      "query_run": 3,
+      "query_step": 1
+    },
+    "cutoff": "2026-11-28 17:48:42.798841+00:00",
+    "dry_run": false,
+    "pending_sessions": 0,
+    "retained_sessions": 2,
+    "started_at": "2026-12-01 17:48:42.798841+00:00"
+  },
+  "cli_refusals": {
+    "--apply (no --confirm)": "exit 2: Refusing to delete: exact --confirm phrase is required.",
+    "--apply --confirm yes": "exit 2: Refusing to delete: exact --confirm phrase is required.",
+    "--confirm x (no --apply)": "exit 2: --confirm is valid only with --apply.",
+    "--batch-size 0": "exit 2: --batch-size must be between 1 and 1000.",
+    "no CII_DATABASE_URL": "exit 2: Could not initialize CII retention: ConfigurationError",
+    "missing CII_SEC_USER_AGENT_ORG/EMAIL": "exit 2: Could not initialize CII retention: ConfigurationError (Required configuration is missing: CII_SEC_USER_AGENT_ORG)",
+    "preview connected as cii_app": "exit 1: Retention operation failed: StorageError (no EXECUTE on the 0019 function)",
+    "preview without CII_DATABASE_SSL_ROOT_CERT (system trust)": "exit 1: Retention operation failed: StorageError (TLS verify-full against the private CA fails)"
+  },
+  "fingerprint_sessions_runs_steps_events_and_chat_session_md5": {
+    "before_preview": "6/9/1/0 md5=0a7e565674f4549d1878c53e28998124",
+    "after_refusals_and_preview": "6/9/1/0 md5=0a7e565674f4549d1878c53e28998124"
+  },
+  "after_apply": {
+    "remaining_sessions": [
+      "anon, 1 day, ui:completed (not past cutoff)",
+      "anon, 4 days, ui:running (protected)",
+      "anon, 4 days, cli+ui (protected)",
+      "user:, 30 days (out of scope)"
+    ],
+    "orphan_ui_runs_remaining": 1,
+    "gc_events": [
+      "batch 1: deleted_chat_session=2 deleted_query_run=3 job_id=NULL",
+      "run summary: retained=2 pending=0 job_id=NULL"
+    ],
+    "idle_rerun": "batches=0, all counts 0, retained=2, pending=0; writes one more run-summary event and no batch event"
+  },
+  "test_suites_local_pg16": {
+    "tests/integration/test_visitor_retention_pg.py": "23 passed",
+    "tests/integration/test_visitor_retention_race_pg.py": "6 passed",
+    "tests/integration/test_sessions_pg.py": "6 passed",
+    "with unit suites (cli, sessions, contracts, api)": "164 passed, 0 failed, 0 skipped"
+  }
+}
