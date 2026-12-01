@@ -18,16 +18,24 @@ on:
       - claude/zen-pascal-ay5u12
   push:
     branches:
+      # The default branch. A pull_request run tests the PR merged into the base as it was when the
+      # run started; nothing re-tested the commit a merge actually produced, so main's HEAD carried
+      # no check at all (68497f6, the merge of PR #42, had none).
+      - main
       - implementation/m1-foundation
       - "fix/**" # run full CI, including disposable PostgreSQL, for corrective fixes
+  # Re-validate any branch on demand (Actions tab or the REST dispatch endpoint) without pushing a
+  # commit only to start CI.
+  workflow_dispatch:
 
 permissions:
   contents: read
 
-# A newer commit on the same PR (or branch) cancels the run it supersedes.
+# A newer commit on the same PR (or branch) cancels the run it supersedes, except on main: every
+# commit of the default branch keeps a complete result.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 # Unit tests, lint and security scans only. No secrets are referenced, no provider is called
 # (tests block all network and database connections), and the live checks / preflight are never
@@ -66,15 +74,22 @@ jobs:
       - name: Validate the local compose file
         run: docker compose -f compose.yaml config --quiet
 
-  # The same suite with a disposable PostgreSQL 16 service, so the database conformance, migration
+  # The same suite with a disposable PostgreSQL service, so the database conformance, migration
   # and end-to-end PostgreSQL tests (skipped in the job above) run on every PR. Loopback only; no
-  # CII credential is involved.
+  # CII credential is involved. Two majors: 16 (the local compose stacks) and 17 (production
+  # Supabase reports PostgreSQL 17.12: RESOURCE_HARDENING_BASELINE.md, backup manifests), so a
+  # migration or query that behaves differently on the production major fails here first.
   postgres-tests:
+    name: postgres-tests (PostgreSQL ${{ matrix.postgres }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        postgres: ["16", "17"]
     services:
       postgres:
-        image: postgres:16-alpine
+        image: postgres:${{ matrix.postgres }}-alpine
         env:
           POSTGRES_HOST_AUTH_METHOD: trust
         ports:
