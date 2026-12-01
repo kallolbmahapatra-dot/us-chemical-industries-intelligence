@@ -13,7 +13,7 @@ Evidence: `evidence/render_readonly/render_service_deploys_envnames.json`.
 | Worker / cron resources | **none** (no `background_worker` or `cron_job` service; 0 env groups) |
 | Tracked branch / auto-deploy | `claude/zen-pascal-ay5u12` / `autoDeploy: no` |
 | Live deploy | `dep-dc6ftj56e07s73drobtg`, status `live`, trigger `api`, commit **`43322c9dae1d0b999c1f70cf3f7098ccffaa52d5`** (merge of PR #38), finished 2026-11-30 04:44:27Z |
-| Relation to `main` | `43322c9d` is an ancestor of `main`. `main` is 54 commits ahead, including PRs #39–#47 and PR #42 (retention) |
+| Relation to `main` | `43322c9d` is an ancestor of `main`. `main` is 54 commits ahead, including the merges of PRs #39, #40, #42 (retention) and #43–#47 (`git log --merges 43322c9d..origin/main`) |
 | Env vars | 32 **names**; values were not read into any output. `CII_WORKER_DATABASE_URL` is **still set** on `cii-web` (F-10) |
 | Container role | no `CII_CONTAINER_ROLE` / `CII_BOOTSTRAP_*` names, so the service runs the **web** role |
 

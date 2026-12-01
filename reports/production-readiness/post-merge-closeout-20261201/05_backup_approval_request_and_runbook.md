@@ -12,7 +12,7 @@ arrangement.
 | Source revision | `0018`, re-verified by the pre-check (§5 step 1). The run aborts if the revision is anything else |
 | Mechanism | `tools/supabase_logical_backup.py export --project-ref pkysnwtvyhkrfmlwdxoc --out <DIR>` at `main` `3b8d7f4c` (tool SHA-256 `e07f8ab4d927badb65c07d42a95ebe94d9b9022729d30084c6789f365e7c54fb`). It uses only the Management API **read-only** SQL endpoint. `pg_dump` is not possible: no direct PostgreSQL credential exists in the operator environment |
 | Role | `supabase_read_only_user` (`transaction_read_only = on`; `BYPASSRLS` + `pg_read_all_data`, so the export is complete) |
-| Source impact | about 350–450 read-only queries over roughly 30–50 minutes. The 2026-11-29 run took 10.5 min for 215 requests at a quarter of today's rows. Sequential reads of every table; no locks beyond `AccessShare`; no writes |
+| Source impact | about 350–450 read-only queries over roughly 30–50 minutes. The 2026-11-29 run took 10.5 min for 215 requests at about a fifth of today's rows (110,033 vs 516,832). Sequential reads of every table; no locks beyond `AccessShare`; no writes |
 | Consistency | Accepted only if `ok: true` and `consistent_snapshot: true`, meaning every table's count and checksum are unchanged from start to end. A visitor write during the run fails this check. Then the export is discarded and re-run in a quiet window; it is never "fixed up" |
 | Never overwrites | `--out` must be a new directory (the tool refuses an existing one: `mkdir(exist_ok=False)`). The 2026-11-29 exports are not touched |
 

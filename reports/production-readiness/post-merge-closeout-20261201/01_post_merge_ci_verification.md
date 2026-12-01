@@ -40,8 +40,9 @@ No corrective PR was needed.
 
 - **PostgreSQL 16 and 17 both present:** `strategy.matrix.postgres: ["16", "17"]`, `fail-fast: false`. Both jobs ran.
 - **Every commit on `main` keeps its validation:** the concurrency group for `main` is the commit SHA, and
-  `cancel-in-progress` is false on `main`. Four merges landed within 71 seconds (20:31:52Z–20:33:01Z). All four runs
-  completed, and none was cancelled or dropped. A single shared group would have dropped pending runs.
+  `cancel-in-progress` is false on `main`. Four merges landed within 69 seconds (20:31:48Z–20:32:57Z); their runs were
+  created between 20:31:52Z and 20:33:01Z. All four runs completed, and none was cancelled or dropped. A single shared
+  group would have dropped pending runs.
 
 ## Not verified here
 
