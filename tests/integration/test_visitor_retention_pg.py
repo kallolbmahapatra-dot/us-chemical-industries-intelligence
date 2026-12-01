@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from psycopg.errors import RaiseException
 from sqlalchemy import event, text
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import DBAPIError
@@ -1050,6 +1051,70 @@ def test_migration_0019_downgrades_and_reapplies_and_the_job_fails_closed_withou
         assert (owner, definer) == ("cii_migrator", True)
         assert grants == "{cii_migrator=X/cii_migrator,cii_worker=X/cii_migrator}"
         assert _service(worker).run(dry_run=False).counts.chat_session == 1
+    finally:
+        engine.dispose()
+
+
+@pytest.mark.parametrize(
+    ("table_name", "guard"),
+    [
+        ("query_run", "owner"),
+        ("evaluation_result", "owner"),
+        ("model_usage_ledger", "owner"),
+        ("query_run", "force_rls"),
+        ("evaluation_result", "force_rls"),
+        ("model_usage_ledger", "force_rls"),
+    ],
+)
+def test_migration_0019_refuses_invalid_table_owner_or_force_rls(
+    pg_db: PgDatabase, table_name: str, guard: str
+) -> None:
+    """0019 must fail closed if any protected table is not owned by the definer or forces RLS.
+
+    Exercise every table named by the migration guard, for both failure conditions. The failed
+    upgrade must leave revision 0018 and no function behind; restoring the prerequisite must let
+    the same database upgrade cleanly to 0019.
+    """
+    engine = pg_db.engine()
+    function = "cii.visitor_retention_session_protected(uuid)"
+    try:
+        with engine.begin() as c:
+            c.execute(text("SET LOCAL ROLE cii_migrator"))
+            downgrade(c, "0018")
+
+        with engine.begin() as c:
+            if guard == "owner":
+                c.execute(text(f"ALTER TABLE cii.{table_name} OWNER TO cii_worker"))
+            else:
+                c.execute(text(f"ALTER TABLE cii.{table_name} FORCE ROW LEVEL SECURITY"))
+
+        with pytest.raises(
+            (DBAPIError, RaiseException),
+            match="0019: cii.visitor_retention_session_protected",
+        ), engine.begin() as c:
+            c.execute(text("SET LOCAL ROLE cii_migrator"))
+            upgrade(c)
+
+        with engine.connect() as c:
+            assert current_revision(c) == "0018"
+            assert c.execute(
+                text("SELECT to_regprocedure(:name)"), {"name": function}
+            ).scalar_one() is None
+
+        # Restore the exact prerequisite and prove the migration remains applicable.
+        with engine.begin() as c:
+            if guard == "owner":
+                c.execute(text(f"ALTER TABLE cii.{table_name} OWNER TO cii_migrator"))
+            else:
+                c.execute(text(f"ALTER TABLE cii.{table_name} NO FORCE ROW LEVEL SECURITY"))
+            c.execute(text("SET LOCAL ROLE cii_migrator"))
+            upgrade(c)
+
+        with engine.connect() as c:
+            assert current_revision(c) == "0019"
+            assert c.execute(
+                text("SELECT to_regprocedure(:name)::text"), {"name": function}
+            ).scalar_one() == function
     finally:
         engine.dispose()
 
