@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import event, text
 from sqlalchemy.engine import Connection
 from sqlalchemy.exc import DBAPIError
 
@@ -668,6 +668,178 @@ def test_a_session_locked_elsewhere_is_skipped_and_the_run_still_terminates(
     assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 0
 
 
+# --- whole sessions ---------------------------------------------------------------------------
+
+
+def _runs_by_session(db: PgDatabase) -> dict[str, int]:
+    engine = db.engine()
+    try:
+        with engine.connect() as c:
+            rows = c.execute(
+                text("SELECT session_id, count(*) FROM cii.query_run GROUP BY session_id")
+            ).all()
+    finally:
+        engine.dispose()
+    return {str(session_id): int(count) for session_id, count in rows}
+
+
+def test_every_batch_deletes_whole_sessions_never_part_of_a_history(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase
+) -> None:
+    """A session and its runs go in one transaction. Batches are sized by runs: sessions are taken
+    whole while their runs fit, and a session with more runs than the batch size gets a batch of
+    its own instead of being deleted piece by piece."""
+    _seed_sessions(pg_db, 1, runs_per_session=5)  # more runs than the batch size below
+    _seed_sessions(pg_db, 6, runs_per_session=2)
+    result = _service(worker, batch_size=4).run(dry_run=False)
+    assert result.counts == RetentionCounts(chat_session=7, query_run=17)
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 0
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.query_run") == 0
+    shapes = [
+        (b["deleted_chat_session"], b["deleted_query_run"]) for b in _gc_events(pg_db, "batch")
+    ]
+    assert len(shapes) == result.batches
+    # The five-run session goes alone and whole, in one batch (the batch order depends on the
+    # random session ids, so its position is not fixed).
+    assert shapes.count((1, 5)) == 1
+    # Every other batch holds whole two-run sessions within the batch size: never runs without
+    # their session, never an odd number of runs.
+    others = [shape for shape in shapes if shape != (1, 5)]
+    assert all(sessions >= 1 and runs == 2 * sessions and runs <= 4 for sessions, runs in others)
+    assert sum(sessions for sessions, _runs in others) == 6
+
+
+def test_a_run_that_stops_between_batches_leaves_every_remaining_session_whole(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase
+) -> None:
+    """The database fails in the middle of the second batch (after its runs were deleted, when
+    the session is deleted). The first batch stays committed; the second rolls back completely.
+    No session is left with part of its history, and a rerun finishes the work."""
+    sessions = {str(s) for s in _seed_sessions(pg_db, 3, runs_per_session=3)}
+    with worker.transaction() as connection:
+        engine = connection.engine
+    seen = {"session_deletes": 0}
+
+    def fail_second_session_delete(_conn: Any, _cursor: Any, statement: str, *_: Any) -> None:
+        if "DELETE FROM cii.chat_session" in statement:
+            seen["session_deletes"] += 1
+            if seen["session_deletes"] == 2:
+                raise RuntimeError("connection lost in the middle of a batch")
+
+    event.listen(engine, "before_cursor_execute", fail_second_session_delete)
+    try:
+        with pytest.raises(RuntimeError):
+            _service(worker, batch_size=1).run(dry_run=False)
+    finally:
+        event.remove(engine, "before_cursor_execute", fail_second_session_delete)
+
+    remaining = _runs_by_session(pg_db)
+    assert len(remaining) == 2 and set(remaining) < sessions
+    assert set(remaining.values()) == {3}  # both untouched: all three runs each
+    assert _ids(pg_db, "SELECT session_id FROM cii.chat_session") == set(remaining)
+    assert [(b["deleted_chat_session"], b["deleted_query_run"])
+            for b in _gc_events(pg_db, "batch")] == [(1, 3)]
+
+    rerun = _service(worker, batch_size=1).run(dry_run=False)
+    assert rerun.counts == RetentionCounts(chat_session=2, query_run=6)
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.query_run") == 0
+
+
+def test_a_session_with_a_run_held_by_another_transaction_is_left_whole(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase
+) -> None:
+    """Another connection is in the middle of linking one run of a session to the model usage
+    ledger (not committed: the foreign-key check holds that run row). The batch cannot lock all
+    runs of that session, so it leaves the whole session alone, runs included, and still deletes
+    the other session. Whatever the other connection then does, the session is whole."""
+    held_session, free_session = _seed_sessions(pg_db, 2, runs_per_session=2)
+    held_run = _scalar(
+        pg_db, "SELECT query_run_id FROM cii.query_run WHERE session_id = :id LIMIT 1",
+        id=held_session,
+    )
+    other = pg_db.engine()
+    try:
+        with other.connect() as c:
+            linking = c.begin()
+            _ledger(c, held_run)  # uncommitted: FOR KEY SHARE on the run row
+            first = _service(worker).run(dry_run=False)
+            assert first.counts == RetentionCounts(chat_session=1, query_run=2)
+            assert _runs_by_session(pg_db) == {str(held_session): 2}  # not one run was taken
+            linking.rollback()  # the link is abandoned: the session is plain again
+    finally:
+        other.dispose()
+    assert free_session not in {
+        uuid.UUID(s) for s in _ids(pg_db, "SELECT session_id FROM cii.chat_session")
+    }
+    second = _service(worker).run(dry_run=False)
+    assert second.counts == RetentionCounts(chat_session=1, query_run=2)
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 0
+    assert [(b["deleted_chat_session"], b["deleted_query_run"])
+            for b in _gc_events(pg_db, "batch")] == [(1, 2), (1, 2)]
+
+
+def test_a_session_found_undeletable_under_lock_does_not_end_the_run_for_the_others(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase
+) -> None:
+    """Two eligible sessions are locked by one batch; the batch has room for the runs of the
+    first only. Just before it locks those runs, another connection links one of them to the
+    model usage ledger and commits, so the first session is protected and the batch deletes
+    nothing. The run must set that session aside and go on to the second one, not stop."""
+    engine = pg_db.engine()
+    first, second, first_run = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    try:
+        with engine.begin() as c:
+            _session(c, first, NOW - timedelta(days=6))  # older: first in the batch order
+            _session(c, second, NOW - timedelta(days=5))
+            _run(c, first_run, first)
+            _run(c, uuid.uuid4(), first)
+            _run(c, uuid.uuid4(), second)
+        with worker.transaction() as connection:
+            worker_engine = connection.engine
+        linked = {"done": False}
+
+        def link_before_the_run_lock(_conn: Any, _cursor: Any, statement: str, *_: Any) -> None:
+            if "FOR UPDATE OF q SKIP LOCKED" in statement and not linked["done"]:
+                linked["done"] = True
+                with engine.begin() as other:  # an independent transaction that commits now
+                    _ledger(other, first_run)
+
+        event.listen(worker_engine, "before_cursor_execute", link_before_the_run_lock)
+        try:
+            result = _service(worker, batch_size=2).run(dry_run=False)
+        finally:
+            event.remove(worker_engine, "before_cursor_execute", link_before_the_run_lock)
+    finally:
+        engine.dispose()
+    assert linked["done"]
+    assert result.counts == RetentionCounts(chat_session=1, query_run=1)  # the second session
+    assert result.retained_sessions == 1
+    assert _runs_by_session(pg_db) == {str(first): 2}  # protected now, and whole
+    assert _scalar(pg_db, "SELECT query_run_id FROM cii.model_usage_ledger") == first_run
+    # Nothing eligible is left behind for a later run.
+    assert _service(worker).run(dry_run=True).counts == RetentionCounts()
+
+
+def test_runs_are_never_committed_without_their_session(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Fault injection for the last guard of a batch. The locks make it unreachable, so it is
+    forced here: the session delete reports that it removed nothing after the session's runs
+    were deleted. The batch must raise and roll back, so the runs are still there."""
+    _seed_sessions(pg_db, 1, runs_per_session=2)
+    store = PostgresVisitorRetentionStore(worker, clock=FixedClock(NOW))
+    monkeypatch.setattr(store, "_delete_sessions", lambda _connection, _sessions: 0)
+    service = VisitorRetentionService(
+        store, PostgresJobEventLog(worker, FixedClock(NOW)), clock=FixedClock(NOW)
+    )
+    with pytest.raises(StorageError) as stopped:
+        service.run(dry_run=False)
+    assert stopped.value.details.get("failure") == "partial_session"
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 1
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.query_run") == 2
+    assert _scalar(pg_db, "SELECT count(*) FROM cii.ingestion_event") == 0
+
+
 # --- audit reliability and restartability ---------------------------------------------------
 
 
@@ -871,5 +1043,38 @@ def test_the_worker_job_previews_by_default_and_applies_only_when_asked(
         assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 0
         batches = _gc_events(pg_db, "batch")
         assert batches and all(b["job_id"] == apply_job for b in batches)
+    finally:
+        app.close()
+
+
+def test_the_worker_job_deletes_only_on_the_json_boolean_false(
+    pg_db: PgDatabase, worker: SqlAlchemyDatabase, tmp_path: Path
+) -> None:
+    """Values the payload model accepts and would read as False (0, "false", "no", "off") are
+    not the explicit ``"dry_run": false``: every one of them is a preview."""
+    _seed_sessions(pg_db, 2)
+    settings = Settings.from_env({**BASE_ENV, "CII_WORK_DIR": str(tmp_path)})
+    app = build_application(settings, overrides=Overrides(database=worker, clock=FixedClock(NOW)))
+    try:
+        runner = Worker(app.jobs, job_handlers(app), worker_id="test-worker", events=app.job_events)
+        for n, value in enumerate((0, "false", "no", "off", "0", True)):
+            app.jobs.enqueue(
+                JobSpec(job_type=JobType.retention_gc, subject_type=JobSubjectType.global_,
+                        requested_by="test", idempotency_key=f"retention:loose:{n}",
+                        payload={"dry_run": value})
+            )
+            run = runner.run_once()
+            assert run is not None and run.outcome.outcome == "succeeded", value
+            assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 2, value
+        assert _gc_events(pg_db, "batch") == [] and _gc_events(pg_db, "run") == []
+
+        app.jobs.enqueue(
+            JobSpec(job_type=JobType.retention_gc, subject_type=JobSubjectType.global_,
+                    requested_by="test", idempotency_key="retention:explicit",
+                    payload={"dry_run": False})
+        )
+        run = runner.run_once()
+        assert run is not None and run.outcome.outcome == "succeeded"
+        assert _scalar(pg_db, "SELECT count(*) FROM cii.chat_session") == 0
     finally:
         app.close()

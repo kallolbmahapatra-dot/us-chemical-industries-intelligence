@@ -47,7 +47,7 @@ The facts table has zero dimensional rows in this production sample and all 328,
 
 ## Retention controls and policy
 
-The existing `docs/deployment/DATA_RETENTION_AND_LOGGING.md` says retention is not enforced; `retention_gc` has a contract but no worker handler. Owner decision ADR-0020 approves visitor sessions and their associated UI research history (questions, steps and answer evidence) for **3 days after last activity**. The previous 30-day proposal is superseded for this scope. Other categories remain unapproved proposals:
+At the time of this audit (`main`), `docs/deployment/DATA_RETENTION_AND_LOGGING.md` said retention is not enforced and `retention_gc` had a contract but no worker handler; the branch that carries this baseline adds the handler and an operator command, which are not deployed (see that document, section 5, for the current state). Owner decision ADR-0020 approves visitor sessions and their associated UI research history (questions, steps and answer evidence) for **3 days after last activity**. The previous 30-day proposal is superseded for this scope. Other categories remain unapproved proposals:
 - SEC request logs: 30 days;
 - ingestion events/jobs: 90 days;
 - model usage ledger: 180 days;

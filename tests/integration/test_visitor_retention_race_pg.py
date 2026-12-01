@@ -12,10 +12,11 @@ Both sides run production code, each on its own connection and in its own thread
 No method is replaced and no statement is rewritten. The test machinery only coordinates and
 observes. ``_Probe`` listens to the cursor events of one engine: it records the backend that runs
 a chosen statement and can park that connection right after the statement, with its transaction
-still open. A superuser connection reads ``pg_stat_activity`` and ``pg_blocking_pids``, so "A
-waits for B" is what PostgreSQL reports, not what the test assumes. Every wait is bounded: a
-parked connection gives up after ``WAIT_S``, threads are joined with a timeout, and both roles run
-with a ``lock_timeout``, so a broken interleaving fails the test instead of hanging it.
+still open, or just before it. A superuser connection reads ``pg_stat_activity`` and
+``pg_blocking_pids``, so "A waits for B" is what PostgreSQL reports, not what the test assumes.
+Every wait is bounded: a parked connection gives up after ``WAIT_S``, threads are joined with a
+timeout, and both roles run with a ``lock_timeout``, so a broken interleaving fails the test
+instead of hanging it.
 
 The session lives 30 days here (``CII_API_SESSION_TTL_HOURS`` allows up to 720). With the default
 of 24 hours the token of an eligible session is already refused as expired; only a lifetime above
@@ -98,32 +99,48 @@ SESSION_LOCK = "FOR UPDATE OF s SKIP LOCKED"  # the retention batch's session lo
 class _Probe:
     """Coordination only: observes one statement on one engine and can park its connection.
 
-    ``started`` is set when a connection of the engine sends a statement containing ``marker``;
-    ``pid`` is then the PostgreSQL backend of that connection. With ``park=True`` the connection is
-    held right after the statement returned, its transaction still open, until ``release`` is set.
+    The statement is the ``occurrence``-th one sent on the engine that contains ``marker``.
+    ``started`` is set when it is sent; ``pid`` is then the PostgreSQL backend of that connection.
+    ``park="after"`` holds the connection right after the statement returned, its transaction
+    still open; ``park="before"`` holds it just before the statement is sent. Either way it stays
+    parked until ``release`` is set.
     """
 
-    def __init__(self, engine: Engine, marker: str, *, park: bool = False) -> None:
+    def __init__(
+        self, engine: Engine, marker: str, *, park: str | None = None, occurrence: int = 1
+    ) -> None:
+        assert park in (None, "before", "after")
         self.started = threading.Event()
         self.parked = threading.Event()
         self.release = threading.Event()
         self.pid: int | None = None
         self._marker = marker
         self._park = park
+        self._occurrence = occurrence
+        self._seen = 0
         event.listen(engine, "before_cursor_execute", self._before)
         event.listen(engine, "after_cursor_execute", self._after)
 
+    def _hold(self) -> None:
+        self.parked.set()
+        if not self.release.wait(WAIT_S):
+            raise AssertionError("a parked transaction was never released")
+
     def _before(self, connection: Connection, _cursor: Any, statement: str, *_: Any) -> None:
-        if self._marker in statement and not self.started.is_set():
+        if self._marker not in statement:
+            return
+        self._seen += 1
+        if self._seen == self._occurrence:
             raw: Any = connection.connection.dbapi_connection  # the psycopg connection
             self.pid = raw.info.backend_pid
             self.started.set()
+            if self._park == "before":
+                self._hold()
 
     def _after(self, _connection: Connection, _cursor: Any, statement: str, *_: Any) -> None:
-        if self._park and self._marker in statement and not self.parked.is_set():
-            self.parked.set()
-            if not self.release.wait(WAIT_S):
-                raise AssertionError("a parked transaction was never released")
+        mine = self._marker in statement and self._seen == self._occurrence
+        if mine and self._park == "after" and not self.parked.is_set():
+            self._hold()
 
 
 class _Task:
@@ -332,8 +349,40 @@ class _World:
         self.clock.set(NOW)
         self.agent.clock.set(NOW)
 
-    def clean(self) -> RetentionReport:
-        return self.retention.run(dry_run=False)
+    def clean(self, *, batch_size: int | None = None) -> RetentionReport:
+        if batch_size is None:
+            return self.retention.run(dry_run=False)
+        return VisitorRetentionService(
+            PostgresVisitorRetentionStore(self.worker_db, batch_size=batch_size, clock=self.clock),
+            PostgresJobEventLog(self.worker_db, self.clock),
+            clock=self.clock,
+        ).run(dry_run=False)
+
+    def seed_session(self, last_active: datetime) -> uuid.UUID:
+        """Another anonymous session, written as seed data (superuser)."""
+        session_id = uuid.uuid4()
+        self.execute(
+            "INSERT INTO cii.chat_session (session_id, user_ref, created_at, last_active_at) "
+            "VALUES (:id, :ref, :at, :at)",
+            id=session_id, ref=f"anon:{session_id.hex}", at=last_active,
+        )
+        return session_id
+
+    def seed_run(self, session_id: uuid.UUID, created: datetime) -> uuid.UUID:
+        """An old, completed UI question of ``session_id``, written as seed data (superuser)."""
+        run_id = uuid.uuid4()
+        self.execute(
+            "INSERT INTO cii.query_run (query_run_id, session_id, origin, query_sha256, "
+            "graph_version, status, created_at, completed_at) VALUES (:id, :session, 'ui', :sha, "
+            "'test-graph', 'completed', :at, :at)",
+            id=run_id, session=session_id, sha=sha256_hex("q"), at=created,
+        )
+        return run_id
+
+    def runs_of(self, session_id: uuid.UUID) -> int:
+        return int(self.scalar(
+            "SELECT count(*) FROM cii.query_run WHERE session_id = :id", id=session_id
+        ))
 
 
 @pytest.fixture
@@ -364,7 +413,7 @@ def test_an_uncommitted_visitor_update_is_not_deleted_and_its_commit_keeps_the_s
     world: _World,
 ) -> None:
     headers, session_id = _idle_session(world)
-    touch = _Probe(world.engine_of(world.app_db), TOUCH, park=True)
+    touch = _Probe(world.engine_of(world.app_db), TOUCH, park="after")
     visitor = _Task(lambda: world.ask(headers))  # connection A: the request's activity update
     try:
         assert touch.parked.wait(WAIT_S)  # A ran its UPDATE and has not committed
@@ -406,13 +455,16 @@ def test_a_visitor_commit_inside_the_retention_lock_statement_is_seen_by_the_row
 
     A third connection freezes the statement there: it holds ``ACCESS EXCLUSIVE`` on a table that
     only the protection function reads, so the statement stops inside its first call of that
-    function, after its snapshot and before any row lock. PostgreSQL must then re-check the
-    updated row when it locks it and drop it; otherwise a session used a moment ago is deleted.
+    function, after its snapshot and before any row lock. When the statement then locks the row,
+    PostgreSQL re-checks the updated row version and drops it, so the batch locks nothing and
+    ends at once (no batch, no deletion). The batch's own re-check statement is a second guard
+    for the same session; this test shows the outcome of the two together, the session is kept.
 
     A witness proves where the statement stopped: a second eligible session committed during the
     freeze is invisible to the frozen statement, so this run must leave it alone (the next run
-    deletes it). Had the statement taken its snapshot after the freeze, it would delete the
-    witness now and the test would fail, because the window would not have been exercised.
+    deletes it). Had the statement taken its snapshot after the freeze, or had it locked the
+    visitor's row without the row re-check and gone on to a second batch, it would delete the
+    witness now and the test would fail.
     """
     headers, session_id = _idle_session(world)
     token = headers[SESSION_HEADER]
@@ -473,7 +525,7 @@ def test_a_visitor_request_blocked_by_a_deleting_batch_is_refused_and_starts_no_
 ) -> None:
     headers, session_id = _idle_session(world)
     chat_calls = len(world.agent.fake_chat.requests)
-    lock = _Probe(world.engine_of(world.worker_db), SESSION_LOCK, park=True)
+    lock = _Probe(world.engine_of(world.worker_db), SESSION_LOCK, park="after")
     touch = _Probe(world.engine_of(world.app_db), TOUCH)
     cleanup = _Task(world.clean)  # connection B
     try:
@@ -528,7 +580,7 @@ def test_a_visitor_request_blocked_by_a_batch_that_rolls_back_proceeds_and_keeps
     back, the waiting visitor update applies to the surviving row and the request is served."""
     headers, session_id = _idle_session(world)
     world.execute("REVOKE INSERT ON cii.ingestion_event FROM cii_worker")
-    lock = _Probe(world.engine_of(world.worker_db), SESSION_LOCK, park=True)
+    lock = _Probe(world.engine_of(world.worker_db), SESSION_LOCK, park="after")
     touch = _Probe(world.engine_of(world.app_db), TOUCH)
     cleanup = _Task(world.clean)  # connection B
     try:
@@ -538,7 +590,8 @@ def test_a_visitor_request_blocked_by_a_batch_that_rolls_back_proceeds_and_keeps
     finally:
         lock.release.set()
 
-    assert isinstance(cleanup.error(), StorageError)  # the batch and its deletions rolled back
+    failure = cleanup.error()  # the audit write was refused: the batch and its deletions roll back
+    assert isinstance(failure, StorageError) and failure.details.get("sqlstate") == "42501"
     answer = world.finished(headers, visitor.join())
     assert answer["status"] == "completed"
     assert world.session_ids() == {session_id} and world.last_active(session_id) == NOW
@@ -546,3 +599,76 @@ def test_a_visitor_request_blocked_by_a_batch_that_rolls_back_proceeds_and_keeps
         "SELECT count(*) FROM cii.query_run WHERE session_id = :id", id=session_id
     ) == 2
     assert world.count("ingestion_event") == 0
+
+
+# --- whole sessions: a session that is kept never loses part of its history ------------------------
+
+
+def test_a_research_run_stored_inside_the_retention_lock_statement_keeps_the_session_whole(
+    world: _World,
+) -> None:
+    """A run is stored for the session after the retention lock statement took its snapshot and
+    before it locks the row (the real run-insert path, ``PostgresQueryRunRepository.start``). The
+    session row itself is not updated, so the lock statement still locks it as eligible; the
+    batch's re-check under the lock then sees the new run. Nothing of the session is deleted."""
+    _headers, session_id = _idle_session(world)
+    lock = _Probe(world.engine_of(world.worker_db), SESSION_LOCK)
+    in_flight = QueryRunRecord(
+        query_run_id=uuid.uuid4(), session_id=session_id, origin="ui", query_text_redacted="q",
+        query_sha256=sha256_hex("q"), graph_version="g1", created_at=NOW,
+    )
+    freezer = world.db.engine()
+    try:
+        with freezer.connect() as holder:
+            frozen = holder.begin()
+            holder.execute(text("LOCK TABLE cii.model_usage_ledger IN ACCESS EXCLUSIVE MODE"))
+            cleanup = _Task(world.clean)  # connection B
+            assert lock.started.wait(WAIT_S)
+            deadline = time.monotonic() + WAIT_S
+            while not world.scalar("SELECT pg_blocking_pids(:pid)", pid=lock.pid):
+                assert time.monotonic() < deadline, "the lock statement never reached the function"
+                time.sleep(0.02)
+            world.runs.start(in_flight)  # connection A: commits; the session row is not locked yet
+            assert world.runs_of(session_id) == 2 and cleanup.running
+            frozen.rollback()
+    finally:
+        freezer.dispose()
+
+    report = cleanup.join()
+    assert report.counts == RetentionCounts() and report.batches == 0
+    assert report.retained_sessions == 1  # past the cutoff by its activity, kept because in use
+    assert world.session_ids() == {session_id} and world.runs_of(session_id) == 2
+    assert world.count("answer_evidence") == 1 and world.batch_events() == []
+
+
+def test_a_visitor_who_returns_between_two_batches_finds_the_session_whole(world: _World) -> None:
+    """Two eligible sessions whose runs do not fit in one batch together. The first batch must
+    take one whole session and leave the other untouched: when the visitor of the other returns
+    before the second batch, every old question of that session is still there."""
+    headers, session_id = _idle_session(world)  # one real question, asked at OPENED
+    world.seed_run(session_id, OPENED - timedelta(hours=2))
+    world.seed_run(session_id, OPENED - timedelta(hours=1))
+    other = world.seed_session(OPENED - timedelta(days=1))  # older: first in the batch order
+    world.seed_run(other, OPENED - timedelta(days=1))
+    assert world.runs_of(session_id) == 3 and world.runs_of(other) == 1
+
+    # Park the job between its first and its second batch: just before the second lock statement.
+    second = _Probe(world.engine_of(world.worker_db), SESSION_LOCK, park="before", occurrence=2)
+    cleanup = _Task(lambda: world.clean(batch_size=2))  # connection B: 4 runs, 2 per batch
+    try:
+        assert second.parked.wait(WAIT_S)  # the first batch has committed
+        [first] = world.batch_events()
+        assert (first["deleted_chat_session"], first["deleted_query_run"]) == (1, 1)
+        assert world.session_ids() == {session_id}  # the other session went, whole
+        assert world.runs_of(session_id) == 3  # this one was not touched at all
+
+        answer = world.finished(headers, world.ask(headers))  # connection A: the visitor returns
+        assert answer["status"] == "completed"
+    finally:
+        second.release.set()
+
+    report = cleanup.join()
+    assert report.counts == RetentionCounts(chat_session=1, query_run=1) and report.batches == 1
+    assert world.session_ids() == {session_id}
+    assert world.runs_of(session_id) == 4  # the three old questions and the new one
+    assert len(world.batch_events()) == 1

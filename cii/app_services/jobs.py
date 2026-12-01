@@ -274,7 +274,8 @@ class JobHandlers:
         self._app.index_service.activate(payload.index_id)
 
     def retention_gc(self, job: LeasedJob) -> None:
-        """Run the owner-approved three-day visitor-history cleanup (dry-run by default)."""
+        """Run the owner-approved three-day visitor-history cleanup (a preview unless the stored
+        payload says ``"dry_run": false``; the payload model's own default is not relied on)."""
         payload = parse_job_payload(job.job_type, job.payload)
         assert isinstance(payload, RetentionGcPayload)
         database = self._app.database
@@ -285,7 +286,10 @@ class JobHandlers:
             self._app.job_events,
             clock=self._app.clock,
         ).run(
-            dry_run=(payload.dry_run if "dry_run" in job.payload else True),
+            # Deleting needs the JSON boolean ``false`` spelled out in the stored payload. Anything
+            # else is a preview: an omitted flag, and also 0, "false" or "no", which the payload
+            # model accepts and would read as False.
+            dry_run=job.payload.get("dry_run") is not False,
             job_id=job.job_id,
         )
         counts = report.counts

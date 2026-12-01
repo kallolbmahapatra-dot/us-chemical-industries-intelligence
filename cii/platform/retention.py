@@ -20,9 +20,12 @@ Eligibility (the same predicate for preview and apply)
       the ``SECURITY DEFINER`` function ``cii.visitor_retention_session_protected`` (migration 0019).
 
     A protected session is retained whole, so deleting it never fires ``ON DELETE SET NULL`` on a
-    record outside the policy. A UI run is deleted only together with an eligible session: runs
-    without a session (``session_id IS NULL``) are **out of scope** and are never deleted, because
-    ADR-0020 covers history *associated with* a qualifying session and defines no clock for them.
+    record outside the policy. A UI run is deleted only together with its eligible session, in the
+    same transaction: a session and its history go together or not at all, so a session that is
+    kept (it became active or protected in the meantime, or the run stopped) never has part of
+    its history missing. Runs without a session (``session_id IS NULL``) are **out of scope** and
+    are never deleted, because ADR-0020 covers history *associated with* a qualifying session and
+    defines no clock for them.
     Anonymous sessions past the cutoff that are kept because they are protected or in use are
     counted (``retained_sessions``) so that history kept beyond three days is visible, never silent.
 
@@ -36,13 +39,21 @@ Concurrency (PostgreSQL, READ COMMITTED, set explicitly on every batch)
        no visitor can update it and no new query run can reference it (the foreign-key check takes
        ``FOR KEY SHARE`` on the session, which conflicts with ``FOR UPDATE``), so this snapshot is
        final for the rest of the transaction;
-    3. lock up to ``batch_size`` UI runs of the confirmed sessions (``SKIP LOCKED``);
-    4. re-check the sessions once more. With their runs locked, no new ``evaluation_result`` or
-       ledger row can reference those runs any more (foreign-key ``FOR KEY SHARE`` again), so a
-       reference committed between steps 2 and 3 is seen here and the session is left alone;
-    5. delete the locked runs of the sessions that passed step 4, then those sessions that no query
-       run references any more;
-    6. write the batch's audit event (counts only) **in the same transaction**: if the audit write
+    3. choose the sessions this batch deletes: whole sessions, in order, while their query runs
+       fit in ``batch_size``. The first one is always taken, so a session with more runs than
+       ``batch_size`` gets a batch of its own instead of being deleted piece by piece. The other
+       confirmed sessions stay locked and untouched; a later batch of the same run takes them;
+    4. lock every UI run of the chosen sessions (``SKIP LOCKED``);
+    5. re-check the chosen sessions once more. With their runs locked, no new
+       ``evaluation_result`` or ledger row can reference those runs any more (foreign-key
+       ``FOR KEY SHARE`` again), so a reference committed between steps 2 and 4 is seen here and
+       the session is left alone;
+    6. for each session that passed step 5 **and** whose runs are all locked by this batch, delete
+       its runs and then the session. A session with a run this batch could not lock (another
+       transaction holds it) is left untouched, runs included, for a later run. If a session
+       whose runs were deleted could not be deleted itself, the batch raises and rolls back: runs
+       are never deleted without their session;
+    7. write the batch's audit event (counts only) **in the same transaction**: if the audit write
        fails, the batch's deletions roll back with it.
 
     A visitor request that arrives while a batch holds its session waits: every session-gated
@@ -78,6 +89,7 @@ Restartability and audit
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
@@ -88,7 +100,8 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection
 
 from cii.contracts.base import JsonScalar
-from cii.contracts.enums import EventStage, EventType
+from cii.contracts.enums import ErrorCode, EventStage, EventType
+from cii.contracts.errors import StorageError
 from cii.platform.clock import Clock, SystemClock
 from cii.platform.db import TransactionalDatabase
 from cii.platform.jobs.events import JobEvent, JobEventLog, insert_event
@@ -183,13 +196,23 @@ _CONFIRM_SESSIONS = text(f"""
     ORDER BY s.last_active_at, s.session_id
 """)
 
+# Every query run of a session, whatever its origin or state: a session is deleted only when this
+# batch holds all of them (see ``PostgresVisitorRetentionStore._choose_sessions`` and ``delete``).
+_COUNT_SESSION_RUNS = text("""
+    SELECT q.session_id, count(*) AS runs
+    FROM cii.query_run q
+    WHERE q.session_id = ANY(CAST(:session_ids AS uuid[]))
+    GROUP BY q.session_id
+""")
+
+# No LIMIT: the chosen sessions were sized to the batch already, and a session's runs are never
+# split between batches.
 _LOCK_RUNS = text(f"""
     SELECT q.query_run_id, q.session_id
     FROM cii.query_run q
     WHERE q.session_id = ANY(CAST(:session_ids AS uuid[]))
       AND {_RUN_ELIGIBLE}
     ORDER BY q.created_at, q.query_run_id
-    LIMIT :batch_size
     FOR UPDATE OF q SKIP LOCKED
 """)
 
@@ -240,7 +263,8 @@ _DELETE_RUNS = text("""
 """)
 
 # Only sessions that no query run references any more (of any origin) and that are not protected:
-# deleting such a session fires no ON DELETE SET NULL on a record outside the policy.
+# deleting such a session fires no ON DELETE SET NULL on a record outside the policy. ``delete``
+# passes only sessions whose runs it has just deleted, and checks that every one of them went.
 _DELETE_SESSIONS = text("""
     DELETE FROM cii.chat_session s
     WHERE s.session_id = ANY(CAST(:session_ids AS uuid[]))
@@ -310,17 +334,38 @@ class PostgresVisitorRetentionStore:
         params = {"cutoff": cutoff, "session_ids": [str(session_id) for session_id in locked]}
         return _ids(list(connection.execute(_CONFIRM_SESSIONS, params).scalars()))
 
+    def _choose_sessions(self, connection: Connection, confirmed: list[UUID]) -> dict[UUID, int]:
+        """The confirmed sessions this batch deletes, each with the number of query runs it has.
+
+        A session is deleted with all of its runs or not at all, so a batch takes whole sessions:
+        in order, while their runs fit in ``batch_size``. The first one is always taken, so a
+        session with more runs than ``batch_size`` gets a batch of its own. The count cannot
+        change afterwards: the session row is locked, so no run can be added to it.
+        """
+        if not confirmed:
+            return {}
+        params = {"session_ids": [str(session_id) for session_id in confirmed]}
+        runs = {
+            _uuid(row.session_id): int(row.runs)
+            for row in connection.execute(_COUNT_SESSION_RUNS, params)
+        }
+        chosen: dict[UUID, int] = {}
+        room = self._batch_size
+        for session_id in confirmed:
+            count = runs.get(session_id, 0)
+            if chosen and count > room:
+                break
+            chosen[session_id] = count
+            room -= count
+        return chosen
+
     def _lock_runs(
         self, connection: Connection, cutoff: datetime, sessions: list[UUID]
     ) -> list[tuple[UUID, UUID]]:
-        """Lock up to ``batch_size`` UI runs of ``sessions``: (query_run_id, session_id) pairs."""
+        """Lock every UI run of ``sessions`` that is free: (query_run_id, session_id) pairs."""
         rows = connection.execute(
             _LOCK_RUNS,
-            {
-                "cutoff": cutoff,
-                "batch_size": self._batch_size,
-                "session_ids": [str(session_id) for session_id in sessions],
-            },
+            {"cutoff": cutoff, "session_ids": [str(session_id) for session_id in sessions]},
         ).all()
         return [(_uuid(row.query_run_id), _uuid(row.session_id)) for row in rows]
 
@@ -377,10 +422,14 @@ class PostgresVisitorRetentionStore:
         )
 
     def delete(self, cutoff: datetime, *, job_id: UUID | None = None) -> DeletionResult:
-        """Delete eligible visitor history in audited batches until nothing deletable is left.
+        """Delete eligible visitor history in audited batches of whole sessions.
 
-        Terminates: every batch either deletes rows (finitely many) or adds the sessions it locked
-        but could not process (their runs are locked by another cleanup) to ``skip``.
+        A session and its runs are deleted in one transaction or not at all. A session examined
+        under lock and found not deletable now (no longer eligible, or one of its runs is held by
+        another transaction) is put in ``skip`` and left, untouched, to a later run.
+
+        Terminates: every batch either deletes at least one session (finitely many) or adds at
+        least one session to ``skip``.
         """
         totals = RetentionCounts()
         batches = 0
@@ -392,27 +441,45 @@ class PostgresVisitorRetentionStore:
                 if not locked:
                     break
                 confirmed = self._confirm_sessions(connection, cutoff, locked)
+                chosen = self._choose_sessions(connection, confirmed)
+                doomed: set[UUID] = set()
                 counts = RetentionCounts()
-                if confirmed:
-                    runs = self._lock_runs(connection, cutoff, confirmed)
+                if chosen:
+                    runs = self._lock_runs(connection, cutoff, list(chosen))
                     # References to the locked runs are final now: check the sessions again.
-                    final = set(self._confirm_sessions(connection, cutoff, confirmed))
+                    final = set(self._confirm_sessions(connection, cutoff, list(chosen)))
+                    held = Counter(session_id for _run_id, session_id in runs)
+                    # Whole sessions only: still eligible, and every one of its runs is held here.
+                    whole = [s for s in chosen if s in final and held[s] == chosen[s]]
+                    doomed = set(whole)
                     counts = self._delete_runs(
-                        connection, [run_id for run_id, session_id in runs if session_id in final]
+                        connection, [run_id for run_id, session_id in runs if session_id in doomed]
                     )
-                    counts = counts + RetentionCounts(
-                        chat_session=self._delete_sessions(
-                            connection, [s for s in confirmed if s in final]
+                    removed = self._delete_sessions(connection, whole)
+                    if removed != len(whole):
+                        # Not reachable while the locks above hold. If it ever is, the batch must
+                        # not commit runs deleted without their session: raising rolls it back.
+                        raise StorageError(
+                            ErrorCode.STORE_WRITE_FAILED,
+                            retryable=False,
+                            user_message=(
+                                "Visitor-history retention stopped: a session could not be "
+                                "deleted together with its history. Nothing of this batch was "
+                                "deleted."
+                            ),
+                            details={"component": "retention", "failure": "partial_session"},
                         )
-                    )
+                    counts = counts + RetentionCounts(chat_session=removed)
                 if counts.deleted_anything:
                     batches += 1
                     self._audit(
                         connection, cutoff=cutoff, batch=batches, counts=counts, job_id=job_id
                     )
             totals = totals + counts
-            if not counts.deleted_anything:
-                skip.update(locked)
+            # Sessions this batch looked at and could not delete. Confirmed sessions it did not
+            # choose (no room left in the batch) are not skipped: the next batch takes them.
+            skip.update(set(locked) - set(confirmed))
+            skip.update(set(chosen) - doomed)
         return DeletionResult(counts=totals, batches=batches)
 
 

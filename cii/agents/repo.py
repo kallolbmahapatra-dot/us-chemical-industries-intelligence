@@ -1,10 +1,11 @@
 """Persistence of research runs: ``query_run``, ``query_step``, ``answer_evidence`` (I §11; E §3.10).
 
-``cii.agents`` is the only writer of these tables (F §1). Writes follow the UI role's privileges
-(E §3.13 / 0014): ``query_run`` INSERT + UPDATE, ``query_step`` and ``answer_evidence`` INSERT only,
-and never for evaluation-linked rows unless the caller connects as ``cii_eval``. Inserts are
-idempotent (``ON CONFLICT DO NOTHING``); ``finish`` updates a run only while it is ``running``, so
-a finished run is never rewritten and its evidence is inserted once.
+``cii.agents`` is the only writer of these tables (F §1); the visitor-history retention job
+(``cii.platform.retention``, ADR-0020) deletes from them and writes nothing. Writes follow the UI
+role's privileges (E §3.13 / 0014): ``query_run`` INSERT + UPDATE, ``query_step`` and
+``answer_evidence`` INSERT only, and never for evaluation-linked rows unless the caller connects as
+``cii_eval``. Inserts are idempotent (``ON CONFLICT DO NOTHING``); ``finish`` updates a run only
+while it is ``running``, so a finished run is never rewritten and its evidence is inserted once.
 
 What is stored: the redacted question and its SHA-256, never the raw text; evidence identities and
 citation data, never evidence text (I §11).
