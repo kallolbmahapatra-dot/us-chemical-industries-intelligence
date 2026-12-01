@@ -157,14 +157,14 @@ Specific questions:
 | ID | Finding | Severity | Validation evidence | Fix | PR | CI status (latest head) | Remaining action |
 |---|---|---|---|---|---|---|---|
 | F-01 | Migration 0019 guard (owner / FORCE RLS) had no automated negative test | P3 | the post-merge assessment F-5; no test matched before #43 | 6 PostgreSQL cases (test-only) | [#43](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/43) `aeb8fc0` | **success** run `46722043386` | owner merge approval |
-| F-02 | CI never validates commits on `main`; no `workflow_dispatch`; `main` HEAD has 0 checks | P3 | `check-runs total_count: 0`; workflow triggers | `push: main`, no cancellation on `main`, `workflow_dispatch` | [#44](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/44) `8d7a387` | **success** run `46728993487` | owner merge approval |
-| F-03 | CI tests PostgreSQL 16 only; production runs 17.12 | P2 | `python-ci.yml:77`; live `server_version = 17.12` | `postgres-tests` matrix 16 + 17, `fail-fast: false` | #44 | **success**: PG17 6012 passed, PG16 6012 passed | owner merge approval |
-| F-04 | `.env.example` omits 4 variables `Settings` reads, while a test docstring claims it lists "every" one | P3 | diff of `CII_*` literals in code vs the file; the new test fails on the old file with exactly those 4 | add them (empty = default; Settings shown equal); test derived from `cii/config.py` | [#45](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/45) `451d86d` | **success** runs `46729220467` (PR), `46729163145` (push) | owner merge approval |
-| F-05 | Retention doc says "not merged" / "hardening branch"; CLI prerequisites undocumented | P3 | `DATA_RETENTION_AND_LOGGING.md` §1, §5; CLI exit 2 without the SEC UA variables (reproduced) | doc reconciliation | [#46](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/46) `ae878d6` | **success** run `46729925964` | owner merge approval |
-| F-06 | `BACKUP_AND_RECOVERY.md:3` says "No backup has been taken and no restore has been tested", contradicting the capstone evidence | P3 | the 0017 manifests plus two restore verifications (46/46) | status rewritten from the evidence, including what is missing | #46 | **success** run `46729925964` | owner merge approval |
-| F-07 | `ROLLBACK_PROCEDURE.md` §4 has no `0019` row | P3 | migration files | row added | #46 | **success** run `46729925964` | owner merge approval |
+| F-02 | CI never validates commits on `main`; no `workflow_dispatch`; `main` HEAD has 0 checks | P3 | `check-runs total_count: 0`; workflow triggers | `push: main`; a per-commit (SHA) concurrency group and no cancellation on `main`; `workflow_dispatch` | [#44](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/44) `4cdd91e` | **success** run `46732883698` | owner merge approval |
+| F-03 | CI tests PostgreSQL 16 only; production runs 17.12 | P2 | `python-ci.yml:77`; live `server_version = 17.12` | `postgres-tests` matrix 16 + 17, `fail-fast: false` | #44 `4cdd91e` | **success** run `46732883698`: PG17 6012 passed, PG16 6012 passed | owner merge approval |
+| F-04 | `.env.example` omits 4 variables `Settings` reads, while a test docstring claims it lists "every" one | P3 | diff of `CII_*` literals in code vs the file; the new test fails on the old file with exactly those 4 | add them (empty = default; Settings shown equal); test derived from `cii/config.py` | [#45](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/45) `36dc81a` | **success** runs `46732932363` (PR), `46732917319` (push) | owner merge approval |
+| F-05 | Retention doc says "not merged" / "hardening branch"; CLI prerequisites undocumented | P3 | `DATA_RETENTION_AND_LOGGING.md` §1, §5; CLI exit 2 without the SEC UA variables (reproduced) | doc reconciliation | [#46](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/46) `e03563d` | **success** run `46733131981` | owner merge approval |
+| F-06 | `BACKUP_AND_RECOVERY.md:3` says "No backup has been taken and no restore has been tested", contradicting the capstone evidence | P3 | the 0017 manifests plus two restore verifications (46/46) | status rewritten from the evidence, including what is missing | #46 `e03563d` | **success** run `46733131981` | owner merge approval |
+| F-07 | `ROLLBACK_PROCEDURE.md` §4 has no `0019` row | P3 | migration files | row added | #46 `e03563d` | **success** run `46733131981` | owner merge approval |
 | F-08 | **No backup of production's current state.** The last export is revision 0017 (~107 MB, 2026-11-29); production is 0018 at 449.6 MB. Supabase Free: no managed backups, no PITR. | **P0** (critical production blocker: ADR-0019 condition 3 and the 0019 procedure require a verified backup first) | manifests (`database_bytes`); live `pg_database_size`; live revision | – (owner operation) | – | – | **Owner:** take and restore-verify an export at 0018 (ideally on PostgreSQL 17) and record its location |
-| F-09 | **The 2026-11-29 exports contain the visitor-history tables** and pass 3 days old at **2026-12-02 21:01 / 23:12 UTC**. Their location and retention are not recorded. | **P0** (data protection, deadline) | manifests (row counts by table); ADR-0020 backup clause | – (owner decision) | – | – | **Owner:** locate them; delete or document a dated exception. This conflicts with F-08, so take the new backup first. |
+| F-09 | **The 2026-11-29 exports contain the visitor-history tables** and pass 3 days old at **2026-12-02 21:01 / 23:12 UTC**. Their location and retention are not recorded. | **P0** (data protection, deadline) | manifests (row counts by table); ADR-0020 backup clause | – (owner decision) | – | – | **Owner:** locate them, including derived copies (for example the D06 benchmark cache, `$D06_CACHE`); delete or document a dated exception. This conflicts with F-08, so take the new backup first. |
 | F-10 | `CII_WORKER_DATABASE_URL` (the `cii_worker` credential, which can delete visitor history) is set on the **web** service, though only the bootstrap role reads it | P2 (least privilege) | Render `GET /env-vars` (names only); `cii/deploy/bootstrap_role.py:478` is the only reader | – (production config) | – | – | **Owner:** remove it from `cii-web` between bootstrap runs |
 | F-11 | Production database at 449.6 MB of the 500 MB Free quota (~90%) | P2 (capacity) | live `pg_database_size = 449,640,115` | – | – | – | **Owner:** decide the capacity plan before further ingestion |
 | F-12 | `main` unprotected; no required checks (not available on the current plan) | P3 (process) | `GET /branches/main` | – | – | – | **Owner decision:** paid plan or public repository |
@@ -172,6 +172,22 @@ Specific questions:
 | F-14 | `DEPLOYMENT_GUIDE.md` §11 (G8) says unenforced retention "blocks launch", while the site is public under ADR-0019 | P3 (governance) | README "Deployed"; Render live | not changed: an owner decision | – | – | **Owner:** state whether G8 item 2 is waived or the site must change |
 | F-15 | Latent: contract `dry_run` default `False`; dead `_drain_jobs` | P3 | section 5 | intentionally unchanged: sealed contract and dead code, both documented, no live path | – | – | keep the "inspect queue before any worker" rule |
 | F-16 | Runbook says `autoDeployTrigger: "off"`, `render.yaml` says `autoDeploy: false` | P3 | the assessment F-6 | unchanged: `render.yaml` is documentation-only, and Render reports `autoDeploy: no`, consistent with both | – | – | none |
+
+### Independent review of the new PRs (brief step 7)
+
+A separate reviewer, given only the diffs, checked #44, #45 and #46. It re-ran the new tests against both the old and the new files, and the full suite on a throwaway PostgreSQL 17.12 (6012 passed). Every finding was validated against the repository before anything was changed. Each fix was committed with its own CI.
+
+| PR | Review finding | Validated | Fix |
+|---|---|---|---|
+| #44 | "every commit on `main` keeps a result" was false: a concurrency group keeps one pending run and drops it when a third is queued | yes (GitHub concurrency semantics) | per-SHA group on `main`, `4cdd91e` |
+| #44 | the concurrency test checked substrings and accepted an always-cancel expression | yes | the test now asserts exact expressions |
+| #44 | the check is renamed to `postgres-tests (PostgreSQL 16/17)` | yes; no required checks exist; older evidence docs name past runs correctly | no change |
+| #45 | "Empty = none" is wrong for the bootstrap (it falls back to `config/discovery_seed_issuers.v1.yaml`) | yes, `cii/cli/bootstrap.py` | comment corrected, `36dc81a` |
+| #46 | backup doc kept "could not be verified" and a blank plan field, though Free has no backups or PITR is recorded | yes, `FREE_TIER_CAPACITY_REPORT.md` | stated, `e03563d` |
+| #46 | `*_PEM` claim: `cii/deploy/validate.py` also materializes PEM | yes | reworded |
+| #46 | the `cii_app` preview refusal is an inference (the test calls the function directly) | yes | reworded |
+| #46 | the D06 benchmark cache may hold a copy of the 2026-11-29 export | yes, `tools/d06_benchmark/README.md` | named |
+| #46 | "PostgreSQL 17 not in CI yet" goes stale once #44 merges | yes | points to #44 |
 
 Issues raised by the earlier post-merge assessment (unmerged branch `claude/zealous-wright-28uq7t`, commit `1a085fe`):
 
@@ -188,7 +204,7 @@ Issues raised by the earlier post-merge assessment (unmerged branch `claude/zeal
 | PR | Test | Fails before / passes after |
 |---|---|---|
 | #43 | `test_migration_0019_refuses_invalid_table_owner_or_force_rls` ×6 | no test existed before; mutation-checked (section 3.3) |
-| #44 | `tests/unit/deploy/test_ci_workflow.py` (4 tests: `main` push, dispatch, no cancellation on `main`, PG17 in the matrix) | all 4 fail on the old workflow and pass on the new one |
+| #44 | `tests/unit/deploy/test_ci_workflow.py` (4 tests: `main` push, dispatch, the exact per-commit concurrency group and cancel expressions on `main`, PG17 in the matrix) | all 4 fail on `main`'s workflow and pass on the new one; the concurrency test also fails on the PR's first commit |
 | #45 | `test_the_example_environment_file_lists_every_variable_settings_reads` | fails on the old `.env.example` (exactly the 4 names) and passes on the new one |
 
 ## 8. Full test and build results
@@ -199,10 +215,10 @@ Issues raised by the earlier post-merge assessment (unmerged branch `claude/zeal
 | PostgreSQL | #43 `aeb8fc0` | CI, PG 16 | same + `CII_TEST_DATABASE_URL` | 6014 / 0 / 0 |
 | PostgreSQL | #43 `aeb8fc0` | local PG 16.15 | same | 6014 / 0 / 0 |
 | PostgreSQL | #43 `aeb8fc0` | local PG **17.12** | same | 6014 / 0 / 0 |
-| Unit | #44 `8d7a387` | CI `46728993487` | same | 5821 / 0 / 191 |
-| PostgreSQL | #44 `8d7a387` | CI, PG 16 and **PG 17** | same | 6012 / 0 / 0 on each |
-| Unit / PostgreSQL | #45 `451d86d` | CI `46729220467` | same | 5818 / 0 / 191; 6009 / 0 / 0 |
-| Unit / PostgreSQL | #46 `ae878d6` (docs-only: the code is `main`'s) | CI `46729925964`, all 4 jobs green | same | 5817 / 0 / 191; 6008 / 0 / 0 |
+| Unit | #44 `4cdd91e` (first head `8d7a387`: run `46728993487`, same counts) | CI `46732883698` | same | 5821 / 0 / 191 |
+| PostgreSQL | #44 `4cdd91e` | CI `46732883698`, PG 16 and **PG 17** | same | 6012 / 0 / 0 on each |
+| Unit / PostgreSQL | #45 `36dc81a` (first head `451d86d`: run `46729220467`, same counts) | CI `46732932363` | same | 5818 / 0 / 191; 6009 / 0 / 0 |
+| Unit / PostgreSQL | #46 `e03563d` (docs-only: the code is `main`'s; first head `ae878d6`: run `46729925964`) | CI `46733131981`, all 4 jobs green | same | 5817 / 0 / 191; 6008 / 0 / 0 |
 | Ruff, strict mypy, contract export `--check`, compose `config` | every head above | CI `unit-tests` | as in the workflow | pass |
 | Production image build | `main` `68497f6` | local Docker 29.9.3 (proxy CA passed as a BuildKit secret, as the Dockerfile supports) | `docker build -f docker/Dockerfile.production` | success |
 | Image: non-root, no secret or test files | `68497f6` | local | CI's checks | uid 10001; none found |
@@ -271,7 +287,7 @@ Section 6 of the brief: ten items reconciled with fresh evidence.
 | 2 | Preview needs 0019 | code (`_COUNT_ELIGIBLE` calls the function) + test | **Confirmed** | apply 0019 before any preview |
 | 3 | Exports at 0017, not 0018/0019 | manifests: both 0017; live revision 0018 | **Confirmed** | take a new export at 0018 (F-08) |
 | 4 | Backup location, retention, restore | restore verified twice, into a **disposable PG 16 only**, never into production. Location and retention **not recorded**. | Partially resolved | record the location; reconcile with the 3-day rule by 2026-12-02 21:01 UTC (F-09) |
-| 5 | PG 16 rehearsal vs 17.12 production | full suite on **17.12: 6014 passed** locally, and **6012 passed** in CI (PR #44). The restore check is still on 16. | Test-level parity **verified**; restore on 17 not done | merge #44; run the next restore check on 17 |
+| 5 | PG 16 rehearsal vs 17.12 production | full suite on **17.12: 6014 passed** locally, and **6012 passed** in CI (PR #44, run `46732883698`). The restore check is still on 16. | Test-level parity **verified**; restore on 17 not done | merge #44; run the next restore check on 17 |
 | 6 | Operator CLI path | requirements traced to code and documented (#46). No environment identified or tested. | **BLOCKED** | choose a machine with egress to the session pooler (5432), the `cii_worker` URL, the CA file and NTP |
 | 7 | Worker / scheduler not active | live: no worker or cron service | **Confirmed** | none needed unless automated runs are wanted |
 | 8 | Render Free has no worker or cron | live plan `free`; one `web_service` | **Confirmed** (live plan). Render's product catalogue not re-checked. | a paid resource is an owner decision (ADR-0019 condition 2) |
@@ -328,7 +344,7 @@ The only production contact was read-only:
 |---|---|---|---|
 | PR #43 | VERIFIED PASS | head `aeb8fc0`, CI `46722043386` all green; local PG 16.15 and 17.12 6014/0/0; mutation check | owner merge approval |
 | Unit tests | VERIFIED PASS | 5817 passed / 197 DB-gated skips (CI and local, `aeb8fc0`); #44 5821, #45 5818 | – |
-| PostgreSQL tests | VERIFIED PASS | PG 16: 6014 (CI and local); PG 17.12: 6014 (local), 6012 (CI #44) | merge #44 to keep PG 17 in CI |
+| PostgreSQL tests | VERIFIED PASS | PG 16: 6014 (CI and local); PG 17.12: 6014 (local), 6012 (CI #44, run `46732883698`) | merge #44 to keep PG 17 in CI |
 | Security scans | VERIFIED PASS | pip-audit: 0 vulnerabilities; gitleaks history and tree: no leaks | F-10 (production configuration) is owner action |
 | Application startup | VERIFIED PASS | local `uvicorn` per README (health, readiness, session gate); production image web role healthy, guard exit 78 | – |
 | Database migrations | VERIFIED PASS | 0001→0019 on empty PG 16 and 17; 0018→0019, downgrade and re-apply; guard negatives (#43) | production 0019 apply needs approval (BLOCKED in production) |
