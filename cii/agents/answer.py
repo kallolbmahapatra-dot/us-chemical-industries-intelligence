@@ -345,8 +345,8 @@ def states_calc_value(text: str, calc: CalculationResult) -> bool:
     for match in _WRITTEN_NUMBER.finditer(text):
         token = match.group().replace(",", "")
         written = Decimal(token)
-        if written == 0 or ("." not in token and "," not in match.group() and 1900 <= written <= 2100):
-            continue
+        if (written == 0 and "." not in token) or ("." not in token and "," not in match.group() and 1900 <= written <= 2100):
+            continue  # a bare 0 or a year is not a figure; "0.00x" for 0.0043 is (DuPont debt-to-equity, live)
         step = Decimal(1).scaleb(-(len(token) - token.index(".") - 1)) if "." in token else Decimal(1)
         if any((value / scale).quantize(step, rounding=ROUND_HALF_UP) == written for scale in scales):
             return True
