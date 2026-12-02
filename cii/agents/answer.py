@@ -364,7 +364,11 @@ _LIMITATION_CUE = re.compile(
 # Data freshness is stated by the deterministic warning, with when the check ran and what it can miss; the
 # model, shown the warning code STALE_AVAILABILITY, wrote "the SEC filing availability is stale" (live
 # 2026-12-02), the wording 6.6 replaced.
-_ABOUT_FRESHNESS = re.compile(r"\b(?:stale|staleness|availability\s+(?:check|data|is|was))\b", re.IGNORECASE)
+_ABOUT_FRESHNESS = re.compile(
+    r"\b(?:stale|staleness|availability\s+(?:check|data|is|was)|availability\s+of\s+(?:the\s+)?(?:sec\s+)?filings|"
+    r"(?:more\s+recent|newer|later)\s+filings)\b",  # "... which may not include more recent filings" (live, Run B)
+    re.IGNORECASE,
+)
 _SAYS_UNAVAILABLE = re.compile(
     r"\b(?:not\s+(?:available|reported|provided|calculated|computed|computable|disclosed|meaningful)|unavailable|"
     r"could\s+not\s+be\s+(?:calculated|computed|determined|assessed)|cannot\s+be\s+(?:calculated|computed|determined)|"
