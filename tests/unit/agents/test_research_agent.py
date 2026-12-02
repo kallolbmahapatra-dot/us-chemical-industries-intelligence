@@ -1412,3 +1412,97 @@ def test_an_overdue_availability_check_is_described_with_its_dates_not_as_stale_
     env = h.run("What was Dow's gross margin?")
     warnings = [w for w in env.warnings if w.code is WarningCode.STALE_AVAILABILITY]
     assert warnings and warnings[0].message == text
+
+
+def test_a_debt_total_missing_its_long_term_part_is_shown_with_an_understatement_limitation() -> None:
+    """SEC truth table 2026-12-02: DuPont's v1 total debt is USD 60.0 million (current portion and short-term
+    borrowings) because its 3,134 million of long-term debt is tagged LongTermDebtAndCapitalLeaseObligations."""
+    from cii.contracts.data_warning import DataWarning
+    from tests.fakes.agents import metric
+
+    calc = calculation(DOW, "total_debt_v1", value="60000000", display="USD 60.0 million", status=CalcStatus.ok_with_warnings)
+    partial = DataWarning(code=WarningCode.DEBT_COMPONENTS_PARTIAL, issuer_id=DOW.issuer_id,
+                          message="Some debt components are not reported separately; total debt may be understated.",
+                          details={"absent_components": "ltd_noncurrent"})
+    calc = calc.model_copy(update={"warnings": [partial], "trace": calc.trace.model_copy(update={"warnings": [partial]})})
+    h = Harness(chat_script=["Dow's total debt was USD 60.0 million in FY2025 [E1]."], engine=FakeEngine([calc]))
+    h.agent._services.tools.metrics.metrics.append(metric("total_debt_v1", "Total debt (definition v1)", PeriodBasis.INSTANT))
+    env = h.run("What was Dow's total debt?")
+    limitations = (env.answer_markdown or "").split("**Limitations**", 1)[1]
+    assert "Total debt (definition v1), Dow Inc., FY2025: understated: the issuer does not report its long-term debt" in limitations
+
+
+# --- a ten-turn conversation (8.3, 2026-12-02) -------------------------------------------------------
+
+
+def test_a_ten_turn_conversation_switches_companies_and_periods_resets_and_never_leaks() -> None:
+    from uuid import uuid4
+
+    h = Harness(chat_script=["Gross margin was 23.4% in FY2025 [E1]."] * 9 + [RISK_PLAN, GOOD] + ["Gross margin was 23.4% in FY2025 [E1]."] * 4)
+    session, other = uuid4(), uuid4()
+
+    def plan_of(env: Any) -> list[tuple[str, Any, Any]]:
+        run = h.repo.get(env.query_run_id)
+        assert run.plan is not None, env.answer_markdown
+        return [(s.tool, s.args.get("metric_id") or s.args.get("metric_ids"), s.args.get("issuer_cik") or s.args.get("issuer_ciks"))
+                for s in run.plan.steps if s.tool != "hybrid_retrieve"]
+
+    t1 = _ask(h, "What was Dow's gross margin?", session)
+    assert plan_of(t1) == [("calculate_metric", "gross_margin_fy", DOW.cik)]
+    t2 = _ask(h, "What about its operating margin?", session, t1.query_run_id)
+    assert plan_of(t2) == [("calculate_metric", "operating_margin_fy", DOW.cik)]
+    t3 = _ask(h, "Compare that with LyondellBasell.", session, t2.query_run_id)
+    assert plan_of(t3) == [("compare_metrics", ["operating_margin_fy"], [DOW.cik, LYB.cik])]
+    t4 = _ask(h, "What was LyondellBasell's gross margin?", session, t3.query_run_id)  # company switch
+    assert plan_of(t4) == [("calculate_metric", "gross_margin_fy", LYB.cik)]
+    t5 = _ask(h, "And its operating margin?", session, t4.query_run_id)
+    assert plan_of(t5) == [("calculate_metric", "operating_margin_fy", LYB.cik)]
+    t6 = _ask(h, "What was Dow's gross margin in fiscal 2024?", session, t5.query_run_id)  # switch back, new period
+    run6 = h.repo.get(t6.query_run_id)
+    assert run6.plan is not None and run6.plan.steps[0].args["period"] == {"kind": "fiscal_year", "fiscal_year": 2024}
+    assert run6.plan.steps[0].args["issuer_cik"] == DOW.cik
+    t7 = _ask(h, "What about its operating margin for the same year?", session, t6.query_run_id)
+    run7 = h.repo.get(t7.query_run_id)
+    assert run7.plan is not None and run7.plan.steps[0].args == {
+        "metric_id": "operating_margin_fy", "issuer_cik": DOW.cik, "period": {"kind": "fiscal_year", "fiscal_year": 2024},
+    }
+    t8 = _ask(h, RISK_Q, session, t7.query_run_id)  # names its own company: answers about Dow's risks
+    assert t8.status is RunStatus.completed
+    # an unknown follow_up_of carries nothing: no company, so no calculation about Dow or LyondellBasell
+    t9 = _ask(h, "What about its gross margin?", session, uuid4())
+    run9 = h.repo.get(t9.query_run_id)
+    assert run9.plan is None or all(s.args.get("issuer_cik") not in (DOW.cik, LYB.cik) for s in run9.plan.steps)
+    # another session cannot borrow this session's context, even with a valid run id
+    t10 = _ask(h, "What about its gross margin?", other, t5.query_run_id)
+    run10 = h.repo.get(t10.query_run_id)
+    assert run10.plan is None or all(s.args.get("issuer_cik") != LYB.cik for s in run10.plan.steps)
+
+
+def test_a_calculation_question_whose_draft_has_only_limitations_is_answered_from_the_engine(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Local acceptance 2026-12-02 on real SEC data: "What was Celanese's cash conversion for fiscal 2025?"
+    abstained in the synthesizer because the draft had no sentence (only a "Limitations:" line), before the
+    critic could state, from the engine, why the ratio is not meaningful."""
+    from tests.fakes import agents as fakes
+    from tests.fakes.agents import metric
+
+    monkeypatch.setitem(fakes.KEYWORD_MAP, "cash_conversion_fy", ["cash conversion"])
+    stopped = _not_meaningful(
+        "cash_conversion_fy",
+        [("ocf", "operating_cash_flow", "NetCashProvidedByUsedInOperatingActivities", "1032000000"),
+         ("ni", "net_income", "ProfitLoss", "-2444000000")],
+        "ni",
+    )
+    h = Harness(chat_script=["Limitations: the ratio is not meaningful for this company."], engine=FakeEngine([stopped]))
+    h.agent._services.tools.metrics.metrics.append(metric("cash_conversion_fy", "Cash conversion, fiscal year"))
+    env = h.run("What was Dow's cash conversion for fiscal 2025?")
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed, md
+    assert "not meaningful: its denominator, net income (us-gaap:ProfitLoss, USD -2,444.0 million), is negative" in md
+
+
+def test_a_retrieval_question_whose_draft_has_only_limitations_still_abstains() -> None:
+    h = Harness(chat_script=[RISK_PLAN, "Limitations: the filings do not say."])
+    env = h.run(RISK_Q)
+    assert env.status is RunStatus.abstained

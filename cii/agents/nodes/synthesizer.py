@@ -176,7 +176,16 @@ def synthesizer(state: AgentState, services: AgentServices, run: RunContext) -> 
         item.label for item in state.evidence if item.kind is EvidenceKind.calculation
     }
     draft, parts = make_draft(strategy, text, lambda label: label in calc_labels)
-    if not draft.sentences:
+    # A calculation-only question whose draft has no sentence (live-style: the model wrote only
+    # "Limitations: ...") goes on to the critic, which answers it from the engine's results
+    # (``critic._engine_only_answer``); local acceptance 2026-12-02, "What was Celanese's cash conversion
+    # for fiscal 2025?", abstained here although the engine had explained why the ratio is not meaningful.
+    calculation_only = (
+        state.plan is not None
+        and bool(state.plan.steps)
+        and all(step.tool in ("calculate_metric", "compare_metrics") for step in state.plan.steps)
+    )
+    if not draft.sentences and not (calculation_only and calc_labels):
         return _stop(
             state, services, run, RunStatus.abstained, ErrorCode.CITATION_MISSING,
             "abstain_no_evidence", "The draft contained no answer sentences.",
