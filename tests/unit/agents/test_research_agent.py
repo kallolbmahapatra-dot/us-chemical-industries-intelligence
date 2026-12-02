@@ -1226,7 +1226,8 @@ def test_model_limitations_neither_repeat_an_unavailable_metric_nor_hold_an_asse
         "Limitations: Operating margins are not available due to missing data, which prevents a full comparison. "
         "The financial health of Dow is affected by its negative results, but the company maintains sufficient "
         "liquidity. Some risks are described in general terms without detailed examples. The data is subject to "
-        "recast values, and the SEC filing availability is stale."
+        "recast values, and the SEC filing availability is stale. The data is subject to the availability of SEC "
+        "filings, which may not include more recent filings."
     )
     lacking = _with_input(
         calculation(DOW, "operating_margin_fy", value=None, display=None, status=CalcStatus.not_computable,
@@ -1242,7 +1243,7 @@ def test_model_limitations_neither_repeat_an_unavailable_metric_nor_hold_an_asse
     assert limitations.count("Operating margin") == 1  # the deterministic line, once
     assert "Some risks are described in general terms without detailed examples." in limitations
     assert "but the company maintains sufficient liquidity." in interpretation
-    assert "is stale" not in md  # freshness is the deterministic warning's to state (6.6)
+    assert "is stale" not in md and "more recent filings" not in md  # the deterministic warning's to state (6.6)
     assert "Model interpretation" in interpretation
 
 
