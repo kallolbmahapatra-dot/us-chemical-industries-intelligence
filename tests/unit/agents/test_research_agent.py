@@ -1431,3 +1431,48 @@ def test_a_debt_total_missing_its_long_term_part_is_shown_with_an_understatement
     limitations = (env.answer_markdown or "").split("**Limitations**", 1)[1]
     assert "Total debt (definition v1), Dow Inc., FY2025: understated: the issuer does not report its long-term debt" in limitations
 
+
+# --- a ten-turn conversation (8.3, 2026-12-02) -------------------------------------------------------
+
+
+def test_a_ten_turn_conversation_switches_companies_and_periods_resets_and_never_leaks() -> None:
+    from uuid import uuid4
+
+    h = Harness(chat_script=["Gross margin was 23.4% in FY2025 [E1]."] * 9 + [RISK_PLAN, GOOD] + ["Gross margin was 23.4% in FY2025 [E1]."] * 4)
+    session, other = uuid4(), uuid4()
+
+    def plan_of(env: Any) -> list[tuple[str, Any, Any]]:
+        run = h.repo.get(env.query_run_id)
+        assert run.plan is not None, env.answer_markdown
+        return [(s.tool, s.args.get("metric_id") or s.args.get("metric_ids"), s.args.get("issuer_cik") or s.args.get("issuer_ciks"))
+                for s in run.plan.steps if s.tool != "hybrid_retrieve"]
+
+    t1 = _ask(h, "What was Dow's gross margin?", session)
+    assert plan_of(t1) == [("calculate_metric", "gross_margin_fy", DOW.cik)]
+    t2 = _ask(h, "What about its operating margin?", session, t1.query_run_id)
+    assert plan_of(t2) == [("calculate_metric", "operating_margin_fy", DOW.cik)]
+    t3 = _ask(h, "Compare that with LyondellBasell.", session, t2.query_run_id)
+    assert plan_of(t3) == [("compare_metrics", ["operating_margin_fy"], [DOW.cik, LYB.cik])]
+    t4 = _ask(h, "What was LyondellBasell's gross margin?", session, t3.query_run_id)  # company switch
+    assert plan_of(t4) == [("calculate_metric", "gross_margin_fy", LYB.cik)]
+    t5 = _ask(h, "And its operating margin?", session, t4.query_run_id)
+    assert plan_of(t5) == [("calculate_metric", "operating_margin_fy", LYB.cik)]
+    t6 = _ask(h, "What was Dow's gross margin in fiscal 2024?", session, t5.query_run_id)  # switch back, new period
+    run6 = h.repo.get(t6.query_run_id)
+    assert run6.plan is not None and run6.plan.steps[0].args["period"] == {"kind": "fiscal_year", "fiscal_year": 2024}
+    assert run6.plan.steps[0].args["issuer_cik"] == DOW.cik
+    t7 = _ask(h, "What about its operating margin for the same year?", session, t6.query_run_id)
+    run7 = h.repo.get(t7.query_run_id)
+    assert run7.plan is not None and run7.plan.steps[0].args == {
+        "metric_id": "operating_margin_fy", "issuer_cik": DOW.cik, "period": {"kind": "fiscal_year", "fiscal_year": 2024},
+    }
+    t8 = _ask(h, RISK_Q, session, t7.query_run_id)  # names its own company: answers about Dow's risks
+    assert t8.status is RunStatus.completed
+    # an unknown follow_up_of carries nothing: no company, so no calculation about Dow or LyondellBasell
+    t9 = _ask(h, "What about its gross margin?", session, uuid4())
+    run9 = h.repo.get(t9.query_run_id)
+    assert run9.plan is None or all(s.args.get("issuer_cik") not in (DOW.cik, LYB.cik) for s in run9.plan.steps)
+    # another session cannot borrow this session's context, even with a valid run id
+    t10 = _ask(h, "What about its gross margin?", other, t5.query_run_id)
+    run10 = h.repo.get(t10.query_run_id)
+    assert run10.plan is None or all(s.args.get("issuer_cik") != LYB.cik for s in run10.plan.steps)
