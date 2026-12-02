@@ -11,13 +11,14 @@ from __future__ import annotations
 
 from typing import Any
 
-from cii.agents.nodes.common import AgentServices, research_ready_refs, terminal
+from cii.agents.nodes.common import RESEARCH_READY, AgentServices, research_ready_refs, terminal
 from cii.agents.runtime import RunContext
 from cii.contracts.agent import AgentState, PolicyContext
 from cii.contracts.app_views import ProgressStage
 from cii.contracts.enums import PolicyDecision, RunStatus
 from cii.contracts.errors import CIIError
 from cii.contracts.issuer import RegistrantMention
+from cii.contracts.warning_texts import AVAILABILITY_REASON_TEXTS
 
 _MESSAGE_MAX = 300  # ErrorPayload.user_message
 _READINESS_TEXT = {
@@ -64,6 +65,13 @@ def _not_ready_message(services: AgentServices, run: RunContext) -> str | None:
         except CIIError:
             continue
         reason = _READINESS_TEXT.get(str(entry.research_readiness))
+        if entry.research_readiness in RESEARCH_READY and not entry.selectable:
+            # Its data is loaded, but it fails the filing-availability rules (live 2026-12-02: Enlightify Inc.,
+            # tier C, no 10-K or 10-Q in the last 365 days, was said to lack loaded filings).
+            texts = [AVAILABILITY_REASON_TEXTS[r] for r in entry.failure_reasons if r in AVAILABILITY_REASON_TEXTS]
+            reason = "it does not meet CII's filing-availability rules" + (
+                f" ({texts[0][0].lower()}{texts[0][1:].rstrip('.')})" if texts else ""
+            )
         if reason is None:
             continue
         text = (

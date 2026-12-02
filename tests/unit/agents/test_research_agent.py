@@ -1375,6 +1375,27 @@ def test_a_catalogued_company_that_is_not_research_ready_is_named_with_the_reaso
     )
 
 
+def test_a_catalogued_company_with_data_that_fails_the_availability_rules_is_named_with_that_rule() -> None:
+    """Live 2026-12-02: Enlightify Inc. (tier C: no 10-K or 10-Q in the last 365 days; its Company Facts are
+    loaded) was said to be not research-ready because "its filings are not" loaded."""
+    from uuid import uuid4
+
+    from cii.contracts.enums import AvailabilityReason
+    from tests.fakes.agents import entry
+
+    lapsed = entry(FACTSCO, readiness="facts_only", selectable=False).model_copy(
+        update={"failure_reasons": [AvailabilityReason.NO_PERIODIC_IN_WINDOW, AvailabilityReason.QUARTERLY_OVERDUE]}
+    )
+    h = Harness(entries=[entry(DOW, tickers=["DOW"]), lapsed], registrants=_outside())
+    env = _ask(h, f"What was {FACTSCO.name}'s revenue?", uuid4())  # nothing selected
+    assert env.status is RunStatus.needs_clarification
+    assert env.refusal.message == (
+        f"{FACTSCO.name} is in CII's catalogue of chemical-industry issuers but is not research-ready: it does not "
+        "meet CII's filing-availability rules (no 10-K or 10-Q was filed in the last 365 days), so CII cannot "
+        "answer about it."
+    )
+
+
 def test_an_industry_question_is_not_taken_for_an_outside_company() -> None:
     h = Harness(chat_script=[RISK_PLAN, GOOD], registrants=_outside())
     env = h.run("What do chemical companies say about China tariffs?")
