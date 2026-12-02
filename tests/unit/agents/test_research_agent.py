@@ -1239,7 +1239,7 @@ def test_a_figure_checked_against_a_table_passage_is_not_removed_for_low_word_ov
 
 
 def test_a_passage_that_does_not_state_the_sentence_is_not_listed_as_its_source() -> None:
-    from tests.fakes.agents import FakeRetriever, chunk, retrieval_result
+    from tests.fakes.agents import FakeRetriever, chunk
 
     other = chunk(DOW, "Hurricanes disrupted Gulf Coast operations.", rank=2)
     retriever = FakeRetriever(extra={DOW.cik: [other]})
