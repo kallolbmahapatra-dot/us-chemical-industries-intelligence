@@ -65,7 +65,11 @@ META_LANGUAGE = re.compile(
     # "The reporting period for this figure is FY2025." (live 2026-12-02, Scenario 5 turn 1): about the
     # answer's own figure; the period is added to the figure's sentence deterministically
     r"^\s*(?:the\s+)?(?:reporting\s+)?(?:period|fiscal\s+(?:year|period))\s+(?:for|of)\s+"
-    r"(?:this|that|the|these|those)\s+(?:figures?|values?|calculations?|metrics?|numbers?|results?|data)\b)",
+    r"(?:this|that|the|these|those)\s+(?:figures?|values?|calculations?|metrics?|numbers?|results?|data)\b|"
+    # ... and any "The reporting period for this revenue is FY2025." (live 2026-12-02, Run B): a sentence that
+    # only restates a period
+    r"^\s*(?:the\s+)?(?:reporting\s+)?(?:period|fiscal\s+(?:year|period))\s+(?:for|of)\s+[\w\s.,'\u2019&-]{1,80}?\s+"
+    r"(?:is|was|are|were)\s+(?:fy\s?\d{2,4}|fiscal(?:\s+year)?\s+\d{4}|q[1-4]|\d{4}|the\s+(?:fiscal\s+)?year|as\s+of)\b)",
     re.IGNORECASE,
 )
 # "According to the evidence provided, ..." in front of a real statement: the lead-in goes, the statement stays.
