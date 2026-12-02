@@ -361,6 +361,10 @@ _LIMITATION_CUE = re.compile(
     r"partial\w*|recast|restat\w*|differ\w*|estimat\w*|approximat\w*|insufficient|unverified|general\s+terms)\b",
     re.IGNORECASE,
 )
+# Data freshness is stated by the deterministic warning, with when the check ran and what it can miss; the
+# model, shown the warning code STALE_AVAILABILITY, wrote "the SEC filing availability is stale" (live
+# 2026-12-02), the wording 6.6 replaced.
+_ABOUT_FRESHNESS = re.compile(r"\b(?:stale|staleness|availability\s+(?:check|data|is|was))\b", re.IGNORECASE)
 _SAYS_UNAVAILABLE = re.compile(
     r"\b(?:not\s+(?:available|reported|provided|calculated|computed|computable|disclosed|meaningful)|unavailable|"
     r"could\s+not\s+be\s+(?:calculated|computed|determined|assessed)|cannot\s+be\s+(?:calculated|computed|determined)|"
@@ -552,7 +556,7 @@ def compose_completed(
     for line in draft.limitations:
         if any(ch.isdigit() for ch in line) or is_meta_language(line):
             continue
-        if restates_unavailable(line, unavailable_words):
+        if restates_unavailable(line, unavailable_words) or _ABOUT_FRESHNESS.search(line):
             continue
         if _LIMITATION_CUE.search(line) is None:
             interpretation.append(f"- {line}")
