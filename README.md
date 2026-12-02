@@ -2,7 +2,32 @@
 
 CII is a research and financial-analysis assistant for publicly reporting US chemical-industry issuers discoverable through SEC EDGAR. It does not provide buy/sell/hold recommendations, share-price targets, portfolio construction or personalized investment advice.
 
-## Current status (2026-11-30)
+## Current status (2026-12-02)
+
+- **Deployed:** https://cii-web.onrender.com — commit `05524f6` (Render deploy `dep-dc89f5om7kps73dhovmg`, live
+  2026-12-02 22:12 UTC), on the same services as on 2026-11-30 (below): Render Free, Supabase Free at migration 0018,
+  Qdrant serving index `c2_v1_e2`, IIT Qwen3-8B and BGE embeddings. No paid resource; no production data, schema or
+  index change.
+- **Functional remediation (PRs #52–#59):** no loop abstention on a repeated draft; no prompt-talk or repair text in
+  answers; claims a cited passage does not make are removed or visibly qualified; each figure stated once; companies
+  outside CII's scope (Apple, Tesla, Eastman Kodak) named and declined without a model call; verbatim filing quotes
+  for "show me the evidence"; an overdue availability check described as such, not as stale data; partial debt
+  totals said to be understated; follow-ups that compare "their" figures keep both companies.
+- **Financial accuracy:** an independent SEC truth table (17 representative issuers × 26 metrics, built without the
+  application's code) equals the engine on all 442 rows; every calculation behind the live answers was checked
+  against SEC data.
+- **Accepted live with the production model:** four runs through the deployed UI (40, 24, 40 and 11 turns) — the five
+  acceptance scenarios, outside-company, negative-denominator, debt, multi-company, fiscal-year, evidence, industry
+  and guardrail cases and a ten-turn conversation — each answer checked against its production run record; no
+  failed or timed-out turn.
+- **Open owner decisions:** D-19 total debt with finance-lease-inclusive tags, net income attribution, a cash metric,
+  pre-tax substitutes —
+  [decision papers](docs/verification/remediation_20261202/decisions/).
+- **Data:** last refreshed 2026-11-30 (latest filing date 2026-11-27); answers state that the 48-hour availability
+  check is overdue.
+- **Report:** [functional remediation package](docs/verification/remediation_20261202/README.md).
+
+## Status of 2026-11-30 (history; superseded by the status above)
 
 - **Deployed:** https://cii-web.onrender.com — Render Free (`cii-web`, one instance, manual deploys of
   `claude/zen-pascal-ay5u12`), Supabase Free (`cii-production`, migration 0018), Qdrant Cloud free tier
@@ -20,7 +45,7 @@ CII is a research and financial-analysis assistant for publicly reporting US che
   [D06 decision](docs/decisions/D06_BENCHMARK_DECISION_20261130.md).
 
 The phase sections below ("Implementation status") record the state of 2026-11-25 and are kept as history; where
-they say "not deployed" or "local only", the status above supersedes them.
+they say "not deployed" or "local only", the current status at the top supersedes them.
 
 ## Current authority and decisions
 
