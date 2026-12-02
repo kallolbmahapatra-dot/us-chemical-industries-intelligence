@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
+import json
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 
 from cii.cli import retention
-from cii.platform.retention import RetentionCounts, RetentionReport
+from cii.platform.retention import RetentionCounts, RetentionReport, _refuse_clock_skew
 
 
 def test_apply_refuses_without_exact_confirmation_before_building_app(monkeypatch) -> None:
@@ -169,3 +170,100 @@ def test_a_failed_preview_does_not_mention_deleted_batches(monkeypatch, capsys) 
     assert "Retention operation failed: ValueError" in err
     assert "audit event" not in err and "secret" not in err
     assert closed == [True]
+
+
+def _cli_with_service(monkeypatch, run):
+    closed: list[bool] = []
+    app = SimpleNamespace(
+        database=object(),
+        job_events=object(),
+        clock=object(),
+        close=lambda: closed.append(True),
+    )
+
+    class FakeStore:
+        def __init__(self, database, *, batch_size: int, clock) -> None:
+            pass
+
+    class FakeService:
+        def __init__(self, store, events, *, clock) -> None:
+            pass
+
+        def run(self, *, dry_run: bool):
+            return run(dry_run)
+
+    monkeypatch.setattr(retention.Settings, "from_env", lambda: object())
+    monkeypatch.setattr(retention, "build_application", lambda settings: app)
+    monkeypatch.setattr(retention, "PostgresVisitorRetentionStore", FakeStore)
+    monkeypatch.setattr(retention, "VisitorRetentionService", FakeService)
+    return closed
+
+
+def _refusal(committed_batches: int):
+    def run(dry_run: bool):
+        assert dry_run is False
+        _refuse_clock_skew(
+            clock_skew=timedelta(minutes=10),
+            cutoff_lead=timedelta(minutes=10),
+            committed_batches=committed_batches,
+        )
+        raise AssertionError("the guard must refuse")
+
+    return run
+
+
+def test_an_apply_refused_for_clock_skew_says_nothing_was_deleted(monkeypatch, capsys) -> None:
+    closed = _cli_with_service(monkeypatch, _refusal(0))
+
+    assert retention.main(["--apply", "--confirm", retention.CONFIRMATION]) == 1
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert "Retention refused" in captured.err and "+600.000 s" in captured.err
+    assert "limit 60 s" in captured.err
+    assert "Nothing was deleted and no audit event was written." in captured.err
+    assert "Synchronise this machine's clock" in captured.err
+    # Not the generic failure text, which would suggest that a plain rerun helps.
+    assert "Rerunning is safe" not in captured.err
+    assert closed == [True]
+
+
+def test_a_clock_skew_refusal_mid_run_names_the_committed_batches(monkeypatch, capsys) -> None:
+    _cli_with_service(monkeypatch, _refusal(2))
+
+    assert retention.main(["--apply", "--confirm", retention.CONFIRMATION]) == 1
+    err = capsys.readouterr().err
+    assert "2 batches committed before the refusal stay deleted" in err
+    assert "Nothing was deleted" not in err
+
+
+def _preview_report(skew_seconds: float):
+    def run(dry_run: bool):
+        assert dry_run is True
+        return RetentionReport(
+            started_at=datetime(2026, 12, 1, tzinfo=UTC),
+            cutoff=datetime(2026, 11, 28, tzinfo=UTC),
+            dry_run=True,
+            counts=RetentionCounts(),
+            clock_skew_seconds=skew_seconds,
+        )
+
+    return run
+
+
+def test_a_preview_warns_when_an_apply_from_this_machine_would_refuse(monkeypatch, capsys) -> None:
+    _cli_with_service(monkeypatch, _preview_report(-75.5))
+
+    assert retention.main([]) == 0  # a preview still succeeds
+    captured = capsys.readouterr()
+    assert json.loads(captured.out)["clock_skew_seconds"] == -75.5
+    assert json.loads(captured.out)["max_clock_skew_seconds"] == 60.0
+    assert "-75.500 s" in captured.err and "--apply from this machine would refuse" in captured.err
+
+
+def test_a_preview_within_the_limit_prints_no_warning(monkeypatch, capsys) -> None:
+    _cli_with_service(monkeypatch, _preview_report(0.012))
+
+    assert retention.main([]) == 0
+    captured = capsys.readouterr()
+    assert json.loads(captured.out)["clock_skew_seconds"] == 0.012
+    assert captured.err == ""

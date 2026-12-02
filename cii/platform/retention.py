@@ -82,6 +82,30 @@ Concurrency (PostgreSQL, READ COMMITTED, set explicitly on every batch)
     set ``CII_API_SESSION_TTL_HOURS`` above 72.
     ``tests/integration/test_visitor_retention_race_pg.py`` runs both orders on two connections.
 
+Clock skew (apply fails closed; preview only reports)
+    The cutoff is computed once per run from the application clock (the ``Clock`` port) of the
+    machine that runs the job, so a clock running ahead by X moves the cutoff forward by X and
+    makes sessions idle for less than three days eligible. Every deleting transaction therefore
+    reads the database server's clock (``clock_timestamp()``) on its own connection before it locks
+    anything, and refuses with ``RetentionClockSkewError`` when the application clock differs from
+    it by more than ``MAX_CLOCK_SKEW`` in either direction, or when the run's cutoff is more than
+    ``MAX_CLOCK_SKEW`` later than the database's own "now minus three days" (this checks the cutoff
+    actually passed in, whichever clock produced it). The refusing transaction rolls back before
+    it has deleted or audited anything; batches committed earlier in the same run (a clock stepped
+    mid-run) keep their own audit events, and no run summary is written. A preview measures and
+    reports the skew in its read-only transaction but never refuses.
+
+    The cutoff is checked against the database clock, not taken from it. Reading the database
+    clock once per run and using that as the cutoff would not weaken the concurrency argument
+    below, which needs one fixed cutoff per run, bound as the same parameter in every lock and
+    re-check statement and recorded verbatim as each audit event's ``cutoff``; writing
+    ``now() - interval '3 days'`` into the SQL would break it (``now()`` is per transaction, so
+    every batch would have its own cutoff and the audit ``cutoff`` would no longer name the run).
+    It is not done because the database clock is not the clock that defines inactivity either:
+    ``last_active_at`` is written by the web role from its own application clock. The guard bounds
+    the cutoff to within ``MAX_CLOCK_SKEW`` of the database's, and the ``Clock`` port keeps the
+    boundary testable at a fixed instant.
+
 Restartability and audit
     Every committed batch carries its own audit event (stage ``gc``, rule ``visitor_history``,
     ``batch`` number, ``cutoff`` and deleted counts). A run that stops part-way (crash, database
@@ -115,6 +139,19 @@ DEFAULT_BATCH_SIZE: Final = 100
 MAX_BATCH_SIZE: Final = 1000
 POLICY: Final = "ADR-0020"
 RULE: Final = "visitor_history"
+# The largest difference between the application and database clocks at which an apply run still
+# deletes (see "Clock skew" above). Small against three days, large against network latency.
+MAX_CLOCK_SKEW: Final = timedelta(seconds=60)
+
+
+class RetentionClockSkewError(StorageError):
+    """An apply run refused to delete because the application and database clocks disagree.
+
+    Raised in a deleting transaction before it locks anything, so that transaction deletes nothing
+    and writes no audit event. ``details`` holds only numbers: the measured skew, the cutoff's
+    lead over the database's own cutoff, the limit (all in seconds) and how many batches the run
+    had committed before the refusal (0 when nothing was deleted).
+    """
 
 
 @dataclass(frozen=True, slots=True)
@@ -150,12 +187,26 @@ class RetentionReport:
     # Apply only: sessions still eligible when the run ended. The run could not take them (another
     # transaction held the session or one of its runs) and left them whole for the next run.
     pending_sessions: int = 0
+    # Application clock minus database clock, in seconds (positive: the application clock is
+    # ahead). Preview: measured in its read-only transaction and only reported; an apply with a
+    # skew beyond ``max_clock_skew_seconds`` would refuse. Apply: the largest measured by its
+    # deleting transactions, each of which refused to delete beyond that limit.
+    clock_skew_seconds: float | None = None
+    max_clock_skew_seconds: float = MAX_CLOCK_SKEW.total_seconds()
+
+
+@dataclass(frozen=True, slots=True)
+class PreviewResult:
+    counts: RetentionCounts
+    retained_sessions: int
+    clock_skew: timedelta  # application minus database clock, read in the preview transaction
 
 
 @dataclass(frozen=True, slots=True)
 class DeletionResult:
     counts: RetentionCounts
     batches: int
+    clock_skew: timedelta  # the largest (by magnitude) measured by the deleting transactions
 
 
 # One eligibility predicate, used by the preview, the lock and the re-check.
@@ -251,6 +302,11 @@ _COUNT_ELIGIBLE = text(f"""
 _READ_COMMITTED = text("SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
 _READ_ONLY = text("SET TRANSACTION READ ONLY")
 
+# The database server's clock when the statement runs. Not ``now()``: that is the start of the
+# transaction, while ``clock_timestamp()`` is the reading closest to the application clock read
+# right after the statement returns. Schema-qualified so that no search_path can redirect it.
+_DATABASE_NOW = text("SELECT pg_catalog.clock_timestamp()")
+
 _COUNT_DEPENDENTS = text("""
     SELECT
       (SELECT count(*) FROM cii.query_step WHERE query_run_id = ANY(CAST(:run_ids AS uuid[]))),
@@ -281,6 +337,53 @@ def _ids(values: Sequence[object]) -> list[UUID]:
     return [_uuid(value) for value in values]
 
 
+def _seconds(delta: timedelta) -> float:
+    return round(delta.total_seconds(), 3)
+
+
+def _refuse_clock_skew(
+    *, clock_skew: timedelta, cutoff_lead: timedelta, committed_batches: int
+) -> None:
+    """Raise ``RetentionClockSkewError`` unless a deleting transaction may go ahead.
+
+    ``clock_skew`` is the application clock minus the database clock; ``cutoff_lead`` is how much
+    later the run's cutoff is than the database's own "now minus three days". Either beyond
+    ``MAX_CLOCK_SKEW`` refuses (the skew in both directions, the lead only when positive: a cutoff
+    earlier than the database's deletes less, and every batch after the first sees a smaller lead).
+    """
+    if abs(clock_skew) <= MAX_CLOCK_SKEW and cutoff_lead <= MAX_CLOCK_SKEW:
+        return
+    limit = MAX_CLOCK_SKEW.total_seconds()
+    if abs(clock_skew) > MAX_CLOCK_SKEW:
+        failure = "clock_skew"
+        reason = (
+            f"the application clock is {_seconds(clock_skew):+.3f} s off the database clock "
+            f"(limit {limit:.0f} s)"
+        )
+    else:
+        failure = "cutoff_ahead_of_database"
+        reason = (
+            f"the cutoff is {_seconds(cutoff_lead):.3f} s later than the database clock allows "
+            f"(limit {limit:.0f} s)"
+        )
+    raise RetentionClockSkewError(
+        ErrorCode.STORE_WRITE_FAILED,
+        retryable=False,
+        user_message=(
+            f"Visitor-history retention refused to delete: {reason}. This batch deleted nothing "
+            "and wrote no audit event. Synchronise the clock and rerun."
+        ),
+        details={
+            "component": "retention",
+            "failure": failure,
+            "clock_skew_seconds": _seconds(clock_skew),
+            "cutoff_lead_seconds": _seconds(cutoff_lead),
+            "max_clock_skew_seconds": limit,
+            "committed_batches": committed_batches,
+        },
+    )
+
+
 class PostgresVisitorRetentionStore:
     """Bounded PostgreSQL deletion. Run it on the least-privilege ``cii_worker`` connection."""
 
@@ -297,14 +400,16 @@ class PostgresVisitorRetentionStore:
         self._batch_size = batch_size
         self._clock = clock or SystemClock()
 
-    def preview(self, cutoff: datetime) -> tuple[RetentionCounts, int]:
-        """What an apply at ``cutoff`` would delete, and how many sessions it would retain.
+    def preview(self, cutoff: datetime) -> PreviewResult:
+        """What an apply at ``cutoff`` would delete, how many sessions it would retain, and the
+        clock skew an apply would be judged by (reported only: a preview never refuses).
 
-        Read in one statement, so the two numbers describe the same moment. After an apply run
-        the first is what that run left behind and the second what is kept past the cutoff.
+        The counts are read in one statement, so they describe the same moment. After an apply
+        run they are what that run left behind and what is kept past the cutoff.
         """
         with self._database.transaction() as connection:
             connection.execute(_READ_ONLY)  # the database itself refuses any write in a preview
+            _database_now, clock_skew = self._clock_skew(connection)
             row = connection.execute(_COUNT_ELIGIBLE, {"cutoff": cutoff}).one()
         counts = RetentionCounts(
             chat_session=int(row.sessions),
@@ -312,7 +417,36 @@ class PostgresVisitorRetentionStore:
             query_step=int(row.steps),
             answer_evidence=int(row.evidence),
         )
-        return counts, int(row.retained)
+        return PreviewResult(counts, int(row.retained), clock_skew)
+
+    def _clock_skew(self, connection: Connection) -> tuple[datetime, timedelta]:
+        """The database clock, and the application clock minus it, read on ``connection``.
+
+        The application clock is read after the database answers, so the round trip can only
+        make the application clock look further ahead, never hide that it is.
+        """
+        database_now = connection.execute(_DATABASE_NOW).scalar_one()
+        if not isinstance(database_now, datetime) or database_now.utcoffset() is None:
+            raise StorageError(
+                ErrorCode.STORE_READ_FAILED,
+                retryable=False,
+                user_message="Visitor-history retention could not read the database clock.",
+                details={"component": "retention", "failure": "database_clock"},
+            )
+        return database_now, self._clock.now() - database_now
+
+    def _check_clock(
+        self, connection: Connection, cutoff: datetime, *, committed_batches: int
+    ) -> timedelta:
+        """Refuse this deleting transaction unless the clocks agree (see "Clock skew")."""
+        database_now, clock_skew = self._clock_skew(connection)
+        database_cutoff = database_now - timedelta(days=VISITOR_HISTORY_DAYS)
+        _refuse_clock_skew(
+            clock_skew=clock_skew,
+            cutoff_lead=cutoff - database_cutoff,
+            committed_batches=committed_batches,
+        )
+        return clock_skew
 
     # --- the steps of one batch (separate methods so that tests can interleave other sessions) ---
 
@@ -426,15 +560,21 @@ class PostgresVisitorRetentionStore:
         under lock and found not deletable now (no longer eligible, or one of its runs is held by
         another transaction) is put in ``skip`` and left, untouched, to a later run.
 
+        Every transaction first checks the clocks on its own connection and raises
+        ``RetentionClockSkewError`` before it locks anything if they disagree (see "Clock skew").
+
         Terminates: every batch either deletes at least one session (finitely many) or adds at
         least one session to ``skip``.
         """
         totals = RetentionCounts()
         batches = 0
         skip: set[UUID] = set()
+        worst_skew = timedelta(0)
         while True:
             with self._database.transaction() as connection:
                 connection.execute(_READ_COMMITTED)
+                skew = self._check_clock(connection, cutoff, committed_batches=batches)
+                worst_skew = max(worst_skew, skew, key=abs)
                 locked = self._lock_sessions(connection, cutoff, skip)
                 if not locked:
                     break
@@ -478,7 +618,7 @@ class PostgresVisitorRetentionStore:
             # choose (no room left in the batch) are not skipped: the next batch takes them.
             skip.update(set(locked) - set(confirmed))
             skip.update(set(chosen) - doomed)
-        return DeletionResult(counts=totals, batches=batches)
+        return DeletionResult(counts=totals, batches=batches, clock_skew=worst_skew)
 
 
 class VisitorRetentionService:
@@ -499,14 +639,23 @@ class VisitorRetentionService:
         started = self._clock.now()
         cutoff = started - timedelta(days=VISITOR_HISTORY_DAYS)
         if dry_run:
-            preview, retained = self._store.preview(cutoff)
-            return RetentionReport(started, cutoff, True, preview, retained_sessions=retained)
+            preview = self._store.preview(cutoff)
+            return RetentionReport(
+                started,
+                cutoff,
+                True,
+                preview.counts,
+                retained_sessions=preview.retained_sessions,
+                clock_skew_seconds=_seconds(preview.clock_skew),
+            )
+        # Refuses (RetentionClockSkewError) before deleting when the clocks disagree.
         result = self._store.delete(cutoff, job_id=job_id)
         counts = result.counts
         # What is still there past the cutoff, read after the last batch: sessions the run could
         # not take (still eligible; the next run takes them) and sessions that are kept.
-        left, retained = self._store.preview(cutoff)
-        pending = left.chat_session
+        left = self._store.preview(cutoff)
+        retained = left.retained_sessions
+        pending = left.counts.chat_session
         # Every deletion is already audited by its batch event (same transaction). The summary
         # is written afterwards; if it fails, the error propagates so the run is not reported as
         # succeeded, and the batch events still prove what was deleted.
@@ -545,17 +694,21 @@ class VisitorRetentionService:
             batches=result.batches,
             retained_sessions=retained,
             pending_sessions=pending,
+            clock_skew_seconds=_seconds(result.clock_skew),
         )
 
 
 __all__ = [
     "DEFAULT_BATCH_SIZE",
     "MAX_BATCH_SIZE",
+    "MAX_CLOCK_SKEW",
     "POLICY",
     "RULE",
     "VISITOR_HISTORY_DAYS",
     "DeletionResult",
     "PostgresVisitorRetentionStore",
+    "PreviewResult",
+    "RetentionClockSkewError",
     "RetentionCounts",
     "RetentionReport",
     "VisitorRetentionService",

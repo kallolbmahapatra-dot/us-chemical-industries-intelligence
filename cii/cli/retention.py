@@ -2,7 +2,9 @@
 
 Preview is the default and performs SELECTs only. Applying requires the exact
 confirmation phrase so a typo or an accidental invocation cannot delete data.
-No scheduler or provider resource is created by this command.
+Applying also refuses, before deleting, when this machine's clock and the
+database clock differ by more than 60 seconds; the report shows the measured
+clock_skew_seconds. No scheduler or provider resource is created by this command.
 """
 
 from __future__ import annotations
@@ -23,6 +25,8 @@ from cii.platform.retention import (
     DEFAULT_BATCH_SIZE,
     MAX_BATCH_SIZE,
     PostgresVisitorRetentionStore,
+    RetentionClockSkewError,
+    RetentionReport,
     VisitorRetentionService,
 )
 
@@ -43,6 +47,18 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--batch-size", type=int, default=DEFAULT_BATCH_SIZE)
     return parser
+
+
+def _warn_about_clock_skew(report: RetentionReport) -> None:
+    """A preview never refuses; say so when an apply from this machine would."""
+    skew = report.clock_skew_seconds
+    if report.dry_run and skew is not None and abs(skew) > report.max_clock_skew_seconds:
+        print(
+            f"Warning: this machine's clock is {skew:+.3f} s off the database clock (limit "
+            f"{report.max_clock_skew_seconds:.0f} s). The cutoff above is shifted by that much, "
+            "and --apply from this machine would refuse to delete.",
+            file=sys.stderr,
+        )
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -72,7 +88,27 @@ def main(argv: Sequence[str] | None = None) -> int:
             dry_run=not args.apply
         )
         print(json.dumps(asdict(report), default=str, sort_keys=True, indent=2))
+        _warn_about_clock_skew(report)
         return 0
+    except RetentionClockSkewError as exc:
+        # Fixed text and numbers only (the measured skew, the limit): safe to print.
+        print(f"Retention refused: {exc.user_message}", file=sys.stderr)
+        committed = exc.details.get("committed_batches")
+        if isinstance(committed, int) and committed > 0:
+            print(
+                f"{committed} batches committed before the refusal stay deleted, each with its "
+                "own audit event (cii.ingestion_event, stage 'gc', details rule 'visitor_history', "
+                "scope 'batch'); no run summary was written.",
+                file=sys.stderr,
+            )
+        else:
+            print("Nothing was deleted and no audit event was written.", file=sys.stderr)
+        print(
+            "Synchronise this machine's clock (NTP) with the database and rerun; a preview "
+            "reports the measured clock_skew_seconds.",
+            file=sys.stderr,
+        )
+        return 1
     except (CIIError, ValidationError, SQLAlchemyError, OSError, ValueError) as exc:
         print(f"Retention operation failed: {type(exc).__name__}", file=sys.stderr)
         if args.apply:
