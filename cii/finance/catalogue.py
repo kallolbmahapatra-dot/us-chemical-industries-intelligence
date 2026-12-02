@@ -60,6 +60,7 @@ from cii.finance.rules import CROSS_CHECK_EXPRESSIONS, RULES
 REPOSITORY_ROOT: Final = Path(__file__).resolve().parents[2]
 NORMATIVE_CATALOGUE: Final = REPOSITORY_ROOT / "config" / "metric_catalogue.v1.0.yaml"
 SUPPLEMENTARY_CATALOGUE: Final = Path(__file__).resolve().parent / "supplementary_metrics.v1.yaml"
+SUBSTITUTE_CATALOGUE: Final = Path(__file__).resolve().parent / "supplementary_substitute_metrics.v1.yaml"
 CONCEPT_GROUPS_FILE: Final = REPOSITORY_ROOT / "config" / "concept_groups.v1.0.yaml"
 
 KNOWN_CONSTRAINTS: Final = frozenset(
@@ -176,7 +177,9 @@ class YamlMetricCatalogue:
     def default(cls, *, include_supplementary: bool = True) -> YamlMetricCatalogue:
         """The normative catalogue (plus the supplementary metrics) validated against the
         configured concept groups."""
-        paths = [NORMATIVE_CATALOGUE] + ([SUPPLEMENTARY_CATALOGUE] if include_supplementary else [])
+        paths = [NORMATIVE_CATALOGUE] + (
+            [SUPPLEMENTARY_CATALOGUE, SUBSTITUTE_CATALOGUE] if include_supplementary else []
+        )
         return cls(paths, concept_groups=load_concept_groups())
 
     # --- MetricCatalogue ----------------------------------------------------------------------
@@ -380,6 +383,7 @@ __all__ = [
     "CONCEPT_GROUPS_FILE",
     "KNOWN_CONSTRAINTS",
     "NORMATIVE_CATALOGUE",
+    "SUBSTITUTE_CATALOGUE",
     "SUPPLEMENTARY_CATALOGUE",
     "YamlMetricCatalogue",
     "definition_hash",

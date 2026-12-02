@@ -75,6 +75,11 @@ The backend's original routes remain under `/api/internal/v1` during the transit
 
 ## Changelog
 
+* **Backend behaviour, 2026-12-02 (no schema change):** the backend now reports `Capabilities.conversation_context:
+  true`. A `follow_up_of` naming an earlier query of the same visitor session carries that query's companies,
+  metrics and period into the follow-up ("What was its operating income for the same year?", "Compare that with
+  Eastman Chemical"); a query of another session is ignored exactly like an unknown one. `conversation_id` is
+  still accepted and not used.
 * **1.2.0** (capstone, 2026-11-30): the schema states the limits the backend enforces.
   `ResearchRequest.selected_ciks` and `ComparisonRequest.ciks` allow at most 5 issuers (1.1.0 documented 50 and 12,
   but the backend always refused more than 5 with `INPUT_TOO_MANY_ISSUERS`, which an over-long list still returns).

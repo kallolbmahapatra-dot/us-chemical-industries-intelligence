@@ -1,0 +1,44 @@
+# CII substitute metrics -- IMPLEMENTATION ADDITION, PENDING OWNER APPROVAL (D-19).
+# NOT part of the normative catalogue (config/metric_catalogue.v1.0.yaml, which is unchanged) nor of the
+# reported-value additions (supplementary_metrics.v1.yaml, unchanged).
+#
+# Purpose: many issuers present no operating income line. Dow Inc. has never tagged
+# us-gaap:OperatingIncomeLoss and Eastman Chemical stopped in fiscal 2018 (SEC Company Facts, checked
+# 2026-12-02), so operating_margin_fy and operating_income_fy are not computable for them and a question
+# about their operating margins had no figure at all. When that happens the research agent shows these
+# metrics *instead, and says so* (cii.agents.nodes.executor): income before income taxes is a GAAP line
+# both report, and pre-tax margin is a different measure (it includes interest and other non-operating
+# items). They are never presented as operating income or operating margin.
+version: "1.0.0"
+status: implementation_addition_pending_owner_approval
+engine_contract: "cii.finance.engine/1"
+defaults:
+  fy_policy: latest_annual_report_basis
+  q_policy: latest_quarterly_report_basis
+  instant_policy: latest_quarterly_report_basis
+  missing_data: not_computable
+
+metrics:
+  - id: pretax_income_fy
+    name: Income before income taxes (reported), fiscal year
+    formula_version: "1"
+    basis: FY
+    definition: "Income (loss) from continuing operations before income taxes as reported for fiscal year t (pretax_income concept group; no arithmetic)"
+    inputs: [{role: pretax, group: pretax_income, period: "fy(t)"}]
+    expression: {op: identity, args: [pretax]}
+    output: {unit: USD, display: currency_millions, decimals: 1}
+    not_equivalent_to: ["operating income (includes interest and other non-operating items)"]
+
+  - id: pretax_margin_fy
+    name: Pre-tax margin (income before income taxes / revenue), fiscal year
+    formula_version: "1"
+    basis: FY
+    definition: "Income (loss) from continuing operations before income taxes / revenue for fiscal year t, both from the basis filing"
+    inputs: [{role: pretax, group: pretax_income, period: "fy(t)"}, {role: revenue, group: revenue, period: "fy(t)"}]
+    expression: {op: div, args: [pretax, revenue]}
+    output: {unit: ratio, display: percent, decimals: 1}
+    constraints: [denominator_positive]
+    not_equivalent_to: ["operating margin (includes interest and other non-operating items)"]
+
+# No keyword_map: the normative keyword map is unchanged; the planner's reported-figure words live in
+# cii.agents.planning.REPORTED_METRIC_KEYWORDS.

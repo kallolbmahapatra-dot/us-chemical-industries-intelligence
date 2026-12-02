@@ -93,6 +93,8 @@ class RunContext:
     last_state: AgentState | None = None
     metric_names: dict[str, str] = field(default_factory=dict)
     error_payload: ErrorPayload | None = None
+    conversation: Any = None  # cii.agents.conversation.ConversationContext of a follow-up
+    scope_inherited: bool = False  # ingress took the scope from the conversation context
 
     def remaining_s(self, clock: Clock) -> float:
         return (self.deadline - clock.now()).total_seconds()

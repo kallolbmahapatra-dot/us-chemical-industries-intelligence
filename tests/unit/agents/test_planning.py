@@ -2,18 +2,23 @@
 
 from __future__ import annotations
 
+from cii.agents.conversation import inherited_targets, planner_question
 from cii.agents.planning import (
     PlanningInputs,
     detect_metrics,
     detect_period,
     fallback_plan,
     fast_path,
+    financial_plan,
     is_catalogue_question,
     parse_plan,
+    requested_metrics,
     validate_plan,
 )
 from cii.contracts.enums import Intent, PeriodBasis
-from tests.fakes.agents import DOW, KEYWORD_MAP, LYB, plan_json, retrieve_step
+from cii.contracts.facts import PeriodSpec
+from cii.finance.catalogue import YamlMetricCatalogue
+from tests.fakes.agents import DOW, KEYWORD_MAP, LYB, issuer, plan_json, retrieve_step
 
 METRIC_IDS = set(KEYWORD_MAP)
 
@@ -345,3 +350,202 @@ def test_a_selected_company_named_by_its_short_name_stays_a_target() -> None:
     # generic words never count as a name ("chemical" is not Eastman)
     generic = inputs("How did Dow describe chemical demand?", scope=[DOW, eastman], mentions=[DOW])
     assert [ref.cik for ref in generic.targets] == [DOW.cik]
+
+
+# --- deterministic financial plans and conversation context (2026-12-02) -------------------------
+#
+# The five mandatory capstone scenarios, run live on 2026-12-02 against the deployed application,
+# showed the planner model choosing no calculation for a comparison of revenue and operating margins,
+# retrieving pension tables for "financial health", and answering "its operating income" about another
+# company. These plans are now built from the question, the metric catalogue and the scope.
+
+
+EMN = issuer("EASTMAN CHEMICAL CO", "0000915389")
+_CATALOGUE = YamlMetricCatalogue.default()
+_ALL_BASIS = {m.id: m.basis for m in _CATALOGUE.list()}
+_ALL_KEYWORDS = _CATALOGUE.keyword_map()
+LATEST_FY = {"kind": "latest_fy"}
+LATEST_INSTANT = {"kind": "latest_instant"}
+
+
+def _production_inputs(
+    question: str, scope: list, *, context_metrics: tuple[str, ...] = (), context_period: PeriodSpec | None = None  # type: ignore[type-arg]
+) -> PlanningInputs:
+    return PlanningInputs(
+        question=question, query_text=question, scope=list(scope), mentions=[], metric_basis=_ALL_BASIS,
+        keyword_map=_ALL_KEYWORDS, context_metrics=context_metrics, context_period=context_period,
+    )
+
+
+def test_scenario_1_reported_line_items_are_calculated_for_the_latest_fiscal_year() -> None:
+    plan = fast_path(_production_inputs("Show me Dow Inc.'s latest annual revenue, operating income and net income.", [DOW]))
+    assert plan is not None and plan.intent is Intent.financial_metric
+    assert _calls(plan) == [
+        ("calculate_metric", "revenue_fy", LATEST_FY),
+        ("calculate_metric", "operating_income_fy", LATEST_FY),
+        ("calculate_metric", "net_income_fy", LATEST_FY),
+    ]
+    assert not validate_plan(plan, allowed_ciks={DOW.cik}, metric_ids=set(_ALL_BASIS))
+
+
+def test_scenario_2_a_comparison_of_revenue_and_operating_margins_compares_both_metrics() -> None:
+    question = (
+        "Compare Dow and Eastman Chemical's revenue and operating margins for their latest comparable "
+        "annual reporting periods."
+    )
+    plan = fast_path(_production_inputs(question, [DOW, EMN]))
+    assert plan is not None and plan.intent is Intent.comparison
+    assert _calls(plan) == [("compare_metrics", ["revenue_fy", "operating_margin_fy"], LATEST_FY)]
+    assert plan.steps[0].args["issuer_ciks"] == [DOW.cik, EMN.cik]
+    assert not validate_plan(plan, allowed_ciks={DOW.cik, EMN.cik}, metric_ids=set(_ALL_BASIS))
+
+
+def test_scenario_3_financial_health_uses_the_standard_metric_set() -> None:
+    question = "Evaluate LyondellBasell's financial health using its latest available annual financial information."
+    plan = fast_path(_production_inputs(question, [LYB]))
+    assert plan is not None and plan.intent is Intent.financial_metric
+    assert _calls(plan) == [
+        ("calculate_metric", "revenue_growth_yoy_fy", LATEST_FY),
+        ("calculate_metric", "operating_margin_fy", LATEST_FY),
+        ("calculate_metric", "net_profit_margin_fy", LATEST_FY),
+        ("calculate_metric", "free_cash_flow_v1", LATEST_FY),
+        # the balance sheet at the same fiscal-year end as the flows (not the latest 10-Q)
+        ("calculate_metric", "current_ratio", LATEST_FY),
+        ("calculate_metric", "debt_to_equity_v1", LATEST_FY),
+    ]
+    # a single balance-sheet question still reads the latest balance sheet
+    alone = fast_path(_production_inputs("What is LyondellBasell's current ratio?", [LYB]))
+    assert alone is not None and _calls(alone) == [("calculate_metric", "current_ratio", LATEST_INSTANT)]
+
+
+def test_scenario_4_a_risk_question_is_left_to_the_risk_template() -> None:
+    question = "Identify the major business and financial risks facing Dow based on its latest annual 10-K filing."
+    assert fast_path(_production_inputs(question, [DOW])) is None
+    assert fallback_plan(_production_inputs(question, [DOW])).intent is Intent.risk_regulatory
+
+
+def test_scenario_5_follow_ups_inherit_metrics_and_period_from_the_conversation() -> None:
+    # turn 2: names its metric; "the same year" keeps an explicit fiscal year of the conversation
+    fy2025 = PeriodSpec(kind="fiscal_year", fiscal_year=2025)
+    turn2 = fast_path(_production_inputs(
+        "What was its operating income for the same year?", [DOW], context_metrics=("revenue_fy",), context_period=fy2025
+    ))
+    assert turn2 is not None and _calls(turn2) == [("calculate_metric", "operating_income_fy", _fy(2025))]
+    # turn 3: "that" is the previous answer's metric, compared for both companies
+    turn3 = fast_path(_production_inputs(
+        "Compare that with Eastman Chemical.", [DOW, EMN], context_metrics=("operating_income_fy",)
+    ))
+    assert turn3 is not None and turn3.intent is Intent.comparison
+    assert _calls(turn3) == [("compare_metrics", ["operating_income_fy"], LATEST_FY)]
+    # turn 4: names its own metric
+    turn4 = fast_path(_production_inputs(
+        "Which company had the better operating margin?", [DOW, EMN], context_metrics=("operating_income_fy",)
+    ))
+    assert turn4 is not None and _calls(turn4) == [("compare_metrics", ["operating_margin_fy"], LATEST_FY)]
+    # turn 5: the evidence behind "that comparison"
+    turn5 = fast_path(_production_inputs(
+        "Show me the SEC filing evidence supporting that comparison.", [DOW, EMN], context_metrics=("operating_margin_fy",)
+    ))
+    assert turn5 is not None and _calls(turn5)[0] == ("compare_metrics", ["operating_margin_fy"], LATEST_FY)
+    # and the statement / MD&A passages behind the figures, for each company
+    evidence = turn5.steps[1:]
+    assert [(s.tool, s.args["issuer_ciks"], s.args["section_codes"]) for s in evidence] == [
+        ("hybrid_retrieve", [DOW.cik], ["10K.ITEM_7", "10K.ITEM_8"]),
+        ("hybrid_retrieve", [EMN.cik], ["10K.ITEM_7", "10K.ITEM_8"]),
+    ]
+    assert "income before income taxes" in evidence[0].args["query_text"]
+    assert not validate_plan(turn5, allowed_ciks={DOW.cik, EMN.cik}, metric_ids=set(_ALL_BASIS))
+    # without a reference back, nothing is inherited
+    assert requested_metrics(_production_inputs("What risks does it face?", [DOW], context_metrics=("revenue_fy",))) == []
+
+
+def test_metric_words_need_a_figure_and_narrow_analyses_yield_to_a_named_metric() -> None:
+    # "revenue" as a topic is not a request for the figure
+    assert financial_plan(_production_inputs("What did Dow say about the drivers of revenue?", [DOW])) is None
+    assert financial_plan(_production_inputs("How do raw material costs affect Dow's revenue?", [DOW])) is None
+    # a named metric is not widened to every margin
+    assert requested_metrics(_production_inputs("What was Dow's gross margin?", [DOW])) == ["gross_margin_fy"]
+    # plural metric words count
+    assert requested_metrics(_production_inputs("Compare the operating margins of Dow and Eastman", [DOW, EMN])) == [
+        "operating_margin_fy"
+    ]
+    # revenue with a change word is revenue growth (both years' revenue are its inputs)
+    assert requested_metrics(_production_inputs("How did revenue change year over year?", [DOW])) == [
+        "revenue_growth_yoy_fy"
+    ]
+    assert requested_metrics(_production_inputs("What was its total debt?", [DOW])) == ["total_debt_v1"]
+    assert requested_metrics(_production_inputs("Is LyondellBasell becoming more profitable?", [LYB]))[:3] == [
+        "gross_margin_fy", "operating_margin_fy", "net_profit_margin_fy",
+    ]
+    assert requested_metrics(_production_inputs("Analyse Dow's debt and liquidity.", [DOW])) == [
+        "current_ratio", "working_capital", "operating_cash_flow_fy", "free_cash_flow_v1", "total_debt_v1",
+        "debt_to_equity_v1", "interest_coverage_oi_v1",
+    ]
+    debt_plan = financial_plan(_production_inputs("Analyse Dow's debt and liquidity.", [DOW]))
+    assert debt_plan is not None and len(debt_plan.steps) == 6  # at most six plan steps
+
+
+def test_a_bare_comparison_compares_the_standard_results_set() -> None:
+    plan = financial_plan(_production_inputs("Compare Dow and Eastman Chemical.", [DOW, EMN]))
+    assert plan is not None and plan.intent is Intent.comparison
+    assert _calls(plan) == [(
+        "compare_metrics",
+        ["revenue_fy", "revenue_growth_yoy_fy", "gross_margin_fy", "operating_margin_fy", "net_income_fy",
+         "operating_cash_flow_fy"],
+        LATEST_FY,
+    )]
+    # a comparison about something else is not a bare comparison
+    assert financial_plan(_production_inputs("Compare Dow and Eastman Chemical's sustainability goals.", [DOW, EMN])) is None
+
+
+def test_a_follow_up_inherits_the_previous_companies_unless_it_is_about_others() -> None:
+    from uuid import uuid4
+
+    from cii.agents.conversation import ConversationContext
+
+    context = ConversationContext(
+        previous_query_run_id=uuid4(), question="What was Dow's latest annual revenue?", targets=(DOW,),
+        metric_ids=("revenue_fy",), period=None, intent=Intent.financial_metric,
+    )
+    assert inherited_targets("What was its operating income for the same year?", context, []) == [DOW]
+    assert inherited_targets("Compare that with Eastman Chemical.", context, [EMN]) == [DOW, EMN]
+    assert inherited_targets("What about Eastman Chemical?", context, [EMN]) == []  # Eastman alone
+    assert inherited_targets("What do other chemical companies say about tariffs?", context, []) == []
+    assert inherited_targets("Anything else?", None, []) == []
+    assert planner_question("What about margins?", context).endswith(
+        "(This follows up the previous question: What was Dow's latest annual revenue?)"
+    )
+
+
+def test_every_catalogue_metric_has_filing_search_words() -> None:
+    from cii.agents.planning import search_text
+
+    for metric_id in _ALL_BASIS:
+        assert search_text([metric_id]) != "results of operations", metric_id
+    assert search_text(["total_debt_v1"]) == "total debt long-term debt borrowings"
+    assert search_text(["revenue_fy", "operating_margin_fy"]).startswith("net sales revenue operating income")
+
+
+def test_ambiguous_sales_and_quarter_questions_are_left_to_the_model_planner() -> None:
+    assert financial_plan(_production_inputs("What were Dow's sales to China?", [DOW])) is None
+    assert financial_plan(_production_inputs("What was Dow's revenue in Q2 2025?", [DOW])) is None
+    quarterly = financial_plan(_production_inputs("What was Dow's comparable quarter revenue growth?", [DOW]))
+    assert quarterly is not None and _calls(quarterly) == [
+        ("calculate_metric", "revenue_growth_yoy_quarter", {"kind": "latest_quarter"})
+    ]
+
+
+def test_debt_to_equity_comes_with_total_debt_and_financing_risk_gets_figures_and_risk_text() -> None:
+    assert requested_metrics(_production_inputs(
+        "Calculate debt-to-equity using a clearly stated definition of debt and reported equity.", [DOW]
+    )) == ["debt_to_equity_v1", "total_debt_v1"]
+    plan = financial_plan(_production_inputs(
+        "Compare two selected issuers on debt maturity, liquidity and financing risk.", [DOW, EMN]
+    ))
+    assert plan is not None and plan.intent is Intent.comparison
+    assert [s.tool for s in plan.steps] == ["compare_metrics", "hybrid_retrieve", "hybrid_retrieve"]
+    assert set(plan.steps[0].args["metric_ids"]) >= {"current_ratio", "total_debt_v1", "debt_to_equity_v1"}
+    assert plan.steps[1].args["section_codes"] == ["10K.ITEM_1A", "10K.ITEM_3", "10K.ITEM_7", "10Q.P2_ITEM_1", "10Q.P2_ITEM_1A"]
+    assert not validate_plan(plan, allowed_ciks={DOW.cik, EMN.cik}, metric_ids=set(_ALL_BASIS))
+    # a risk question without figures is still left to the risk template
+    assert financial_plan(_production_inputs("Identify significant financial risks for Dow.", [DOW])) is None

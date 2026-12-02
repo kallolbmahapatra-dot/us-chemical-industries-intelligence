@@ -446,3 +446,53 @@ def test_the_dashboard_and_filing_list_are_counted_and_paged_in_the_store() -> N
         complete = store_client.get(f"{API}/filings?processing=complete").json()["data"]
         assert complete == plain_client.get(f"{API}/filings?processing=complete").json()["data"]
         assert complete["total"] == 1 and complete["items"][0]["form"] == "10-K"
+
+
+def test_identical_missing_data_warnings_become_one_statement_per_issuer() -> None:
+    """Live 2026-12-02: a debt metric without its four debt inputs produced four identical "Reported
+    XBRL values ... are not available" blocks in one answer."""
+    from uuid import uuid4
+
+    from cii.contracts.data_warning import DataWarning
+    from cii.contracts.enums import WarningCode
+
+    issuer, other = uuid4(), uuid4()
+    text = "Reported XBRL values needed for this metric are not available for the requested period."
+    warnings = [DataWarning(code=WarningCode.FACTS_MISSING, message=text, issuer_id=issuer) for _ in range(4)]
+    warnings.append(DataWarning(code=WarningCode.FACTS_MISSING, message=text, issuer_id=other))
+    envelope = AnswerEnvelope(
+        query_run_id=uuid4(), status=RunStatus.completed, answer_markdown=f"**Source facts**\n\n- A fact.\n\n_{DISCLAIMER}_",
+        citations=[], calculations=[], warnings=warnings, freshness=[], refusal=None, disclaimer=DISCLAIMER, trace_id=None,
+    )
+    blocks, _notes = m.answer_blocks(envelope, {}, {}, {issuer: "0000000001", other: "0000000002"})
+    missing = [(b.text, b.cik) for b in blocks if b.kind == "missing_evidence"]
+    assert missing == [(text, "0000000001"), (text, "0000000002")]
+
+
+def test_follow_up_of_reaches_the_agent_and_conversation_context_is_advertised() -> None:
+    """Conversation context (2026-12-02): the backend reports ``conversation_context: true`` and passes
+    a follow-up's ``follow_up_of`` to the agent as a run id; a value that is no query id of this API is
+    dropped (the question stands on its own). Session isolation is the agent's (``load_context``)."""
+    import time
+    from uuid import UUID
+
+    agent = FakeAgent()
+    with TestClient(create_app(_container(agent=agent))) as client:
+        assert client.get(f"{API}/capabilities").json()["data"]["conversation_context"] is True
+        headers = _accepted(client)
+
+        def ask(body: dict[str, Any]) -> str:
+            response = client.post(f"{API}/research/queries", json=body, headers=headers)
+            assert response.status_code == 202, response.text
+            query_id = response.json()["data"]["query_id"]
+            for _ in range(200):  # one active question per session: wait for this one to finish
+                state = client.get(f"{API}/research/queries/{query_id}", headers=headers).json()["data"]
+                if state["status"] not in ("queued", "running"):
+                    break
+                time.sleep(0.01)
+            return str(query_id)
+
+        first = ask({"question": "What was the revenue?", "selected_ciks": READY[:1]})
+        ask({"question": "What about its operating income?", "follow_up_of": first})
+        ask({"question": "And its net income?", "follow_up_of": "conv-not-a-query-id"})
+    assert [r.follow_up_of for r in agent.requests] == [None, UUID(first), None]

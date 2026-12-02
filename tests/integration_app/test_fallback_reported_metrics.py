@@ -1,4 +1,9 @@
-"""When the model's plan fails, a reported figure for a named fiscal year is calculated (closure pass).
+"""A reported figure for a named fiscal year is calculated, whatever the planner model does (closure pass).
+
+Since 2026-12-02 such a question is planned deterministically (``cii.agents.planning.financial_plan``):
+the model planner is not called, so it cannot fail. These tests first covered the deterministic
+fallback that ran after a failed model plan; they now check the same plans, values and disclosures on
+the deterministic fast path.
 
 Live runs on 2026-11-29: the deployed planner model's JSON plan failed validation in 14 of 45 planned
 runs, and the deterministic fallback recognised only calculated metrics (margins, growth). "Compare
@@ -22,11 +27,10 @@ from tests.e2e_offline.scenario import CIK
 from tests.integration_app.harness import full_stack
 
 
-def test_reported_revenue_and_net_income_are_calculated_by_the_fallback(tmp_path: Path) -> None:
+def test_reported_revenue_and_net_income_are_calculated_without_the_model_planner(tmp_path: Path) -> None:
     def configure(fakes: Any) -> None:
-        # the planner and its repair both fail; then the synthesis cites the two calculations
+        # no planner call: the only model call is the synthesis, which cites the two calculations
         fakes.chat._script = deque([
-            "I would look up the revenue.", "Still not a plan.",
             "Revenue for FY2025 was USD 4,567.0 million [E1]. Net income for FY2025 was USD 456.7 million [E2].",
         ])
 
@@ -38,7 +42,7 @@ def test_reported_revenue_and_net_income_are_calculated_by_the_fallback(tmp_path
         result = run.state.result
         assert result is not None
         record = stack.app.query_runs.get(UUID(result.trace_id))
-        assert record is not None and record.plan_source is PlanSource.deterministic_fallback
+        assert record is not None and record.plan_source is PlanSource.deterministic_fast_path
         assert record.plan is not None
         assert [(s.tool, s.args["metric_id"]) for s in record.plan.steps] == [
             ("calculate_metric", "revenue_fy"), ("calculate_metric", "net_income_fy"),
@@ -55,7 +59,6 @@ def test_every_fiscal_year_named_is_calculated_and_a_missing_one_is_disclosed(tm
     calculated (a missing-evidence statement), never shown as a value or zero, never left out silently."""
     def configure(fakes: Any) -> None:
         fakes.chat._script = deque([
-            "I would look up the revenue.", "Still not a plan.",
             "Revenue for FY2025 was USD 4,567.0 million [E1].",
         ])
 
@@ -67,7 +70,7 @@ def test_every_fiscal_year_named_is_calculated_and_a_missing_one_is_disclosed(tm
         result = run.state.result
         assert result is not None and result.outcome == "answered"
         record = stack.app.query_runs.get(UUID(result.trace_id))
-        assert record is not None and record.plan_source is PlanSource.deterministic_fallback
+        assert record is not None and record.plan_source is PlanSource.deterministic_fast_path
         assert record.plan is not None
         assert [(s.tool, s.args["metric_id"], s.args["period"].get("fiscal_year")) for s in record.plan.steps] == [
             ("calculate_metric", "revenue_fy", 2018), ("calculate_metric", "revenue_fy", 2025),

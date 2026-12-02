@@ -42,6 +42,7 @@ from cii.contracts.agent import (
     RefusalInfo,
 )
 from cii.contracts.calc import CalculationResult
+from cii.contracts.calc_labels import SUBSTITUTES, lacks_operating_income, result_label
 from cii.contracts.citations import Citation, DraftSentence
 from cii.contracts.enums import CalcStatus, ErrorCode, EvidenceKind, PolicyDecision, RunStatus
 from cii.contracts.errors import ErrorPayload
@@ -237,6 +238,24 @@ def _value_text(calc: CalculationResult) -> str:
     return f"unavailable ({calc.status.value.replace('_', ' ')}: {detail})"
 
 
+def _unavailable_text(calc: CalculationResult) -> str:
+    """Why an engine result has no value, in words (deterministic; never model text)."""
+    missing_groups = {i.concept_group for i in calc.trace.inputs if i.fact is None and i.concept_group}
+    if "operating_income" in missing_groups:
+        return (
+            "not available: the issuer reports no operating income (us-gaap:OperatingIncomeLoss) "
+            "for this period, so it is not calculated"
+        )
+    if missing_groups:
+        return (
+            "not available: the reported XBRL value it needs ("
+            + ", ".join(sorted(group.replace("_", " ") for group in missing_groups))
+            + ") is not reported for this period"
+        )
+    reasons = [_REASONS.get(code, code.value) for code in calc.reasons or calc.trace.reasons]
+    return "not available: " + ("; ".join(reasons) or "no value was computed")
+
+
 def _first_use_numbers(
     ordered: list[tuple[DraftSentence, SentencePart]],
 ) -> dict[str, int]:
@@ -308,9 +327,25 @@ def compose_completed(
     if facts:
         sections.append("**Source facts**\n\n" + "\n".join(facts))
     calc_lines = [_render_sentence(s, numbers) for s, part in ordered if part == "calculations"]
-    for calc in _packed_calculations(state, run):
-        label = metric_names.get(calc.metric_id, calc.metric_id)
+    unavailable: list[str] = []
+    packed = _packed_calculations(state, run)
+    for calc in packed:
+        label = result_label(calc, metric_names.get(calc.metric_id, calc.metric_id))
         issuer = names.get(calc.issuer_id, "issuer")
+        if calc.value is None:
+            # a missing value is a limitation, stated as such, never a calculated statement
+            text = f"{label}, {issuer}, {calc.period_label}: {_unavailable_text(calc)}"
+            substitute = SUBSTITUTES.get(calc.metric_id)
+            if lacks_operating_income(calc) and any(
+                other.metric_id == substitute and other.issuer_id == calc.issuer_id and other.value is not None
+                for other in packed
+            ):
+                text += (
+                    f". Shown instead for reference: {metric_names.get(substitute or '', substitute)}, a different "
+                    "measure that also includes interest and other non-operating items"
+                )
+            unavailable.append(text)
+            continue
         calc_lines.append(
             f"- {label}, {issuer}, {calc.period_label}: {_value_text(calc)} "
             "(calculated by the CII engine; see the calculation trace)"
@@ -324,6 +359,7 @@ def compose_completed(
     gap = period_gap_note(state.user_text, citations, with_calculations=bool(calc_lines))
     if gap is not None:
         limitations.insert(0, gap)
+    limitations = unavailable + limitations
     if limitations:
         sections.append("**Limitations**\n\n" + "\n".join(f"- {line}" for line in limitations))
     sections.append(_footer())

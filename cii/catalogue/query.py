@@ -154,6 +154,92 @@ _NOT_REPORTING = frozenset(
 class _NameKey:
     tokens: tuple[str, ...]
     issuer: IssuerRef
+    current: bool = True  # the issuer's current name (False: a former name)
+
+
+# Short names. Visitors name companies the way people do: "LyondellBasell", "DuPont", "Eastman",
+# "Air Products" rather than "LyondellBasell Industries N.V." or "Air Products & Chemicals". A leading
+# part of a *reporting* issuer's *current* core name is accepted as a mention of it when the visitor
+# wrote every word of it capitalized, it is distinctive, and no reporting issuer's exact name occupies
+# the same words. Distinctive: several words, or one word of at least _MIN_SHORT_NAME letters (any
+# length >= 4 when written with an inner capital, "DuPont") that is not a generic company word or a
+# common English word or place name. Former names are matched in full only: a former "China Green
+# Agriculture" must not make "China" a company. When two reporting issuers share the short name, both
+# are mentioned and the span is ambiguous (the scope policy then asks which one is meant); nothing is
+# guessed. Live acceptance 2026-12-02: "Evaluate LyondellBasell's financial health" matched nothing and
+# was answered about twelve other companies; "Compare Dow and Eastman" covered Dow alone.
+_MIN_SHORT_NAME = 5
+_MIN_CAMEL_SHORT_NAME = 4
+_GENERIC_SHORT_NAME_WORDS = frozenset(
+    {
+        # common words and places that begin catalogued issuers' names (production catalogue,
+        # 2026-12-02); in a question they are almost always the word, not the company
+        "ALLIANCE", "ALPHA", "ASCENT", "ASPEN", "BLUE", "BRILLIANT", "CARING", "CHINA", "CHURCH",
+        "COMPASS", "CUSTOM", "DISCOVERY", "FLEXIBLE", "FOCUS", "GATEWAY", "GULF", "HUDSON",
+        "INNOVATIVE", "INSTINCT", "INTELLIGENT", "ISRAEL", "KARAT", "LATIN", "LEVEL", "LONGEVITY",
+        "ODDITY", "PATRIOT", "PERIMETER", "PLATFORM", "QUANTUM", "RELATIVITY", "RELIANT",
+        "SCIENTIST", "SOLSTICE", "STANDARD", "TETRA", "UNION", "UNIVERSAL", "VERDE", "SUMMIT",
+        "PREMIER", "SUPERIOR", "PIONEER", "ATLAS", "OMEGA", "APEX", "LITHIUM", "SILICON",
+        "TITANIUM", "CRYSTAL", "LIBERTY", "FREEDOM", "VISION", "VECTOR", "NOVA", "STELLAR",
+        "EUROPE", "EUROPEAN", "ASIA", "ASIAN", "JAPAN", "CANADA", "CANADIAN", "MEXICO", "TEXAS",
+        "LOUISIANA", "CALIFORNIA", "FLORIDA", "GEORGIA", "CAROLINA", "OHIO", "DELAWARE", "JERSEY",
+        "AFRICA", "INDIA", "BRAZIL", "GERMANY", "BRITISH", "ENGLISH", "PACIFIC", "ATLANTIC",
+        "FUTURE", "HEALTH", "NATURAL", "NATURE", "SMART", "SOLAR", "OCEAN", "RIVER", "VALLEY",
+        "MOUNTAIN", "COAST", "COASTAL", "ISLAND", "STATE", "CAPITOL", "CITY", "METRO", "URBAN",
+        "PRIME", "ELITE", "ROYAL", "CROWN", "EAGLE", "FALCON", "PHOENIX", "TRINITY", "UNITY",
+        "HARMONY", "ESSENTIAL", "VITAL", "GOLDEN", "SILVER", "DIAMOND", "EMERALD", "SAPPHIRE",
+        "PLANET", "EARTH", "GLOBE", "MATRIX", "NEXUS", "CATALYST", "FUSION", "SYNERGY", "THIRD",
+        "SECOND", "SALT", "THORIUM", "OZONE", "SUNRISE", "SUNSET",
+        "THE", "AND", "OF", "A", "AN", "FOR", "IN", "ON", "AT", "TO", "BY",
+        "AMERICAN", "AMERICA", "NATIONAL", "UNITED", "GLOBAL", "INTERNATIONAL", "GENERAL", "FIRST",
+        "NEW", "WORLD", "WORLDWIDE", "NORTH", "SOUTH", "EAST", "WEST", "WESTERN", "EASTERN",
+        "NORTHERN", "SOUTHERN", "CENTRAL", "US", "USA", "ADVANCED", "APPLIED",
+        "CHEMICAL", "CHEMICALS", "CHEMISTRY", "MATERIALS", "MATERIAL", "PRODUCTS", "PRODUCT",
+        "INDUSTRIES", "INDUSTRIAL", "HOLDINGS", "HOLDING", "GROUP", "TECHNOLOGIES", "TECHNOLOGY",
+        "SOLUTIONS", "SYSTEMS", "RESOURCES", "ENERGY", "SPECIALTY", "PERFORMANCE", "MINERALS",
+        "PARTNERS", "CAPITAL", "SCIENCES", "SCIENCE", "LABORATORIES", "LABS", "BIO", "GREEN", "CLEAN",
+        "PURE", "ORIGIN", "ELEMENT", "ELEMENTS", "PLASTICS", "POLYMERS", "COATINGS", "GASES", "OIL",
+        "GAS", "WATER", "AIR", "CARBON", "METALS", "MINING", "PHARMACEUTICALS", "THERAPEUTICS",
+        "CORPORATE", "ENTERPRISES", "COMPANIES", "COMPANY", "BRANDS", "SERVICES", "INNOVATIONS",
+    }
+)
+
+_STOP_NAME_WORDS = frozenset({"THE", "AND", "OF", "A", "AN", "FOR", "IN", "ON", "AT", "TO", "BY"})
+
+# A possessive written after a name: "Eastman Chemical's", "LyondellBasell’s" (the normalized token
+# keeps no apostrophe, so it reads CHEMICALS / LYONDELLBASELLS and missed the name).
+_POSSESSIVE = re.compile(r"['’][sS]$")
+
+
+def _short_name_keys(names: Sequence[_NameKey], reporting: set[UUID]) -> list[_NameKey]:
+    """Leading parts of reporting issuers' core names that may name them on their own."""
+    # Only a reporting issuer's own name blocks a short name: the former "Eastman Co" (core name
+    # EASTMAN) must not hide "Eastman" as the short name of the reporting Eastman Chemical Co; on the
+    # shared span the non-reporting namesake then gives way (``_prefer_reporting``).
+    exact = {key.tokens for key in names if key.issuer.issuer_id in reporting}
+    keys: list[_NameKey] = []
+    seen: set[tuple[tuple[str, ...], UUID]] = set()
+    for key in names:
+        if key.issuer.issuer_id not in reporting or not key.current:
+            continue
+        for size in range(1, len(key.tokens)):
+            prefix = key.tokens[:size]
+            if prefix in exact or (prefix, key.issuer.issuer_id) in seen:
+                continue
+            if size == 1:
+                # one word: distinctive on its own ("LyondellBasell", "DuPont", "Eastman"); its
+                # length is checked when matching, where the written form shows an inner capital
+                if prefix[0] in _GENERIC_SHORT_NAME_WORDS or len(prefix[0]) < _MIN_CAMEL_SHORT_NAME:
+                    continue
+            elif prefix[0] in _STOP_NAME_WORDS or all(
+                t in _STOP_NAME_WORDS or len(t) < 3 or t.isdigit() for t in prefix
+            ):
+                # several words ("Air Products"): each must be written capitalized (checked when
+                # matching), so ordinary words in a sentence are not read as a company
+                continue
+            seen.add((prefix, key.issuer.issuer_id))
+            keys.append(_NameKey(tokens=prefix, issuer=key.issuer))
+    return keys
 
 
 class RepositoryCatalogueQuery:
@@ -477,14 +563,14 @@ class RepositoryCatalogueQuery:
                         bucket.append(ref)
             seen: set[tuple[str, ...]] = set()
             former = [a.name for a in self._repo.list_aliases(issuer.issuer_id)] if full else []
-            for alias_name in [issuer.current_name, *former]:
+            for position, alias_name in enumerate([issuer.current_name, *former]):
                 core = core_name_tokens(alias_name)
                 if not core or core in seen:
                     continue
                 if len(core) == 1 and len(core[0]) < _MIN_SINGLE_TOKEN_NAME:
                     continue
                 seen.add(core)
-                names.append(_NameKey(tokens=core, issuer=ref))
+                names.append(_NameKey(tokens=core, issuer=ref, current=position == 0))
 
         for match in _TICKER_TOKEN.finditer(text):
             dollar, symbol = match.group(1), match.group(2)
@@ -494,12 +580,56 @@ class RepositoryCatalogueQuery:
                 found.append((match.start(), match.end(), ref, match.group(0)))
 
         words = text_tokens(text)
+        # (token, alternative without a possessive "'s", end of the alternative)
+        forms = [
+            (token, token[:-1], end - 2) if _POSSESSIVE.search(text[begin:end]) else (token, None, end)
+            for token, begin, end in words
+        ]
+
+        def matches(key: _NameKey, start_index: int) -> int | None:
+            """End offset of ``key`` read at ``start_index`` (a possessive only on its last word)."""
+            size = len(key.tokens)
+            if start_index + size > len(words):
+                return None
+            for offset, wanted in enumerate(key.tokens):
+                token, bare, bare_end = forms[start_index + offset]
+                last = offset == size - 1
+                if token == wanted:
+                    if last:
+                        return words[start_index + offset][2]
+                    continue
+                if last and bare is not None and bare == wanted:
+                    return bare_end
+                return None
+            return None
+
+        exact_spans: set[tuple[int, int]] = set()
         for start_index in range(len(words)):
             for key in names:
-                size = len(key.tokens)
-                window = words[start_index : start_index + size]
-                if len(window) == size and tuple(t[0] for t in window) == key.tokens:
-                    begin, end = window[0][1], window[-1][2]
+                end = matches(key, start_index)
+                if end is not None:
+                    begin = words[start_index][1]
+                    found.append((begin, end, key.issuer, text[begin:end]))
+                    if key.issuer.issuer_id in reporting or scope:
+                        exact_spans.add((begin, end))
+        if not scope:
+            short_keys = _short_name_keys(names, reporting)
+            for start_index in range(len(words)):
+                begin = words[start_index][1]
+                if not text[begin].isupper():
+                    continue  # a short name is accepted only as written as a proper noun
+                for key in short_keys:
+                    end = matches(key, start_index)
+                    if end is None or (begin, end) in exact_spans:
+                        continue
+                    span_words = words[start_index : start_index + len(key.tokens)]
+                    if not all(text[w_begin].isupper() for _t, w_begin, _e in span_words):
+                        continue
+                    if len(key.tokens) == 1:
+                        written = text[begin:end]
+                        camel = any(ch.isupper() for ch in written[1:]) and not written.isupper()
+                        if len(key.tokens[0]) < (_MIN_CAMEL_SHORT_NAME if camel else _MIN_SHORT_NAME):
+                            continue
                     found.append((begin, end, key.issuer, text[begin:end]))
 
         mentions = _select_spans(found)

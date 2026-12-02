@@ -28,6 +28,7 @@ from uuid import UUID
 
 from cii.agents.llm import estimate_tokens
 from cii.contracts.calc import CalculationResult
+from cii.contracts.calc_labels import SUBSTITUTES, uses_net_income_including_nci
 from cii.contracts.enums import CalcStatus, EvidenceKind
 from cii.contracts.retrieval import EvidenceItem
 
@@ -157,8 +158,13 @@ def render_calculation(label: str, calc: CalculationResult, issuer_name: str) ->
         if item.fact is not None
     )
     warnings = "; ".join(w.code.value for w in calc.warnings)
+    metric = calc.metric_id
+    if metric in SUBSTITUTES.values():
+        metric += " (income before income taxes: NOT operating income; includes interest and non-operating items)"
+    if uses_net_income_including_nci(calc):
+        metric += " (net income here INCLUDES noncontrolling interests: ProfitLoss; not attributable to parent)"
     return (
-        f"| {label} | {calc.metric_id} | {issuer_name} | {calc.period_label} | {value} | "
+        f"| {label} | {metric} | {issuer_name} | {calc.period_label} | {value} | "
         f"{calc.unit or ''} | {calc.status.value} | {inputs or 'none'} | {warnings or 'none'} |"
     )
 

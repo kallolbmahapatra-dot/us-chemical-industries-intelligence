@@ -185,6 +185,7 @@ class ResearchRunner:
         *,
         issuer_ids: list[UUID],
         filters: QueryFilters,
+        follow_up_of: UUID | None = None,
     ) -> UUID:
         text = normalize_question(question)
         with self._lock:
@@ -227,6 +228,8 @@ class ResearchRunner:
             issuer_ids=issuer_ids,
             filters=filters,
             query_run_id=run.query_run_id,
+            # the agent reads the earlier run only when it belongs to this session
+            follow_up_of=follow_up_of,
         )
         self._executor.submit(self._execute, run, request)
         return run.query_run_id
@@ -344,6 +347,7 @@ class ResearchAppService:
         *,
         issuer_ids: list[UUID] | None = None,
         filters: QueryFilters | None = None,
+        follow_up_of: UUID | None = None,
     ) -> UUID:
         if self._unavailable_reason is not None:
             raise ResearchUnavailable(self._unavailable_reason)
@@ -353,7 +357,11 @@ class ResearchAppService:
             else list(session.selected_issuer_ids)
         )
         return self._runner.start(
-            session, question, issuer_ids=scope, filters=filters or session.filters
+            session,
+            question,
+            issuer_ids=scope,
+            filters=filters or session.filters,
+            follow_up_of=follow_up_of,
         )
 
     def view(self, session: SessionRecord, query_run_id: UUID) -> ResearchRunView | None:

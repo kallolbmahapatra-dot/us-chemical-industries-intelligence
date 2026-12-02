@@ -20,6 +20,7 @@ import logging
 from typing import Any
 from uuid import UUID
 
+from cii.agents.conversation import planner_question
 from cii.agents.industry_scope import rank_by_relevance
 from cii.agents.nodes.common import (
     AgentServices,
@@ -146,7 +147,7 @@ def _llm_plan(
     planner = services.prompts.get("planner.planner")
     run.prompt_versions["system"] = system.ref
     run.prompt_versions["planner"] = planner.ref
-    question = escape_untrusted(run.redacted_text)
+    question = escape_untrusted(planner_question(run.redacted_text, run.conversation))
     system_text = system.render(canary_token=services.config.canary_token)
     messages = [
         ChatMessage(role="system", content=system_text),
@@ -213,13 +214,18 @@ def planner(state: AgentState, services: AgentServices, run: RunContext) -> dict
         metric: list(words) for metric, words in services.keyword_map.items() if metric in metric_ids
     }
     selection = research_ready_refs(run)
+    context = run.conversation
     inputs = PlanningInputs(
         question=state.user_text,
         query_text=run.redacted_text[:300],
         scope=selection,
-        mentions=[mention.issuer for mention in run.mentions],
+        # an inherited scope is the question's own: "Compare that with Eastman" is about Dow and
+        # Eastman although it names only Eastman
+        mentions=[] if run.scope_inherited else [mention.issuer for mention in run.mentions],
         metric_basis=metric_basis,
         keyword_map=keyword_map,
+        context_metrics=tuple(context.metric_ids) if context is not None else (),
+        context_period=context.period if context is not None else None,
     )
     industry_entries: list[CatalogueEntry] | None = None
     if INDUSTRY.search(state.user_text) or not selection:
