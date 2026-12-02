@@ -61,7 +61,11 @@ META_LANGUAGE = re.compile(
     r"labels?\s+\[?E\d|"
     # "The evidence does not provide specific financial metrics ..." (live 2026-12-02): the prompt's evidence
     # block as the subject of a sentence
-    r"^\s*(?:the|this)\s+(?:provided\s+|retrieved\s+|available\s+|cited\s+|sec\s+)?(?:filing\s+)?evidence\b)",
+    r"^\s*(?:the|this)\s+(?:provided\s+|retrieved\s+|available\s+|cited\s+|sec\s+)?(?:filing\s+)?evidence\b|"
+    # "The reporting period for this figure is FY2025." (live 2026-12-02, Scenario 5 turn 1): about the
+    # answer's own figure; the period is added to the figure's sentence deterministically
+    r"^\s*(?:the\s+)?(?:reporting\s+)?(?:period|fiscal\s+(?:year|period))\s+(?:for|of)\s+"
+    r"(?:this|that|the|these|those)\s+(?:figures?|values?|calculations?|metrics?|numbers?|results?|data)\b)",
     re.IGNORECASE,
 )
 # "According to the evidence provided, ..." in front of a real statement: the lead-in goes, the statement stays.
