@@ -29,7 +29,7 @@ from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from uuid import UUID
 
-from cii.agents.drafts import sentence_with_labels
+from cii.agents.drafts import is_meta_language, sentence_with_labels
 from cii.agents.issuer_names import IssuerNameGuard
 from cii.agents.models import AnswerEvidenceRecord, QueryRunRecord
 from cii.agents.prompts import RefusalTemplates
@@ -76,7 +76,7 @@ _REASONS: dict[ErrorCode, str] = {
     ErrorCode.CALC_UNIT_MISMATCH: "a metric's inputs use different units",
     ErrorCode.CALC_DIVISION_BY_ZERO: "a metric's denominator is zero",
     ErrorCode.CALC_NOT_MEANINGFUL: "a metric is not meaningful for this issuer",
-    ErrorCode.CITATION_MISSING: "no answer sentence could be supported by a valid citation",
+    ErrorCode.CITATION_MISSING: "none of the drafted statements could be matched to the cited filing passages or calculations",
     ErrorCode.LLM_MALFORMED_JSON: "the drafted answer was malformed",
     ErrorCode.LLM_HTTP_5XX: "the language model was unavailable",
     ErrorCode.LLM_RATE_LIMITED: "the language model was rate limited",
@@ -432,7 +432,11 @@ def compose_completed(
     interpretation = [_render_sentence(s, numbers) for s, part in ordered if part == "interpretation"]
     if interpretation:
         sections.append("**Interpretation**\n\n" + INTERPRETATION_LABEL + "\n\n" + "\n".join(interpretation))
-    limitations = [line for line in draft.limitations if not any(ch.isdigit() for ch in line)]
+    # model-written limitations: never figures, never remarks about the prompt or its evidence (live
+    # 2026-12-02: "No filing evidence was provided to verify the accuracy of the calculation table data.")
+    limitations = [
+        line for line in draft.limitations if not any(ch.isdigit() for ch in line) and not is_meta_language(line)
+    ]
     gap = period_gap_note(state.user_text, citations, with_calculations=bool(calc_lines))
     if gap is not None:
         limitations.insert(0, gap)

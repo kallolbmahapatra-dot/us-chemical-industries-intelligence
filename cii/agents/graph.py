@@ -225,7 +225,12 @@ def _router(node: GraphNode) -> Callable[[AgentState], str]:
         if state.status == RunStatus.failed and node is not GraphNode.ingress:
             return GraphNode.finalize.value  # I §5 "any | unexpected exception"
         # ``repairs`` counts repairs already made; the synthesizer increments it when it repairs.
-        transition = next_step(node, condition_after(node, state), repairs=state.repairs)
+        condition = condition_after(node, state)
+        if condition is Condition.critic_repair and state.repairs >= MAX_REPAIRS:
+            # A second repair would cycle synthesizer -> critic again: that is the loop I §9 guards
+            # against, so the run abstains as a loop (the critic itself never asks twice).
+            raise LoopDetected(node)
+        transition = next_step(node, condition, repairs=state.repairs)
         return transition.target.value if transition.target is not None else END
 
     return route
@@ -273,7 +278,12 @@ def _relevant(node: GraphNode, state: AgentState) -> Any:
             "repair": list(state.critic.repair_instructions) if state.critic is not None else [],
         }
     if node is GraphNode.critic:
-        return {"draft": state.draft.text if state.draft is not None else None}
+        # The repair count is an input: the critic checks a repaired draft once more even when the model
+        # returned the same text (I §6 line 204: "the critic does not request another repair and strips
+        # or abstains"). Without it an identical repaired draft repeated the digest and the run abstained
+        # as a loop before the critic could strip, answer from the engine or abstain with its reason. The
+        # one-repair cap still bounds the cycle; the same draft at the same repair count is still a loop.
+        return {"draft": state.draft.text if state.draft is not None else None, "repairs": state.repairs}
     return {"status": str(state.status)}
 
 

@@ -35,6 +35,7 @@ from tests.fakes.agents import (
     FACTSCO,
     LYB,
     METAONLY,
+    FakeCitationValidator,
     FakeEngine,
     FakeRetriever,
     Harness,
@@ -1056,3 +1057,197 @@ def test_a_question_that_needs_filing_text_still_abstains_when_no_drafted_senten
     env = h.run(RISK_Q)
     assert env.status is RunStatus.abstained
     assert h.repo.get(env.query_run_id).error.code is ErrorCode.CITATION_MISSING
+
+
+# --- 2026-12-02 (second pass): identical repaired drafts, unsupported claims, prompt-talk ------------
+
+
+def _gm_lacking() -> Any:
+    return _with_input(
+        calculation(DOW, "gross_margin_fy", value=None, display=None, status=CalcStatus.not_computable,
+                    reasons=[ErrorCode.CALC_MISSING_INPUT]),
+        "gross_profit", None, None,
+    )
+
+
+def test_an_identical_repaired_draft_on_a_calculation_question_is_answered_from_the_engine() -> None:
+    """Residual case of the live report: the model returned the same invalid draft twice. The critic's
+    loop-guard digest covered only the draft text, so the second critic run repeated it and the run
+    abstained as a loop before the engine-only answer could be built (I §6: the critic strips or abstains)."""
+    h = Harness(chat_script=[UNCITED, UNCITED], engine=FakeEngine([calculation(DOW)]))
+    env = h.run("What was Dow's gross margin in fiscal 2025?")
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed, md
+    assert h.repo.get(env.query_run_id).error is None
+    assert "Gross margin, fiscal year, Dow Inc., FY2025: 23.4%" in md and UNCITED not in md
+    assert len(h.fake_chat.requests) == 2  # the draft and one repair, nothing more
+
+
+def test_an_identical_repaired_draft_on_a_retrieval_question_abstains_with_its_reason_not_as_a_loop() -> None:
+    h = Harness(chat_script=[RISK_PLAN, UNCITED, UNCITED])
+    env = h.run(RISK_Q)
+    assert env.status is RunStatus.abstained
+    run = h.repo.get(env.query_run_id)
+    assert run.error.code is ErrorCode.CITATION_MISSING  # not GRAPH_LOOP_DETECTED
+    md = env.answer_markdown or ""
+    assert "could be matched to the cited filing passages" in md and UNCITED not in md
+
+
+def test_an_identical_repaired_draft_with_a_missing_input_states_the_limitation() -> None:
+    h = Harness(chat_script=[UNCITED, UNCITED], engine=FakeEngine([_gm_lacking()]))
+    env = h.run("What was Dow's gross margin in fiscal 2025?")
+    assert env.status is RunStatus.completed
+    assert "Gross margin, fiscal year, Dow Inc., FY2025: not available" in (env.answer_markdown or "")
+
+
+def test_a_draft_citing_an_unknown_label_twice_is_answered_from_the_engine_or_abstains() -> None:
+    bogus = "Dow's gross margin was 23.4% in FY2025 [E9]."
+    calc_only = Harness(chat_script=[bogus, bogus], engine=FakeEngine([calculation(DOW)]))
+    env = calc_only.run("What was Dow's gross margin in fiscal 2025?")
+    assert env.status is RunStatus.completed and "[E9]" not in (env.answer_markdown or "")
+    retrieval = Harness(chat_script=[RISK_PLAN, "Dow describes feedstock risk [E9].", "Dow describes feedstock risk [E9]."])
+    assert retrieval.run(RISK_Q).status is RunStatus.abstained
+
+
+def test_a_calculation_question_whose_calculation_failed_and_whose_draft_is_invalid_abstains() -> None:
+    no_facts = CIIError(ErrorCode.CALC_MISSING_INPUT, retryable=False, user_message="missing input")
+    h = Harness(chat_script=[UNCITED, UNCITED], engine=FakeEngine([no_facts]))
+    env = h.run("What was Dow's gross margin in fiscal 2025?")
+    assert env.status is RunStatus.abstained
+    assert "What is missing:" in (env.answer_markdown or "")
+
+
+def test_a_stubborn_critic_is_still_stopped_as_a_loop(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The loop guard is not weakened: a critic that asks for a second repair ends the run as a loop."""
+    from cii.contracts.agent import CriticReport
+    from cii.contracts.enums import CriticVerdict
+
+    def stubborn(state: Any, services: Any, run: Any) -> dict[str, Any]:
+        return {"critic": CriticReport(
+            verdict=CriticVerdict.repair, citation_report=None, policy_findings=[], legal_language_findings=[],
+            numeric_findings=[], repair_instructions=[f"fix {state.repairs}"], violation_digest="0" * 64,
+        )}
+
+    monkeypatch.setattr(agent_module, "critic", stubborn)
+    h = Harness(chat_script=[RISK_PLAN, GOOD, GOOD + " More."])
+    env = h.run(RISK_Q)
+    assert env.status is RunStatus.abstained
+    assert h.repo.get(env.query_run_id).error.code is ErrorCode.GRAPH_LOOP_DETECTED
+
+
+# prompt-talk (6.5)
+
+
+def test_sentences_about_the_prompt_are_dropped_and_a_period_is_added_without_a_repair() -> None:
+    """Live 2026-12-02: "The period for the figure cited as is FY2025." (the model copied the repair
+    instruction "State the period FY2025 for the figure cited as [E1]") and "No filing evidence was provided
+    to verify the accuracy of the calculation table data." reached the answer."""
+    text = (
+        "Dow's gross margin was 23.4% [E1]. The period for the figure cited as is FY2025 [E1].\n"
+        "Limitations: No filing evidence was provided to verify the accuracy of the calculation table data."
+    )
+    h = Harness(chat_script=[text], engine=FakeEngine([calculation(DOW)]))
+    env = h.run("What was Dow's gross margin?")
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed
+    assert len(h.fake_chat.requests) == 1  # the missing period is added, not repaired
+    assert "Dow's gross margin was 23.4% (FY2025)" in md
+    assert "cited as" not in md and "calculation table" not in md
+
+
+def test_an_according_to_the_evidence_lead_in_is_removed_and_the_statement_kept() -> None:
+    text = "According to the evidence provided, Dow Inc. reported net sales of $42.96 billion for fiscal 2025 [E1]."
+    h = Harness(chat_script=[RISK_PLAN, text])
+    env = h.run(RISK_Q)
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed
+    assert "Dow Inc. reported net sales of $42.96 billion for fiscal 2025" in md and "According to" not in md
+
+
+def test_a_sentence_restating_an_unavailable_metric_is_left_to_the_deterministic_limitation() -> None:
+    text = (
+        "Dow's gross margin was 23.4% in FY2025 [E1]. Dow's operating margin is unavailable for FY2025 because the "
+        "required operating income data is missing [E2]."
+    )
+    lacking = _with_input(
+        calculation(DOW, "operating_margin_fy", value=None, display=None, status=CalcStatus.not_computable,
+                    reasons=[ErrorCode.CALC_MISSING_INPUT]),
+        "operating_income", None, None,
+    )
+    h = Harness(chat_script=[text], engine=FakeEngine([calculation(DOW), lacking]))
+    env = h.run("What were Dow's gross margin and operating margin in fiscal 2025?")
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed
+    assert "because the required operating income data is missing" not in md
+    assert "Operating margin, fiscal year, Dow Inc., FY2025: not available: the issuer reports no operating income" in md
+
+
+# filing-text support (6.4)
+
+
+def test_a_claim_the_cited_passage_does_not_make_is_repaired_once_then_removed() -> None:
+    """Adversarial: a plausible company-specific risk cited to an unrelated passage (V8 0.03) was shown as a
+    filing fact with a "weak support" chip. It is now sent back once and, if still unsupported, removed."""
+    claim = "Dow faces significant risk from cryptocurrency price volatility in its treasury holdings [E1]."
+    h = Harness(
+        chat_script=[RISK_PLAN, claim + " " + GOOD, claim + " " + GOOD],
+        validator=FakeCitationValidator(support={"E1": lambda s: 0.03 if "cryptocurrency" in s else 0.4}),
+    )
+    env = h.run(RISK_Q)
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed
+    assert "cryptocurrency" not in md
+    assert "feedstock price volatility as a principal risk" in md
+    repair_prompt = h.fake_chat.requests[-1].messages[1].content
+    assert "does not say this" in repair_prompt
+
+
+def test_an_unsupported_claim_alone_leaves_nothing_to_answer_and_the_run_abstains() -> None:
+    claim = "Dow is exposed to tariffs on Chinese imports [E1]."
+    h = Harness(chat_script=[RISK_PLAN, claim, claim], validator=FakeCitationValidator(support={"E1": 0.0}))
+    env = h.run(RISK_Q)
+    assert env.status is RunStatus.abstained and "tariffs" not in (env.answer_markdown or "")
+
+
+def test_a_weakly_supported_claim_is_rewritten_when_the_repair_does_better() -> None:
+    weak = "Dow's supply chains could be disrupted by events beyond its control [E1]."
+    better = "Dow states that supply chain disruptions could affect its operations [E1]."
+    h = Harness(
+        chat_script=[RISK_PLAN, weak, better],
+        validator=FakeCitationValidator(support={"E1": lambda s: 0.45 if "states" in s else 0.11}),
+    )
+    env = h.run(RISK_Q)
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed
+    assert better.replace(" [E1]", "")[:-1] in md and weak.replace(" [E1]", "")[:-1] not in md
+
+
+def test_a_weakly_supported_claim_that_the_repair_cannot_improve_stays_qualified() -> None:
+    weak = "Dow's supply chains could be disrupted by events beyond its control [E1]."
+    h = Harness(chat_script=[RISK_PLAN, weak, weak + " "], validator=FakeCitationValidator(support={"E1": 0.11}))
+    env = h.run(RISK_Q)
+    assert env.status is RunStatus.completed
+    assert env.citations and env.citations[0].validation.status.value == "weak_support"
+
+
+def test_a_figure_checked_against_a_table_passage_is_not_removed_for_low_word_overlap() -> None:
+    text = "Dow Inc. reported net sales of $42.96 billion for fiscal 2025 [E1]."
+    h = Harness(chat_script=[RISK_PLAN, text], validator=FakeCitationValidator(support={"E1": 0.02}))
+    env = h.run(RISK_Q)
+    assert env.status is RunStatus.completed and "$42.96 billion" in (env.answer_markdown or "")
+    assert len(h.fake_chat.requests) == 2  # plan and draft, no repair
+
+
+def test_a_passage_that_does_not_state_the_sentence_is_not_listed_as_its_source() -> None:
+    from tests.fakes.agents import FakeRetriever, chunk
+
+    other = chunk(DOW, "Hurricanes disrupted Gulf Coast operations.", rank=2)
+    retriever = FakeRetriever(extra={DOW.cik: [other]})
+    text = "The company describes feedstock price volatility as a principal risk [E1][E2]."
+    h = Harness(
+        chat_script=[RISK_PLAN, text], retriever=retriever,
+        validator=FakeCitationValidator(support={"E1": 0.5, "E2": 0.0}),
+    )
+    env = h.run(RISK_Q)
+    assert env.status is RunStatus.completed
+    assert "[1]" in (env.answer_markdown or "") and "[2]" not in (env.answer_markdown or "")

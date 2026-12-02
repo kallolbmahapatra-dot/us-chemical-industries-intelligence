@@ -63,3 +63,39 @@ def test_p2_json_is_rendered_into_markdown_with_labels() -> None:
 def test_p2_shape_errors_are_rejected(obj: dict[str, object]) -> None:
     with pytest.raises(P2FormatError):
         render_p2(obj)
+
+
+def test_a_part_marker_inside_a_line_needs_its_colon() -> None:
+    """Live 2026-12-02: "... [E6]. Limitations: Key financial ratios like debt-to-equity are missing." on one
+    line was shown as an unverified statement; "Limitations in supply ..." is a sentence, not a marker."""
+    from cii.agents.drafts import split_draft
+
+    split = split_draft(
+        "Limitations in supply could hurt Dow [E1]. Dow reported growth [E2]. Limitations: Ratios are missing.\n"
+        "**Interpretation**\nDemand looks soft."
+    )
+    assert [(s.text, split.parts[s.index]) for s in split.sentences] == [
+        ("Limitations in supply could hurt Dow.", "facts"),
+        ("Dow reported growth.", "facts"),
+        ("Demand looks soft.", "interpretation"),
+    ]
+    assert split.limitations == ["Ratios are missing."]
+
+
+def test_remarks_about_the_prompt_are_recognised_and_lead_ins_removed() -> None:
+    from cii.agents.drafts import is_meta_language, without_meta_lead_in
+
+    for text in (
+        "The period for the figure cited as is FY2025.",
+        "No filing evidence was provided to verify the accuracy of the calculation table data.",
+        "The evidence provided does not include any data regarding Apple's revenue in fiscal 2025.",
+        "The cash conversion ratio is marked as not meaningful, and the reason is not provided in the evidence.",
+    ):
+        assert is_meta_language(text), text
+    for text in (
+        "Dow reported net sales of USD 39,968.0 million for FY2025.",
+        "The data provided by Dow shows lower volumes.",
+        "According to the evidence provided, Dow faces cybersecurity risks.",
+    ):
+        assert not is_meta_language(text), text
+    assert without_meta_lead_in("Based on the data provided, dow reported growth.") == "Dow reported growth."

@@ -20,10 +20,21 @@ from cii.contracts.issuer import IssuerRef
 _FILING_KINDS = (EvidenceKind.chunk, EvidenceKind.fact, EvidenceKind.calculation)
 
 
+class SentenceSupport(ContractModel):
+    """V8 content-word overlap between one citing sentence and the best-matching sentence of the
+    cited filing text (H §8.2). Only filing-text citations carry it."""
+
+    sentence_index: int = Field(ge=0)
+    score: float = Field(ge=0.0, le=1.0)
+
+
 class CitationValidation(ContractModel):
     status: CitationValidationStatus
     checks: dict[str, bool]
     errors: list[ErrorCode]
+    # 2026-12-02: the V8 score per citing sentence, so that the critic can tell a weakly worded
+    # paraphrase from a claim the passage does not make at all (the status stays as H §8.2 defines it).
+    support: list[SentenceSupport] = Field(default_factory=list)
 
 
 def _kind_rule_violation(
@@ -199,4 +210,5 @@ __all__ = [
     "CitationValidation",
     "DraftAnswer",
     "DraftSentence",
+    "SentenceSupport",
 ]

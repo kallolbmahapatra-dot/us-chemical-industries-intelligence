@@ -42,6 +42,7 @@ from cii.contracts.citations import (
     CitationReport,
     CitationValidation,
     DraftAnswer,
+    SentenceSupport,
 )
 from cii.contracts.documents import Locator
 from cii.contracts.enums import (
@@ -586,9 +587,16 @@ def _candidate(item: EvidenceItem, indexes: list[int]) -> CandidateCitation:
 
 
 class FakeCitationValidator:
-    def __init__(self, *, error: CIIError | None = None) -> None:
+    """``support`` (opt-in) gives filing-text labels a V8 score for every sentence that cites them, as the
+    real validator does (``CitationValidation.support``); below 0.15 the citation is ``weak_support``.
+    A value may also be a callable of the sentence text, so a repaired sentence can score differently."""
+
+    def __init__(
+        self, *, error: CIIError | None = None, support: dict[str, Any] | None = None
+    ) -> None:
         self.calls = 0
         self.error = error
+        self.support = support or {}
         self.evidence_seen: list[list[EvidenceItem]] = []
 
     def validate(
@@ -638,16 +646,25 @@ class FakeCitationValidator:
                 uncited.append(sentence.index)
                 violations.append(ErrorCode.CITATION_MISSING)
         citations: list[Citation] = []
+        texts = {sentence.index: sentence.text for sentence in draft.sentences}
         for n, (label, cand) in enumerate(cands.items(), start=1):
             status, errors = statuses[label]
             data = cand.model_dump(exclude={"sentence_indexes"})
+            scored: list[SentenceSupport] = []
+            if label in self.support and cand.kind is EvidenceKind.chunk:
+                value = self.support[label]
+                for index in cand.sentence_indexes:
+                    score = float(value(texts.get(index, "")) if callable(value) else value)
+                    scored.append(SentenceSupport(sentence_index=index, score=score))
+                if status is CitationValidationStatus.valid and any(e.score < 0.15 for e in scored):
+                    status = CitationValidationStatus.weak_support
             if cand.kind in (EvidenceKind.fact, EvidenceKind.calculation) and cand.sec_filing_index_url is None:
                 errors = [*errors, ErrorCode.CITATION_URL_UNVERIFIED]
             citations.append(
                 Citation(
                     **data,
                     citation_no=n,
-                    validation=CitationValidation(status=status, checks={"V1": True}, errors=errors),
+                    validation=CitationValidation(status=status, checks={"V1": True}, errors=errors, support=scored),
                 )
             )
         return CitationReport(

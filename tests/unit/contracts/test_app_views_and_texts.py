@@ -133,7 +133,7 @@ UI_FIELDS: dict[str, list[str]] = {
     ],
     "ComparisonRequest": ["metric_ids", "issuer_ids", "period", "alignment"],
     "ComparisonResult": ["cells", "alignment_notes", "non_comparability"],
-    "CitationValidation": ["status", "checks", "errors"],
+    "CitationValidation": ["status", "checks", "errors", "support"],
     "Citation": [
         "citation_no", "evidence_label", "kind", "issuer", "accession_number", "form",
         "filing_date", "report_period_end", "section_code", "section_title", "sec_document_url",

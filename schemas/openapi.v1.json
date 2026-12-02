@@ -1536,6 +1536,13 @@
           },
           "status": {
             "$ref": "#/components/schemas/CitationValidationStatus"
+          },
+          "support": {
+            "items": {
+              "$ref": "#/components/schemas/SentenceSupport"
+            },
+            "title": "Support",
+            "type": "array"
           }
         },
         "required": [
@@ -4450,6 +4457,29 @@
           }
         },
         "title": "SelectionRequest",
+        "type": "object"
+      },
+      "SentenceSupport": {
+        "additionalProperties": false,
+        "description": "V8 content-word overlap between one citing sentence and the best-matching sentence of the\ncited filing text (H §8.2). Only filing-text citations carry it.",
+        "properties": {
+          "score": {
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Score",
+            "type": "number"
+          },
+          "sentence_index": {
+            "minimum": 0.0,
+            "title": "Sentence Index",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sentence_index",
+          "score"
+        ],
+        "title": "SentenceSupport",
         "type": "object"
       },
       "ServiceMode": {

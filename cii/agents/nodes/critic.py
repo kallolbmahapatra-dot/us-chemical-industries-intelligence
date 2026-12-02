@@ -18,10 +18,11 @@ indexes, so the citation report stays aligned with the kept sentences.
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from cii.agents.answer import engine_line, issuer_names
-from cii.agents.drafts import rebuild_text
+from cii.agents.drafts import is_meta_language, rebuild_text, without_meta_lead_in
 from cii.agents.nodes.common import AgentServices, add_error, terminal
 from cii.agents.runtime import RunContext
 from cii.agents.tools import validate_citations
@@ -43,6 +44,18 @@ from cii.contracts.retrieval import EvidenceItem
 from cii.contracts.tools import CitationValidationArgs
 
 _VALID = (CitationValidationStatus.valid, CitationValidationStatus.weak_support)
+# V8 overlap (H §8.2) below which a cited passage is taken not to state the sentence at all. Calibrated
+# 2026-12-02 on Dow's FY2025 risk factors: paraphrases of a cited risk scored 0.083-0.154 (weak, kept and
+# shown as weakly supported), claims the passage does not make (tariffs, PFAS lawsuits, cryptocurrency,
+# each cited to an unrelated passage) scored 0.0-0.036.
+UNSUPPORTED_MAX = 0.08
+_WEAK_MIN = 0.15  # H §8.2 V8 threshold, as applied by the validator
+_FIGURE = re.compile(r"\d")
+_PERIOD_WORDS = re.compile(r"\b(?:FY|fiscal(?:\s+year)?\s*)?(?:19|20)\d{2}\b|\bQ[1-4]\b", re.IGNORECASE)
+
+
+def _states_a_figure(text: str) -> bool:
+    return bool(_FIGURE.search(_PERIOD_WORDS.sub(" ", text)))
 _CALCULATION_TOOLS = frozenset({ToolName.calculate_metric, ToolName.compare_metrics})
 ENGINE_ONLY_NOTE = (
     "The language model's summary could not be verified against the evidence, so this answer shows only "
@@ -276,15 +289,70 @@ def critic(state: AgentState, services: AgentServices, run: RunContext) -> dict[
         violations.append(f"out_of_scope:{index}")
         instructions.append(f"Sentence {index + 1}: remove issuers outside the selected scope.")
         strip.add(index)
-    full_text = " ".join(sentence.text for sentence in sentences)
+    support = {
+        (citation.evidence_label, entry.sentence_index): entry.score
+        for citation in report.citations
+        for entry in citation.validation.support
+    }
+    unsupported_numbers = [number for number in report.unsupported_numbers if number]
+    drop_labels: dict[int, set[str]] = {}
+    for sentence in sentences:
+        i = sentence.index
+        if i in strip:
+            continue
+        # About the prompt, not about a company: dropped, never repaired (a repair would be echoed).
+        if is_meta_language(sentence.text):
+            violations.append(f"meta_language:{i}")
+            strip.add(i)
+            continue
+        cited_valid = [label for label in sentence.labels if label in valid_labels]
+        # Restates that a metric could not be computed: the answer's limitations already say so,
+        # deterministically and with the reason (live 2026-12-02: three such sentences, each shown as an
+        # "unverified statement").
+        if cited_valid and all(
+            label in calc_items and calc_items[label] is not None and calc_items[label].value is None  # type: ignore[union-attr]
+            for label in cited_valid
+        ):
+            violations.append(f"restates_unavailable:{i}")
+            strip.add(i)
+            continue
+        # Filing-text support (V8 score per sentence). A figure checked by V6 is support enough.
+        scored = [(label, support[(label, i)]) for label in cited_valid if (label, i) in support]
+        if not scored or run.sentence_parts.get(i) == "interpretation":
+            continue
+        if _states_a_figure(sentence.text) and not any(n in sentence.text for n in unsupported_numbers):
+            continue
+        others = [label for label in cited_valid if (label, i) not in support]
+        best = max(score for _, score in scored)
+        if best < UNSUPPORTED_MAX and not others:
+            violations.append(f"unsupported_claim:{i}")
+            instructions.append(
+                f"Sentence {i + 1}: the cited passage does not say this. Rewrite it using the passage's own "
+                "words, one point per sentence, or delete it."
+            )
+            strip.add(i)
+            repairable = True
+            continue
+        if best < _WEAK_MIN and not others:
+            violations.append(f"weak_support:{i}")
+            instructions.append(
+                f"Sentence {i + 1}: the cited passage says this only in part. Rewrite it using the passage's "
+                "own words, one point per sentence, citing only the passage that states it."
+            )
+            repairable = True
+        not_supporting = {label for label, score in scored if score < UNSUPPORTED_MAX}
+        if not_supporting and len(not_supporting) < len(cited_valid):
+            drop_labels[i] = not_supporting  # a passage that does not state the sentence is not shown as its source
+    # the period must be stated by a sentence that is kept, not by one that is dropped
+    full_text = " ".join(sentence.text for sentence in sentences if sentence.index not in strip)
     missing_periods: dict[str, str] = {}
     for label, calc in calc_items.items():
         cited = any(label in s.labels and s.index not in strip for s in sentences)
         if cited and calc is not None and calc.period_label not in full_text:
+            # Added to the sentence deterministically below. Not a repair: live 2026-12-02 the model
+            # copied the instruction "State the period FY2025 for the figure cited as [E1]" into its answer.
             missing_periods[label] = calc.period_label
             violations.append(f"period_missing:{label}")
-            instructions.append(f"State the period {calc.period_label} for the figure cited as [{label}].")
-            repairable = True
 
     advice = [f for f in guard.policy_findings if f.startswith("advice.")]
     policy_findings = list(guard.policy_findings)
@@ -332,10 +400,11 @@ def critic(state: AgentState, services: AgentServices, run: RunContext) -> dict[
     for sentence in sentences:
         if sentence.index in strip:
             continue
-        labels = [label for label in sentence.labels if label in valid_labels]
+        dropped = drop_labels.get(sentence.index, set())
+        labels = [label for label in sentence.labels if label in valid_labels and label not in dropped]
         if sentence.labels and not labels:
             continue
-        text = sentence.text
+        text = without_meta_lead_in(sentence.text)
         for label in labels:
             period = missing_periods.get(label)
             if period is not None and period not in text:
