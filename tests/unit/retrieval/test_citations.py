@@ -488,3 +488,19 @@ def test_v6_checks_a_negative_figure_against_the_calculation_it_cites() -> None:
     wrong = env.run("The pre-tax margin was -9.9% in FY2025 [E1].", items, calculations=[calc])
     assert wrong.unsupported_numbers == ["9.9%"]
     assert wrong.citations[0].validation.status is CitationValidationStatus.invalid
+
+
+def test_v8_scores_are_reported_per_citing_sentence_for_filing_text_only() -> None:
+    """The critic tells a weakly worded paraphrase from a claim the passage does not make (2026-12-02)."""
+    env = Env()
+    calc = calculation(env.filing, value="0.1234", display="12.3%")
+    items = [env.chunk(), EvidenceItem(label="E2", kind=EvidenceKind.calculation, calculation=calc)]
+    report = env.run(
+        "Net sales increased 4.2% compared with 2023 [E1]. Bitcoin mining is a growth area [E1]. "
+        "The gross margin was 12.3% [E2].", items, calculations=[calc],
+    )
+    by_label = {c.evidence_label: c for c in report.citations}
+    scores = {s.sentence_index: s.score for s in by_label["E1"].validation.support}
+    assert scores[0] > 0.3 and scores[1] < 0.08
+    assert by_label["E1"].validation.status is CitationValidationStatus.weak_support  # H §8.2 unchanged
+    assert by_label["E2"].validation.support == []

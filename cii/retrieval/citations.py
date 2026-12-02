@@ -48,6 +48,7 @@ from cii.contracts.citations import (
     CitationValidation,
     DraftAnswer,
     DraftSentence,
+    SentenceSupport,
 )
 from cii.contracts.enums import ArchiveCikStatus, CitationValidationStatus, ErrorCode, EvidenceKind
 from cii.contracts.errors import CIIError
@@ -543,16 +544,17 @@ class CitationValidatorImpl:
             amounts, percents = _calc_evidence(calc)
         return _Evidence(frozenset(amounts), frozenset(percents))
 
-    def _weak(
+    def _support(
         self, candidate: CandidateCitation, item: EvidenceItem | None, texts: dict[int, str]
-    ) -> bool:
+    ) -> list[SentenceSupport]:
+        """V8 score of each sentence citing a filing-text candidate (none for other kinds)."""
         if candidate.kind is not EvidenceKind.chunk or item is None or item.chunk is None:
-            return False
+            return []
+        out: list[SentenceSupport] = []
         for index in candidate.sentence_indexes:
             _, score = best_sentence(item.chunk.text, [texts.get(index, "")])
-            if score < self._weak_support_min:
-                return True
-        return False
+            out.append(SentenceSupport(sentence_index=index, score=round(max(0.0, min(1.0, score)), 4)))
+        return out
 
     def validate(
         self,
@@ -648,7 +650,8 @@ class CitationValidatorImpl:
             check["V6"] = not failed_sentences.intersection(candidate.sentence_indexes)
             if not check["V6"]:
                 found.append(ErrorCode.CITATION_UNSUPPORTED_NUMBER)
-            weak = self._weak(candidate, item, texts)
+            support = self._support(candidate, item, texts)
+            weak = any(entry.score < self._weak_support_min for entry in support)
             check["V8"] = not weak
             if any(code in _INVALID_CODES for code in found):
                 status = CitationValidationStatus.invalid
@@ -664,7 +667,7 @@ class CitationValidatorImpl:
             citations.append(
                 Citation(
                     citation_no=number,
-                    validation=CitationValidation(status=status, checks=check, errors=found),
+                    validation=CitationValidation(status=status, checks=check, errors=found, support=support),
                     **fields,
                 )
             )

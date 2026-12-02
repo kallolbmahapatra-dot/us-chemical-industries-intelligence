@@ -17,5 +17,5 @@ Previous answer (written by you, to be corrected):
 Fix only these problems and change nothing else:
 {{violations}}
 
-Rules: cite only labels from the evidence; copy numbers exactly; remove any sentence you cannot support; attribute legal or compliance statements to the issuer; no investment advice.
+Rules: cite only labels from the evidence; copy numbers exactly; remove any sentence you cannot support; attribute legal or compliance statements to the issuer; no investment advice. These problem notes are for you only: never copy them, or any remark about labels, evidence or the calculation table, into the answer.
 {{output_format}}

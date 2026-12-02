@@ -32,6 +32,11 @@ _MARKER = re.compile(
     r"calculated\s+metrics)(?:\*\*|__)?\s*:?\s*(?:\*\*|__)?\s*(?P<rest>.*)$",
     re.IGNORECASE,
 )
+# A part marker inside a line needs its colon ("... [E3]. Limitations: ..."); "Limitations in supply ..." is prose.
+_INLINE_MARKER = re.compile(
+    r"^\s*(?:\*\*|__)?(?P<name>interpretation|limitations?)(?:\*\*|__)?\s*:\s*(?:\*\*|__)?\s*(?P<rest>.*)$",
+    re.IGNORECASE,
+)
 _BULLET = re.compile("^\\s*(?:[-*+\u2022]|\\d{1,2}[.)])\\s+")
 _EMPHASIS = re.compile(r"(\*\*|__)")
 _BOUNDARY = re.compile("(?<=[.!?])[\"')\\]]*\\s+(?=[\\[(\"'\u201cA-Z0-9$])")
@@ -42,6 +47,38 @@ _ABBREVIATIONS = frozenset(
         "nov", "dec", "st", "fig", "est", "n.v", "s.a", "u.k", "etc",
     }
 )
+
+
+# A sentence about the prompt, the evidence list or the checks rather than about a company (live
+# 2026-12-02: "The period for the figure cited as is FY2025.", "No filing evidence was provided to verify
+# the accuracy of the calculation table data.", "The evidence provided does not include any data ...").
+META_LANGUAGE = re.compile(
+    r"\b(?:calculation\s+table|evidence\s+labels?|cited\s+as|cited\s+passages?|these\s+instructions|"
+    r"in\s+the\s+(?:provided\s+|given\s+)?(?:evidence|context|data\s+provided)|"
+    r"(?:evidence|data|information|context|passages?)\s+(?:provided|given|supplied|listed)(?!\s+by\b)|"
+    r"(?:provided|given|supplied)\s+(?:evidence|data|information|context|passages?)|"
+    r"labels?\s+\[?E\d)",
+    re.IGNORECASE,
+)
+# "According to the evidence provided, ..." in front of a real statement: the lead-in goes, the statement stays.
+_META_LEAD_IN = re.compile(
+    r"^(?:according\s+to|based\s+on|per|from)\s+(?:the\s+)?(?:provided\s+|given\s+|available\s+)?"
+    r"(?:evidence|data|information|calculation\s+table|context)(?:\s+(?:provided|given|available))?\s*,\s*",
+    re.IGNORECASE,
+)
+
+def without_meta_lead_in(text: str) -> str:
+    """``text`` without an "According to the evidence provided," lead-in (first letter re-capitalized)."""
+    stripped = _META_LEAD_IN.sub("", text, count=1)
+    if stripped == text or not stripped:
+        return text
+    return stripped[0].upper() + stripped[1:]
+
+
+def is_meta_language(text: str) -> bool:
+    """Whether ``text`` talks about the prompt, its evidence or its checks instead of a company."""
+    return bool(META_LANGUAGE.search(without_meta_lead_in(text)))
+
 
 
 @dataclass
@@ -88,6 +125,12 @@ def _sentences_of(line: str) -> list[str]:
     return merged
 
 
+def _is_part_marker(line: str, marker: re.Match[str]) -> bool:
+    """A part marker has its colon, stands alone on its line, or is emphasized ("**Limitations**")."""
+    head = line[: marker.start("rest")]
+    return ":" in head or not marker.group("rest").strip() or "**" in head or "__" in head
+
+
 def split_draft(text: str, is_calculation_label: Callable[[str], bool] | None = None) -> SplitDraft:
     result = SplitDraft()
     mode: str = "facts"
@@ -102,6 +145,8 @@ def split_draft(text: str, is_calculation_label: Callable[[str], bool] | None = 
             if marker is None:
                 continue  # headings are structure, not claims
         marker = _MARKER.match(line)
+        if marker is not None and not _is_part_marker(line, marker):
+            marker = None  # "Limitations in supply could ..." is a sentence, not a part marker
         if marker is not None:
             name = marker.group("name").lower()
             mode = (
@@ -119,6 +164,27 @@ def split_draft(text: str, is_calculation_label: Callable[[str], bool] | None = 
                 result.limitations.append(cleaned)
             continue
         for piece in _sentences_of(line):
+            inline = _INLINE_MARKER.match(piece.strip())
+            if inline is not None:
+                # "... [E3]. Limitations: Key ratios are missing." on one line (live 2026-12-02): the
+                # marker switches the part from here on, as it does at the start of a line
+                name = inline.group("name").lower()
+                mode = (
+                    "interpretation"
+                    if name.startswith("interpretation")
+                    else "limitations" if name.startswith("limitation") else "facts"
+                )
+                piece = inline.group("rest")
+                if mode == "limitations":
+                    cleaned = _clean(piece)
+                    if cleaned:
+                        result.limitations.append(cleaned)
+                    continue
+            elif mode == "limitations":
+                cleaned = _clean(piece)
+                if cleaned:
+                    result.limitations.append(cleaned)
+                continue
             cleaned = _clean(piece)
             if not cleaned:
                 continue
@@ -216,11 +282,14 @@ def render_p2(obj: Mapping[str, Any]) -> str:
 
 
 __all__ = [
+    "META_LANGUAGE",
     "P2FormatError",
     "SplitDraft",
+    "is_meta_language",
     "make_draft",
     "rebuild_text",
     "render_p2",
     "sentence_with_labels",
     "split_draft",
+    "without_meta_lead_in",
 ]

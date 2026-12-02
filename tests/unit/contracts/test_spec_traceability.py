@@ -43,6 +43,7 @@ def test_the_spec_readers_found_the_code_blocks() -> None:
 DOCUMENTED_EXTENSIONS: dict[str, list[str]] = {
     "CalculationTrace": ["reasons"],  # 2.2.0: reason codes of a result without a value
     "CalculationResult": ["reasons"],  # 2.2.0: same, mirrored from the trace
+    "CitationValidation": ["support"],  # 2026-12-02: V8 score per citing sentence (status unchanged, H §8.2)
 }
 
 
