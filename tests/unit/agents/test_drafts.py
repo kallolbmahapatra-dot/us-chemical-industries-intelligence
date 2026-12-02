@@ -99,3 +99,36 @@ def test_remarks_about_the_prompt_are_recognised_and_lead_ins_removed() -> None:
     ):
         assert not is_meta_language(text), text
     assert without_meta_lead_in("Based on the data provided, dow reported growth.") == "Dow reported growth."
+
+
+def test_a_limitations_line_is_read_sentence_by_sentence_and_switches_back_at_its_marker() -> None:
+    """Live 2026-12-02 (Scenario 3): one "Limitations:" line held a limitation, an assessment and an inline
+    "Interpretation: ..." part; it was shown whole as one limitation (missing evidence)."""
+    split = split_draft(
+        "LyondellBasell's current ratio was 1.77x [E5].\n"
+        "Limitations: The debt-to-equity ratio could not be calculated due to missing data. The financial health "
+        "of LyondellBasell is affected by its negative margins. Interpretation: Despite the negative margins, the "
+        "company's liquidity suggests a stable condition."
+    )
+    assert split.limitations == [
+        "The debt-to-equity ratio could not be calculated due to missing data.",
+        "The financial health of LyondellBasell is affected by its negative margins.",
+    ]
+    assert [(s.text, split.parts[s.index]) for s in split.sentences][-1] == (
+        "Despite the negative margins, the company's liquidity suggests a stable condition.",
+        "interpretation",
+    )
+
+
+def test_the_evidence_as_a_subject_is_prompt_talk_and_its_lead_in_is_removed() -> None:
+    """Live 2026-12-02: "The evidence does not provide specific financial metrics ..." (Scenario 4) and
+    "The SEC filing evidence shows that Dow Inc. reported ..." (Scenario 5 turn 5)."""
+    from cii.agents.drafts import is_meta_language, without_meta_lead_in
+
+    assert is_meta_language("The evidence does not provide specific financial metrics or quantitative analysis.")
+    assert is_meta_language("The retrieved evidence lacks segment data.")
+    assert without_meta_lead_in("The SEC filing evidence shows that Dow Inc. reported a pre-tax loss.") == (
+        "Dow Inc. reported a pre-tax loss."
+    )
+    assert not is_meta_language("The SEC filing evidence shows that Dow Inc. reported a pre-tax loss.")
+    assert not is_meta_language("Evidence of impairment led Dow to record a charge.")

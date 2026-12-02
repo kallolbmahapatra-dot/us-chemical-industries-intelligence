@@ -353,6 +353,42 @@ def states_calc_value(text: str, calc: CalculationResult) -> bool:
     return False
 
 
+# Words of a statement that says something is missing, limited or uncertain (a limitation). A model line under
+# "Limitations" without any of them is an assessment ("... but the company maintains sufficient liquidity").
+_LIMITATION_CUE = re.compile(
+    r"\b(?:not|no|none|neither|nor|cannot|can't|unable|unavailable|missing|absent|lacks?|lacking|"
+    r"limit(?:s|ed|ation|ations)?|only|exclud\w*|without|uncertain\w*|unclear|may|might|could|incomplete|"
+    r"partial\w*|recast|restat\w*|differ\w*|estimat\w*|approximat\w*|insufficient|unverified|general\s+terms)\b",
+    re.IGNORECASE,
+)
+_SAYS_UNAVAILABLE = re.compile(
+    r"\b(?:not\s+(?:available|reported|provided|calculated|computed|computable|disclosed|meaningful)|unavailable|"
+    r"could\s+not\s+be\s+(?:calculated|computed|determined|assessed)|cannot\s+be\s+(?:calculated|computed|determined)|"
+    r"missing|lack\s+of|absence\s+of|no\s+data)\b",
+    re.IGNORECASE,
+)
+
+
+def _unavailable_metric_words(calculations: Sequence[CalculationResult], metric_names: Mapping[str, str]) -> set[str]:
+    """The plain names ("operating margin", "debt to equity") of the results without a value."""
+    words: set[str] = set()
+    for calc in calculations:
+        if calc.value is None:
+            name = metric_names.get(calc.metric_id, calc.metric_id.replace("_", " "))
+            words.add(" ".join(re.split(r"[,(]", name, maxsplit=1)[0].lower().replace("-", " ").split()))
+    return {word for word in words if word}
+
+
+def restates_unavailable(line: str, unavailable_words: set[str]) -> bool:
+    """Whether a model-written limitation only says that a metric the answer already lists as not
+    available is missing (live 2026-12-02: "Operating margins are not available for either company due
+    to missing data, ..." under the deterministic line for each operating margin)."""
+    if not unavailable_words or _SAYS_UNAVAILABLE.search(line) is None:
+        return False
+    text = " ".join(line.lower().replace("-", " ").split())
+    return any(word in text for word in unavailable_words)
+
+
 def _unavailable_text(calc: CalculationResult) -> str:
     """Why an engine result has no value, in words (deterministic; never model text)."""
     not_meaningful = _not_meaningful_text(calc)
@@ -507,13 +543,23 @@ def compose_completed(
     if calc_lines:
         sections.append("**Calculated metrics**\n\n" + "\n".join(calc_lines))
     interpretation = [_render_sentence(s, numbers) for s, part in ordered if part == "interpretation"]
+    # model-written limitations: never figures, never remarks about the prompt or its evidence (live
+    # 2026-12-02: "No filing evidence was provided to verify the accuracy of the calculation table data."),
+    # never a repeat of a deterministic "not available" line, and never an assessment written under that
+    # heading, which is model interpretation and is shown as such
+    unavailable_words = _unavailable_metric_words(packed, metric_names)
+    limitations: list[str] = []
+    for line in draft.limitations:
+        if any(ch.isdigit() for ch in line) or is_meta_language(line):
+            continue
+        if restates_unavailable(line, unavailable_words):
+            continue
+        if _LIMITATION_CUE.search(line) is None:
+            interpretation.append(f"- {line}")
+            continue
+        limitations.append(line)
     if interpretation:
         sections.append("**Interpretation**\n\n" + INTERPRETATION_LABEL + "\n\n" + "\n".join(interpretation))
-    # model-written limitations: never figures, never remarks about the prompt or its evidence (live
-    # 2026-12-02: "No filing evidence was provided to verify the accuracy of the calculation table data.")
-    limitations = [
-        line for line in draft.limitations if not any(ch.isdigit() for ch in line) and not is_meta_language(line)
-    ]
     gap = period_gap_note(state.user_text, citations, with_calculations=bool(calc_lines))
     if gap is not None:
         limitations.insert(0, gap)

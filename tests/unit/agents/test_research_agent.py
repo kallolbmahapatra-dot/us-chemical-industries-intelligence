@@ -1193,6 +1193,44 @@ def test_a_sentence_restating_an_unavailable_metric_is_left_to_the_deterministic
     assert "Operating margin, fiscal year, Dow Inc., FY2025: not available: the issuer reports no operating income" in md
 
 
+def test_model_limitations_neither_repeat_an_unavailable_metric_nor_hold_an_assessment() -> None:
+    """Live 2026-12-02 (Scenarios 2 and 3): "Operating margins are not available for either company due to
+    missing data ..." repeated the deterministic line under it, and "... but the company maintains sufficient
+    liquidity ..." (an assessment) was shown under Limitations as missing evidence."""
+    text = (
+        "Dow's gross margin was 23.4% in FY2025 [E1].\n"
+        "Limitations: Operating margins are not available due to missing data, which prevents a full comparison. "
+        "The financial health of Dow is affected by its negative results, but the company maintains sufficient "
+        "liquidity. Some risks are described in general terms without detailed examples."
+    )
+    lacking = _with_input(
+        calculation(DOW, "operating_margin_fy", value=None, display=None, status=CalcStatus.not_computable,
+                    reasons=[ErrorCode.CALC_MISSING_INPUT]),
+        "operating_income", None, None,
+    )
+    h = Harness(chat_script=[text], engine=FakeEngine([calculation(DOW), lacking]))
+    env = h.run("What were Dow's gross margin and operating margin in fiscal 2025?")
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed
+    interpretation, limitations = md.split("**Interpretation**")[1].split("**Limitations**")
+    assert "not available due to missing data" not in md
+    assert limitations.count("Operating margin") == 1  # the deterministic line, once
+    assert "Some risks are described in general terms without detailed examples." in limitations
+    assert "but the company maintains sufficient liquidity." in interpretation
+    assert "Model interpretation" in interpretation
+
+
+def test_restating_an_unavailable_metric_is_recognised_by_its_name() -> None:
+    from cii.agents.answer import restates_unavailable
+
+    words = {"operating margin", "debt to equity"}
+    assert restates_unavailable("Operating margins are not available for either company.", words)
+    assert restates_unavailable("The debt-to-equity ratio could not be calculated due to missing data.", words)
+    assert not restates_unavailable("Operating margins narrowed on lower prices.", words)
+    assert not restates_unavailable("Segment data is not available.", words)
+    assert not restates_unavailable("Operating margins are not available.", set())
+
+
 # filing-text support (6.4)
 
 
