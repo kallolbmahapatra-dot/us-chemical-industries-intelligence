@@ -1476,3 +1476,33 @@ def test_a_ten_turn_conversation_switches_companies_and_periods_resets_and_never
     t10 = _ask(h, "What about its gross margin?", other, t5.query_run_id)
     run10 = h.repo.get(t10.query_run_id)
     assert run10.plan is None or all(s.args.get("issuer_cik") != LYB.cik for s in run10.plan.steps)
+
+
+def test_a_calculation_question_whose_draft_has_only_limitations_is_answered_from_the_engine(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Local acceptance 2026-12-02 on real SEC data: "What was Celanese's cash conversion for fiscal 2025?"
+    abstained in the synthesizer because the draft had no sentence (only a "Limitations:" line), before the
+    critic could state, from the engine, why the ratio is not meaningful."""
+    from tests.fakes import agents as fakes
+    from tests.fakes.agents import metric
+
+    monkeypatch.setitem(fakes.KEYWORD_MAP, "cash_conversion_fy", ["cash conversion"])
+    stopped = _not_meaningful(
+        "cash_conversion_fy",
+        [("ocf", "operating_cash_flow", "NetCashProvidedByUsedInOperatingActivities", "1032000000"),
+         ("ni", "net_income", "ProfitLoss", "-2444000000")],
+        "ni",
+    )
+    h = Harness(chat_script=["Limitations: the ratio is not meaningful for this company."], engine=FakeEngine([stopped]))
+    h.agent._services.tools.metrics.metrics.append(metric("cash_conversion_fy", "Cash conversion, fiscal year"))
+    env = h.run("What was Dow's cash conversion for fiscal 2025?")
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed, md
+    assert "not meaningful: its denominator, net income (us-gaap:ProfitLoss, USD -2,444.0 million), is negative" in md
+
+
+def test_a_retrieval_question_whose_draft_has_only_limitations_still_abstains() -> None:
+    h = Harness(chat_script=[RISK_PLAN, "Limitations: the filings do not say."])
+    env = h.run(RISK_Q)
+    assert env.status is RunStatus.abstained
