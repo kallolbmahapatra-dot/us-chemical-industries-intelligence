@@ -127,6 +127,8 @@ def test_the_evidence_as_a_subject_is_prompt_talk_and_its_lead_in_is_removed() -
 
     assert is_meta_language("The evidence does not provide specific financial metrics or quantitative analysis.")
     assert is_meta_language("The retrieved evidence lacks segment data.")
+    assert is_meta_language("No additional evidence was provided to support further analysis.")  # live, ten turns
+    assert not is_meta_language("The data was provided by Dow's segment reporting.")
     assert without_meta_lead_in("The SEC filing evidence shows that Dow Inc. reported a pre-tax loss.") == (
         "Dow Inc. reported a pre-tax loss."
     )
