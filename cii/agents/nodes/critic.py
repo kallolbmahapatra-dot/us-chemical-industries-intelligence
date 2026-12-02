@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from cii.agents.answer import engine_line, issuer_names
 from cii.agents.drafts import rebuild_text
 from cii.agents.nodes.common import AgentServices, add_error, terminal
 from cii.agents.runtime import RunContext
@@ -38,9 +39,19 @@ from cii.contracts.enums import (
 )
 from cii.contracts.errors import CIIError
 from cii.contracts.ids import canonical_json, sha256_hex
+from cii.contracts.retrieval import EvidenceItem
 from cii.contracts.tools import CitationValidationArgs
 
 _VALID = (CitationValidationStatus.valid, CitationValidationStatus.weak_support)
+_CALCULATION_TOOLS = frozenset({ToolName.calculate_metric, ToolName.compare_metrics})
+ENGINE_ONLY_NOTE = (
+    "The language model's summary could not be verified against the evidence, so this answer shows only "
+    "the CII engine's results, each citing the filing its inputs come from."
+)
+ENGINE_ONLY_NOTE_NO_VALUES = (
+    "The language model's summary could not be verified against the evidence, so this answer states only "
+    "what the CII engine found."
+)
 
 
 def _index(finding: str) -> int | None:
@@ -67,6 +78,110 @@ def _abstain(
     if report is not None:
         result["critic"] = report
     return result
+
+
+def _engine_only_answer(
+    state: AgentState,
+    services: AgentServices,
+    run: RunContext,
+    packed: list[EvidenceItem],
+    tool_calls: list[ToolCallRecord],
+) -> dict[str, Any] | None:
+    """A completed answer made of the engine's results alone, for a calculation-only plan whose draft
+    kept no valid cited sentence. ``None`` when that does not apply (the run then abstains as before).
+
+    Live acceptance 2026-12-02 (Scenario 5, turn 2): "What was its operating income for the same year?"
+    was planned and calculated correctly (Dow reports no operating income; its pre-tax income, the
+    labelled substitute, was computed), but neither model draft kept a valid citation and the run
+    abstained with "no answer sentence could be supported by a valid citation". Every figure the
+    question asked for was there. A calculation-only answer therefore does not depend on the model's
+    wording: each engine result with a value becomes its deterministic engine line citing its own
+    calculation evidence, checked by the same citation validator (call ``c3``); a result without a
+    value is stated as a limitation by ``compose_completed``; and the answer says that the model's
+    summary is not shown. No model text is used. Questions that need filing text (any retrieval step)
+    still abstain.
+    """
+    plan = state.plan
+    draft = state.draft
+    if plan is None or draft is None or not plan.steps:
+        return None
+    if any(step.tool not in _CALCULATION_TOOLS for step in plan.steps):
+        return None
+    calcs = [(item.label, item.calculation) for item in packed if item.calculation is not None]
+    if not calcs:
+        return None
+    names = issuer_names(state, run)
+    candidates = [
+        DraftSentence(index=n, text=engine_line(calc, run.metric_names, names), labels=[label])
+        for n, (label, calc) in enumerate((label, calc) for label, calc in calcs if calc.value is not None)
+    ]
+    report: CitationReport | None = None
+    kept: list[DraftSentence] = []
+    if candidates:
+        candidate_draft = DraftAnswer(
+            strategy=draft.strategy, text="\n".join(f"{s.text} [{s.labels[0]}]" for s in candidates),
+            sentences=candidates, limitations=[],
+        )
+        args = CitationValidationArgs(
+            draft=candidate_draft, evidence=packed, calculations=[calc for _, calc in calcs],
+            scope_issuer_ids=[ref.issuer_id for ref in state.scope],
+        )
+        response = services.dispatcher.dispatch(
+            ToolName.validate_citations,
+            "c3",
+            float(services.config.tool_timeout_s[ToolName.validate_citations]),
+            lambda: validate_citations.run(args, services.tools),
+        )
+        record = ToolCallRecord(
+            call_id="c3",
+            tool=ToolName.validate_citations,
+            status="timeout"
+            if response.error is not None and response.error.code is ErrorCode.TOOL_TIMEOUT
+            else response.status,
+            duration_ms=response.duration_ms,
+            error_code=response.error.code if response.error is not None else None,
+            result_ref=None,
+        )
+        run.node.tool_calls.append(record)
+        tool_calls = [*tool_calls, record]
+        if response.error is not None or not isinstance(response.data, CitationReport):
+            return None
+        report = response.data
+        valid = {c.evidence_label for c in report.citations if c.validation.status in _VALID}
+        kept = [
+            s for s in candidates
+            if s.labels[0] in valid
+            and s.index not in report.uncited_sentences
+            and not any(number and number in s.text for number in report.unsupported_numbers)
+        ]
+    if not kept and all(calc.value is not None for _, calc in calcs):
+        return None
+    by_label = dict(calcs)
+    run.engine_only_calc_ids = {str(by_label[s.labels[0]].calc_id) for s in kept if by_label.get(s.labels[0])}
+    run.sentence_parts = {s.index: "calculations" for s in kept}
+    answer = DraftAnswer(
+        strategy=draft.strategy,
+        text=rebuild_text(kept, run.sentence_parts),
+        sentences=kept,
+        limitations=[ENGINE_ONLY_NOTE if kept else ENGINE_ONLY_NOTE_NO_VALUES],
+    )
+    run.progress.emit(
+        ProgressStage.verifying_citations, "completed", f"{len(kept)} engine results shown without model text"
+    )
+    return {
+        "tool_calls": tool_calls,
+        "critic": CriticReport(
+            verdict=CriticVerdict.passed,
+            citation_report=report,
+            policy_findings=[],
+            legal_language_findings=[],
+            numeric_findings=[],
+            repair_instructions=[],
+            violation_digest=sha256_hex(canonical_json(["engine_only"])),
+        ),
+        "draft": answer,
+        "status": RunStatus.completed,
+    }
 
 
 def critic(state: AgentState, services: AgentServices, run: RunContext) -> dict[str, Any]:
@@ -228,6 +343,9 @@ def critic(state: AgentState, services: AgentServices, run: RunContext) -> dict[
         kept.append(sentence.model_copy(update={"labels": labels, "text": text}))
     factual = [s for s in kept if s.labels and run.sentence_parts.get(s.index) != "interpretation"]
     if not factual:
+        engine_only = _engine_only_answer(state, services, run, packed, tool_calls)
+        if engine_only is not None:
+            return engine_only
         return _abstain(
             state, services, run, ErrorCode.CITATION_MISSING,
             "No valid cited sentence remained after checks.", report_of(CriticVerdict.abstain, []),
