@@ -901,3 +901,158 @@ def test_a_follow_up_naming_a_company_that_is_not_research_ready_does_not_inheri
     run = h.repo.get(other.query_run_id)
     assert DOW.issuer_id not in run.scope_issuer_ids
     assert other.status is not RunStatus.completed
+
+
+# --- ratios that are not meaningful (2026-12-02) -------------------------------------------------
+
+
+def _not_meaningful(metric_id: str, inputs: list[tuple[str, str, str, str]], denominator: str,
+                    code: ErrorCode = ErrorCode.CALC_NOT_MEANINGFUL) -> Any:
+    """An engine result stopped at its denominator, as ``cii.finance.engine`` builds it: inputs
+    (role, concept group, tag, value), no value, the reason code and, for a negative denominator,
+    the ``NEGATIVE_DENOMINATOR`` warning naming the denominator's roles."""
+    from cii.contracts.calc import CalcInput
+    from cii.contracts.data_warning import DataWarning
+    from tests.fakes.agents import fact
+
+    calc = calculation(DOW, metric_id, value=None, display=None, status=CalcStatus.not_meaningful, reasons=[code])
+    items = [
+        CalcInput(role=role, concept_group=group, fact=fact(DOW, value, tag=tag), candidates_considered=1,
+                  selection_reason="basis_filing", sec_filing_url=None)
+        for role, group, tag, value in inputs
+    ]
+    warnings = (
+        [DataWarning(code=WarningCode.NEGATIVE_DENOMINATOR, issuer_id=DOW.issuer_id,
+                     message="The ratio is not meaningful because the denominator is negative.",
+                     details={"denominator": denominator})]
+        if code is ErrorCode.CALC_NOT_MEANINGFUL else []
+    )
+    trace = calc.trace.model_copy(update={"inputs": items, "warnings": warnings})
+    return calc.model_copy(update={"trace": trace, "warnings": warnings})
+
+
+def test_a_ratio_with_a_negative_denominator_says_which_input_is_negative_and_by_how_much(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Known limitation of 2026-12-02: a "not meaningful" ratio (Celanese cash conversion: operating
+    cash flow over a net loss) was stated as "a metric is not meaningful for this issuer". The limitation
+    now names the denominator, its XBRL element and the reported value, deterministically from the trace."""
+    from tests.fakes import agents as fakes
+    from tests.fakes.agents import metric
+
+    monkeypatch.setitem(fakes.KEYWORD_MAP, "cash_conversion_fy", ["cash conversion"])
+    stopped = _not_meaningful(
+        "cash_conversion_fy",
+        [("ocf", "operating_cash_flow", "NetCashProvidedByUsedInOperatingActivities", "1032000000"),
+         ("ni", "net_income", "ProfitLoss", "-2444000000")],
+        "ni",
+    )
+    h = Harness(
+        chat_script=["Dow's cash conversion for FY2025 is not meaningful because its net income was negative [E1]."],
+        engine=FakeEngine([stopped]),
+    )
+    h.agent._services.tools.metrics.metrics.append(
+        metric("cash_conversion_fy", "Cash conversion (operating cash flow / net income), fiscal year")
+    )
+    env = h.run("What was Dow's cash conversion in fiscal 2025?")
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed
+    assert env.calculations[0].value is None
+    limitations = md.split("**Limitations**", 1)[1]
+    # the label also says that the ProfitLoss variant includes noncontrolling interests (calc_labels)
+    assert "Cash conversion (operating cash flow / net income), fiscal year [uses net income including" in limitations
+    assert (
+        "Dow Inc., FY2025: not meaningful: its denominator, net income (us-gaap:ProfitLoss, USD -2,444.0 million), "
+        "is negative for this period, so the ratio is not calculated"
+    ) in limitations
+    assert "a metric is not meaningful for this issuer" not in md
+    # the numerator is not the reason and is not quoted as one
+    assert "1,032.0" not in limitations
+
+
+def test_a_ratio_with_a_zero_denominator_says_the_denominator_is_zero(monkeypatch: pytest.MonkeyPatch) -> None:
+    from tests.fakes import agents as fakes
+    from tests.fakes.agents import metric
+
+    monkeypatch.setitem(fakes.KEYWORD_MAP, "cash_conversion_fy", ["cash conversion"])
+    stopped = _not_meaningful(
+        "cash_conversion_fy",
+        [("ocf", "operating_cash_flow", "NetCashProvidedByUsedInOperatingActivities", "1032000000"),
+         ("ni", "net_income", "NetIncomeLoss", "0")],
+        "ni", code=ErrorCode.CALC_DIVISION_BY_ZERO,
+    )
+    h = Harness(chat_script=["Dow's cash conversion for FY2025 is not meaningful [E1]."], engine=FakeEngine([stopped]))
+    h.agent._services.tools.metrics.metrics.append(
+        metric("cash_conversion_fy", "Cash conversion (operating cash flow / net income), fiscal year")
+    )
+    env = h.run("What was Dow's cash conversion in fiscal 2025?")
+    limitations = (env.answer_markdown or "").split("**Limitations**", 1)[1]
+    assert "FY2025: not meaningful: its denominator is zero for this period, so the ratio is not calculated" in limitations
+
+
+# --- engine-only answers when the model's draft cannot be verified (2026-12-02) ----------------------
+
+
+UNCITED = "Dow Inc. reported no operating income for that year."  # names an issuer, cites nothing
+UNCITED_AGAIN = "Dow Inc. did not report that figure."  # the repair, different but no better
+
+
+def test_a_calculation_only_question_is_answered_from_the_engine_when_no_drafted_sentence_survives() -> None:
+    """Live acceptance 2026-12-02, Scenario 5 turn 2: "What was its operating income for the same year?" was
+    calculated correctly (Dow reports no operating income; the pre-tax substitute was computed), but both model
+    drafts cited nothing valid and the run abstained with "no answer sentence could be supported by a valid
+    citation". It now completes with the engine's results only, each citing its calculation, and says so."""
+    from tests.fakes.agents import metric
+
+    lacking = _with_input(
+        calculation(DOW, "operating_income_fy", value=None, display=None, status=CalcStatus.not_computable,
+                    reasons=[ErrorCode.CALC_MISSING_INPUT]),
+        "operating_income", None, None,
+    )
+    pretax = calculation(DOW, "pretax_income_fy", value="-2511000000", display="USD -2,511.0 million")
+    h = Harness(chat_script=[UNCITED, UNCITED_AGAIN], engine=FakeEngine([lacking, pretax]))
+    h.agent._services.tools.metrics.metrics += [
+        metric("operating_income_fy", "Operating income (reported), fiscal year"),
+        metric("pretax_income_fy", "Income before income taxes (reported), fiscal year"),
+    ]
+    h.agent._services.keyword_map["operating_income_fy"] = ["operating income"]
+    env = h.run("What was Dow's operating income in fiscal 2025?")
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed, md
+    assert UNCITED not in md and UNCITED_AGAIN not in md  # no model text
+    calculated = md.split("**Calculated metrics**", 1)[1].split("**Limitations**", 1)[0]
+    # the engine line, cited, exactly once
+    assert calculated.count("Income before income taxes (reported), fiscal year, Dow Inc., FY2025: USD -2,511.0 million") == 1
+    assert "[1]" in calculated and len(env.citations) == 1 and env.citations[0].calc_id == pretax.calc_id
+    limitations = md.split("**Limitations**", 1)[1]
+    assert "Operating income (reported), fiscal year, Dow Inc., FY2025: not available: the issuer reports no operating income" in limitations
+    assert "Shown instead for reference: Income before income taxes (reported), fiscal year" in limitations
+    assert "summary could not be verified against the evidence" in limitations
+    critic_steps = [s for s in h.steps(env.query_run_id) if s.node is GraphNode.critic]
+    assert [call.call_id for call in critic_steps[-1].tool_calls] == ["c2", "c3"]
+
+
+def test_an_engine_only_answer_states_a_result_without_a_value_as_a_limitation() -> None:
+    from tests.fakes.agents import metric
+
+    lacking = _with_input(
+        calculation(DOW, "gross_margin_fy", value=None, display=None, status=CalcStatus.not_computable,
+                    reasons=[ErrorCode.CALC_MISSING_INPUT]),
+        "gross_profit", None, None,
+    )
+    h = Harness(chat_script=[UNCITED, UNCITED_AGAIN], engine=FakeEngine([lacking]))
+    h.agent._services.tools.metrics.metrics.append(metric("gross_margin_fy", "Gross margin, fiscal year"))
+    env = h.run("What was Dow's gross margin in fiscal 2025?")
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed and env.citations == []
+    assert "**Calculated metrics**" not in md
+    limitations = md.split("**Limitations**", 1)[1]
+    assert "Gross margin, fiscal year, Dow Inc., FY2025: not available" in limitations
+    assert UNCITED not in md
+
+
+def test_a_question_that_needs_filing_text_still_abstains_when_no_drafted_sentence_survives() -> None:
+    h = Harness(chat_script=[RISK_PLAN, UNCITED, UNCITED_AGAIN])
+    env = h.run(RISK_Q)
+    assert env.status is RunStatus.abstained
+    assert h.repo.get(env.query_run_id).error.code is ErrorCode.CITATION_MISSING

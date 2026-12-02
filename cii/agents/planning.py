@@ -419,17 +419,21 @@ _EVIDENCE_REQUEST = re.compile(
 )
 # Search words for the filing passages behind each metric (MD&A results and the financial statements).
 _SALES = "net sales revenue"
-_OPERATING = "operating income results of operations income before income taxes"
+# Not "income before income taxes": live acceptance 2026-12-02 (Scenario 5, turn 5) that phrase ranked Dow's
+# "Income Taxes" MD&A section and its income-tax note above the passages behind the comparison. A margin's
+# evidence is its numerator and its denominator, so margins also search for the sales lines (the income
+# statement and the results-of-operations discussion state both).
+_OPERATING = "operating income results of operations"
 _NET = "net income loss attributable"
 _CASH = "cash provided by operating activities capital expenditures"
 _DEBT = "total debt long-term debt borrowings"
 _LIQUIDITY = "liquidity current assets current liabilities"
-_METRIC_SEARCH_TERMS: dict[str, str] = {
+_METRIC_SEARCH_TERMS: dict[str, str | tuple[str, ...]] = {
     "revenue_fy": _SALES, "revenue_growth_yoy_fy": _SALES, "revenue_growth_yoy_quarter": _SALES,
     "cost_of_revenue_fy": "cost of sales", "gross_profit_fy": "gross margin cost of sales",
     "gross_margin_fy": "gross margin cost of sales", "operating_income_fy": _OPERATING,
-    "operating_margin_fy": _OPERATING, "operating_income_growth_yoy_fy": _OPERATING,
-    "pretax_income_fy": "income before income taxes", "pretax_margin_fy": "income before income taxes",
+    "operating_margin_fy": (_SALES, _OPERATING), "operating_income_growth_yoy_fy": _OPERATING,
+    "pretax_income_fy": "income before income taxes", "pretax_margin_fy": (_SALES, "income before income taxes"),
     "net_income_fy": _NET, "net_profit_margin_fy": _NET, "return_on_assets_avg_fy": _NET,
     "operating_cash_flow_fy": _CASH, "operating_cash_flow_margin_fy": _CASH, "free_cash_flow_v1": _CASH,
     "cash_conversion_fy": _CASH, "capex_fy": "capital expenditures", "ebitda_oi_plus_da_v1": _OPERATING,
@@ -510,8 +514,9 @@ def search_text(metrics: Sequence[str]) -> str:
     terms: list[str] = []
     for metric in metrics:
         words = _METRIC_SEARCH_TERMS.get(metric)
-        if words is not None and words not in terms:
-            terms.append(words)
+        for phrase in (words,) if isinstance(words, str) else words or ():
+            if phrase not in terms:
+                terms.append(phrase)
     return " ".join(terms)[:300] or "results of operations"
 
 

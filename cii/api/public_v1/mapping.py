@@ -60,10 +60,12 @@ from cii.contracts.enums import (
     PublishedTier,
     RunStatus,
     StageStatus,
+    WarningCode,
 )
 from cii.contracts.filing import Filing, SourceArtifact
 from cii.contracts.issuer import CatalogueEntry
 from cii.contracts.jobs import JobStatusView
+from cii.contracts.warning_texts import WARNING_TEXTS
 
 DECIMAL_PLACES = 10
 _QUANT = Decimal(1).scaleb(-DECIMAL_PLACES)
@@ -1072,6 +1074,7 @@ def citation(item: Citation, section_by_chunk: dict[UUID, UUID]) -> wr.Citation 
 
 
 _MARKER = re.compile(r"\[(\d{1,3})\]")
+_GENERIC_FACTS_MISSING = WARNING_TEXTS[WarningCode.FACTS_MISSING]
 _SECTION_KINDS: dict[str, Literal["fact", "calculation", "interpretation", "missing_evidence"]] = {
     "source facts": "fact",
     "calculated metrics": "calculation",
@@ -1148,8 +1151,10 @@ def answer_blocks(
     <period>:") to the id of its engine result. A model-written sentence in the calculated part
     points at the calculation its own ``[n]`` marker cites (``calculation_by_citation``: citation
     number to calculation id; the critic has already checked its figures against that evidence).
-    A statement that resolves to no calculation, or to two different ones, keeps no id and the UI
-    shows it as unverified. Missing-data and conflict warnings are added as ``missing_evidence``
+    A statement with a figure that cites several calculations carries them all in
+    ``calculation_ids`` and no ``calculation_id``; the UI shows it as calculated only if every one was
+    computed. A statement that resolves to no calculation keeps no id and the UI shows it as
+    unverified. Missing-data and conflict warnings are added as ``missing_evidence``
     and ``contradiction`` statements.
     """
     by_citation = calculation_by_citation or {}
@@ -1168,27 +1173,49 @@ def answer_blocks(
             continue
         cited = [labels[n] for n in dict.fromkeys(numbers) if n in labels]
         calculation_id = None
+        linked: list[str] = []
         if kind == "calculation":
             calculation_id = next((cid for prefix, cid in calculation_ids.items() if text.startswith(prefix)), None)
-            if calculation_id is None and _has_figure(text):
+            if calculation_id is not None:
+                linked = [calculation_id]
+            elif _has_figure(text):
                 # A model sentence states a calculated value only if it carries a figure: "Eastman's
                 # net income for fiscal year 2025 is not provided in the evidence [3]" citing another
                 # issuer's calculation was shown with that calculation's value (live acceptance
                 # 2026-11-30, L05). Without a figure it keeps no id and the UI shows it as unverified.
-                linked = {by_citation[n] for n in numbers if n in by_citation}
-                calculation_id = linked.pop() if len(linked) == 1 else None
+                # A sentence comparing issuers or metrics cites one calculation each ("Dow's revenue was
+                # USD 39,968.0 million and Eastman's USD 8,752.0 million [1][2]", live 2026-12-02): it
+                # carries all of them (contract 1.3.0) and the UI checks every one; ``calculation_id``
+                # stays for a statement that cites exactly one.
+                linked = list(dict.fromkeys(by_citation[n] for n in numbers if n in by_citation))
+                calculation_id = linked[0] if len(linked) == 1 else None
         blocks.append(
             wr.AnswerBlock(
                 kind=kind,
                 text=clip(text, 2000) or text,
                 citation_labels=cited if kind != "interpretation" else [],
                 calculation_id=calculation_id,
+                calculation_ids=linked[:12],
             )
         )
+    # Issuers whose missing metric the Limitations already state, specifically: an engine line for a
+    # result without a value ("<metric>, <issuer>, <period>: not available: ..."). The engine's generic
+    # FACTS_MISSING warning ("Reported XBRL values needed for this metric are not available ...") then
+    # adds nothing but a second, vaguer card that names no metric (live acceptance 2026-12-02, Dow).
+    issuer_by_calc = {str(r.calc_id): r.issuer_id for r in envelope.calculations}
+    specific = {
+        cik_by_issuer.get(issuer_by_calc.get(cid))  # type: ignore[arg-type]
+        for kind, sentence in statements
+        if kind == "missing_evidence"
+        for prefix, cid in calculation_ids.items()
+        if sentence.startswith(prefix)
+    } - {None}
     stated: set[tuple[str, str, str | None]] = set()
     for warning in envelope.warnings:
         code = warning.code.value.upper()
         cik = cik_by_issuer.get(warning.issuer_id) if warning.issuer_id else None
+        if warning.code is WarningCode.FACTS_MISSING and warning.message == _GENERIC_FACTS_MISSING and cik in specific:
+            continue
         warning_kind: Literal["contradiction", "missing_evidence"] | None = (
             "contradiction" if code.endswith("CONFLICT") or "CONFLICTING" in code
             else "missing_evidence" if "MISSING" in code

@@ -82,6 +82,9 @@ class RunContext:
     packed_labels: list[str] = field(default_factory=list)
     excluded_labels: list[str] = field(default_factory=list)
     sentence_parts: dict[int, SentencePart] = field(default_factory=dict)
+    # calculations whose engine line is already a (validated) sentence of an engine-only answer
+    # (``cii.agents.nodes.critic``): ``compose_completed`` does not repeat their engine line
+    engine_only_calc_ids: set[str] = field(default_factory=set)
     prompt_versions: dict[str, str] = field(default_factory=dict)
     token_usage: dict[str, dict[str, Any]] = field(default_factory=dict)
     model_id: str | None = None

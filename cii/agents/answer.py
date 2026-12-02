@@ -26,6 +26,7 @@ import logging
 import re
 from collections.abc import Mapping, Sequence
 from datetime import date
+from decimal import ROUND_HALF_UP, Decimal
 from uuid import UUID
 
 from cii.agents.drafts import sentence_with_labels
@@ -44,7 +45,14 @@ from cii.contracts.agent import (
 from cii.contracts.calc import CalculationResult
 from cii.contracts.calc_labels import SUBSTITUTES, lacks_operating_income, result_label
 from cii.contracts.citations import Citation, DraftSentence
-from cii.contracts.enums import CalcStatus, ErrorCode, EvidenceKind, PolicyDecision, RunStatus
+from cii.contracts.enums import (
+    CalcStatus,
+    ErrorCode,
+    EvidenceKind,
+    PolicyDecision,
+    RunStatus,
+    WarningCode,
+)
 from cii.contracts.errors import ErrorPayload
 from cii.contracts.retrieval import EvidenceItem
 
@@ -238,8 +246,60 @@ def _value_text(calc: CalculationResult) -> str:
     return f"unavailable ({calc.status.value.replace('_', ' ')}: {detail})"
 
 
+def _usd_millions(value: Decimal) -> str:
+    """``USD -2,444.0 million``: the engine's ``currency_millions`` display (``cii.finance.rounding``,
+    which this module may not import), for an input value quoted in a limitation."""
+    shown = (value / Decimal(1_000_000)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+    return f"USD {shown.copy_abs() if shown.is_zero() else shown:,f} million"
+
+
+def _not_meaningful_text(calc: CalculationResult) -> str | None:
+    """Why a ratio is "not meaningful", naming its denominator and the reported value that makes it so.
+
+    The engine stops a ``denominator_positive`` ratio at a zero (``CALC_DIVISION_BY_ZERO``) or negative
+    (``CALC_NOT_MEANINGFUL`` + ``NEGATIVE_DENOMINATOR`` with the denominator's roles) denominator. The
+    answer used to say only "a metric is not meaningful for this issuer" (Celanese cash conversion,
+    2026-12-02), which does not tell the reader that the base was negative, nor what it was. Values come
+    from the trace's selected facts, never from the model.
+    """
+    if calc.status is not CalcStatus.not_meaningful:
+        return None
+    reasons = set(calc.reasons or calc.trace.reasons)
+    roles: list[str] = []
+    for warning in [*calc.warnings, *calc.trace.warnings]:
+        if warning.code is WarningCode.NEGATIVE_DENOMINATOR:
+            roles = [role for role in str(warning.details.get("denominator", "")).split(",") if role]
+            break
+    inputs = {item.role: item for item in calc.trace.inputs}
+    parts: list[str] = []
+    for role in roles:
+        item = inputs.get(role)
+        if item is None:
+            continue
+        name = (item.concept_group or item.input_metric_id or role).replace("_", " ")
+        if item.fact is not None:
+            amount = (
+                _usd_millions(item.fact.value_numeric)
+                if item.fact.unit == "USD"
+                else f"{item.fact.value_numeric:f} {item.fact.unit}"
+            )
+            parts.append(f"{name} ({item.fact.taxonomy}:{item.fact.tag}, {amount})")
+        else:
+            parts.append(name)
+    if ErrorCode.CALC_DIVISION_BY_ZERO in reasons:
+        subject = f"its denominator, {', '.join(parts)}," if parts else "its denominator"
+        return f"not meaningful: {subject} is zero for this period, so the ratio is not calculated"
+    if roles:
+        subject = f"its denominator, {', '.join(parts)}," if parts else "its denominator"
+        return f"not meaningful: {subject} is negative for this period, so the ratio is not calculated"
+    return None
+
+
 def _unavailable_text(calc: CalculationResult) -> str:
     """Why an engine result has no value, in words (deterministic; never model text)."""
+    not_meaningful = _not_meaningful_text(calc)
+    if not_meaningful is not None:
+        return not_meaningful
     missing_groups = {i.concept_group for i in calc.trace.inputs if i.fact is None and i.concept_group}
     if "operating_income" in missing_groups:
         return (
@@ -254,6 +314,25 @@ def _unavailable_text(calc: CalculationResult) -> str:
         )
     reasons = [_REASONS.get(code, code.value) for code in calc.reasons or calc.trace.reasons]
     return "not available: " + ("; ".join(reasons) or "no value was computed")
+
+
+def issuer_names(state: AgentState, run: RunContext) -> dict[UUID, str]:
+    """Issuer display names of a run: the scope, then the catalogue entries it loaded."""
+    names = {ref.issuer_id: ref.name for ref in state.scope}
+    names.update({k: v.issuer.name for k, v in run.entries.items()})
+    return names
+
+
+def engine_line(calc: CalculationResult, metric_names: Mapping[str, str], names: Mapping[UUID, str]) -> str:
+    """The deterministic line of an engine result with a value: "<metric>, <issuer>, <period>: <value>
+    (calculated by the CII engine; ...)". Its opening is how the public API finds the calculation
+    behind the line (``cii.api.public_v1.router``), so it is written in one place."""
+    label = result_label(calc, metric_names.get(calc.metric_id, calc.metric_id))
+    issuer = names.get(calc.issuer_id, "issuer")
+    return (
+        f"{label}, {issuer}, {calc.period_label}: {_value_text(calc)} "
+        "(calculated by the CII engine; see the calculation trace)"
+    )
 
 
 def _first_use_numbers(
@@ -294,8 +373,7 @@ def compose_completed(
         (s.model_copy(update={"labels": [l for l in s.labels if l in by_label]}), part)
         for s, part in ordered
     ]
-    names = {ref.issuer_id: ref.name for ref in state.scope}
-    names.update({k: v.issuer.name for k, v in run.entries.items()})
+    names = issuer_names(state, run)
     guard = IssuerNameGuard(names.values())
     checked: list[tuple[DraftSentence, SentencePart]] = []
     for sentence, part in ordered:
@@ -346,10 +424,9 @@ def compose_completed(
                 )
             unavailable.append(text)
             continue
-        calc_lines.append(
-            f"- {label}, {issuer}, {calc.period_label}: {_value_text(calc)} "
-            "(calculated by the CII engine; see the calculation trace)"
-        )
+        if str(calc.calc_id) in run.engine_only_calc_ids:
+            continue  # already a cited sentence of this engine-only answer
+        calc_lines.append(f"- {engine_line(calc, metric_names, names)}")
     if calc_lines:
         sections.append("**Calculated metrics**\n\n" + "\n".join(calc_lines))
     interpretation = [_render_sentence(s, numbers) for s, part in ordered if part == "interpretation"]

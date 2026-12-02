@@ -197,8 +197,12 @@ def extract_numbers(text: str, *, exclude_identifiers: bool = True) -> list[Numb
                 and "," not in match.group("num")
                 and token.decimals == 0
             )
-            if before[-1:].isalnum() or before.endswith(("-", "/")):
+            hyphen_joined = before.endswith("-") and before[-2:-1].isalnum()
+            if before[-1:].isalnum() or before.endswith("/") or hyphen_joined:
                 continue  # part of an identifier such as "EX-99" or "Rule 12b-25"
+            # A hyphen after a space, a bracket or nothing is a minus sign: "a pre-tax margin of -6.3%",
+            # "net income of -2,444.0 million". Skipping those (live acceptance 2026-12-02) left every
+            # negative figure the model wrote unchecked by V6; the magnitude is checked, as for any figure.
             if after[:1].isalpha() or (after[:1] == "-" and after[1:2].isalpha()):
                 continue  # form names and ordinals: "10-K", "2nd"
             if plain and 1900 <= token.value <= 2099 and len(match.group("num")) == 4:

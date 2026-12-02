@@ -59,3 +59,13 @@ def test_dates_and_relative_time():
 
 def test_fmt_bytes():
     assert fmt_bytes(512) == "512 B" and fmt_bytes(2048) == "2.0 KB" and fmt_bytes(5 * 1024 * 1024) == "5.0 MB"
+
+
+def test_fmt_exact_shows_a_reported_value_as_filed():
+    """The calculation inputs table showed SEC values rounded ("$8.8B" for 8,752,000,000, 2026-12-02)."""
+    from app.components.format import fmt_exact
+
+    assert fmt_exact("8752000000") == "8,752,000,000"
+    assert fmt_exact("-2511000000") == "-2,511,000,000"
+    assert fmt_exact("4.14") == "4.14"
+    assert fmt_exact(None) == EM_DASH

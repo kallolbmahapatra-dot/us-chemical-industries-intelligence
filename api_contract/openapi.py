@@ -21,7 +21,10 @@ DESCRIPTION = """\
 HTTP/JSON contract between the CII Streamlit UI and the CII backend.
 
 **Status: APPROVED BASELINE under ADR-0018** (v1.0.0 accepted by the owner; v1.1.0 adds only the ADR-0018 session
-amendment, the documented HTTP 422 validation responses and the optional `Capabilities.max_selected_issuers`). The
+amendment, the documented HTTP 422 validation responses and the optional `Capabilities.max_selected_issuers`;
+v1.2.0 the enforced selection and comparison caps, `ServiceLimits.queries_per_hour` and
+`Capabilities.conversation_context`; v1.3.0 the optional `AnswerBlock.calculation_ids`, every calculation a statement
+that compares issuers or metrics cites). The
 UI-proposed route set, schemas, success and error envelopes, provenance metadata and typed research-answer shape are
 canonical for public API v1. The models and route table live in the neutral `api_contract` package, which both the
 UI client and the backend router (`cii.api.public_v1`) import; this file is generated from it by

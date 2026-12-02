@@ -9,9 +9,9 @@ from __future__ import annotations
 
 from datetime import date, datetime
 from enum import StrEnum
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, StringConstraints, model_validator
 
 from .common import (
     CIK,
@@ -262,6 +262,13 @@ class AnswerBlock(ApiModel):
     text: str = Field(max_length=2000, description="Plain text; the UI escapes it and never renders HTML.")
     citation_labels: list[EvidenceLabel] = Field(default_factory=list)
     calculation_id: str | None = Field(default=None, max_length=64)
+    calculation_ids: list[Annotated[str, StringConstraints(max_length=64)]] = Field(
+        default_factory=list,
+        max_length=12,
+        description="Contract 1.3.0: every engine result a calculated statement cites, in citation order. A "
+        "statement that compares issuers or metrics cites several; `calculation_id` is set only when it cites "
+        "exactly one. The UI shows the statement as calculated only if every one of them was computed.",
+    )
     cik: CIK | None = None
 
 

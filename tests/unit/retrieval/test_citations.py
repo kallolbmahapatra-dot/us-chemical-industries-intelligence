@@ -466,3 +466,25 @@ def test_number_extraction_excludes_years_and_identifiers() -> None:
         "12% and 1.4x."
     )
     assert [t.raw for t in tokens] == ["$3.5 million", "12%", "1.4x"]
+
+
+def test_a_figure_with_a_minus_sign_is_extracted_but_an_identifier_hyphen_is_not() -> None:
+    """Live acceptance 2026-12-02: "a pretax margin of -6.3%" and "-2,444.0 million" were read as parts of an
+    identifier ("EX-99") and skipped, so V6 never checked a negative figure the model wrote."""
+    tokens = extract_numbers("Pre-tax margin of -6.3% and net income of -2,444.0 million (-1.4%); growth -9.7%.")
+    assert [(t.raw, t.value) for t in tokens] == [
+        ("6.3%", Decimal("6.3")), ("2,444.0 million", Decimal("2444.0")), ("1.4%", Decimal("1.4")), ("9.7%", Decimal("9.7")),
+    ]
+    assert extract_numbers("Exhibit EX-99, Rule 12b-25, COVID-19 and fiscal 2024-2025 ranges") == []
+
+
+def test_v6_checks_a_negative_figure_against_the_calculation_it_cites() -> None:
+    env = Env()
+    calc = calculation(env.filing, value="-0.0628", display="-6.3%")
+    items = [EvidenceItem(label="E1", kind=EvidenceKind.calculation, calculation=calc)]
+    good = env.run("The pre-tax margin was -6.3% in FY2025 [E1].", items, calculations=[calc])
+    assert good.unsupported_numbers == []
+    assert good.citations[0].validation.status is CitationValidationStatus.valid
+    wrong = env.run("The pre-tax margin was -9.9% in FY2025 [E1].", items, calculations=[calc])
+    assert wrong.unsupported_numbers == ["9.9%"]
+    assert wrong.citations[0].validation.status is CitationValidationStatus.invalid

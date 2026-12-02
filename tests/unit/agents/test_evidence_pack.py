@@ -57,3 +57,22 @@ def test_best_sentences_prefers_query_terms_and_keeps_order() -> None:
     # each sentence costs 8 estimated tokens plus 4 for its separator (estimate_tokens counts symbols)
     assert best_sentences(text, "feedstock costs", 24) == f"Feedstock costs rose sharply.{ELLIPSIS}Feedstock supply tightened."
     assert best_sentences(text, "feedstock costs", 12) == "Feedstock costs rose sharply."
+
+
+def test_a_comparisons_budget_reaches_every_issuer_before_a_second_passage_of_any() -> None:
+    """Live acceptance 2026-12-02 (Scenario 5, turn 5): Dow's passages came first and used the budget, so the
+    comparison's evidence cited Dow alone. Round-robin: each issuer's best passage is packed first."""
+    long = "x " * 600
+    items = [ev("E1", long), ev("E2", long), ev("E3", long), ev("E4", "LyondellBasell text.", ref=LYB)]
+    result = pack(items, question="q", budget_total=1500, reserve_output=500, fixed_tokens=100, issuer_names=NAMES)
+    assert "E4" in result.packed and "E1" in result.packed
+    assert "E4" not in result.dropped
+    # the prompt keeps the arrival order
+    assert result.evidence_text.index("<<EVIDENCE E1") < result.evidence_text.index("<<EVIDENCE E4")
+
+
+def test_a_single_issuers_passages_keep_their_rank_order() -> None:
+    long = "x " * 600
+    items = [ev("E1", long), ev("E2", long), ev("E3", "Short.")]
+    result = pack(items, question="q", budget_total=1500, reserve_output=500, fixed_tokens=100, issuer_names=NAMES)
+    assert result.packed[0] == "E1"

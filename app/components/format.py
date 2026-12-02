@@ -97,6 +97,12 @@ def fmt_metric(value: str | None, unit: str | None, *, currency: str | None = "U
     return _signed(v, f"{abs(v).quantize(Decimal(1), rounding=ROUND_HALF_UP):,}")
 
 
+def fmt_exact(value: str | None) -> str:
+    """A reported value exactly as filed, with thousands separators ("8,752,000,000", "-2.34")."""
+    v = to_decimal(value)
+    return EM_DASH if v is None else f"{v:,f}"
+
+
 def fmt_int(n: int | None) -> str:
     return EM_DASH if n is None else f"{n:,}"
 

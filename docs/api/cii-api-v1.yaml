@@ -3,40 +3,42 @@
 openapi: 3.1.0
 info:
   title: CII API
-  version: 1.2.0
+  version: 1.3.0
   summary: Chemical Industries Intelligence — canonical public UI/backend contract
   description: "HTTP/JSON contract between the CII Streamlit UI and the CII backend.\n\n**Status: APPROVED BASELINE\
     \ under ADR-0018** (v1.0.0 accepted by the owner; v1.1.0 adds only the ADR-0018 session\namendment, the documented\
-    \ HTTP 422 validation responses and the optional `Capabilities.max_selected_issuers`). The\nUI-proposed route\
-    \ set, schemas, success and error envelopes, provenance metadata and typed research-answer shape are\ncanonical\
-    \ for public API v1. The models and route table live in the neutral `api_contract` package, which both the\n\
-    UI client and the backend router (`cii.api.public_v1`) import; this file is generated from it by\n`python tools/export_openapi.py`.\n\
-    \nRules the contract encodes:\n\n* **Envelope.** Every success is `{\"meta\": ResponseMeta, \"data\": ...}`.\
-    \ `meta.provenance` is `live`, `cached`\n  or `demo_fixture`; the UI shows it on every page. A value that is\
-    \ unknown is `unavailable`, never zero.\n* **No UI arithmetic.** Money, ratios, growth and margins are computed\
-    \ by the backend's deterministic finance\n  engine and sent as decimal *strings*. Percent values are percentage\
-    \ points (\"24.31\" = 24.31 %). Every computed\n  value carries the filing it came from; a value that cannot\
-    \ be computed is `null` with a reason.\n* **Evidence classes.** A research answer is a list of typed blocks:\
-    \ `fact` (supported by cited filing text),\n  `calculation` (a deterministic result), `interpretation` (model-generated),\
-    \ `missing_evidence` and\n  `contradiction`. A `fact` block without a resolvable citation is displayed as unverified.\n\
-    * **Anonymous access (ADR-0017 D-01, ADR-0018).** No login. A visitor creates an anonymous session, accepts\
-    \ the\n  current advisory version with `POST /sessions/current/advisory-acceptance`, and sends the opaque bearer\
-    \ token\n  only in the `X-CII-Session` header: never in a URL, path or query string. Rate-limit refusals are\
-    \ HTTP 429 with\n  `Retry-After` and `error.retry_after_seconds`.\n* **Errors.** `{\"error\": {code, message,\
-    \ retryable, retry_after_seconds, request_id, details}}`. `message` is safe\n  to show verbatim: it never contains\
-    \ credentials, hosts, stack traces, submitted values or upstream response\n  bodies. Validation errors are HTTP\
-    \ 422 (`VALIDATION_ERROR`). `code` is an open vocabulary (baseline `ErrorCode`\n  values such as `LLM_TIMEOUT`,\
-    \ `INDEX_NOT_READY`, `SESSION_RATE_LIMITED`, plus the API-level codes `NOT_FOUND`,\n  `VALIDATION_ERROR`, `ADVISORY_REQUIRED`,\
-    \ `SESSION_EXPIRED`, `RATE_LIMITED`, `SERVICE_UNAVAILABLE`).\n* **Research is asynchronous.** `POST /research/queries`\
-    \ returns 202 with a query id; the UI polls\n  `GET /research/queries/{query_id}` no faster than `poll_after_ms`\
-    \ and stops at `deadline_seconds`. Server-sent\n  events are an optional backend extension and not part of v1.\n\
-    * **Unresolved product values (not inferred).** A3 (`capex_to_revenue_fy`), A4 (numeric comparison thresholds\
-    \ and\n  FX policy) and A6 (session TTL and rate-limit values) remain owner decisions; the visitor advisory\
-    \ stays `draft`\n  until provider logging and retention are verified (A5); section excerpts use real stored\
-    \ section ids (A7).\n* **No secrets or provider details.** Nothing in this API exposes API keys, provider URLs,\
-    \ certificates,\n  connection strings or administrative configuration. Route order: `/issuers/facets` is a literal\
-    \ and must be\n  matched before `/issuers/{cik}`.\n* **Identifiers.** CIK is the canonical issuer key (10 digits);\
-    \ tickers are dated aliases.\n"
+    \ HTTP 422 validation responses and the optional `Capabilities.max_selected_issuers`;\nv1.2.0 the enforced selection\
+    \ and comparison caps, `ServiceLimits.queries_per_hour` and\n`Capabilities.conversation_context`; v1.3.0 the\
+    \ optional `AnswerBlock.calculation_ids`, every calculation a statement\nthat compares issuers or metrics cites).\
+    \ The\nUI-proposed route set, schemas, success and error envelopes, provenance metadata and typed research-answer\
+    \ shape are\ncanonical for public API v1. The models and route table live in the neutral `api_contract` package,\
+    \ which both the\nUI client and the backend router (`cii.api.public_v1`) import; this file is generated from\
+    \ it by\n`python tools/export_openapi.py`.\n\nRules the contract encodes:\n\n* **Envelope.** Every success is\
+    \ `{\"meta\": ResponseMeta, \"data\": ...}`. `meta.provenance` is `live`, `cached`\n  or `demo_fixture`; the\
+    \ UI shows it on every page. A value that is unknown is `unavailable`, never zero.\n* **No UI arithmetic.**\
+    \ Money, ratios, growth and margins are computed by the backend's deterministic finance\n  engine and sent as\
+    \ decimal *strings*. Percent values are percentage points (\"24.31\" = 24.31 %). Every computed\n  value carries\
+    \ the filing it came from; a value that cannot be computed is `null` with a reason.\n* **Evidence classes.**\
+    \ A research answer is a list of typed blocks: `fact` (supported by cited filing text),\n  `calculation` (a\
+    \ deterministic result), `interpretation` (model-generated), `missing_evidence` and\n  `contradiction`. A `fact`\
+    \ block without a resolvable citation is displayed as unverified.\n* **Anonymous access (ADR-0017 D-01, ADR-0018).**\
+    \ No login. A visitor creates an anonymous session, accepts the\n  current advisory version with `POST /sessions/current/advisory-acceptance`,\
+    \ and sends the opaque bearer token\n  only in the `X-CII-Session` header: never in a URL, path or query string.\
+    \ Rate-limit refusals are HTTP 429 with\n  `Retry-After` and `error.retry_after_seconds`.\n* **Errors.** `{\"\
+    error\": {code, message, retryable, retry_after_seconds, request_id, details}}`. `message` is safe\n  to show\
+    \ verbatim: it never contains credentials, hosts, stack traces, submitted values or upstream response\n  bodies.\
+    \ Validation errors are HTTP 422 (`VALIDATION_ERROR`). `code` is an open vocabulary (baseline `ErrorCode`\n\
+    \  values such as `LLM_TIMEOUT`, `INDEX_NOT_READY`, `SESSION_RATE_LIMITED`, plus the API-level codes `NOT_FOUND`,\n\
+    \  `VALIDATION_ERROR`, `ADVISORY_REQUIRED`, `SESSION_EXPIRED`, `RATE_LIMITED`, `SERVICE_UNAVAILABLE`).\n* **Research\
+    \ is asynchronous.** `POST /research/queries` returns 202 with a query id; the UI polls\n  `GET /research/queries/{query_id}`\
+    \ no faster than `poll_after_ms` and stops at `deadline_seconds`. Server-sent\n  events are an optional backend\
+    \ extension and not part of v1.\n* **Unresolved product values (not inferred).** A3 (`capex_to_revenue_fy`),\
+    \ A4 (numeric comparison thresholds and\n  FX policy) and A6 (session TTL and rate-limit values) remain owner\
+    \ decisions; the visitor advisory stays `draft`\n  until provider logging and retention are verified (A5); section\
+    \ excerpts use real stored section ids (A7).\n* **No secrets or provider details.** Nothing in this API exposes\
+    \ API keys, provider URLs, certificates,\n  connection strings or administrative configuration. Route order:\
+    \ `/issuers/facets` is a literal and must be\n  matched before `/issuers/{cik}`.\n* **Identifiers.** CIK is\
+    \ the canonical issuer key (10 digits); tickers are dated aliases.\n"
 servers:
 - url: /api/v1
   description: Relative to the backend origin (CII_API_BASE_URL).
@@ -1384,6 +1386,16 @@ components:
           - type: 'null'
           default: null
           title: Calculation Id
+        calculation_ids:
+          description: 'Contract 1.3.0: every engine result a calculated statement cites, in citation order. A statement
+            that compares issuers or metrics cites several; `calculation_id` is set only when it cites exactly one.
+            The UI shows the statement as calculated only if every one of them was computed.'
+          items:
+            maxLength: 64
+            type: string
+          maxItems: 12
+          title: Calculation Ids
+          type: array
         cik:
           anyOf:
           - pattern: ^[0-9]{10}$
