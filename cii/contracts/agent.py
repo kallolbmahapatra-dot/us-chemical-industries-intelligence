@@ -39,7 +39,7 @@ from cii.contracts.enums import (
     ToolName,
 )
 from cii.contracts.ids import CIK, Sha256
-from cii.contracts.issuer import IssuerMention, IssuerRef
+from cii.contracts.issuer import IssuerMention, IssuerRef, RegistrantMention
 from cii.contracts.retrieval import EvidenceItem
 
 # Session selection limit: chat_session CHECK (cardinality(selected_issuer_ids) <= 5), D-35.
@@ -287,6 +287,8 @@ class PolicyContext(ContractModel):
     input_check: InputCheck
     scope: list[IssuerRef] = Field(max_length=INDUSTRY_SCOPE_MAX_ISSUERS)
     mentions: list[IssuerMention] = Field(default_factory=list)
+    # 2026-12-02: companies named that are SEC registrants outside the catalogue
+    external_mentions: list[RegistrantMention] = Field(default_factory=list)
 
 
 class OutputContext(ContractModel):

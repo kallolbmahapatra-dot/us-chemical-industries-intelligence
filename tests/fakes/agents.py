@@ -733,6 +733,7 @@ class Harness:
     registry: FakeRegistry = field(default_factory=FakeRegistry)
     # issuer -> the issuer representing its company (confirmed same-company relationships)
     companies: dict[UUID, UUID] = field(default_factory=dict)
+    registrants: Any = None  # a RegistrantDirectory (SEC registrants outside the catalogue), or None
 
     def __post_init__(self) -> None:
         self.clock = FixedClock(T0)
@@ -762,6 +763,7 @@ class Harness:
             clock=self.clock,
             config=self.config,
             keyword_map=KEYWORD_MAP,
+            registrants=self.registrants,
             call_runner=InlineCallRunner(),
             sleep=self.sleeps.append,
         )

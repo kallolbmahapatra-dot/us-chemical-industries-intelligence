@@ -206,6 +206,21 @@ class IssuerMention(ContractModel):
     char_end: int = Field(gt=0)
 
 
+class RegistrantMention(ContractModel):
+    """A company named in user text that is an SEC registrant outside the CII catalogue (2026-12-02).
+
+    Recognised from SEC's registrant list (``config/sec_registrants.v1.json``), never by a model. It is
+    a name only: CII holds no filings or financial data for it.
+    """
+
+    cik: CIK
+    name: str = Field(max_length=200)
+    tickers: list[str] = Field(default_factory=list, max_length=12)
+    matched_text: str = Field(max_length=200)
+    char_start: int = Field(ge=0)
+    char_end: int = Field(gt=0)
+
+
 class DiscoverySource(ContractModel):
     """Where a discovery run reads candidates from (``discovery_run.source_kind``)."""
 
@@ -271,6 +286,7 @@ __all__ = [
     "IssuerSnapshot",
     "ManualDecisionCommand",
     "NameAlias",
+    "RegistrantMention",
     "ResearchReadiness",
     "ReviewImportSummary",
     "RuleTraceEntry",

@@ -28,6 +28,7 @@ from cii.contracts.issuer import (
     IssuerMention,
     IssuerSnapshot,
     ManualDecisionCommand,
+    RegistrantMention,
     ReviewImportSummary,
 )
 
@@ -80,6 +81,20 @@ class AvailabilityService(Protocol):
 
 
 @runtime_checkable
+class RegistrantDirectory(Protocol):
+    """SEC registrants outside the CII catalogue named in a question (2026-12-02).
+
+    Deterministic name and ticker matching over SEC's registrant list; never a model call, never a
+    request to SEC. Used to answer "outside CII's scope" instead of treating "What was Apple's revenue?"
+    as an industry-wide question.
+    """
+
+    def find(self, text: str) -> list[RegistrantMention]:
+        """Registrants named in ``text`` that the catalogue does not hold, longest name first per span."""
+        ...
+
+
+@runtime_checkable
 class CatalogueQuery(Protocol):
     """Read side used by the facades and the agent tools."""
 
@@ -124,4 +139,10 @@ class CatalogueQuery(Protocol):
         ...
 
 
-__all__ = ["AvailabilityService", "CatalogueQuery", "DiscoveryService", "EligibilityService"]
+__all__ = [
+    "AvailabilityService",
+    "CatalogueQuery",
+    "DiscoveryService",
+    "EligibilityService",
+    "RegistrantDirectory",
+]

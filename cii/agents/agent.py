@@ -49,7 +49,7 @@ from cii.agents.repo import QueryRunRepository
 from cii.agents.runtime import CURRENT_RUN, ProgressEmitter, RunContext
 from cii.agents.tools.base import CallRunner, Dispatcher, ThreadedCallRunner
 from cii.agents.tools.context import ToolDeps
-from cii.catalogue.api import CatalogueQuery
+from cii.catalogue.api import CatalogueQuery, RegistrantDirectory
 from cii.contracts.agent import (
     DISCLAIMER,
     QUESTION_MAX_CHARS,
@@ -102,6 +102,7 @@ class ResearchAgentImpl:
         prompts: PromptLibrary | None = None,
         templates: RefusalTemplates | None = None,
         keyword_map: Mapping[str, Sequence[str]] | None = None,
+        registrants: RegistrantDirectory | None = None,
         call_runner: CallRunner | None = None,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
@@ -128,6 +129,7 @@ class ResearchAgentImpl:
             citation_validator=citation_validator,
             facts=facts,
             periods=periods,
+            registrants=registrants,
         )
         self._services = AgentServices(
             tools=tools,

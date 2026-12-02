@@ -38,7 +38,7 @@ from cii.contracts.agent import SELECTION_MAX_ISSUERS, AgentState, InputCheck
 from cii.contracts.app_views import ProgressStage
 from cii.contracts.enums import ErrorCode, RunStatus
 from cii.contracts.errors import CIIError
-from cii.contracts.issuer import CatalogueEntry, IssuerMention, IssuerRef
+from cii.contracts.issuer import CatalogueEntry, IssuerMention, IssuerRef, RegistrantMention
 
 _INPUT_TEMPLATES = {
     ErrorCode.INPUT_EMPTY: "input_empty",
@@ -84,6 +84,27 @@ def _named_entries(services: AgentServices, mentions: list[IssuerMention]) -> li
             return []
         entries.append(entry)
     return entries
+
+
+def _outside_registrants(services: AgentServices, text: str) -> list[RegistrantMention]:
+    """SEC registrants outside the catalogue named in ``text`` (none without a directory)."""
+    directory = services.tools.registrants
+    if directory is None:
+        return []
+    try:
+        return directory.find(text)
+    except (CIIError, ValueError, OSError):
+        return []  # recognition is an aid: without it the question is handled as before
+
+
+def _inside_a_longer_name(mention: IssuerMention, outside: list[RegistrantMention]) -> bool:
+    size = mention.char_end - mention.char_start
+    return any(
+        other.char_start <= mention.char_start
+        and mention.char_end <= other.char_end
+        and other.char_end - other.char_start > size
+        for other in outside
+    )
 
 
 def _research_ready(services: AgentServices, refs: list[IssuerRef]) -> list[CatalogueEntry]:
@@ -155,13 +176,20 @@ def make_ingress(check: InputCheck) -> Any:
             run.mentions = services.tools.catalogue.resolve_mentions(check.normalized_text, [])
         except CIIError:
             run.mentions = []
+        run.external_mentions = _outside_registrants(services, check.normalized_text)
+        if run.external_mentions:
+            # "Eastman Kodak" is the registrant named, not the catalogue's "Eastman" inside it
+            run.mentions = [
+                mention for mention in run.mentions if not _inside_a_longer_name(mention, run.external_mentions)
+            ]
         if not entries:
             entries = _named_entries(services, run.mentions)
             # a company named but not adoptable (ambiguous, not research-ready) is never replaced by
             # the previous answer's company: the scope policy asks which one is meant
+            # nor by it when the question names a company outside the catalogue ("What about Apple?")
             inherited = (
                 inherited_targets(check.normalized_text, run.conversation, [entry.issuer for entry in entries])
-                if entries or not run.mentions
+                if (entries or not run.mentions) and not (run.external_mentions and not entries)
                 else []
             )
             if inherited:

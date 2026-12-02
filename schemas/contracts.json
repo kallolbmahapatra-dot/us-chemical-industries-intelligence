@@ -8354,11 +8354,66 @@
           ],
           "title": "PiiFinding",
           "type": "object"
+        },
+        "RegistrantMention": {
+          "additionalProperties": false,
+          "description": "A company named in user text that is an SEC registrant outside the CII catalogue (2026-12-02).\n\nRecognised from SEC's registrant list (``config/sec_registrants.v1.json``), never by a model. It is\na name only: CII holds no filings or financial data for it.",
+          "properties": {
+            "char_end": {
+              "exclusiveMinimum": 0,
+              "title": "Char End",
+              "type": "integer"
+            },
+            "char_start": {
+              "minimum": 0,
+              "title": "Char Start",
+              "type": "integer"
+            },
+            "cik": {
+              "pattern": "^[0-9]{10}$",
+              "title": "Cik",
+              "type": "string"
+            },
+            "matched_text": {
+              "maxLength": 200,
+              "title": "Matched Text",
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 200,
+              "title": "Name",
+              "type": "string"
+            },
+            "tickers": {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 12,
+              "title": "Tickers",
+              "type": "array"
+            }
+          },
+          "required": [
+            "cik",
+            "name",
+            "matched_text",
+            "char_start",
+            "char_end"
+          ],
+          "title": "RegistrantMention",
+          "type": "object"
         }
       },
       "additionalProperties": false,
       "description": "What ``ScopePolicy.decide`` reads besides the text (I §4.1: ``input_check``, ``scope``).",
       "properties": {
+        "external_mentions": {
+          "items": {
+            "$ref": "#/$defs/RegistrantMention"
+          },
+          "title": "External Mentions",
+          "type": "array"
+        },
         "input_check": {
           "$ref": "#/$defs/InputCheck"
         },
@@ -32480,6 +32535,54 @@
         "last_observed_at"
       ],
       "title": "NameAlias",
+      "type": "object"
+    },
+    "issuer.RegistrantMention": {
+      "additionalProperties": false,
+      "description": "A company named in user text that is an SEC registrant outside the CII catalogue (2026-12-02).\n\nRecognised from SEC's registrant list (``config/sec_registrants.v1.json``), never by a model. It is\na name only: CII holds no filings or financial data for it.",
+      "properties": {
+        "char_end": {
+          "exclusiveMinimum": 0,
+          "title": "Char End",
+          "type": "integer"
+        },
+        "char_start": {
+          "minimum": 0,
+          "title": "Char Start",
+          "type": "integer"
+        },
+        "cik": {
+          "pattern": "^[0-9]{10}$",
+          "title": "Cik",
+          "type": "string"
+        },
+        "matched_text": {
+          "maxLength": 200,
+          "title": "Matched Text",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 200,
+          "title": "Name",
+          "type": "string"
+        },
+        "tickers": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 12,
+          "title": "Tickers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "cik",
+        "name",
+        "matched_text",
+        "char_start",
+        "char_end"
+      ],
+      "title": "RegistrantMention",
       "type": "object"
     },
     "issuer.ReviewImportSummary": {

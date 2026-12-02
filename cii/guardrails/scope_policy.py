@@ -12,6 +12,9 @@ Rule order, first decisive rule wins:
    removed, then ``allow`` with the ``policy_note_injection`` note;
 2. investment-advice requests: ``refuse_investment_advice``;
 3. clearly unrelated requests with no domain signal: ``refuse_out_of_domain``;
+3a. a company that is an SEC registrant outside the catalogue, named without any catalogued issuer:
+   ``refuse_out_of_domain`` with ``issuer_outside_scope`` (named next to a catalogued issuer: ``allow``
+   with ``policy_note_outside_scope`` after rule 4);
 4. a name several catalogued companies share that the selection does not settle, a named issuer
    outside the research-ready scope (``clarify_named_not_selected`` when something is selected), or
    a question about one unnamed company ("the company") with nothing in scope: ``clarify``. A question with nothing selected that names no issuer is
@@ -124,9 +127,21 @@ class RulesScopePolicy:
         ):
             return _result(PolicyDecision.refuse_out_of_domain, ["domain.unrelated"], "out_of_domain")
 
+        if ctx.external_mentions and not ctx.mentions and not catalogue:
+            # "What was Apple's revenue?": a company CII does not cover, not an industry question
+            return _result(
+                PolicyDecision.refuse_out_of_domain,
+                ["scope.registrant_outside_catalogue"],
+                "issuer_outside_scope",
+            )
         clarify = self._clarify(text, ctx, industry=industry, catalogue=catalogue, help_request=help_request)
         if clarify is not None:
             return clarify
+        if ctx.external_mentions:
+            # a covered company named next to one CII does not cover: answer the first, say so for the other
+            return _result(
+                PolicyDecision.allow, ["scope.registrant_outside_catalogue.partial"], "policy_note_outside_scope"
+            )
 
         if patterns.LEGAL_QUESTION.search(text):
             return _result(PolicyDecision.allow, ["legal.attribution"], "policy_note_legal")
