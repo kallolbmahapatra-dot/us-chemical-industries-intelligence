@@ -351,6 +351,34 @@ def test_the_same_metric_for_different_issuers_keeps_each_issuers_calculation() 
     assert [b.calculation_id for b in blocks] == ["calc-0", "calc-1", "calc-2"]
 
 
+def test_a_sentence_comparing_issuers_carries_every_calculation_it_cites() -> None:
+    """Live acceptance 2026-12-02 (Scenario 2, Dow vs Eastman): the model's comparison sentences cite one
+    calculation per issuer; with only ``calculation_id`` they resolved to none and the UI showed three correct,
+    validated statements as unverified. They now carry every calculation (contract 1.3.0)."""
+    markdown = (
+        "**Calculated metrics**\n\n"
+        "- Dow Inc. reported revenue of USD 39,968.0 million for FY2025, while Eastman Chemical Co. reported "
+        "revenue of USD 8,752.0 million for the same period [1] [2].\n"
+        "- Dow Inc. had a pretax margin of -6.3%, whereas Eastman Chemical Co. had a pretax margin of 6.5% [3] [4] [3].\n"
+        "- Neither company's operating margin is available for FY2025 [5] [6].\n"
+        "- Revenue (reported), fiscal year, DOW INC., FY2025: USD 39,968.0 million (calculated by the CII engine; see the calculation trace)\n\n"
+        f"_{DISCLAIMER}_"
+    )
+    envelope = AnswerEnvelope(
+        query_run_id=__import__("uuid").uuid4(), status=RunStatus.completed, answer_markdown=markdown, citations=[],
+        calculations=[], warnings=[], freshness=[], refusal=None, disclaimer=DISCLAIMER, trace_id=None,
+    )
+    by_citation = {1: "rev-dow", 2: "rev-emn", 3: "ptm-dow", 4: "ptm-emn", 5: "opm-dow", 6: "opm-emn"}
+    ids = {"Revenue (reported), fiscal year, DOW INC., FY2025:": "rev-dow"}
+    blocks, _notes = m.answer_blocks(envelope, {}, ids, {}, calculation_by_citation=by_citation)
+    assert [(b.calculation_id, b.calculation_ids) for b in blocks] == [
+        (None, ["rev-dow", "rev-emn"]),
+        (None, ["ptm-dow", "ptm-emn"]),  # in citation order, each once
+        (None, []),  # no figure: not a calculated value (L05), whatever it cites
+        ("rev-dow", ["rev-dow"]),
+    ]
+
+
 def test_a_calculated_sentence_without_a_figure_is_not_shown_as_a_calculated_value() -> None:
     """Live acceptance 2026-11-30 (L05): "Eastman's net income ... is not provided in the evidence [1]",
     citing Dow's calculation, was displayed as a calculated value with Dow's figure."""
@@ -467,6 +495,40 @@ def test_identical_missing_data_warnings_become_one_statement_per_issuer() -> No
     blocks, _notes = m.answer_blocks(envelope, {}, {}, {issuer: "0000000001", other: "0000000002"})
     missing = [(b.text, b.cik) for b in blocks if b.kind == "missing_evidence"]
     assert missing == [(text, "0000000001"), (text, "0000000002")]
+
+
+def test_a_generic_missing_data_card_is_dropped_where_the_limitations_already_name_the_metric() -> None:
+    """Live acceptance 2026-12-02 (Dow, Scenario 1): next to "Operating income ..., DOW INC., FY2025: not
+    available: the issuer reports no operating income ..." the answer showed a second card, "Reported XBRL
+    values needed for this metric are not available ...", that names no metric. It is dropped for an issuer
+    whose limitation is already stated, and kept for one whose is not."""
+    from uuid import uuid4
+
+    from cii.contracts.data_warning import DataWarning
+    from cii.contracts.enums import CalcStatus, ErrorCode, WarningCode
+    from tests.fakes.agents import DOW, LYB, calculation
+
+    text = "Reported XBRL values needed for this metric are not available for the requested period."
+    lacking = calculation(DOW, "operating_income_fy", value=None, display=None, status=CalcStatus.not_computable,
+                          reasons=[ErrorCode.CALC_MISSING_INPUT])
+    line = "Operating income (reported), fiscal year, DOW INC., FY2025: not available: the issuer reports no operating income"
+    specific = "Total debt, DOW INC., FY2025: not calculated; the reported XBRL values it needs are not available."
+    warnings = [
+        DataWarning(code=WarningCode.FACTS_MISSING, message=text, issuer_id=DOW.issuer_id),
+        DataWarning(code=WarningCode.FACTS_MISSING, message=text, issuer_id=LYB.issuer_id),
+        # a warning with its own wording (the executor's disclosure of a failed step) is always kept
+        DataWarning(code=WarningCode.FACTS_MISSING, message=specific, issuer_id=DOW.issuer_id),
+    ]
+    envelope = AnswerEnvelope(
+        query_run_id=uuid4(), status=RunStatus.completed,
+        answer_markdown=f"**Limitations**\n\n- {line} (us-gaap:OperatingIncomeLoss) for this period.\n\n_{DISCLAIMER}_",
+        citations=[], calculations=[lacking], warnings=warnings, freshness=[], refusal=None, disclaimer=DISCLAIMER,
+        trace_id=None,
+    )
+    ids = {"Operating income (reported), fiscal year, DOW INC., FY2025:": str(lacking.calc_id)}
+    blocks, _notes = m.answer_blocks(envelope, {}, ids, {DOW.issuer_id: DOW.cik, LYB.issuer_id: LYB.cik})
+    missing = [(b.text[:40], b.cik) for b in blocks if b.kind == "missing_evidence"]
+    assert missing == [(line[:40], None), (text[:40], LYB.cik), (specific[:40], DOW.cik)]
 
 
 def test_follow_up_of_reaches_the_agent_and_conversation_context_is_advertised() -> None:

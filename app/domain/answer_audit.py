@@ -10,7 +10,9 @@ Rules (pure, deterministic, covered by tests):
 * ``fact`` — needs >= 1 cited label that exists in ``answer.citations`` with validation != ``failed``.
   All cited labels failed or unknown -> ``unverified``. Any cited label ``weak_support`` -> flagged ``weak``.
 * ``calculation`` — needs its ``calculation_id`` to resolve to a ``CalculationResult`` that is computed
-  (``ok`` / ``ok_with_warnings``) with >= 1 input. Otherwise ``unverified``.
+  (``ok`` / ``ok_with_warnings``) with >= 1 input. Otherwise ``unverified``. A statement citing several
+  calculations (``calculation_ids``, contract 1.3.0: "Dow's revenue was ... and Eastman's ...") needs EVERY
+  one of them to resolve and be computed; one missing or not computed -> ``unverified``.
 * ``interpretation`` — always model-generated; never presented as a fact. Citations are shown as context only.
 * ``missing_evidence`` / ``contradiction`` — shown as such; a contradiction needs >= 2 citations to be shown as a
   verified contradiction, else it is shown with a note that its sources are incomplete.
@@ -34,6 +36,8 @@ class AuditedBlock:
     calculation: CalculationResult | None = None
     weak: bool = False
     notes: tuple[str, ...] = field(default_factory=tuple)
+    # every calculation a verified statement rests on (one per issuer or metric it compares)
+    calculations: tuple[CalculationResult, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -59,6 +63,7 @@ def audit_answer(answer: ResearchAnswer) -> AuditedAnswer:
         effective: Effective
         weak = False
         calc: CalculationResult | None = None
+        resolved: tuple[CalculationResult, ...] = ()
         if block.kind == "fact":
             usable = [c for c in cites if c.validation != "failed"]
             if not usable:
@@ -70,12 +75,15 @@ def audit_answer(answer: ResearchAnswer) -> AuditedAnswer:
                 if weak:
                     notes.append("At least one supporting excerpt is only weakly matched to the statement.")
         elif block.kind == "calculation":
-            calc = calcs.get(block.calculation_id or "")
-            if calc is None or calc.status not in ("ok", "ok_with_warnings") or not calc.inputs:
+            ids = [block.calculation_id] if block.calculation_id else list(dict.fromkeys(block.calculation_ids))
+            found = [calcs.get(cid) for cid in ids]
+            if not ids or any(c is None or c.status not in ("ok", "ok_with_warnings") or not c.inputs for c in found):
                 effective = "unverified"
                 notes.append("The calculation behind this statement is missing or could not be computed.")
             else:
                 effective = "calculation"
+                resolved = tuple(c for c in found if c is not None)
+                calc = resolved[0]
         elif block.kind == "interpretation":
             effective = "interpretation"
         elif block.kind == "contradiction":
@@ -84,7 +92,7 @@ def audit_answer(answer: ResearchAnswer) -> AuditedAnswer:
                 notes.append("Fewer than two sources are cited for this contradiction; treat it as unconfirmed.")
         else:
             effective = "missing_evidence"
-        audited.append(AuditedBlock(block, effective, cites, calc, weak, tuple(notes)))
+        audited.append(AuditedBlock(block, effective, cites, calc, weak, tuple(notes), resolved))
     counts: dict[str, int] = {}
     for item in audited:
         counts[item.effective] = counts.get(item.effective, 0) + 1

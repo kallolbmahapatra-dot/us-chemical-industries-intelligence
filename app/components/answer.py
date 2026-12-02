@@ -55,10 +55,12 @@ def _block_html(item: AuditedBlock) -> str:
     text = escape(item.block.text)
     extra = ""
     if item.effective == "calculation" and item.calculation:
-        calc = item.calculation
-        extra = (
-            f'<div class="cii-num"><b>{escape(calc.label)}: {escape(fmt_metric(calc.value, calc.unit, currency=calc.currency))}</b>'
+        # one line per calculation the statement rests on (a comparison cites one per issuer)
+        extra = "".join(
+            f'<div class="cii-num"><b>{escape(calc.label)}{escape(" — " + calc.issuer_name if len(item.calculations) > 1 else "")}: '
+            f'{escape(fmt_metric(calc.value, calc.unit, currency=calc.currency))}</b>'
             f' · {escape(calc.period.label if calc.period else EM_DASH)} · <span style="font-family:var(--cii-mono)">{escape(calc.formula)}</span></div>'
+            for calc in (item.calculations or (item.calculation,))
         )
     cites = _cites([c.label for c in item.citations] if item.citations else item.block.citation_labels)
     notes = "".join(f'<div class="cii-kpi-note">{escape(n)}</div>' for n in item.notes)

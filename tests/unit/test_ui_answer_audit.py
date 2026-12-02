@@ -108,3 +108,29 @@ def test_missing_evidence_is_kept_and_counts_are_reported():
     a = answer([AnswerBlock(kind="missing_evidence", text="none"), AnswerBlock(kind="fact", text="y")])
     audited = audit_answer(a)
     assert audited.counts == {"missing_evidence": 1, "unverified": 1} and audited.has_unverified
+
+
+def _calc_as(calculation_id: str, status: str = "ok") -> CalculationResult:
+    return calc(status).model_copy(update={"calculation_id": calculation_id})
+
+
+def test_a_statement_comparing_two_computed_calculations_is_a_calculation():
+    """Live 2026-12-02 (Dow vs Eastman): "Dow reported revenue of USD 39,968.0 million, while Eastman reported
+    USD 8,752.0 million [E1][E2]" cites one calculation per issuer. With a single ``calculation_id`` it could
+    resolve to neither and was shown as an unverified statement although both citations were valid."""
+    block = AnswerBlock(kind="calculation", text="x", citation_labels=["E1", "E2"], calculation_ids=["calc-a", "calc-b"])
+    audited = audit_answer(answer([block], [cite("E1"), cite("E2")], [_calc_as("calc-a"), _calc_as("calc-b")]))
+    item = audited.blocks[0]
+    assert item.effective == "calculation" and not audited.has_unverified
+    assert [c.calculation_id for c in item.calculations] == ["calc-a", "calc-b"]
+
+
+def test_a_comparison_is_unverified_when_any_calculation_it_cites_was_not_computed_or_is_unknown():
+    block = AnswerBlock(kind="calculation", text="x", calculation_ids=["calc-a", "calc-b"])
+    assert kinds(answer([block], calcs=[_calc_as("calc-a"), _calc_as("calc-b", "not_computable")])) == ["unverified"]
+    assert kinds(answer([block], calcs=[_calc_as("calc-a")])) == ["unverified"]
+    no_inputs = _calc_as("calc-b").model_copy(update={"inputs": []})
+    assert kinds(answer([block], calcs=[_calc_as("calc-a"), no_inputs])) == ["unverified"]
+    # a single id wins over the list: it is what the statement resolved to
+    single = AnswerBlock(kind="calculation", text="x", calculation_id="calc-a", calculation_ids=["calc-a"])
+    assert kinds(answer([single], calcs=[_calc_as("calc-a")])) == ["calculation"]
