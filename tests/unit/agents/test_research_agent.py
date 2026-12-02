@@ -1331,3 +1331,84 @@ def test_an_industry_question_is_not_taken_for_an_outside_company() -> None:
     env = h.run("What do chemical companies say about China tariffs?")
     assert env.status is not RunStatus.refused
     assert h.repo.get(env.query_run_id).policy_decision is PolicyDecision.allow
+
+
+# --- filing evidence for "show me the evidence" questions (6.3, 2026-12-02) ----------------------------
+
+
+EVIDENCE_Q = "Show me the SEC filing evidence for Dow's gross margin in fiscal 2025."
+
+
+def test_an_evidence_question_quotes_the_filing_passage_that_states_the_calculation_figure() -> None:
+    """Live 2026-12-02 (Scenario 5, turn 5): the model cited only XBRL calculations, so the evidence answer
+    showed no filing text. The passage stating the figure (gross profit 10,052) is now quoted, verbatim,
+    from the issuer's own filing and cited; the search for it carries the figure."""
+    from tests.fakes.agents import FakeRetriever
+
+    statement = "| Gross margin | $10,052 | $9,880 |\nCost of sales increased."
+    retriever = FakeRetriever(texts={DOW.cik: statement})
+    h = Harness(chat_script=["Dow's gross margin was 23.4% in FY2025 [E1]."], retriever=retriever,
+                engine=FakeEngine([calculation(DOW)]))
+    env = h.run(EVIDENCE_Q)
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed, md
+    facts = md.split("**Source facts**", 1)[1].split("**Calculated metrics**", 1)[0]
+    assert '"| Gross margin | $10,052 | $9,880 |"' in facts and "Dow Inc., 10-K filed" in facts
+    assert any(c.chunk_id is not None for c in env.citations)
+    assert "10,052" in retriever.requests[0].query_text  # the figure was searched for
+    critic = [s for s in h.steps(env.query_run_id) if s.node is GraphNode.critic][-1]
+    assert [c.call_id for c in critic.tool_calls] == ["c1", "c4"]
+
+
+def test_an_evidence_question_without_a_passage_stating_the_figure_says_so() -> None:
+    from tests.fakes.agents import FakeRetriever
+
+    retriever = FakeRetriever(texts={DOW.cik: "Certain long-term contracts include feedstocks delivered by pipeline."})
+    h = Harness(chat_script=["Dow's gross margin was 23.4% in FY2025 [E1]."], retriever=retriever,
+                engine=FakeEngine([calculation(DOW)]))
+    env = h.run(EVIDENCE_Q)
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed
+    assert "No retrieved passage of Dow Inc.'s filing text states these figures" in md.split("**Limitations**", 1)[1]
+    assert "pipeline" not in md
+
+
+def test_an_unrelated_filing_sentence_is_replaced_by_the_passage_that_states_the_figure() -> None:
+    from tests.fakes.agents import FakeRetriever, chunk
+
+    figure = chunk(DOW, "| Gross margin | $10,052 | $9,880 |", rank=2, section="10K.ITEM_8")
+    retriever = FakeRetriever(texts={DOW.cik: "Certain long-term contracts include feedstocks delivered by pipeline."},
+                              extra={DOW.cik: [figure]})
+    text = "Dow describes long-term contracts for feedstocks delivered by pipeline [E2]. Dow's gross margin was 23.4% in FY2025 [E1]."
+    h = Harness(chat_script=[text], retriever=retriever, engine=FakeEngine([calculation(DOW)]))
+    env = h.run(EVIDENCE_Q)
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed
+    assert "pipeline" not in md and "$10,052" in md and "Item 8, Financial Statements" in md
+
+
+# --- what an overdue availability check means (6.6, 2026-12-02) -----------------------------------------
+
+
+def test_an_overdue_availability_check_is_described_with_its_dates_not_as_stale_data() -> None:
+    """Live 2026-12-02: "The availability data for this issuer is stale." on every answer, although no
+    research-ready issuer had filed since the refresh: only the 48-hour availability check was overdue."""
+    from datetime import UTC, date, datetime
+
+    from cii.agents.nodes.executor import availability_check_text
+
+    stale = entry(DOW).model_copy(update={
+        "is_stale": True, "last_success_at": datetime(2026, 11, 30, 0, 12, tzinfo=UTC),
+        "latest_tracked_form": "10-Q", "latest_tracked_filing_date": date(2026, 10, 23),
+    })
+    text = availability_check_text(stale)
+    assert text == (
+        "SEC filing availability was last checked on 2026-11-30 00:12 UTC, more than 48 hours ago, so a filing "
+        "made since then would not be included yet. The figures and passages shown come from the filings already "
+        "loaded (latest: 10-Q filed 2026-10-23)."
+    )
+    assert "stale" not in text.lower() and len(text) <= 300
+    h = Harness(chat_script=["Gross margin was 23.4% in FY2025 [E1]."], entries=[stale, entry(LYB)])
+    env = h.run("What was Dow's gross margin?")
+    warnings = [w for w in env.warnings if w.code is WarningCode.STALE_AVAILABILITY]
+    assert warnings and warnings[0].message == text

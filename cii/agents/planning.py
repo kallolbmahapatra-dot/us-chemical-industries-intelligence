@@ -442,6 +442,9 @@ _METRIC_SEARCH_TERMS: dict[str, str | tuple[str, ...]] = {
     "total_liabilities": "total liabilities",
 }
 STATEMENT_SECTIONS = ["10K.ITEM_7", "10K.ITEM_8"]
+# The purpose of the retrieval steps behind "show me the evidence" (``_evidence_steps``): the executor adds
+# the issuer's calculation figures to their search and the critic quotes the passage that states them.
+EVIDENCE_PURPOSE = "filing evidence"
 
 
 def requested_metrics(inputs: PlanningInputs) -> list[str]:
@@ -532,7 +535,7 @@ def _evidence_steps(inputs: PlanningInputs, metrics: Sequence[str], first: int, 
                 first + len(steps),
                 "hybrid_retrieve",
                 {"query_text": query, "issuer_ciks": [ref.cik], "section_codes": list(STATEMENT_SECTIONS)},
-                f"filing evidence {ref.name}",
+                f"{EVIDENCE_PURPOSE} {ref.name}",
             )
         )
     return steps
