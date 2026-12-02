@@ -17,8 +17,8 @@ What is synthetic (nothing leaves the process):
   ``tests/fixtures/sec`` and ``tests/fixtures/ingestion`` (two invented issuers);
 * Qdrant is the in-process HTTP fake, embeddings are deterministic fake vectors;
 * the chat model is ``SyntheticChatModel`` below: no language model at all. It plans a retrieval
-  over the issuers in scope and answers with the first sentence of the best evidence passage,
-  cited. Answers therefore show the *mechanics* (scope, retrieval, citations, critic), not model
+  over the issuers in scope and answers with one templated sentence per calculated value (copied
+  from the engine's calculation table) and the first sentence of the best evidence passage, cited. Answers therefore show the *mechanics* (scope, retrieval, citations, critic), not model
   quality;
 * storage is in memory (artifacts in a temporary directory); everything is lost on exit.
 
@@ -51,6 +51,8 @@ _ANSWER_PASSAGES = 3
 _NOTHING = "Limitations: the indexed filings in scope contain no passage for this question."
 _PAGE_FURNITURE = re.compile(r"^(?:[0-9]{1,3}\s+)?Table of Contents\s+", re.IGNORECASE)  # a page header inside the passage
 _REPAIR_SENTENCE = re.compile(r"^- Sentence ([0-9]+):", re.MULTILINE)
+# A row of the calculation table (cii.agents.evidence.render_calculation): label, metric, issuer, period, value.
+_CALC_ROW = re.compile(r"^\| (E[0-9]{1,3}) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \|", re.MULTILINE)
 _STOPWORDS = frozenset(
     ["a", "an", "and", "are", "as", "at", "be", "by", "company", "companies", "describe", "described", "describes", "disclose", "disclosed", "discloses", "do", "does", "for", "from", "has", "have", "how", "in", "is", "it", "its", "of", "on", "or", "selected", "the", "their", "them", "these", "they", "this", "to", "was", "what", "which", "who", "why", "with"]
 )
@@ -108,19 +110,30 @@ class SyntheticChatModel:
 
     @staticmethod
     def _answer(prompt: str, *, repairing: bool = False) -> str:
-        """An extractive answer: from the first passage of up to three issuers, the sentence that shares
-        the most words with the question, quoted as filed and labelled with that passage. It writes no
-        prose of its own, so it cannot rephrase: asked for a repair, it drops the sentences the critic named."""
+        """An extractive answer: one templated sentence per computed row of the calculation table (the
+        engine's metric, issuer, period and display value, copied verbatim and labelled), then, from the
+        first passage of up to three issuers, the sentence that shares the most words with the question,
+        quoted as filed and labelled with that passage. It writes no prose of its own, so it cannot
+        rephrase: asked for a repair, it drops the sentences the critic named."""
         passages = _EVIDENCE.findall(prompt)
+        calc_lines = [
+            f"{issuer.strip()} {metric.strip().split(' ')[0]} for {period.strip()} was {value.strip()} [{label}]."
+            for label, metric, issuer, period, value in _CALC_ROW.findall(prompt)
+            if not value.strip().startswith("UNAVAILABLE")
+        ]
         if not passages:
-            return _NOTHING
+            lines = calc_lines
+            if repairing:
+                named = {int(n) for n in _REPAIR_SENTENCE.findall(prompt)}
+                lines = [line for number, line in enumerate(lines, start=1) if number not in named]
+            return " ".join(lines) or _NOTHING
         match = _QUESTION.search(prompt)
         wanted = {w for w in re.findall(r"[a-z][a-z-]+", (match.group(1) if match else "").lower()) if w not in _STOPWORDS}
         chosen = list({header.split("|")[0].split("] ")[-1].strip(): (label, body) for label, header, body in reversed(passages)}.values())
         chosen = sorted(chosen, key=lambda item: int(item[0][1:]))[:_ANSWER_PASSAGES]
         taken = {label for label, _body in chosen}
         chosen += [(label, body) for label, _header, body in passages if label not in taken][: _ANSWER_PASSAGES - len(chosen)]
-        lines: list[str] = []
+        lines: list[str] = list(calc_lines)
         for label, body in sorted(chosen, key=lambda item: int(item[0][1:])):
             sentences = [_without_heading(t) for t in re.split(r"(?<=[.!?])\s+", " ".join(body.split())) if t.strip()]
             full = [t for t in sentences if len(t.split()) >= 8] or sentences[:1]  # a sentence, not a heading fragment

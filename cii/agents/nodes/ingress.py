@@ -13,6 +13,10 @@
   five): those issuers are the question's selection, so "What does Dow say about tariffs?" needs no
   detour through the catalogue. A name that is ambiguous or not research-ready adopts nothing; the
   scope policy then asks for clarification.
+* Nothing selected and the question follows up an earlier one of the session (conversation context):
+  a question that names no company is about the previous answer's companies ("What was its operating
+  income?"), and one that compares named companies with them adds them ("Compare that with
+  Eastman Chemical"); see ``cii.agents.conversation.inherited_targets``.
 No model call; ~1 s budget.
 """
 
@@ -21,6 +25,7 @@ from __future__ import annotations
 from datetime import timedelta
 from typing import Any
 
+from cii.agents.conversation import inherited_targets
 from cii.agents.nodes.common import (
     RESEARCH_READY,
     AgentServices,
@@ -33,7 +38,7 @@ from cii.contracts.agent import SELECTION_MAX_ISSUERS, AgentState, InputCheck
 from cii.contracts.app_views import ProgressStage
 from cii.contracts.enums import ErrorCode, RunStatus
 from cii.contracts.errors import CIIError
-from cii.contracts.issuer import CatalogueEntry, IssuerMention
+from cii.contracts.issuer import CatalogueEntry, IssuerMention, IssuerRef
 
 _INPUT_TEMPLATES = {
     ErrorCode.INPUT_EMPTY: "input_empty",
@@ -73,6 +78,20 @@ def _named_entries(services: AgentServices, mentions: list[IssuerMention]) -> li
     for issuer_id in issuer_ids:
         try:
             entry = services.tools.catalogue.get_entry(issuer_id)
+        except CIIError:
+            return []
+        if entry is None or not entry.selectable or entry.research_readiness not in RESEARCH_READY:
+            return []
+        entries.append(entry)
+    return entries
+
+
+def _research_ready(services: AgentServices, refs: list[IssuerRef]) -> list[CatalogueEntry]:
+    """Catalogue entries of inherited issuers, when every one is still research-ready (else none)."""
+    entries: list[CatalogueEntry] = []
+    for ref in refs:
+        try:
+            entry = services.tools.catalogue.get_entry(ref.issuer_id)
         except CIIError:
             return []
         if entry is None or not entry.selectable or entry.research_readiness not in RESEARCH_READY:
@@ -138,6 +157,18 @@ def make_ingress(check: InputCheck) -> Any:
             run.mentions = []
         if not entries:
             entries = _named_entries(services, run.mentions)
+            # a company named but not adoptable (ambiguous, not research-ready) is never replaced by
+            # the previous answer's company: the scope policy asks which one is meant
+            inherited = (
+                inherited_targets(check.normalized_text, run.conversation, [entry.issuer for entry in entries])
+                if entries or not run.mentions
+                else []
+            )
+            if inherited:
+                carried = _research_ready(services, inherited)
+                if carried:
+                    entries = carried
+                    run.scope_inherited = True
             run.selected_entries = entries
             remember_entries(run, entries)
         return {

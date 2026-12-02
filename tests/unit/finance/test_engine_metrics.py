@@ -13,6 +13,7 @@ CommercialPaper 30m (no ShortTermBorrowings).
 
 from __future__ import annotations
 
+from datetime import date
 from decimal import Decimal
 
 import pytest
@@ -120,8 +121,31 @@ def test_every_v1_catalogue_metric_has_a_happy_path_case() -> None:
         "operating_cash_flow_fy",
         "total_assets",
         "total_liabilities",
+        # substitute metrics (supplementary_substitute_metrics.v1.yaml): test_substitute_metrics below
+        "pretax_income_fy",
+        "pretax_margin_fy",
     }
     assert {case[0] for case in CASES} == normative - supplementary
+
+
+def test_substitute_metrics_use_income_before_income_taxes() -> None:
+    """Pre-tax income (reported) and pre-tax margin, the substitutes shown when an issuer reports no
+    operating income line (Dow Inc., Eastman Chemical: SEC Company Facts 2026-12-02)."""
+    from tests.unit.finance.world import A_10K_2024, A_10K_2025, CIK_A, FY24, FY25
+
+    world = standard_world()
+    c = CIK_A
+    tag = "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest"
+    k25, k24 = date(2026, 2, 20), date(2025, 2, 21)
+    world.duration(c, tag, -125_000_000, FY25, A_10K_2025, k25, fy=2025, fp="FY")
+    world.duration(c, tag, 40_000_000, FY24, A_10K_2025, k25, fy=2025, fp="FY")
+    world.duration(c, tag, 40_000_000, FY24, A_10K_2024, k24, fy=2024, fp="FY")
+    income = world.calc("pretax_income_fy", LATEST_FY)
+    assert income.value == Decimal(-125_000_000) and income.status is CalcStatus.ok
+    assert income.trace.display_value == "USD -125.0 million"
+    margin = world.calc("pretax_margin_fy", LATEST_FY)
+    assert margin.value == Decimal("-0.125")  # -125 / 1,000: a negative numerator is meaningful
+    assert margin.trace.display_value == "-12.5%" and margin.period_label == "FY2025"
 
 
 def test_fiscal_year_metrics_report_the_fiscal_year_dates_and_basis() -> None:

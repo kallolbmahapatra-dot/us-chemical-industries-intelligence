@@ -142,6 +142,9 @@ class PlanningInputs:
     mentions: list[IssuerRef] = field(default_factory=list)
     metric_basis: Mapping[str, PeriodBasis] = field(default_factory=dict)
     keyword_map: Mapping[str, Sequence[str]] = field(default_factory=dict)
+    # conversation context (the question this one follows up, ``cii.agents.conversation``)
+    context_metrics: Sequence[str] = ()
+    context_period: PeriodSpec | None = None
 
     @property
     def targets(self) -> list[IssuerRef]:
@@ -192,7 +195,11 @@ def detect_metrics(question: str, keyword_map: Mapping[str, Sequence[str]]) -> l
     taken: list[tuple[int, int]] = []
     found: list[tuple[int, str]] = []
     for phrase, metric in phrases:
-        for match in re.finditer(rf"(?<![a-z0-9]){re.escape(phrase)}(?![a-z0-9])", lowered):
+        # a plural or possessive form counts ("operating margins", "revenues", "net income's"):
+        # live 2026-12-02, "revenue and operating margins" detected no metric at all
+        for match in re.finditer(
+            rf"(?<![a-z0-9]){re.escape(phrase)}(?:s|es|'s|’s)?(?![a-z0-9])", lowered
+        ):
             span = (match.start(), match.end())
             if any(span[0] < end and span[1] > start for start, end in taken):
                 continue
@@ -279,11 +286,328 @@ def catalogue_plan(inputs: PlanningInputs) -> Plan:
     return _plan(Intent.catalogue_question, unique, inputs.question, [step])
 
 
+# --- deterministic financial plans ------------------------------------------------------------
+#
+# A question that asks for financial figures of named companies has one right plan: the metrics it
+# names (or the standard set its analysis needs), for each company, for the period it names. The
+# live acceptance of 2026-12-02 showed what leaving that plan to the 8B model costs: "Compare Dow and
+# Eastman Chemical's revenue and operating margins" ran no calculation, "Evaluate LyondellBasell's
+# financial health" retrieved pension tables, and "What was its operating income?" was answered
+# about another company. These plans are built from the question, the metric catalogue and the
+# scope alone; risk and narrative questions still go to the model planner.
+
+# Reported line items (supplementary catalogue) and metrics the normative keyword map has no words
+# for. Used when the question asks for a figure (``_FIGURE_CUE``); "What drove revenue?" is not one.
+REPORTED_METRIC_KEYWORDS: dict[str, tuple[str, ...]] = {
+    # not bare "sales": "Dow's sales to China" is not total revenue
+    "revenue_fy": ("total revenues", "total revenue", "revenues", "revenue", "net sales", "total sales"),
+    "net_income_fy": ("net income", "net loss", "net earnings", "net profit", "bottom line"),
+    "gross_profit_fy": ("gross profit",),
+    "operating_income_fy": (
+        "operating income", "operating profit", "operating earnings", "income from operations",
+        "operating loss",
+    ),
+    "operating_cash_flow_fy": (
+        "operating cash flow", "cash flow from operations", "cash flows from operations",
+        "cash from operations", "cash provided by operating activities",
+        "cash generated from operations", "cash from operating activities",
+    ),
+    "cost_of_revenue_fy": ("cost of revenue", "cost of sales", "cost of goods sold", "cogs"),
+    "total_assets": ("total assets",),
+    "total_liabilities": ("total liabilities",),
+    "total_debt_v1": ("total debt", "debt level", "debt load", "borrowings", "indebtedness"),
+    "pretax_income_fy": ("pre-tax income", "pretax income", "income before income taxes", "earnings before taxes"),
+    "pretax_margin_fy": ("pre-tax margin", "pretax margin"),
+}
+_FIGURE_CUE = re.compile(
+    r"\b(?:what\s+(?:was|were|is|are)|what's|how\s+much|how\s+did|how\s+has|how\s+have|show|give|"
+    r"tell\s+me|list|reported?|reports|compare[sd]?|comparison|comparable|versus|vs\.?|latest|"
+    r"annual|fiscal|quarter(?:ly)?|year|fy\s*'?\d{2,4}|(?:19|20)\d{2}|total|amount|figures?|values?|"
+    r"levels?|chang(?:e|ed|es|ing)|grow(?:th|n|ing)?|increas(?:e|ed|es|ing)|decreas(?:e|ed|es|ing)|"
+    r"declin(?:e|ed|es|ing)|trend|higher|lower|better|worse|margins?|ratio|numbers?|metrics?)\b",
+    _F,
+)
+_TREND = re.compile(
+    r"\b(?:chang(?:e|ed|es|ing)|grow(?:th|n|ing)?|increas(?:e|ed|es|ing)|decreas(?:e|ed|es|ing)|"
+    r"declin(?:e|ed|es|ing)|trend|year[- ]over[- ]year|yoy|vs\.?\s+(?:the\s+)?prior\s+year)\b",
+    _F,
+)
+# Analyses that need a standard set of metrics (order = priority; a plan keeps at most six). The
+# first two (health, results/performance) apply whatever else is named; the narrower ones
+# (profitability, liquidity, debt, cash flow) only when the question names no metric itself:
+# "What was Dow's gross margin?" asks for the gross margin, not for every margin.
+_BROAD_ANALYSES = 2
+_ANALYSES: tuple[tuple[re.Pattern[str], tuple[str, ...]], ...] = (
+    (
+        re.compile(
+            r"\bfinancial(?:ly)?\s+(?:health|healthy|condition|position|strength|strong|stability|"
+            r"stable|profile|standing|soundness|sound)|\bhealth\s+of\b|\bhow\s+healthy\b|"
+            r"\b(?:overall|financial)\s+(?:analysis|assessment)|\bfundamentals\b|\bsolvency\b",
+            _F,
+        ),
+        (
+            "revenue_growth_yoy_fy", "operating_margin_fy", "net_profit_margin_fy",
+            "free_cash_flow_v1", "current_ratio", "debt_to_equity_v1",
+        ),
+    ),
+    (
+        re.compile(
+            r"\b(?:financial|annual|quarterly|latest|recent|operating)\s+(?:results|performance)|"
+            r"\bresults\s+of\b|\bperform(?:ance|ed|ing)?\b|\banaly[sz](?:e|is)\b.*\bfinancials?\b|"
+            r"\bfinancials?\b.*\banaly[sz](?:e|is)\b",
+            _F,
+        ),
+        (
+            "revenue_fy", "revenue_growth_yoy_fy", "gross_margin_fy", "operating_margin_fy",
+            "net_income_fy", "operating_cash_flow_fy",
+        ),
+    ),
+    (
+        re.compile(
+            r"\bprofitab(?:le|ility)\b|\bmargin\s+(?:trends?|profile|performance|pressure|compression|"
+            r"expansion|squeeze)\b|\b(?:their|its|the)\s+margins\b|\bearnings\s+quality\b",
+            _F,
+        ),
+        (
+            "gross_margin_fy", "operating_margin_fy", "net_profit_margin_fy", "revenue_growth_yoy_fy",
+            "operating_income_growth_yoy_fy",
+        ),
+    ),
+    (
+        re.compile(r"\bliquidity\b|\bliquid\b|\bshort[- ]term\s+obligations\b", _F),
+        ("current_ratio", "working_capital", "operating_cash_flow_fy", "free_cash_flow_v1"),
+    ),
+    (
+        re.compile(r"\b(?:debt|leverage[d]?|indebted(?:ness)?|borrowings|gearing|solvent)\b", _F),
+        ("total_debt_v1", "debt_to_equity_v1", "interest_coverage_oi_v1"),
+    ),
+    (
+        re.compile(r"\bcash\s+(?:flows?|generation|generated)\b", _F),
+        (
+            "operating_cash_flow_fy", "free_cash_flow_v1", "capex_fy", "operating_cash_flow_margin_fy",
+            "cash_conversion_fy",
+        ),
+    ),
+)
+# A question that refers back to the previous answer's figures ("Compare that with Eastman", "Show me
+# the evidence supporting that comparison"): it inherits the previous question's metrics.
+_BACK_REFERENCE = re.compile(
+    r"\b(?:that|this|those|these|them|same|comparison|compare[sd]?|figures?|numbers?|metrics?|"
+    r"values?|evidence|supporting|support|sources?|filings?)\b",
+    _F,
+)
+# "Compare Dow and Eastman" names nothing to compare: the standard results set is compared.
+_BARE_COMPARISON_WORDS = frozenset(
+    {"compare", "comparison", "comparing", "versus", "vs", "and", "with", "to", "the", "of", "how",
+     "do", "does", "against", "between", "please", "can", "you", "me", "a", "an", "s", "their",
+     "financials", "financially", "companies"}
+)
+MAX_COMPARE_METRICS = 6  # ComparisonRequest.metric_ids max_length
+# An annual question, or an analysis that mixes fiscal-year and balance-sheet metrics, reads the balance
+# sheet at the same fiscal-year end as its flows. Live 2026-12-02: a "latest available annual" health
+# assessment paired FY2025 margins with the current ratio of the 30 September 2026 10-Q.
+_ANNUAL = re.compile(r"\b(?:annual(?:ly)?|fiscal|year[- ]end|10-?k|fy)\b", _F)
+# "Show me the SEC filing evidence supporting that comparison": the figures again, and filing text.
+_EVIDENCE_REQUEST = re.compile(
+    r"\b(?:evidence|sources?|support(?:s|ing|ed)?|citations?|cite|quote|excerpts?|where\s+(?:does|did)\s+"
+    r"(?:it|the\s+filing)\s+say)\b",
+    _F,
+)
+# Search words for the filing passages behind each metric (MD&A results and the financial statements).
+_SALES = "net sales revenue"
+_OPERATING = "operating income results of operations income before income taxes"
+_NET = "net income loss attributable"
+_CASH = "cash provided by operating activities capital expenditures"
+_DEBT = "total debt long-term debt borrowings"
+_LIQUIDITY = "liquidity current assets current liabilities"
+_METRIC_SEARCH_TERMS: dict[str, str] = {
+    "revenue_fy": _SALES, "revenue_growth_yoy_fy": _SALES, "revenue_growth_yoy_quarter": _SALES,
+    "cost_of_revenue_fy": "cost of sales", "gross_profit_fy": "gross margin cost of sales",
+    "gross_margin_fy": "gross margin cost of sales", "operating_income_fy": _OPERATING,
+    "operating_margin_fy": _OPERATING, "operating_income_growth_yoy_fy": _OPERATING,
+    "pretax_income_fy": "income before income taxes", "pretax_margin_fy": "income before income taxes",
+    "net_income_fy": _NET, "net_profit_margin_fy": _NET, "return_on_assets_avg_fy": _NET,
+    "operating_cash_flow_fy": _CASH, "operating_cash_flow_margin_fy": _CASH, "free_cash_flow_v1": _CASH,
+    "cash_conversion_fy": _CASH, "capex_fy": "capital expenditures", "ebitda_oi_plus_da_v1": _OPERATING,
+    "total_debt_v1": _DEBT, "debt_to_equity_v1": _DEBT, "interest_coverage_oi_v1": "interest expense",
+    "current_ratio": _LIQUIDITY, "working_capital": _LIQUIDITY, "total_assets": "total assets",
+    "total_liabilities": "total liabilities",
+}
+STATEMENT_SECTIONS = ["10K.ITEM_7", "10K.ITEM_8"]
+
+
+def requested_metrics(inputs: PlanningInputs) -> list[str]:
+    """The metrics a question asks for, in priority order (empty: it asks for no figures).
+
+    Named metrics first (normative keywords always; reported line items when the question asks for a
+    figure), then the standard set of an analysis it asks for ("financial health", "profitability",
+    "debt and liquidity"); with neither, the previous question's metrics when this question refers
+    back to its answer. "Revenue" with a change or growth word is revenue growth (both years' revenue
+    are its inputs).
+    """
+    question = inputs.question
+    offered = set(inputs.metric_basis) or None
+
+    def available(ids: Sequence[str]) -> list[str]:
+        return [m for m in ids if offered is None or m in offered]
+
+    keywords: dict[str, list[str]] = {metric: list(words) for metric, words in inputs.keyword_map.items()}
+    if _FIGURE_CUE.search(question):
+        for metric, words in REPORTED_METRIC_KEYWORDS.items():
+            keywords.setdefault(metric, []).extend(words)
+    # one pass over both maps: question order, longest phrase first ("revenue growth" is not revenue)
+    metrics = available(detect_metrics(question, keywords))
+    if "revenue_fy" in metrics and _TREND.search(question) and (offered is None or "revenue_growth_yoy_fy" in offered):
+        metrics = [m for m in metrics if m != "revenue_fy"]
+        if "revenue_growth_yoy_fy" not in metrics:
+            metrics.insert(0, "revenue_growth_yoy_fy")
+    named = bool(metrics)
+    for index, (pattern, analysis) in enumerate(_ANALYSES):
+        if (index < _BROAD_ANALYSES or not named) and pattern.search(question):
+            metrics += [m for m in available(analysis) if m not in metrics]
+    if not metrics and inputs.context_metrics and _BACK_REFERENCE.search(question) and not RISK.search(question):
+        metrics = available(list(dict.fromkeys(inputs.context_metrics)))
+    return metrics
+
+
+def _is_bare_comparison(inputs: PlanningInputs) -> bool:
+    """"Compare Dow and Eastman Chemical." : a comparison that names the companies and nothing else."""
+    if not COMPARISON.search(inputs.question):
+        return False
+    text = inputs.question.lower()
+    for ref in inputs.targets:
+        for word in _NAME_WORD.findall(ref.name.lower()):
+            text = re.sub(rf"(?<![a-z0-9]){re.escape(word)}(?:'s|’s)?(?![a-z0-9])", " ", text)
+    words = set(_NAME_WORD.findall(text)) - _GENERIC_NAME_WORDS
+    return words <= _BARE_COMPARISON_WORDS
+
+
+def _periods_for(inputs: PlanningInputs, metric: str, *, annual: bool = False) -> list[PeriodSpec]:
+    basis = inputs.metric_basis.get(metric)
+    periods = _fallback_periods(inputs.question, basis)
+    named = _QUARTER.search(inputs.question) or _FISCAL_YEAR.search(inputs.question) or _YEAR.search(inputs.question)
+    context = inputs.context_period
+    if not named and context is not None and context.kind in ("fiscal_year", "fiscal_quarter"):
+        # "What was its operating income for the same year?": the period the conversation is about
+        return [context]
+    if annual and basis is PeriodBasis.INSTANT:
+        # the balance sheet at the end of the latest fiscal year, like the flows beside it
+        return [PeriodSpec(kind="latest_fy") if p.kind == "latest_instant" else p for p in periods]
+    return periods
+
+
+def search_text(metrics: Sequence[str]) -> str:
+    """Search words for the filing passages that state or explain ``metrics``."""
+    terms: list[str] = []
+    for metric in metrics:
+        words = _METRIC_SEARCH_TERMS.get(metric)
+        if words is not None and words not in terms:
+            terms.append(words)
+    return " ".join(terms)[:300] or "results of operations"
+
+
+def _evidence_steps(inputs: PlanningInputs, metrics: Sequence[str], first: int, room: int) -> list[PlanStep]:
+    """One retrieval of the statement and MD&A passages behind the metrics, per company."""
+    steps: list[PlanStep] = []
+    query = search_text(metrics)
+    for ref in inputs.targets[:MAX_RETRIEVAL_TARGETS]:
+        if len(steps) >= room:
+            break
+        steps.append(
+            _step(
+                first + len(steps),
+                "hybrid_retrieve",
+                {"query_text": query, "issuer_ciks": [ref.cik], "section_codes": list(STATEMENT_SECTIONS)},
+                f"filing evidence {ref.name}",
+            )
+        )
+    return steps
+
+
+def financial_plan(inputs: PlanningInputs) -> Plan | None:
+    """The deterministic plan of a question that asks for financial figures of 1-5 named companies."""
+    question = inputs.question
+    targets = inputs.targets
+    if not targets or len(targets) > 5:
+        return None
+    explicit = detect_metrics(question, inputs.keyword_map)
+    if RISK.search(question) and not explicit:
+        return None  # a risk question: filing text, planned by the model (risk template)
+    metrics = requested_metrics(inputs)
+    comparison = len(targets) >= 2
+    if not metrics and comparison and _is_bare_comparison(inputs):
+        metrics = [m for m in _ANALYSES[1][1] if not inputs.metric_basis or m in inputs.metric_basis]
+    if not metrics:
+        return None
+    if (_QUARTER.search(question) or _LATEST_QUARTER.search(question)) and not any(
+        inputs.metric_basis.get(metric) in (PeriodBasis.Q, PeriodBasis.YTD) for metric in metrics
+    ):
+        return None  # a quarter asked about with annual metrics only: left to the model planner
+    qualitative = bool(_QUALITATIVE.search(question))
+    evidence = bool(_EVIDENCE_REQUEST.search(question))
+    bases = {inputs.metric_basis.get(metric) for metric in metrics}
+    annual = bool(_ANNUAL.search(question)) or (PeriodBasis.FY in bases and len(metrics) > 1)
+    steps: list[PlanStep] = []
+    if comparison:
+        groups: dict[str, tuple[PeriodSpec, list[str]]] = {}
+        for metric in metrics:
+            for period in _periods_for(inputs, metric, annual=annual):
+                key = repr(sorted(_period_json(period).items()))
+                group = groups.setdefault(key, (period, []))
+                if len(group[1]) < MAX_COMPARE_METRICS:
+                    group[1].append(metric)
+        for period, metric_ids in groups.values():
+            if len(steps) >= MAX_STEPS:
+                break
+            steps.append(
+                _step(
+                    len(steps) + 1,
+                    "compare_metrics",
+                    {
+                        "metric_ids": metric_ids,
+                        "issuer_ciks": [ref.cik for ref in targets],
+                        "period": _period_json(period),
+                    },
+                    "compare metrics",
+                )
+            )
+        if evidence:
+            steps += _evidence_steps(inputs, metrics, len(steps) + 1, MAX_STEPS - len(steps))
+        elif qualitative and len(steps) < MAX_STEPS:
+            for ref in targets:
+                if len(steps) >= MAX_STEPS:
+                    break
+                steps.append(_retrieve(len(steps) + 1, inputs, [ref.cik], f"context {ref.name}"))
+        return _plan(Intent.comparison, targets, question, steps)
+    ref = targets[0]
+    budget = MAX_STEPS - (1 if qualitative or evidence else 0)
+    for metric in metrics:
+        for period in _periods_for(inputs, metric, annual=annual):
+            if len(steps) >= budget:
+                break
+            steps.append(
+                _step(
+                    len(steps) + 1,
+                    "calculate_metric",
+                    {"metric_id": metric, "issuer_cik": ref.cik, "period": _period_json(period)},
+                    f"calculate {metric}",
+                )
+            )
+    if evidence:
+        steps += _evidence_steps(inputs, metrics, len(steps) + 1, MAX_STEPS - len(steps))
+    elif qualitative and len(steps) < MAX_STEPS:
+        steps.append(_retrieve(len(steps) + 1, inputs, [ref.cik], "context"))
+    return _plan(Intent.financial_metric, targets, question, steps)
+
+
 def fast_path(inputs: PlanningInputs) -> Plan | None:
     if is_catalogue_question(inputs.question):
         return catalogue_plan(inputs)
     if HELP.search(inputs.question):
         return _plan(Intent.help, [], inputs.question, [])
+    planned = financial_plan(inputs)
+    if planned is not None:
+        return planned
     metrics = detect_metrics(inputs.question, inputs.keyword_map)
     targets = inputs.targets
     if len(metrics) == 1 and len(targets) == 1 and not COMPARISON.search(inputs.question):
@@ -607,6 +931,9 @@ __all__ = [
     "detect_time_scope",
     "fallback_plan",
     "fast_path",
+    "financial_plan",
     "parse_plan",
+    "requested_metrics",
+    "search_text",
     "validate_plan",
 ]

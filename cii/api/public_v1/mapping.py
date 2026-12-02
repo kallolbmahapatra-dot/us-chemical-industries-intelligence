@@ -40,6 +40,7 @@ from cii.contracts.app_views import (
     ProgressStage,
 )
 from cii.contracts.calc import CalculationResult, MetricDefinition
+from cii.contracts.calc_labels import result_label
 from cii.contracts.citations import Citation
 from cii.contracts.completeness import IndexCompleteness
 from cii.contracts.data_warning import DataWarning
@@ -974,7 +975,7 @@ def calculation_result(
     return wr.CalculationResult(
         calculation_id=str(result.calc_id),
         metric_id=result.metric_id,
-        label=definition.label,
+        label=clip(result_label(result, definition.label), 80) or definition.label,
         cik=cik,
         issuer_name=clip(issuer_name, 200) or cik,
         status=cell.status,
@@ -1184,13 +1185,22 @@ def answer_blocks(
                 calculation_id=calculation_id,
             )
         )
+    stated: set[tuple[str, str, str | None]] = set()
     for warning in envelope.warnings:
         code = warning.code.value.upper()
         cik = cik_by_issuer.get(warning.issuer_id) if warning.issuer_id else None
-        if code.endswith("CONFLICT") or "CONFLICTING" in code:
-            blocks.append(wr.AnswerBlock(kind="contradiction", text=clip(warning.message, 2000) or code, cik=cik))
-        elif "MISSING" in code:
-            blocks.append(wr.AnswerBlock(kind="missing_evidence", text=clip(warning.message, 2000) or code, cik=cik))
+        warning_kind: Literal["contradiction", "missing_evidence"] | None = (
+            "contradiction" if code.endswith("CONFLICT") or "CONFLICTING" in code
+            else "missing_evidence" if "MISSING" in code
+            else None
+        )
+        if warning_kind is None:
+            continue
+        text = clip(warning.message, 2000) or code
+        if (warning_kind, text, cik) in stated:
+            continue  # the engine warns once per missing input: one statement per issuer is enough
+        stated.add((warning_kind, text, cik))
+        blocks.append(wr.AnswerBlock(kind=warning_kind, text=text, cik=cik))
     return blocks, notes
 
 

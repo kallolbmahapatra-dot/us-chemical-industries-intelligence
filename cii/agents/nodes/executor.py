@@ -26,6 +26,7 @@ from pydantic import ValidationError
 
 from cii.agents.evidence import question_is_about_embedded_text
 from cii.agents.nodes.common import AgentServices, error_record, remember_entries, terminal
+from cii.agents.planning import STATEMENT_SECTIONS, search_text
 from cii.agents.runtime import RunContext
 from cii.agents.tools import (
     calculate_metric,
@@ -40,6 +41,7 @@ from cii.agents.tools.context import ToolScope
 from cii.contracts.agent import AgentState, ErrorRecord, PlanStep, QueryFilters, ToolCallRecord
 from cii.contracts.app_views import ProgressStage
 from cii.contracts.calc import CalculationResult, ComparisonResult
+from cii.contracts.calc_labels import SUBSTITUTES, lacks_operating_income
 from cii.contracts.data_warning import DataWarning
 from cii.contracts.enums import ErrorCode, EvidenceKind, Intent, RunStatus, ToolName, WarningCode
 from cii.contracts.errors import CIIError
@@ -205,8 +207,10 @@ def _execute_step(ex: _Run, step: PlanStep, scope: ToolScope) -> None:
 
     partial = _retrieval_partial if tool is ToolName.hybrid_retrieve else None
     response = ex.dispatch(tool, step.step_id, args, step.step_id, partial=partial)
+    retried = False
     if response.error is not None and response.error.retryable and ex.can_dispatch():
         response = ex.dispatch(tool, f"{step.step_id}r", args, step.step_id, partial=partial)
+        retried = True
 
     if tool is ToolName.hybrid_retrieve:
         response = _maybe_broaden(ex, step, args, response)
@@ -216,6 +220,83 @@ def _execute_step(ex: _Run, step: PlanStep, scope: ToolScope) -> None:
         ex.fail(response.error.code, response.error.message, retryable=response.error.retryable)
         return
     _collect(ex, step, tool, response.data)
+    if tool in _CALC_TOOLS and not retried:  # s{n}r is the step's one further dispatch
+        _substitute(ex, step, tool, response.data, scope)
+
+
+# A metric the issuer cannot have because it reports no operating income line (Dow Inc. never tags
+# us-gaap:OperatingIncomeLoss; Eastman Chemical stopped in fiscal 2018) is followed by the closest
+# measure both report, in one further dispatch of the same step (``s{n}r``). The substitute is a
+# different metric with its own name, never relabelled as operating income or margin
+# (``cii/finance/supplementary_substitute_metrics.v1.yaml``); the answer says once, in its limitations,
+# what was shown instead (``cii.agents.answer``).
+
+
+def _lacks_reported_input(calc: CalculationResult) -> bool:
+    return calc.value is None and any(item.fact is None and item.concept_group for item in calc.trace.inputs)
+
+
+def _substitute(ex: _Run, step: PlanStep, tool: ToolName, data: Any, scope: ToolScope) -> None:
+    cells = data.cells if isinstance(data, ComparisonResult) else [data] if isinstance(data, CalculationResult) else []
+    failed = [
+        cell
+        for cell in cells
+        if isinstance(cell, CalculationResult) and cell.metric_id in SUBSTITUTES and lacks_operating_income(cell)
+    ]
+    if not failed:
+        _filing_text_instead(ex, step, cells, scope)
+        return
+    if not ex.can_dispatch():
+        return
+    metrics = list(dict.fromkeys(SUBSTITUTES[cell.metric_id] for cell in failed))
+    planned = {str(step.args.get("metric_id"))} | {str(m) for m in step.args.get("metric_ids") or []}  # type: ignore[union-attr]
+    metrics = [metric for metric in metrics if metric not in planned]
+    known = set(ex.run.metric_names)
+    if known:
+        metrics = [metric for metric in metrics if metric in known]
+    if not metrics:
+        return
+    if tool is ToolName.compare_metrics:
+        # like for like: the substitute is compared for every issuer of the comparison
+        args: dict[str, Any] = {**step.args, "metric_ids": metrics}
+    else:
+        args = {**step.args, "metric_id": metrics[0]}
+    module = _MODULES[tool]
+    try:
+        request = module.build(args, scope)
+    except (CIIError, ValidationError):
+        return
+    response = ex.dispatch(tool, f"{step.step_id}r", request, step.step_id)
+    if response.error is not None:
+        return
+    _collect(ex, step, tool, response.data)
+
+
+def _filing_text_instead(ex: _Run, step: PlanStep, cells: list[Any], scope: ToolScope) -> None:
+    """A metric without its reported XBRL value and without a defined substitute: retrieve the filing
+    passages that state it, in the step's one further dispatch (``s{n}r``). Live 2026-12-02: Dow tags
+    its debt as LongTermDebtAndCapitalLeaseObligations, which the debt definition does not read, and
+    "What was its total debt?" abstained although the 10-K states the figure. The passages are cited
+    as filing text; the metric itself stays "not available" with its reason."""
+    failed = [cell for cell in cells if isinstance(cell, CalculationResult) and _lacks_reported_input(cell)]
+    if not failed or not ex.can_dispatch():
+        return
+    issuers = list(dict.fromkeys(cell.issuer_id for cell in failed))
+    ciks = [ref.cik for ref in scope.by_cik.values() if ref.issuer_id in issuers]
+    if not ciks:
+        return
+    args = {
+        "query_text": search_text([cell.metric_id for cell in failed]),
+        "issuer_ciks": ciks[:5],
+        "section_codes": list(STATEMENT_SECTIONS),
+    }
+    try:
+        request = hybrid_retrieve.build(args, scope, depends_on=[])
+    except (CIIError, ValidationError):
+        return
+    response = ex.dispatch(ToolName.hybrid_retrieve, f"{step.step_id}r", request, step.step_id)
+    if response.error is None and isinstance(response.data, RetrievalResult) and response.data.items:
+        _collect(ex, step, ToolName.hybrid_retrieve, response.data)
 
 
 _PERIOD_TEXT = {

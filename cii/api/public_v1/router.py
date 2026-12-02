@@ -56,6 +56,7 @@ from cii.contracts.agent import (
 from cii.contracts.app_views import ComponentStatus, ServiceMode, SystemStatus
 from cii.contracts.base import JsonScalar
 from cii.contracts.calc import CalculationResult, ComparisonResult
+from cii.contracts.calc_labels import result_label
 from cii.contracts.enums import (
     ErrorCode,
     FormFamily,
@@ -312,7 +313,9 @@ class PublicApi:
             max_research_ready_issuers=INDUSTRY_SCOPE_MAX_ISSUERS,
             max_selected_issuers=SELECTION_MAX_ISSUERS,
             question_max_chars=QUESTION_MAX_CHARS,
-            conversation_context=False,  # every question is answered independently (no follow-up context)
+            # follow_up_of carries the previous question's companies, metrics and period into a
+            # follow-up of the same session (cii.agents.conversation)
+            conversation_context=True,
             filing_forms=[
                 wr.FormOption(code=wc.FormCode(code), label=label) for code, label in _FORM_LABELS.items()
             ],
@@ -1037,8 +1040,18 @@ class PublicApi:
                 user_message=f"At most {SELECTION_MAX_ISSUERS} research-ready companies can be selected for one question.",
                 details={"max_issuers": SELECTION_MAX_ISSUERS},
             )
+        follow_up_of: UUID | None = None
+        if body.follow_up_of:
+            try:
+                follow_up_of = UUID(body.follow_up_of)
+            except ValueError:
+                follow_up_of = None  # not a query id of this API: the question stands on its own
         query_run_id = self._container.research.ask(
-            session, body.question, issuer_ids=ready, filters=self._filters(body.filters)
+            session,
+            body.question,
+            issuer_ids=ready,
+            filters=self._filters(body.filters),
+            follow_up_of=follow_up_of,
         )
         self._memo.put(query_run_id, requested)
         data = wr.QueryAccepted(
@@ -1128,7 +1141,7 @@ class PublicApi:
         # had the same metric for two periods (FY2024 and FY2025 revenue), and both lines then
         # pointed at the last calculation.
         calculation_ids = {
-            f"{definitions[r.metric_id].label}, {names[r.issuer_id][1]}, {r.period_label}:": str(r.calc_id)
+            f"{result_label(r, definitions[r.metric_id].label)}, {names[r.issuer_id][1]}, {r.period_label}:": str(r.calc_id)
             for r in envelope.calculations
             if r.issuer_id in names and r.metric_id in definitions
         }

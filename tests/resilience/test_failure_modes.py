@@ -164,8 +164,11 @@ def test_res15_not_computable_calculation_explains_the_missing_input() -> None:
     missing = calculation(DOW, value=None, display=None, status=CalcStatus.not_computable, reasons=[ErrorCode.CALC_MISSING_INPUT])
     h = Harness(chat_script=["The gross margin for FY2025 is unavailable [E1]."], engine=FakeEngine([missing]))
     env = h.run("What was Dow's gross margin?")
-    assert "unavailable (not computable" in env.answer_markdown
-    assert "missing input: gross_profit" in env.answer_markdown
+    # a limitation naming the input it lacks (2026-12-02: no longer an engine line without a value
+    # under "Calculated metrics")
+    limitations = env.answer_markdown.split("**Limitations**", 1)[1]
+    assert "FY2025: not available" in limitations
+    assert "(gross profit) is not reported for this period" in limitations
     assert env.calculations[0].value is None
 
 

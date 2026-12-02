@@ -53,6 +53,11 @@ SUPPLEMENTARY = [
 ]
 
 
+# Shown instead of operating income / margin when an issuer reports no operating income line
+# (supplementary_substitute_metrics.v1.yaml, pending owner approval like the reported additions).
+SUBSTITUTES = ["pretax_income_fy", "pretax_margin_fy"]
+
+
 def normative() -> dict[str, Any]:
     with NORMATIVE_CATALOGUE.open(encoding="utf-8") as handle:
         return yaml.safe_load(handle)
@@ -79,7 +84,7 @@ def test_the_normative_catalogue_loads_all_seventeen_v1_metrics_in_order() -> No
 
 def test_the_default_catalogue_adds_the_supplementary_reported_metrics() -> None:
     catalogue = YamlMetricCatalogue.default()
-    assert [m.id for m in catalogue.list()] == V1_METRICS + SUPPLEMENTARY
+    assert [m.id for m in catalogue.list()] == V1_METRICS + SUPPLEMENTARY + SUBSTITUTES
     for metric_id in SUPPLEMENTARY:
         metric = catalogue.get(metric_id)
         assert metric.expression.op == "identity" and len(metric.inputs) == 1

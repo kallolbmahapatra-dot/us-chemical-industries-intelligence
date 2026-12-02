@@ -30,6 +30,7 @@ from langgraph.errors import GraphRecursionError
 
 from cii.agents.answer import build_envelope, evidence_records
 from cii.agents.api import ProgressListener
+from cii.agents.conversation import load_context
 from cii.agents.graph import LoopDetected, build_graph, instrument, run_graph
 from cii.agents.llm import LlmCaller
 from cii.agents.models import AgentConfig, QueryRunFinish, QueryRunRecord
@@ -169,6 +170,12 @@ class ResearchAgentImpl:
         )
         check = self._check(req.text)
         run.redacted_text = self._input_guard.redact(check.normalized_text)
+        run.conversation = load_context(
+            self._repo,
+            self._services.tools.catalogue,
+            session_id=req.session_id,
+            follow_up_of=req.follow_up_of,
+        )
         self._start(run, check, strategy)
         state = AgentState(
             query_run_id=query_run_id,

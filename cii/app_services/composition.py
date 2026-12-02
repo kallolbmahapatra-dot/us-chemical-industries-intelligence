@@ -81,6 +81,7 @@ from cii.contracts.errors import CIIError, StorageError
 from cii.contracts.issuer import IssuerRef
 from cii.finance.catalogue import (
     NORMATIVE_CATALOGUE,
+    SUBSTITUTE_CATALOGUE,
     SUPPLEMENTARY_CATALOGUE,
     YamlMetricCatalogue,
 )
@@ -487,7 +488,7 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
 
     # --- finance ---------------------------------------------------------------------------------
     metrics = YamlMetricCatalogue(
-        [NORMATIVE_CATALOGUE, SUPPLEMENTARY_CATALOGUE],
+        [NORMATIVE_CATALOGUE, SUPPLEMENTARY_CATALOGUE, SUBSTITUTE_CATALOGUE],
         concept_groups=load_finance_concept_groups(),
     )
     resolver = FactBackedPeriodResolver(filings, facts)

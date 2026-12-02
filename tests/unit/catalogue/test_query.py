@@ -514,14 +514,117 @@ def test_a_namesake_that_no_longer_reports_neither_shadows_a_live_name_nor_is_re
     named = world.query.resolve_mentions("Halden Gases and CIK 5002", [])
     assert [(m.matched_text, m.issuer.issuer_id) for m in named] == [("Halden Gases", gases), ("CIK 5002", deregistered)]
     assert live not in {m.issuer.issuer_id for m in named}
-    # words that begin a reporting issuer's name are not taken as the non-reporting issuer they also
-    # name in full: "Orrin Fertilizers" may be short for "Orrin Fertilizers Holdings"; nobody is named
-    assert world.query.resolve_mentions("What does Orrin Fertilizers produce?", []) == []
+    # words that begin a reporting issuer's name are never taken as the non-reporting issuer they also
+    # name in full. They are the short name of the reporting issuer: "Orrin Fertilizers" names the
+    # reporting "Orrin Fertilizers Holdings". (Changed 2026-12-02: this asserted that nobody is named,
+    # and a question that named nobody was answered without the company it asked about: live, "Compare
+    # Dow and Eastman" covered Dow alone.)
+    assert spans(world.query.resolve_mentions("What does Orrin Fertilizers produce?", [])) == [
+        ("Orrin Fertilizers", cik(5005))
+    ]
     # census case (EDGAR, 2026-11-29): the former "Eastman Co" (core name "Eastman") next to the
-    # reporting "Eastman Chemical Co": "Eastman" never resolves to the former company
+    # reporting "Eastman Chemical Co": "Eastman" never resolves to the former company, and is the
+    # short name of the reporting one
     add(world, 5006, "Eastman Chemical Co")
     add(world, 5007, "Eastman Co", status=SecReportingStatus.inactive)
-    assert world.query.resolve_mentions("What does Eastman say about PFAS?", []) == []
+    assert spans(world.query.resolve_mentions("What does Eastman say about PFAS?", [])) == [("Eastman", cik(5006))]
     assert spans(world.query.resolve_mentions("What does Eastman Chemical say?", [])) == [("Eastman Chemical", cik(5006))]
     # an explicit scope is matched as given, whatever the issuers' reporting status
     assert spans(world.query.resolve_mentions("Orrin Fertilizers", [never])) == [("Orrin Fertilizers", cik(5004))]
+
+
+def test_possessives_and_short_names_of_reporting_issuers_are_mentions() -> None:
+    """Live acceptance 2026-12-02: "Compare Dow and Eastman Chemical's revenue" covered Dow alone and
+    "Evaluate LyondellBasell's financial health" was answered about twelve other companies: the
+    possessive was read as part of the name (CHEMICALS, LYONDELLBASELLS) and a company's everyday
+    short name never matched its legal name."""
+    world = make_world()
+    add(world, 6001, "Dow Inc.")
+    add(world, 6002, "Eastman Chemical Co")
+    add(world, 6003, "LyondellBasell Industries N.V.")
+    add(world, 6004, "DuPont de Nemours, Inc.")
+    add(world, 6005, "Air Products & Chemicals, Inc.")
+    add(world, 6006, "McDonald's Corp")
+    q = world.query
+    assert spans(q.resolve_mentions("Compare Dow and Eastman Chemical's revenue", [])) == [
+        ("Dow", cik(6001)),
+        ("Eastman Chemical", cik(6002)),
+    ]
+    assert spans(q.resolve_mentions("Evaluate LyondellBasell's financial health", [])) == [
+        ("LyondellBasell", cik(6003))
+    ]
+    assert spans(q.resolve_mentions("LyondellBasell’s debt and DuPont's segments", [])) == [
+        ("LyondellBasell", cik(6003)),
+        ("DuPont", cik(6004)),
+    ]
+    assert spans(q.resolve_mentions("How do Air Products' gases ship?", [])) == [("Air Products", cik(6005))]
+    assert spans(q.resolve_mentions("Dow's revenue", [])) == [("Dow", cik(6001))]
+    # a name whose own spelling ends in 's still matches as written
+    assert spans(q.resolve_mentions("What did McDonald's report?", [])) == [("McDonald's", cik(6006))]
+
+
+def test_short_names_need_a_proper_noun_and_a_distinctive_word() -> None:
+    world = make_world()
+    add(world, 6101, "Minerals Technologies Inc")
+    add(world, 6102, "Origin Materials, Inc.")
+    add(world, 6103, "Kronos Worldwide Inc")
+    q = world.query
+    assert q.resolve_mentions("Which critical minerals and technologies matter?", []) == []
+    assert q.resolve_mentions("Origin of the raw materials", []) == []  # generic first word
+    assert q.resolve_mentions("what does kronos make?", []) == []  # not written as a name
+    assert spans(q.resolve_mentions("What does Kronos make?", [])) == [("Kronos", cik(6103))]
+    assert spans(q.resolve_mentions("Minerals Technologies revenue", [])) == [
+        ("Minerals Technologies", cik(6101))
+    ]
+
+
+def test_a_short_name_two_reporting_issuers_share_is_ambiguous_and_an_exact_name_wins() -> None:
+    world = make_world()
+    add(world, 6201, "Westlake Corp")
+    add(world, 6202, "Westlake Chemical Partners LP")
+    add(world, 6203, "Halcyon Polymers Inc")
+    add(world, 6204, "Halcyon Resins Inc")
+    q = world.query
+    # "Westlake" is Westlake Corp's own core name: the exact name wins over the partnership's prefix
+    assert spans(q.resolve_mentions("What does Westlake say?", [])) == [("Westlake", cik(6201))]
+    # "Halcyon" begins two reporting issuers' names: both are mentioned (ambiguous, clarified later)
+    assert spans(q.resolve_mentions("What does Halcyon say?", [])) == [
+        ("Halcyon", cik(6203)),
+        ("Halcyon", cik(6204)),
+    ]
+    # an explicit scope is matched by full names only
+    assert q.resolve_mentions("What does Halcyon say?", [issuer_id_for(cik(6203))]) == []
+
+
+def test_production_namesakes_do_not_turn_common_words_into_companies() -> None:
+    """Names from the production census catalogue (2026-12-02) that a looser short-name rule would
+    have matched: a former name ("China Green Agriculture"), common words and places ("Union",
+    "Gulf", "Standard"), and a former DuPont name held by another issuer (EIDP)."""
+    world = make_world()
+    add(world, 7001, "Enlightify Inc.", former=("China Green Agriculture, Inc.",))
+    add(world, 7002, "UNION CARBIDE CORP /NEW/")
+    add(world, 7003, "GULF RESOURCES, INC.")
+    add(world, 7004, "STANDARD LITHIUM LTD.")
+    add(world, 7005, "DuPont de Nemours, Inc.")
+    add(world, 7006, "EIDP, Inc.", former=("DUPONT E I DE NEMOURS & CO",))
+    add(world, 7007, "Eastman Chemical Co")
+    add(world, 7008, "Eastman Co", status=SecReportingStatus.inactive)
+    add(world, 7009, "Dow Inc.")
+    add(world, 7010, "Dow Chemical Co /DE/")
+    q = world.query
+    assert q.resolve_mentions("What do companies say about China tariffs and the European Union?", []) == []
+    assert q.resolve_mentions("How do Gulf Coast producers describe natural gas costs?", []) == []
+    assert q.resolve_mentions("What does a Standard grade mean here?", []) == []
+    assert spans(q.resolve_mentions("Show the latest annual filing for DuPont.", [])) == [("DuPont", cik(7005))]
+    assert spans(q.resolve_mentions("How is Union Carbide related to Dow?", [])) == [
+        ("Union Carbide", cik(7002)),
+        ("Dow", cik(7009)),
+    ]
+    assert spans(q.resolve_mentions("Compare the operating margins of Dow and Eastman.", [])) == [
+        ("Dow", cik(7009)),
+        ("Eastman", cik(7007)),
+    ]
+    # the former name is still matched in full
+    assert spans(q.resolve_mentions("What did China Green Agriculture sell?", [])) == [
+        ("China Green Agriculture", cik(7001))
+    ]

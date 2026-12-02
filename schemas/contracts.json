@@ -8718,6 +8718,19 @@
         "filters": {
           "$ref": "#/$defs/QueryFilters"
         },
+        "follow_up_of": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Follow Up Of"
+        },
         "issuer_ids": {
           "items": {
             "format": "uuid",

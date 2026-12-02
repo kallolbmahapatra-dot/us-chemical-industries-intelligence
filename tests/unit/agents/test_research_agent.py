@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import threading
 from decimal import Decimal
 from typing import Any
+from uuid import UUID
 
 import pytest
 
@@ -17,6 +19,8 @@ from cii.contracts.enums import (
     CalcStatus,
     ErrorCode,
     GraphNode,
+    Intent,
+    PeriodBasis,
     PlanSource,
     PolicyDecision,
     PromptStrategy,
@@ -332,10 +336,15 @@ def test_facts_calculations_and_interpretation_are_separated() -> None:
         "Dow Inc. reported net sales of $42.96 billion for fiscal 2025 [E2]. "
         "Gross margin was 23.4% in FY2025 [E1].\nInterpretation: Margins reflect feedstock costs [E2]."
     )
-    h = Harness(chat_script=[plan, text])
-    env = h.run("Explain what drove Dow's profitability in fiscal 2025")
+    # A named metric with a narrative part is planned deterministically (cii.agents.planning
+    # financial_plan, 2026-12-02): the same two steps as ``plan`` above, without a planner call.
+    h = Harness(chat_script=[text])
+    env = h.run("Explain what drove Dow's gross margin in fiscal 2025")
     md = env.answer_markdown or ""
     assert env.status is RunStatus.completed
+    run = h.repo.get(env.query_run_id)
+    assert run.plan_source is PlanSource.deterministic_fast_path and run.plan is not None
+    assert [step.tool for step in run.plan.steps] == [step["tool"] for step in json.loads(plan)["steps"]]
     facts, calcs, interp = md.index("**Source facts**"), md.index("**Calculated metrics**"), md.index("**Interpretation**")
     assert facts < calcs < interp
     assert "Gross margin, fiscal year, Dow Inc., FY2025: 23.4%" in md
@@ -352,7 +361,12 @@ def test_not_computable_metric_is_shown_unavailable_with_reasons_never_as_a_valu
     md = env.answer_markdown or ""
     assert env.status is RunStatus.completed
     assert h.repo.get(env.query_run_id).plan_source is PlanSource.deterministic_fast_path
-    assert "unavailable (not computable: a metric could not be computed because an input is missing" in md
+    # Stated as a limitation, with the input it lacks; never under "Calculated metrics", where the UI
+    # showed a value-less engine line as an "unverified statement" (live 2026-12-02).
+    limitations = md.split("**Limitations**", 1)[1]
+    assert "Gross margin, fiscal year, Dow Inc., FY2025: not available" in limitations
+    assert "(gross profit) is not reported for this period" in limitations
+    assert "FY2025: not available" not in md.split("**Limitations**", 1)[0]
     assert "23.4" not in md and env.calculations[0].value is None
 
 
@@ -366,10 +380,17 @@ def test_a_calculation_step_that_fails_is_disclosed_not_silently_dropped() -> No
     ])
     no_facts = CIIError(ErrorCode.CALC_MISSING_INPUT, retryable=False, user_message="missing input")
     h = Harness(
-        chat_script=[plan, "Gross margin was 23.4% in FY2025 [E1]."],
+        chat_script=["Gross margin was 23.4% in FY2025 [E1]."],
         engine=FakeEngine([no_facts, calculation(DOW)]),
     )
-    env = h.run("Explain Dow's profitability: fiscal 2018 versus fiscal 2025")
+    # planned deterministically (2026-12-02): the two calculate steps of ``plan`` plus a retrieval for
+    # the narrative part ("explain"), no planner call
+    env = h.run("Explain Dow's gross margin: fiscal 2018 versus fiscal 2025")
+    run = h.repo.get(env.query_run_id)
+    assert run.plan is not None
+    assert [s.args.get("period") for s in run.plan.steps[:2]] == [
+        step["args"]["period"] for step in json.loads(plan)["steps"]
+    ]
     assert env.status is RunStatus.completed
     assert [c.value for c in env.calculations] == [Decimal("0.234")]
     missing = [w for w in env.warnings if w.code is WarningCode.FACTS_MISSING]
@@ -650,8 +671,10 @@ def test_the_period_note_next_to_a_calculated_metric_speaks_of_the_filing_text_o
         "Dow Inc. reported net sales of $42.96 billion for fiscal 2025 [E2]. "
         "Gross margin was 23.4% in FY2025 [E1].\nInterpretation: Margins reflect feedstock costs [E2]."
     )
-    h = Harness(chat_script=[plan, text])
-    env = h.run("Explain what drove Dow's profitability in fiscal 2018")
+    # planned deterministically like ``plan`` (2026-12-02): no planner call
+    assert json.loads(plan)["steps"][0]["args"]["period"] == {"kind": "fiscal_year", "fiscal_year": 2018}
+    h = Harness(chat_script=[text])
+    env = h.run("Explain what drove Dow's gross margin in fiscal 2018")
     md = env.answer_markdown or ""
     assert env.status is RunStatus.completed and "**Calculated metrics**" in md
     limitations = md.split("**Limitations**", 1)[1]
@@ -716,3 +739,165 @@ def test_a_recent_10k_is_not_presented_as_the_historical_report_asked_about() ->
     assert "2018 annual report" not in facts and "Dow's fiscal 2025 annual report" in facts
     assert "no cited annual report covers it" in md.split("**Limitations**", 1)[1]
 
+
+
+# --- conversation context (2026-12-02) -----------------------------------------------------------
+
+
+def _ask(h: Harness, text: str, session: UUID, follow_up_of: UUID | None = None) -> Any:
+    from cii.contracts.agent import ResearchRequest
+
+    return h.agent.run(
+        ResearchRequest(session_id=session, origin="ui", text=text, issuer_ids=[], follow_up_of=follow_up_of)
+    )
+
+
+def test_a_follow_up_keeps_the_company_metric_and_adds_a_compared_company() -> None:
+    """Live acceptance 2026-12-02 (no context): "What was its operating income for the same year?"
+    was answered with another company's figure and "Compare that with Eastman" covered Eastman alone.
+    Through the agent, with the run store: each follow-up inherits what the previous answer was about."""
+    from uuid import uuid4
+
+    h = Harness(chat_script=[
+        "Gross margin was 23.4% in FY2025 [E1].",
+        "Operating margin was 23.4% in FY2025 [E1].",
+        "Dow's operating margin was 23.4% and LyondellBasell's 23.4% in FY2025 [E1][E2].",
+    ])
+    session = uuid4()
+    first = _ask(h, "What was Dow's gross margin?", session)
+    assert first.status is RunStatus.completed
+    second = _ask(h, "What about its operating margin for the same year?", session, first.query_run_id)
+    run2 = h.repo.get(second.query_run_id)
+    assert second.status is RunStatus.completed and run2.plan is not None
+    assert [(s.tool, s.args["metric_id"], s.args["issuer_cik"]) for s in run2.plan.steps] == [
+        ("calculate_metric", "operating_margin_fy", DOW.cik)
+    ]
+    third = _ask(h, "Compare that with LyondellBasell.", session, second.query_run_id)
+    run3 = h.repo.get(third.query_run_id)
+    assert third.status is RunStatus.completed and run3.plan is not None
+    assert run3.plan.intent is Intent.comparison
+    assert [(s.tool, s.args["metric_ids"], s.args["issuer_ciks"]) for s in run3.plan.steps] == [
+        ("compare_metrics", ["operating_margin_fy"], [DOW.cik, LYB.cik])
+    ]
+    assert {c.issuer_id for c in third.calculations} == {DOW.issuer_id, LYB.issuer_id}
+
+
+def test_a_run_of_another_session_gives_no_context() -> None:
+    from uuid import uuid4
+
+    h = Harness(chat_script=["Gross margin was 23.4% in FY2025 [E1]."])
+    first = _ask(h, "What was Dow's gross margin?", uuid4())
+    other = _ask(h, "What about its operating margin?", uuid4(), first.query_run_id)
+    run = h.repo.get(other.query_run_id)
+    # nothing inherited: the question names no company, so no calculation about Dow is planned
+    assert run.plan is None or all(s.args.get("issuer_cik") != DOW.cik for s in run.plan.steps)
+    assert other.status is not RunStatus.completed or not other.calculations
+
+
+def _with_input(calc: Any, group: str, tag: str | None, value: str | None) -> Any:
+    from tests.fakes.agents import fact
+
+    item = calc.trace.inputs[0].model_copy(
+        update={
+            "role": group,
+            "concept_group": group,
+            "fact": fact(DOW, value, tag=tag) if tag is not None and value is not None else None,
+            "selection_reason": "basis_filing" if value is not None else "missing",
+        }
+    )
+    trace = calc.trace.model_copy(update={"inputs": [item]})
+    return calc.model_copy(update={"trace": trace})
+
+
+def test_an_operating_margin_the_issuer_cannot_have_is_followed_by_the_pre_tax_margin() -> None:
+    """Dow Inc. never tags us-gaap:OperatingIncomeLoss (SEC Company Facts, 2026-12-02): its operating
+    margin is not computable. The executor then calculates the pre-tax margin in the step's one further
+    dispatch and says, deterministically, what was shown instead; the operating margin is a limitation."""
+    from tests.fakes.agents import metric
+
+    lacking = _with_input(
+        calculation(DOW, "operating_margin_fy", value=None, display=None, status=CalcStatus.not_computable,
+                    reasons=[ErrorCode.CALC_MISSING_INPUT]),
+        "operating_income", None, None,
+    )
+    pretax = calculation(DOW, "pretax_margin_fy", value="-0.0628", display="-6.3%")
+    h = Harness(chat_script=["Dow's pre-tax margin was -6.3% in FY2025 [E2]."], engine=FakeEngine([lacking, pretax]))
+    h.agent._services.tools.metrics.metrics.append(metric("pretax_margin_fy", "Pre-tax margin, fiscal year"))
+    env = h.run("What was Dow's operating margin?")
+    assert env.status is RunStatus.completed
+    assert [(c.metric_id, c.value) for c in env.calculations] == [
+        ("operating_margin_fy", None), ("pretax_margin_fy", Decimal("-0.0628")),
+    ]
+    executor_step = next(s for s in h.steps(env.query_run_id) if s.node is GraphNode.executor)
+    assert [call.call_id for call in executor_step.tool_calls] == ["s1", "s1r"]
+    md = env.answer_markdown or ""
+    assert "Pre-tax margin, fiscal year, Dow Inc., FY2025: -6.3%" in md.split("**Limitations**")[0]
+    limitations = md.split("**Limitations**")[1]
+    # said once, deterministically: what is missing, why, and what is shown instead
+    assert (
+        "Operating margin, fiscal year, Dow Inc., FY2025: not available: the issuer reports no operating income "
+        "(us-gaap:OperatingIncomeLoss) for this period, so it is not calculated. Shown instead for reference: "
+        "Pre-tax margin, fiscal year, a different measure that also includes interest and other non-operating items"
+    ) in limitations
+    assert limitations.count("Shown instead") == 1
+    # the model is told the substitute is not operating income
+    assert "NOT operating income" in h.fake_chat.requests[-1].messages[1].content
+
+
+def test_net_income_from_the_profit_loss_variant_is_not_called_attributable_to_parent() -> None:
+    """Dow Inc. FY2025: NetIncomeLoss is not reported; ProfitLoss (-2,444) includes noncontrolling
+    interests, while the loss attributable to Dow Inc. was 2,623 (SEC Company Facts, 2026-12-02)."""
+    from tests.fakes.agents import metric
+
+    variant = _with_input(calculation(DOW, "net_income_fy", value="-2444000000", display="USD -2,444.0 million"),
+                          "net_income", "ProfitLoss", "-2444000000")
+    h = Harness(chat_script=["Dow's net loss was USD 2,444.0 million in FY2025 [E1]."], engine=FakeEngine([variant]))
+    h.agent._services.tools.metrics.metrics.append(
+        metric("net_income_fy", "Net income attributable to parent (reported), fiscal year")
+    )
+    env = h.run("What was Dow's net income in fiscal 2025?")
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed
+    assert "Net income including noncontrolling interests (reported), fiscal year, Dow Inc., FY2025: USD -2,444.0 million" in md
+    assert "attributable to parent" not in md
+    prompt = h.fake_chat.requests[-1].messages[1].content
+    assert "INCLUDES noncontrolling interests" in prompt
+
+
+def test_a_metric_without_its_xbrl_value_falls_back_to_the_filing_text() -> None:
+    """Live 2026-12-02: Dow tags its debt as LongTermDebtAndCapitalLeaseObligations, which the debt
+    definition does not read; "What was its total debt?" abstained. The step's one further dispatch now
+    retrieves the statement and MD&A passages about the metric, cited as filing text; the metric itself
+    stays "not available" with its reason."""
+    from tests.fakes.agents import metric
+
+    lacking = _with_input(
+        calculation(DOW, "total_debt_v1", value=None, display=None, status=CalcStatus.not_computable,
+                    reasons=[ErrorCode.CALC_MISSING_INPUT]),
+        "long_term_debt_total", None, None,
+    )
+    h = Harness(chat_script=["Dow's filing describes its long-term debt [E2]."], engine=FakeEngine([lacking]))
+    h.agent._services.tools.metrics.metrics.append(metric("total_debt_v1", "Total debt", PeriodBasis.INSTANT))
+    env = h.run("What was Dow's total debt?")
+    executor_step = next(s for s in h.steps(env.query_run_id) if s.node is GraphNode.executor)
+    assert [(call.call_id, call.tool.value) for call in executor_step.tool_calls][:2] == [
+        ("s1", "calculate_metric"), ("s1r", "hybrid_retrieve"),
+    ]
+    retrieval = h.retriever.requests[0]
+    assert retrieval.filters.issuer_ids == [DOW.issuer_id] and "total debt" in retrieval.query_text
+    assert env.status is RunStatus.completed
+    assert env.calculations[0].value is None
+    assert any(c.chunk_id is not None for c in env.citations)
+
+
+def test_a_follow_up_naming_a_company_that_is_not_research_ready_does_not_inherit() -> None:
+    from uuid import uuid4
+
+    h = Harness(chat_script=["Gross margin was 23.4% in FY2025 [E1]."])
+    session = uuid4()
+    first = _ask(h, "What was Dow's gross margin?", session)
+    # "Metadata Only Resins" is catalogued but not research-ready: no answer about Dow instead
+    other = _ask(h, "What about Metadata Only Resins' gross margin?", session, first.query_run_id)
+    run = h.repo.get(other.query_run_id)
+    assert DOW.issuer_id not in run.scope_issuer_ids
+    assert other.status is not RunStatus.completed

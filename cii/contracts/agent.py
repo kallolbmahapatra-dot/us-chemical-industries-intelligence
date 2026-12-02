@@ -93,6 +93,9 @@ class ResearchRequest(ContractModel):
     # pre-assigned run id; the HTTP API allocates it so a client can poll before the run
     # finishes; None = the agent allocates one
     query_run_id: UUID | None = None
+    # the run of the same session this question follows up (conversation context,
+    # ``cii.agents.conversation``); None = the question stands on its own
+    follow_up_of: UUID | None = None
 
 
 # --- Typed state (I §3) ----------------------------------------------------------------------
