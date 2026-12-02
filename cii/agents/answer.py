@@ -296,6 +296,32 @@ def _not_meaningful_text(calc: CalculationResult) -> str | None:
     return None
 
 
+_DEBT_METRICS = frozenset({"total_debt_v1", "debt_to_equity_v1"})
+
+
+def partial_debt_text(calc: CalculationResult) -> str | None:
+    """When a debt result leaves out the long-term debt beyond the current portion, say so plainly (6.7).
+
+    The debt v1 rule (H §11.2) uses the components an issuer reports in the tags it reads and flags a
+    missing one with DEBT_COMPONENTS_PARTIAL ("total debt may be understated"). The SEC truth table of
+    2026-12-02 showed what that means when the missing part is the non-current long-term debt: DuPont 60.0,
+    Tronox 90.0 and RPM 407.8 USD million, against 3,134, 3,204 and 2,533.5 million of long-term debt each
+    reports as LongTermDebtAndCapitalLeaseObligations (a finance-lease-inclusive tag the definition does not
+    read). The value and formula stay as approved (a change is owner decision D-19); the answer says that
+    the total omits that debt and so understates it."""
+    if calc.metric_id not in _DEBT_METRICS or calc.value is None:
+        return None
+    for warning in [*calc.warnings, *calc.trace.warnings]:
+        if warning.code is WarningCode.DEBT_COMPONENTS_PARTIAL:
+            absent = str(warning.details.get("absent_components", ""))
+            if "ltd_noncurrent" in absent.split(","):
+                return (
+                    "understated: the issuer does not report its long-term debt beyond the current portion in a "
+                    "concept the approved debt definition reads, so that debt is not included"
+                )
+    return None
+
+
 def _unavailable_text(calc: CalculationResult) -> str:
     """Why an engine result has no value, in words (deterministic; never model text)."""
     not_meaningful = _not_meaningful_text(calc)
@@ -425,6 +451,9 @@ def compose_completed(
                 )
             unavailable.append(text)
             continue
+        partial = partial_debt_text(calc)
+        if partial is not None:
+            unavailable.append(f"{label}, {issuer}, {calc.period_label}: {partial}")
         if str(calc.calc_id) in run.engine_only_calc_ids:
             continue  # already a cited sentence of this engine-only answer
         calc_lines.append(f"- {engine_line(calc, metric_names, names)}")

@@ -120,3 +120,28 @@ def test_the_truth_table_covers_the_representative_set() -> None:
             if item["period_start"] is not None:  # fiscal-year facts come from the basis 10-K itself
                 assert item["accession"] == row["basis_accession"]
 
+
+@pytest.mark.parametrize(("cik", "value"), [("0001666700", "60000000"), ("0001530804", "90000000"), ("0000110621", "407834000")])
+def test_a_debt_total_without_its_noncurrent_long_term_debt_is_stated_as_understated(
+    finance: FinanceAppService, cik: str, value: str
+) -> None:
+    """DuPont, Tronox and RPM report their non-current long-term debt only as
+    LongTermDebtAndCapitalLeaseObligations, which the approved debt definition does not read: the v1 total
+    is the current portion and short-term borrowings alone (3,134 / 3,204 / 2,533.5 million omitted). The
+    value stays as the definition gives it; the answer says it is understated (owner decision D-19)."""
+    from cii.agents.answer import partial_debt_text
+
+    year = next(i["fiscal_year"] for i in TRUTH["issuers"] if i["cik"] == cik)
+    for metric in ("total_debt_v1", "debt_to_equity_v1"):
+        result = finance.calculate(cik, [metric], PeriodSpec(kind="fiscal_year", fiscal_year=year))[0]
+        assert result.value is not None
+        assert partial_debt_text(result) is not None and "understated" in (partial_debt_text(result) or "")
+    total = finance.calculate(cik, ["total_debt_v1"], PeriodSpec(kind="fiscal_year", fiscal_year=year))[0]
+    assert total.value == Decimal(value)
+
+
+def test_a_complete_debt_total_carries_no_understatement_note(finance: FinanceAppService) -> None:
+    from cii.agents.answer import partial_debt_text
+
+    westlake = finance.calculate("0001262823", ["total_debt_v1"], PeriodSpec(kind="fiscal_year", fiscal_year=2025))[0]
+    assert westlake.value == Decimal(5584000000) and partial_debt_text(westlake) is None

@@ -1412,3 +1412,22 @@ def test_an_overdue_availability_check_is_described_with_its_dates_not_as_stale_
     env = h.run("What was Dow's gross margin?")
     warnings = [w for w in env.warnings if w.code is WarningCode.STALE_AVAILABILITY]
     assert warnings and warnings[0].message == text
+
+
+def test_a_debt_total_missing_its_long_term_part_is_shown_with_an_understatement_limitation() -> None:
+    """SEC truth table 2026-12-02: DuPont's v1 total debt is USD 60.0 million (current portion and short-term
+    borrowings) because its 3,134 million of long-term debt is tagged LongTermDebtAndCapitalLeaseObligations."""
+    from cii.contracts.data_warning import DataWarning
+    from tests.fakes.agents import metric
+
+    calc = calculation(DOW, "total_debt_v1", value="60000000", display="USD 60.0 million", status=CalcStatus.ok_with_warnings)
+    partial = DataWarning(code=WarningCode.DEBT_COMPONENTS_PARTIAL, issuer_id=DOW.issuer_id,
+                          message="Some debt components are not reported separately; total debt may be understated.",
+                          details={"absent_components": "ltd_noncurrent"})
+    calc = calc.model_copy(update={"warnings": [partial], "trace": calc.trace.model_copy(update={"warnings": [partial]})})
+    h = Harness(chat_script=["Dow's total debt was USD 60.0 million in FY2025 [E1]."], engine=FakeEngine([calc]))
+    h.agent._services.tools.metrics.metrics.append(metric("total_debt_v1", "Total debt (definition v1)", PeriodBasis.INSTANT))
+    env = h.run("What was Dow's total debt?")
+    limitations = (env.answer_markdown or "").split("**Limitations**", 1)[1]
+    assert "Total debt (definition v1), Dow Inc., FY2025: understated: the issuer does not report its long-term debt" in limitations
+
