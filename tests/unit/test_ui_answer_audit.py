@@ -134,3 +134,12 @@ def test_a_comparison_is_unverified_when_any_calculation_it_cites_was_not_comput
     # a single id wins over the list: it is what the statement resolved to
     single = AnswerBlock(kind="calculation", text="x", calculation_id="calc-a", calculation_ids=["calc-a"])
     assert kinds(answer([single], calcs=[_calc_as("calc-a")])) == ["calculation"]
+
+
+def test_a_citation_without_an_excerpt_does_not_claim_a_verified_excerpt():
+    from app.components.answer import validation_chip
+
+    assert validation_chip(cite("E1")) == ("Excerpt verified", "ok")
+    xbrl = cite("E1").model_copy(update={"kind": "calculation_input", "excerpt": None})
+    assert validation_chip(xbrl) == ("Citation verified", "ok")
+    assert validation_chip(xbrl.model_copy(update={"validation": "failed"})) == ("Failed validation", "bad")

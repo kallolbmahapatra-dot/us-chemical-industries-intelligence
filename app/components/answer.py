@@ -19,7 +19,7 @@ from app import state
 from app.domain.answer_audit import AuditedBlock, audit_answer
 
 from .chips import chip, render_chips
-from .format import EM_DASH, fmt_date, fmt_metric, fmt_utc
+from .format import EM_DASH, fmt_date, fmt_exact, fmt_metric, fmt_utc
 from .guard import call
 from .safe import code, paragraph, plain
 from .sec_links import is_valid_archive_url
@@ -112,10 +112,18 @@ def render_sources(answer: ResearchAnswer, *, key: str) -> None:
         render_citation(c, key=f"{key}-c{n}")
 
 
+def validation_chip(c: Citation) -> tuple[str, str]:
+    """Label and tone of a citation's validation chip. An XBRL value or calculation input has no excerpt:
+    what was verified is the citation itself (issuer, filing and value against the registry), so its chip
+    does not claim a verified excerpt."""
+    verified = "Excerpt verified" if c.kind == "filing_text" else "Citation verified"
+    return {"verified": (verified, "ok"), "weak_support": ("Weak support", "warn"), "failed": ("Failed validation", "bad")}[c.validation]
+
+
 def render_citation(c: Citation, *, key: str, expanded: bool = False) -> None:
     title = plain(f"[{c.label}] {c.issuer_name.split(' (')[0]} · {c.form.value} · filed {fmt_date(c.filing_date)}")
     with st.expander(title, expanded=expanded):
-        v = {"verified": ("Excerpt verified", "ok"), "weak_support": ("Weak support", "warn"), "failed": ("Failed validation", "bad")}[c.validation]
+        v = validation_chip(c)
         render_chips(chip(v[0], v[1]), chip({"filing_text": "Filing text", "xbrl_fact": "XBRL fact", "calculation_input": "Calculation input"}[c.kind], "neutral"))
         st.html(
             '<dl class="cii-dl">'
@@ -152,7 +160,8 @@ def render_calculation(calc: CalculationResult, *, key: str) -> None:
             import pandas as pd
 
             st.dataframe(
-                pd.DataFrame([{"Input": i.label, "Concept": i.concept, "Value": fmt_metric(i.value, "usd"), "Period": i.period.label, "Accession": i.accession} for i in calc.inputs]),
+                # the value exactly as filed (SEC Company Facts), not rounded: "$8.8B" hid 8,752,000,000
+                pd.DataFrame([{"Input": i.label, "Concept": i.concept, "Value": fmt_exact(i.value), "Unit": i.unit, "Period": i.period.label, "Accession": i.accession} for i in calc.inputs]),
                 hide_index=True, width="stretch", key=f"{key}-inputs",
             )
         for w in calc.warnings:
