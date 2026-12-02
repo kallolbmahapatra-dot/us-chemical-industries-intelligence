@@ -5,7 +5,8 @@
 * ``completed``: Markdown with three clearly separated parts, each present only when it has
   content — **Source facts** (sentences citing filing text, reported facts or catalogue records),
   **Calculated metrics** (sentences citing calculations plus one deterministic line per engine
-  result, value and period from the engine, never from the model) and **Interpretation**
+  result that no kept sentence already states, value and period from the engine, never from the
+  model) and **Interpretation**
   (labelled as model interpretation). ``[E#]`` labels are rendered as ``[n]`` in first-use order
   and only validated citations are listed. Policy notes lead the answer; the disclaimer ends it.
 * refusal / clarification: no answer text; ``refusal`` carries the template text.
@@ -43,7 +44,12 @@ from cii.contracts.agent import (
     RefusalInfo,
 )
 from cii.contracts.calc import CalculationResult
-from cii.contracts.calc_labels import SUBSTITUTES, lacks_operating_income, result_label
+from cii.contracts.calc_labels import (
+    SUBSTITUTES,
+    lacks_operating_income,
+    result_label,
+    uses_net_income_including_nci,
+)
 from cii.contracts.citations import Citation, DraftSentence
 from cii.contracts.enums import (
     CalcStatus,
@@ -322,6 +328,31 @@ def partial_debt_text(calc: CalculationResult) -> str | None:
     return None
 
 
+_WRITTEN_NUMBER = re.compile(r"(?<![\w.,])\d[\d,]*(?:\.\d+)?(?![\w,]\d)")
+_SCALES_USD = (Decimal(1), Decimal(1_000_000), Decimal(1_000_000_000))
+_SCALES_RATIO = (Decimal(1), Decimal("0.01"))  # as a multiple (0.58x) or a percent (6.3%)
+
+
+def states_calc_value(text: str, calc: CalculationResult) -> bool:
+    """Whether ``text`` states ``calc``'s value, at the precision it is written (sign ignored).
+
+    An amount may be written in units, millions or billions ("39,968.0", "40.0" for USD 39,968,000,000);
+    a ratio as a multiple or a percent ("0.58", "6.3" for -0.0628). Years are not figures."""
+    if calc.value is None:
+        return False
+    value = abs(calc.value)
+    scales = _SCALES_USD if (calc.unit or "").upper() == "USD" else _SCALES_RATIO
+    for match in _WRITTEN_NUMBER.finditer(text):
+        token = match.group().replace(",", "")
+        written = Decimal(token)
+        if written == 0 or ("." not in token and "," not in match.group() and 1900 <= written <= 2100):
+            continue
+        step = Decimal(1).scaleb(-(len(token) - token.index(".") - 1)) if "." in token else Decimal(1)
+        if any((value / scale).quantize(step, rounding=ROUND_HALF_UP) == written for scale in scales):
+            return True
+    return False
+
+
 def _unavailable_text(calc: CalculationResult) -> str:
     """Why an engine result has no value, in words (deterministic; never model text)."""
     not_meaningful = _not_meaningful_text(calc)
@@ -434,6 +465,22 @@ def compose_completed(
     calc_lines = [_render_sentence(s, numbers) for s, part in ordered if part == "calculations"]
     unavailable: list[str] = []
     packed = _packed_calculations(state, run)
+    # A result a kept sentence already states, citing it, gets no second line (live 2026-12-02: "Dow Inc.'s
+    # latest annual revenue was USD 39,968.0 million for FY2025." then "Revenue (reported), fiscal year, DOW
+    # INC., FY2025: USD 39,968.0 million (calculated by the CII engine; ...)"); its calculation summary stays.
+    # A substitute or a net income including noncontrolling interests keeps its line: only that line names
+    # what the figure is, whatever the model called it.
+    by_calc_id = {
+        calc.calc_id: calc
+        for calc in packed
+        if calc.metric_id not in SUBSTITUTES.values() and not uses_net_income_including_nci(calc)
+    }
+    stated = {
+        citation.calc_id
+        for sentence, _part in ordered
+        for citation in (by_label[label] for label in sentence.labels)
+        if citation.calc_id in by_calc_id and states_calc_value(sentence.text, by_calc_id[citation.calc_id])
+    }
     for calc in packed:
         label = result_label(calc, metric_names.get(calc.metric_id, calc.metric_id))
         issuer = names.get(calc.issuer_id, "issuer")
@@ -454,8 +501,8 @@ def compose_completed(
         partial = partial_debt_text(calc)
         if partial is not None:
             unavailable.append(f"{label}, {issuer}, {calc.period_label}: {partial}")
-        if str(calc.calc_id) in run.engine_only_calc_ids:
-            continue  # already a cited sentence of this engine-only answer
+        if str(calc.calc_id) in run.engine_only_calc_ids or calc.calc_id in stated:
+            continue  # already a cited sentence of this answer
         calc_lines.append(f"- {engine_line(calc, metric_names, names)}")
     if calc_lines:
         sections.append("**Calculated metrics**\n\n" + "\n".join(calc_lines))
