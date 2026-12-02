@@ -24,6 +24,8 @@ from typing import Any
 from cii.agents.answer import engine_line, issuer_names
 from cii.agents.drafts import is_meta_language, rebuild_text, without_meta_lead_in
 from cii.agents.nodes.common import AgentServices, add_error, terminal
+from cii.agents.planning import EVIDENCE_PURPOSE, search_text
+from cii.agents.quotes import best_quote, figures_in_filing_format, supports_figures
 from cii.agents.runtime import RunContext
 from cii.agents.tools import validate_citations
 from cii.contracts.agent import AgentState, CriticReport, OutputContext, ToolCallRecord
@@ -195,6 +197,148 @@ def _engine_only_answer(
         "draft": answer,
         "status": RunStatus.completed,
     }
+
+
+_SECTION_LABELS = {
+    "10K.ITEM_1": "Item 1, Business",
+    "10K.ITEM_1A": "Item 1A, Risk Factors",
+    "10K.ITEM_7": "Item 7, MD&A",
+    "10K.ITEM_7A": "Item 7A, Market Risk",
+    "10K.ITEM_8": "Item 8, Financial Statements",
+    "10Q.PART1_ITEM_2": "Part I Item 2, MD&A",
+}
+
+
+def _filing_quotes(
+    state: AgentState,
+    services: AgentServices,
+    run: RunContext,
+    packed: list[EvidenceItem],
+    kept: list[DraftSentence],
+    tool_calls: list[ToolCallRecord],
+) -> tuple[list[DraftSentence], CitationReport | None, list[str], list[ToolCallRecord]]:
+    """Verbatim filing passages for an evidence request, one per company whose filing text the answer
+    does not cite yet (6.3). Live 2026-12-02 (Scenario 5, turn 5) the model cited only the XBRL
+    calculations, so "Show me the SEC filing evidence" showed no filing text. Each quote is the sentence
+    or table row that states the company's calculation figures (``cii.agents.quotes``), cited and checked
+    by the citation validator (call ``c4``); a company without such a passage gets a limitation instead."""
+    plan = state.plan
+    if plan is None:
+        return [], None, [], tool_calls
+    steps = [step for step in plan.steps if step.purpose.startswith(EVIDENCE_PURPOSE)]
+    if not steps:
+        return [], None, [], tool_calls
+    by_label = {item.label: item for item in packed}
+    calculations = [item.calculation for item in packed if item.calculation is not None]
+    terms = search_text([calc.metric_id for calc in calculations])
+    figures_by_issuer = {ref.issuer_id: figures_in_filing_format(calculations, ref.issuer_id) for ref in state.scope}
+    # a company counts as evidenced only by a cited sentence that states its figures or the metric's words
+    # (a true but unrelated filing sentence is not evidence for the comparison)
+    cited = {
+        item.chunk.issuer.issuer_id
+        for sentence in kept
+        for label in sentence.labels
+        if (item := by_label.get(label)) is not None
+        and item.chunk is not None
+        and supports_figures(sentence.text, figures_by_issuer.get(item.chunk.issuer.issuer_id, []), terms)
+    }
+    names = {ref.cik: ref for ref in state.scope}
+    next_index = max((s.index for s in (state.draft.sentences if state.draft else [])), default=-1) + 1
+    candidates: list[DraftSentence] = []
+    owners: dict[int, str] = {}
+    gaps: list[str] = []
+    for step in steps:
+        for cik in step.args.get("issuer_ciks") or []:  # type: ignore[union-attr]
+            ref = names.get(str(cik))
+            if ref is None or ref.issuer_id in cited:
+                continue
+            items = [item for item in packed if item.chunk is not None and item.chunk.issuer.issuer_id == ref.issuer_id]
+            quote = best_quote(items, figures_by_issuer.get(ref.issuer_id, []), terms)
+            if quote is None or quote.item.chunk is None:
+                gaps.append(
+                    f"No retrieved passage of {ref.name}'s filing text states these figures; the figures shown "
+                    "come from its XBRL financial data."
+                )
+                continue
+            chunk = quote.item.chunk
+            section = _SECTION_LABELS.get(chunk.section_code or "") or " ".join((chunk.section_title or "").split()[:8])
+            text = (
+                f"{chunk.issuer.name}, {chunk.filing.form} filed {chunk.filing.filing_date.isoformat()}"
+                f"{f' ({section})' if section else ''}: \"{quote.text}\""
+            )
+            candidates.append(DraftSentence(index=next_index, text=text, labels=[quote.item.label]))
+            owners[next_index] = ref.name
+            next_index += 1
+    if not candidates:
+        return [], None, gaps, tool_calls
+    draft = state.draft
+    assert draft is not None
+    args = CitationValidationArgs(
+        draft=DraftAnswer(
+            strategy=draft.strategy, text="\n".join(f"{s.text} [{s.labels[0]}]" for s in candidates),
+            sentences=candidates, limitations=[],
+        ),
+        evidence=packed, calculations=calculations, scope_issuer_ids=[ref.issuer_id for ref in state.scope],
+    )
+    response = services.dispatcher.dispatch(
+        ToolName.validate_citations,
+        "c4",
+        float(services.config.tool_timeout_s[ToolName.validate_citations]),
+        lambda: validate_citations.run(args, services.tools),
+    )
+    record = ToolCallRecord(
+        call_id="c4", tool=ToolName.validate_citations,
+        status="timeout" if response.error is not None and response.error.code is ErrorCode.TOOL_TIMEOUT else response.status,
+        duration_ms=response.duration_ms,
+        error_code=response.error.code if response.error is not None else None, result_ref=None,
+    )
+    run.node.tool_calls.append(record)
+    tool_calls = [*tool_calls, record]
+    if response.error is not None or not isinstance(response.data, CitationReport):
+        return [], None, gaps, tool_calls
+    report: CitationReport = response.data
+    statuses = {c.evidence_label: c for c in report.citations}
+    supported: list[DraftSentence] = []
+    for sentence in candidates:
+        citation = statuses.get(sentence.labels[0])
+        scores = [e.score for e in citation.validation.support if e.sentence_index == sentence.index] if citation else []
+        if (
+            citation is not None
+            and citation.validation.status in _VALID
+            and sentence.index not in report.uncited_sentences
+            and (not scores or max(scores) >= UNSUPPORTED_MAX)
+        ):
+            supported.append(sentence)
+            run.sentence_parts[sentence.index] = "facts"
+        else:
+            gaps.append(
+                f"No retrieved passage of {owners[sentence.index]}'s filing text could be verified as stating "
+                "these figures; the figures shown come from its XBRL financial data."
+            )
+    return supported, report, gaps, tool_calls
+
+
+def _without_unrelated_filing_text(
+    kept: list[DraftSentence], quotes: list[DraftSentence], packed: list[EvidenceItem]
+) -> list[DraftSentence]:
+    """Drop the model's filing-text sentences about a company once a passage stating its figures is
+    quoted (6.3: an unrelated passage is not presented as evidence for the comparison). Only sentences that
+    cite filing text of quoted companies alone are dropped; calculation and other sentences stay."""
+    by_label = {item.label: item for item in packed}
+    quoted = {
+        item.chunk.issuer.issuer_id
+        for sentence in quotes
+        if (item := by_label.get(sentence.labels[0])) is not None and item.chunk is not None
+    }
+    out: list[DraftSentence] = []
+    for sentence in kept:
+        items = [by_label.get(label) for label in sentence.labels]
+        chunk_issuers = {item.chunk.issuer.issuer_id for item in items if item is not None and item.chunk is not None}
+        only_text = bool(sentence.labels) and all(item is not None and item.chunk is not None for item in items)
+        if only_text and chunk_issuers and chunk_issuers <= quoted:
+            continue
+        out.append(sentence)
+    return out
 
 
 def critic(state: AgentState, services: AgentServices, run: RunContext) -> dict[str, Any]:
@@ -410,6 +554,14 @@ def critic(state: AgentState, services: AgentServices, run: RunContext) -> dict[
             if period is not None and period not in text:
                 text = f"{text[:-1]} ({period}){text[-1]}" if text[-1:] in ".!?" else f"{text} ({period})"
         kept.append(sentence.model_copy(update={"labels": labels, "text": text}))
+    quotes, quote_report, evidence_gaps, tool_calls = _filing_quotes(state, services, run, packed, kept, tool_calls)
+    base["tool_calls"] = tool_calls
+    if quotes and quote_report is not None:
+        known = {c.evidence_label for c in report.citations}
+        report = report.model_copy(
+            update={"citations": [*report.citations, *(c for c in quote_report.citations if c.evidence_label not in known)]}
+        )
+        kept = [*_without_unrelated_filing_text(kept, quotes, packed), *quotes]
     factual = [s for s in kept if s.labels and run.sentence_parts.get(s.index) != "interpretation"]
     if not factual:
         engine_only = _engine_only_answer(state, services, run, packed, tool_calls)
@@ -423,7 +575,7 @@ def critic(state: AgentState, services: AgentServices, run: RunContext) -> dict[
         strategy=draft.strategy,
         text=rebuild_text(kept, run.sentence_parts),
         sentences=kept,
-        limitations=list(draft.limitations),
+        limitations=[*draft.limitations, *evidence_gaps],
     )
     run.progress.emit(
         ProgressStage.verifying_citations, "completed", f"{len(report.citations)} citations checked"

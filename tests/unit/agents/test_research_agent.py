@@ -1331,3 +1331,58 @@ def test_an_industry_question_is_not_taken_for_an_outside_company() -> None:
     env = h.run("What do chemical companies say about China tariffs?")
     assert env.status is not RunStatus.refused
     assert h.repo.get(env.query_run_id).policy_decision is PolicyDecision.allow
+
+
+# --- filing evidence for "show me the evidence" questions (6.3, 2026-12-02) ----------------------------
+
+
+EVIDENCE_Q = "Show me the SEC filing evidence for Dow's gross margin in fiscal 2025."
+
+
+def test_an_evidence_question_quotes_the_filing_passage_that_states_the_calculation_figure() -> None:
+    """Live 2026-12-02 (Scenario 5, turn 5): the model cited only XBRL calculations, so the evidence answer
+    showed no filing text. The passage stating the figure (gross profit 10,052) is now quoted, verbatim,
+    from the issuer's own filing and cited; the search for it carries the figure."""
+    from tests.fakes.agents import FakeRetriever
+
+    statement = "| Gross margin | $10,052 | $9,880 |\nCost of sales increased."
+    retriever = FakeRetriever(texts={DOW.cik: statement})
+    h = Harness(chat_script=["Dow's gross margin was 23.4% in FY2025 [E1]."], retriever=retriever,
+                engine=FakeEngine([calculation(DOW)]))
+    env = h.run(EVIDENCE_Q)
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed, md
+    facts = md.split("**Source facts**", 1)[1].split("**Calculated metrics**", 1)[0]
+    assert '"| Gross margin | $10,052 | $9,880 |"' in facts and "Dow Inc., 10-K filed" in facts
+    assert any(c.chunk_id is not None for c in env.citations)
+    assert "10,052" in retriever.requests[0].query_text  # the figure was searched for
+    critic = [s for s in h.steps(env.query_run_id) if s.node is GraphNode.critic][-1]
+    assert [c.call_id for c in critic.tool_calls] == ["c1", "c4"]
+
+
+def test_an_evidence_question_without_a_passage_stating_the_figure_says_so() -> None:
+    from tests.fakes.agents import FakeRetriever
+
+    retriever = FakeRetriever(texts={DOW.cik: "Certain long-term contracts include feedstocks delivered by pipeline."})
+    h = Harness(chat_script=["Dow's gross margin was 23.4% in FY2025 [E1]."], retriever=retriever,
+                engine=FakeEngine([calculation(DOW)]))
+    env = h.run(EVIDENCE_Q)
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed
+    assert "No retrieved passage of Dow Inc.'s filing text states these figures" in md.split("**Limitations**", 1)[1]
+    assert "pipeline" not in md
+
+
+def test_an_unrelated_filing_sentence_is_replaced_by_the_passage_that_states_the_figure() -> None:
+    from tests.fakes.agents import FakeRetriever, chunk
+
+    figure = chunk(DOW, "| Gross margin | $10,052 | $9,880 |", rank=2, section="10K.ITEM_8")
+    retriever = FakeRetriever(texts={DOW.cik: "Certain long-term contracts include feedstocks delivered by pipeline."},
+                              extra={DOW.cik: [figure]})
+    text = "Dow describes long-term contracts for feedstocks delivered by pipeline [E2]. Dow's gross margin was 23.4% in FY2025 [E1]."
+    h = Harness(chat_script=[text], retriever=retriever, engine=FakeEngine([calculation(DOW)]))
+    env = h.run(EVIDENCE_Q)
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed
+    assert "pipeline" not in md and "$10,052" in md and "Item 8, Financial Statements" in md
+
