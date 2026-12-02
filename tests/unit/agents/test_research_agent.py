@@ -794,6 +794,30 @@ def test_a_follow_up_keeps_the_company_metric_and_adds_a_compared_company() -> N
     assert {c.issuer_id for c in third.calculations} == {DOW.issuer_id, LYB.issuer_id}
 
 
+def test_comparing_their_figures_after_a_company_switch_covers_both_companies() -> None:
+    """Live 2026-12-02 (ten-turn conversation): "What about Air Products?" after Linde, then "Compare their
+    operating margins." covered Air Products alone ("There is no other issuer ... for comparison")."""
+    from uuid import uuid4
+
+    h = Harness(
+        chat_script=[
+            "Gross margin was 23.4% in FY2025 [E1].",
+            "LyondellBasell's gross margin was 23.4% in FY2025 [E1].",
+            "Dow's gross margin was 23.4% and LyondellBasell's 23.4% in FY2025 [E1][E2].",
+        ],
+        chat_advance_s=[1.0, 1.0, 1.0],
+    )
+    session = uuid4()
+    first = _ask(h, "What was Dow's gross margin?", session)
+    second = _ask(h, "What about LyondellBasell's gross margin?", session, first.query_run_id)
+    assert {c.issuer_id for c in second.calculations} == {LYB.issuer_id}
+    third = _ask(h, "Compare their gross margins.", session, second.query_run_id)
+    run3 = h.repo.get(third.query_run_id)
+    assert third.status is RunStatus.completed and run3.plan is not None
+    assert [(s.tool, s.args["issuer_ciks"]) for s in run3.plan.steps] == [("compare_metrics", [DOW.cik, LYB.cik])]
+    assert {c.issuer_id for c in third.calculations} == {DOW.issuer_id, LYB.issuer_id}
+
+
 def test_a_run_of_another_session_gives_no_context() -> None:
     from uuid import uuid4
 
