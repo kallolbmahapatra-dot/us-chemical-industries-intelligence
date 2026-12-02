@@ -794,6 +794,30 @@ def test_a_follow_up_keeps_the_company_metric_and_adds_a_compared_company() -> N
     assert {c.issuer_id for c in third.calculations} == {DOW.issuer_id, LYB.issuer_id}
 
 
+def test_comparing_their_figures_after_a_company_switch_covers_both_companies() -> None:
+    """Live 2026-12-02 (ten-turn conversation): "What about Air Products?" after Linde, then "Compare their
+    operating margins." covered Air Products alone ("There is no other issuer ... for comparison")."""
+    from uuid import uuid4
+
+    h = Harness(
+        chat_script=[
+            "Gross margin was 23.4% in FY2025 [E1].",
+            "LyondellBasell's gross margin was 23.4% in FY2025 [E1].",
+            "Dow's gross margin was 23.4% and LyondellBasell's 23.4% in FY2025 [E1][E2].",
+        ],
+        chat_advance_s=[1.0, 1.0, 1.0],
+    )
+    session = uuid4()
+    first = _ask(h, "What was Dow's gross margin?", session)
+    second = _ask(h, "What about LyondellBasell's gross margin?", session, first.query_run_id)
+    assert {c.issuer_id for c in second.calculations} == {LYB.issuer_id}
+    third = _ask(h, "Compare their gross margins.", session, second.query_run_id)
+    run3 = h.repo.get(third.query_run_id)
+    assert third.status is RunStatus.completed and run3.plan is not None
+    assert [(s.tool, s.args["issuer_ciks"]) for s in run3.plan.steps] == [("compare_metrics", [DOW.cik, LYB.cik])]
+    assert {c.issuer_id for c in third.calculations} == {DOW.issuer_id, LYB.issuer_id}
+
+
 def test_a_run_of_another_session_gives_no_context() -> None:
     from uuid import uuid4
 
@@ -1193,6 +1217,46 @@ def test_a_sentence_restating_an_unavailable_metric_is_left_to_the_deterministic
     assert "Operating margin, fiscal year, Dow Inc., FY2025: not available: the issuer reports no operating income" in md
 
 
+def test_model_limitations_neither_repeat_an_unavailable_metric_nor_hold_an_assessment() -> None:
+    """Live 2026-12-02 (Scenarios 2 and 3): "Operating margins are not available for either company due to
+    missing data ..." repeated the deterministic line under it, and "... but the company maintains sufficient
+    liquidity ..." (an assessment) was shown under Limitations as missing evidence."""
+    text = (
+        "Dow's gross margin was 23.4% in FY2025 [E1].\n"
+        "Limitations: Operating margins are not available due to missing data, which prevents a full comparison. "
+        "The financial health of Dow is affected by its negative results, but the company maintains sufficient "
+        "liquidity. Some risks are described in general terms without detailed examples. The data is subject to "
+        "recast values, and the SEC filing availability is stale."
+    )
+    lacking = _with_input(
+        calculation(DOW, "operating_margin_fy", value=None, display=None, status=CalcStatus.not_computable,
+                    reasons=[ErrorCode.CALC_MISSING_INPUT]),
+        "operating_income", None, None,
+    )
+    h = Harness(chat_script=[text], engine=FakeEngine([calculation(DOW), lacking]))
+    env = h.run("What were Dow's gross margin and operating margin in fiscal 2025?")
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed
+    interpretation, limitations = md.split("**Interpretation**")[1].split("**Limitations**")
+    assert "not available due to missing data" not in md
+    assert limitations.count("Operating margin") == 1  # the deterministic line, once
+    assert "Some risks are described in general terms without detailed examples." in limitations
+    assert "but the company maintains sufficient liquidity." in interpretation
+    assert "is stale" not in md  # freshness is the deterministic warning's to state (6.6)
+    assert "Model interpretation" in interpretation
+
+
+def test_restating_an_unavailable_metric_is_recognised_by_its_name() -> None:
+    from cii.agents.answer import restates_unavailable
+
+    words = {"operating margin", "debt to equity"}
+    assert restates_unavailable("Operating margins are not available for either company.", words)
+    assert restates_unavailable("The debt-to-equity ratio could not be calculated due to missing data.", words)
+    assert not restates_unavailable("Operating margins narrowed on lower prices.", words)
+    assert not restates_unavailable("Segment data is not available.", words)
+    assert not restates_unavailable("Operating margins are not available.", set())
+
+
 # filing-text support (6.4)
 
 
@@ -1337,6 +1401,27 @@ def test_a_catalogued_company_that_is_not_research_ready_is_named_with_the_reaso
     )
 
 
+def test_a_catalogued_company_with_data_that_fails_the_availability_rules_is_named_with_that_rule() -> None:
+    """Live 2026-12-02: Enlightify Inc. (tier C: no 10-K or 10-Q in the last 365 days; its Company Facts are
+    loaded) was said to be not research-ready because "its filings are not" loaded."""
+    from uuid import uuid4
+
+    from cii.contracts.enums import AvailabilityReason
+    from tests.fakes.agents import entry
+
+    lapsed = entry(FACTSCO, readiness="facts_only", selectable=False).model_copy(
+        update={"failure_reasons": [AvailabilityReason.NO_PERIODIC_IN_WINDOW, AvailabilityReason.QUARTERLY_OVERDUE]}
+    )
+    h = Harness(entries=[entry(DOW, tickers=["DOW"]), lapsed], registrants=_outside())
+    env = _ask(h, f"What was {FACTSCO.name}'s revenue?", uuid4())  # nothing selected
+    assert env.status is RunStatus.needs_clarification
+    assert env.refusal.message == (
+        f"{FACTSCO.name} is in CII's catalogue of chemical-industry issuers but is not research-ready: it does not "
+        "meet CII's filing-availability rules (no 10-K or 10-Q was filed in the last 365 days), so CII cannot "
+        "answer about it."
+    )
+
+
 def test_an_industry_question_is_not_taken_for_an_outside_company() -> None:
     h = Harness(chat_script=[RISK_PLAN, GOOD], registrants=_outside())
     env = h.run("What do chemical companies say about China tariffs?")
@@ -1396,6 +1481,26 @@ def test_an_unrelated_filing_sentence_is_replaced_by_the_passage_that_states_the
     md = env.answer_markdown or ""
     assert env.status is RunStatus.completed
     assert "pipeline" not in md and "$10,052" in md and "Item 8, Financial Statements" in md
+
+
+def test_a_quote_carries_its_own_citation_check_not_that_of_the_sentence_it_replaces() -> None:
+    """Live 2026-12-02 (LyondellBasell revenue evidence): the verbatim row "| Sales and other operating revenues
+    | $30,153 | ..." was shown with "weak support", the V8 score (0.125) of the model's replaced sentence that
+    cited the same passage; the quote itself matched the passage."""
+    from cii.contracts.enums import CitationValidationStatus
+    from tests.fakes.agents import FakeRetriever
+
+    passage = "Certain long-term contracts include feedstocks delivered by pipeline.\n| Gross margin | $10,052 | $9,880 |"
+    retriever = FakeRetriever(texts={DOW.cik: passage})
+    text = "Dow describes long-term contracts for feedstocks [E2]. Dow's gross margin was 23.4% in FY2025 [E1]."
+    validator = FakeCitationValidator(support={"E2": lambda s: 0.6 if "$10,052" in s else 0.125})
+    h = Harness(chat_script=[text, text], retriever=retriever, engine=FakeEngine([calculation(DOW)]), validator=validator)
+    env = h.run(EVIDENCE_Q)
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed
+    assert "$10,052" in md and "long-term contracts" not in md
+    quoted = [c for c in env.citations if c.chunk_id is not None]
+    assert quoted and all(c.validation.status is CitationValidationStatus.valid for c in quoted)
 
 
 # --- what an overdue availability check means (6.6, 2026-12-02) -----------------------------------------

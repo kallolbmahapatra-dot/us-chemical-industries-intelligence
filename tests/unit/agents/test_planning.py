@@ -515,6 +515,20 @@ def test_a_follow_up_inherits_the_previous_companies_unless_it_is_about_others()
     assert inherited_targets("What about Eastman Chemical?", context, [EMN]) == []  # Eastman alone
     assert inherited_targets("What do other chemical companies say about tariffs?", context, []) == []
     assert inherited_targets("Anything else?", None, []) == []
+    # "What about Eastman Chemical?" switched to Eastman; "Compare their ..." means both (live 2026-12-02)
+    switched = ConversationContext(
+        previous_query_run_id=uuid4(), question="What about Eastman Chemical?", targets=(EMN,),
+        metric_ids=("revenue_fy",), period=None, intent=Intent.financial_metric, earlier_targets=(DOW,),
+    )
+    assert inherited_targets("Compare their operating margins.", switched, []) == [DOW, EMN]
+    assert inherited_targets("Which of the two had the higher margin?", switched, []) == [DOW, EMN]
+    assert inherited_targets("What was its operating margin?", switched, []) == [EMN]
+    assert inherited_targets("Compare it with last year.", switched, []) == [EMN]  # periods, not companies
+    same = ConversationContext(
+        previous_query_run_id=uuid4(), question="And its net income?", targets=(EMN,),
+        metric_ids=(), period=None, intent=Intent.financial_metric, earlier_targets=(EMN,),
+    )
+    assert inherited_targets("Compare their margins.", same, []) == [EMN]
     assert planner_question("What about margins?", context).endswith(
         "(This follows up the previous question: What was Dow's latest annual revenue?)"
     )

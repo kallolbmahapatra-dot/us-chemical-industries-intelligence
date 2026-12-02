@@ -54,6 +54,9 @@ def test_a_ratio_is_recognised_as_a_percent_or_a_multiple_sign_ignored() -> None
     assert states_calc_value("Debt-to-equity was 0.58x.", leverage)
     assert states_calc_value("Debt-to-equity was 0.6x.", leverage)  # 0.5759 at the one decimal written
     assert not states_calc_value("Debt-to-equity was 0.7x.", leverage)
+    tiny = calculation(DOW, "debt_to_equity_v1", value="0.0043", display="0.00x")  # DuPont FY2025, live
+    assert states_calc_value("The debt-to-equity ratio for fiscal 2025 was 0.00x.", tiny)
+    assert not states_calc_value("It has 0 plants in Asia.", tiny)
 
 
 def test_a_result_without_a_value_is_never_stated() -> None:

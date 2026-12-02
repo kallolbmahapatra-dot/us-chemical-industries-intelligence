@@ -557,9 +557,17 @@ def critic(state: AgentState, services: AgentServices, run: RunContext) -> dict[
     quotes, quote_report, evidence_gaps, tool_calls = _filing_quotes(state, services, run, packed, kept, tool_calls)
     base["tool_calls"] = tool_calls
     if quotes and quote_report is not None:
-        known = {c.evidence_label for c in report.citations}
+        # A quote's own check decides its passage's status: the model's sentence that cited the same passage
+        # (and that the quote replaces) may have matched it only weakly (live 2026-12-02: a verbatim
+        # LyondellBasell revenue row shown with "weak support", from the replaced sentence's 0.125).
+        quoted = {label for sentence in quotes for label in sentence.labels}
         report = report.model_copy(
-            update={"citations": [*report.citations, *(c for c in quote_report.citations if c.evidence_label not in known)]}
+            update={
+                "citations": [
+                    *(c for c in report.citations if c.evidence_label not in quoted),
+                    *(c for c in quote_report.citations if c.evidence_label in quoted),
+                ]
+            }
         )
         kept = [*_without_unrelated_filing_text(kept, quotes, packed), *quotes]
     factual = [s for s in kept if s.labels and run.sentence_parts.get(s.index) != "interpretation"]

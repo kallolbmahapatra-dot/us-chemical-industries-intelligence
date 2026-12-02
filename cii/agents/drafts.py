@@ -55,15 +55,26 @@ _ABBREVIATIONS = frozenset(
 META_LANGUAGE = re.compile(
     r"\b(?:calculation\s+table|evidence\s+labels?|cited\s+as|cited\s+passages?|these\s+instructions|"
     r"in\s+the\s+(?:provided\s+|given\s+)?(?:evidence|context|data\s+provided)|"
-    r"(?:evidence|data|information|context|passages?)\s+(?:provided|given|supplied|listed)(?!\s+by\b)|"
+    r"(?:evidence|data|information|context|passages?)\s+(?:(?:was|were|is|are|has\s+been|have\s+been)\s+)?"
+    r"(?:provided|given|supplied|listed)(?!\s+by\b)|"
     r"(?:provided|given|supplied)\s+(?:evidence|data|information|context|passages?)|"
-    r"labels?\s+\[?E\d)",
+    r"labels?\s+\[?E\d|"
+    # "The evidence does not provide specific financial metrics ..." (live 2026-12-02): the prompt's evidence
+    # block as the subject of a sentence
+    r"^\s*(?:the|this)\s+(?:provided\s+|retrieved\s+|available\s+|cited\s+|sec\s+)?(?:filing\s+)?evidence\b|"
+    # "The reporting period for this figure is FY2025." (live 2026-12-02, Scenario 5 turn 1): about the
+    # answer's own figure; the period is added to the figure's sentence deterministically
+    r"^\s*(?:the\s+)?(?:reporting\s+)?(?:period|fiscal\s+(?:year|period))\s+(?:for|of)\s+"
+    r"(?:this|that|the|these|those)\s+(?:figures?|values?|calculations?|metrics?|numbers?|results?|data)\b)",
     re.IGNORECASE,
 )
 # "According to the evidence provided, ..." in front of a real statement: the lead-in goes, the statement stays.
 _META_LEAD_IN = re.compile(
-    r"^(?:according\s+to|based\s+on|per|from)\s+(?:the\s+)?(?:provided\s+|given\s+|available\s+)?"
-    r"(?:evidence|data|information|calculation\s+table|context)(?:\s+(?:provided|given|available))?\s*,\s*",
+    r"^(?:(?:according\s+to|based\s+on|per|from)\s+(?:the\s+)?(?:provided\s+|given\s+|available\s+)?"
+    r"(?:evidence|data|information|calculation\s+table|context)(?:\s+(?:provided|given|available))?\s*,\s*|"
+    # "The SEC filing evidence shows that Dow Inc. reported ..." (live 2026-12-02)
+    r"(?:the\s+)?(?:provided\s+|retrieved\s+|available\s+|sec\s+)?(?:filing\s+)?evidence\s+"
+    r"(?:shows|indicates|suggests|states|confirms|demonstrates)\s+(?:that\s+)?)",
     re.IGNORECASE,
 )
 
@@ -158,11 +169,9 @@ def split_draft(text: str, is_calculation_label: Callable[[str], bool] | None = 
             if not line:
                 continue
         line = _BULLET.sub("", line)
-        if mode == "limitations":
-            cleaned = _clean(line)
-            if cleaned:
-                result.limitations.append(cleaned)
-            continue
+        # A limitations line is read sentence by sentence too: "Limitations: The ratio could not be
+        # calculated. ... Interpretation: Despite the negative margins, ..." on one line (live 2026-12-02)
+        # switches back to interpretation at its marker.
         for piece in _sentences_of(line):
             inline = _INLINE_MARKER.match(piece.strip())
             if inline is not None:

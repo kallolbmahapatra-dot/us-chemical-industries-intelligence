@@ -29,6 +29,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from uuid import UUID
 
+from cii.agents.models import QueryRunRecord
 from cii.agents.repo import QueryRunRepository
 from cii.catalogue.api import CatalogueQuery
 from cii.contracts.agent import SELECTION_MAX_ISSUERS, Plan
@@ -51,6 +52,9 @@ class ConversationContext:
     metric_ids: tuple[str, ...]
     period: PeriodSpec | None
     intent: Intent | None
+    # the companies of this session's answer before the previous one ("What was Linde's net income?" ->
+    # "What about Air Products?" -> "Compare their operating margins.": Linde, then Air Products)
+    earlier_targets: tuple[IssuerRef, ...] = ()
 
 
 def _plan_metrics(plan: Plan) -> tuple[str, ...]:
@@ -96,9 +100,32 @@ def load_context(
     if previous is None or previous.session_id != session_id or previous.status == "running":
         return None
     plan = previous.plan
+    targets = _targets_of(previous, catalogue)
+    earlier: list[IssuerRef] = []
+    try:
+        for run in repo.list_for_session(session_id, limit=_EARLIER_LOOKBACK):
+            if run.created_at < previous.created_at and run.status != "running":
+                earlier = _targets_of(run, catalogue)
+                break
+    except CIIError:
+        earlier = []
+    return ConversationContext(
+        previous_query_run_id=previous.query_run_id,
+        question=(previous.query_text_redacted or "")[:300],
+        targets=tuple(targets),
+        metric_ids=_plan_metrics(plan) if plan is not None else (),
+        period=_plan_period(plan) if plan is not None else None,
+        intent=plan.intent if plan is not None else None,
+        earlier_targets=tuple(earlier),
+    )
+
+
+def _targets_of(run: QueryRunRecord, catalogue: CatalogueQuery) -> list[IssuerRef]:
+    """The issuers a run's answer was about: its plan's target CIKs (never the industry-wide scope)."""
+    plan = run.plan
     # the run's own scope holds the issuers it used; its plan names the CIKs the answer was about
     in_scope: dict[str, IssuerRef] = {}
-    for issuer_id in previous.scope_issuer_ids:
+    for issuer_id in run.scope_issuer_ids:
         try:
             entry = catalogue.get_entry(issuer_id)
         except CIIError:
@@ -120,16 +147,19 @@ def load_context(
                 targets.append(ref)
     elif plan is None and len(in_scope) <= SELECTION_MAX_ISSUERS:
         targets = list(in_scope.values())
-    return ConversationContext(
-        previous_query_run_id=previous.query_run_id,
-        question=(previous.query_text_redacted or "")[:300],
-        targets=tuple(targets),
-        metric_ids=_plan_metrics(plan) if plan is not None else (),
-        period=_plan_period(plan) if plan is not None else None,
-        intent=plan.intent if plan is not None else None,
-    )
+    return targets
 
 
+_EARLIER_LOOKBACK = 10  # runs of the session read to find the answer before the previous one
+# A follow-up comparing the companies of the conversation without naming them ("Compare their operating
+# margins." after "What about Air Products?"; live 2026-12-02 it covered Air Products alone) ...
+_COMPARES_COMPANIES = re.compile(
+    r"\b(?:compare[sd]?|comparison|comparing|versus|vs\.?|both|the\s+two|which\s+of|between)\b", re.IGNORECASE
+)
+# ... unless it compares periods of one company ("Compare it with last year").
+_COMPARES_PERIODS = re.compile(
+    r"\b(?:years?|quarters?|periods?|prior|previous|last|trend|over\s+time|fy\s?\d{2,4}|q[1-4])\b", re.IGNORECASE
+)
 # A follow-up that adds companies to the previous ones ("Compare that with Eastman Chemical").
 _ADDS_TO_PREVIOUS = re.compile(
     r"\b(?:compare[sd]?|comparison|comparing|versus|vs\.?|relative\s+to|against|both|"
@@ -150,7 +180,9 @@ def inherited_targets(
 ) -> list[IssuerRef]:
     """The issuers a follow-up is about when the visitor selected none (empty: inherit nothing).
 
-    * names no company and is not industry-wide: the previous answer's companies;
+    * names no company and is not industry-wide: the previous answer's companies, preceded by those of the
+      answer before it when it compares companies and the previous answer was about one company that the
+      visitor had just switched to ("What about Air Products?" -> "Compare their operating margins.");
     * names companies and compares them with the previous ones: the previous companies, then the
       named ones (at most five);
     * otherwise: nothing is inherited (the named companies alone are the scope).
@@ -158,10 +190,23 @@ def inherited_targets(
     if context is None or not context.targets:
         return []
     if not named:
-        return [] if _INDUSTRY_WIDE.search(question) else list(context.targets)
+        if _INDUSTRY_WIDE.search(question):
+            return []
+        if (
+            len(context.targets) == 1
+            and context.earlier_targets
+            and _COMPARES_COMPANIES.search(question)
+            and not _COMPARES_PERIODS.search(question)
+        ):
+            merged: dict[UUID, IssuerRef] = {}
+            for ref in [*context.earlier_targets, *context.targets]:
+                merged.setdefault(ref.issuer_id, ref)
+            if len(merged) > 1:
+                return list(merged.values())[:SELECTION_MAX_ISSUERS]
+        return list(context.targets)
     if not _ADDS_TO_PREVIOUS.search(question):
         return []
-    merged: dict[UUID, IssuerRef] = {}
+    merged = {}
     for ref in [*context.targets, *named]:
         merged.setdefault(ref.issuer_id, ref)
     return list(merged.values())[:SELECTION_MAX_ISSUERS]
