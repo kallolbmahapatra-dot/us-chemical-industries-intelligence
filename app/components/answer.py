@@ -38,6 +38,12 @@ OUTCOME_CHIP = {
     "abstained": ("Insufficient evidence — no answer given", "warn"),
     "refused": ("Declined — outside CII's policy", "info"),
 }
+# Banner titles that the warning code alone would make misleading (6.6, 2026-12-02: "Stale Availability"
+# read as "the data is stale" when only the 48-hour availability check was overdue).
+WARNING_TITLES = {
+    "STALE_AVAILABILITY": "Availability check overdue",
+    "AVAILABILITY_STALE": "Availability check overdue",
+}
 REASON_LABEL = {
     "not_research_ready": "not research-ready",
     "cap_reached": "over the issuer cap",
@@ -211,7 +217,8 @@ def render_answer(
     for (severity, warning_code, message), ciks in merged_warnings(answer).items():
         sev = {"info": "info", "caution": "warn", "critical": "bad"}[severity]
         who = f' <span class="cii-kpi-note">Applies to: {escape(", ".join(names.get(c, f"CIK {c}") for c in ciks))}.</span>' if ciks else ""
-        st.html(f'<div class="cii-banner cii-banner-{sev}" role="status"><div><b>{escape(warning_code.replace("_", " ").title())}.</b> {escape(message)}{who}</div></div>')
+        title = WARNING_TITLES.get(warning_code, warning_code.replace("_", " ").title())
+        st.html(f'<div class="cii-banner cii-banner-{sev}" role="status"><div><b>{escape(title)}.</b> {escape(message)}{who}</div></div>')
 
     render_sources(answer, key=key)
 
@@ -231,7 +238,8 @@ def render_answer(
             origin = "you selected" if cik in ctx.user_selected else "added for this question"
             fresh = ""
             if f:
-                fresh = f" · latest filing {fmt_date(f.latest_filing_date)} · checked {plain(fmt_utc(f.availability_checked_at))}" + (" · **stale**" if f.stale else "")
+                # "stale" described the age of the availability check, not of the data (6.6, 2026-12-02)
+                fresh = f" · latest filing {fmt_date(f.latest_filing_date)} · availability checked {plain(fmt_utc(f.availability_checked_at))}" + (" · check overdue" if f.stale else "")
             lines.append(f"{n}. {who} — {origin}{fresh}")
         st.markdown("\n".join(lines) or "_No issuers._")
         for ex in ctx.excluded:

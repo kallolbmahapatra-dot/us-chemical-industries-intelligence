@@ -143,3 +143,11 @@ def test_a_citation_without_an_excerpt_does_not_claim_a_verified_excerpt():
     xbrl = cite("E1").model_copy(update={"kind": "calculation_input", "excerpt": None})
     assert validation_chip(xbrl) == ("Citation verified", "ok")
     assert validation_chip(xbrl.model_copy(update={"validation": "failed"})) == ("Failed validation", "bad")
+
+
+def test_an_overdue_availability_check_is_not_titled_stale_data():
+    from app.components.answer import WARNING_TITLES
+
+    assert WARNING_TITLES["STALE_AVAILABILITY"] == "Availability check overdue"
+    source = __import__("pathlib").Path("app/components/answer.py").read_text(encoding="utf-8")
+    assert "· **stale**" not in source and "check overdue" in source

@@ -1386,3 +1386,29 @@ def test_an_unrelated_filing_sentence_is_replaced_by_the_passage_that_states_the
     assert env.status is RunStatus.completed
     assert "pipeline" not in md and "$10,052" in md and "Item 8, Financial Statements" in md
 
+
+# --- what an overdue availability check means (6.6, 2026-12-02) -----------------------------------------
+
+
+def test_an_overdue_availability_check_is_described_with_its_dates_not_as_stale_data() -> None:
+    """Live 2026-12-02: "The availability data for this issuer is stale." on every answer, although no
+    research-ready issuer had filed since the refresh: only the 48-hour availability check was overdue."""
+    from datetime import UTC, date, datetime
+
+    from cii.agents.nodes.executor import availability_check_text
+
+    stale = entry(DOW).model_copy(update={
+        "is_stale": True, "last_success_at": datetime(2026, 11, 30, 0, 12, tzinfo=UTC),
+        "latest_tracked_form": "10-Q", "latest_tracked_filing_date": date(2026, 10, 23),
+    })
+    text = availability_check_text(stale)
+    assert text == (
+        "SEC filing availability was last checked on 2026-11-30 00:12 UTC, more than 48 hours ago, so a filing "
+        "made since then would not be included yet. The figures and passages shown come from the filings already "
+        "loaded (latest: 10-Q filed 2026-10-23)."
+    )
+    assert "stale" not in text.lower() and len(text) <= 300
+    h = Harness(chat_script=["Gross margin was 23.4% in FY2025 [E1]."], entries=[stale, entry(LYB)])
+    env = h.run("What was Dow's gross margin?")
+    warnings = [w for w in env.warnings if w.code is WarningCode.STALE_AVAILABILITY]
+    assert warnings and warnings[0].message == text
