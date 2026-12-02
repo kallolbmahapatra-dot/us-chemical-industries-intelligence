@@ -1,0 +1,478 @@
+{
+ "0001751788": {
+  "name": "DOW INC.",
+  "debt": {
+   "LongTermDebt": null,
+   "LongTermDebtNoncurrent": null,
+   "LongTermDebtCurrent": null,
+   "ShortTermBorrowings": null,
+   "CommercialPaper": null,
+   "LongTermDebtAndCapitalLeaseObligations": 17849000000,
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": 222000000,
+   "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": null,
+   "FinanceLeaseLiability": 1126000000,
+   "FinanceLeaseLiabilityNoncurrent": null,
+   "FinanceLeaseLiabilityCurrent": null,
+   "StockholdersEquity": 16008000000
+  },
+  "ni": {
+   "NetIncomeLoss": null,
+   "ProfitLoss": -2444000000,
+   "NetIncomeLossAvailableToCommonStockholdersBasic": -2623000000,
+   "NetIncomeLossAttributableToNoncontrollingInterest": 179000000
+  },
+  "cash": {
+   "CashAndCashEquivalentsAtCarryingValue": 3816000000,
+   "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": 3952000000,
+   "Cash": null
+  }
+ },
+ "0001666700": {
+  "name": "DuPont de Nemours, Inc.",
+  "debt": {
+   "LongTermDebt": null,
+   "LongTermDebtNoncurrent": null,
+   "LongTermDebtCurrent": 0,
+   "ShortTermBorrowings": 60000000,
+   "CommercialPaper": null,
+   "LongTermDebtAndCapitalLeaseObligations": 3134000000,
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": 0,
+   "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": null,
+   "FinanceLeaseLiability": null,
+   "FinanceLeaseLiabilityNoncurrent": 9000000,
+   "FinanceLeaseLiabilityCurrent": null,
+   "StockholdersEquity": 13919000000
+  },
+  "ni": {
+   "NetIncomeLoss": -779000000,
+   "ProfitLoss": -738000000,
+   "NetIncomeLossAvailableToCommonStockholdersBasic": -779000000,
+   "NetIncomeLossAttributableToNoncontrollingInterest": 41000000
+  },
+  "cash": {
+   "CashAndCashEquivalentsAtCarryingValue": 715000000,
+   "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": 757000000,
+   "Cash": null
+  }
+ },
+ "0001489393": {
+  "name": "LyondellBasell Industries N.V.",
+  "debt": {
+   "LongTermDebt": null,
+   "LongTermDebtNoncurrent": null,
+   "LongTermDebtCurrent": null,
+   "ShortTermBorrowings": 226000000,
+   "CommercialPaper": null,
+   "LongTermDebtAndCapitalLeaseObligations": 12124000000,
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": 588000000,
+   "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 12712000000,
+   "FinanceLeaseLiability": null,
+   "FinanceLeaseLiabilityNoncurrent": null,
+   "FinanceLeaseLiabilityCurrent": null,
+   "StockholdersEquity": 10082000000
+  },
+  "ni": {
+   "NetIncomeLoss": null,
+   "ProfitLoss": -738000000,
+   "NetIncomeLossAvailableToCommonStockholdersBasic": null,
+   "NetIncomeLossAttributableToNoncontrollingInterest": null
+  },
+  "cash": {
+   "CashAndCashEquivalentsAtCarryingValue": 3443000000,
+   "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": 3449000000,
+   "Cash": null
+  }
+ },
+ "0001262823": {
+  "name": "WESTLAKE CORP",
+  "debt": {
+   "LongTermDebt": 5584000000,
+   "LongTermDebtNoncurrent": 5087000000,
+   "LongTermDebtCurrent": 497000000,
+   "ShortTermBorrowings": null,
+   "CommercialPaper": null,
+   "LongTermDebtAndCapitalLeaseObligations": null,
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": null,
+   "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": null,
+   "FinanceLeaseLiability": null,
+   "FinanceLeaseLiabilityNoncurrent": null,
+   "FinanceLeaseLiabilityCurrent": null,
+   "StockholdersEquity": 8792000000
+  },
+  "ni": {
+   "NetIncomeLoss": -1508000000,
+   "ProfitLoss": -1471000000,
+   "NetIncomeLossAvailableToCommonStockholdersBasic": null,
+   "NetIncomeLossAttributableToNoncontrollingInterest": 37000000
+  },
+  "cash": {
+   "CashAndCashEquivalentsAtCarryingValue": 2724000000,
+   "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": 2740000000,
+   "Cash": null
+  }
+ },
+ "0000915389": {
+  "name": "EASTMAN CHEMICAL CO",
+  "debt": {
+   "LongTermDebt": null,
+   "LongTermDebtNoncurrent": 4201000000,
+   "LongTermDebtCurrent": null,
+   "ShortTermBorrowings": 586000000,
+   "CommercialPaper": null,
+   "LongTermDebtAndCapitalLeaseObligations": null,
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": null,
+   "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": null,
+   "FinanceLeaseLiability": null,
+   "FinanceLeaseLiabilityNoncurrent": null,
+   "FinanceLeaseLiabilityCurrent": null,
+   "StockholdersEquity": 5961000000
+  },
+  "ni": {
+   "NetIncomeLoss": 474000000,
+   "ProfitLoss": 475000000,
+   "NetIncomeLossAvailableToCommonStockholdersBasic": null,
+   "NetIncomeLossAttributableToNoncontrollingInterest": 1000000
+  },
+  "cash": {
+   "CashAndCashEquivalentsAtCarryingValue": 566000000,
+   "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": 566000000,
+   "Cash": null
+  }
+ },
+ "0001306830": {
+  "name": "Celanese Corp",
+  "debt": {
+   "LongTermDebt": 12614000000,
+   "LongTermDebtNoncurrent": null,
+   "LongTermDebtCurrent": null,
+   "ShortTermBorrowings": null,
+   "CommercialPaper": null,
+   "LongTermDebtAndCapitalLeaseObligations": 11394000000,
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": 1114000000,
+   "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 12614000000,
+   "FinanceLeaseLiability": 129000000,
+   "FinanceLeaseLiabilityNoncurrent": 106000000,
+   "FinanceLeaseLiabilityCurrent": 23000000,
+   "StockholdersEquity": 4049000000
+  },
+  "ni": {
+   "NetIncomeLoss": -1165000000,
+   "ProfitLoss": -1151000000,
+   "NetIncomeLossAvailableToCommonStockholdersBasic": null,
+   "NetIncomeLossAttributableToNoncontrollingInterest": 14000000
+  },
+  "cash": {
+   "CashAndCashEquivalentsAtCarryingValue": null,
+   "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": 1263000000,
+   "Cash": null
+  }
+ },
+ "0000915913": {
+  "name": "ALBEMARLE CORP",
+  "debt": {
+   "LongTermDebt": 3193541000,
+   "LongTermDebtNoncurrent": 3119464000,
+   "LongTermDebtCurrent": 74077000,
+   "ShortTermBorrowings": null,
+   "CommercialPaper": null,
+   "LongTermDebtAndCapitalLeaseObligations": null,
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": null,
+   "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": null,
+   "FinanceLeaseLiability": 106796000,
+   "FinanceLeaseLiabilityNoncurrent": 102719000,
+   "FinanceLeaseLiabilityCurrent": 4077000,
+   "StockholdersEquity": 9533365000
+  },
+  "ni": {
+   "NetIncomeLoss": -510628000,
+   "ProfitLoss": -465210000,
+   "NetIncomeLossAvailableToCommonStockholdersBasic": -677378000,
+   "NetIncomeLossAttributableToNoncontrollingInterest": 45418000
+  },
+  "cash": {
+   "CashAndCashEquivalentsAtCarryingValue": null,
+   "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": 1618001000,
+   "Cash": null
+  }
+ },
+ "0000051253": {
+  "name": "INTERNATIONAL FLAVORS & FRAGRANCES INC",
+  "debt": {
+   "LongTermDebt": 5637000000,
+   "LongTermDebtNoncurrent": 4740000000,
+   "LongTermDebtCurrent": 1254000000,
+   "ShortTermBorrowings": null,
+   "CommercialPaper": 314000000,
+   "LongTermDebtAndCapitalLeaseObligations": null,
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": null,
+   "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": null,
+   "FinanceLeaseLiability": 32000000,
+   "FinanceLeaseLiabilityNoncurrent": 20000000,
+   "FinanceLeaseLiabilityCurrent": 12000000,
+   "StockholdersEquity": 14154000000
+  },
+  "ni": {
+   "NetIncomeLoss": null,
+   "ProfitLoss": -359000000,
+   "NetIncomeLossAvailableToCommonStockholdersBasic": -361000000,
+   "NetIncomeLossAttributableToNoncontrollingInterest": 2000000
+  },
+  "cash": {
+   "CashAndCashEquivalentsAtCarryingValue": 590000000,
+   "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": 590000000,
+   "Cash": null
+  }
+ },
+ "0000002969": {
+  "name": "Air Products & Chemicals, Inc.",
+  "debt": {
+   "LongTermDebt": null,
+   "LongTermDebtNoncurrent": null,
+   "LongTermDebtCurrent": null,
+   "ShortTermBorrowings": 77000000,
+   "CommercialPaper": null,
+   "LongTermDebtAndCapitalLeaseObligations": null,
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": 921700000,
+   "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 17701800000,
+   "FinanceLeaseLiability": null,
+   "FinanceLeaseLiabilityNoncurrent": null,
+   "FinanceLeaseLiabilityCurrent": null,
+   "StockholdersEquity": 14280800000
+  },
+  "ni": {
+   "NetIncomeLoss": 532100000,
+   "ProfitLoss": 550400000,
+   "NetIncomeLossAvailableToCommonStockholdersBasic": null,
+   "NetIncomeLossAttributableToNoncontrollingInterest": 18300000
+  },
+  "cash": {
+   "CashAndCashEquivalentsAtCarryingValue": 1331700000,
+   "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": null,
+   "Cash": null
+  }
+ },
+ "0001707925": {
+  "name": "LINDE PLC",
+  "debt": {
+   "LongTermDebt": 22479000000,
+   "LongTermDebtNoncurrent": 20683000000,
+   "LongTermDebtCurrent": 1796000000,
+   "ShortTermBorrowings": 4510000000,
+   "CommercialPaper": 4226000000,
+   "LongTermDebtAndCapitalLeaseObligations": 20683000000,
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": 1796000000,
+   "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": null,
+   "FinanceLeaseLiability": 214000000,
+   "FinanceLeaseLiabilityNoncurrent": 152000000,
+   "FinanceLeaseLiabilityCurrent": 62000000,
+   "StockholdersEquity": 38245000000
+  },
+  "ni": {
+   "NetIncomeLoss": 6898000000,
+   "ProfitLoss": 7058000000,
+   "NetIncomeLossAvailableToCommonStockholdersBasic": null,
+   "NetIncomeLossAttributableToNoncontrollingInterest": 160000000
+  },
+  "cash": {
+   "CashAndCashEquivalentsAtCarryingValue": 5056000000,
+   "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": 5056000000,
+   "Cash": null
+  }
+ },
+ "0000074303": {
+  "name": "OLIN Corp",
+  "debt": {
+   "LongTermDebt": 2845400000,
+   "LongTermDebtNoncurrent": 2717600000,
+   "LongTermDebtCurrent": 109700000,
+   "ShortTermBorrowings": null,
+   "CommercialPaper": null,
+   "LongTermDebtAndCapitalLeaseObligations": null,
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": null,
+   "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": null,
+   "FinanceLeaseLiability": null,
+   "FinanceLeaseLiabilityNoncurrent": null,
+   "FinanceLeaseLiabilityCurrent": null,
+   "StockholdersEquity": 1838900000
+  },
+  "ni": {
+   "NetIncomeLoss": -101100000,
+   "ProfitLoss": -101100000,
+   "NetIncomeLossAvailableToCommonStockholdersBasic": -100500000,
+   "NetIncomeLossAttributableToNoncontrollingInterest": -600000
+  },
+  "cash": {
+   "CashAndCashEquivalentsAtCarryingValue": 167600000,
+   "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": 167600000,
+   "Cash": null
+  }
+ },
+ "0001627223": {
+  "name": "Chemours Co",
+  "debt": {
+   "LongTermDebt": null,
+   "LongTermDebtNoncurrent": 4099000000,
+   "LongTermDebtCurrent": null,
+   "ShortTermBorrowings": null,
+   "CommercialPaper": null,
+   "LongTermDebtAndCapitalLeaseObligations": 4099000000,
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": null,
+   "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 4182000000,
+   "FinanceLeaseLiability": 39000000,
+   "FinanceLeaseLiabilityNoncurrent": 28000000,
+   "FinanceLeaseLiabilityCurrent": 11000000,
+   "StockholdersEquity": 250000000
+  },
+  "ni": {
+   "NetIncomeLoss": -386000000,
+   "ProfitLoss": -386000000,
+   "NetIncomeLossAvailableToCommonStockholdersBasic": null,
+   "NetIncomeLossAttributableToNoncontrollingInterest": null
+  },
+  "cash": {
+   "CashAndCashEquivalentsAtCarryingValue": 670000000,
+   "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": 724000000,
+   "Cash": null
+  }
+ },
+ "0001530804": {
+  "name": "Tronox Holdings plc",
+  "debt": {
+   "LongTermDebt": null,
+   "LongTermDebtNoncurrent": null,
+   "LongTermDebtCurrent": 39000000,
+   "ShortTermBorrowings": 51000000,
+   "CommercialPaper": null,
+   "LongTermDebtAndCapitalLeaseObligations": 3132000000,
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": 39000000,
+   "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 3204000000,
+   "FinanceLeaseLiability": 39000000,
+   "FinanceLeaseLiabilityNoncurrent": null,
+   "FinanceLeaseLiabilityCurrent": null,
+   "StockholdersEquity": 1418000000
+  },
+  "ni": {
+   "NetIncomeLoss": -470000000,
+   "ProfitLoss": -473000000,
+   "NetIncomeLossAvailableToCommonStockholdersBasic": -470000000,
+   "NetIncomeLossAttributableToNoncontrollingInterest": -3000000
+  },
+  "cash": {
+   "CashAndCashEquivalentsAtCarryingValue": 199000000,
+   "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": 211000000,
+   "Cash": null
+  }
+ },
+ "0001324404": {
+  "name": "CF Industries Holdings, Inc.",
+  "debt": {
+   "LongTermDebt": 3215000000,
+   "LongTermDebtNoncurrent": 3215000000,
+   "LongTermDebtCurrent": null,
+   "ShortTermBorrowings": null,
+   "CommercialPaper": null,
+   "LongTermDebtAndCapitalLeaseObligations": null,
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": null,
+   "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": null,
+   "FinanceLeaseLiability": null,
+   "FinanceLeaseLiabilityNoncurrent": null,
+   "FinanceLeaseLiabilityCurrent": null,
+   "StockholdersEquity": 4838000000
+  },
+  "ni": {
+   "NetIncomeLoss": null,
+   "ProfitLoss": 1798000000,
+   "NetIncomeLossAvailableToCommonStockholdersBasic": 1455000000,
+   "NetIncomeLossAttributableToNoncontrollingInterest": 343000000
+  },
+  "cash": {
+   "CashAndCashEquivalentsAtCarryingValue": null,
+   "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": 1982000000,
+   "Cash": 629000000
+  }
+ },
+ "0001674862": {
+  "name": "ASHLAND INC.",
+  "debt": {
+   "LongTermDebt": 1367000000,
+   "LongTermDebtNoncurrent": 1367000000,
+   "LongTermDebtCurrent": 4000000,
+   "ShortTermBorrowings": null,
+   "CommercialPaper": null,
+   "LongTermDebtAndCapitalLeaseObligations": null,
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": null,
+   "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": null,
+   "FinanceLeaseLiability": null,
+   "FinanceLeaseLiabilityNoncurrent": null,
+   "FinanceLeaseLiabilityCurrent": null,
+   "StockholdersEquity": 1848000000
+  },
+  "ni": {
+   "NetIncomeLoss": null,
+   "ProfitLoss": 4000000,
+   "NetIncomeLossAvailableToCommonStockholdersBasic": null,
+   "NetIncomeLossAttributableToNoncontrollingInterest": null
+  },
+  "cash": {
+   "CashAndCashEquivalentsAtCarryingValue": 480000000,
+   "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": null,
+   "Cash": null
+  }
+ },
+ "0000039368": {
+  "name": "FULLER H B CO",
+  "debt": {
+   "LongTermDebt": 2016937000,
+   "LongTermDebtNoncurrent": 2016937000,
+   "LongTermDebtCurrent": 0,
+   "ShortTermBorrowings": null,
+   "CommercialPaper": null,
+   "LongTermDebtAndCapitalLeaseObligations": null,
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": null,
+   "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": null,
+   "FinanceLeaseLiability": 8509000,
+   "FinanceLeaseLiabilityNoncurrent": 6570000,
+   "FinanceLeaseLiabilityCurrent": 1939000,
+   "StockholdersEquity": 2003218000
+  },
+  "ni": {
+   "NetIncomeLoss": 151967000,
+   "ProfitLoss": 152073000,
+   "NetIncomeLossAvailableToCommonStockholdersBasic": null,
+   "NetIncomeLossAttributableToNoncontrollingInterest": 106000
+  },
+  "cash": {
+   "CashAndCashEquivalentsAtCarryingValue": 107213000,
+   "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": null,
+   "Cash": null
+  }
+ },
+ "0000110621": {
+  "name": "RPM INTERNATIONAL INC/DE/",
+  "debt": {
+   "LongTermDebt": null,
+   "LongTermDebtNoncurrent": null,
+   "LongTermDebtCurrent": 407834000,
+   "ShortTermBorrowings": null,
+   "CommercialPaper": null,
+   "LongTermDebtAndCapitalLeaseObligations": 2125690000,
+   "LongTermDebtAndCapitalLeaseObligationsCurrent": 407834000,
+   "LongTermDebtAndCapitalLeaseObligationsIncludingCurrentMaturities": 2533524000,
+   "FinanceLeaseLiability": null,
+   "FinanceLeaseLiabilityNoncurrent": null,
+   "FinanceLeaseLiabilityCurrent": null,
+   "StockholdersEquity": 3311533000
+  },
+  "ni": {
+   "NetIncomeLoss": 661392000,
+   "ProfitLoss": 662483000,
+   "NetIncomeLossAvailableToCommonStockholdersBasic": 658811000,
+   "NetIncomeLossAttributableToNoncontrollingInterest": 1091000
+  },
+  "cash": {
+   "CashAndCashEquivalentsAtCarryingValue": 315188000,
+   "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents": null,
+   "Cash": null
+  }
+ }
+}
