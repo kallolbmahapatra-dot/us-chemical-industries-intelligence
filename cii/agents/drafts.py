@@ -54,8 +54,8 @@ _ABBREVIATIONS = frozenset(
 # the accuracy of the calculation table data.", "The evidence provided does not include any data ...").
 META_LANGUAGE = re.compile(
     r"\b(?:calculation\s+table|evidence\s+labels?|cited\s+as|cited\s+passages?|these\s+instructions|"
-    r"in\s+the\s+(?:provided\s+|given\s+)?(?:evidence|context|data\s+provided)|"
-    r"(?:evidence|data|information|context|passages?)\s+(?:(?:was|were|is|are|has\s+been|have\s+been)\s+)?"
+    r"in\s+the\s+(?:provided\s+|given\s+|available\s+|retrieved\s+)?(?:evidence|context|data\s+provided)|"
+    r"(?:evidence|data|information|context|passages?)\s+(?:(?:was|were|is|are|has\s+been|have\s+been)\s+(?:not\s+)?)?"
     r"(?:provided|given|supplied|listed)(?!\s+by\b)|"
     r"(?:provided|given|supplied)\s+(?:evidence|data|information|context|passages?)|"
     r"labels?\s+\[?E\d|"
