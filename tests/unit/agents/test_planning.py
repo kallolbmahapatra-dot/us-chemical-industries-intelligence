@@ -533,3 +533,19 @@ def test_ambiguous_sales_and_quarter_questions_are_left_to_the_model_planner() -
     assert quarterly is not None and _calls(quarterly) == [
         ("calculate_metric", "revenue_growth_yoy_quarter", {"kind": "latest_quarter"})
     ]
+
+
+def test_debt_to_equity_comes_with_total_debt_and_financing_risk_gets_figures_and_risk_text() -> None:
+    assert requested_metrics(_production_inputs(
+        "Calculate debt-to-equity using a clearly stated definition of debt and reported equity.", [DOW]
+    )) == ["debt_to_equity_v1", "total_debt_v1"]
+    plan = financial_plan(_production_inputs(
+        "Compare two selected issuers on debt maturity, liquidity and financing risk.", [DOW, EMN]
+    ))
+    assert plan is not None and plan.intent is Intent.comparison
+    assert [s.tool for s in plan.steps] == ["compare_metrics", "hybrid_retrieve", "hybrid_retrieve"]
+    assert set(plan.steps[0].args["metric_ids"]) >= {"current_ratio", "total_debt_v1", "debt_to_equity_v1"}
+    assert plan.steps[1].args["section_codes"] == ["10K.ITEM_1A", "10K.ITEM_3", "10K.ITEM_7", "10Q.P2_ITEM_1", "10Q.P2_ITEM_1A"]
+    assert not validate_plan(plan, allowed_ciks={DOW.cik, EMN.cik}, metric_ids=set(_ALL_BASIS))
+    # a risk question without figures is still left to the risk template
+    assert financial_plan(_production_inputs("Identify significant financial risks for Dow.", [DOW])) is None

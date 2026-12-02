@@ -403,6 +403,10 @@ _BARE_COMPARISON_WORDS = frozenset(
      "financials", "financially", "companies"}
 )
 MAX_COMPARE_METRICS = 6  # ComparisonRequest.metric_ids max_length
+_COMPANIONS = {"debt_to_equity_v1": "total_debt_v1"}
+# Liquidity and debt words that make a risk question also a question about figures ("debt maturity,
+# liquidity and financing risk"): the figures are calculated and the risk sections retrieved.
+_FINANCIAL_RISK = (3, 4)  # indexes in _ANALYSES: liquidity, debt
 # An annual question, or an analysis that mixes fiscal-year and balance-sheet metrics, reads the balance
 # sheet at the same fiscal-year end as its flows. Live 2026-12-02: a "latest available annual" health
 # assessment paired FY2025 margins with the current ratio of the 30 September 2026 10-Q.
@@ -461,6 +465,11 @@ def requested_metrics(inputs: PlanningInputs) -> list[str]:
         metrics = [m for m in metrics if m != "revenue_fy"]
         if "revenue_growth_yoy_fy" not in metrics:
             metrics.insert(0, "revenue_growth_yoy_fy")
+    # a ratio is shown with the defined figure it divides: debt-to-equity with total debt (the
+    # debt definition the ratio uses is then visible on its own)
+    for ratio, companion in _COMPANIONS.items():
+        if ratio in metrics and companion not in metrics and (offered is None or companion in offered):
+            metrics.insert(metrics.index(ratio) + 1, companion)
     named = bool(metrics)
     for index, (pattern, analysis) in enumerate(_ANALYSES):
         if (index < _BROAD_ANALYSES or not named) and pattern.search(question):
@@ -524,6 +533,18 @@ def _evidence_steps(inputs: PlanningInputs, metrics: Sequence[str], first: int, 
     return steps
 
 
+def _risk_steps(inputs: PlanningInputs, first: int, room: int) -> list[PlanStep]:
+    """One retrieval of the risk and MD&A sections per company (the risk template's retrieval)."""
+    steps: list[PlanStep] = []
+    for ref in inputs.targets[:MAX_RETRIEVAL_TARGETS]:
+        if len(steps) >= room:
+            break
+        steps.append(
+            _retrieve(first + len(steps), inputs, [ref.cik], f"risk disclosures {ref.name}", section_codes=RISK_SECTIONS)
+        )
+    return steps
+
+
 def financial_plan(inputs: PlanningInputs) -> Plan | None:
     """The deterministic plan of a question that asks for financial figures of 1-5 named companies."""
     question = inputs.question
@@ -531,7 +552,8 @@ def financial_plan(inputs: PlanningInputs) -> Plan | None:
     if not targets or len(targets) > 5:
         return None
     explicit = detect_metrics(question, inputs.keyword_map)
-    if RISK.search(question) and not explicit:
+    risk = bool(RISK.search(question)) and not explicit
+    if risk and not any(_ANALYSES[index][0].search(question) for index in _FINANCIAL_RISK):
         return None  # a risk question: filing text, planned by the model (risk template)
     metrics = requested_metrics(inputs)
     comparison = len(targets) >= 2
@@ -571,7 +593,9 @@ def financial_plan(inputs: PlanningInputs) -> Plan | None:
                     "compare metrics",
                 )
             )
-        if evidence:
+        if risk:
+            steps += _risk_steps(inputs, len(steps) + 1, MAX_STEPS - len(steps))
+        elif evidence:
             steps += _evidence_steps(inputs, metrics, len(steps) + 1, MAX_STEPS - len(steps))
         elif qualitative and len(steps) < MAX_STEPS:
             for ref in targets:
@@ -580,7 +604,7 @@ def financial_plan(inputs: PlanningInputs) -> Plan | None:
                 steps.append(_retrieve(len(steps) + 1, inputs, [ref.cik], f"context {ref.name}"))
         return _plan(Intent.comparison, targets, question, steps)
     ref = targets[0]
-    budget = MAX_STEPS - (1 if qualitative or evidence else 0)
+    budget = MAX_STEPS - (1 if qualitative or evidence or risk else 0)
     for metric in metrics:
         for period in _periods_for(inputs, metric, annual=annual):
             if len(steps) >= budget:
@@ -593,7 +617,9 @@ def financial_plan(inputs: PlanningInputs) -> Plan | None:
                     f"calculate {metric}",
                 )
             )
-    if evidence:
+    if risk:
+        steps += _risk_steps(inputs, len(steps) + 1, MAX_STEPS - len(steps))
+    elif evidence:
         steps += _evidence_steps(inputs, metrics, len(steps) + 1, MAX_STEPS - len(steps))
     elif qualitative and len(steps) < MAX_STEPS:
         steps.append(_retrieve(len(steps) + 1, inputs, [ref.cik], "context"))
