@@ -12,7 +12,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from uuid import UUID
 
-from cii.catalogue.api import CatalogueQuery
+from cii.catalogue.api import CatalogueQuery, RegistrantDirectory
 from cii.contracts.agent import QueryFilters
 from cii.contracts.enums import ErrorCode, FormFamily, Intent
 from cii.contracts.errors import ToolInputError
@@ -41,6 +41,8 @@ class ToolDeps:
     citation_validator: CitationValidator
     facts: FactSelector | None = None
     periods: PeriodResolver | None = None
+    # SEC registrants outside the catalogue (2026-12-02); None: no outside-company recognition
+    registrants: RegistrantDirectory | None = None
 
 
 @dataclass(frozen=True, slots=True)

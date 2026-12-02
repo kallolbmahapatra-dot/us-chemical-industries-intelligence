@@ -26,7 +26,7 @@ from cii.contracts.agent import AgentState, ResearchRequest, TokenBudget, ToolCa
 from cii.contracts.app_views import ProgressEvent, ProgressStage
 from cii.contracts.enums import ErrorCode, ModelCallPurpose
 from cii.contracts.errors import ErrorPayload
-from cii.contracts.issuer import CatalogueEntry, IssuerMention
+from cii.contracts.issuer import CatalogueEntry, IssuerMention, RegistrantMention
 from cii.contracts.retrieval import EvidenceItem
 from cii.platform.clock import Clock
 
@@ -78,6 +78,10 @@ class RunContext:
     entries: dict[UUID, CatalogueEntry] = field(default_factory=dict)
     selected_entries: list[CatalogueEntry] = field(default_factory=list)
     mentions: list[IssuerMention] = field(default_factory=list)
+    # companies named that are SEC registrants outside the catalogue (2026-12-02)
+    external_mentions: list[RegistrantMention] = field(default_factory=list)
+    # policy texts composed for this run (they name a company), by template key
+    policy_messages: dict[str, str] = field(default_factory=dict)
     raw_evidence: dict[str, EvidenceItem] = field(default_factory=dict)
     packed_labels: list[str] = field(default_factory=list)
     excluded_labels: list[str] = field(default_factory=list)

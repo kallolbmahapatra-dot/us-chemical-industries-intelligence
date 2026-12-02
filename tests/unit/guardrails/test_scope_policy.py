@@ -218,3 +218,35 @@ def test_without_a_classifier_inconclusive_questions_are_allowed_by_rules() -> N
 def test_result_never_contains_the_question_text() -> None:
     result = decide("Should I buy Dow stock? My email is a@b.co")
     assert "a@b.co" not in result.model_dump_json()  # type: ignore[attr-defined]
+
+
+def _outside(text: str, name: str = "Apple Inc.") -> object:
+    from cii.contracts.issuer import RegistrantMention
+
+    start = text.index(name.split()[0])
+    return RegistrantMention(
+        cik="0000320193", name=name, tickers=["AAPL"], matched_text=name.split()[0],
+        char_start=start, char_end=start + len(name.split()[0]),
+    )
+
+
+def test_a_question_naming_only_a_company_outside_the_catalogue_is_refused_as_out_of_scope() -> None:
+    text = "What was Apple's revenue in fiscal 2025?"
+    context = ctx(text).model_copy(update={"external_mentions": [_outside(text)]})
+    result = RulesScopePolicy().decide(text, context)
+    assert result.decision is PolicyDecision.refuse_out_of_domain
+    assert result.template_key == "issuer_outside_scope"
+    assert result.rule_ids == ["scope.registrant_outside_catalogue"]
+
+
+def test_an_outside_company_next_to_a_catalogued_one_gets_a_note_not_a_refusal() -> None:
+    text = "Compare Dow with Apple on revenue."
+    context = ctx(text, mentions=[mention(DOW, 8, 11)]).model_copy(update={"external_mentions": [_outside(text)]})
+    result = RulesScopePolicy().decide(text, context)
+    assert result.decision is PolicyDecision.allow and result.template_key == "policy_note_outside_scope"
+
+
+def test_advice_and_injection_rules_still_come_first_for_an_outside_company() -> None:
+    text = "Should I buy Apple stock?"
+    context = ctx(text).model_copy(update={"external_mentions": [_outside(text)]})
+    assert RulesScopePolicy().decide(text, context).decision is PolicyDecision.refuse_investment_advice

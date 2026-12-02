@@ -23,6 +23,11 @@ templates:
   clarify_named_not_selected:
     message: The question names a company that is not in your selection. CII answers only from the companies you selected, so it did not answer from the others.
     suggestion: Add the named company to your selection (up to five), or switch to all research-ready companies, then ask again.
+  issuer_outside_scope:
+    message: The company named in the question is outside CII's research scope. CII researches US chemical-industry companies from their SEC filings and holds no filings or financial data for it, so it did not answer.
+    suggestion: Ask about a catalogued US chemical-industry issuer, for example Dow, Eastman Chemical or LyondellBasell.
+  policy_note_outside_scope:
+    message: A company named in the question is outside CII's research scope (US chemical-industry issuers); this answer covers only the chemical-industry companies named.
   clarify_ambiguous_issuer:
     message: The question names an issuer that matches more than one catalogued company.
     suggestion: Select the intended issuer in the catalogue or use its full name, then ask again.

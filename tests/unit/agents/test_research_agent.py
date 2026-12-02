@@ -1251,3 +1251,83 @@ def test_a_passage_that_does_not_state_the_sentence_is_not_listed_as_its_source(
     env = h.run(RISK_Q)
     assert env.status is RunStatus.completed
     assert "[1]" in (env.answer_markdown or "") and "[2]" not in (env.answer_markdown or "")
+
+
+# --- companies outside the catalogue (6.2, 2026-12-02) -------------------------------------------------
+
+
+def _outside() -> Any:
+    from cii.catalogue.registrants import Registrant, SecRegistrantDirectory
+
+    catalogued = {DOW.cik, LYB.cik, FACTSCO.cik, METAONLY.cik}
+    return SecRegistrantDirectory(
+        [
+            Registrant("0000320193", "Apple Inc.", ("AAPL",)),
+            Registrant("0001318605", "Tesla, Inc.", ("TSLA",)),
+            Registrant("0000031235", "EASTMAN KODAK CO", ("KODK",)),
+            Registrant(DOW.cik, "DOW INC.", ("DOW",)),
+        ],
+        is_catalogued=lambda cik: cik in catalogued,
+    )
+
+
+def test_a_company_outside_the_catalogue_is_refused_by_name_without_a_model_call() -> None:
+    """Live 2026-12-02: "What was Apple's revenue in fiscal 2025?" was answered as an industry question with
+    passages from twelve chemical companies."""
+    h = Harness(registrants=_outside())
+    env = h.run("What was Apple's revenue in fiscal 2025?")
+    assert env.status is RunStatus.refused
+    assert env.refusal is not None and env.refusal.decision is PolicyDecision.refuse_out_of_domain
+    assert env.refusal.template_key == "issuer_outside_scope"
+    assert env.refusal.message.startswith("Apple Inc. (AAPL) is outside CII's research scope.")
+    assert "chemical-industry" in env.refusal.message and len(env.refusal.message) <= 300
+    assert h.fake_chat.requests == []  # deterministic: no model call
+    run = h.repo.get(env.query_run_id)
+    assert run.error.details["message"] == env.refusal.message  # kept for the stored history
+
+
+def test_a_covered_company_named_with_an_outside_one_is_answered_with_a_note() -> None:
+    h = Harness(chat_script=["Gross margin was 23.4% in FY2025 [E1]."], registrants=_outside())
+    env = h.run("Compare Dow's gross margin with Tesla.")
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed
+    assert "> Note: Tesla, Inc. (TSLA) is outside CII's research scope" in md
+    assert {c.issuer_id for c in env.calculations} == {DOW.issuer_id}
+
+
+def test_a_follow_up_naming_an_outside_company_does_not_inherit_the_previous_company() -> None:
+    """Before: "What about Apple?" after a Dow question inherited Dow and answered about Dow."""
+    from uuid import uuid4
+
+    h = Harness(chat_script=["Gross margin was 23.4% in FY2025 [E1]."], registrants=_outside())
+    session = uuid4()
+    first = _ask(h, "What was Dow's gross margin?", session)
+    assert first.status is RunStatus.completed
+    second = _ask(h, "What about Apple's gross margin?", session, first.query_run_id)
+    assert second.status is RunStatus.refused and "Apple Inc." in second.refusal.message
+
+
+def test_a_longer_outside_name_is_not_read_as_the_catalogued_name_inside_it() -> None:
+    eastman = issuer("Eastman Chemical Co", "0000915389")
+    h = Harness(registrants=_outside(), entries=[entry(DOW), entry(eastman)])
+    env = h.run("What was Eastman Kodak's revenue?")
+    assert env.status is RunStatus.refused and env.refusal.message.startswith("EASTMAN KODAK CO (KODK)")
+
+
+def test_a_catalogued_company_that_is_not_research_ready_is_named_with_the_reason() -> None:
+    from uuid import uuid4
+
+    h = Harness(registrants=_outside())
+    env = _ask(h, "What was Metadata Only Resins' revenue?", uuid4())  # nothing selected
+    assert env.status is RunStatus.needs_clarification
+    assert env.refusal.message == (
+        "Metadata Only Resins Inc is in CII's catalogue of chemical-industry issuers but is not research-ready: "
+        "only its catalogue record is loaded, no filings or financial data, so CII cannot answer about it."
+    )
+
+
+def test_an_industry_question_is_not_taken_for_an_outside_company() -> None:
+    h = Harness(chat_script=[RISK_PLAN, GOOD], registrants=_outside())
+    env = h.run("What do chemical companies say about China tariffs?")
+    assert env.status is not RunStatus.refused
+    assert h.repo.get(env.query_run_id).policy_decision is PolicyDecision.allow

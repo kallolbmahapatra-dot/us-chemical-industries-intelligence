@@ -71,6 +71,7 @@ from cii.catalogue.item1 import Item1ExcerptProvider
 from cii.catalogue.pg_repo import PostgresCatalogueReadModel, PostgresCatalogueRepository
 from cii.catalogue.query import RepositoryCatalogueQuery
 from cii.catalogue.readmodel import InMemoryCatalogueReadModel
+from cii.catalogue.registrants import DEFAULT_SNAPSHOT, SecRegistrantDirectory
 from cii.catalogue.repo import InMemoryCatalogueRepository
 from cii.catalogue.rules import load_availability_rules, load_eligibility_rules
 from cii.config import ConfigurationError, Settings
@@ -323,6 +324,24 @@ def secret_values(settings: Settings) -> tuple[str, ...]:
         settings.session_hmac_key,
     )
     return tuple(value for value in values if value)
+
+
+def _registrant_directory(catalogue: RepositoryCatalogueQuery) -> SecRegistrantDirectory | None:
+    """SEC registrants outside the catalogue (2026-12-02). Recognition is an aid: if the snapshot cannot
+    be read the agent runs without it and a question naming such a company is handled as before."""
+
+    def catalogued(cik: str) -> bool:
+        try:
+            catalogue.get_entry(cik)
+        except CIIError:
+            return False
+        return True
+
+    try:
+        return SecRegistrantDirectory.load(DEFAULT_SNAPSHOT, is_catalogued=catalogued)
+    except (OSError, ValueError) as exc:
+        _log.warning("sec registrant snapshot unavailable", extra={"error_type": type(exc).__name__})
+        return None
 
 
 def build_application(settings: Settings, *, overrides: Overrides | None = None) -> Application:
@@ -598,6 +617,7 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
         canary = "CII-CANARY-" + secrets.token_hex(16)
         prompts = PromptLibrary()
         capabilities = _capabilities(settings)
+        registrants = _registrant_directory(catalogue)
         config = AgentConfig(canary_token=canary)
         agent = ResearchAgentImpl(
             chat=chat,
@@ -622,6 +642,7 @@ def build_application(settings: Settings, *, overrides: Overrides | None = None)
                 secret_values=secret_values(settings),
                 mention_finder=CatalogueMentionFinder(catalogue),
             ),
+            registrants=registrants,
             repo=query_runs,
             capabilities=capabilities,
             clock=clock,

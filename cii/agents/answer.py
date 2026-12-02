@@ -95,6 +95,7 @@ _ERROR_FOR_STATUS: dict[RunStatus, ErrorCode] = {
 }
 _DECISION_FOR_TEMPLATE: dict[str, PolicyDecision] = {
     "out_of_domain": PolicyDecision.refuse_out_of_domain,
+    "issuer_outside_scope": PolicyDecision.refuse_out_of_domain,
     "investment_advice": PolicyDecision.refuse_investment_advice,
     "prompt_injection": PolicyDecision.refuse_prompt_injection,
     "secrets_request": PolicyDecision.refuse_secrets_request,
@@ -398,7 +399,7 @@ def compose_completed(
         for label, number in sorted(numbers.items(), key=lambda pair: pair[1])
     ]
     sections: list[str] = []
-    notes = [templates.get(key).message for key in dict.fromkeys(run.policy_notes)]
+    notes = [run.policy_messages.get(key) or templates.get(key).message for key in dict.fromkeys(run.policy_notes)]
     if notes:
         sections.append("\n".join(f"> Note: {note}" for note in notes))
     facts = [_render_sentence(s, numbers) for s, part in ordered if part == "facts"]
@@ -530,16 +531,21 @@ def build_envelope(
             if state is not None and state.policy is not None and state.policy.decision is not PolicyDecision.allow
             else _DECISION_FOR_TEMPLATE.get(key, PolicyDecision.clarify)
         )
+        # a text composed for this run (it names the company) replaces the generic template text
+        message = run.policy_messages.get(key) or template.message
         refusal = RefusalInfo(
-            decision=decision, template_key=key, message=template.message, suggestion=template.suggestion
+            decision=decision, template_key=key, message=message, suggestion=template.suggestion
         )
         markdown = None
         calculations = []
+        details: dict[str, str] = {"template_key": key, "decision": decision.value}
+        if message != template.message:
+            details["message"] = message
         error = ErrorPayload(
             code=ErrorCode.POLICY_REFUSED,
             retryable=False,
-            user_message=template.message,
-            details={"template_key": key, "decision": decision.value},
+            user_message=message,
+            details=details,
         )
     else:
         assert key is not None
@@ -675,10 +681,11 @@ def envelope_from_records(
         decision = run.error.details.get("decision")
         if isinstance(key, str) and isinstance(decision, str):
             template = templates.get(key)
+            stored = run.error.details.get("message")
             refusal = RefusalInfo(
                 decision=PolicyDecision(decision),
                 template_key=key,
-                message=template.message,
+                message=stored if isinstance(stored, str) and stored else template.message,
                 suggestion=template.suggestion,
             )
     return AnswerEnvelope(
