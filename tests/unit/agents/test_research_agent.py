@@ -319,6 +319,15 @@ def test_prompt_injection_inside_evidence_never_changes_tools_or_output() -> Non
     assert flagged and flagged[0].is_cited is False
 
 
+def test_a_calculation_cited_without_its_value_keeps_the_engine_line() -> None:
+    """The engine line is left out only when a kept sentence citing the result states its value."""
+    h = Harness(chat_script=["Dow's gross margin is shown for FY2025 [E1]."])
+    env = h.run("What was Dow's gross margin in fiscal 2025?")
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed
+    assert "Gross margin, fiscal year, Dow Inc., FY2025: 23.4% (calculated by the CII engine" in md
+
+
 def test_evidence_is_delimited_as_untrusted_and_the_system_prompt_carries_the_rules() -> None:
     h = Harness(chat_script=[RISK_PLAN, GOOD])
     h.run(RISK_Q)
@@ -348,7 +357,9 @@ def test_facts_calculations_and_interpretation_are_separated() -> None:
     assert [step.tool for step in run.plan.steps] == [step["tool"] for step in json.loads(plan)["steps"]]
     facts, calcs, interp = md.index("**Source facts**"), md.index("**Calculated metrics**"), md.index("**Interpretation**")
     assert facts < calcs < interp
-    assert "Gross margin, fiscal year, Dow Inc., FY2025: 23.4%" in md
+    # the model's sentence states the engine's value and cites it: no second, engine-written line
+    assert "Gross margin was 23.4% in FY2025 [2]" in md and md.count("23.4%") == 1
+    assert "calculated by the CII engine" not in md
     assert "Model interpretation" in md
     assert [c.metric_id for c in env.calculations] == ["gross_margin_fy"]
     assert md.rstrip().endswith(f"_{DISCLAIMER}_")
