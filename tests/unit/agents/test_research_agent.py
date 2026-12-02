@@ -1459,6 +1459,26 @@ def test_an_unrelated_filing_sentence_is_replaced_by_the_passage_that_states_the
     assert "pipeline" not in md and "$10,052" in md and "Item 8, Financial Statements" in md
 
 
+def test_a_quote_carries_its_own_citation_check_not_that_of_the_sentence_it_replaces() -> None:
+    """Live 2026-12-02 (LyondellBasell revenue evidence): the verbatim row "| Sales and other operating revenues
+    | $30,153 | ..." was shown with "weak support", the V8 score (0.125) of the model's replaced sentence that
+    cited the same passage; the quote itself matched the passage."""
+    from cii.contracts.enums import CitationValidationStatus
+    from tests.fakes.agents import FakeRetriever
+
+    passage = "Certain long-term contracts include feedstocks delivered by pipeline.\n| Gross margin | $10,052 | $9,880 |"
+    retriever = FakeRetriever(texts={DOW.cik: passage})
+    text = "Dow describes long-term contracts for feedstocks [E2]. Dow's gross margin was 23.4% in FY2025 [E1]."
+    validator = FakeCitationValidator(support={"E2": lambda s: 0.6 if "$10,052" in s else 0.125})
+    h = Harness(chat_script=[text, text], retriever=retriever, engine=FakeEngine([calculation(DOW)]), validator=validator)
+    env = h.run(EVIDENCE_Q)
+    md = env.answer_markdown or ""
+    assert env.status is RunStatus.completed
+    assert "$10,052" in md and "long-term contracts" not in md
+    quoted = [c for c in env.citations if c.chunk_id is not None]
+    assert quoted and all(c.validation.status is CitationValidationStatus.valid for c in quoted)
+
+
 # --- what an overdue availability check means (6.6, 2026-12-02) -----------------------------------------
 
 
