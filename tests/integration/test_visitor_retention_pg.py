@@ -197,6 +197,19 @@ def _evaluation_result(c: Connection, eval_run: uuid.UUID, query_run: uuid.UUID)
     )
 
 
+@pytest.fixture(autouse=True)
+def _database_clock_at_now(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every test here runs at the fixed instant NOW, and PostgreSQL's clock cannot be set: the
+    database clock reading of the clock-skew guard reports NOW, as a synchronised server would.
+    The reading still runs on the batch's own connection and transaction. The guard against the
+    real database clock is tested in ``test_visitor_retention_clock_pg.py``."""
+    monkeypatch.setattr(
+        retention_module,
+        "_DATABASE_NOW",
+        text(f"SELECT CAST('{NOW.isoformat()}' AS timestamptz)"),
+    )
+
+
 @pytest.fixture
 def worker(pg_db: PgDatabase) -> Iterator[SqlAlchemyDatabase]:
     database = pg_db.database("cii_worker")

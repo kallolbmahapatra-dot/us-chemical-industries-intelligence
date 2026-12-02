@@ -295,7 +295,7 @@ class JobHandlers:
         counts = report.counts
         _log.info(
             "visitor retention finished dry_run=%s cutoff=%s sessions=%d runs=%d steps=%d evidence=%d "
-            "retained_sessions=%d pending_sessions=%d",
+            "retained_sessions=%d pending_sessions=%d clock_skew_seconds=%s",
             report.dry_run,
             report.cutoff.isoformat(),
             counts.chat_session,
@@ -304,6 +304,7 @@ class JobHandlers:
             counts.answer_evidence,
             report.retained_sessions,
             report.pending_sessions,
+            report.clock_skew_seconds,
         )
 
 

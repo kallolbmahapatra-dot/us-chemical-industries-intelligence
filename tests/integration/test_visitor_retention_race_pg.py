@@ -9,10 +9,13 @@ Both sides run production code, each on its own connection and in its own thread
 * retention is the real ``VisitorRetentionService`` on ``PostgresVisitorRetentionStore``, connected
   as ``cii_worker``.
 
-No method is replaced and no statement is rewritten. The test machinery only coordinates and
-observes. ``_Probe`` listens to the cursor events of one engine: it records the backend that runs
-a chosen statement and can park that connection right after the statement, with its transaction
-still open, or just before it. A superuser connection reads ``pg_stat_activity`` and
+No method is replaced and no statement is rewritten, with one exception: the database clock
+reading of retention's clock-skew guard reports NOW (``_database_clock_at_now``), because these
+tests run at a fixed instant and PostgreSQL's clock cannot be set. That guard is tested against
+the real database clock in ``test_visitor_retention_clock_pg.py``. The test machinery only
+coordinates and observes. ``_Probe`` listens to the cursor events of one engine: it records the
+backend that runs a chosen statement and can park that connection right after the statement, with
+its transaction still open, or just before it. A superuser connection reads ``pg_stat_activity`` and
 ``pg_blocking_pids``, so "A waits for B" is what PostgreSQL reports, not what the test assumes.
 Every wait is bounded: a parked connection gives up after ``WAIT_S``, threads are joined with a
 timeout, and both roles run with a ``lock_timeout``, so a broken interleaving fails the test
@@ -56,6 +59,7 @@ from cii.app_services.status import ProviderConfiguration, SystemStatusService, 
 from cii.contracts.app_views import ServiceMode
 from cii.contracts.errors import StorageError
 from cii.contracts.ids import sha256_hex
+from cii.platform import retention as retention_module
 from cii.platform.clock import FixedClock
 from cii.platform.db import SqlAlchemyDatabase
 from cii.platform.jobs.events import PostgresJobEventLog
@@ -383,6 +387,17 @@ class _World:
         return int(self.scalar(
             "SELECT count(*) FROM cii.query_run WHERE session_id = :id", id=session_id
         ))
+
+
+@pytest.fixture(autouse=True)
+def _database_clock_at_now(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Retention runs here at the fixed instant NOW (after ``four_days_later``): the database
+    clock reading of its clock-skew guard reports NOW too, still on the batch's own connection."""
+    monkeypatch.setattr(
+        retention_module,
+        "_DATABASE_NOW",
+        text(f"SELECT CAST('{NOW.isoformat()}' AS timestamptz)"),
+    )
 
 
 @pytest.fixture
