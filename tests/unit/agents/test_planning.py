@@ -453,7 +453,10 @@ def test_scenario_5_follow_ups_inherit_metrics_and_period_from_the_conversation(
         ("hybrid_retrieve", [DOW.cik], ["10K.ITEM_7", "10K.ITEM_8"]),
         ("hybrid_retrieve", [EMN.cik], ["10K.ITEM_7", "10K.ITEM_8"]),
     ]
-    assert "income before income taxes" in evidence[0].args["query_text"]
+    # the sales lines and results of operations behind an operating-margin comparison; not "income before
+    # income taxes", which ranked the income-tax note first live (2026-12-02, turn 5)
+    query = evidence[0].args["query_text"]
+    assert "net sales" in query and "results of operations" in query and "income taxes" not in query
     assert not validate_plan(turn5, allowed_ciks={DOW.cik, EMN.cik}, metric_ids=set(_ALL_BASIS))
     # without a reference back, nothing is inherited
     assert requested_metrics(_production_inputs("What risks does it face?", [DOW], context_metrics=("revenue_fy",))) == []

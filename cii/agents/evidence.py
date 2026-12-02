@@ -235,6 +235,20 @@ def pack(
             (rest if key in seen else first).append(item)
             seen.add(key)
         ordered = first + rest
+    elif len({issuer_of(item) for item in safe}) > 1:
+        # A comparison or follow-up about several issuers: their passages arrive issuer by issuer (one
+        # retrieval each), so in arrival order the first issuer's passages used the budget and the last
+        # issuer's were trimmed or dropped. Live acceptance 2026-12-02 (Scenario 5, "Show me the SEC
+        # filing evidence supporting that comparison"): four Dow passages, no Eastman text cited. The
+        # budget now goes round-robin, best passage of each issuer first; the prompt order is unchanged.
+        queues: dict[UUID | None, list[EvidenceItem]] = {}
+        for item in safe:
+            queues.setdefault(issuer_of(item), []).append(item)
+        ordered = []
+        while any(queues.values()):
+            for queue in queues.values():
+                if queue:
+                    ordered.append(queue.pop(0))
 
     blocks: dict[str, str] = {}
     trimmed: list[str] = []
