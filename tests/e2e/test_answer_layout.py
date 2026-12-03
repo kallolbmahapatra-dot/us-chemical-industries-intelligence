@@ -94,6 +94,12 @@ def test_each_calculation_is_shown_once_with_its_formula_and_inputs(app, serve):
     assert "−2,511,000,000" in body and "−6.2825%" in body  # exact filed input; value before rounding
     # the summary does not repeat a per-calculation value line under each statement
     assert "cii-num" not in html and html.count("Revenue (reported), fiscal year") == 1
+    # on a phone each input row is a card: its labels ("XBRL concept") stay whole beside a long concept name
+    from tests.helpers import REPO_ROOT
+
+    css = (REPO_ROOT / "app" / "theme" / "components.css").read_text(encoding="utf-8")
+    assert 'class="cii-table cii-stack cii-inputs"' in body
+    assert re.search(r"\.cii-inputs td::before \{[^}]*white-space: nowrap", css)
 
 
 def test_a_calculation_without_a_value_says_so_once_and_points_to_its_reason(app, serve):
