@@ -39,7 +39,7 @@
 | D2 | Independent review | **COMPLETE — VERIFIED** | 4 blockers, 8 major and 12 minor findings, all fixed or documented | `docs/verification/daily_monitor_20261203/DAILY_MONITOR_EVIDENCE.md` | — | — |
 | D3 | Merge, deployment, genuine scheduled run, production before/after | **BLOCKED — OWNER ACTION REQUIRED** | PR open and ready for review, not merged | CI on the PR | — | Approve and merge; then the steps in D1 |
 | R1 | Reconcile all capstone documents | **COMPLETE — VERIFIED** | `document_change_log.md` | PDFs rebuilt: report 12 pages, overview 7, guide 5 | — | — |
-| C1 | Full regression and CI | **COMPLETE — VERIFIED** | — | pending: the full run on the final code was in progress at this commit; the result is recorded in a follow-up commit | — | — |
+| C1 | Full regression and CI | **COMPLETE — VERIFIED** | — | 6,787 passed, 0 failed, 0 skipped (local, PostgreSQL 16, code commit `50cdd37`, 6 min 35 s); ruff, strict mypy (253 files) and 3 contract checks clean | — | — |
 | C2 | Clean-checkout reproducibility | **COMPLETE — VERIFIED** | — | fresh clone: install, lint, types, contracts, full suite (`6ca0b47`); app, query, citations, trace (`0b89aaa`) | — | — |
 | C3 | `capstone/submission/` folder and final report | **COMPLETE — VERIFIED** (contents) | report, guide, model card, reproducibility, overview, links, evidence, change log, demo folder, adversarial results, release review | — | — | Video link and repository access carry over from B1 and B5 |
 
@@ -100,7 +100,7 @@ uv run --locked python tools/export_openapi.py --check                      # up
 uv run --locked python -m cii.api.openapi --check                           # matches
 uv run --locked python -m cii.contracts.export --check                      # matches
 CII_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:54329/postgres \
-  uv run --locked python -W error -m pytest -W error                        # result recorded in the follow-up commit
+  uv run --locked python -W error -m pytest -W error                        # 6,787 passed, 0 failed, 0 skipped
 actionlint .github/workflows/*.yml                                          # 1.7.12, no findings
 gitleaks detect --source . --config .gitleaks.toml                          # 8.30.1, full history, no leaks
 node capstone/report/build_report.js technical_report                       # pages 12, ok

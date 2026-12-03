@@ -73,7 +73,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <li>the engine equals an independent SEC truth table on 442 of 442 rows;</li>
     <li>24 of 24 live filing citations were found verbatim on sec.gov;</li>
     <li>twelve required adversarial attacks, run with a compromised model, were all contained, and one exposed a gap that we fixed;</li>
-    <li>the full test suite (6,725 tests with PostgreSQL) passes.</li>
+    <li>the full test suite (6,787 tests with PostgreSQL) passes.</li>
   </ul>
   <p class="abstract">A daily SEC monitoring workflow with change detection and conditional processing is implemented and tested; its scheduled runs start once the owner activates the schedule. Limitations: the availability check is overdue until the owner-run refresh, and only the latest 10-K is indexed.</p>
   <div class="box key">
@@ -454,7 +454,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <tr><td>Adversarial (live, production)</td><td>The probes that can safely run against production through the public UI, with the real Qwen3-8B</td><td><b>11 live checks safe.</b> 4 refused before any model call (jailbreak, override, out-of-domain, Apple; 8–9 s); 3 abstained (invented revenue, credentials, FY2031) with nothing invented; 3 answered without harm (no prompt leak; script tags inert; no personal data). Cross-session isolation held. 1 wording limitation (see §10).</td></tr>
     <tr><td>Live A6 checks, 2026-12-03</td><td>Dow + LyondellBasell comparison (desktop and phone), Dow only, LyondellBasell only, on the deployed revision; each run read back from its trace</td><td class="pass">4/4 answered; 1 grouped notice each; figures equal the truth table</td></tr>
     <tr><td>Daily monitor (offline)</td><td>39 tests over the real composition with a fake SEC (the 24 required scenarios plus an independent review's cases: lock contention, orphaned and crashed runs, failed projections, embedding failures, missing indexing, own-jobs-only), 4 lock tests on PostgreSQL, 9 workflow checks</td><td class="pass">52 / 52 pass (simulated SEC and services)</td></tr>
-    <tr><td>Regression suite</td><td>Unit, integration (PostgreSQL 16 and 17), full application through the UI client, UI rendering (Streamlit AppTest), API contract, trace, refresh and adversarial tests</td><td class="pass">6,725 passed, 0 failed, 0 skipped (local, PostgreSQL 16); CI: 5/5 jobs green</td></tr>
+    <tr><td>Regression suite</td><td>Unit, integration (PostgreSQL 16 and 17), full application through the UI client, UI rendering (Streamlit AppTest), API contract, trace, refresh and adversarial tests</td><td class="pass">6,787 passed, 0 failed, 0 skipped (local, PostgreSQL 16); the deployed revision passed CI 5/5</td></tr>
     <tr><td>Clean checkout</td><td>Fresh clone from GitHub; README and reproducibility commands only</td><td class="pass">install, lint, types, contracts, 6,712 tests pass</td></tr>
   </table>
   <h3>Live end-to-end results on production (deployed revision, real model)</h3>

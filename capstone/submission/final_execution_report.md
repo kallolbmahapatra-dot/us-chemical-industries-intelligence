@@ -46,7 +46,7 @@
 
 | Check | Result |
 |---|---|
-| Full local suite, PostgreSQL 16 | pending: the full run on the final code was in progress at this commit; the result is recorded in a follow-up commit |
+| Full local suite, PostgreSQL 16 | 6,787 passed, 0 failed, 0 skipped (local, PostgreSQL 16, code commit `50cdd37`, 6 min 35 s) |
 | CI on the pull request | pending at this commit; recorded in a follow-up commit |
 | Lint, types, contracts | ruff clean; strict mypy clean (253 files); 3 contract checks current |
 | Workflows | actionlint 1.7.12: no findings |
