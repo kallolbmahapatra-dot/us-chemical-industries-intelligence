@@ -1,6 +1,10 @@
 # 10-minute demo: script, recording checklist and upload steps
 
-**Status:** the script and the checklist are ready. The recording and its upload need the owner: this environment has no screen recorder with audio, no narrator, and no access to a Drive, OneDrive or Dropbox account. The video link in the report stays marked as pending until the owner records, uploads and verifies it (section 4). No video link has been invented.
+> **As recorded (note added 2026-12-03, after the recording).** The video now exists: `cii_capstone_demo.mp4`, 9 min 35 s, recorded 18:24–18:33 UTC from the live application by `record_demo.js`. It follows this timeline with **on-screen captions instead of the narration** below, and it uses the runs listed in `demo_evidence.md`. The recording checklist and the original status paragraph below are kept unchanged as the plan. Two corrections apply:
+> * The video does **not** show daily SEC monitoring. That capability was built after the recording; see `docs/operations/daily_sec_monitoring.md`.
+> * The public link is still pending the owner's Google Drive upload (`demo_evidence.md`). Re-recording is not planned, because the video is frozen.
+
+**Status (original plan, before the recording):** the script and the checklist are ready. The recording and its upload need the owner: this environment has no screen recorder with audio, no narrator, and no access to a Drive, OneDrive or Dropbox account. The video link in the report stays marked as pending until the owner records, uploads and verifies it (section 4). No video link has been invented.
 
 Everything shown is the live application at https://cii-web.onrender.com and its own trace dashboard. Each question below was run on production on 2026-12-03 (runs `f7b6410d`, `33fe47bd` and `869d51d9`; see `completion_evidence.md`), so the presenter knows what to expect. Answers are produced live, so their wording can differ slightly between runs. The figures cannot: they come from the engine.
 

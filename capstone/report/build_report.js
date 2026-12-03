@@ -1,5 +1,5 @@
 // Build a capstone PDF from its HTML source and check it.
-//   node capstone/report/build_report.js [technical_report|project_overview_non_technical]
+//   node capstone/report/build_report.js [technical_report|project_overview_non_technical|submission_guide]
 // Refuses to write the PDF if a {{placeholder}} remains or a page's content overflows its page box; then checks the
 // page count with pdfinfo (technical report: exactly 12; overview: 5-7) and renders every page to PNG for review.
 const { chromium } = require('playwright');
@@ -11,7 +11,7 @@ const name = process.argv[2] || 'technical_report';
 const here = __dirname;
 const src = path.join(here, `${name}.html`);
 const out = path.join(here, '..', 'submission', `${name}.pdf`);
-const pages = { technical_report: [12, 12], project_overview_non_technical: [5, 7] }[name];
+const pages = { technical_report: [12, 12], project_overview_non_technical: [5, 7], submission_guide: [4, 6] }[name];
 if (!pages) { console.error(`unknown document ${name}`); process.exit(2); }
 
 (async () => {

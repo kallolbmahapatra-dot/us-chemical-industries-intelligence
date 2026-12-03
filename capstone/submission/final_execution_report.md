@@ -1,84 +1,91 @@
-# Final execution report: CII production refresh and capstone completion
+# Final execution report: CII capstone, production refresh and daily monitoring
 
-**Date:** 2026-12-03. The detailed matrix is in `completion_evidence.md`.
+**Date:** 2026-12-03. The detailed matrix is in `completion_evidence.md`. The evaluator's guide is `submission_guide.md`.
 
 ## Production availability refresh
 
-* **Result: not executed.** Following the owner's decision, the refresh is run by the owner. No refresh is claimed, and no overdue notice has been removed.
-* **Issuer counts** (read-only production snapshot, 2026-12-03 16:34 UTC):
-  * 108 research-eligible, SEC-active issuers, all with a successful check, all overdue;
+* **Result: not executed.** Following the owner's decision, the owner runs the refresh. No refresh is claimed, and no overdue notice has been removed.
+* **State** (read-only snapshot, 2026-12-03 16:34 UTC):
+  * 108 research-eligible, SEC-active issuers, all overdue;
   * last successes from 2026-11-29 23:50 to 2026-11-30 00:22 UTC;
-  * published tiers: 99 A, 8 B, 1 C;
-  * ingestion jobs: 0;
-  * schema: 0018;
-  * serving index: `c2_v1_e2`, 17,323 points;
-  * financial facts: 328,285.
-* **Issuer failures:** none recorded, because no refresh ran.
+  * tiers: 99 A, 8 B, 1 C;
+  * 0 ingestion jobs;
+  * schema 0018;
+  * serving index `c2_v1_e2` with 17,323 points;
+  * 328,285 facts.
 * **Ready for the owner:**
-  * the availability-only command (`cii/cli/availability_refresh.py`), tested: no jobs, no ingestion, no Qdrant, no fact projection;
-  * the read-only before/after verifier (`tools/availability_refresh_evidence.py`), tested on PostgreSQL;
-  * the runbook (`docs/runbooks/AVAILABILITY_ONLY_REFRESH.md`), which covers the preflight checklist, the exact environment, the complete declared write set, execution, verification, and rollback and recovery.
+  * the availability-only command;
+  * the read-only before/after verifier;
+  * the runbook (`docs/runbooks/AVAILABILITY_ONLY_REFRESH.md`).
 
-## No filing ingestion or Qdrant writes
+## Daily SEC monitoring
 
-I made no production database write, ran no ingestion and wrote nothing to Qdrant.
+* **Implemented and tested.** It checks at 06:00 Asia/Kolkata (00:30 UTC), detects changes and processes them only when they matter:
+  * **filings:** a new latest 10-K is ingested, indexed and checked for searchability; 10-Qs, 8-Ks and amendments are reported;
+  * **Company Facts:** a snapshot that has not delivered facts yet is projected;
+  * **outcome:** the day is judged by the stored state.
 
-* **Production database access** was through the Supabase read-only query endpoint only.
-* **Production changes** were two Render deploys of CI-tested commits (`6ca0b47`, then `0b89aaa`). There was no configuration, schema, data, index or provider change.
-* **Production rows created:** the live verification questions were asked as an ordinary visitor. Each created normal run records (`chat_session`, `query_run`, `query_step`, `answer_evidence`), as any visitor's question does.
+  Details: `docs/operations/daily_sec_monitoring.md` and the three companion documents.
+* **Independent review:** 4 blockers, 8 major and 12 minor findings. All are fixed, or documented with a recommendation. The table is in `docs/verification/daily_monitor_20261203/DAILY_MONITOR_EVIDENCE.md`. The review also caught a workflow file that GitHub rejected, fixed in `1e52b27`.
+* **Tests:** 39 offline scenario tests (the 24 required scenarios and the review's cases), 4 PostgreSQL lock tests and 9 workflow checks. `actionlint` is clean.
+* **Activation (owner):**
+  1. approve and merge the pull request;
+  2. create the GitHub environment `production-monitor` with its 14 secrets (`docs/operations/scheduler_and_security.md`);
+  3. confirm the first scheduled run's report.
 
-## Application regression
+  No scheduled run has executed yet. The Render service needs no redeploy, because the monitor runs in GitHub Actions.
+
+## Production changes made
+
+* Two Render deploys of CI-tested commits (`6ca0b47`, then `0b89aaa`). No configuration, schema, data, index or provider change.
+* Production database access was read-only (the Supabase query endpoint).
+* The live verification questions were asked as an ordinary visitor and created normal run records.
+* No ingestion, Qdrant write or refresh was run. Nothing was merged into `main`.
+
+## Regression
 
 | Check | Result |
 |---|---|
-| Local suite, PostgreSQL 16 | 6,725 passed, 0 failed, 0 skipped |
-| CI run 47163483767 on the deployed `0b89aaa` | unit: 6,519 passed and 206 skipped (database tests, by design); PostgreSQL 16: 6,725 passed; PostgreSQL 17: 6,725 passed; production image ✓; security (gitleaks, pip-audit) ✓ |
-| Lint, types, contracts | ruff clean; strict mypy clean (252 files); 3 contract checks current |
-| Clean checkout | install, lint, types, contracts and 6,712 tests (`6ca0b47`); the app, a sample question, citations and the trace (`0b89aaa`) |
-| Adversarial | 19 of 19 offline (R01–R12 required, S01–S07 supplementary); 11 of 11 live checks safe |
+| Full local suite, PostgreSQL 16 | pending: the full run on the final code was in progress at this commit; the result is recorded in a follow-up commit |
+| CI on the pull request | pending at this commit; recorded in a follow-up commit |
+| Lint, types, contracts | ruff clean; strict mypy clean (253 files); 3 contract checks current |
+| Workflows | actionlint 1.7.12: no findings |
+| Secrets | gitleaks 8.30.1 over full history: no leaks |
+| Adversarial | 19 of 19 offline; 11 of 11 live checks safe |
 
-**Defects found and fixed during this work:**
-1. **CI test isolation:** introduced by my own earlier commit; fixed in `9451f7e`.
-2. **Fabricated quotation attached to a calculation** (adversarial R03): fixed in `4102fc6`.
-3. **"Not reported" wording** for conflicting or wrong-unit facts: fixed in `4102fc6`.
-4. **Critic colour too close to the failure red** in the trace view: fixed in `6647cb5`.
-
-All four fixes are deployed.
+**Defects found and fixed in this work:**
+1. CI test isolation (`9451f7e`).
+2. A fabricated quotation attached to a calculation (R03, `4102fc6`).
+3. Unclear wording for conflicting or wrong-unit facts (`4102fc6`).
+4. Trace colours (`6647cb5`).
+5. The invalid daily workflow file (`1e52b27`).
+6. A gitleaks false positive (`7159e06`).
+7. The daily monitor's lock, Company Facts baseline and outcome rules, per the independent review (`50cdd37`).
 
 ## Capstone deliverables
 
 | Deliverable | Status |
 |---|---|
-| Reproducible repository (README, lockfile, `.env.example`, tests, documentation) | Done. The repository is **private**; visibility is unchanged. |
-| Track B trace dashboard | Live at https://cii-web.onrender.com/traces, with real production traces |
-| Model card / Responsible AI | `model_card.md` and report pages 10–11 |
-| 12-page technical report | `technical_report.pdf`: **12 pages** (pdfinfo); every page inspected |
-| 10-minute demo | Script and checklist ready (`demo/demo_script.md`); **no video recorded** |
-| Non-technical overview | `project_overview_non_technical.pdf`: **7 pages**, plus `.md` |
-| Secret scan and release checklist | `public_release_review.md` |
+| Git repository | Contents complete and verified from a clean checkout. **Private**, so evaluators need the owner's action. |
+| Track B trace dashboard | **Live**: https://cii-web.onrender.com/traces, with real production traces |
+| Responsible AI | `model_card.md` and report pages 10–11; 12 required attacks plus 7 supplementary; live probes |
+| Technical report | `technical_report.pdf`: **12 pages**, every page inspected. Video link pending. |
+| Demonstration | `demo/cii_capstone_demo.mp4`: **recorded** (9 min 35 s), unchanged since recording. Public link pending the owner's Drive upload. |
+| Additional | Non-technical overview (7 pages); submission guide (5 pages); document change log |
 
-## Public links and access
+## Public links (checked 18:57 UTC, signed out)
 
-| Link | Verified status |
+| Link | Result |
 |---|---|
-| https://cii-web.onrender.com | Public (health 200; live runs completed) |
-| https://cii-web.onrender.com/traces | Public; session-scoped traces plus anonymous aggregates |
-| https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence | **Private.** It does not open for an examiner without access. |
-| Demo video | **None yet** |
+| https://cii-web.onrender.com | HTTP 200 (public) |
+| https://cii-web.onrender.com/traces | HTTP 200 (public) |
+| https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence | HTTP 404 (private) |
+| MP4 in the repository | HTTP 404 signed out (private). Signed in, the API shows the same size and blob as the local file. |
 
-## Remaining manual steps (owner)
+## Owner actions
 
-1. **Run the production availability refresh** with the runbook. Send `verdict.json`, `verdict.md` and `refresh_summary.json`. Then re-run the A6 live checks.
-2. **Repository access:**
-   * make the repository public after decisions O1–O6 in `public_release_review.md`;
-   * or add the examiners as collaborators.
-
-   Then update pages 1 and 12 of the report.
-3. **Demo video:**
-   1. Record it (`demo/demo_script.md`).
-   2. Upload it with "Anyone with the link can view".
-   3. Verify the link while signed out.
-   4. Add the link to pages 1 and 12.
-4. **Optionally** add a full name and enrolment number to page 1.
-5. **Rebuild** with `node capstone/report/build_report.js technical_report` and confirm it reports 12 pages.
-6. **Upload only `capstone/submission/technical_report.pdf`** to the portal.
+1. Upload the MP4 to Google Drive (Anyone with the link, Viewer), verify it signed out, and send the link. The guide, links and report pages 1 and 12 are then updated.
+2. Decide on repository access (public after the release review, or evaluator collaborators).
+3. Review, approve and merge the pull request; add the `production-monitor` secrets; confirm the first scheduled run.
+4. Run the availability refresh with the runbook, then re-run the A6 checks.
+5. Upload `technical_report.pdf` to the portal.

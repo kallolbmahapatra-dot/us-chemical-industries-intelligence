@@ -8,7 +8,7 @@ CII is a research and financial-analysis assistant for publicly reporting US che
 |---|---|
 | **Live application** | https://cii-web.onrender.com. It runs on Render Free, so the first visit after an idle period takes about a minute. |
 | **Trace dashboard** | https://cii-web.onrender.com/traces. Ask a question first, then open the dashboard, or use "Open its trace" under the answer. |
-| **Submission files** | [`capstone/submission/`](capstone/submission/): technical report, model card, reproducibility guide, demo script, links, completion evidence. |
+| **Submission files** | [`capstone/submission/`](capstone/submission/): start with the [submission guide](capstone/submission/submission_guide.md). The folder also holds the technical report, model card, reproducibility guide, non-technical overview, the [demonstration video](capstone/submission/demo/cii_capstone_demo.mp4) with its script and evidence, links and completion evidence. |
 
 ### The problem
 
@@ -66,6 +66,37 @@ It reports "not available" with the reason instead. Every calculation keeps a fu
 
 Unsupported sentences are removed or shown as unverified. Model-written interpretation is labelled as such. If nothing survives, CII abstains and says what is missing.
 
+### Daily SEC monitoring (implemented and tested; activation pending)
+
+**Status:** **implemented and tested**: 39 offline scenario tests (the 24 required scenarios plus the independent review's cases), 4 PostgreSQL lock tests and 9 workflow checks. Scheduled runs start once the owner activates the schedule, and none has executed yet. Activation takes three steps:
+1. the change is merged into `main`;
+2. the owner adds the production secrets to the GitHub environment `production-monitor`;
+3. a first scheduled run is checked.
+
+Once active, a GitHub Actions workflow ([`.github/workflows/daily-sec-monitor.yml`](.github/workflows/daily-sec-monitor.yml)) runs `python -m cii.cli.daily_monitor` every day at **00:30 UTC (06:00 Asia/Kolkata)**:
+
+```text
+lock (one run at a time) → SEC check per issuer → change detection → conditional processing → validation → report
+```
+
+* **Monitoring is daily; processing is conditional.** An unchanged issuer only gets its availability check recorded.
+  * A new latest 10-K is ingested, indexed into the serving index and then checked for searchability.
+  * A Company Facts snapshot that has not delivered facts yet is projected through the existing validation; an already projected one is not reloaded.
+  * New 10-Qs, 8-Ks and amendments are detected and reported but not ingested; the corpus rule is unchanged.
+* **No false success.** A failed SEC check records no successful run, so the overdue notice stays. After the downstream jobs, the stored state decides: a latest 10-K that should be ingested or indexed and is not makes the day `partial`. A failed index build, or an ingest that failed because SEC or the document was temporarily unavailable, is retried once a day; any other failed ingest waits for an operator. Each run ends `succeeded`, `partial`, `failed`, `skipped` or `refused`, and anything other than success fails the workflow visibly.
+* **Reliability:**
+  * one never-due lock row per run, leased by id, stops concurrent runs (any date, forced or not) and never touches other jobs;
+  * a day is done only when a full run succeeded; a failed, partial or interrupted day is rerun;
+  * the monitor runs only its own jobs; idempotency keys on every downstream job.
+* **Security:**
+  * triggers are only the schedule and manual dispatch, with no pull-request trigger;
+  * the token is read-only;
+  * secrets sit in an environment restricted to `main` and reach only the two steps that use them;
+  * the database role is `cii_worker`;
+  * nothing destructive is automated.
+
+Operations documents: [daily monitoring](docs/operations/daily_sec_monitoring.md), [conditional processing](docs/operations/conditional_filing_processing.md), [failure recovery](docs/operations/sec_refresh_failure_recovery.md), [scheduler and security](docs/operations/scheduler_and_security.md).
+
 ### Run it
 
 ```bash
@@ -117,6 +148,12 @@ The adversarial Responsible-AI suite has twelve required attacks plus supplement
 uv run --locked pytest tests/integration_app/test_adversarial_capstone.py
 ```
 
+The daily SEC monitor's scenarios run offline against a scripted SEC server (and its lock also against PostgreSQL):
+
+```bash
+uv run --locked pytest tests/integration_app/test_daily_monitor.py tests/unit/deploy/test_daily_monitor_workflow.py tests/integration/test_daily_monitor_lock_pg.py
+```
+
 The full guide is in [`capstone/submission/reproducibility.md`](capstone/submission/reproducibility.md).
 
 ### Trace dashboard
@@ -135,7 +172,7 @@ A visitor sees their own traces in full. The "All visitors" tab shows only anony
 
 ### Known limitations
 
-* **Freshness:** production availability checks are older than 48 hours, so every answer says so. A refresh is prepared for the owner: [runbook](docs/runbooks/AVAILABILITY_ONLY_REFRESH.md).
+* **Freshness:** production availability checks are older than 48 hours, so every answer says so. A refresh is prepared for the owner: [runbook](docs/runbooks/AVAILABILITY_ONLY_REFRESH.md). The daily SEC monitor is built and tested; it keeps data fresh once the owner activates its schedule (see above).
 * **Corpus:** only the latest 10-K per issuer is indexed for passages.
 * **Language and region:** English only; US SEC registrants only.
 * **Latency:** 20–45 s per answer.
@@ -159,6 +196,13 @@ The model card has more: [capstone/submission/model_card.md](capstone/submission
   See [capstone/submission/completion_evidence.md](capstone/submission/completion_evidence.md).
 - **Data:** the last successful availability checks ran on 2026-11-29/30, so every answer still carries the overdue notice. **The production refresh has not been run**; it awaits the owner.
 - **Repository:** private. Visibility is unchanged. See the [release review](capstone/submission/public_release_review.md).
+- **On the development branch, not yet in `main` or production:**
+  - the daily SEC monitor and its workflow (pull request to `main` awaiting the owner's approval);
+  - the submission guide;
+  - the recorded demonstration video (9 min 35 s);
+  - the reconciled capstone documents.
+
+  The monitor runs in GitHub Actions, not in the Render service, so it needs no new Render deploy. Its scheduled runs start once it is merged and its secrets are added; the first scheduled run's report then confirms it.
 
 ## Status of 2026-12-03, 00:56 UTC (history; superseded by the status above)
 
@@ -257,7 +301,7 @@ Reports: [implementation](docs/implementation/PHASE_BACKEND_IMPLEMENTATION_REPOR
 
 **Hosting (Phase 4), branch `deployment/production-hosting-20261125`, draft PR [#24](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/24):** a **production container image** (`docker/Dockerfile.production`; non-root, locked dependencies, no tests or secrets), a **start-up guard** that refuses an unsafe production configuration, a **supervised web container** (Streamlit UI on the public port, API on loopback only), a worker role with a liveness heartbeat, **per-visitor address forwarding** for rate limits, **security headers on the UI**, a **non-destructive deployment validator** (`python -m cii.deploy.validate`), a local production-image validation stack (`compose.production.yaml`), a Render Blueprint (`deploy/render.yaml`), and the deployment documents in [`docs/deployment/`](docs/deployment/DEPLOYMENT_GUIDE.md) (architecture, platform selection, guide, environment variables, security checklist, rollback, backup, retention, validation). **Prepared and verified in local containers only: nothing is deployed, no account, resource, domain or cost has been created, and no live provider was contacted.** Platform prices could not be verified from the build environment, so the recommendation (Render, about US$7 per month, unverified) is the owner's decision. Public launch is blocked by owner decisions listed in [the open-issues register](docs/implementation/PHASE_HOSTING_OPEN_ISSUES_AND_OWNER_DECISIONS.md), notably that data retention is not enforced. Reports: [implementation](docs/implementation/PHASE_HOSTING_IMPLEMENTATION_REPORT.md) · [test evidence](docs/implementation/PHASE_HOSTING_TEST_EVIDENCE.md) · [file changes](docs/implementation/PHASE_HOSTING_FILE_CHANGE_REGISTER.md).
 
-Not claimed: no live SEC request, IIT chat or embedding call, Qdrant write, Supabase bucket operation, database migration on Supabase or deployment has been made. Research chat and index builds stay disabled until the owner decisions in the register (D06 budget, tokenizer and layout; measured chat context window; live-operation authorizations) are made. This is not a production-ready product.
+As of these phases (2026-11-25) nothing had been deployed and no live provider call had been made. The application has since been deployed and verified live: see *Current status* above.
 
 ## Owner-selected product and provider direction
 

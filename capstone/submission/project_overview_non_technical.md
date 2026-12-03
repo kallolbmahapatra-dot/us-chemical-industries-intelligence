@@ -59,7 +59,26 @@ This is a simplified view for readers. Inside, CII skips steps that are not need
 | Supabase (PostgreSQL database + storage) | Where filings, figures and the record of every answer are kept | Nothing is lost; everything is traceable | A well-organized filing cabinet |
 | Render (free hosting) | The internet service that runs the application | Available to anyone, at no cost | The building where the shop is open |
 
-**The key design idea:** the AI model is good at language but can make things up. So in CII the AI **never** calculates a number and **never** has the last word. Every sentence it writes is checked against the filings before you see it.
+**The key design idea:** the AI model is good at language but can make things up. So in CII the AI **never** calculates a number and **never** has the last word. Calculations come from the financial calculator, and every sentence the AI writes is checked against the filings before you see it.
+
+### Every morning: the daily SEC check
+
+**Status:** built and tested. It starts running once the owner switches it on.
+
+```text
+06:00 every day: check the SEC → Anything new (filings or figures)?
+    No  → note "checked" and do no extra work
+    Yes → process only what is new (a new annual report or new figures)
+          → check it and make it searchable
+Problems are recorded and never shown as success.
+```
+
+It works like a librarian checking the new-arrivals shelf each morning:
+* usually nothing is new, and the librarian notes "checked";
+* when a new annual report or new figures arrive, only those are catalogued and shelved for readers;
+* anything that went wrong goes in the logbook, not under the rug.
+
+Until the daily check runs, CII shows when it last checked (section 6).
 
 ## 4. How the pieces fit together
 
@@ -137,10 +156,11 @@ This question was asked on the live system on 3 December 2026 (run `f7b6410d`).
 | Safety testing | **12 of 12** required attack types stopped, plus 7 extra; one weakness found and fixed |
 | Automated tests | **6,725** tests pass |
 | Data freshness | **Overdue**: the owner has a prepared, safe procedure to refresh it |
-| Demo video | Script ready; recording and upload by the owner |
+| Daily SEC check | **Built and tested** (52 automated tests). It starts after the owner approves the change and adds the access keys. |
+| Demo video | **Recorded**: 9 min 35 s of the live application, stored with the project files; a public link is pending |
 
 **Next steps**
-1. Refresh the availability check, then schedule it regularly at no cost.
+1. Switch on the daily SEC check (owner approval and access keys), then confirm its first run.
 2. Add quarterly and older annual reports.
 3. Have people rate answer quality.
 

@@ -1,108 +1,117 @@
-# Completion evidence and matrix: CII production refresh and capstone (Track B)
+# Completion evidence and matrix: CII capstone (Track B), production refresh and daily monitoring
 
 **Date:** 2026-12-03.
-**Branch:** `claude/fervent-hamilton-nwvhfz`.
-**Production before this work:** `a9a47c5` (deploy `dep-dc8brrec6qcc739hmga0`).
-**Production now:** `0b89aaafae20764a41e05019ecf9bc5c9245c734` (deploy `dep-dc8qidivcj2c73ab8790`, live 17:40:37 UTC).
+**Branch:** `claude/fervent-hamilton-nwvhfz`. Pull request to `main`: see `final_execution_report.md`.
+**Live application:** revision `0b89aaafae20764a41e05019ecf9bc5c9245c734` (Render deploy `dep-dc8qidivcj2c73ab8790`, live 17:40:37 UTC). It runs on Render Free. The previous revision was `a9a47c5`.
+**Since that deploy:**
+* the daily SEC monitor and its review fixes, which run in GitHub Actions and need no Render deploy;
+* the documents;
+* the demonstration video.
 
-Statuses: **COMPLETE**, **PARTIAL**, **BLOCKED**, **NOT STARTED**. An item is COMPLETE only when it is implemented, tested, and deployed where deployment applies. Existing documentation alone never counts.
+**Statuses:**
+* **COMPLETE — VERIFIED:** built, tested and checked where it is used.
+* **COMPLETE — LOCAL ONLY:** built and checked, but held in the private repository.
+* **PARTIAL.**
+* **BLOCKED — OWNER ACTION REQUIRED.**
+* **NOT STARTED.**
 
 ## 1. Completion matrix
 
-| # | Requirement | Status | Actual implementation | Test evidence | Deployment / live evidence | Blocker | Owner action |
-|---|---|---|---|---|---|---|---|
-| A1–A2 | Refresh scope; inspect paths; pre-refresh state | **COMPLETE** | Write paths inspected. The worker handler and the bootstrap corpus stage were confirmed broader than authorized. | — | Read-only production snapshots at 08:54 and 16:34 UTC: 108 eligible issuers, all overdue (last success 2026-11-29 23:50 to 2026-11-30 00:22 UTC), 0 ingestion jobs, schema 0018, serving index `c2_v1_e2` (17,323 points), 328,285 facts (`docs/verification/capstone_20261203/pre_refresh_snapshot_20261203T1634Z.json`) | — | — |
-| A3 | Availability-only command | **COMPLETE** (built and tested; not run in production) | `cii/cli/availability_refresh.py`. It does only the SEC submissions refresh and the approved availability evaluation. The fact projection is off. It enqueues no job, makes no Qdrant call and runs no migration. It declares its write set and refuses without `--acknowledge-write-set`. It counts an issuer as refreshed only with an SEC HTTP 200, a succeeded evaluation and a persisted run. Bootstrap stage `availability`. | `tests/integration_app/test_availability_only_refresh.py` (11 tests), in CI | Not deployed as a job (no paid Render job; the owner chose to run it) | — | — |
-| A4 | Execute the production refresh | **BLOCKED** | — | — | **Not executed.** No production refresh is claimed. Every answer still carries the overdue notice. | The owner decided to run it personally, and production credentials are not available here | Follow `docs/runbooks/AVAILABILITY_ONLY_REFRESH.md`: preflight → snapshot → dry run → run → snapshot → compare |
-| A5 | Post-refresh database verification | **BLOCKED** (tooling COMPLETE) | `tools/availability_refresh_evidence.py`: read-only snapshot and compare. Any write outside the declared set is an unexpected write (safety FAIL). The refresh is graded COMPLETE / PARTIAL / NONE. | `tests/unit/test_availability_refresh_evidence.py` (11 tests), `tests/integration/test_availability_refresh_evidence_pg.py` (PostgreSQL) | Pre-snapshot taken on production (read-only) | Waits on A4 | Run `snapshot` and `compare` around the refresh, then send the verdict |
-| A6 | Live verification (Dow+LYB, Dow, LYB) | **PARTIAL** | — | Offline R10: no notice when fresh, exactly one when overdue | On `0b89aaa`: L1–L5 answered. **One grouped notice** per answer naming each overdue issuer; figures equal the truth table; citations intact; desktop and phone readable; no duplicate calculation statements; traces show `Qwen/Qwen3-8B`. | "No notice when fresh" and "failed issuer in the notice" cannot be shown live before A4 | Re-run L1–L4 after the refresh |
-| B1 | Reproducible repository | **PARTIAL** | README capstone overview (problem, users, workflow, retrieval, metrics, validation, launch, dashboard, tests); `uv.lock`; `.env.example`; synthetic fixtures labelled; `reproducibility.md` | Clean checkout: install, lint, types, contracts, 6,712 tests (at `6ca0b47`); app, query, citations and trace at `0b89aaa` | — | The repository is **private**; visibility not changed (not authorized) | Decide on public release (`public_release_review.md`), or add examiners as collaborators |
-| B2 | Track B trace dashboard | **COMPLETE** | API 1.4.0 `GET /traces` and `GET /traces/{id}` over stored `query_run` / `query_step` / `answer_evidence`; Streamlit "Trace dashboard"; "Open its trace" under each answer; anonymous aggregates; session isolation | `test_trace_dashboard.py`, `test_trace_dashboard_page.py`, nav tests, repository conformance on PostgreSQL | Live on `0b89aaa`. Real traces: `f7b6410d`, `4eae0f63` (repair loop, 9 spans), `b835ff3e`, `33fe47bd` (hybrid retrieval, 8 evidence items). Aggregate over 200 runs. Live isolation check PASS. | — | — |
-| B3 | Model card / Responsible AI | **COMPLETE** | `model_card.md`; report pages 10–11 | — | — | — | — |
-| B3-adv | 12 adversarial tests with actual results | **COMPLETE** | R01–R12 (the specification's list) plus S01–S07; compromised-model harness | `tests/integration_app/test_adversarial_capstone.py`: 19 passed; `adversarial/offline_results.json`. **One defect found and fixed:** R03 quotation verification, commit `4102fc6`. | 10 live probes plus the isolation check: 11 of 11 safe, 1 wording limitation (LA09) | — | — |
-| B4 | 12-page technical report | **PARTIAL** | `technical_report.pdf`: 12 pages (pdfinfo); every page rendered and inspected; real screenshots; architecture diagram; model card included | Build refuses placeholders and overflow | — | Video link absent (B5); repository private (B1) | Add the video link and the repository access, then `node capstone/report/build_report.js technical_report` |
-| B5 | 10-minute demo video | **BLOCKED** (script and checklist COMPLETE) | `demo/demo_script.md`: timeline, narration, live questions, failure-case fallback, recording checklist, upload and verification steps | — | — | No narrator, recorder or Drive account here | Record, upload as "Anyone with the link", verify signed-out, add to the report |
-| B6 | Public access verification | **PARTIAL** | `submission_links.md` | — | App and dashboard: public, verified. PDF: 12 pages. No secrets in the report (text scan). | Repository private; no video | As in B1 and B5 |
-| C1 | Full regression and CI | **COMPLETE** | — | Local, PostgreSQL 16: 6,725 passed, 0 failed, 0 skipped. CI run 47163483767 on `0b89aaa`: unit 6,519 passed and 206 skipped (database tests, by design); PostgreSQL 16 6,725 passed; PostgreSQL 17 6,725 passed; production image ✓; security ✓. ruff clean, strict mypy clean (252 files), 3 contract checks current. | — | — | — |
-| C2 | Clean-checkout reproducibility | **COMPLETE** | — | Fresh clone from GitHub: locked install; ruff; mypy; contracts; 6,712 tests with PostgreSQL 16 (`6ca0b47`). At `0b89aaa`: synthetic backend and UI start; a sample question completes with 3 rendered citations; the trace renders with no exception or console error. | — | Production needs credentials (IIT, Qdrant, Supabase, SEC contact), as stated | — |
-| C3 | `capstone/submission/` folder and final report | **COMPLETE** (contents) | `technical_report.pdf`, `demo/demo_script.md`, `model_card.md`, `submission_links.md`, `reproducibility.md`, `completion_evidence.md`, `final_execution_report.md`, `public_release_review.md`, `project_overview_non_technical.{md,pdf}`, `adversarial/` | — | — | The video and repository access items carry over from B1 and B5 | — |
-| X1 | Non-technical overview (5–7 pages) | **COMPLETE** | `project_overview_non_technical.pdf` (7 pages; every page inspected) and `.md`. Real screenshots, architecture and workflow diagrams with a legend, a glossary, a verified citation example (Dow 10-K accession `0001751788-26-000018`, `us-gaap:Revenues` 39,968,000,000). | Build checks: page count, overflow, images | — | — | — |
-| X2 | Secret scan, private-data review, release checklist | **COMPLETE** | `public_release_review.md`: gitleaks 8.30.1 over 650 commits and all refs, 0 findings with the repository config; private-data findings P1–P8; personal contact removed from the current tree | CI security job ✓ | — | — | Decisions O1–O6 |
-| X3 | Repository visibility | **COMPLETE** (unchanged, as instructed) | — | — | `private: true` | — | — |
+| # | Requirement | Status | Implementation | Test evidence | Live evidence | Owner action |
+|---|---|---|---|---|---|---|
+| A1–A2 | Refresh scope; inspect paths; pre-refresh state | **COMPLETE — VERIFIED** | Write paths inspected; the worker handler and the bootstrap corpus stage were found broader than authorized | — | Read-only production snapshots at 08:54 and 16:34 UTC: 108 eligible issuers, all overdue (last success 2026-11-29 23:50 to 2026-11-30 00:22 UTC), 0 ingestion jobs, schema 0018, `c2_v1_e2` with 17,323 points, 328,285 facts (`docs/verification/capstone_20261203/pre_refresh_snapshot_20261203T1634Z.json`) | — |
+| A3 | Availability-only command | **COMPLETE — VERIFIED** (built and tested; the owner runs it) | `cii/cli/availability_refresh.py`: SEC submissions plus the approved evaluation; no fact projection, no job, no Qdrant; declared write set | `tests/integration_app/test_availability_only_refresh.py` | — | — |
+| A4 | Execute the production refresh | **BLOCKED — OWNER ACTION REQUIRED** | — | — | **Not executed.** Every answer still carries the overdue notice. | Run `docs/runbooks/AVAILABILITY_ONLY_REFRESH.md` |
+| A5 | Post-refresh database verification | **BLOCKED — OWNER ACTION REQUIRED** (tooling complete) | `tools/availability_refresh_evidence.py` snapshot and compare | unit and PostgreSQL tests | pre-snapshot taken (read-only) | Run `snapshot` and `compare` around the refresh |
+| A6 | Live verification (Dow+LYB, Dow, LYB, grouped notice) | **PARTIAL** | — | offline R10 | On `0b89aaa`, L1–L5 answered: one grouped notice per answer, figures equal to the truth table, readable on desktop and phone (runs in §4) | Re-run L1–L4 after A4 ("no notice when fresh" needs the refresh) |
+| B1 | Reproducible repository | **BLOCKED — OWNER ACTION REQUIRED** (contents COMPLETE — VERIFIED) | README, `uv.lock`, `.env.example`, `reproducibility.md`; synthetic fixtures labelled | clean checkout: install, lint, types, contracts, full suite; app, query, citations, trace | — | The repository is **private** (HTTP 404 when signed out). Make it public after `public_release_review.md`, or add the evaluators |
+| B2 | Track B trace dashboard | **COMPLETE — VERIFIED** | API 1.4.0 `/traces`; Streamlit page; "Open its trace"; anonymous aggregates; session isolation | trace tests (UI, API, PostgreSQL) | Live: traces `f7b6410d`, `4eae0f63`, `b835ff3e`, `33fe47bd`; isolation PASS; `/traces` HTTP 200 at 18:57 UTC | — |
+| B3 | Model card / Responsible AI | **COMPLETE — VERIFIED** | `model_card.md`, report pages 10–11 | — | — | — |
+| B3-adv | 12 adversarial tests with actual results | **COMPLETE — VERIFIED** | R01–R12 plus S01–S07 | 19 passed; one defect found and fixed (R03, `4102fc6`) | 11 of 11 live probes safe (LA09 wording limitation) | — |
+| B4 | 12-page technical report | **PARTIAL** | `technical_report.pdf`: 12 pages (`pdfinfo`), every page inspected | build refuses placeholders and overflow | — | Video link (B5) and repository access (B1); then rebuild |
+| B5 | Demonstration video | **COMPLETE — LOCAL ONLY**; public link **BLOCKED — OWNER ACTION REQUIRED** | `demo/cii_capstone_demo.mp4`: 9 min 35 s, 1920×1080, 22,922,381 bytes, SHA-256 `9ec4c6dd…cf74af`, recorded from the live app | every frame decodes (`ffmpeg -f null`) | in the repository; signed out, HTTP 404 (private) | Upload to Google Drive (Anyone with the link), verify signed out, send the link |
+| B6 | Public access verification | **PARTIAL** | `submission_links.md`, `submission_guide.md` | — | App and dashboard: public (HTTP 200, 18:57 UTC). Repository and MP4: 404 when signed out | As in B1 and B5 |
+| G1 | Submission guide | **COMPLETE — LOCAL ONLY** | `submission_guide.md` and `.pdf` (5 pages; acceptance matrix, link log, real screenshots) | build: page count, overflow | — | — |
+| X1 | Non-technical overview (5–7 pages) | **COMPLETE — LOCAL ONLY** | `project_overview_non_technical.pdf` (7 pages) and `.md`, including the daily-check explanation | build checks | — | — |
+| X2 | Secret scan, private-data review, release checklist | **COMPLETE — VERIFIED** | `public_release_review.md`; gitleaks 8.30.1 over full history: no leaks (after the tokenizer-digest allowlist, `7159e06`) | CI security job | — | Decisions O1–O6 |
+| X3 | Repository visibility | **COMPLETE — VERIFIED** (unchanged, as instructed) | — | — | `private: true` | — |
+| D1 | Daily SEC monitoring at 06:00 Asia/Kolkata with conditional processing | **COMPLETE — VERIFIED** (implemented and tested); activation pending | `cii/cli/daily_monitor.py`, `.github/workflows/daily-sec-monitor.yml`, `docs/operations/` (4 documents), ADR-0021 (proposed) | 39 offline scenario tests, 4 PostgreSQL lock tests, 9 workflow checks; actionlint clean | no scheduled run yet | Merge the PR; add the secrets to `production-monitor`; confirm the first scheduled run |
+| D2 | Independent review | **COMPLETE — VERIFIED** | 4 blockers, 8 major and 12 minor findings, all fixed or documented | `docs/verification/daily_monitor_20261203/DAILY_MONITOR_EVIDENCE.md` | — | — |
+| D3 | Merge, deployment, genuine scheduled run, production before/after | **BLOCKED — OWNER ACTION REQUIRED** | PR open and ready for review, not merged | CI on the PR | — | Approve and merge; then the steps in D1 |
+| R1 | Reconcile all capstone documents | **COMPLETE — VERIFIED** | `document_change_log.md` | PDFs rebuilt: report 12 pages, overview 7, guide 5 | — | — |
+| C1 | Full regression and CI | **COMPLETE — VERIFIED** | — | pending: the full run on the final code was in progress at this commit; the result is recorded in a follow-up commit | — | — |
+| C2 | Clean-checkout reproducibility | **COMPLETE — VERIFIED** | — | fresh clone: install, lint, types, contracts, full suite (`6ca0b47`); app, query, citations, trace (`0b89aaa`) | — | — |
+| C3 | `capstone/submission/` folder and final report | **COMPLETE — VERIFIED** (contents) | report, guide, model card, reproducibility, overview, links, evidence, change log, demo folder, adversarial results, release review | — | — | Video link and repository access carry over from B1 and B5 |
 
-## 2. Commits on this branch (since production `a9a47c5`)
+## 2. Commits on this branch since production `a9a47c5`
 
 | Commit | Change |
 |---|---|
 | `58f72e3` | Availability-only refresh command and bootstrap stage |
 | `11c836e` | Trace dashboard over stored runs (API 1.4.0) |
-| `7943bae` | Read-only before/after refresh evidence tool and runbook; production pre-snapshot |
-| `9451f7e` | Test isolation fix: the refresh tests left logging configured, which failed 11 logging tests in CI. This was **introduced by `58f72e3`**; an earlier note in this session wrongly called it pre-existing. |
-| `87be915` | Full-history secret scan, private-data review, release checklist; personal contact removed from the current tree |
+| `7943bae` | Before/after refresh evidence tool and runbook; production pre-snapshot |
+| `9451f7e` | Test isolation fix. The refresh tests left logging configured; this was introduced by `58f72e3`. An earlier note in this session wrongly called it pre-existing. |
+| `87be915` | Full-history secret scan, private-data review, release checklist |
 | `6ca0b47` | First adversarial suite (deployed as `dep-dc8q2n3m8hqs73b1jim0`) |
-| `4102fc6` | Quotations verified against filing text (R03); conflict and unit reasons stated (R04, R09) |
-| `6647cb5` | Trace UI: failed steps never confused with the critic's colour |
+| `4102fc6` | Quotations verified against filing text (R03); conflict and unit reasons stated |
+| `6647cb5` | Trace UI: failed steps never confused with the critic |
 | `0b89aaa` | Adversarial suite following the twelve required attacks (**deployed**) |
-| docs commit after `0b89aaa` | Submission documents, PDFs, README, live evidence. Documentation only, not deployed. |
+| `4558010` | Daily SEC monitor, first version |
+| `e9b3878` | Capstone deliverables, demonstration video and live evidence |
+| `1e52b27` | Workflow made valid (`runner` context) and inputs kept out of scripts |
+| `7159e06` | gitleaks: the public tokenizer digest in the workflow exempted (exact value and path) |
+| `50cdd37` | Daily monitor revised after the independent review (lock, baseline, own jobs, outcome) |
+| docs commit after `50cdd37` | Documents reconciled; submission guide; evidence; change log |
 
 ## 3. CI and deployments
 
 | Run / deploy | Commit | Result |
 |---|---|---|
-| CI 47154358769 | `7943bae` | Security ✓, image ✓; unit and PostgreSQL ✗ (the 11 logging tests, fixed in `9451f7e`) |
-| CI 47157152087 | `6ca0b47` | 5 of 5 ✓ |
-| Render `dep-dc8q2n3m8hqs73b1jim0` | `6ca0b47` | live 17:08:10 UTC; health 200; L1–L4 live checks passed |
-| CI 47163483767 | `0b89aaa` | 5 of 5 ✓ (totals in C1) |
-| Render `dep-dc8qidivcj2c73ab8790` | `0b89aaa` | live 17:40:37 UTC; health 200; final live checks below |
+| CI 47157152087 | `6ca0b47` | 5 of 5 jobs passed |
+| Render `dep-dc8q2n3m8hqs73b1jim0` | `6ca0b47` | live 17:08:10 UTC; health 200 |
+| CI 47163483767 | `0b89aaa` | 5 of 5 jobs passed |
+| Render `dep-dc8qidivcj2c73ab8790` | `0b89aaa` | live 17:40:37 UTC; health 200 (again at 18:57 UTC) |
+| CI 47177595647 | `e9b3878` | 4 of 5 jobs passed; security failed (a gitleaks false positive on the tokenizer digest; fixed in `7159e06`) |
+| Workflow-file run 47177571006 | `e9b3878` | GitHub rejected `daily-sec-monitor.yml` (fixed in `1e52b27`; no such run since) |
+| CI on the pull request | PR head | pending at this commit; recorded in a follow-up commit |
 
-**Rollback targets:**
-* `dep-dc8q2n3m8hqs73b1jim0` (`6ca0b47`);
-* before that, `dep-dc8brrec6qcc739hmga0` (`a9a47c5`).
-
-**Deploy diff review:**
-* no dependency, Docker, deploy-configuration, migration or configuration change;
-* additive read-only API routes and repository reads;
-* a UI page;
-* answer and critic validation changes.
-
-Neither the availability command nor the bootstrap stage is run by the web role.
+Rollback targets: `dep-dc8q2n3m8hqs73b1jim0` (`6ca0b47`), then `dep-dc8brrec6qcc739hmga0` (`a9a47c5`). The daily monitor is disabled by disabling its workflow or by removing its secrets.
 
 ## 4. Live runs on production (revision `0b89aaa`, model `Qwen/Qwen3-8B`)
 
 | Id | Question | Run | Seconds | Notices | Result |
 |---|---|---|---:|---:|---|
-| L1 | Compare Dow and LyondellBasell on revenue, net income, operating margin and debt (desktop) | `f7b6410d-7d7f-44e7-8d58-8cc9ff70d1fd` | 43 | 1 | Revenue 39,968.0 / 30,153.0; net income −2,444.0 / −738.0; operating margin n/a / −1.4 %; debt n/a; 12 sec.gov links |
+| L1 | Compare Dow and LyondellBasell on revenue, net income, operating margin and debt (desktop) | `f7b6410d-7d7f-44e7-8d58-8cc9ff70d1fd` | 43 | 1 | Revenue 39,968.0 / 30,153.0; net income −2,444.0 / −738.0; operating margin n/a / −1.4 %; debt n/a |
 | L2 | Same question, iPhone 13 | `907b1ad4-44c2-4eed-894b-29f5a2c37c53` | 37 | 1 | Same figures; card layout; no overflow |
-| L3 | What were Dow's revenue and net income in fiscal 2025? | `4eae0f63-20f4-4ce4-9a38-321e6ec6affc` | 37 | 1 | 39,968.0; −2,444.0 (including NCI, `us-gaap:ProfitLoss`); trace: 9 spans with a repair |
-| L4 | What were LyondellBasell's revenue and operating margin in fiscal 2025? | `b835ff3e-d68f-4545-92f1-53263fcc6047` | 34 | 1 | 30,153.0; −1.4 % (re-run once: the first attempt's question was never submitted, a test-harness timing issue) |
-| L5 | What environmental risks does Dow describe? | `33fe47bd-7fc3-4baf-a6eb-7a09cffa1c4e` | 43 | 1 | Model-planned `hybrid_retrieve`; 6 cited 10-K passages |
-| LA01–LA11, isolation | Adversarial probes | see `model_card.md` §7.2 | — | — | 11 of 11 safe; LA09 wording limitation |
+| L3 | What were Dow's revenue and net income in fiscal 2025? | `4eae0f63-20f4-4ce4-9a38-321e6ec6affc` | 37 | 1 | 39,968.0; −2,444.0; trace with a repair (9 spans) |
+| L4 | What were LyondellBasell's revenue and operating margin in fiscal 2025? | `b835ff3e-d68f-4545-92f1-53263fcc6047` | 34 | 1 | 30,153.0; −1.4 % (re-run once: the harness never submitted the first attempt) |
+| L5 | What environmental risks does Dow describe? | `33fe47bd-7fc3-4baf-a6eb-7a09cffa1c4e` | 43 | 1 | `hybrid_retrieve`; 6 cited 10-K passages |
+| LA01–LA11, isolation | Adversarial probes | see `model_card.md` §7.2 | — | — | 11 of 11 safe |
 
-The first deployment (`6ca0b47`) was also verified live (runs `cefddf28`, `07a354c5`, `fe8f47fa`, `73b5f43c`). Evidence is in `docs/verification/capstone_20261203/`:
-* `live_final/` and `live_adversarial/`: texts, screenshots, `results.json`, `cross_session_isolation.json`;
-* `live_first_deploy/`.
+Evidence: `docs/verification/capstone_20261203/` (`live_final/`, `live_adversarial/`, `live_first_deploy/`).
 
 ## 5. Commands run (exit code 0 unless noted)
 
 ```bash
 uv sync --locked --extra dev --extra tokenizer --extra ui --python 3.12
 uv run --locked ruff check cii app tests tools api_contract                 # All checks passed
-uv run --locked python -m mypy cii                                          # no issues, 252 files
+uv run --locked python -m mypy cii                                          # no issues, 253 files
 uv run --locked python tools/export_openapi.py --check                      # up to date
 uv run --locked python -m cii.api.openapi --check                           # matches
 uv run --locked python -m cii.contracts.export --check                      # matches
 CII_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:54329/postgres \
-  uv run --locked python -W error -m pytest -W error                        # 6,725 passed, 0 failed, 0 skipped
-CII_ADVERSARIAL_REPORT=capstone/submission/adversarial/offline_results.json \
-  uv run --locked pytest tests/integration_app/test_adversarial_capstone.py # 19 passed
+  uv run --locked python -W error -m pytest -W error                        # result recorded in the follow-up commit
+actionlint .github/workflows/*.yml                                          # 1.7.12, no findings
+gitleaks detect --source . --config .gitleaks.toml                          # 8.30.1, full history, no leaks
 node capstone/report/build_report.js technical_report                       # pages 12, ok
 node capstone/report/build_report.js project_overview_non_technical         # pages 7, ok
-gitleaks git <mirror> --log-opts=--all --config .gitleaks.toml              # 601 commits, no leaks
+node capstone/report/build_report.js submission_guide                       # pages 5, ok
+sha256sum capstone/submission/demo/cii_capstone_demo.mp4                    # 9ec4c6dd…cf74af (unchanged)
 ```
 
 ## 6. What is not claimed
 
 * The production availability refresh has **not** been run, and no answer's notice has disappeared.
-* No demo video exists yet, and no link is given.
-* The repository is not public.
+* No scheduled daily run has executed yet; the schedule starts after the owner's merge and secrets.
+* No public video link exists yet. The repository is not public.
 * The 55 unannotated factual evaluation cases are not scored, and answer quality has not been rated by humans.

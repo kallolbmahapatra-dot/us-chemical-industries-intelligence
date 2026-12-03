@@ -117,21 +117,33 @@ a { color: #1d5bbf; text-decoration: none; }
 <!-- ============================================================ 3 -->
 <section class="page"><div class="content">
   <h2>The technologies behind CII, explained simply</h2>
-  <p>CII is built only from tools that were actually used and are running today. For each one: what it is, why we use it, and an everyday comparison.</p>
+  <p>Only tools that are actually used and running today, each with an everyday comparison.</p>
   <table>
     <tr><th style="width:24%">Technology</th><th style="width:31%">What it is</th><th style="width:22%">Why CII uses it</th><th>Everyday analogy</th></tr>
     <tr><td><b>SEC EDGAR</b></td><td>The US regulator's public library of company filings, with a data service for the figures</td><td>The only source of facts</td><td>The official public records office</td></tr>
-    <tr><td><b>XBRL "Company Facts"</b></td><td>The SEC's machine-readable version of each company's reported figures</td><td>Exact figures with year and units</td><td>A barcode on every number in the report</td></tr>
-    <tr><td><b>Financial calculator</b> (CII's own engine)</td><td>Program code that computes margins and ratios with exact arithmetic and approved formulas</td><td>Numbers are never guessed</td><td>A calibrated calculator that refuses to divide apples by oranges</td></tr>
+    <tr><td><b>XBRL "Company Facts"</b></td><td>Machine-readable figures from each filing</td><td>Exact figures with year and units</td><td>A barcode on every number in the report</td></tr>
+    <tr><td><b>Financial calculator</b> (CII's own engine)</td><td>Code that computes ratios with exact arithmetic and approved formulas</td><td>Numbers are never guessed</td><td>A calibrated calculator that refuses to divide apples by oranges</td></tr>
     <tr><td><b>Qwen3-8B</b> language model (hosted by IIT Kharagpur)</td><td>An AI model that reads text and writes fluent sentences</td><td>Plans the steps and words the answer</td><td>A fast writing assistant whose drafts are always fact-checked</td></tr>
-    <tr><td><b>BGE embeddings</b> + <b>Qdrant</b> search</td><td>Turns passages into "meaning fingerprints" and finds the closest ones; combined with keyword search</td><td>Finds the right passages in thousands of pages</td><td>A librarian who knows which page covers your topic</td></tr>
+    <tr><td><b>BGE embeddings</b> + <b>Qdrant</b> search</td><td>Finds passages by meaning ("fingerprints") and by keywords</td><td>Finds the right passages in thousands of pages</td><td>A librarian who knows which page covers your topic</td></tr>
     <tr><td><b>LangGraph</b></td><td>A framework for coordinating several AI "agents", each with one job</td><td>Keeps each step small, bounded and checkable</td><td>A project manager handing tasks to specialists</td></tr>
     <tr><td><b>Safety checks</b> (guardrails and critic)</td><td>Rules that block unsafe requests and remove sentences without proof</td><td>Trust and safety</td><td>An editor and a compliance officer reading every draft</td></tr>
     <tr><td><b>Streamlit</b> + <b>FastAPI</b></td><td>The web page you use, and the service behind it</td><td>Easy to use in any browser, also on a phone</td><td>The shop front and the back office</td></tr>
-    <tr><td><b>Supabase</b> (PostgreSQL database + storage)</td><td>Where filings, figures and the record of every answer are kept</td><td>Nothing is lost; everything is traceable</td><td>A well-organized filing cabinet</td></tr>
+    <tr><td><b>Supabase</b> (PostgreSQL database + storage)</td><td>Where filings, figures and every answer's record are kept</td><td>Nothing is lost; everything is traceable</td><td>A well-organized filing cabinet</td></tr>
     <tr><td><b>Render</b> (free hosting)</td><td>The internet service that runs the application</td><td>Available to anyone, at no cost</td><td>The building where the shop is open</td></tr>
   </table>
-  <div class="box blue"><b>The key design idea:</b> the AI model is good at language but can make things up. So in CII the AI <b>never</b> calculates a number and <b>never</b> has the last word. Calculations come from the financial calculator. Every sentence the AI writes is checked against the filings before you see it, and anything that cannot be proven is removed or clearly labelled.</div>
+  <div class="box blue" style="margin-bottom:2mm"><b>The key design idea:</b> the AI model is good at language but can make things up. So in CII the AI <b>never</b> calculates a number and <b>never</b> has the last word. Calculations come from the financial calculator, and every sentence the AI writes is checked against the filings before you see it.</div>
+  <h3 style="margin-top:2mm">Every morning: the daily SEC check <span class="muted small">(built and tested; it starts running once the owner switches it on)</span></h3>
+  <svg viewBox="0 0 700 92" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif" font-size="10.5">
+    <defs><marker id="d" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#47566b"/></marker></defs>
+    <rect x="2" y="24" width="112" height="44" rx="8" fill="#eef4fd" stroke="#2563c9"/><text x="58" y="42" text-anchor="middle" font-weight="700">06:00 every day</text><text x="58" y="57" text-anchor="middle" fill="#5a6779" font-size="9">check the SEC</text>
+    <rect x="134" y="24" width="104" height="44" rx="8" fill="#fff7e8" stroke="#b7791f"/><text x="186" y="42" text-anchor="middle" font-weight="700">Anything new?</text><text x="186" y="57" text-anchor="middle" fill="#5a6779" font-size="9">filings or figures</text>
+    <rect x="262" y="2" width="160" height="36" rx="8" fill="#f4f6f9" stroke="#8a94a6"/><text x="342" y="18" text-anchor="middle" font-weight="700">No: note "checked"</text><text x="342" y="31" text-anchor="middle" fill="#5a6779" font-size="9">and do no extra work</text>
+    <rect x="262" y="52" width="160" height="38" rx="8" fill="#edf8f1" stroke="#2f855a"/><text x="342" y="68" text-anchor="middle" font-weight="700">Yes: process only that</text><text x="342" y="82" text-anchor="middle" fill="#5a6779" font-size="9">new report or new figures</text>
+    <rect x="446" y="52" width="110" height="38" rx="8" fill="#e7ecf3" stroke="#3d5a80"/><text x="501" y="68" text-anchor="middle" font-weight="700">Check it</text><text x="501" y="82" text-anchor="middle" fill="#5a6779" font-size="9">and make it searchable</text>
+    <rect x="578" y="30" width="120" height="44" rx="8" fill="#fdf0e6" stroke="#c0392b"/><text x="638" y="48" text-anchor="middle" font-weight="700">Problems recorded</text><text x="638" y="63" text-anchor="middle" fill="#5a6779" font-size="9">never shown as success</text>
+    <path d="M114,46 L132,46" stroke="#47566b" marker-end="url(#d)"/><path d="M238,40 L260,22" stroke="#47566b" marker-end="url(#d)"/><path d="M238,54 L260,70" stroke="#47566b" marker-end="url(#d)"/><path d="M422,71 L444,71" stroke="#47566b" marker-end="url(#d)"/><path d="M556,66 L576,58" stroke="#47566b" marker-end="url(#d)"/>
+  </svg>
+  <p class="small" style="margin-top:1mm">Like a librarian checking the new-arrivals shelf each morning: usually nothing is new and the librarian notes "checked"; when a new annual report or new figures arrive, only those are catalogued and shelved for readers; anything that went wrong goes in the logbook, not under the rug. Until it runs, CII shows when it last checked (page 6).</p>
 </div><div class="foot"><span>CII · project overview</span><span>3 / 7</span></div></section>
 
 <!-- ============================================================ 4 -->
@@ -257,12 +269,13 @@ a { color: #1d5bbf; text-decoration: none; }
     <tr><td>Safety testing</td><td><b>12 of 12</b> required attack types stopped, plus 7 extra; one weakness found and fixed</td></tr>
     <tr><td>Automated tests</td><td><b>6,725</b> tests pass</td></tr>
     <tr><td>Data freshness</td><td><b>Overdue</b>: the owner has a prepared, safe procedure to refresh it</td></tr>
-    <tr><td>Demo video</td><td>Script ready; recording and upload by the owner</td></tr>
+    <tr><td>Daily SEC check</td><td><b>Built and tested</b> (52 automated tests). It starts after the owner approves the change and adds the access keys.</td></tr>
+    <tr><td>Demo video</td><td><b>Recorded</b>: 9 min 35 s of the live application, stored with the project files; a public link is pending</td></tr>
   </table>
   <figure><img src="assets/trace_detail.png" alt="Trace dashboard" style="max-height:78mm; object-fit:cover; object-position:top"><figcaption>The trace dashboard for a real question: the agents that ran (coloured bars), their timing, what they looked up and the sources used.</figcaption></figure>
   <h3>Next steps</h3>
   <ul class="small">
-    <li>Refresh the filing-availability check, then schedule it to run regularly at no cost.</li>
+    <li>Switch on the daily SEC check (owner approval and access keys), then confirm its first run.</li>
     <li>Add quarterly reports and older annual reports to the searchable library.</li>
     <li>Have people rate answer quality, and complete the answer key for the remaining test questions.</li>
   </ul>

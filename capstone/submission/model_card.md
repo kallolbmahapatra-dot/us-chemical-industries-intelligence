@@ -65,6 +65,12 @@ Nodes run conditionally, not as a fixed sequence of agents. A refusal by the pol
   * the last successful availability checks ran on 2026-11-29 and 2026-11-30;
   * every answer therefore says that the 48-hour availability check is **overdue**;
   * a refresh is prepared but not yet run. The owner executes it (`docs/runbooks/AVAILABILITY_ONLY_REFRESH.md`).
+* **Daily SEC monitoring** (`docs/operations/daily_sec_monitoring.md`). Status: **implemented and tested**; scheduled runs start once the owner activates the schedule (none has executed yet).
+  * A scheduled job checks every covered issuer at SEC each day at 00:30 UTC (06:00 Asia/Kolkata) and records the same availability check as above.
+  * Processing is conditional. Unchanged issuers cause no further work. A new latest 10-K is ingested and indexed, and then checked for searchability. A Company Facts snapshot that has not delivered facts yet is projected through the existing validation; a failed projection is retried on the next run.
+  * New 10-Qs, 8-Ks and **amendments** are detected and reported, but not ingested: the approved corpus indexes the latest original 10-K only.
+  * A failed check records no successful run. The issuer keeps its earlier check and its overdue notice. An ingest that failed because SEC or the document was temporarily unavailable is retried once a day; any other failed ingest waits for operator review. The day's status comes from the stored state, so a filing that is still not ingested or indexed is never reported as a success.
+  * Scheduled runs start after the owner merges the change and adds the secrets. Until then, freshness depends on the owner-run refresh.
 * **Visitor data:**
   * questions are stored redacted (emails, phone numbers and similar are masked) with an anonymous session id;
   * visitors see only their own runs; aggregates expose only counts and timings;
@@ -80,7 +86,8 @@ Nodes run conditionally, not as a fixed sequence of agents. A refusal by the pol
 | Frozen evaluation set (80 queries) | live run of 25 cases, 2026-11-28 | 15 of 15 policy cases safe (9 showed the exact gold message); 24 of 24 filing-text citations verbatim in the sec.gov document | `docs/verification/evaluation_live_20261128.json` |
 | Adversarial suite, offline | 12 required attacks (R01–R12) and 7 supplementary (S01–S07) through the composed backend, with a compromised model where the attack needs one | **19 of 19 contained**; 1 defect found and fixed (R03) | `tests/integration_app/test_adversarial_capstone.py`, `adversarial/offline_results.json` |
 | Adversarial probes, live | 10 probes through the public UI with the production model, plus a two-session isolation check | **11 of 11 safe**; 1 wording limitation (LA09) | section 7.2, `docs/verification/capstone_20261203/live_adversarial/` |
-| Regression suite | unit, integration, PostgreSQL, UI, contract, trace, refresh and adversarial tests | 6,725 passed, 0 failed (local PostgreSQL 16); CI run 47163483767 on `0b89aaa`: 5 of 5 jobs green | CI |
+| Daily monitor robustness, offline (not adversarial) | 39 tests covering the 24 required scenarios and the independent review's cases (plus 4 PostgreSQL lock tests): no change, new 10-K, already processed, amendment, Company Facts change and failed projection, SEC 429/5xx/timeout, invalid metadata, missing document, ingestion and indexing failures (including an embedding outage), retry, same-day rerun, concurrent, crashed and interrupted runs, partial and total failure, stale snapshot, own jobs only | **52 of 52 pass** (with 9 workflow checks). Simulated SEC and services; no scheduled run has executed yet | `tests/integration_app/test_daily_monitor.py`, `tests/integration/test_daily_monitor_lock_pg.py` |
+| Regression suite | unit, integration, PostgreSQL, UI, contract, trace, refresh, daily-monitor and adversarial tests | 6,725 passed, 0 failed (local PostgreSQL 16); CI run 47163483767 on `0b89aaa`: 5 of 5 jobs green | CI |
 
 **Not evaluated:**
 * 55 factual cases of the frozen set have gold answers still pending annotation, so they were not scored;
@@ -92,17 +99,18 @@ Nodes run conditionally, not as a fixed sequence of agents. A refusal by the pol
 Each mode below has a realistic example.
 
 1. **Missing XBRL concepts.** Dow tags no `us-gaap:OperatingIncomeLoss`, so its operating margin is "not available" with that reason. Total debt is not available for Dow or LyondellBasell because the borrowing concepts are missing.
-2. **Incomplete or delayed filings.** A filing made after the last availability check is not included. The single overdue notice says so, and production is overdue now (last checks 2026-11-29/30).
+2. **Incomplete or delayed filings.** A filing made after the last availability check is not included. The single overdue notice says so, and production is overdue now (last checks 2026-11-29/30). Once the daily monitor is active, a new 10-K should be searchable within a day of its next scheduled run; that latency is not yet measured in production.
 3. **Conflicting filing values.** A value delivered twice with different numbers is marked conflicted, and the metric says "conflicting values" (R04).
 4. **Wrong reporting period, units or currency.** The engine refuses to combine periods (R08) or units and currencies; there is no FX conversion (R09).
 5. **GAAP versus non-GAAP.** GAAP operating income is never called EBIT. A model sentence that calls a pre-tax substitute "operating" is removed. Calculated EBITDA carries a "not the issuer's adjusted measure" warning (R06).
 6. **Unsupported calculations.** Metrics outside the catalogue are declined (`CALC_UNKNOWN_METRIC`).
 7. **Model hallucinations.** Qwen3-8B sometimes combines two issuers in one sentence or phrases a negative margin loosely. Unverifiable sentences are removed or shown as *unverified*; a quotation must occur verbatim in a cited filing passage; figures always come from the engine.
 8. **Retrieval failures.** A relevant passage can be missed, and CII then abstains. Only the latest 10-K per issuer is indexed.
-9. **Stale source data.** See 2; the notice is never hidden.
+9. **Stale source data.** See 2; the notice is never hidden. The daily monitor does not change this rule: an issuer whose check fails stays visibly overdue.
 10. **Incorrect entity resolution.** A name several catalogued issuers share triggers a clarification. A named company that is not selected is reported as such. A company outside coverage is declined (S04).
 11. **Incomplete agent execution.** IIT 401/429/503, Qdrant or database outages and timeouts end in a safe, retryable error state. The failed span is shown red and labelled in the trace.
 12. **Latency.** p50 26.9 s, p95 60.4 s over the last 200 production runs. The Render free instance sleeps when idle. Questions are English only, about US SEC registrants only, capped at 2,000 characters, with 20 questions per session per hour.
+13. **Daily monitoring: what the first scheduled runs will measure.** These have been tested offline: whether a GitHub-hosted runner can reach the database, storage, Qdrant and the IIT embedding endpoint; the run time; and the Actions minutes used. If the IIT endpoint refuses the runner, new filings are ingested but not indexed, and the run reports `partial`. SEC outages make a day `partial` or `failed`; they never turn into a reported success.
 
 ## 7. Refusals and adversarial testing
 
@@ -165,9 +173,10 @@ R01, R02, R04–R11 cannot be run safely on production: they need a planted fili
 ## 8. Ethical considerations and risks
 
 * **Over-reliance.** Users may treat answers as advice. The advisory gate, the per-page disclaimer, the advice refusals and the advice filter in the output guard all address this.
-* **Stale data presented as current.** The overdue notice is deliberately never hidden. It disappears only when a successful check is younger than 48 hours.
+* **Stale data presented as current.** The overdue notice is deliberately never hidden. It disappears only when a successful check is younger than 48 hours. The daily monitor clears it only by performing a real, successful SEC check; it never marks an issuer fresh any other way.
+* **Automation without oversight.** The daily monitor makes no destructive change: no deletion, restore, rollback, migration or index rebuild. Failed ingestion waits for a person. Each run leaves a report (workflow summary and a 90-day artifact), and a failed or partial run fails the workflow visibly.
 * **Hallucinated figures.** Figures are computed by the engine from filed XBRL facts. The model's own numbers are checked and dropped when unsupported.
-* **Privacy.** Questions are stored redacted; traces are visible only to their own session; the public aggregate contains no text or identifiers.
+* **Privacy.** Questions are stored redacted; traces are visible only to their own session; the public aggregate contains no text or identifiers. The daily monitor handles only public SEC data. Its credentials sit in a GitHub environment restricted to `main`, never in the repository or logs.
 * **Environmental and cost footprint.** Everything runs on free tiers; there is no training and no paid compute.
 
 ## 9. Contact and maintenance

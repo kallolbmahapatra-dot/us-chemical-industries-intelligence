@@ -68,6 +68,7 @@ Focused suites:
 | Trace dashboard | `uv run --locked pytest tests/integration_app/test_trace_dashboard.py tests/e2e/test_trace_dashboard_page.py` |
 | Availability-only refresh (no jobs, no fact projection) | `uv run --locked pytest tests/integration_app/test_availability_only_refresh.py tests/unit/test_availability_refresh_evidence.py` |
 | Full application through the UI client | `uv run --locked pytest tests/integration_app/test_full_application.py` |
+| Daily SEC monitor (offline scenarios, workflow checks; the lock on PostgreSQL) | `uv run --locked pytest tests/integration_app/test_daily_monitor.py tests/unit/deploy/test_daily_monitor_workflow.py tests/integration/test_daily_monitor_lock_pg.py` |
 
 ## 4. Run the application locally (no credentials)
 
@@ -131,7 +132,31 @@ ADR-0019 sets the release path:
 
 The availability refresh is an owner operation: `docs/runbooks/AVAILABILITY_ONLY_REFRESH.md`.
 
-## 7. Verified clean-checkout run (2026-12-03)
+## 7. Daily SEC monitoring (scheduled job)
+
+**Status:** **implemented and tested**; scheduled runs start once the owner activates the schedule. Activation: the change is merged into `main`, the owner creates the `production-monitor` environment with its secrets, and the first scheduled run's report is checked. No scheduled run has executed yet. The details are in `docs/operations/`:
+* `daily_sec_monitoring.md`;
+* `conditional_filing_processing.md`;
+* `sec_refresh_failure_recovery.md`;
+* `scheduler_and_security.md`.
+
+| Aspect | How it works |
+|---|---|
+| Code and entry point | `cii/cli/daily_monitor.py` (`python -m cii.cli.daily_monitor`). It reuses the existing availability service, `HttpSecClient`, job queue, `Worker`, ingestion and incremental index build. It adds no new database table or migration. |
+| Scheduler | GitHub Actions, `.github/workflows/daily-sec-monitor.yml`: cron `30 0 * * *` (00:30 UTC = 06:00 Asia/Kolkata) plus manual `workflow_dispatch`. It runs only on `main`, in the `production-monitor` environment, with `permissions: contents: read`, a concurrency group and a 150-minute timeout. |
+| Environment variables | Non-secret settings are in the workflow file. The 14 secrets are listed in `scheduler_and_security.md`: worker database role, database CA, SEC contact, object store, Qdrant, IIT embeddings. CA bundles are passed as `*_PEM` secrets and written to `0600` files at run time. |
+| Permissions | Database role `cii_worker`, never the migrator. Qdrant writes are allowed only to `CII_QDRANT_WRITE_AUTHORIZED_COLLECTION`. No pull-request trigger can read the secrets. |
+| Run identity | Each run has a run id (UUID) in its report. The workflow artifact is named `daily-sec-monitor-<GitHub run id>`. Each run's lock is one never-due `ingestion_job` row (requester `daily-monitor:lock`, key `daily-sec-monitor:run:<n>`, subject `daily-sec-monitor:<UTC date>`), leased by id. The report includes its job id and run number. Downstream jobs have keys `filing_ingest:<accession>` and `index_build:<index>:<accession>` (daily retries add `:retry-<date>`), so a rerun never duplicates work. |
+| Outcomes | Per issuer: CIK, HTTP status, `availability_run` id, tier, failure code, detected changes and decisions. Per run: `succeeded` (exit 0), `partial` (3), `failed` (1), `skipped` (0), `refused` (78). The report goes to the workflow step summary and a 90-day artifact (`--summary-json`, `--report-md`). |
+| Recovery | `sec_refresh_failure_recovery.md`. A failed, partial or interrupted day stays open, so a rerun does it again. A failed index build, or an ingest that failed for a cause that clears by itself (such as a missing document), is retried once a day. Any other failed ingest waits for an operator, who then reruns with `retry_failed_ingests`. No restore, rollback, deletion or rebuild is ever automatic. |
+| Disable / enable | Actions → **Daily SEC monitor** → ⋯ → **Disable workflow** or **Enable workflow**. Removing the environment secrets also stops real runs, visibly. |
+
+**Safe local execution:**
+* The offline tests need no credentials and no network: `uv run --locked pytest tests/integration_app/test_daily_monitor.py`. They drive the real monitor over a scripted SEC server, a local database and an in-process index.
+* Against a local stack (`docker compose up`), `python -m cii.cli.daily_monitor --dry-run` selects issuers and inspects the queue. It makes no SEC request and no write.
+* A real run requires `--acknowledge-write-set`. In production it also requires `--confirm-production`; without them the command refuses (exit 78). Do not point a local run at the production database.
+
+## 8. Verified clean-checkout run (2026-12-03)
 
 | Step | Result |
 |---|---|
