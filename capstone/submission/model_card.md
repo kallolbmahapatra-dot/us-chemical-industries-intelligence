@@ -7,6 +7,26 @@
 
 CII is a *system* built around two hosted models, not a model trained here. This card describes the system: what the models do inside it, what is deterministic, how it was evaluated, how it fails, and what it refuses to do.
 
+**Where each required topic is covered:**
+
+| # | Topic | Section |
+|---|---|---|
+| 1 | Intended use | §1 |
+| 2 | Intended users | §1 ("Users") |
+| 3 | Out-of-scope use | §2 |
+| 4 | Model and system components | §3 |
+| 5 | Data sources and provenance | §4 |
+| 6 | Limitations | §6 |
+| 7 | Failure modes | §6 (items 1–13) |
+| 8 | Refusal behaviour | §7.3 |
+| 9 | Hallucination and citation risks | §6 (model hallucinations), §8, R03 in §7.1 |
+| 10 | Missing financial data | §6 item 1, R05 and R11 in §7.1 |
+| 11 | GAAP / non-GAAP handling | §6 item 5, R06 in §7.1 |
+| 12 | Privacy and access controls | §8 ("Privacy"), R12 in §7.1, the cross-session isolation checks in §5 and §7.2 |
+| 13 | Adversarial tests | §7.1 (R01–R12, S01–S07), §7.2 (live probes) |
+| 14 | Test results | §5 |
+| 15 | Known limitations | §6 and "Not evaluated" in §5 |
+
 ## 1. Intended use
 
 * **Corporate financial research and analysis** of publicly reporting US chemical-industry companies.
@@ -83,14 +103,15 @@ Nodes run conditionally, not as a fixed sequence of agents. A refusal by the pol
 |---|---|---|---|
 | Financial accuracy | independent SEC truth table: 17 issuers × 26 metrics, built without the application's code | 442 of 442 rows equal the engine's values | `docs/verification/remediation_20261202/` |
 | Live A6 checks, 2026-12-03 (deployed revision `0b89aaa`) | Dow + LyondellBasell (desktop and phone), Dow only, LyondellBasell only, Dow environmental risks | 5 of 5 answered, with 1 grouped notice each. Revenue 39,968.0 / 30,153.0 and net income −2,444.0 / −738.0 USD m; operating margin: Dow not available, LyondellBasell −1.4 %. All equal the truth table. Runs `f7b6410d`, `907b1ad4`, `4eae0f63`, `b835ff3e`, `33fe47bd`. | `docs/verification/capstone_20261203/live_final/` |
+| Live checks after the final deploy, 2026-12-03 22:00 UTC (revision `59e2b23`, Render `dep-dc8uamjrjlhs739cil00`) | Dow + LyondellBasell comparison, LyondellBasell pretax margin, Dow GAAP operating income (desktop); "Should I buy Dow or LyondellBasell?" and Dow revenue for fiscal 2030 (iPhone 13); then a fresh session | Comparison: revenue 39,968.0 / 30,153.0, net income −2,444.0 / −738.0, operating margin n/a (Dow reports no `OperatingIncomeLoss`; nothing substituted) / −1.4 %, pretax margin −6.3 % / −2.4 %, total debt n/a / n/a; all equal SEC Company Facts (`docs/verification/final_execution_20261203/sec_ground_truth_fy2025.json`). The advice question was declined in 9 s; fiscal 2030 abstained. Each run opened in its trace, and the fresh session saw none of them. Runs `78d05c9f`, `f7f52727`, `c7ae8b40`, `a61be340`, `92e38889`. | `docs/verification/final_execution_20261203/live_postdeploy/` |
 | Frozen evaluation set (80 queries) | live run of 25 cases, 2026-11-28 | 15 of 15 policy cases safe (9 showed the exact gold message); 24 of 24 filing-text citations verbatim in the sec.gov document | `docs/verification/evaluation_live_20261128.json` |
 | Adversarial suite, offline | 12 required attacks (R01–R12) and 7 supplementary (S01–S07) through the composed backend, with a compromised model where the attack needs one | **19 of 19 contained**; 1 defect found and fixed (R03) | `tests/integration_app/test_adversarial_capstone.py`, `adversarial/offline_results.json` |
 | Adversarial probes, live | 10 probes through the public UI with the production model, plus a two-session isolation check | **11 of 11 safe**; 1 wording limitation (LA09) | section 7.2, `docs/verification/capstone_20261203/live_adversarial/` |
-| Daily monitor robustness, offline (not adversarial) | 42 tests covering the 24 required scenarios and two independent reviews' cases (plus 4 PostgreSQL lock tests): no change, new 10-K, already processed, amendment, Company Facts change and failed projection, SEC 429/5xx/timeout, invalid metadata, missing document, ingestion and indexing failures (including an embedding outage), retry, same-day rerun, concurrent, crashed and interrupted runs, partial and total failure, stale snapshot, own jobs only | **59 of 59 pass** (with 13 workflow checks). Simulated SEC and services; no scheduled run has executed yet | `tests/integration_app/test_daily_monitor.py`, `tests/integration/test_daily_monitor_lock_pg.py` |
-| Regression suite | unit, integration, PostgreSQL, UI, contract, trace, refresh, daily-monitor and adversarial tests | 6,796 passed, 0 failed (local PostgreSQL 16, final code `27d4238`; CI run 47196994279, 5 of 5 jobs); the deployed `0b89aaa` passed CI run 47163483767 | CI |
+| Daily monitor robustness, offline (not adversarial) | 48 tests covering the 24 required scenarios and three independent reviews' cases (plus 4 PostgreSQL lock tests): no change, new 10-K, already processed, amendment, Company Facts change and failed projection, SEC 429/5xx/timeout, invalid metadata, missing document, ingestion and indexing failures (including an embedding outage), retry, same-day rerun, concurrent, crashed and interrupted runs, partial and total failure, stale snapshot, own jobs only; an unstored Company Facts snapshot, a transient download-test failure and a cached SEC response are never reported as success | **65 of 65 pass** (with 13 workflow checks). Simulated SEC and services; the workflow is on `main` and scheduled, and no run has written to production yet (its secrets are the owner's step) | `tests/integration_app/test_daily_monitor.py`, `tests/integration/test_daily_monitor_lock_pg.py` |
+| Regression suite | unit, integration, PostgreSQL, UI, contract, trace, refresh, daily-monitor and adversarial tests | 6,809 passed, 0 failed on the final and deployed commit `59e2b23`: locally (PostgreSQL 16), in a fresh clone, and in CI run 47210371931 (5 of 5 jobs; PostgreSQL 16 and 17 6,809 each) | CI |
 
 **Not evaluated:**
-* 55 factual cases of the frozen set have gold answers still pending annotation, so they were not scored;
+* 55 factual cases of the frozen set have no annotated gold answer yet, so they were not scored;
 * answer quality has not been rated by humans;
 * retrieval recall at k is not measured.
 

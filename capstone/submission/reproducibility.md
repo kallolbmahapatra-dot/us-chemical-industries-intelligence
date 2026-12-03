@@ -134,7 +134,7 @@ The availability refresh is an owner operation: `docs/runbooks/AVAILABILITY_ONLY
 
 ## 7. Daily SEC monitoring (scheduled job)
 
-**Status:** **implemented and tested**; scheduled runs start once the owner activates the schedule. Activation: the change is merged into `main`, the owner creates the `production-monitor` environment with its secrets, and the first scheduled run's report is checked. No scheduled run has executed yet. The details are in `docs/operations/`:
+**Status (2026-12-03, 22:00 UTC):** **implemented, tested, merged into `main` (PR #65, `f3b5d49`) and scheduled.** GitHub starts it at 00:30 UTC daily. It writes to production only once the owner creates the `production-monitor` environment with its 13 secrets (`uv run --locked python tools/setup_production_monitor_env.py --apply`, which copies them from the Render service without displaying them); until then each run stops at its secrets check (exit 78) and writes nothing. No run has written to production yet. The details are in `docs/operations/`:
 * `daily_sec_monitoring.md`;
 * `conditional_filing_processing.md`;
 * `sec_refresh_failure_recovery.md`;
@@ -156,14 +156,22 @@ The availability refresh is an owner operation: `docs/runbooks/AVAILABILITY_ONLY
 * Against a local stack (`docker compose up`), `python -m cii.cli.daily_monitor --dry-run` selects issuers and inspects the queue. It makes no SEC request and no write.
 * A real run requires `--acknowledge-write-set`. In production it also requires `--confirm-production`; without them the command refuses (exit 78). Do not point a local run at the production database.
 
-## 8. Verified clean-checkout run (2026-12-03)
+## 8. Verified clean-checkout run (2026-12-03, final commit)
+
+Run on 2026-12-03 at 21:47–21:55 UTC against the final `main` commit, which is also the deployed one.
 
 | Step | Result |
 |---|---|
-| `git clone` from GitHub, checkout `6ca0b47` (no local modifications) | ok |
-| `uv sync --locked --extra dev --extra tokenizer --extra ui --python 3.12` | ok (the machine's uv package cache was warm, so it took about 1 s) |
-| `ruff check …` / `mypy cii` / three contract checks | all passed; 252 files type-checked |
-| `pytest -W error` with `CII_TEST_DATABASE_URL` (PostgreSQL 16, loopback) | **6,712 passed**, 0 failed |
-| Same clone at the final commit `0b89aaa`: `tools/dev_synthetic_backend.py` plus `streamlit run app/main.py` (live mode) | both healthy; a browser session accepted the advisory and asked "What risks do the companies describe?"; the answer rendered **3 citations**; "Open its trace" showed the spans, tool calls, evidence and critic with no exception and no console error |
+| `git clone` from GitHub, checkout `59e2b231c6358fa75532538f4db152863b160660` (0 modified files) | ok |
+| `uv sync --locked --extra dev --extra tokenizer --extra ui --python 3.12` | ok (the machine's uv package cache was warm, so it took under a second) |
+| `ruff check cii app tests tools api_contract` | All checks passed |
+| `python -m mypy cii` | no issues, 253 files |
+| `tools/export_openapi.py --check`, `python -m cii.api.openapi --check`, `python -m cii.contracts.export --check` | all current |
+| `pytest -W error` with `CII_TEST_DATABASE_URL` (PostgreSQL 16, loopback) | **6,809 passed**, 0 failed (6 min 27 s) |
 
-The deployed commit `0b89aaa` passed its full suite (6,725 tests) locally and in CI (run 47163483767). The final branch code (`27d4238`, with the daily monitor) passes 6,796 tests locally with PostgreSQL 16 and in CI (run 47196994279, a fresh checkout on GitHub's runners). External services that need credentials are listed in section 6.
+CI on the same commit (run 47210371931, a fresh checkout on GitHub's runners) passed 5 of 5 jobs:
+* PostgreSQL 16 and PostgreSQL 17: 6,809 passed each;
+* unit: 6,594 passed and 215 skipped (the database-only tests skip without a database);
+* security scans and the production image also passed.
+
+An earlier clean clone (2026-12-03, at `6ca0b47`, then moved to `0b89aaa`) also started `tools/dev_synthetic_backend.py` and `streamlit run app/main.py`. A browser session asked a question; the answer rendered 3 citations, and its trace rendered with no exception and no console error. External services that need credentials are listed in section 6.

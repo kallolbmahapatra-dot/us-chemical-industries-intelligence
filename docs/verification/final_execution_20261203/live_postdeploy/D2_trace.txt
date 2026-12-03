@@ -1,0 +1,66 @@
+refresh
+
+Refresh
+
+Trace dashboard
+
+How each answer was produced: the agent steps, tool calls, evidence, validation and model usage of every research run, from the records the backend stores.
+
+●
+Live data
+•
+as of 2026-12-03 22:00 UTC
+account_tree
+
+How a research run flows (the agent graph)
+
+Your traces
+
+All visitors (anonymous)
+
+list
+
+All 3 traces of this session
+
+Trace c7ae8b40-9fef-4ca5-8200-a58c23b658b9
+•
+completed
+•
+Model Qwen/Qwen3-8B
+•
+Latency 26.8 s
+•
+9 steps · 2 tool calls
+•
+Tokens 2,003 in / 184 out
+•
+Plan: deterministic fast path
+
+Question: What was Dow's GAAP operating income in fiscal 2025?
+
+Intent financial_metric · Policy allow · Graph cii-research-graph.v1 · Prompt strategy P1 · Index none (no retrieval in this run) · Repairs 1 · Companies DOW INC.
+
+1 · Execution timeline (span hierarchy)
+
+Each bar is one graph node of this run, in execution order: the run is the parent span and every node span is its child; tool calls are listed inside the node that made them. A step that did not succeed is red and labelled with its status.
+
+2 · Tool calls
+
+Planned steps: s1 calculate_metric
+
+3 · Evidence and provenance
+4 · Validation and model usage
+•
+Critic verdict: pass
+Warning FACTS_MISSING: Reported XBRL values needed for this metric are not available for the requested period.
+Warning STALE_AVAILABILITY: SEC filing availability for DOW INC. was last checked on 2026-11-30 00:⁠12 UTC, more than 48 hours ago, so a filing made since then would not be included yet. The figures and passages shown come from the filings already loaded.
+
+Prompt versions: system system.base@v1#91308c193323553d985f4f844654f5e8e61383ea00890, refusal refusal.templates@v1#3a977027bcc80254d88af9b52ea3928be935ff4, synthesis synthesis.P1@v1#92738663682cb8ad6cd87d115983fcd5afc6639982a5, synthesis_repair synthesis.repair@v1#99d6446ff4d2389ec69e8bcd1c56737387305464
+
+5 · Final answer
+article
+
+Answer as recorded
+
+Factual analysis of SEC filings. Not investment advice. Source: SEC EDGAR filings.
+Data: live · generated 2026-12-03 22:00 UTC

@@ -154,17 +154,17 @@ This question was asked on the live system on 3 December 2026 (run `f7b6410d`).
 | Trace dashboard | **Running**: anyone can see how their own answers were produced |
 | Accuracy of figures | **442 of 442** checked figures equal the SEC's data |
 | Safety testing | **12 of 12** required attack types stopped, plus 7 extra; one weakness found and fixed |
-| Automated tests | **6,796** tests pass |
-| Data freshness | **Overdue**: the owner has a prepared, safe procedure to refresh it |
-| Daily SEC check | **Built and tested** (59 automated tests). It starts after the owner approves the change and adds the access keys. |
-| Demo video | **Recorded**: 9 min 35 s of the live application, stored with the project files; a public link is pending |
+| Automated tests | **6,809** tests pass |
+| Data freshness | **Overdue** (last check 30 November): the first run of the daily SEC check refreshes it; a prepared, safe manual procedure also exists |
+| Daily SEC check | **Built, tested and scheduled** for 06:00 India time every day (72 automated tests). It does its work once the owner adds the access keys; until then it stops safely and changes nothing. |
+| Demo video | **Recorded**: 9 min 35 s of the live application, stored with the project files (`capstone/submission/demo/cii_capstone_demo.mp4`). The owner adds a Google Drive link. |
 
 **Next steps**
-1. Switch on the daily SEC check (owner approval and access keys), then confirm its first run.
+1. Give the daily SEC check its access keys (owner), then confirm its first run.
 2. Add quarterly and older annual reports.
 3. Have people rate answer quality.
 
 **Links (verified 3 December 2026)**
 * Live application: https://cii-web.onrender.com
 * Trace dashboard: https://cii-web.onrender.com/traces
-* Source code: https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence (private for now; the owner grants access)
+* Source code: https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence (private for now; the owner is making it public)

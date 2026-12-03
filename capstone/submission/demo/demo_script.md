@@ -2,9 +2,9 @@
 
 > **As recorded (note added 2026-12-03, after the recording).** The video now exists: `cii_capstone_demo.mp4`, 9 min 35 s, recorded 18:24–18:33 UTC from the live application by `record_demo.js`. It follows this timeline with **on-screen captions instead of the narration** below, and it uses the runs listed in `demo_evidence.md`. The recording checklist and the original status paragraph below are kept unchanged as the plan. Two corrections apply:
 > * The video does **not** show daily SEC monitoring. That capability was built after the recording; see `docs/operations/daily_sec_monitoring.md`.
-> * The public link is still pending the owner's Google Drive upload (`demo_evidence.md`). Re-recording is not planned, because the video is frozen.
+> * The Google Drive link does not exist yet: the owner uploads the video (exact steps in `demo_evidence.md`, "Owner steps: Google Drive"). Re-recording is not planned, because the video is frozen.
 
-**Status (original plan, before the recording):** the script and the checklist are ready. The recording and its upload need the owner: this environment has no screen recorder with audio, no narrator, and no access to a Drive, OneDrive or Dropbox account. The video link in the report stays marked as pending until the owner records, uploads and verifies it (section 4). No video link has been invented.
+**Status (original plan, before the recording):** the script and the checklist are ready. The recording and its upload need the owner: this environment has no screen recorder with audio, no narrator, and no access to a Drive, OneDrive or Dropbox account. The report marks itself a pre-final draft until the owner uploads the video and verifies the link (section 4). No video link has been invented.
 
 Everything shown is the live application at https://cii-web.onrender.com and its own trace dashboard. Each question below was run on production on 2026-12-03 (runs `f7b6410d`, `33fe47bd` and `869d51d9`; see `completion_evidence.md`), so the presenter knows what to expect. Answers are produced live, so their wording can differ slightly between runs. The figures cannot: they come from the engine.
 
@@ -47,10 +47,10 @@ Everything shown is the live application at https://cii-web.onrender.com and its
 1. Upload the MP4 to Google Drive, OneDrive or Dropbox.
 2. Set sharing to **Anyone with the link can view**. In Google Drive: Share → General access → *Anyone with the link* → *Viewer*.
 3. Open the link in a private or incognito window that is not signed in. The video must play without a request-access prompt.
-4. Put the link in `submission_links.md` and in the report (page 12), replacing the "pending" marker. Then regenerate the PDF:
+4. Put the link in `capstone/report/links.json` (`demo_video_url`) and in `submission_links.md`. Then build the final PDFs:
 
    ```bash
-   node capstone/report/build_report.js technical_report
+   node capstone/report/build_report.js all --final
    ```
 
-5. Check that the PDF still has exactly 12 pages. The build script prints the page count and refuses to write the PDF if a placeholder remains or a page overflows.
+5. Check that the report still has exactly 12 pages. The build prints the page count, and refuses to write a PDF if a placeholder remains, a page overflows, or (with `--final`) the link is missing or does not open signed out.

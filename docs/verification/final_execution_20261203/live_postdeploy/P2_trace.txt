@@ -1,0 +1,92 @@
+refresh
+
+Refresh
+
+Trace dashboard
+
+How each answer was produced: the agent steps, tool calls, evidence, validation and model usage of every research run, from the records the backend stores.
+
+●
+Live data
+•
+as of 2026-12-03 22:10 UTC
+account_tree
+
+How a research run flows (the agent graph)
+
+Your traces
+
+All visitors (anonymous)
+
+list
+
+All 2 traces of this session
+
+Trace 92e38889-0706-40ba-a304-7afce69a6230
+▲
+abstained
+•
+Model none
+•
+Latency 3.8 s
+•
+5 steps · 1 tool call
+•
+Tokens 0 in / 0 out
+•
+Plan: deterministic fast path
+
+Question: What was Dow's revenue in fiscal 2030?
+
+Intent financial_metric · Policy allow · Graph cii-research-graph.v1 · Prompt strategy P1 · Index none (no retrieval in this run) · Repairs 0 · Companies DOW INC.
+
+Run error CALC\_MISSING\_INPUT. There is not enough valid evidence in the indexed filings and calculations to answer this question.
+1 · Execution timeline (span hierarchy)
+
+Each bar is one graph node of this run, in execution order: the run is the parent span and every node span is its child; tool calls are listed inside the node that made them. A step that did not succeed is red and labelled with its status.
+
+0
+500
+1,000
+1,500
+2,000
+2,500
+3,000
+3,500
+4,000
+Milliseconds from the first step
+1. ingress
+2. policy_gate
+3. planner
+4. executor
+5. finalize
+3.4 s
+0 ms
+1 ms
+37 ms
+0 ms
+2 · Tool calls
+
+Planned steps: s1 calculate_metric
+
+3 · Evidence and provenance
+
+No evidence items were recorded for this run.
+
+4 · Validation and model usage
+•
+Critic verdict: not reached
+Warning FACTS_MISSING: Revenue (reported), fiscal year, DOW INC., fiscal 2030: not calculated; the reported XBRL values it needs are not available for that period.
+Warning STALE_AVAILABILITY: SEC filing availability for DOW INC. was last checked on 2026-11-30 00:⁠12 UTC, more than 48 hours ago, so a filing made since then would not be included yet. The figures and passages shown come from the filings already loaded.
+
+No language-model call in this run.
+
+Prompt versions: refusal refusal.templates@v1#3a977027bcc80254d88af9b52ea3928be935ff4
+
+5 · Final answer
+article
+
+Answer as recorded
+
+Factual analysis of SEC filings. Not investment advice. Source: SEC EDGAR filings.
+Data: live · generated 2026-12-03 22:10 UTC

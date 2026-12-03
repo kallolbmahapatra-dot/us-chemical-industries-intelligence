@@ -1,92 +1,91 @@
-# Final execution report: CII capstone, production refresh and daily monitoring
+# Final execution report: CII capstone (Track B), final release and owner handoff
 
-**Date:** 2026-12-03. The detailed matrix is in `completion_evidence.md`. The evaluator's guide is `submission_guide.md`.
+**Date:** 2026-12-03, written 22:30 UTC (04:00 IST on 4 December). Section K3 records the first scheduled event once it happens: it is due at 00:30 UTC (06:00 IST) on 4 December.
 
-## Production availability refresh
+**Companion files:**
+* the detailed matrix and every run id: `completion_evidence.md`;
+* the evaluator's map: `submission_guide.md`;
+* the links: `submission_links.md`.
 
-* **Result: not executed.** Following the owner's decision, the owner runs the refresh. No refresh is claimed, and no overdue notice has been removed.
-* **State** (read-only snapshot, 2026-12-03 16:34 UTC):
-  * 108 research-eligible, SEC-active issuers, all overdue;
-  * last successes from 2026-11-29 23:50 to 2026-11-30 00:22 UTC;
-  * tiers: 99 A, 8 B, 1 C;
-  * 0 ingestion jobs;
-  * schema 0018;
-  * serving index `c2_v1_e2` with 17,323 points;
-  * 328,285 facts.
-* **Ready for the owner:**
-  * the availability-only command;
-  * the read-only before/after verifier;
-  * the runbook (`docs/runbooks/AVAILABILITY_ONLY_REFRESH.md`).
+The previous version of this report (state at 18:57 UTC) is in git history at `6d806a1`.
 
-## Daily SEC monitoring
+## K1. GitHub integration
 
-* **Implemented and tested.** It checks at 06:00 Asia/Kolkata (00:30 UTC), detects changes and processes them only when they matter:
-  * **filings:** a new latest 10-K is ingested, indexed and checked for searchability; 10-Qs, 8-Ks and amendments are reported;
-  * **Company Facts:** a snapshot that has not delivered facts yet is projected;
-  * **outcome:** the day is judged by the stored state.
-
-  Details: `docs/operations/daily_sec_monitoring.md` and the three companion documents.
-* **Independent review:** 4 blockers, 8 major and 12 minor findings. All are fixed, or documented with a recommendation. The table is in `docs/verification/daily_monitor_20261203/DAILY_MONITOR_EVIDENCE.md`. The review also caught a workflow file that GitHub rejected, fixed in `1e52b27`.
-* **Tests:** 42 offline scenario tests (the 24 required scenarios and two independent reviews' cases), 4 PostgreSQL lock tests and 13 workflow checks. `actionlint` is clean.
-* **Activation (owner):**
-  1. approve and merge the pull request;
-  2. create the GitHub environment `production-monitor` with its 13 secrets (`docs/operations/scheduler_and_security.md`);
-  3. confirm the first scheduled run's report.
-
-  No scheduled run has executed yet. The Render service needs no redeploy, because the monitor runs in GitHub Actions.
-
-## Production changes made
-
-* Two Render deploys of CI-tested commits (`6ca0b47`, then `0b89aaa`). No configuration, schema, data, index or provider change.
-* Production database access was read-only (the Supabase query endpoint).
-* The live verification questions were asked as an ordinary visitor and created normal run records.
-* No ingestion, Qdrant write or refresh was run. Nothing was merged into `main`.
-
-## Regression
-
-| Check | Result |
+| Item | Value |
 |---|---|
-| Full local suite, PostgreSQL 16 | 6,796 passed, 0 failed, 0 skipped (local, PostgreSQL 16, code commit `27d4238`, 6 min 46 s); CI run 47196994279 on that code: 5 of 5 jobs passed |
-| CI on the pull request | see the checks of [kallolbmahapatra-dot/us-chemical-industries-intelligence#65](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/65); reported in the PR description |
-| Lint, types, contracts | ruff clean; strict mypy clean (253 files); 3 contract checks current |
-| Workflows | actionlint 1.7.12: no findings |
-| Secrets | gitleaks 8.30.1 over full history: no leaks |
-| Adversarial | 19 of 19 offline; 11 of 11 live checks safe |
+| PRs merged | [kallolbmahapatra-dot/us-chemical-industries-intelligence#65](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/65): daily SEC monitor with conditional processing, plus the capstone deliverables. [kallolbmahapatra-dot/us-chemical-industries-intelligence#66](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/66): three final-review fixes to the monitor, the owner's secrets helper and the verification evidence. A documentation PR from `claude/lucid-bohr-mo6it9` carries this report. |
+| Merge commits (regular merges, no squash) | `f3b5d49cd695ef84c573a6d6ddafab1046f33d52` (PR #65, 21:29:22 UTC); `59e2b231c6358fa75532538f4db152863b160660` (PR #66, 21:47:10 UTC) |
+| Final application commit | `59e2b23`: deployed, and the subject of the final CI and clean-checkout runs. Later commits on `main` change documentation and evidence only. |
+| CI run ids | 47199365188 (PR #65 head `6d806a1`); 47207157342 (`f3b5d49`, 5 of 5); 47208858029 (PR #66 head `7e03867`, 5 of 5); **47210371931 (`59e2b23`, 5 of 5: PostgreSQL 16 6,809 passed, PostgreSQL 17 6,809 passed, unit 6,594 passed and 215 skipped, security and image passed)**. The documentation PR's own CI run is reported in its description. |
+| PRs intentionally left open | **#48**: post-merge closeout, exports, backup readiness, the 0019 rehearsal, deploy and retention runbooks. **#25** (draft): M6–M8 closeout, retention and integrity jobs, CI 3.13 and an image scan. Both are owner-gated and carry production migrations, retention or integrity changes that this release neither needs nor is authorized to merge. Nothing in #65 or #66 depends on them. |
+| Outstanding review or architectural decisions | ADR-0021 stays **Proposed**. Its owner authorization record covers activation of decisions 1, 2, 3 and 7; decision 5 is covered by the instruction, with the deviation recorded. **Open:** decision 4 (whether to close the G §6 coverage gap: 10-Q, 8-K EX-99, EX-13, amendments) and decision 6 (job-queue naming), plus formal acceptance of the record. Sealed architecture artifacts are unchanged. |
 
-**Defects found and fixed in this work:**
-1. CI test isolation (`9451f7e`).
-2. A fabricated quotation attached to a calculation (R03, `4102fc6`).
-3. Unclear wording for conflicting or wrong-unit facts (`4102fc6`).
-4. Trace colours (`6647cb5`).
-5. The invalid daily workflow file (`1e52b27`).
-6. A gitleaks false positive (`7159e06`).
-7. The daily monitor's lock, Company Facts baseline and outcome rules, per the independent review (`50cdd37`).
-8. Acceptance review (`27d4238`). The workflow passed a secret that Render does not define, so every run would have been refused. Also fixed: missing presence checks, a traceback on a database outage before the lock, a lease sweep that could move other requesters' jobs, retry adoption without an ownership check, and an availability re-evaluation without an SEC refresh.
+## K2. Production application
 
-## Capstone deliverables
-
-| Deliverable | Status |
+| Item | Value |
 |---|---|
-| Git repository | Contents complete and verified from a clean checkout. **Private**, so evaluators need the owner's action. |
-| Track B trace dashboard | **Live**: https://cii-web.onrender.com/traces, with real production traces |
-| Responsible AI | `model_card.md` and report pages 10–11; 12 required attacks plus 7 supplementary; live probes |
-| Technical report | `technical_report.pdf`: **12 pages**, every page inspected. Video link pending. |
-| Demonstration | `demo/cii_capstone_demo.mp4`: **recorded** (9 min 35 s), unchanged since recording. Public link pending the owner's Drive upload. |
-| Additional | Non-technical overview (7 pages); submission guide (5 pages); document change log |
+| Live URL | https://cii-web.onrender.com (trace dashboard: https://cii-web.onrender.com/traces) |
+| Production revision | `59e2b231c6358fa75532538f4db152863b160660` |
+| Deployment id | Render `dep-dc8uamjrjlhs739cil00`: triggered 21:55:38 UTC through the Render API with `commitId` only; **live 21:58:04 UTC**. The service stays on the free plan with auto-deploy off; its configuration was not changed. Rollback target: `dep-dc8qidivcj2c73ab8790` (`0b89aaa`). |
+| Health check | `/_stcore/health` HTTP 200 (0.4 s) at 21:58 and 22:09 UTC; `/` and `/traces` HTTP 200 |
+| End-to-end tests | **Production (after the deploy):** 5 live questions in fresh, unauthenticated browser sessions (desktop and iPhone 13), each opened in its trace, then a fresh-session isolation check. No console error and no overflow. **Suite:** the full-application tests through the UI client are part of the 6,809. |
+| Production trace ids (after the deploy) | `78d05c9f-21b3-4aba-bd8d-925d93bc3895`: Dow vs LyondellBasell (revenue 39,968.0 / 30,153.0; net income −2,444.0 / −738.0; operating margin n/a / −1.4 %; pretax margin −6.3 % / −2.4 %; total debt n/a / n/a). `f7f52727-0367-4c35-ab48-02e1a1432b10`: LyondellBasell pretax margin −2.4 % with its calculation. `c7ae8b40-9fef-4ca5-8200-a58c23b658b9`: Dow GAAP operating income "not available"; no EBIT substitution. `a61be340-6c34-45fa-9a8d-1b74bd280334`: advice question declined. `92e38889-0706-40ba-a304-7afce69a6230`: fiscal 2030 abstained. All figures equal SEC Company Facts (`docs/verification/final_execution_20261203/sec_ground_truth_fy2025.json`). |
+| Production writes by this work | none beyond ordinary visitor runs. The read-only before/after comparison around the deploy gives safety PASS: schema, facts, jobs, index and corpus are unchanged (`production_readonly/compare_predeploy_to_postdeploy.md`). |
+| Known limitations | Every answer carries the overdue notice: the last availability check was 2026-11-30 00:22 UTC. Only the latest 10-K per issuer is indexed. Latency is p50 about 27 s. A cold start after idle takes about a minute (Render Free). The 55 unannotated evaluation cases are not scored. |
 
-## Public links (checked 18:57 UTC, signed out)
+## K3. Daily SEC scheduler
 
-| Link | Result |
+| Item | Value |
 |---|---|
-| https://cii-web.onrender.com | HTTP 200 (public) |
-| https://cii-web.onrender.com/traces | HTTP 200 (public) |
-| https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence | HTTP 404 (private) |
-| MP4 in the repository | HTTP 404 signed out (private). Signed in, the API shows the same size and blob as the local file. |
+| Exact cron expression | `30 0 * * *` (UTC) |
+| IST schedule | every day at **06:00 Asia/Kolkata** (00:30 UTC) |
+| Workflow | https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/blob/main/.github/workflows/daily-sec-monitor.yml (workflow id 440004076, state `active`; runs: Actions → "Daily SEC monitor") |
+| GitHub environment status | **Not created yet.** The workflow names `production-monitor`, restricted to `main` by design. This session's GitHub access is refused on the environments and secrets APIs (HTTP 403), so the owner creates it. The first scheduled run may make GitHub create it automatically with no rules and no secrets; the helper then restricts it to `main`. |
+| 13-secret presence check | **Render side: 13 of 13 present** with non-empty values (helper plan mode, presence only, no value displayed). **GitHub side: 0 of 13**, because the environment does not exist. |
+| Dry-run result | **Not run.** A dispatch would stop at the secrets check, which proves nothing about database reachability. It is step 4 of the safe activation sequence, after the secrets. |
+| Limited-run result | **Not run**, for the same reason (step 5, after the dry run) |
+| First genuine scheduled-run id | **Pending.** The first scheduled event on `main` is due 2026-12-04 00:30 UTC; GitHub may start it a few minutes late. Without secrets it is expected to end at the presence check with exit 78 and write nothing. That would be a genuine `schedule` event, **not** a successful monitor run, and the scheduler is **not** described as operational here. |
+| Number of issuers checked | **0 so far.** 108 issuers are eligible and will be checked by the first run with secrets. |
+| Production before/after verification | Tooling is ready (`tools/availability_refresh_evidence.py snapshot/compare`). The baseline is `production_readonly/snapshot_postdeploy_20261203T2211Z.json`: 108 eligible issuers, all overdue, 328,285 facts, 0 jobs, schema 0018. The comparison follows the first run with secrets. |
+| Code-level verification | 48 scenario tests, 4 PostgreSQL lock tests, 13 workflow checks and 7 helper tests pass. Three independent reviews; the third found 3 false-success paths, which are fixed (F1–F3 in `docs/verification/daily_monitor_20261203/DAILY_MONITOR_EVIDENCE.md`). |
+| Recovery procedure | `docs/operations/sec_refresh_failure_recovery.md`. A failed, partial or interrupted day stays open and is redone by the next run. Transient causes are retried daily. A failed ingest waits for an operator (`retry_failed_ingests`). Disable via Actions → Daily SEC monitor → Disable workflow, or remove the secrets. Nothing destructive is ever automatic. |
 
-## Owner actions
+## K4. Capstone deliverables
 
-1. Upload the MP4 to Google Drive (Anyone with the link, Viewer), verify it signed out, and send the link. The guide, links and report pages 1 and 12 are then updated.
-2. Decide on repository access (public after the release review, or evaluator collaborators).
-3. Review, approve and merge the pull request; add the `production-monitor` secrets; confirm the first scheduled run.
-4. Run the availability refresh with the runbook, then re-run the A6 checks.
-5. Upload `technical_report.pdf` to the portal.
+| File | Path | Status | Purpose |
+|---|---|---|---|
+| Technical report (PDF, 12 pages) | `capstone/submission/technical_report.pdf` | **PARTIAL**: pre-final draft until the Drive link is added | the file to upload; source `capstone/report/technical_report.html`, built by `capstone/report/build_report.js` |
+| Demonstration video | `capstone/submission/demo/cii_capstone_demo.mp4` | **COMPLETE — LOCAL ONLY**; Drive link **BLOCKED — OWNER ACTION REQUIRED** | 9 min 35 s, 1920×1080, SHA-256 `9ec4c6dd…cf74af`, unchanged |
+| Demo evidence and script | `capstone/submission/demo/demo_evidence.md`, `demo_script.md` | **COMPLETE — VERIFIED** | timeline, run ids, known imperfections, exact Drive steps |
+| Model card | `capstone/submission/model_card.md` | **COMPLETE — VERIFIED** | the 15 required topics (index at the top), R01–R12, S01–S07, live probes |
+| Reproducibility guide | `capstone/submission/reproducibility.md` | **COMPLETE — VERIFIED** | install, verify, run, deploy, monitor; clean clone of `59e2b23` |
+| Submission guide | `capstone/submission/submission_guide.md`, `.pdf` (5 pages) | **COMPLETE — LOCAL ONLY** | the evaluator's map of the five requirements |
+| Non-technical overview | `capstone/submission/project_overview_non_technical.md`, `.pdf` (7 pages) | **COMPLETE — LOCAL ONLY** | for readers without a technical background |
+| Submission links | `capstone/submission/submission_links.md` | **COMPLETE — VERIFIED** (22:09 UTC) | every link with its signed-out status |
+| Completion evidence | `capstone/submission/completion_evidence.md` | **COMPLETE — VERIFIED** | the matrix, CI, deploys, live runs, the 20 checks |
+| Public release review | `capstone/submission/public_release_review.md` | **COMPLETE — VERIFIED** | secret and private-data review; §7 re-run clean |
+| Document change log | `capstone/submission/document_change_log.md` | **COMPLETE — VERIFIED** | what changed in each document, and why |
+| Adversarial results | `capstone/submission/adversarial/` | **COMPLETE — VERIFIED** | offline records of R01–R12 and S01–S07 |
+| Trace dashboard | https://cii-web.onrender.com/traces | **COMPLETE — VERIFIED** | Track B observability, live |
+| Git repository | https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence | **BLOCKED — OWNER ACTION REQUIRED** (contents verified) | private; the visibility switch is the owner's |
+| Daily SEC monitor | `.github/workflows/daily-sec-monitor.yml`, `cii/cli/daily_monitor.py`, `docs/operations/` | **PARTIAL**: merged and scheduled; production secrets: owner | 06:00 IST change detection and conditional processing |
+| Secrets helper | `tools/setup_production_monitor_env.py` | **COMPLETE — VERIFIED** (tests; plan mode against Render) | the owner's one-command environment setup |
+
+| Requirement | Status |
+|---|---|
+| 1. Git repository | **BLOCKED — OWNER ACTION REQUIRED** (visibility) |
+| 2. Track B dashboard | **COMPLETE — VERIFIED** |
+| 3. Responsible AI / model card | **COMPLETE — VERIFIED** |
+| 4. 12-page technical report | **PARTIAL** (Drive link, then the final build) |
+| 5. Demonstration video | **COMPLETE — LOCAL ONLY**; public link **BLOCKED — OWNER ACTION REQUIRED** |
+
+## K5. Remaining owner actions
+
+Only the steps that need the owner's own accounts or decisions:
+
+1. **Make the repository public.** Settings → General → Danger Zone → Change repository visibility → Public; then turn on secret scanning and push protection. Repository settings are refused to this session.
+2. **Upload the demonstration video to Google Drive** with Anyone with the link → Viewer, check it in a signed-out window, and send the link (exact steps in `demo/demo_evidence.md`). The report, guide, overview and links file are then updated and rebuilt with `--final`.
+3. **Create the monitor's environment and secrets:** `RENDER_API_KEY=… uv run --locked python tools/setup_production_monitor_env.py --apply`, with `gh` signed in as the repository admin. This needs the owner's GitHub admin rights and a Render API key. The dry run, the limited run, the before/after snapshots and the check of the next scheduled run can follow, and Claude can perform them in a later session.
+4. **Decide on ADR-0021:** accept or amend the record, and settle decisions 4 (filing coverage) and 6 (job naming).
+5. **Upload `technical_report.pdf`** to the capstone portal after the final build. Add a full name or enrolment number on page 1 if the programme requires it.
+6. *Optional:* authorize a re-recording of the video if the low-contrast card headings matter. The recorder is already fixed, and the existing MP4 stays untouched otherwise.

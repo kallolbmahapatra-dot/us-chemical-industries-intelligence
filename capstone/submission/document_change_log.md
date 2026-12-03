@@ -41,3 +41,25 @@ The previous version of every document is commit `e9b3878`, except the operation
 * `capstone/submission/demo/cii_capstone_demo.mp4`. Its SHA-256, `9ec4c6dd3c6c454fbe9914a2f24702e5bcdab588e2ee7dbdd32ffe0fcddf74af`, was checked before and after this work. Two still frames were read from it for the guide; the file itself was not modified.
 * `demo/demo_evidence.md` (its hosting status is still accurate), `public_release_review.md` and `adversarial/offline_results.json`.
 * The sealed architecture documents (`architecture-design/`) and ADR-0001 to ADR-0020.
+
+## Final execution update (2026-12-03, 21:30–23:00 UTC)
+
+After PR #65 merged into `main` (`f3b5d49`, 21:29 UTC), the documents were brought to the final state. The classification changes:
+
+| Capability | Classification now |
+|---|---|
+| Daily SEC monitor | merged into `main` and scheduled (00:30 UTC); writes to production once the owner adds its 13 environment secrets |
+| Demonstration video | recorded; in the repository on `main`; Google Drive link: owner upload |
+| Repository | private; release review clean; publication authorized by the owner; the visibility switch is the owner's (refused to this session's GitHub access) |
+| Technical report | 12 pages, **pre-final draft** until the Drive link is added (`build_report.js --final`) |
+
+| Document | Change summary | Claims added | Claims corrected | Evidence |
+|---|---|---|---|---|
+| `docs/operations/*.md`, `docs/runbooks/AVAILABILITY_ONLY_REFRESH.md` | merge state; activation step 1 as it happened; the secrets helper; three review fixes in the outcome and failure tables | `not_loaded` and transient download failures are `partial`; the second eligibility pass never uses the SEC cache | "merge with the workflow disabled" became what was done (merged enabled; an early run stops at the secrets check) | `tests/integration_app/test_daily_monitor.py` (48); `tests/unit/deploy/test_setup_production_monitor_env.py` (7) |
+| `docs/verification/daily_monitor_20261203/DAILY_MONITOR_EVIDENCE.md` | third independent review F1–F3 with their tests | each fix's test fails without the fix | — | the 6 tests, run on the code with and without the fixes |
+| `docs/decisions/ADR-0021-…` | owner authorization record | decisions 1, 2, 3 and 7 authorized for activation; 4 and 6 open | the ADR stays **Proposed**; it is not presented as accepted | the owner's instruction; sealed G §5.7, §6, §11 |
+| `capstone/report/technical_report.html` → `.pdf` | deployed revision, test totals, monitor status, repository status, draft/final link handling | PRE-FINAL DRAFT mark; final build checks the link and signed-out access | "activation pending" and "pending annotation" wording removed | builder output; `pdfinfo` |
+| `capstone/report/submission_guide.html`, `project_overview_non_technical.html`, their `.md` | the same facts | — | the same corrections | as above |
+| `capstone/report/build_report.js`, `capstone/report/links.json` (new) | draft/final modes from `links.json` | `--final` refuses without a Drive link, with placeholder wording, or when the repository or the link does not open signed out | — | builder runs (draft: 12 pages; `--final` refused) |
+| `capstone/submission/demo/demo_evidence.md`, `demo_script.md` | exact Drive steps; final-build procedure; the recorder's heading-contrast fix (the MP4 is unchanged) | — | "pending" wording | SHA-256 re-verified |
+| `capstone/submission/model_card.md`, `reproducibility.md`, `submission_links.md`, `completion_evidence.md`, `final_execution_report.md`, `README.md` | final revision, CI, deploy, clean checkout, live runs, owner actions | — | superseded statuses replaced; history kept where it was dated | this session's logs, CI and Render API |

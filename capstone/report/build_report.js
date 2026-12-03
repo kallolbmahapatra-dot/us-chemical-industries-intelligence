@@ -7,7 +7,8 @@
 // empty the build is a PRE-FINAL DRAFT: elements with class "final-only" are removed and those with class
 // "draft-only" are kept (the draft banner and the in-repository video path). Once the URL is set, "draft-only"
 // elements are removed. --final refuses to build without the URL, and refuses a PDF whose text still contains
-// placeholder wording (pending, TBD, INSERT LINK, TO BE UPDATED).
+// placeholder wording (pending, TBD, INSERT LINK, TO BE UPDATED), or when the repository or the video link does not
+// answer HTTP 200 to a request without credentials (see --attest-signed-out below for an unreachable host).
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -23,6 +24,25 @@ const links = JSON.parse(fs.readFileSync(path.join(here, 'links.json'), 'utf8'))
 const VIDEO = (links.demo_video_url || '').trim();
 if (VIDEO && !/^https:\/\/(drive|docs)\.google\.com\//.test(VIDEO)) { console.error(`demo_video_url is not a Google Drive link: ${VIDEO}`); process.exit(2); }
 if (FINAL && !VIDEO) { console.error('--final needs demo_video_url in capstone/report/links.json'); process.exit(1); }
+// The final build states that the repository is public and the video link opens: check both signed out first.
+const REPO = 'https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence';
+// A private Drive file redirects to a Google sign-in page, which itself answers 200: the final URL is checked too.
+const signedOut = (url) => { try { return execFileSync('curl', ['-s', '-L', '-o', '/dev/null', '-w', '%{http_code} %{url_effective}', '--max-time', '30', url]).toString().trim(); } catch { return 'error'; } };
+// --attest-signed-out=<url>: only when this machine cannot reach a host at all (HTTP 000, e.g. a proxy that blocks
+// drive.google.com) AND a person opened that URL in a signed-out browser window and saw it play. The build then
+// prints that this link was checked by a person, not by the build. A reachable URL that is not open is never overridden.
+const ATTESTED = argv.filter((a) => a.startsWith('--attest-signed-out=')).map((a) => a.slice('--attest-signed-out='.length));
+if (FINAL) {
+  for (const url of [REPO, VIDEO]) {
+    const [code, landed = ''] = signedOut(url).split(' ');
+    const unreachable = code === '000' || code === 'error';
+    if (unreachable && ATTESTED.includes(url)) { console.log(`signed-out access of ${url}: not reachable from this machine; ATTESTED by a person's signed-out browser check`); continue; }
+    if (code !== '200' || /accounts\.google\.com|ServiceLogin|github\.com\/login/.test(landed)) {
+      console.error(`final build refused: ${url} is not open signed out (HTTP ${code}${landed && landed !== url ? `, landed on ${landed}` : ''})${unreachable ? '; this machine cannot reach the host: check it signed out in a browser, then pass --attest-signed-out=<url>' : ''}`); process.exit(1);
+    }
+    console.log(`signed-out access of ${url}: HTTP 200 (checked by the build)`);
+  }
+}
 
 async function build(name) {
 const src = path.join(here, `${name}.html`);
