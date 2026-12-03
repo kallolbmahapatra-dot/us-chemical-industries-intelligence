@@ -83,8 +83,8 @@ jobs:
         env: # booleans only: whether each secret is set, never its value
           HAS_DATABASE: ${{ secrets.CII_WORKER_DATABASE_URL != '' && secrets.CII_DATABASE_SSL_ROOT_CERT_PEM != '' }}
           HAS_SEC_CONTACT: ${{ secrets.CII_SEC_USER_AGENT_ORG != '' && secrets.CII_SEC_USER_AGENT_EMAIL != '' }}
-          HAS_OBJECT_STORE: ${{ secrets.CII_OBJECT_STORE_ENDPOINT_URL != '' && secrets.CII_OBJECT_STORE_BUCKET != '' && secrets.CII_OBJECT_STORE_ACCESS_KEY_ID != '' && secrets.CII_OBJECT_STORE_SECRET_ACCESS_KEY != '' }}
-          HAS_INDEXING: ${{ secrets.CII_QDRANT_URL != '' && secrets.CII_QDRANT_API_KEY != '' && secrets.CII_IIT_EMBEDDING_API_KEY != '' }}
+          HAS_OBJECT_STORE: ${{ secrets.CII_OBJECT_STORE_ENDPOINT_URL != '' && secrets.CII_OBJECT_STORE_REGION != '' && secrets.CII_OBJECT_STORE_BUCKET != '' && secrets.CII_OBJECT_STORE_ACCESS_KEY_ID != '' && secrets.CII_OBJECT_STORE_SECRET_ACCESS_KEY != '' }}
+          HAS_INDEXING: ${{ secrets.CII_QDRANT_URL != '' && secrets.CII_QDRANT_API_KEY != '' && secrets.CII_IIT_EMBEDDING_API_KEY != '' && secrets.CII_IIT_EMBEDDING_CA_BUNDLE_PEM != '' }}
         run: |
           missing=""
           [ "$HAS_DATABASE" = "true" ] || missing="$missing database"
@@ -132,8 +132,9 @@ jobs:
           CII_OBJECT_STORE_SECRET_ACCESS_KEY: ${{ secrets.CII_OBJECT_STORE_SECRET_ACCESS_KEY }}
           CII_QDRANT_URL: ${{ secrets.CII_QDRANT_URL }}
           CII_QDRANT_API_KEY: ${{ secrets.CII_QDRANT_API_KEY }}
-          CII_IIT_EMBEDDING_BASE_URL: ${{ secrets.CII_IIT_EMBEDDING_BASE_URL }}
           CII_IIT_EMBEDDING_API_KEY: ${{ secrets.CII_IIT_EMBEDDING_API_KEY }}
+          # No CII_IIT_EMBEDDING_BASE_URL: production (deploy/render.yaml) uses the built-in default endpoint, and an
+          # unset secret arrives as an empty string, which the settings reject as "missing".
           # A scheduled run has no inputs: it is a full run.
           INPUT_MODE: ${{ github.event.inputs.mode || 'run' }}
           INPUT_MAX_ISSUERS: ${{ github.event.inputs.max_issuers }}

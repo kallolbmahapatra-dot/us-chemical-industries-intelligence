@@ -16,7 +16,8 @@ Semantics, identical for both implementations and checked by one conformance sui
   not retryable); dead_letter (retries exhausted). Only the worker that holds the lease may
   complete or heartbeat a job.
 * ``sweep_expired`` returns jobs whose lease expired (a crashed worker) to the queue, or to
-  ``dead_letter`` when their attempts are used up. Attempts are never reset.
+  ``dead_letter`` when their attempts are used up. Attempts are never reset. A caller that must not
+  touch other requesters' jobs narrows it with ``requested_by`` and/or ``job_ids``.
 
 Time comes from a ``Clock``; the SQL never calls ``now()`` for decisions, so both implementations
 behave the same in tests with a fixed clock. ``last_error`` stores an ``ErrorPayload`` that the
@@ -88,7 +89,11 @@ class JobQueue(Protocol):
         offset: int = 0,
     ) -> list[JobStatusView]: ...
 
-    def sweep_expired(self) -> int: ...
+    def sweep_expired(
+        self, *, requested_by: str | None = None, job_ids: Sequence[UUID] | None = None
+    ) -> int:
+        """Recover expired leases; only of this requester / these jobs when given."""
+        ...
 
 
 def _lease_lost() -> StorageError:
@@ -312,8 +317,11 @@ class InMemoryJobQueue:
             jobs.sort(key=lambda j: (j.created_at, self._order[j.job_id]), reverse=True)
             return [job.view() for job in jobs[offset : offset + limit]]
 
-    def sweep_expired(self) -> int:
+    def sweep_expired(
+        self, *, requested_by: str | None = None, job_ids: Sequence[UUID] | None = None
+    ) -> int:
         now = self._clock.now()
+        wanted = set(job_ids) if job_ids is not None else None
         swept = 0
         with self._lock:
             for job in list(self._jobs.values()):
@@ -321,6 +329,8 @@ class InMemoryJobQueue:
                     job.status is not JobStatus.running
                     or job.lease_expires_at is None
                     or job.lease_expires_at >= now
+                    or (requested_by is not None and job.spec.requested_by != requested_by)
+                    or (wanted is not None and job.job_id not in wanted)
                 ):
                     continue
                 exhausted = job.attempts >= job.spec.max_attempts
@@ -569,8 +579,11 @@ class PostgresJobQueue:
             ).all()
         return [_view(row) for row in rows]
 
-    def sweep_expired(self) -> int:
+    def sweep_expired(
+        self, *, requested_by: str | None = None, job_ids: Sequence[UUID] | None = None
+    ) -> int:
         now = self._clock.now()
+        ids = [str(job_id) for job_id in job_ids] if job_ids is not None else None
         with self._database.transaction() as connection:
             result = connection.execute(
                 text(
@@ -578,9 +591,11 @@ class PostgresJobQueue:
                     "  status = CASE WHEN attempts >= max_attempts THEN 'dead_letter' ELSE 'queued' END, "
                     "  finished_at = CASE WHEN attempts >= max_attempts THEN :now ELSE NULL END, "
                     "  lease_owner = NULL, lease_expires_at = NULL "
-                    "WHERE status = 'running' AND lease_expires_at < :now"
+                    "WHERE status = 'running' AND lease_expires_at < :now "
+                    "  AND (CAST(:requested_by AS text) IS NULL OR requested_by = :requested_by) "
+                    "  AND (CAST(:ids AS uuid[]) IS NULL OR job_id = ANY (CAST(:ids AS uuid[])))"
                 ),
-                {"now": now},
+                {"now": now, "requested_by": requested_by, "ids": ids},
             )
             return int(result.rowcount)
 

@@ -468,6 +468,23 @@ def test_a_limited_run_never_completes_the_day(tmp_path: Path) -> None:
     assert full.scope == "full" and full.lock["state"] == "acquired" and full.status == "succeeded"
 
 
+def test_an_unreachable_database_before_the_lock_is_a_failed_run_with_a_report(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from cii.contracts.errors import StorageError
+
+    w = world(tmp_path)
+
+    def unavailable(*_a: Any, **_k: Any) -> Any:
+        raise StorageError(ErrorCode.STORE_WRITE_FAILED, retryable=True, user_message="The database is unavailable.")
+
+    monkeypatch.setattr(w.app.catalogue_repo, "list_issuers", unavailable)
+    summary = w.run(DAY1)
+    assert summary.status == "failed" and summary.finished_at is not None
+    assert summary.notes == ["the database or job queue is unavailable before the run started (STORE_WRITE_FAILED); nothing was checked"]
+    monkeypatch.undo()
+    monkeypatch.setattr(w.app.jobs, "list_jobs", unavailable)  # the queue fails while the lock is taken
+    assert w.run(DAY1).status == "failed"
+
+
 def test_selecting_no_issuer_is_a_failed_run(tmp_path: Path) -> None:
     w = world(tmp_path)
     summary = w.run(DAY1, ciks=["0000000001"])
@@ -594,6 +611,46 @@ def test_a_stored_snapshot_is_not_a_fresh_check(tmp_path: Path, monkeypatch: pyt
     summary = w.run(DAY1)
     report = issuer(summary)
     assert report.check["failure_code"] == "SUBMISSIONS_NOT_FETCHED" and summary.status == "failed"
+
+
+def test_a_retry_queued_by_another_requester_is_not_adopted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from cii.contracts.enums import JobSubjectType
+    from cii.contracts.jobs import JobSpec
+
+    w = world(tmp_path)
+    publish_new_10k(w)
+    assert w.app.index_service is not None
+    with monkeypatch.context() as patch:
+        patch.setattr(w.app.index_service, "build", lambda *_a, **_k: (_ for _ in ()).throw(
+            CIIError(ErrorCode.QDRANT_UNAVAILABLE, retryable=False, user_message="down")))
+        assert w.run(DAY1).status == "partial"
+    filing = w.app.filings.get_filing(NEW_10K)
+    theirs = w.app.jobs.enqueue(JobSpec(job_type=JobType.index_build, subject_type=JobSubjectType.index, subject_key=scenario.INDEX_ID,
+                                        idempotency_key=f"index_build:{scenario.INDEX_ID}:{NEW_10K}:retry-{DAY2.isoformat()}",
+                                        requested_by="cli:operator",
+                                        payload={"index_id": scenario.INDEX_ID, "scope": {"filing_ids": [str(filing.filing_id)]}}))
+    w.later(24)
+    second = w.run(DAY2)
+    assert issuer(second).decisions == ["index_build_retry_queued_by_other_requester: not run by the monitor"]
+    current = w.app.jobs.get(theirs.job_id)
+    assert current is not None and (current.status, current.attempts) == (JobStatus.queued, 0) and second.status == "partial"
+
+
+def test_the_second_eligibility_pass_refreshes_submissions_before_recording_a_run(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """An availability run claims that SEC was checked: the post-ingest re-evaluation refreshes first."""
+    from cii.app_services.jobs import JobHandlers
+    from cii.contracts.enums import IndustryClassification
+
+    w = world(tmp_path)
+    calls: list[str] = []
+    real_get, real_refresh, real_evaluate = w.app.catalogue_repo.get_issuer, w.app.discovery.refresh_issuer, w.app.availability.evaluate
+    monkeypatch.setattr(w.app.eligibility, "evaluate", lambda *_a, **_k: None)
+    monkeypatch.setattr(w.app.catalogue_repo, "get_issuer",  # the issuer has just entered review: the stored run is stale
+                        lambda issuer_id: (r := real_get(issuer_id)) and dataclasses.replace(r, classification=IndustryClassification.review_required))
+    monkeypatch.setattr(w.app.discovery, "refresh_issuer", lambda cik, **k: (calls.append("refresh"), real_refresh(cik, **k))[1])
+    monkeypatch.setattr(w.app.availability, "evaluate", lambda *a, **k: (calls.append("evaluate"), real_evaluate(*a, **k))[1])
+    assert JobHandlers(w.app)._publishable(scenario.ISSUER_ID) is False  # under review: never published
+    assert calls == ["refresh", "evaluate"]
 
 
 # --- write scope ------------------------------------------------------------------------------------------------

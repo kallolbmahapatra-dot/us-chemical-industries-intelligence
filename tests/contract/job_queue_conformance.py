@@ -163,6 +163,21 @@ class JobQueueConformance:
         assert queue.lease_job(ref.job_id, "w2") is None  # terminal
         assert queue.lease_job(uuid4(), "w1") is None  # unknown
 
+    def test_a_narrowed_sweep_recovers_only_the_named_requester_or_jobs(
+        self, queue: JobQueue, clock: FixedClock
+    ) -> None:
+        mine = queue.enqueue(spec(requested_by="daily-monitor:lock"))
+        theirs = queue.enqueue(spec(requested_by="cli:operator"))
+        named = queue.enqueue(spec(requested_by="cli:operator"))
+        for ref in (mine, theirs, named):
+            assert queue.lease_job(ref.job_id, "w1", lease_s=60) is not None
+        clock.advance(timedelta(seconds=61))
+        assert queue.sweep_expired(requested_by="daily-monitor:lock") == 1
+        assert queue.sweep_expired(job_ids=[named.job_id]) == 1
+        statuses = {ref.job_id: queue.get(ref.job_id).status for ref in (mine, theirs, named)}  # type: ignore[union-attr]
+        assert statuses == {mine.job_id: JobStatus.queued, theirs.job_id: JobStatus.running, named.job_id: JobStatus.queued}
+        assert queue.sweep_expired() == 1  # unnarrowed: the remaining expired job
+
     def test_success_is_terminal(self, queue: JobQueue, clock: FixedClock) -> None:
         ref = queue.enqueue(spec())
         queue.lease("w1")

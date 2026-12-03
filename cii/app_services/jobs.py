@@ -232,7 +232,7 @@ class JobHandlers:
         changed by an eligibility decision. So the latest successful run is still valid unless it
         and the issuer disagree on "under review": then, and only then, availability runs again
         (the issuer entered or left review, or a retry follows an attempt that stopped between the
-        two steps). A change between core and adjacent keeps the stored run. An excluded issuer is
+        two steps); its submissions are refreshed from SEC first). A change between core and adjacent keeps the stored run. An excluded issuer is
         never evaluated here, as in the bootstrap and the scheduled refresh; it is not publishable
         whatever its tier. A retry therefore adds neither an availability run nor a decision.
         """
@@ -249,6 +249,10 @@ class JobHandlers:
         )
         stale = latest is None or computed_for_review != under_review
         if stale and (under_review or issuer.classification in _RESEARCH_CLASSES):
+            # An availability run is a claim that SEC was checked: refresh the issuer's submissions first, as the
+            # scheduled refresh does, never re-evaluate from stored submissions alone (a co-registrant whose own
+            # check failed today, or an issuer under review, would otherwise look freshly checked).
+            app.discovery.refresh_issuer(issuer.cik)
             tier = app.availability.evaluate(issuer_id, download_test=True).published_tier
         else:
             tier = latest.result.published_tier if latest is not None else PublishedTier.C

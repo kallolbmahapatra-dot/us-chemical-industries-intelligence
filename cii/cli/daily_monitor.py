@@ -45,15 +45,18 @@ Reliability:
     leaves the day open, so a rerun does the day again (completed work is not repeated: content
     addressing and idempotency keys).
 * **Own jobs only.** Downstream, the monitor runs exactly the jobs it queued and the jobs those chain
-  (``Worker.run_job``). Jobs of other requesters are reported and never touched.
+  (``Worker.run_job``). Jobs of other requesters are reported and never touched: the lease sweep
+  is narrowed to the monitor's lock rows and to its own jobs.
 * **Time budget.** Monitoring stops starting issuers, and downstream stops starting jobs, when the
   budget ends; whatever was not done is reported and the day is ``partial``.
 * **Outcome.** ``succeeded`` only when every selected issuer was checked and nothing is failed,
   pending or outstanding; otherwise ``partial`` (exit 3) or ``failed`` (exit 1, nothing checked).
 
-What it never does: run a migration, change configuration, rebuild or activate an index, touch a
-Qdrant collection other than the serving index's incremental build, run jobs of other types or of
-other requesters, delete rows, or restore a backup.
+What it never does: run a migration, change configuration, create, rebuild or activate an index,
+touch a Qdrant collection other than the serving index's incremental build (upserts only), run or
+move jobs of other types or of other requesters, delete objects, or restore a backup. The only row
+deletions are the pipeline's existing replace-in-place steps: a filing's header-filer rows when its
+archive is first resolved, and a chunk's dense units when its unit plan is written.
 """
 
 from __future__ import annotations
@@ -137,25 +140,33 @@ Progress = Callable[[dict[str, Any]], None]
 
 WRITE_SET: tuple[str, ...] = (
     (
-        "everything the availability-only refresh writes (sec_request_log, source_artifact + storage, issuer and its "
-        "observations, filing / filing_issuer registry rows, eligibility decisions on change, ingestion_event, "
-        "availability_run)"
+        "every run, every issuer (the availability-only refresh's writes): sec_request_log; issuer, issuer_alias and "
+        "observation rows (upserted or touched); filing and filing_issuer rows of the submissions (upserted); "
+        "availability_run; ingestion_event; source_artifact + storage only for new content (content-addressed, never "
+        "overwritten); issuer_eligibility_decision only when the outcome changes; filing_header_filer replaced when a "
+        "filing's archive is first resolved"
     ),
     (
         "ingestion_job: one lock row per run (availability_refresh, requester daily-monitor:lock, never due) and, only "
         "on a detected need, filing_ingest / index_build jobs with idempotency keys (and their dated daily retries)"
     ),
-    "financial_fact: only for a Company Facts snapshot that has not delivered facts yet (or on --reproject-companyfacts)",
     (
-        "only when a latest 10-K is ingested: document_section, document_chunk, dense units and their artifacts, then an "
-        "incremental index build of that filing into the serving index (Qdrant points and chunk_index_entry)"
+        "financial_fact: only for a Company Facts snapshot that has not delivered facts yet, when new filings were "
+        "registered for the issuer, or on --reproject-companyfacts"
+    ),
+    (
+        "only when a latest 10-K is ingested: document_section, document_chunk, chunker_config (insert if missing) and "
+        "artifacts; then an incremental index build of that filing into the serving index: dense_unit_plan and "
+        "dense_unit (a chunk's units replaced when its plan is written), chunk_index_entry and Qdrant point upserts"
     ),
 )
 NOT_WRITTEN: tuple[str, ...] = (
     "schema (no migration), configuration, retention, providers",
     "index creation, activation or rebuild; any collection other than the serving index",
     "financial_fact for a snapshot already projected",
-    "jobs of any other type; jobs created by other requesters; deletions of any row",
+    "jobs of any other type or created by other requesters (never leased, run or swept)",
+    "deletions, other than the replace-in-place of header-filer rows and of a chunk's dense units; object deletions",
+    "index_manifest, corpus, session, query, calculation and evaluation tables",
 )
 
 
@@ -406,7 +417,9 @@ class DailyLock:
     def acquire(self) -> tuple[str, dict[str, Any]]:
         """``acquired`` | ``already_done`` | ``in_progress`` | ``unavailable``, with details."""
         queue = self._app.jobs
-        queue.sweep_expired()  # the standard recovery: an expired lock lease ends as dead_letter (max_attempts 1)
+        # Recovery of crashed runs only: an expired lock lease ends as dead_letter (max_attempts 1). Narrowed to the
+        # monitor's lock rows, so another requester's job is never moved.
+        queue.sweep_expired(requested_by=LOCK_REQUESTER)
         rows = self._rows()
         now = self._app.clock.now()
         details: dict[str, Any] = {"day": self.day_key, "scope": "full" if self._full else "limited"}
@@ -530,13 +543,16 @@ def _work_needed(chain: JobHandlers, issuer_id: uuid.UUID, state: IssuerState) -
     return None
 
 
-def _retry_decision(ref: JobRef | None, kind: str, own: set[uuid.UUID]) -> str:
+def _retry_decision(app: Application, ref: JobRef | None, kind: str, own: set[uuid.UUID]) -> str:
     if ref is None:
         return f"retry_{kind}_not_possible: indexing is not configured or there is no serving index"
     if not ref.deduplicated:
         own.add(ref.job_id)
         return f"retry_{kind}"
     if ref.status in _ACTIVE:
+        view = app.jobs.get(ref.job_id)
+        if view is None or not _is_ours(app, view):
+            return f"{kind}_retry_queued_by_other_requester: not run by the monitor"
         own.add(ref.job_id)
         return f"{kind}_retry_already_queued_today"
     if ref.status is JobStatus.succeeded:
@@ -569,10 +585,10 @@ def _queue_downstream(
     filing_id = uuid.UUID(state.latest_10k_filing_id)
     attempt = run_date.isoformat()
     if ref.job_type is JobType.index_build:  # failed, or "succeeded" while the filing is still unindexed
-        return _retry_decision(chain.retry_index_build(filing_id, requested_by=requester, attempt_key=attempt), kind, own)
+        return _retry_decision(app, chain.retry_index_build(filing_id, requested_by=requester, attempt_key=attempt), kind, own)
     code = view.last_error.code if view is not None and view.last_error is not None else None
     if ref.status is JobStatus.succeeded or code in TRANSIENT_INGEST_ERRORS or retry_failed_ingests:
-        return _retry_decision(chain.retry_latest_ingest(filing_id, requested_by=requester, attempt_key=attempt), kind, own)
+        return _retry_decision(app, chain.retry_latest_ingest(filing_id, requested_by=requester, attempt_key=attempt), kind, own)
     return (
         f"ingest_previously_failed: operator review ({code.value if code else 'unknown cause'}); not retried "
         "automatically (after a fix: --retry-failed-ingests)"
@@ -613,6 +629,8 @@ def run_downstream(
     report: dict[str, Any] = {"jobs": [], "indexing_available": JobType.index_build in selected, "verification": [], "waited_s": 0.0}
     worker = Worker(app.jobs, selected, worker_id=f"{REQUESTER_PREFIX}-worker:{run_id[:8]}", events=app.job_events)
     known = set(own)
+    if known:  # a job of ours left running by a crashed earlier run: its lease has expired, so it is queued again
+        app.jobs.sweep_expired(job_ids=sorted(known, key=str))
     waits = 0
     while True:
         if time.monotonic() >= deadline:
@@ -705,22 +723,30 @@ def run_daily(
         on_start(summary)
     full = not ciks and max_issuers is None and downstream
     summary.scope = "full" if full else "limited"
-    issuers = select_issuers(app, ciks, max_issuers)
-    summary.issuers_total = len(issuers)
-    if not issuers:
-        summary.status = "failed"
-        summary.notes.append("no issuer selected: check the catalogue, the database and the --cik values")
-        summary.finished_at = app.clock.now().isoformat()
-        return summary
-    if dry_run:
-        summary.status = "succeeded"
-        summary.notes.append("dry run: issuers selected, no SEC request, no write")
-        summary.foreign_jobs = _foreign_downstream_jobs(app)
-        summary.finished_at = app.clock.now().isoformat()
-        return summary
-
     lock = DailyLock(app, run_date, worker_id=f"{REQUESTER_PREFIX}:{run_id[:8]}", force=force, full=full)
-    state, details = lock.acquire()
+    try:  # before the run holds its lock: a store failure ends the run as failed, with a report and no traceback
+        issuers = select_issuers(app, ciks, max_issuers)
+        summary.issuers_total = len(issuers)
+        if not issuers:
+            summary.status = "failed"
+            summary.notes.append("no issuer selected: check the catalogue, the database and the --cik values")
+            summary.finished_at = app.clock.now().isoformat()
+            return summary
+        if dry_run:
+            summary.status = "succeeded"
+            summary.notes.append("dry run: issuers selected, no SEC request, no write")
+            summary.foreign_jobs = _foreign_downstream_jobs(app)
+            summary.finished_at = app.clock.now().isoformat()
+            return summary
+        state, details = lock.acquire()
+    except CIIError as exc:
+        summary.status = "failed"
+        summary.notes.append(f"the database or job queue is unavailable before the run started ({exc.code.value}); nothing was checked")
+        _log.error("daily monitor could not start code=%s", exc.code.value)
+        if lock.job is not None:  # the lock row was leased before the failure: close it (else its lease expires in an hour)
+            lock.release("failed", "the run could not start")
+        summary.finished_at = app.clock.now().isoformat()
+        return summary
     summary.lock = {"state": state, **details}
     progress({"event": "lock", "state": state, **details})
     if state != "acquired":
