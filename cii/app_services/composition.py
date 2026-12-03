@@ -193,7 +193,9 @@ class ObjectStoreBinding:
 
 @dataclass(frozen=True, slots=True)
 class Overrides:
-    """Adapter replacements for tests and offline checks (never used by the entry points)."""
+    """Adapter replacements for tests and offline checks. The only entry point that passes one is
+    ``cii.cli.availability_refresh``: an observing wrapper around the SEC transport (it records each
+    response status as evidence of a real SEC request and changes nothing)."""
 
     database: TransactionalDatabase | None = None
     use_database: bool = True  # False: in-memory repositories even if a URL is configured

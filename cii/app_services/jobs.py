@@ -41,6 +41,8 @@ from collections.abc import Mapping
 from uuid import UUID
 
 from cii.app_services.composition import Application
+from cii.catalogue.models import IssuerRecord
+from cii.catalogue.repo import CatalogueRepository
 from cii.contracts.enums import (
     AvailabilityReason,
     ErrorCode,
@@ -76,6 +78,18 @@ _PUBLISHABLE = (PublishedTier.A, PublishedTier.B)
 # The bootstrap ingests these too: an issuer awaiting review needs its Item 1 as evidence.
 _INGEST_TIERS = (*_PUBLISHABLE, PublishedTier.REVIEW_REQUIRED)
 _RESEARCH_CLASSES = (IndustryClassification.core, IndustryClassification.adjacent)
+
+
+def research_refresh_issuers(repo: CatalogueRepository) -> list[IssuerRecord]:
+    """The issuers a scheduled availability refresh covers: research-eligible (core or adjacent)
+    and SEC-active. One definition, shared by the worker's scheduled refresh and the operator's
+    availability-only command (``cii.cli.availability_refresh``)."""
+    return [
+        record
+        for record in repo.list_issuers()
+        if record.classification in _RESEARCH_CLASSES
+        and record.sec_reporting_status is SecReportingStatus.active
+    ]
 
 
 def _unknown_issuer(issuer_id: UUID) -> ToolInputError:
@@ -133,12 +147,7 @@ class JobHandlers:
         app = self._app
         failures: list[CIIError] = []
         failed_ciks: list[str] = []
-        issuers = [
-            record
-            for record in app.catalogue_repo.list_issuers()
-            if record.classification in _RESEARCH_CLASSES
-            and record.sec_reporting_status is SecReportingStatus.active
-        ]
+        issuers = research_refresh_issuers(app.catalogue_repo)
         for record in issuers:
             try:
                 app.discovery.refresh_issuer(record.cik)
@@ -374,4 +383,4 @@ def job_handlers(app: Application) -> Mapping[JobType, JobHandler]:
     return table
 
 
-__all__ = ["JobHandlers", "job_handlers"]
+__all__ = ["JobHandlers", "job_handlers", "research_refresh_issuers"]

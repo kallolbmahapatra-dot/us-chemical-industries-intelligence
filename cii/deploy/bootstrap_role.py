@@ -43,6 +43,10 @@ unset or unknown stage does nothing but report the error.
   equal ``CII_BOOTSTRAP_INDEX_ID``), only if its dense generation matches this deployment; then one
   research smoke question. The previous serving index is kept for rollback.
 * ``smoke``: the research smoke question only.
+* ``availability`` (2026-12-03): the availability-only refresh of ``cii.cli.availability_refresh`` -- SEC submissions
+  and the approved availability evaluation for every research-eligible issuer, no ingestion, no job, no index, no
+  ``financial_fact`` projection. Needs ``CII_AVAILABILITY_REFRESH_ACKNOWLEDGE_WRITE_SET=true``. Running it on the web
+  service is a temporary configuration change that needs the owner's authorization.
 """
 
 from __future__ import annotations
@@ -276,7 +280,29 @@ def _drain_jobs(env: Mapping[str, str], state: BootstrapState, *, max_jobs: int 
         app.close()
 
 
-STAGES = ("preflight", "corpus", "index", "probe", "activate", "smoke")
+def _availability_only(env: dict[str, str], state: BootstrapState) -> None:
+    """``availability``: the availability-only refresh (``cii.cli.availability_refresh``), nothing else.
+
+    No provider check, no IIT or Qdrant call, no ingestion, no job. Refused unless
+    ``CII_AVAILABILITY_REFRESH_ACKNOWLEDGE_WRITE_SET=true`` confirms the command's declared write set.
+    """
+    from cii.cli import availability_refresh as refresher
+
+    state.set(phase="availability_refresh")
+    argv = ["--confirm-production"]
+    if env.get("CII_AVAILABILITY_REFRESH_ACKNOWLEDGE_WRITE_SET", "").strip().lower() == "true":
+        argv.append("--acknowledge-write-set")
+    reports: list[dict[str, Any]] = []
+    code = refresher.main(argv, env=env, progress=state.add, on_summary=reports.append)
+    if reports:
+        state.set(report=reports[-1])
+    if code == refresher.EXIT_REFUSED:
+        state.set(phase="failed", error="availability refresh refused", finished_at=time.time())
+        return
+    state.set(phase="finished" if code == refresher.EXIT_OK else "partial", finished_at=time.time())
+
+
+STAGES = ("preflight", "corpus", "index", "probe", "activate", "smoke", "availability")
 PROBE_FILE = "config/acceptance/retrieval_probe_queries.v1.json"
 PROBE_FINAL_K = 8
 
@@ -408,6 +434,9 @@ def _work(env: dict[str, str], state: BootstrapState) -> None:
             state.add({"event": "bootstrap_refused", "reason": "stage_not_set", "stage": stage[:40]})
             return
         state.add({"event": "bootstrap_stage", "stage": stage})
+        if stage == "availability":
+            _availability_only(env, state)
+            return
         state.set(phase="provider_checks")
         limits = platform_limits()
         state.checks.append({"check": "platform_limits", "status": "info", "details": limits})
