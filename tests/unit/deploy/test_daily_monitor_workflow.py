@@ -79,10 +79,42 @@ def test_secrets_come_only_from_the_environment_and_are_never_echoed() -> None:
         assert not re.search(r"\b(echo|printf|cat)\b[^\n]*\$\{?CII_[A-Z_]*(KEY|URL|PEM|SECRET)", script), step.get("name")
 
 
+def test_secrets_reach_only_the_steps_that_use_them() -> None:
+    """Never at job level: checkout, Python setup, dependency installation (third-party build backends)
+    and artifact upload run without production secrets. The presence check gets booleans only."""
+    assert not any("secrets." in str(value) for value in _job()["env"].values())
+    holders = {}
+    for step in _job()["steps"]:
+        raw = {name: str(value) for name, value in (step.get("env") or {}).items() if "secrets." in str(value)}
+        if raw:
+            holders[step["name"]] = raw
+    assert set(holders) == {
+        "Refuse visibly when the production secrets are not configured",
+        "Write the CA bundles to private files (paths only are passed on)",
+        "Run the daily monitor",
+    }
+    check = holders["Refuse visibly when the production secrets are not configured"]
+    assert all("!= ''" in value for value in check.values())  # whether set, never the value
+    pem = holders["Write the CA bundles to private files (paths only are passed on)"]
+    assert set(pem) == {"CII_DATABASE_SSL_ROOT_CERT_PEM", "CII_IIT_EMBEDDING_CA_BUNDLE_PEM"}
+    assert "CII_SESSION_HMAC_KEY" not in holders["Run the daily monitor"]  # not used by the monitor
+    for step in _job()["steps"]:
+        if "uses" in step:
+            assert not step.get("env"), step["uses"]
+
+
 def test_manual_inputs_never_reach_a_script_by_interpolation() -> None:
     """Interpolating `github.event.inputs.*` into `run:` would let a dispatcher inject shell code."""
     for step in _job()["steps"]:
         assert "github.event" not in step.get("run", ""), step.get("name")
+
+
+def test_manual_runs_can_force_a_rerun_or_a_reprojection() -> None:
+    inputs = _triggers()["workflow_dispatch"]["inputs"]
+    assert set(inputs) == {"mode", "max_issuers", "no_downstream", "force_rerun", "reproject_companyfacts", "retry_failed_ingests"}
+    assert inputs["mode"]["default"] == "dry-run"  # a manual run writes nothing unless asked
+    run = {step.get("name", ""): step for step in _job()["steps"]}["Run the daily monitor"]["run"]
+    assert "--force-rerun" in run and "--reproject-companyfacts" in run and "--retry-failed-ingests" in run
 
 
 def test_the_real_run_is_acknowledged_and_its_report_is_kept() -> None:

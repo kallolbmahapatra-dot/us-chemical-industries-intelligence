@@ -9,6 +9,8 @@
 #   never runs with production secrets.
 # * Secrets live in the GitHub environment `production-monitor`. Restrict that environment's deployment branches to
 #   `main` (Settings -> Environments), so only this workflow on main can read them.
+# * Secrets are given only to the two steps that use them, never at job level: checkout, Python setup, dependency
+#   installation and artifact upload run without them. The presence check sees booleans, not values.
 # * Least privilege: `contents: read`; the database role is `cii_worker`.
 # * Nothing is echoed: CA bundles arrive as `CII_*_PEM` secrets; a step writes them to 0600 files and passes paths on.
 # * Manual-run inputs reach the shell only as environment variables, never interpolated into the script.
@@ -28,11 +30,23 @@ on:
         options: [dry-run, run]
         default: dry-run
       max_issuers:
-        description: "limit the number of issuers (empty = all)"
+        description: "limit to the first N issuers by CIK (empty = all; a limited run never completes the day)"
         required: false
         default: ""
       no_downstream:
-        description: "monitor and record only; queue and run no ingest/index jobs"
+        description: "monitor and record only; queue and run no ingest/index jobs (a limited run)"
+        type: boolean
+        default: false
+      force_rerun:
+        description: "run again although today's full run already succeeded"
+        type: boolean
+        default: false
+      reproject_companyfacts:
+        description: "project every checked issuer's Company Facts (after a concept-group or extraction-version change)"
+        type: boolean
+        default: false
+      retry_failed_ingests:
+        description: "retry latest-10-K ingests that failed for any cause (after an operator fixed the cause)"
         type: boolean
         default: false
 
@@ -49,7 +63,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 150
     environment: production-monitor
-    env:
+    env: # configuration only: no secret at job level
       CII_ENVIRONMENT: production
       CII_LOG_LEVEL: INFO
       CII_SEC_EGRESS_AUTHORIZED: "true"
@@ -62,53 +76,41 @@ jobs:
       CII_BGE_TOKENIZER_PATH: ${{ github.workspace }}/config/models/bge-small-en-v1.5/tokenizer.json
       CII_BGE_TOKENIZER_SHA256: d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66
       CII_IIT_CHAT_MAX_CONTEXT_TOKENS: "8192"
-      # Secrets (environment `production-monitor`). Values never appear in logs.
-      CII_WORKER_DATABASE_URL: ${{ secrets.CII_WORKER_DATABASE_URL }}
-      CII_DATABASE_SSL_ROOT_CERT_PEM: ${{ secrets.CII_DATABASE_SSL_ROOT_CERT_PEM }}
-      CII_SESSION_HMAC_KEY: ${{ secrets.CII_SESSION_HMAC_KEY }}
-      CII_SEC_USER_AGENT_ORG: ${{ secrets.CII_SEC_USER_AGENT_ORG }}
-      CII_SEC_USER_AGENT_EMAIL: ${{ secrets.CII_SEC_USER_AGENT_EMAIL }}
-      CII_OBJECT_STORE_ENDPOINT_URL: ${{ secrets.CII_OBJECT_STORE_ENDPOINT_URL }}
-      CII_OBJECT_STORE_REGION: ${{ secrets.CII_OBJECT_STORE_REGION }}
-      CII_OBJECT_STORE_BUCKET: ${{ secrets.CII_OBJECT_STORE_BUCKET }}
-      CII_OBJECT_STORE_ACCESS_KEY_ID: ${{ secrets.CII_OBJECT_STORE_ACCESS_KEY_ID }}
-      CII_OBJECT_STORE_SECRET_ACCESS_KEY: ${{ secrets.CII_OBJECT_STORE_SECRET_ACCESS_KEY }}
-      CII_QDRANT_URL: ${{ secrets.CII_QDRANT_URL }}
-      CII_QDRANT_API_KEY: ${{ secrets.CII_QDRANT_API_KEY }}
-      CII_IIT_EMBEDDING_BASE_URL: ${{ secrets.CII_IIT_EMBEDDING_BASE_URL }}
-      CII_IIT_EMBEDDING_API_KEY: ${{ secrets.CII_IIT_EMBEDDING_API_KEY }}
-      CII_IIT_EMBEDDING_CA_BUNDLE_PEM: ${{ secrets.CII_IIT_EMBEDDING_CA_BUNDLE_PEM }}
     steps:
       - name: Check out main
         uses: actions/checkout@v4
       - name: Refuse visibly when the production secrets are not configured
+        env: # booleans only: whether each secret is set, never its value
+          HAS_DATABASE: ${{ secrets.CII_WORKER_DATABASE_URL != '' && secrets.CII_DATABASE_SSL_ROOT_CERT_PEM != '' }}
+          HAS_SEC_CONTACT: ${{ secrets.CII_SEC_USER_AGENT_ORG != '' && secrets.CII_SEC_USER_AGENT_EMAIL != '' }}
+          HAS_OBJECT_STORE: ${{ secrets.CII_OBJECT_STORE_ENDPOINT_URL != '' && secrets.CII_OBJECT_STORE_BUCKET != '' && secrets.CII_OBJECT_STORE_ACCESS_KEY_ID != '' && secrets.CII_OBJECT_STORE_SECRET_ACCESS_KEY != '' }}
+          HAS_INDEXING: ${{ secrets.CII_QDRANT_URL != '' && secrets.CII_QDRANT_API_KEY != '' && secrets.CII_IIT_EMBEDDING_API_KEY != '' }}
         run: |
           missing=""
-          for name in CII_WORKER_DATABASE_URL CII_DATABASE_SSL_ROOT_CERT_PEM CII_SESSION_HMAC_KEY CII_SEC_USER_AGENT_ORG \
-                      CII_SEC_USER_AGENT_EMAIL CII_OBJECT_STORE_ENDPOINT_URL CII_OBJECT_STORE_BUCKET \
-                      CII_OBJECT_STORE_ACCESS_KEY_ID CII_OBJECT_STORE_SECRET_ACCESS_KEY; do
-            if [ -z "${!name}" ]; then missing="$missing $name"; fi
-          done
+          [ "$HAS_DATABASE" = "true" ] || missing="$missing database"
+          [ "$HAS_SEC_CONTACT" = "true" ] || missing="$missing sec-contact"
+          [ "$HAS_OBJECT_STORE" = "true" ] || missing="$missing object-store"
           if [ -n "$missing" ]; then
             echo "::error::Daily SEC monitor not configured. Missing secrets in environment production-monitor:$missing"
             echo "Daily monitor BLOCKED: secrets missing:$missing" >> "$GITHUB_STEP_SUMMARY"
             exit 78
           fi
-          for name in CII_QDRANT_URL CII_QDRANT_API_KEY CII_IIT_EMBEDDING_API_KEY; do
-            if [ -z "${!name}" ]; then echo "::warning::$name is not set: index builds cannot run; ingested filings stay unindexed and the run is reported as partial"; fi
-          done
+          if [ "$HAS_INDEXING" != "true" ]; then
+            echo "::warning::Qdrant or embedding secrets are not set: new filings are ingested but not indexed, and the run reports partial"
+          fi
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install pinned uv and the locked environment
         run: |
-          python -m pip install --upgrade pip
           python -m pip install "uv==0.11.32"
           uv sync --locked --extra tokenizer --python 3.12
       - name: Write the CA bundles to private files (paths only are passed on)
         env:
           CII_RUNTIME_SECRETS_DIR: ${{ runner.temp }}/cii-secrets
+          CII_DATABASE_SSL_ROOT_CERT_PEM: ${{ secrets.CII_DATABASE_SSL_ROOT_CERT_PEM }}
+          CII_IIT_EMBEDDING_CA_BUNDLE_PEM: ${{ secrets.CII_IIT_EMBEDDING_CA_BUNDLE_PEM }}
         run: |
           uv run --locked python - <<'PY' >> "$GITHUB_ENV"
           import os
@@ -120,18 +122,36 @@ jobs:
       - name: Run the daily monitor
         id: monitor
         env:
+          CII_WORKER_DATABASE_URL: ${{ secrets.CII_WORKER_DATABASE_URL }}
+          CII_SEC_USER_AGENT_ORG: ${{ secrets.CII_SEC_USER_AGENT_ORG }}
+          CII_SEC_USER_AGENT_EMAIL: ${{ secrets.CII_SEC_USER_AGENT_EMAIL }}
+          CII_OBJECT_STORE_ENDPOINT_URL: ${{ secrets.CII_OBJECT_STORE_ENDPOINT_URL }}
+          CII_OBJECT_STORE_REGION: ${{ secrets.CII_OBJECT_STORE_REGION }}
+          CII_OBJECT_STORE_BUCKET: ${{ secrets.CII_OBJECT_STORE_BUCKET }}
+          CII_OBJECT_STORE_ACCESS_KEY_ID: ${{ secrets.CII_OBJECT_STORE_ACCESS_KEY_ID }}
+          CII_OBJECT_STORE_SECRET_ACCESS_KEY: ${{ secrets.CII_OBJECT_STORE_SECRET_ACCESS_KEY }}
+          CII_QDRANT_URL: ${{ secrets.CII_QDRANT_URL }}
+          CII_QDRANT_API_KEY: ${{ secrets.CII_QDRANT_API_KEY }}
+          CII_IIT_EMBEDDING_BASE_URL: ${{ secrets.CII_IIT_EMBEDDING_BASE_URL }}
+          CII_IIT_EMBEDDING_API_KEY: ${{ secrets.CII_IIT_EMBEDDING_API_KEY }}
           # A scheduled run has no inputs: it is a full run.
           INPUT_MODE: ${{ github.event.inputs.mode || 'run' }}
           INPUT_MAX_ISSUERS: ${{ github.event.inputs.max_issuers }}
           INPUT_NO_DOWNSTREAM: ${{ github.event.inputs.no_downstream }}
+          INPUT_FORCE_RERUN: ${{ github.event.inputs.force_rerun }}
+          INPUT_REPROJECT: ${{ github.event.inputs.reproject_companyfacts }}
+          INPUT_RETRY_INGESTS: ${{ github.event.inputs.retry_failed_ingests }}
         run: |
           args=(--confirm-production --acknowledge-write-set --summary-json "$RUNNER_TEMP/daily_summary.json" --report-md "$RUNNER_TEMP/daily_report.md" --time-budget-minutes 120)
           if [ "$INPUT_MODE" = "dry-run" ]; then args+=(--dry-run); fi
           if [ -n "$INPUT_MAX_ISSUERS" ]; then
-            if ! [[ "$INPUT_MAX_ISSUERS" =~ ^[0-9]+$ ]]; then echo "::error::max_issuers must be a whole number"; exit 78; fi
+            if ! [[ "$INPUT_MAX_ISSUERS" =~ ^[1-9][0-9]*$ ]]; then echo "::error::max_issuers must be a whole number of at least 1"; exit 78; fi
             args+=(--max-issuers "$INPUT_MAX_ISSUERS")
           fi
           if [ "$INPUT_NO_DOWNSTREAM" = "true" ]; then args+=(--no-downstream); fi
+          if [ "$INPUT_FORCE_RERUN" = "true" ]; then args+=(--force-rerun); fi
+          if [ "$INPUT_REPROJECT" = "true" ]; then args+=(--reproject-companyfacts); fi
+          if [ "$INPUT_RETRY_INGESTS" = "true" ]; then args+=(--retry-failed-ingests); fi
           set +e
           uv run --locked python -m cii.cli.daily_monitor "${args[@]}"
           code=$?

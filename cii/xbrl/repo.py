@@ -51,6 +51,12 @@ class FactRepository(Protocol):
 
     def count_active(self, issuer_id: UUID) -> int: ...
 
+    def snapshot_delivered(self, issuer_id: UUID, source_artifact_id: UUID) -> bool:
+        """Whether a stored fact of the issuer was last delivered by this snapshot: true once the
+        snapshot has been projected (a load sets ``source_artifact_id`` on every fact it inserts
+        or refreshes, conflicted ones included), false for a snapshot never loaded."""
+        ...
+
 
 def _sort_key(f: FinancialFact) -> tuple[str, str, str, date, date, str, str]:
     return (
@@ -150,6 +156,14 @@ class InMemoryFactRepository:
                 1
                 for stored in self._rows.values()
                 if stored.fact.issuer_id == issuer_id and stored.fact.status is FactStatus.active
+            )
+
+    def snapshot_delivered(self, issuer_id: UUID, source_artifact_id: UUID) -> bool:
+        with self._lock:
+            return any(
+                stored.fact.issuer_id == issuer_id
+                and stored.fact.source_artifact_id == source_artifact_id
+                for stored in self._rows.values()
             )
 
 
@@ -366,6 +380,17 @@ class PostgresFactRepository:
                 {"issuer_id": issuer_id},
             ).scalar_one()
         return int(value)
+
+    def snapshot_delivered(self, issuer_id: UUID, source_artifact_id: UUID) -> bool:
+        with self._db.transaction() as conn:
+            found = conn.execute(
+                text(
+                    "SELECT 1 FROM cii.financial_fact "
+                    "WHERE issuer_id = :issuer_id AND source_artifact_id = :source_artifact_id LIMIT 1"
+                ),
+                {"issuer_id": issuer_id, "source_artifact_id": source_artifact_id},
+            ).first()
+        return found is not None
 
 
 __all__ = ["FactRepository", "InMemoryFactRepository", "PostgresFactRepository"]

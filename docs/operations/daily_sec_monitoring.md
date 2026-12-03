@@ -1,30 +1,49 @@
 # Daily SEC monitoring
 
-**Status (2026-12-03):** **IMPLEMENTED AND TESTED, NOT PRODUCTION-VERIFIED.**
-* Code: `cii/cli/daily_monitor.py`.
-* Scheduler: `.github/workflows/daily-sec-monitor.yml`.
-* Tests: `tests/integration_app/test_daily_monitor.py`, 22 tests, offline.
+**Status (2026-12-03):** **implemented and tested**. Scheduled runs start once the owner activates the schedule. No scheduled run has executed yet.
+* **Code:** `cii/cli/daily_monitor.py`.
+* **Scheduler:** `.github/workflows/daily-sec-monitor.yml`.
+* **Offline tests** (simulated SEC and services):
+  * `tests/integration_app/test_daily_monitor.py`: 39 tests covering the 24 required scenarios and the independent review's cases;
+  * `tests/integration/test_daily_monitor_lock_pg.py`: 4 lock tests on PostgreSQL;
+  * `tests/unit/deploy/test_daily_monitor_workflow.py`: 9 workflow checks.
 
-No scheduled execution has run yet. Scheduled workflows run only from `main`, and the production secrets must be added by the owner (`scheduler_and_security.md`). Until a scheduled run is verified, daily automation is **not active**.
+**Activation** (owner, see `scheduler_and_security.md`):
+1. merge the change into `main`; scheduled workflows run only from the default branch;
+2. add the secrets to the GitHub environment `production-monitor`;
+3. confirm the first scheduled run's report.
+
+Until then, freshness depends on the owner-run refresh (`docs/runbooks/AVAILABILITY_ONLY_REFRESH.md`).
+
+The design decision is recorded in `docs/decisions/ADR-0021-daily-sec-monitor-20261203.md` (proposed, for the owner's approval).
 
 ## Schedule
 
-The run starts every day at **00:30 UTC = 06:00 Asia/Kolkata** (GitHub Actions cron `30 0 * * *`). GitHub may start scheduled runs some minutes late. Only one run can execute at a time: the workflow's `concurrency` group and the database lock below both enforce this.
+The workflow starts every day at **00:30 UTC = 06:00 Asia/Kolkata** (GitHub Actions cron `30 0 * * *`). GitHub may start a scheduled run some minutes late. Only one run executes at a time: the workflow's `concurrency` group and the database lock below both enforce this.
 
 ## What runs every day
 
 ```text
 scheduler → lock → SEC monitoring → change detection → processing decision → conditional operations
-          → validation → persistence → report
+          → validation of the resulting state → report
 ```
 
-1. **Lock.** The run is the day's scheduled `availability_refresh` job (idempotency key `daily-sec-monitor:<UTC date>`), leased for the whole run and renewed every 20 minutes.
-   * A second run while it is held is **refused**.
-   * A run on a day that already completed is **skipped**; `--force-rerun` overrides this.
-   * A crashed run's lease expires after 1 hour, and the next run **resumes**.
-2. **SEC monitoring** for every research-eligible, SEC-active issuer: the same selection as the scheduled refresh, `research_refresh_issuers`.
-   * The issuer's submissions are fetched from SEC. The process starts with an empty in-memory cache, and the issuer counts as checked only when SEC answered HTTP 200 in this run.
-   * The approved availability evaluation then runs (`RuleBasedAvailabilityService`, unchanged rules and 48-hour window, download test on). It records an `availability_run`.
+1. **Lock.** Each run first takes a lock. The lock is one `ingestion_job` row:
+   * type `availability_refresh`, requester `daily-monitor:lock`;
+   * scheduled in the year 2999, so no worker ever takes it; the monitor leases it by id;
+   * renewed every 20 minutes;
+   * its idempotency key is a global run number, `daily-sec-monitor:run:<n>`. Two runs that start together compute the same number, and only one gets in, whatever their dates and whether forced.
+
+   How the lock behaves:
+   * **Refused** while another run's lock row is running, or was created in the last ten minutes. `--force-rerun` does not bypass this.
+   * **Skipped** on a day whose **full** run already **succeeded** (unless `--force-rerun` is given). A full run covers all issuers with downstream on.
+   * A failed, partial, interrupted or limited run (`--cik`, `--max-issuers`, `--no-downstream`) leaves the day **open**. A rerun does the day again, and completed work is not repeated (content addressing and idempotency keys).
+   * **Interrupted** (Ctrl-C, or a cancelled or timed-out job, which sends SIGTERM): the row is completed `failed` at once, and the report is still written.
+   * **Hard kill:** the row's one-hour lease expires, it ends `dead_letter`, and the next run proceeds.
+2. **SEC monitoring** for every research-eligible, SEC-active issuer, in CIK order. This is the same selection as the scheduled refresh, `research_refresh_issuers`.
+   * The issuer's submissions are fetched from SEC. Each run is a new process with an empty in-memory SEC cache, and the issuer counts as checked only when SEC answered HTTP 200 in this run.
+   * The approved availability evaluation then runs (`RuleBasedAvailabilityService`, unchanged rules, download test on). It records an `availability_run`.
+   * The 48-hour freshness limit is unchanged.
 3. **Change detection** compares the stores before and after the issuer's check, using stable identifiers rather than timestamps:
    * `submissions_snapshot_changed`: the content-addressed submissions artifact differs;
    * `new_filings` and `new_amendment`: accessions that were not registered before;
@@ -32,24 +51,28 @@ scheduler → lock → SEC monitoring → change detection → processing decisi
    * `companyfacts_changed`: the content-addressed Company Facts artifact differs from the previous successful check;
    * `tier_changed`: the published availability tier changed.
 4. **Processing decision and conditional operations** follow `conditional_filing_processing.md`.
-5. **Report.** The workflow log, step summary and a 90-day artifact carry one JSON and one Markdown report with:
-   * date, run id and revision;
-   * lock state;
-   * per issuer: CIK, check result (HTTP status, run id, tier, failure code), state before and after, detected changes and decisions;
-   * downstream jobs and outcomes;
-   * the searchability check.
+5. **Validation.** After the downstream jobs, the stored state decides:
+   * a latest 10-K that the corpus rule wants ingested or indexed, and that is not, is **outstanding** and makes the day `partial`, whatever any job reported;
+   * a newly indexed filing must be returned by a retrieval query filtered to its accession.
+6. **Report.** The workflow log, step summary and a 90-day artifact carry one JSON and one Markdown report with:
+   * the date, run id, revision and scope;
+   * the lock state;
+   * per issuer: the CIK, the check result (HTTP status, run id, tier, failure code), the state before and after, detected changes, decisions and outstanding work;
+   * the downstream jobs and their outcomes;
+   * the retrieval checks;
+   * other requesters' queued jobs, which are reported and never run.
 
 ## Outcome semantics
 
 | Status | Meaning | Exit code |
 |---|---|---|
-| `succeeded` | every issuer checked against SEC, and every downstream job and search check succeeded | 0 |
-| `partial` | at least one issuer failed, a downstream job failed or is still queued, a previous ingest failure needs review, or foreign queued jobs deferred downstream work | 3 |
-| `failed` | no issuer could be checked | 1 |
-| `skipped` | today's run already completed | 0 |
+| `succeeded` | every selected issuer was checked against SEC, and nothing is failed, pending, outstanding or awaiting review | 0 |
+| `partial` | any of: an issuer check failed; an issuer was not reached within the time budget; a Company Facts fetch or projection failed; a downstream job failed or is still queued; a latest 10-K is outstanding; a newly indexed filing was not found; a failed ingest awaits operator review; the lock row could not be completed | 3 |
+| `failed` | no issuer could be checked, or no issuer was selected (an empty catalogue, the wrong database or a wrong `--cik` is never a success), or the run aborted | 1 |
+| `skipped` | today's full run already succeeded | 0 |
 | `refused` | preflight failed, or another run holds the lock | 78 |
 
-A failed check records **no** successful availability run. The issuer keeps its previous check, and its answers keep the overdue notice. A successful daily check is never presented as a successful ingestion or indexing.
+A failed check records **no** successful availability run. The issuer keeps its previous check, and its answers keep the overdue notice. A successful check is never presented as a successful ingestion or indexing.
 
 ## Expected database writes (normal day, nothing changed)
 
@@ -58,26 +81,43 @@ A failed check records **no** successful availability run. The issuer keeps its 
 * the issuer row's submissions fields;
 * one `availability_run` per issuer;
 * `ingestion_event` rows from the download smoke test;
-* one `ingestion_job` row, the day's lock.
+* one `ingestion_job` row: the run's lock.
 
 There is **no** `financial_fact` write, no ingestion and no index operation.
 
-## SEC limits
+## SEC limits and run time
 
 All requests go through `HttpSecClient`:
-* declared User-Agent;
-* 5 requests/s shared limiter, with a 9/s ceiling;
+* a declared User-Agent;
+* a shared limiter of 5 requests/s, with a 9/s ceiling;
 * bounded retries with backoff and `Retry-After`;
-* circuit breaker.
+* a circuit breaker.
 
 Issuers are processed one at a time. About 108 issuers make roughly 450 requests a day, far below SEC's fair-access limit of 10 requests/s.
+
+The **time budget** in the workflow is 120 minutes, and the job timeout is 150 minutes. When the budget ends, the run stops starting issuers and downstream jobs and reports what was not done. Run time from a GitHub-hosted runner has not been measured yet. It includes:
+* database round trips to Supabase;
+* the daily download smoke test, which re-reads stored documents from object storage.
+
+The first scheduled runs will show the actual time.
 
 ## Manual execution
 
 ```bash
 python -m cii.cli.daily_monitor --dry-run                                     # selection and queue inspection only
 python -m cii.cli.daily_monitor --confirm-production --acknowledge-write-set  # a real run (production environment)
-python -m cii.cli.daily_monitor ... --cik 0001751788 --no-downstream          # one issuer, monitor only
+python -m cii.cli.daily_monitor ... --cik 1751788 --no-downstream             # one issuer, monitor only (a limited run)
+python -m cii.cli.daily_monitor ... --force-rerun                             # again, after a successful day
+python -m cii.cli.daily_monitor ... --retry-failed-ingests                    # after an operator fixed a failed ingest
+python -m cii.cli.daily_monitor ... --reproject-companyfacts                  # after a concept-group or extraction change
 ```
 
-From GitHub: Actions → **Daily SEC monitor** → Run workflow. The mode is `dry-run` or `run`. The workflow runs only on `main`.
+From GitHub: Actions → **Daily SEC monitor** → Run workflow. Inputs:
+* `mode`: `dry-run` (the default) or `run`;
+* `max_issuers`;
+* `no_downstream`;
+* `force_rerun`;
+* `reproject_companyfacts`;
+* `retry_failed_ingests`.
+
+The workflow runs only on `main`.

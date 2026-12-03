@@ -8,6 +8,10 @@ Semantics, identical for both implementations and checked by one conformance sui
 * ``lease`` hands the oldest due job of the best priority to exactly one worker (PostgreSQL:
   ``FOR UPDATE SKIP LOCKED``), counts the attempt and sets a lease that expires unless the worker
   sends heartbeats.
+* ``lease_job`` leases one named job, and only while it is ``queued``, whatever its schedule. It is
+  the same atomic transition as ``lease``: of two callers, at most one gets the job. A caller that
+  must run exactly its own jobs (the daily SEC monitor, ``cii.cli.daily_monitor``) uses it instead
+  of taking the next due job of a type.
 * ``complete`` records one of: succeeded; retry after a back-off (queued again); failed (terminal,
   not retryable); dead_letter (retries exhausted). Only the worker that holds the lease may
   complete or heartbeat a job.
@@ -56,6 +60,12 @@ class JobQueue(Protocol):
     def lease(
         self, worker_id: str, *, job_types: set[JobType] | None = None, lease_s: int = DEFAULT_LEASE_S
     ) -> LeasedJob | None: ...
+
+    def lease_job(
+        self, job_id: UUID, worker_id: str, *, lease_s: int = DEFAULT_LEASE_S
+    ) -> LeasedJob | None:
+        """Lease this job if it is queued (its ``scheduled_at`` is not checked); else None."""
+        ...
 
     def heartbeat(
         self, job_id: UUID, worker_id: str, *, lease_s: int = DEFAULT_LEASE_S
@@ -199,27 +209,42 @@ class InMemoryJobQueue:
             chosen = min(
                 due, key=lambda j: (j.spec.priority, j.scheduled_at, self._order[j.job_id])
             )
-            leased = replace(
-                chosen,
-                status=JobStatus.running,
-                attempts=chosen.attempts + 1,
-                started_at=chosen.started_at or now,
-                lease_owner=worker_id,
-                lease_expires_at=now + timedelta(seconds=lease_s),
-            )
-            self._jobs[leased.job_id] = leased
-            assert leased.lease_expires_at is not None
-            return LeasedJob(
-                job_id=leased.job_id,
-                job_type=leased.spec.job_type,
-                subject_type=leased.spec.subject_type,
-                subject_key=leased.spec.subject_key,
-                attempts=leased.attempts,
-                max_attempts=leased.spec.max_attempts,
-                lease_owner=worker_id,
-                lease_expires_at=leased.lease_expires_at,
-                payload=leased.spec.payload,
-            )
+            return self._take(chosen, worker_id, now, lease_s)
+
+    def lease_job(
+        self, job_id: UUID, worker_id: str, *, lease_s: int = DEFAULT_LEASE_S
+    ) -> LeasedJob | None:
+        _validate_lease_s(lease_s)
+        now = self._clock.now()
+        with self._lock:
+            job = self._jobs.get(job_id)
+            if job is None or job.status is not JobStatus.queued:
+                return None
+            return self._take(job, worker_id, now, lease_s)
+
+    def _take(self, job: _Job, worker_id: str, now: datetime, lease_s: int) -> LeasedJob:
+        """Queued -> running for ``worker_id`` (the caller holds ``self._lock``)."""
+        leased = replace(
+            job,
+            status=JobStatus.running,
+            attempts=job.attempts + 1,
+            started_at=job.started_at or now,
+            lease_owner=worker_id,
+            lease_expires_at=now + timedelta(seconds=lease_s),
+        )
+        self._jobs[leased.job_id] = leased
+        assert leased.lease_expires_at is not None
+        return LeasedJob(
+            job_id=leased.job_id,
+            job_type=leased.spec.job_type,
+            subject_type=leased.spec.subject_type,
+            subject_key=leased.spec.subject_key,
+            attempts=leased.attempts,
+            max_attempts=leased.spec.max_attempts,
+            lease_owner=worker_id,
+            lease_expires_at=leased.lease_expires_at,
+            payload=leased.spec.payload,
+        )
 
     def _owned(self, job_id: UUID, worker_id: str | None) -> _Job:
         job = self._jobs.get(job_id)
@@ -337,6 +362,20 @@ def _view(row: Row[Any]) -> JobStatusView:
     )
 
 
+def _leased(row: Row[Any]) -> LeasedJob:
+    return LeasedJob(
+        job_id=row.job_id,
+        job_type=JobType(row.job_type),
+        subject_type=JobSubjectType(row.subject_type),
+        subject_key=row.subject_key,
+        attempts=row.attempts,
+        max_attempts=row.max_attempts,
+        lease_owner=row.lease_owner,
+        lease_expires_at=row.lease_expires_at,
+        payload=row.payload,
+    )
+
+
 class PostgresJobQueue:
     """``JobQueue`` on ``cii.ingestion_job`` (bound parameters only)."""
 
@@ -422,19 +461,31 @@ class PostgresJobQueue:
                     "expires": now + timedelta(seconds=lease_s),
                 },
             ).first()
-        if row is None:
-            return None
-        return LeasedJob(
-            job_id=row.job_id,
-            job_type=JobType(row.job_type),
-            subject_type=JobSubjectType(row.subject_type),
-            subject_key=row.subject_key,
-            attempts=row.attempts,
-            max_attempts=row.max_attempts,
-            lease_owner=row.lease_owner,
-            lease_expires_at=row.lease_expires_at,
-            payload=row.payload,
-        )
+        return _leased(row) if row is not None else None
+
+    def lease_job(
+        self, job_id: UUID, worker_id: str, *, lease_s: int = DEFAULT_LEASE_S
+    ) -> LeasedJob | None:
+        _validate_lease_s(lease_s)
+        now = self._clock.now()
+        with self._database.transaction() as connection:
+            row = connection.execute(
+                text(
+                    "UPDATE cii.ingestion_job SET status = 'running', attempts = attempts + 1, "
+                    "  started_at = COALESCE(started_at, :now), lease_owner = :worker_id, "
+                    "  lease_expires_at = :expires "
+                    "WHERE job_id = :job_id AND status = 'queued' "
+                    "RETURNING job_id, job_type, subject_type, subject_key, attempts, max_attempts, "
+                    "  lease_owner, lease_expires_at, payload"
+                ),
+                {
+                    "now": now,
+                    "job_id": job_id,
+                    "worker_id": worker_id,
+                    "expires": now + timedelta(seconds=lease_s),
+                },
+            ).first()
+        return _leased(row) if row is not None else None
 
     def _require_update(self, connection: Connection, job_id: UUID, updated: int) -> None:
         if updated:

@@ -138,6 +138,31 @@ class JobQueueConformance:
         assert leased is not None and leased.job_id == facts.job_id
         assert queue.lease("w1", job_types={JobType.companyfacts_refresh}) is None
 
+    def test_lease_job_takes_the_named_job_whatever_its_schedule(self, queue: JobQueue) -> None:
+        first = queue.enqueue(spec(priority=10))
+        never_due = queue.enqueue(spec(scheduled_at=START + timedelta(days=365_000)))
+        leased = queue.lease_job(never_due.job_id, "w1", lease_s=120)
+        assert leased is not None and (leased.job_id, leased.attempts) == (never_due.job_id, 1)
+        assert leased.lease_owner == "w1" and leased.lease_expires_at == START + timedelta(seconds=120)
+        view = queue.get(never_due.job_id)
+        assert view is not None and view.status is JobStatus.running
+        untouched = queue.get(first.job_id)
+        assert untouched is not None and untouched.status is JobStatus.queued  # nothing else leased
+
+    def test_a_job_not_due_is_never_handed_out_by_lease(self, queue: JobQueue) -> None:
+        queue.enqueue(spec(scheduled_at=START + timedelta(days=365_000)))
+        assert queue.lease("w1") is None
+
+    def test_lease_job_takes_a_job_at_most_once_and_only_while_queued(
+        self, queue: JobQueue
+    ) -> None:
+        ref = queue.enqueue(spec())
+        assert queue.lease_job(ref.job_id, "w1") is not None
+        assert queue.lease_job(ref.job_id, "w2") is None  # running: not handed out again
+        queue.complete(ref.job_id, JobOutcome(outcome="succeeded"), worker_id="w1")
+        assert queue.lease_job(ref.job_id, "w2") is None  # terminal
+        assert queue.lease_job(uuid4(), "w1") is None  # unknown
+
     def test_success_is_terminal(self, queue: JobQueue, clock: FixedClock) -> None:
         ref = queue.enqueue(spec())
         queue.lease("w1")

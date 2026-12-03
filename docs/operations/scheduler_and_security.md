@@ -9,12 +9,12 @@
 | Supabase `pg_cron` | database only | free | cannot run the Python pipeline, SEC client or embeddings | rejected |
 | **GitHub Actions scheduled workflow** | yes: Supabase Postgres is reachable over TLS (`sslmode=verify-full`) with the `cii_worker` role; SEC, Supabase Storage, Qdrant Cloud and the IIT endpoints are internet services | free within the account's Actions minutes; never billed when the spending limit is $0 | runs only from `main`; may start late under load | **chosen** |
 
-**Not yet verified.** Several things will only be proven by the first real run:
+**Confirmed by the first scheduled run (after activation).** Several things can only be measured on GitHub's runners:
 * that a GitHub-hosted runner can reach each service: database, storage, Qdrant and the IIT embedding endpoint;
 * how long a full run takes;
 * the minutes it uses.
 
-If the IIT embedding endpoint refuses GitHub runners, index builds fail. The run then reports them as failed (`partial`), and monitoring and ingestion still work.
+If the IIT embedding endpoint refuses GitHub runners, index builds fail. The new filings then stay outstanding and the run reports `partial`, while monitoring and ingestion still work.
 
 ## Cost
 
@@ -35,19 +35,26 @@ Create the environment **`production-monitor`** (Settings → Environments):
 |---|---|
 | `CII_WORKER_DATABASE_URL` | the `cii_worker` role: catalogue, jobs, documents and facts writes (least privilege for this work; never the migrator or a superuser) |
 | `CII_DATABASE_SSL_ROOT_CERT_PEM` | database CA (written to a private file at run time) |
-| `CII_SESSION_HMAC_KEY` | any 64-character value; required by settings validation, not used by the monitor |
 | `CII_SEC_USER_AGENT_ORG`, `CII_SEC_USER_AGENT_EMAIL` | SEC fair-access contact |
 | `CII_OBJECT_STORE_ENDPOINT_URL`, `CII_OBJECT_STORE_REGION`, `CII_OBJECT_STORE_BUCKET`, `CII_OBJECT_STORE_ACCESS_KEY_ID`, `CII_OBJECT_STORE_SECRET_ACCESS_KEY` | Supabase Storage (artifact snapshots). The Supabase S3 keys are project-wide: a limitation, documented. |
 | `CII_QDRANT_URL`, `CII_QDRANT_API_KEY` | serving index (incremental builds only). Writes are also gated by `CII_QDRANT_WRITE_AUTHORIZED_COLLECTION=cii_prod_c2_v1_e2`, which the workflow sets. |
 | `CII_IIT_EMBEDDING_BASE_URL`, `CII_IIT_EMBEDDING_API_KEY`, `CII_IIT_EMBEDDING_CA_BUNDLE_PEM` | embeddings for new chunks |
 
-**Controls in the workflow:**
+**Controls in the workflow** (pinned by `tests/unit/deploy/test_daily_monitor_workflow.py`):
 * triggers are `schedule` and `workflow_dispatch` only, with no `pull_request`;
+* the job runs only on `main`, in the protected environment;
 * `permissions: contents: read`;
 * `concurrency: daily-sec-monitor`;
 * `timeout-minutes: 150`.
 
-Secrets are passed as environment variables and are never echoed. CA bundles become `0600` files in the runner's temporary directory, and the runner is discarded after the job.
+How secrets are handled:
+* Secrets are **never set at job level**. Only two steps receive them: the step that writes the CA bundles (the two `*_PEM` secrets) and the step that runs the monitor.
+* Checkout, Python setup, the locked dependency installation and the artifact upload run without them.
+* The presence check sees only booleans (whether each secret is set).
+* No value is echoed. CA bundles become `0600` files in the runner's temporary directory, and the runner is discarded after the job.
+* Manual-run inputs reach the shell only as environment variables; `max_issuers` must be a whole number.
+
+**Recommended hardening (owner):** pin `actions/checkout`, `actions/setup-python` and `actions/upload-artifact` to full commit SHAs in both workflows. The repository's CI pins them by major tag today, and this workflow follows that convention. None of these actions receives a secret.
 
 ## Disable and re-enable
 
@@ -56,6 +63,6 @@ Secrets are passed as environment variables and are never echoed. CA bundles bec
 
 ## Monitoring and alerting
 
-* A failed or partial run makes the workflow run fail (non-zero exit code). GitHub then e-mails the workflow's last editor and repository watchers, depending on their notification settings.
+* A failed or partial run makes the workflow run fail (non-zero exit code). GitHub then e-mails the workflow's last editor and repository watchers, depending on their notification settings. A day with nothing selected (an empty catalogue or the wrong database) is a failed run, never a success.
 * The step summary and the 90-day artifact keep each run's report.
 * Within CII, the System & data status page and each answer's availability notice show the last successful check per issuer. An issuer not checked for over 48 hours stays visibly overdue.
