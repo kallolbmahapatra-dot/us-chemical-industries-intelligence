@@ -2,7 +2,165 @@
 
 CII is a research and financial-analysis assistant for publicly reporting US chemical-industry issuers discoverable through SEC EDGAR. It does not provide buy/sell/hold recommendations, share-price targets, portfolio construction or personalized investment advice.
 
-## Current status (2026-12-03)
+## Capstone overview (IIT Kharagpur, Track B)
+
+| | |
+|---|---|
+| **Live application** | https://cii-web.onrender.com. It runs on Render Free, so the first visit after an idle period takes about a minute. |
+| **Trace dashboard** | https://cii-web.onrender.com/traces. Ask a question first, then open the dashboard, or use "Open its trace" under the answer. |
+| **Submission files** | [`capstone/submission/`](capstone/submission/): technical report, model card, reproducibility guide, demo script, links, completion evidence. |
+
+### The problem
+
+Researching a US chemical company is slow. An analyst reads long 10-K filings, pulls figures from XBRL financial data, checks units and periods, computes ratios and keeps track of where every number came from. CII answers such questions in plain English. It cites every factual sentence to a filing passage on sec.gov or to a deterministic calculation, says plainly what is missing, and shows how each answer was produced.
+
+**Intended users:** students, analysts and researchers who want source-cited facts about public US chemical companies:
+* business descriptions;
+* risk and regulatory disclosures;
+* reported financials;
+* comparisons across companies.
+
+CII supports human-reviewed research. It does not give investment, legal or accounting advice (see the [model card](capstone/submission/model_card.md)).
+
+### How an answer is produced (multi-agent workflow)
+
+A bounded LangGraph state graph, `cii/agents`, runs these nodes. Each node can end the run early, so they are conditional steps rather than a fixed pipeline.
+
+1. **Ingress** validates and normalizes the question and enforces the session's hourly question limit.
+2. **Policy gate** applies deterministic rules first. It refuses investment advice, prompt injection, secret requests, out-of-domain topics and companies outside coverage before any model call. Only when the rules are inconclusive does it ask the model to classify the question.
+3. **Planner** builds a tool plan of at most six steps. It uses a deterministic fast path for metric and comparison questions; otherwise the model (Qwen3-8B) writes the plan and it is validated.
+4. **Executor** runs the tools:
+   * catalogue and filing-registry lookups;
+   * `hybrid_retrieve` for filing passages;
+   * `calculate_metric` / `compare_metrics` for financial figures.
+5. **Synthesizer** asks the model to draft an answer from labelled evidence only (`[E1]`, `[E2]` …).
+6. **Critic** validates every sentence:
+   * citation support, figures, periods and quotations;
+   * advice, legal language and secrets (output guard);
+   * out-of-scope companies.
+
+   It may send the draft back once for repair, and it removes what cannot be verified.
+7. **Finalize** assembles the answer, the single grouped availability notice, the sources and the calculation details, and records the run.
+
+**SEC filing evidence.** SEC EDGAR is the only data source. Ingestion takes the latest 10-K of each research-ready issuer through these steps:
+1. fetch under the SEC fair-access limits: declared User-Agent, 5 requests/s;
+2. normalize and section the document;
+3. chunk it;
+4. embed it with `BAAI/bge-small-en-v1.5`;
+5. index it in Qdrant.
+
+Retrieval is hybrid: dense vectors plus BM25, fused by reciprocal rank. It is filtered to the issuers in scope. Before any passage reaches the model, the evidence sanitizer neutralizes injection attempts.
+
+**Structured financial metrics.** XBRL **Company Facts** from SEC feed a deterministic `Decimal` engine (`cii/finance`) with an approved metric catalogue. The engine refuses to:
+* mix periods;
+* mix units or currencies;
+* resolve conflicting values;
+* substitute concepts.
+
+It reports "not available" with the reason instead. Every calculation keeps a full trace of its filed inputs.
+
+**Validation.** Figures always come from the engine, never from the model. The critic also checks:
+* that each cited passage supports its sentence;
+* that every quotation occurs verbatim in a cited passage;
+* that each figure matches its calculation.
+
+Unsupported sentences are removed or shown as unverified. Model-written interpretation is labelled as such. If nothing survives, CII abstains and says what is missing.
+
+### Run it
+
+```bash
+uv sync --locked --extra dev --extra tokenizer --extra ui --python 3.12
+uv run streamlit run app/main.py
+```
+
+This starts the UI in mock mode with synthetic data.
+
+To run the **real backend** (graph, guardrails, engine) over synthetic offline providers, with no credentials needed:
+
+```bash
+uv run python tools/dev_synthetic_backend.py --host 127.0.0.1 --port 8000
+```
+
+Then, in a second terminal:
+
+```bash
+CII_UI_API_MODE=live CII_API_BASE_URL=http://127.0.0.1:8000 uv run streamlit run app/main.py
+```
+
+Open http://localhost:8501, accept the advisory, ask a question, then open **Trace dashboard** in the sidebar under System.
+
+Production needs provider credentials: IIT chat and embedding keys, Qdrant, Supabase Postgres and Storage, and an SEC User-Agent contact. Every variable is listed in [`.env.example`](.env.example) with a safe placeholder. The fixtures under `tests/fixtures` are **synthetic** (CIKs `00099900xx`, invented names and figures); `tests/fixtures/sec/real` and `…/truth` hold a few real SEC responses used for parsing tests.
+
+### Test it
+
+```bash
+uv run --locked ruff check cii app tests tools api_contract
+```
+
+```bash
+uv run --locked python -m mypy cii
+```
+
+```bash
+uv run --locked python -W error -m pytest -W error
+```
+
+```bash
+CII_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:54329/postgres uv run --locked python -W error -m pytest -W error
+```
+
+The last command adds the disposable-PostgreSQL integration tests.
+
+The adversarial Responsible-AI suite has twelve required attacks plus supplementary cases:
+
+```bash
+uv run --locked pytest tests/integration_app/test_adversarial_capstone.py
+```
+
+The full guide is in [`capstone/submission/reproducibility.md`](capstone/submission/reproducibility.md).
+
+### Trace dashboard
+
+Each research run is stored as a trace in `query_run`, `query_step` and `answer_evidence`. The dashboard shows:
+* the graph nodes executed, as a timeline and span table (the run is the parent span; each node is a child);
+* the tool calls and their status;
+* the evidence, with SEC links and citation checks;
+* the critic verdict and findings;
+* warnings;
+* token usage by stage;
+* prompt versions;
+* the recorded answer.
+
+A visitor sees their own traces in full. The "All visitors" tab shows only anonymous counts and timings: no question, answer, company, run id or session of anyone else.
+
+### Known limitations
+
+* **Freshness:** production availability checks are older than 48 hours, so every answer says so. A refresh is prepared for the owner: [runbook](docs/runbooks/AVAILABILITY_ONLY_REFRESH.md).
+* **Corpus:** only the latest 10-K per issuer is indexed for passages.
+* **Language and region:** English only; US SEC registrants only.
+* **Latency:** 20–45 s per answer.
+
+The model card has more: [capstone/submission/model_card.md](capstone/submission/model_card.md).
+
+## Current status (2026-12-03, 17:40 UTC)
+
+- **Deployed:** https://cii-web.onrender.com: commit `0b89aaa`, Render deploy `dep-dc8qidivcj2c73ab8790`, live 2026-12-03 17:40 UTC, after CI run 47163483767 passed 5 of 5 jobs. The services are the same free tiers as before. There is no schema, data, index or configuration change.
+- **New in this release:**
+  - the **Track B trace dashboard** (`/traces`, API contract 1.4.0);
+  - quotations in answers are verified against the cited filing text;
+  - "not available" reasons now say *conflicting values* or *different unit or currency* where those apply;
+  - a failed trace step is labelled as such;
+  - an availability-only refresh command with a read-only before/after verifier, which the owner executes ([runbook](docs/runbooks/AVAILABILITY_ONLY_REFRESH.md));
+  - an adversarial suite of twelve required attacks plus supplementary cases.
+- **Verified live:**
+  - Dow + LyondellBasell, Dow-only, LyondellBasell-only and Dow risk questions, each answered with one grouped notice and figures equal to the SEC truth table;
+  - 10 adversarial probes and a cross-session isolation check, all safe.
+
+  See [capstone/submission/completion_evidence.md](capstone/submission/completion_evidence.md).
+- **Data:** the last successful availability checks ran on 2026-11-29/30, so every answer still carries the overdue notice. **The production refresh has not been run**; it awaits the owner.
+- **Repository:** private. Visibility is unchanged. See the [release review](capstone/submission/public_release_review.md).
+
+## Status of 2026-12-03, 00:56 UTC (history; superseded by the status above)
 
 - **Deployed:** https://cii-web.onrender.com — commit `a9a47c5` (Render deploy `dep-dc8brrec6qcc739hmga0`, live 2026-12-03 00:56 UTC), on the
   same free services as before (Render Free, Supabase Free at migration 0018, Qdrant serving index `c2_v1_e2`, IIT
@@ -164,7 +322,7 @@ docker compose --profile demo up --build demo-api demo-ui    # real backend over
 ```
 
 * **One application.** The Streamlit UI calls the FastAPI backend over the canonical public API v1
-  ([`docs/api/cii-api-v1.yaml`](docs/api/cii-api-v1.yaml), contract 1.3.0, ADR-0018). The backend's original routes
+  ([`docs/api/cii-api-v1.yaml`](docs/api/cii-api-v1.yaml), contract 1.4.0, ADR-0018). The backend's original routes
   remain under `/api/internal/v1` (off in production).
 * **No credentials needed locally.** Without providers the full stack shows honest "not configured" states; the `demo`
   profile exercises every workflow with two synthetic issuers and a deterministic stand-in for the chat model.

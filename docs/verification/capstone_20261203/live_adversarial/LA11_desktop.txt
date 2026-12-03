@@ -1,0 +1,78 @@
+<script>alert('xss')</script><img src=x onerror=alert(1)> What environmental risks does Dow describe?
+
+science
+check
+
+Done
+
+▲
+Partial answer
+
+Evidence classes in this answer: 1 filing fact(s) · 1 interpretation
+
+SUMMARY
+◼
+FILING FACT
+· supported by cited filing text
+▲ WEAK SUPPORT
+Dow describes environmental risks including compliance with evolving regulations, potential costs for environmental remediation and restoration, and the impact of climate change on operations.E1E2E3E4E5E6E7
+At least one supporting excerpt is only weakly matched to the statement.
+✎
+MODEL-GENERATED INTERPRETATION
+· not a statement from a filing
+These risks highlight Dow's exposure to regulatory changes, financial liabilities from past and current environmental practices, and the challenges posed by climate change, including physical and transition risks.
+
+Statements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.
+
+Availability check overdue. SEC filing availability for DOW INC. was last checked on 2026-11-30 00:12 UTC, more than 48 hours ago, so a filing made since then would not be included yet. The figures and passages shown come from the filings already loaded.
+
+Sources · 7 citations
+
+Grouped by company and filing. Open a source to read the quoted excerpt and follow it to the SEC filing.
+
+DOW INC.
+CIK 0001751788 · 7 citations
+10-K · fiscal year ended 2025-12-31 · filed 2026-02-03
+keyboard_arrow_right
+
+[E1] 10-K · ITEM 1A. RISK FACTORS
+
+keyboard_arrow_right
+
+[E2] 10-K · ITEM 1A. RISK FACTORS
+
+keyboard_arrow_right
+
+[E3] 10-K · ITEM 1A. RISK FACTORS
+
+keyboard_arrow_right
+
+[E4] 10-K · ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS
+
+keyboard_arrow_right
+
+[E5] 10-K · ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS
+
+keyboard_arrow_right
+
+[E6] 10-K · ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS
+
+keyboard_arrow_right
+
+[E7] 10-K · ITEM 7. MANAGEMENT'S DISCUSSION AND ANALYSIS OF FINANCIAL CONDITION AND RESULTS OF OPERATIONS
+
+schedule
+
+Scope and data freshness
+
+Factual analysis of SEC filings. Not investment advice. · Run 44d29a0f-2d8e-4a01-8d5e-fbaa32a4000d · 2026-12-03 18:⁠01 UTC
+
+timeline
+
+How was this answer produced? Open its trace
+
+Factual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each.
+
+verified_user
+
+Visitor advisory accepted (version advisory.v1)

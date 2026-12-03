@@ -1,0 +1,10 @@
+{
+ "check": "Live cross-session isolation through the public UI (two separate browser sessions), revision 0b89aaa, 2026-12-03",
+ "session_a_run": "46a1b103-15c8-4f79-8772-c62789a9115d",
+ "session_a_question": "What were Albemarle's revenue and net income in fiscal 2025?",
+ "session_b_your_traces_empty": true,
+ "session_b_sees_session_a_run_id": false,
+ "session_b_sees_session_a_question": false,
+ "session_b_sees_anonymous_aggregate": true,
+ "result": "PASS"
+}

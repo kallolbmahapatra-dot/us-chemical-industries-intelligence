@@ -1,0 +1,107 @@
+refresh
+
+Refresh
+
+Trace dashboard
+
+How each answer was produced: the agent steps, tool calls, evidence, validation and model usage of every research run, from the records the backend stores.
+
+●
+Live data
+•
+as of 2026-12-03 17:11 UTC
+account_tree
+
+How a research run flows (the agent graph)
+
+Your traces
+
+All visitors (anonymous)
+
+Trace
+
+list
+
+All 1 trace of this session
+
+Trace fe8f47fa-0b49-41d8-afc0-fd11965d30d2
+•
+completed
+•
+Model Qwen/Qwen3-8B
+•
+Latency 29.0 s
+•
+9 steps · 2 tool calls
+•
+Tokens 2,050 in / 265 out
+•
+Plan: deterministic fast path
+
+Question: What were Dow's revenue and net income in fiscal 2025?
+
+Intent financial_metric · Policy allow · Graph cii-research-graph.v1 · Prompt strategy P1 · Index none (no retrieval in this run) · Repairs 1 · Companies DOW INC.
+
+1 · Execution timeline (span hierarchy)
+
+Each bar is one graph node of this run, in execution order: the run is the parent span and every node span is its child; tool calls are listed inside the node that made them. Red = a step that did not succeed.
+
+0
+2,000
+4,000
+6,000
+8,000
+10,000
+12,000
+14,000
+16,000
+18,000
+20,000
+22,000
+24,000
+26,000
+28,000
+30,000
+32,000
+Milliseconds from the first step
+1. ingress
+2. policy_gate
+3. planner
+4. executor
+5. synthesizer
+6. critic
+7. synthesizer
+8. critic
+9. finalize
+3.0 s
+0 ms
+1 ms
+304 ms
+3.6 s
+8.8 s
+2.7 s
+10.2 s
+0 ms
+2 · Tool calls
+
+Planned steps: s1 calculate_metric → s2 calculate_metric
+
+3 · Evidence and provenance
+4 · Validation and model usage
+•
+Critic verdict: pass
+Citation issue CITATION_MISSING
+period_missing:⁠E1
+period_missing:⁠E2
+Warning CONCEPT_VARIANT_USED: The issuer used a different XBRL element for this concept (us-gaap:⁠ProfitLoss); see the trace.
+Warning STALE_AVAILABILITY: SEC filing availability for DOW INC. was last checked on 2026-11-30 00:⁠12 UTC, more than 48 hours ago, so a filing made since then would not be included yet. The figures and passages shown come from the filings already loaded.
+
+Prompt versions: system system.base@v1#91308c193323553d985f4f844654f5e8e61383ea00890, refusal refusal.templates@v1#3a977027bcc80254d88af9b52ea3928be935ff4, synthesis synthesis.P1@v1#92738663682cb8ad6cd87d115983fcd5afc6639982a5, synthesis_repair synthesis.repair@v1#99d6446ff4d2389ec69e8bcd1c56737387305464
+
+5 · Final answer
+article
+
+Answer as recorded
+
+Factual analysis of SEC filings. Not investment advice. Source: SEC EDGAR filings.
+Data: live · generated 2026-12-03 17:11 UTC
