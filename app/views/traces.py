@@ -35,7 +35,7 @@ STATUS_KIND = {
 }
 NODE_COLOR = {
     "ingress": "#8a94a6", "policy_gate": "#6c5dd3", "planner": "#257de0", "executor": "#0f9d8a",
-    "synthesizer": "#e07b25", "critic": "#c2410c", "finalize": "#566477",
+    "synthesizer": "#e07b25", "critic": "#3d5a80", "finalize": "#566477",
 }
 FAILED_COLOR = "#d93025"
 
@@ -63,7 +63,8 @@ def _timeline(detail) -> alt.LayerChart:  # type: ignore[no-untyped-def]
         failed = span.status != "succeeded"
         rows.append({
             "span": label, "start": span.offset_ms, "end": span.offset_ms + max(float(span.duration_ms), sliver),
-            "duration": _ms(span.duration_ms), "status": span.status, "node": span.node,
+            "duration": _ms(span.duration_ms) + (f" · {span.status.replace('_', ' ')}" if failed else ""),
+            "status": span.status, "node": span.node,
             "color": FAILED_COLOR if failed else NODE_COLOR.get(span.node, "#257de0"),
             "tools": ", ".join(f"{t.tool} ({t.status}, {_ms(t.duration_ms)})" for t in span.tool_calls) or "—",
             "llm": span.llm_calls,
@@ -126,7 +127,7 @@ def _render_detail(detail) -> None:  # type: ignore[no-untyped-def]
     st.markdown("##### 1 · Execution timeline (span hierarchy)")
     st.caption(
         "Each bar is one graph node of this run, in execution order: the run is the parent span and every node "
-        "span is its child; tool calls are listed inside the node that made them. Red = a step that did not succeed."
+        "span is its child; tool calls are listed inside the node that made them. A step that did not succeed is red and labelled with its status."
     )
     if detail.spans:
         st.altair_chart(_timeline(detail), width="stretch", key="cii-trace-timeline")
