@@ -64,3 +64,14 @@ After PR #65 merged into `main` (`f3b5d49`, 21:29 UTC), the documents were broug
 | `capstone/submission/demo/demo_evidence.md`, `demo_script.md` | exact Drive steps; final-build procedure; the recorder's heading-contrast fix (the MP4 is unchanged) | — | "pending" wording | SHA-256 re-verified |
 | `capstone/submission/model_card.md`, `reproducibility.md`, `submission_links.md`, `completion_evidence.md`, `final_execution_report.md`, `README.md` | final revision, CI, deploy, clean checkout, live runs, owner actions | — | superseded statuses replaced; history kept where it was dated | this session's logs, CI and Render API |
 | `tests/integration_app/test_adversarial_capstone.py` | the four numeric "fabricated figure never appears" checks search the run with random identifiers masked (`figures_of`) | — | a random calculation id (`4f205509-…`) contained "550" and failed `test_r08` once in CI run 47217770934 (PostgreSQL 17); the check itself is unchanged in strength | 19 of 19, three consecutive local runs |
+
+## Update of 4 December 2026 (owner addendum)
+
+| File | What changed | Why |
+|---|---|---|
+| `docs/decisions/ADR-0021-daily-sec-monitor-20261203.md` | status **ACCEPTED — OWNER APPROVED** (4 December 2026); status history kept; owner acceptance record with a decision-by-decision review (decision 4 recorded as a conflict with the sealed G §6 corpus plan, owner-accepted) | the owner's explicit approval |
+| `docs/operations/scheduler_and_security.md`, `daily_sec_monitoring.md`, `capstone/submission/model_card.md`, `reproducibility.md` | the owner's approved wording for the monitor, plus a separate operational status (not operational yet) | approval is not evidence of execution |
+| `docs/runbooks/AVAILABILITY_ONLY_REFRESH.md` | re-check of 23:14 UTC: refresh blocked from the automation container; data still overdue | the owner asked for a manual refresh |
+| `docs/verification/final_execution_20261203/production_readonly/snapshot_20261203T2314Z.json`, `compare_postdeploy_to_20261203T2314Z.*` (new) | read-only state and comparison: safety PASS, refresh NONE | evidence for the above |
+| `capstone/report/technical_report.html`, `submission_guide.html` and the rebuilt PDFs | monitor status (approved, scheduled, not yet operational); refresh status | consistency; still a pre-final draft |
+| `capstone/submission/final_execution_report.md`, `completion_evidence.md`, `submission_links.md`, `submission_guide.md` | dated update sections; earlier wording kept and marked as superseded where it changed | history preserved |

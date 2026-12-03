@@ -134,6 +134,12 @@ The availability refresh is an owner operation: `docs/runbooks/AVAILABILITY_ONLY
 
 ## 7. Daily SEC monitoring (scheduled job)
 
+**Status (4 December 2026, ADR-0021 accepted, owner approved):** The project owner has approved proceeding with ADR-0021 and the daily SEC monitoring implementation. The monitoring workflow is included in the application repository and configured for daily execution at 06:00 IST. Its implementation and automated test coverage have been validated through the recorded CI results. Production execution evidence, including the first successful scheduled run and issuer processing results, is recorded separately as operational evidence.
+
+Operational status (last checked 2026-12-03, 23:10 UTC): **not operational yet**. The `production-monitor` environment and its 13 secrets are not configured; no dry run, limited run or successful scheduled production run has been demonstrated; availability data is overdue (last successful check 2026-11-30 00:22 UTC).
+
+*Status as recorded on 3 December, kept for history:*
+
 **Status (2026-12-03, 22:00 UTC):** **implemented, tested, merged into `main` (PR #65, `f3b5d49`) and scheduled.** GitHub starts it at 00:30 UTC daily. It writes to production only once the owner creates the `production-monitor` environment with its 13 secrets (`uv run --locked python tools/setup_production_monitor_env.py --apply`, which copies them from the Render service without displaying them); until then each run stops at its secrets check (exit 78) and writes nothing. No run has written to production yet. The details are in `docs/operations/`:
 * `daily_sec_monitoring.md`;
 * `conditional_filing_processing.md`;
