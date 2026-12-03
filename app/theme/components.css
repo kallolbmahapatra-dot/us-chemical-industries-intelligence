@@ -227,6 +227,8 @@
   .cii-metrics td::before, .cii-stack td::before { content: attr(data-label); flex: 0 1 auto; text-align: left; font-weight: 600; font-style: normal; font-size: 0.8rem; color: var(--cii-muted); }
   .cii-metrics .cii-basis { display: inline-block; margin: 0 0 0 0.35rem; }
   .cii-stack td.cii-nowrap { white-space: normal; }
+  /* the trace's input labels are short and fixed: keep them whole beside a long XBRL concept */
+  .cii-inputs td::before { flex: 0 0 auto; white-space: nowrap; }
   /* the key to the table stays under it */
   .cii-metrics, .cii-stack { display: flex; flex-direction: column; }
   .cii-table caption { display: block; order: 1; }
