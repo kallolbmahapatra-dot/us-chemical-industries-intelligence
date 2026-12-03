@@ -44,13 +44,13 @@ These were found during review. The video is kept unchanged, on the owner's inst
 2. About 5:10–5:45: the **All visitors** statistics are shown, then for roughly 15 seconds, while the page switches back to the assistant, the screen is blank under the previous caption.
 3. Twice, a caption stays on screen for a moment after the next page has opened (about 6:33 and 8:10).
 
-If the owner wants these corrected, the recorder can produce a new take. That requires the owner's explicit instruction, because the video is currently frozen.
+If the owner wants these corrected, the recorder can produce a new take. That requires the owner's explicit instruction, because the video is currently frozen. Item 1 is already fixed in the recorder (`record_demo.js` now sets the card headings to white, `color:#fff!important`), so a new take would not repeat it; **the existing MP4 was not re-recorded, re-encoded or replaced** (SHA-256 re-verified on 2026-12-03 at 21:45 UTC: `9ec4c6dd…cf74af`, unchanged since commit `e9b3878`).
 
 ## Hosting and access
 
 | Option (in the mandated order) | Result |
 |---|---|
-| 1. Normal GitHub commit | **Done.** 21.9 MiB is under GitHub's 50 MiB warning and 100 MiB limit. **However, the repository is private**, so the file is reachable only by signed-in users with access. |
+| 1. Normal GitHub commit | **Done** (on `main` since PR #65, merge `f3b5d49`). 21.9 MiB is under GitHub's 50 MiB warning and 100 MiB limit. **However, the repository is still private** (checked 2026-12-03 21:40 UTC: HTTP 404 signed out), so the file is reachable only by signed-in users with access. |
 | 2. GitHub Release asset or Git LFS | **Not suitable.** Assets and LFS objects of a private repository are equally private, so neither gives unauthenticated access. LFS would also add a pointer indirection with no benefit at this size. |
 | 3. Google Drive handoff | **BLOCKED: OWNER UPLOAD REQUIRED.** See below. |
 
@@ -58,10 +58,14 @@ If the owner wants these corrected, the recorder can produce a new take. That re
 
 ### Owner steps: Google Drive
 
-1. Download `capstone/submission/demo/cii_capstone_demo.mp4` from the repository (GitHub → file → **Download raw file**), or take it from a local clone.
-2. Upload it to Google Drive. Open it, choose **Share** → *General access* → **Anyone with the link** → **Viewer**, and copy the link.
-3. Open the link in a private or incognito window that is signed out. The video must play without a request-access prompt.
-4. Send the link. The submission guide, technical report (pages 1 and 12) and `submission_links.md` will then be updated, the report rebuilt and the access re-verified.
+1. **Download the MP4.** On GitHub, open `capstone/submission/demo/cii_capstone_demo.mp4` on branch `main` and click **Download raw file** (the ⤓ icon at the top right of the file view). Or, in a clone: `git pull` and take the file from that path. Check it: 22,922,381 bytes; `sha256sum` gives `9ec4c6dd3c6c454fbe9914a2f24702e5bcdab588e2ee7dbdd32ffe0fcddf74af` (on Windows: `certutil -hashfile cii_capstone_demo.mp4 SHA256`).
+2. **Upload.** Go to https://drive.google.com → **New** → **File upload** → choose the MP4. Wait until Drive finishes processing it (the thumbnail appears; a video can take a few minutes before it plays).
+3. **Share.** Right-click the file → **Share** → **Share**. Under *General access*, change *Restricted* to **Anyone with the link**, and set the role to **Viewer**. Click **Copy link**, then **Done**. The link looks like `https://drive.google.com/file/d/<id>/view?usp=sharing`.
+4. **Verify signed out.** Open the link in a private or incognito window where no Google account is signed in. The video must play with no "Request access" or sign-in prompt.
+5. **Send the link.** Then, in the repository:
+   1. put it in `capstone/report/links.json` as `"demo_video_url"`;
+   2. run `node capstone/report/build_report.js all --final` (with `NODE_PATH="$(npm root -g)"` if Playwright is installed globally). The final build refuses to run if the link is missing, is not a Google Drive link, or does not open signed out; if the repository does not open signed out; or if any placeholder wording ("pending", "TBD", "INSERT LINK", "TO BE UPDATED") remains. (The cloud environment that prepared this release cannot reach `drive.google.com` at all; there, after a person's signed-out browser check, the build is run with `--attest-signed-out=<link>` and it prints that the link was checked by a person, not by the build.) It removes the PRE-FINAL DRAFT marks and turns every video reference on report pages 1 and 12, the guide and the overview into the link;
+   3. update `capstone/submission/submission_links.md` and the guide's Markdown, then commit.
 
-If the repository is made public instead, the in-repository file becomes the public link and no Drive upload is needed:
-`https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/blob/<branch>/capstone/submission/demo/cii_capstone_demo.mp4`
+Once the repository is public, the in-repository file is a second public route to the same video:
+`https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/blob/main/capstone/submission/demo/cii_capstone_demo.mp4`

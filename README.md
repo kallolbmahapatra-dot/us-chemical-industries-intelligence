@@ -66,14 +66,16 @@ It reports "not available" with the reason instead. Every calculation keeps a fu
 
 Unsupported sentences are removed or shown as unverified. Model-written interpretation is labelled as such. If nothing survives, CII abstains and says what is missing.
 
-### Daily SEC monitoring (implemented and tested; activation pending)
+### Daily SEC monitoring (merged and scheduled; production secrets: owner)
 
-**Status:** **implemented and tested**: 42 offline scenario tests (the 24 required scenarios plus two independent reviews' cases), 4 PostgreSQL lock tests and 13 workflow checks. Scheduled runs start once the owner activates the schedule, and none has executed yet. Activation takes three steps:
-1. the change is merged into `main`;
-2. the owner adds the production secrets to the GitHub environment `production-monitor`;
-3. a first scheduled run is checked.
+**Status (2026-12-03, 22:00 UTC):** **implemented, tested, merged into `main` and scheduled.**
+* **Tests:** 48 offline scenario tests (the 24 required scenarios plus the cases of three independent reviews), 4 PostgreSQL lock tests, 13 workflow checks and 7 tests for the secrets helper.
+* **On `main`:** PR #65 (`f3b5d49`) and the final-review fixes in PR #66 (`59e2b23`). GitHub starts the workflow daily at 00:30 UTC.
+* **Not yet writing.** A run needs the 13 production secrets in the GitHub environment `production-monitor`. Only the owner can create them; this project's automation is refused on GitHub's environment and secret APIs. One command does it: `RENDER_API_KEY=… uv run --locked python tools/setup_production_monitor_env.py --apply`. It copies the values from the Render service without displaying them and restricts the environment to `main`.
+* **Until then** each scheduled run stops at its secrets check (exit 78) and writes nothing.
+* **No run has written to production yet.** The first run with secrets is the first full refresh, and its report and a before/after database comparison confirm it.
 
-Once active, a GitHub Actions workflow ([`.github/workflows/daily-sec-monitor.yml`](.github/workflows/daily-sec-monitor.yml)) runs `python -m cii.cli.daily_monitor` every day at **00:30 UTC (06:00 Asia/Kolkata)**:
+A GitHub Actions workflow ([`.github/workflows/daily-sec-monitor.yml`](.github/workflows/daily-sec-monitor.yml)) runs `python -m cii.cli.daily_monitor` every day at **00:30 UTC (06:00 Asia/Kolkata)**:
 
 ```text
 lock (one run at a time) → SEC check per issuer → change detection → conditional processing → validation → report
@@ -151,7 +153,7 @@ uv run --locked pytest tests/integration_app/test_adversarial_capstone.py
 The daily SEC monitor's scenarios run offline against a scripted SEC server (and its lock also against PostgreSQL):
 
 ```bash
-uv run --locked pytest tests/integration_app/test_daily_monitor.py tests/unit/deploy/test_daily_monitor_workflow.py tests/integration/test_daily_monitor_lock_pg.py
+uv run --locked pytest tests/integration_app/test_daily_monitor.py tests/unit/deploy/test_daily_monitor_workflow.py tests/unit/deploy/test_setup_production_monitor_env.py tests/integration/test_daily_monitor_lock_pg.py
 ```
 
 The full guide is in [`capstone/submission/reproducibility.md`](capstone/submission/reproducibility.md).
@@ -172,14 +174,34 @@ A visitor sees their own traces in full. The "All visitors" tab shows only anony
 
 ### Known limitations
 
-* **Freshness:** production availability checks are older than 48 hours, so every answer says so. A refresh is prepared for the owner: [runbook](docs/runbooks/AVAILABILITY_ONLY_REFRESH.md). The daily SEC monitor is built and tested; it keeps data fresh once the owner activates its schedule (see above).
+* **Freshness:** production availability checks are older than 48 hours (last successful check 2026-11-30 00:22 UTC), so every answer says so. The daily SEC monitor is scheduled and refreshes every eligible issuer on its first run with secrets (see above). A manual refresh is also prepared: [runbook](docs/runbooks/AVAILABILITY_ONLY_REFRESH.md).
 * **Corpus:** only the latest 10-K per issuer is indexed for passages.
 * **Language and region:** English only; US SEC registrants only.
 * **Latency:** 20–45 s per answer.
 
 The model card has more: [capstone/submission/model_card.md](capstone/submission/model_card.md).
 
-## Current status (2026-12-03, 17:40 UTC)
+## Current status (2026-12-03, 22:30 UTC)
+
+- **Deployed:** https://cii-web.onrender.com runs commit `59e2b23` (`59e2b231c6358fa75532538f4db152863b160660`, the merge of PR #66 into `main`).
+  - Render deploy `dep-dc8uamjrjlhs739cil00`, live 2026-12-03 21:58:04 UTC.
+  - CI run 47210371931 on that exact commit passed 5 of 5 jobs: PostgreSQL 16 and 17 6,809 passed each; unit 6,594 passed and 215 skipped; security and image passed.
+  - Health 200. Same free plan, auto-deploy off, no configuration, schema, data or index change.
+  - Rollback target: `dep-dc8qidivcj2c73ab8790` (`0b89aaa`).
+- **Merged into `main` today:**
+  - PR #65 (`f3b5d49`): the daily SEC monitor and the capstone deliverables;
+  - PR #66 (`59e2b23`): three final-review fixes to the monitor, the owner's secrets helper and the evidence.
+  - PRs #48 and #25 stay open: they are owner-gated and unrelated to this release (see the final execution report).
+- **Verified live after the deploy:** a Dow + LyondellBasell comparison, a LyondellBasell pretax margin with its calculation, a GAAP operating income question, an investment-advice refusal and a future-year abstention, on desktop and phone. Each answer opened its trace on the dashboard. Details and run ids: [capstone/submission/completion_evidence.md](capstone/submission/completion_evidence.md).
+- **Daily SEC monitor:** merged and scheduled for 00:30 UTC (06:00 Asia/Kolkata). It writes nothing until the owner adds its 13 environment secrets; see "Daily SEC monitoring" above.
+- **Data:** the last successful availability checks ran on 2026-11-29/30, so every answer still carries the overdue notice. No refresh has run since. It comes with the monitor's first run with secrets, or the owner-run [refresh](docs/runbooks/AVAILABILITY_ONLY_REFRESH.md).
+- **Repository:** private. The release review is clean and the owner authorized publication. The visibility switch was refused to this project's automation (repository settings are owner-only), so it is the owner's step ([release review](capstone/submission/public_release_review.md) §7).
+- **Capstone deliverables:** all in `capstone/submission/`.
+  - The 12-page `technical_report.pdf` is a **pre-final draft** until the Google Drive link of the demonstration video is added (`capstone/report/links.json`, then `node capstone/report/build_report.js all --final`).
+  - The video `capstone/submission/demo/cii_capstone_demo.mp4` (9 min 35 s) is unchanged.
+  - Start with the [submission guide](capstone/submission/submission_guide.md) and the [final execution report](capstone/submission/final_execution_report.md).
+
+## Status of 2026-12-03, 17:40 UTC (history; superseded by the status above)
 
 - **Deployed:** https://cii-web.onrender.com: commit `0b89aaa`, Render deploy `dep-dc8qidivcj2c73ab8790`, live 2026-12-03 17:40 UTC, after CI run 47163483767 passed 5 of 5 jobs. The services are the same free tiers as before. There is no schema, data, index or configuration change.
 - **New in this release:**

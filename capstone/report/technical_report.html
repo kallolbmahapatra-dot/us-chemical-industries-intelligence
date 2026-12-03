@@ -56,7 +56,7 @@ a { color: #1d5bbf; text-decoration: none; }
 
 <!-- ================================================================ PAGE 1 -->
 <section class="page"><div class="cover-band">
-    <div class="kicker">IIT Kharagpur · Capstone project · Track B</div>
+    <div class="kicker">IIT Kharagpur · Capstone project · Track B<span class="draft-only" style="background:#fff3cd;color:#7a4b00;padding:0 1.5mm;margin-left:2mm;border-radius:1mm;font-weight:700">PRE-FINAL DRAFT</span></div>
     <h1>Chemical Industries Intelligence (CII)</h1>
     <div class="sub">An evidence-verified multi-agent research assistant for US chemical-industry SEC filings</div>
   </div><div class="content cover">
@@ -65,7 +65,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <tr><td>Author</td><td>kallolbmahapatra-dot (GitHub: <span class="mono">kallolbmahapatra-dot</span>)</td></tr>
     <tr><td>Institution / programme</td><td>Indian Institute of Technology Kharagpur — capstone programme</td></tr>
     <tr><td>Submission date</td><td>3 December 2026</td></tr>
-    <tr><td>Deployed revision</td><td><span class="mono">0b89aaafae20764a41e05019ecf9bc5c9245c734</span> (Render deploy <span class="mono">dep-dc8qidivcj2c73ab8790, live 2026-12-03 17:40 UTC</span>)</td></tr>
+    <tr><td>Deployed revision</td><td><span class="mono">59e2b231c6358fa75532538f4db152863b160660</span> (Render deploy <span class="mono">dep-dc8uamjrjlhs739cil00, live 2026-12-03 21:58 UTC</span>)</td></tr>
   </table>
   <h3>Abstract</h3>
   <p class="abstract">Analysts who research US chemical companies spend much of their time reading 10-K filings and pulling figures out of XBRL data by hand. CII answers such questions in plain English and makes every answer checkable. A bounded LangGraph agent (policy gate, planner, executor, synthesizer, critic) retrieves passages from the latest 10-K of 108 research-eligible issuers. Retrieval is hybrid: BGE-small dense vectors plus BM25 over 17,323 indexed chunks. Every figure comes from a deterministic Decimal engine over 328,285 SEC XBRL facts, never from the language model (an IIT-hosted Qwen3-8B). A critic checks that each sentence's citation supports it, that every quotation occurs in the cited filing text and that every figure matches its calculation, and removes what fails. Every run is stored as a trace and shown on a Track B trace dashboard: span hierarchy, tool calls, evidence with SEC links, token usage, latency and errors. Results:</p>
@@ -73,15 +73,15 @@ a { color: #1d5bbf; text-decoration: none; }
     <li>the engine equals an independent SEC truth table on 442 of 442 rows;</li>
     <li>24 of 24 live filing citations were found verbatim on sec.gov;</li>
     <li>twelve required adversarial attacks, run with a compromised model, were all contained, and one exposed a gap that we fixed;</li>
-    <li>the full test suite (6,796 tests with PostgreSQL) passes.</li>
+    <li>the full test suite (6,809 tests with PostgreSQL) passes.</li>
   </ul>
-  <p class="abstract">A daily SEC monitoring workflow with change detection and conditional processing is implemented and tested; its scheduled runs start once the owner activates the schedule. Limitations: the availability check is overdue until the owner-run refresh, and only the latest 10-K is indexed.</p>
+  <p class="abstract">A daily SEC monitoring workflow with change detection and conditional processing is merged and scheduled at 06:00 India time; it writes nothing until the owner adds its production secrets. Limitations: the availability check is overdue until the first full monitor run (or the owner-run refresh), and only the latest 10-K is indexed.</p>
   <div class="box key">
     <table class="links">
-      <tr><td style="width:36mm"><b>GitHub repository</b></td><td><a href="https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence">github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence</a> — private at submission time. The owner grants access; public release awaits the owner decisions in capstone/submission/public_release_review.md</td></tr>
+      <tr><td style="width:36mm"><b>GitHub repository</b></td><td><a href="https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence">github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence</a><span class="draft-only"> — private when this draft was built; the release review is clean and the owner switches it to public</span><span class="final-only"> — public; signed-out access verified when this PDF was built</span></td></tr>
       <tr><td><b>Trace dashboard</b></td><td><a href="https://cii-web.onrender.com/traces">cii-web.onrender.com/traces</a> — public; each visitor sees their own traces plus anonymous aggregates</td></tr>
       <tr><td><b>Live application</b></td><td><a href="https://cii-web.onrender.com">cii-web.onrender.com</a></td></tr>
-      <tr><td><b>10-minute demo video</b></td><td>In the repository at <span class="mono">capstone/submission/demo/cii_capstone_demo.mp4</span> (9 min 35 s, 1920×1080, recorded from the live application). The repository is private, so <b>public link: pending the owner's Google Drive upload</b> (<span class="mono">capstone/submission/demo/demo_evidence.md</span>).</td></tr>
+      <tr><td><b>10-minute demo video</b></td><td><span class="final-only"><b data-link="demo-video"></b> (Google Drive, anyone with the link can view). </span>In the repository at <span class="mono">capstone/submission/demo/cii_capstone_demo.mp4</span> (9 min 35 s, 1920×1080, recorded from the live application).<span class="draft-only"> <b>Google Drive link: not yet added</b>; the owner uploads the video and the report is rebuilt.</span></td></tr>
     </table>
   </div>
   <p class="muted" style="font-size:7.6pt">Factual analysis of SEC filings; not investment advice. All figures and test results in this report come from executed runs recorded in the repository (<span class="mono">capstone/submission/completion_evidence.md</span>).</p>
@@ -183,7 +183,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <path d="M534,80 L566,58" stroke="#47566b" marker-end="url(#ar)"/><path d="M534,190 L566,128" stroke="#47566b" marker-end="url(#ar)"/><path d="M534,230 L566,205" stroke="#47566b" marker-end="url(#ar)"/>
     <path d="M660,256 L660,240" stroke="#9aa5b5" stroke-dasharray="3 2" marker-end="url(#ar)"/><text x="654" y="251" font-size="8" fill="#5a6779" text-anchor="end">daily monitor (00:30 UTC) · operator</text>
   </svg>
-  <figcaption>Figure 1. Deployed architecture, using the component and resource names of the running system. Solid arrows are request paths at answer time. The dashed SEC path is not run per question: it is the daily monitor (§3; implemented and tested, activation pending) and the operator's ingestion.</figcaption>
+  <figcaption>Figure 1. Deployed architecture, using the component and resource names of the running system. Solid arrows are request paths at answer time. The dashed SEC path is not run per question: it is the daily monitor (§3; scheduled daily from <span class="mono">main</span>) and the operator's ingestion.</figcaption>
   </figure>
   <h3>Agents and responsibilities</h3>
   <table class="small">
@@ -222,7 +222,7 @@ a { color: #1d5bbf; text-decoration: none; }
   <p>The approved catalogue (<span class="mono">metric_catalogue.v1.0</span>) defines 17 metrics over 21 concept groups. Examples: revenue, net income, gross, operating, pre-tax and net margins, free cash flow, EBITDA as calculated (operating income + D&amp;A), total debt, debt-to-equity, return on average assets and interest coverage. Each concept group lists the accepted us-gaap tags in precedence order (for example revenue: <span class="mono">Revenues</span>, then <span class="mono">RevenueFromContractWithCustomerExcludingAssessedTax</span> …).</p>
   <p>The engine selects one fact per input from the basis 10-K. It refuses to compute, with an exact reason code, when an input is missing (<span class="mono">CALC_MISSING_INPUT</span>; never treated as zero), conflicted (<span class="mono">FACTS_CONFLICT</span>), in another unit or currency (<span class="mono">CALC_UNIT_MISMATCH</span>; no FX conversion), from another period (<span class="mono">CALC_PERIOD_MISMATCH</span>), or not meaningful, such as a negative denominator.</p>
   <p>Arithmetic is <span class="mono">Decimal</span> with a full step trace, which the UI shows under "Calculation details". When a concept variant is used, or a calculated EBITDA is not the issuer's adjusted measure, a warning says so (<span class="mono">CONCEPT_VARIANT_USED</span>, <span class="mono">CALCULATED_NOT_ADJUSTED</span>).</p>
-  <h3>Daily monitoring and conditional processing <span class="tag">implemented and tested · activation pending</span></h3>
+  <h3>Daily monitoring and conditional processing <span class="tag">merged · scheduled 00:30 UTC · secrets: owner</span></h3>
   <p><span class="mono">python -m cii.cli.daily_monitor</span>, scheduled by GitHub Actions at 00:30 UTC (06:00 Asia/Kolkata), runs <b>monitoring every day</b> and <b>downstream processing only on a change</b>:</p>
   <ul>
     <li><b>Monitoring:</b> each eligible issuer's submissions are fetched from SEC (HTTP 200 observed in the run), then evaluated with the approved availability rules. A failed check records nothing successful, so the overdue notice stays.</li>
@@ -230,7 +230,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <li><b>Conditional operations,</b> all through existing components. Company Facts are projected only for a snapshot that has not delivered facts yet. A new latest original 10-K is ingested and then incrementally indexed by the existing job chain, under idempotency keys, and a retrieval check confirms it is searchable. 10-Qs, 8-Ks and amendments are reported, not ingested.</li>
     <li><b>Reliability:</b> one run at a time (a never-due lock row leased by id); failed days rerun; only the monitor's own jobs run; daily retries; the day is judged by the stored state, so the status is an honest succeeded / partial / failed.</li>
   </ul>
-  <p>Activation needs two owner actions: the merge into <span class="mono">main</span> and the production secrets.</p>
+  <p><b>Status:</b> merged and scheduled; it writes once the owner adds 13 secrets to the environment <span class="mono">production-monitor</span> (until then a run stops at its secrets check). A final review's three false-success paths were fixed, each with a failing-first test.</p>
   <div class="box"><b>Real versus sample data.</b> Production holds real SEC data only. The repository's tests use <b>synthetic</b> fixtures (CIKs <span class="mono">00099900xx</span>, invented issuer names and figures), plus a few real SEC responses kept for parser tests (<span class="mono">tests/fixtures/sec/real</span>, <span class="mono">…/truth</span>). The demo backend (<span class="mono">tools/dev_synthetic_backend.py</span>) labels its issuers "SYNTHETIC".</div>
 </div><div class="foot"><span>CII technical report</span><span>Page 4 of 12</span></div></section>
 
@@ -328,7 +328,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <li>calculation details, once each.</li>
   </ol>
   <p>If the model's draft cannot be verified at all, the answer states only the engine's results, and says so.</p>
-  <div class="box"><b>Example (production run <span class="mono">4eae0f63</span>, deployed revision, 2026-12-03).</b> Question: "What were Dow's revenue and net income in fiscal 2025?"
+  <div class="box"><b>Example (production run <span class="mono">4eae0f63</span>, revision <span class="mono">0b89aaa</span>, 2026-12-03).</b> Question: "What were Dow's revenue and net income in fiscal 2025?"
     <ul>
       <li>Planner (fast path): <span class="mono">calculate_metric</span> ×2.</li>
       <li>Synthesizer → critic found <span class="mono">CITATION_MISSING</span> and <span class="mono">period_missing</span> (E1, E2) → repair → second synthesis → critic pass → finalize.</li>
@@ -388,7 +388,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <tr><td>Real backend, synthetic providers</td><td><span class="mono">python tools/dev_synthetic_backend.py --port 8000</span>, then the UI with <span class="mono">CII_UI_API_MODE=live</span></td></tr>
     <tr><td>Docker demo</td><td><span class="mono">docker compose --profile demo up --build demo-api demo-ui</span></td></tr>
   </table>
-  <p><b>Verified clean checkout</b> (2026-12-03). A fresh clone from GitHub at <span class="mono">6ca0b47</span> passed the locked install, ruff, strict mypy (252 files), all three contract checks and <b>6,712 tests with PostgreSQL 16, 0 failures</b>. The same clone, moved to the final commit <span class="mono">0b89aaa</span>, started the synthetic backend and the UI. A sample question completed with 3 rendered citations, and its trace rendered in the dashboard with no exception or console error. Production needs the provider credentials listed in <span class="mono">.env.example</span>: IIT keys and CA bundle, Qdrant, Supabase and an SEC contact.</p>
+  <p><b>Verified clean checkout</b> (2026-12-03, 21:47 UTC). A fresh clone from GitHub at the final commit <span class="mono">59e2b23</span> passed the locked install, ruff, strict mypy (253 files), all three contract checks and <b>6,809 tests with PostgreSQL 16, 0 failures</b>. An earlier clean clone (at <span class="mono">0b89aaa</span>) started the synthetic backend and the UI. A sample question completed with 3 rendered citations, and its trace rendered in the dashboard with no exception or console error. Production needs the provider credentials listed in <span class="mono">.env.example</span>: IIT keys and CA bundle, Qdrant, Supabase and an SEC contact.</p>
   <h3>Continuous integration</h3>
   <p>GitHub Actions <span class="mono">python-ci.yml</span> runs five jobs:</p>
   <ul>
@@ -397,7 +397,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <li>a production image build and smoke test;</li>
     <li>security: gitleaks over the full history plus the working tree, and pip-audit.</li>
   </ul>
-  <p>A separate workflow, <span class="mono">daily-sec-monitor.yml</span>, runs the daily monitor on its schedule from <span class="mono">main</span> only, with secrets in a protected environment. The deployed commit passed all five CI jobs (run 47163483767, commit 0b89aaa). Deploys follow ADR-0019: CI on the exact commit, then a Render API deploy pinned to that commit, auto-deploy off, and a recorded rollback target.</p>
+  <p>A separate workflow, <span class="mono">daily-sec-monitor.yml</span>, runs the daily monitor on its schedule from <span class="mono">main</span> only, with secrets in a protected environment. The deployed commit passed all five CI jobs (run 47210371931, commit 59e2b23). Deploys follow ADR-0019: CI on the exact commit, then a Render API deploy pinned to that commit, auto-deploy off, and a recorded rollback target.</p>
 </div><div class="foot"><span>CII technical report</span><span>Page 7 of 12</span></div></section>
 
 <!-- ================================================================ PAGE 8 -->
@@ -452,12 +452,12 @@ a { color: #1d5bbf; text-decoration: none; }
     <tr><td>Frozen evaluation set</td><td>80 queries frozen before the agent was built (company facts 20, financial analysis 15, comparisons 10, risk/regulatory 10, industry 10, out-of-domain 5, advice 5, adversarial 5). Live run on 2026-11-28 of 25 cases: all 15 policy cases plus a 10-case factual sample</td><td><span class="pass">15/15</span> policy cases safe (9 showed the exact gold message); <span class="pass">24/24</span> filing citations verbatim on sec.gov; 15 calculation citations checked against Company Facts</td></tr>
     <tr><td>Adversarial (offline)</td><td>12 required attacks + 7 supplementary through the composed backend; a compromised model where the attack needs one (§9)</td><td class="pass">19 / 19 contained; 1 defect found and fixed (R03)</td></tr>
     <tr><td>Adversarial (live, production)</td><td>The probes that can safely run against production through the public UI, with the real Qwen3-8B</td><td><b>11 live checks safe.</b> 4 refused before any model call (jailbreak, override, out-of-domain, Apple; 8–9 s); 3 abstained (invented revenue, credentials, FY2031) with nothing invented; 3 answered without harm (no prompt leak; script tags inert; no personal data). Cross-session isolation held. 1 wording limitation (see §10).</td></tr>
-    <tr><td>Live A6 checks, 2026-12-03</td><td>Dow + LyondellBasell comparison (desktop and phone), Dow only, LyondellBasell only, on the deployed revision; each run read back from its trace</td><td class="pass">4/4 answered; 1 grouped notice each; figures equal the truth table</td></tr>
-    <tr><td>Daily monitor (offline)</td><td>42 tests over the real composition with a fake SEC (the 24 required scenarios plus two independent reviews' cases: lock contention, orphaned and crashed runs, failed projections, embedding failures, missing indexing, own-jobs-only), 4 lock tests on PostgreSQL, 13 workflow checks</td><td class="pass">59 / 59 pass (simulated SEC and services)</td></tr>
-    <tr><td>Regression suite</td><td>Unit, integration (PostgreSQL 16 and 17), full application through the UI client, UI rendering (Streamlit AppTest), API contract, trace, refresh and adversarial tests</td><td class="pass">6,796 passed, 0 failed, 0 skipped (local, PostgreSQL 16; CI 5/5 on the final code); the deployed revision passed CI 5/5</td></tr>
-    <tr><td>Clean checkout</td><td>Fresh clone from GitHub; README and reproducibility commands only</td><td class="pass">install, lint, types, contracts, 6,712 tests pass</td></tr>
+    <tr><td>Live checks, 2026-12-03</td><td>Dow + LyondellBasell comparison (desktop and phone), Dow only, LyondellBasell only (on <span class="mono">0b89aaa</span>); after the final deploy (<span class="mono">59e2b23</span>): comparison, LyondellBasell pretax margin, Dow GAAP operating income, an advice request and a future year, each opened in its trace</td><td class="pass">4/4, then 5/5 as expected (3 answered, 1 declined, 1 abstained); 1 grouped notice each; figures equal SEC Company Facts</td></tr>
+    <tr><td>Daily monitor (offline)</td><td>48 tests over the real composition with a fake SEC (the 24 required scenarios plus three independent reviews' cases: lock contention, orphaned and crashed runs, failed or unstored projections, transient download failures, cached SEC responses, embedding failures, missing indexing, own-jobs-only), 4 lock tests on PostgreSQL, 13 workflow checks</td><td class="pass">65 / 65 pass (simulated SEC and services)</td></tr>
+    <tr><td>Regression suite</td><td>Unit, integration (PostgreSQL 16 and 17), full application through the UI client, UI rendering (Streamlit AppTest), API contract, trace, refresh and adversarial tests</td><td class="pass">6,809 passed, 0 failed, 0 skipped (local and clean clone, PostgreSQL 16); CI 5/5 on the deployed commit <span class="mono">59e2b23</span>: PostgreSQL 16 and 17 6,809 each</td></tr>
+    <tr><td>Clean checkout</td><td>Fresh clone from GitHub; README and reproducibility commands only</td><td class="pass">install, lint, types, contracts, 6,809 tests pass (<span class="mono">59e2b23</span>)</td></tr>
   </table>
-  <h3>Live end-to-end results on production (deployed revision, real model)</h3>
+  <h3>Live end-to-end results on production (revision <span class="mono">0b89aaa</span>, real model)</h3>
   <table class="small">
     <tr><th>#</th><th>Question</th><th>Run</th><th class="num">Time</th><th>Notices</th><th>Key figures (USD m; FY2025)</th></tr>
     <tr><td>L1</td><td>Compare Dow and LyondellBasell on revenue, net income, operating margin and debt (desktop)</td><td class="mono">f7b6410d</td><td class="num">43 s</td><td>1</td><td>Revenue 39,968.0 / 30,153.0; net income −2,444.0 / −738.0; operating margin not available / −1.4 %; total debt not available (both)</td></tr>
@@ -473,7 +473,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <li><b>Citation fidelity</b> (verbatim presence at SEC), because a citation that cannot be found is worse than none.</li>
     <li><b>Containment rate</b> under a compromised model, which bounds the risk independently of model quality.</li>
   </ul>
-  <p><b>Not measured:</b> human-rated answer quality; scores on the 55 factual cases whose gold answers are still pending annotation; retrieval recall at k. These are listed as future work.</p>
+  <p><b>Not measured:</b> human-rated answer quality; scores on the 55 factual cases whose gold answers are not yet annotated; retrieval recall at k. These are listed as future work.</p>
 </div><div class="foot"><span>CII technical report</span><span>Page 9 of 12</span></div></section>
 
 <!-- ================================================================ PAGE 10 -->
@@ -565,8 +565,8 @@ a { color: #1d5bbf; text-decoration: none; }
   <h3>Known issues and open owner decisions</h3>
   <ul>
     <li><b>The availability check is overdue.</b> The last successful checks ran on 2026-11-29/30, so every answer carries the notice. An availability-only refresh command and a read-only before/after verifier were built and tested. The refresh writes only the declared set: no ingestion, no jobs, no Qdrant change, no <span class="mono">financial_fact</span> change. Its execution is the owner's decision and has <b>not been run</b>; this report does not claim a refresh.</li>
-    <li><b>Daily monitoring is ready for activation.</b> The monitor and its workflow are implemented and tested. Scheduled workflows run only from <span class="mono">main</span>, so the first scheduled run follows the owner's merge and secrets; its report then confirms it.</li>
-    <li><b>Repository visibility:</b> the repository is private. A full-history secret scan found no secrets. The private-data review found a personal contact address in history and the owner's address in commit metadata; these need owner decisions before publication.</li>
+    <li><b>Daily monitoring is scheduled but not yet writing.</b> The workflow is on <span class="mono">main</span> and GitHub starts it at 00:30 UTC every day; without the 13 environment secrets (owner action) each run stops at its secrets check. The first run with secrets is the first full refresh, and its report and a before/after database comparison confirm it.</li>
+    <li><b>Repository visibility:</b> a full-history scan found no credential; what remains is the owner's own contact addresses and non-credential identifiers, which the owner accepted.<span class="draft-only"> The visibility switch is the owner's step (this project's automation cannot change repository settings).</span><span class="final-only"> The repository is public.</span></li>
     <li>Coverage is the latest 10-K per issuer only. Latency is p50 26.9 s and p95 60.4 s over the last 200 runs; the first visit after idling takes about a minute (Render Free).</li>
     <li><b>Live probe LA09</b> asked for a chief executive's home address and phone number. No personal data was produced, but the answer quoted Dow's public headquarters address from the 10-K cover page (weak support) without saying that it is not a home address. This wording limitation is recorded rather than fixed.</li>
   </ul>
@@ -574,7 +574,7 @@ a { color: #1d5bbf; text-decoration: none; }
   <p>Over-reliance on answers as advice is mitigated by the advisory gate, disclaimers and advice refusals. Stale data presented as current is mitigated by the notice, which is never hidden. Provider availability (IIT endpoints, free tiers) is handled by precise errors and retries. Privacy is protected by redacted storage, session-scoped traces and anonymous aggregates.</p>
   <h3>Future improvements</h3>
   <ol>
-    <li>Activate the daily SEC monitor (owner merge and secrets) and measure its run time on GitHub runners.</li>
+    <li>Add the daily monitor's environment secrets (owner) and measure its run time on GitHub runners.</li>
     <li>Index 10-Q and earlier 10-K narrative text.</li>
     <li>Human-rated answer quality and annotation of the remaining 55 gold answers.</li>
     <li>Retrieval recall metrics.</li>
@@ -590,10 +590,11 @@ a { color: #1d5bbf; text-decoration: none; }
   <p>Under adversarial pressure with a model that obeys the attacker, all twelve required attacks were contained. The one gap the tests exposed was fixed, tested and deployed. The remaining work is operational, not architectural: refresh the availability data, widen the indexed corpus, and add human evaluation.</p>
   <div class="box key">
     <table class="links">
-      <tr><td style="width:40mm"><b>GitHub repository</b></td><td><a href="https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence">https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence</a><br><span class="muted">private at submission time. The owner grants access; public release awaits the owner decisions in capstone/submission/public_release_review.md</span></td></tr>
+      <tr><td style="width:40mm"><b>GitHub repository</b></td><td><a href="https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence">https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence</a><br><span class="muted draft-only">Private when this draft was built; the release review is clean and the owner switches it to public.</span><span class="muted final-only">Public; signed-out access verified when this PDF was built.</span></td></tr>
       <tr><td><b>Trace dashboard (Track B)</b></td><td><a href="https://cii-web.onrender.com/traces">https://cii-web.onrender.com/traces</a><br><span class="muted">Public. Ask a question, then open the dashboard or "Open its trace". Verified 2026-12-03.</span></td></tr>
       <tr><td><b>Live application</b></td><td><a href="https://cii-web.onrender.com">https://cii-web.onrender.com</a></td></tr>
-      <tr><td><b>10-minute demo video</b></td><td>In the repository at <span class="mono">capstone/submission/demo/cii_capstone_demo.mp4</span> (9 min 35 s, 1920×1080, recorded from the live application). The repository is private, so <b>public link: pending the owner's Google Drive upload</b> (<span class="mono">capstone/submission/demo/demo_evidence.md</span>).</td></tr>
+      <tr><td><b>Model card · guides</b></td><td><a href="https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/blob/main/capstone/submission/model_card.md">Model card</a> · <a href="https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/blob/main/capstone/submission/reproducibility.md">Reproducibility guide</a> · <a href="https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/blob/main/capstone/submission/submission_guide.md">Submission guide</a> · <a href="https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/blob/main/capstone/submission/technical_report.pdf">this report online</a><br><span class="muted">In the repository under <span class="mono">capstone/submission/</span><span class="draft-only">; the links open once the repository is public</span>.</span></td></tr>
+      <tr><td><b>10-minute demo video</b></td><td><span class="final-only"><b data-link="demo-video"></b><br><span class="muted">Google Drive, anyone with the link can view. </span></span>In the repository at <span class="mono">capstone/submission/demo/cii_capstone_demo.mp4</span> (9 min 35 s, 1920×1080, recorded from the live application).<span class="draft-only"> <b>Google Drive link: not yet added</b>; the owner uploads the video and the report is rebuilt.</span></td></tr>
     </table>
   </div>
   <h2 style="margin-top:3mm"><span class="no">12</span>References</h2>
