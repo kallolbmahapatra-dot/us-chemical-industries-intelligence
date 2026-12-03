@@ -12,6 +12,7 @@
 | Technical report (the file to upload) | `capstone/submission/technical_report.pdf` | In the repository; **pre-final draft** | 12 pages (`pdfinfo`), A4. Every changed page was rendered and inspected. Marked PRE-FINAL DRAFT until the Drive link is added. |
 | Submission guide | `capstone/submission/submission_guide.md` and `.pdf` | In the repository | 5 pages. The evaluator's map of every requirement to its link, file and evidence. |
 | Non-technical overview | `capstone/submission/project_overview_non_technical.md` and `.pdf` | In the repository | 7 pages. |
+| Question book | `capstone/submission/question_book.md` | In the repository (opens publicly once the repository is public) | Example questions by category with live run ids; how questions can be phrased; live paraphrase check of 4 December 2026 (2 of 3 answered fully, 1 partly; no figure invented). |
 | Daily SEC monitor | `.github/workflows/daily-sec-monitor.yml`, `docs/operations/` | **Approved (ADR-0021 accepted, 4 December 2026) and scheduled; not yet operational** (environment and secrets not configured; no successful production run yet) | On `main` since PR #65 (`f3b5d49`), with the PR #66 fixes (`59e2b23`). The cron is `30 0 * * *` (06:00 Asia/Kolkata). 72 tests pass. Until the owner adds the 13 secrets, each run stops at its secrets check and writes nothing. |
 
 ## How an examiner uses the trace dashboard

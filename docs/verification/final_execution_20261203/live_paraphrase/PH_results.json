@@ -1,0 +1,60 @@
+{
+ "label": "PH",
+ "phone": false,
+ "at": "2026-12-03T23:36:33.254Z",
+ "results": [
+  {
+   "id": "PH_q1",
+   "question": "How did $LYB and Dow Inc. compare on sales and net profit in their latest fiscal year?",
+   "run": "31b89930-bbdb-470e-9db2-02c990e0ac9e",
+   "seconds": 33,
+   "overflow": false,
+   "secLinks": [
+    "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/lyb-20251231.htm",
+    "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/0001489393-26-000012-index.html",
+    "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm",
+    "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html"
+   ],
+   "answerChars": 2879
+  },
+  {
+   "id": "PH_q2",
+   "question": "dow vs lyondellbasell revenue and net income fiscal 2025",
+   "run": "007b9bba-4396-4ac4-bbc4-4d075ed75fb6",
+   "seconds": 43,
+   "overflow": false,
+   "secLinks": [
+    "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/lyb-20251231.htm",
+    "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/0001489393-26-000012-index.html",
+    "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm",
+    "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html"
+   ],
+   "answerChars": 3610
+  },
+  {
+   "id": "PH_q3",
+   "question": "Which was more profitable in FY2025, Dow or LyondellBasell?",
+   "run": "4473b121-f22c-4ea7-958a-72bf7d3ba425",
+   "seconds": 53,
+   "overflow": false,
+   "secLinks": [
+    "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/lyb-20251231.htm",
+    "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/0001489393-26-000012-index.html",
+    "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm",
+    "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html"
+   ],
+   "answerChars": 7306
+  }
+ ],
+ "trace": {
+  "shown": true,
+  "runInTrace": true,
+  "chars": 2113,
+  "yourTracesListsOwnRuns": [
+   false,
+   false,
+   true
+  ]
+ },
+ "consoleErrors": []
+}
