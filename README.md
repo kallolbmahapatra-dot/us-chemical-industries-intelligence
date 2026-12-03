@@ -2,7 +2,28 @@
 
 CII is a research and financial-analysis assistant for publicly reporting US chemical-industry issuers discoverable through SEC EDGAR. It does not provide buy/sell/hold recommendations, share-price targets, portfolio construction or personalized investment advice.
 
-## Current status (2026-12-02)
+## Current status (2026-12-03)
+
+- **Deployed:** https://cii-web.onrender.com — commit `a9a47c5` (Render deploy `dep-dc8brrec6qcc739hmga0`, live 2026-12-03 00:56 UTC), on the
+  same free services as before (Render Free, Supabase Free at migration 0018, Qdrant serving index `c2_v1_e2`, IIT
+  Qwen3-8B and BGE embeddings). No paid resource; no production data, schema or index change.
+- **Remediation, UI rework and release (PRs #61–#63):**
+  - one availability notice per answer, naming each overdue issuer with its own check time;
+  - each calculated figure stated once;
+  - "debt" planned and answered (reported as not available where the filings lack it);
+  - a scheduled availability refresh now asks SEC before it records a check;
+  - answers laid out as summary → one notice → key-metrics table (units, Reported/Calculated, true minus sign; cards
+    on a phone) → missing evidence and caveats → sources by company and filing → calculation details once each.
+  - Verified live with the production model on desktop and phone; the Dow and LyondellBasell figures equal the SEC
+    truth table.
+- **Data:** last availability check 2026-11-30 00:22 UTC. Every answer says the 48-hour check is overdue. Running a
+  production refresh needs owner authorization
+  ([refresh investigation](docs/verification/remediation_20261203/03_AVAILABILITY_REFRESH.md)).
+- **Open owner decisions:** the production refresh and a zero-cost schedule for it; non-GAAP EBIT margin (not in the
+  approved catalogue); the 2026-12-02 decision papers (below).
+- **Report:** [remediation, UI rework and release package](docs/verification/remediation_20261203/README.md).
+
+## Status of 2026-12-02 (history; superseded by the status above)
 
 - **Deployed:** https://cii-web.onrender.com — commit `05524f6` (Render deploy `dep-dc89f5om7kps73dhovmg`, live
   2026-12-02 22:12 UTC), on the same services as on 2026-11-30 (below): Render Free, Supabase Free at migration 0018,
@@ -27,7 +48,7 @@ CII is a research and financial-analysis assistant for publicly reporting US che
   check is overdue.
 - **Report:** [functional remediation package](docs/verification/remediation_20261202/README.md).
 
-## Status of 2026-11-30 (history; superseded by the status above)
+## Status of 2026-11-30 (history; superseded by the statuses above)
 
 - **Deployed:** https://cii-web.onrender.com — Render Free (`cii-web`, one instance, manual deploys of
   `claude/zen-pascal-ay5u12`), Supabase Free (`cii-production`, migration 0018), Qdrant Cloud free tier
