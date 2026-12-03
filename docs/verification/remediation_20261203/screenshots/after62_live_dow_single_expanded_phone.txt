@@ -1,0 +1,161 @@
+CII Assistant
+
+Ask about US chemical companies' SEC filings. Every answer cites its source; uncertainty is shown, not hidden.
+
+Answering from
+ℹ
+All research-ready companies · 12
+tune
+
+Scope & filters
+
+expand_more
+add_comment
+
+New chat
+
+What was Dow's operating margin in fiscal 2025?
+
+check
+
+Done
+
+✓ Checking scope
+✓ Planning
+✓ Retrieving evidence
+✓ Calculating
+✓ Writing
+✓ Verifying citations
+
+✓
+Answered
+
+Evidence classes in this answer: 1 calculated · 2 missing evidence
+
+SUMMARY
+∑
+CALCULATED VALUE
+· deterministic engine, not the model
+Pre-tax margin (income before income taxes / revenue), fiscal year, DOW INC., FY2025: -6.3% (calculated by the CII engine; see the calculation trace)E1
+Availability check overdue. SEC filing availability for DOW INC. was last checked on 2026-11-30 00:12 UTC, more than 48 hours ago, so a filing made since then would not be included yet. The figures and passages shown come from the filings already loaded.
+KEY METRICS
+Reported: a value as filed in SEC XBRL data. Calculated: computed by the CII engine from filed values. Negative values carry a minus sign (−). Not available: the filings in scope do not provide it.
+Metric
+Unit
+DOW INC.
+FY2025
+Operating margin, fiscal year (operating-income based)CALCULATED
+—
+Not available
+Pre-tax margin (income before income taxes / revenue), fiscal yearCALCULATED
+%
+−6.3
+MISSING EVIDENCE AND CAVEATS
+∅
+MISSING EVIDENCE
+· the filings in scope do not say
+Operating margin, fiscal year (operating-income based), DOW INC., FY2025: not available: the issuer reports no operating income (us-gaap:OperatingIncomeLoss) for this period, so it is not calculated. Shown instead for reference: Pre-tax margin (income before income taxes / revenue), fiscal year, a different measure that also includes interest and other non-operating items
+∅
+MISSING EVIDENCE
+· the filings in scope do not say
+The language model's summary could not be verified against the evidence, so this answer shows only the CII engine's results, each citing the filing its inputs come from.
+Facts Missing. Reported XBRL values needed for this metric are not available for the requested period. Applies to: DOW INC.
+
+Sources · 1 citation
+
+Grouped by company and filing. Open a source to read the quoted excerpt and follow it to the SEC filing.
+
+DOW INC.
+CIK 0001751788 · 1 citation
+10-K · fiscal year ended 2025-12-31 · filed 2026-02-03
+keyboard_arrow_down
+
+[E1] 10-K · Filing
+
+✓
+Citation verified
+•
+Calculation input
+Issuer
+DOW INC. · CIK 0001751788
+Filing
+10-K · filed 2026-02-03 · accession 0001751788-26-000018
+Period
+2025-12-31
+Locator
+Filing
+Filed jointly with
+DOW CHEMICAL CO /DE/
+
+No text excerpt: this citation is a reported XBRL value.
+
+open_in_new
+
+Open on SEC.gov
+
+folder_open
+
+Filing index
+
+Calculation details
+
+The formula and the filed inputs behind each value in this answer, once per calculation.
+
+keyboard_arrow_down
+
+Operating margin, fiscal year (operating-income based) — DOW INC. · FY2025 · Calculated
+
+Value
+Not computable. No value is shown; the reason is listed below.
+Basis
+Calculated by the CII engine from filed values
+Formula
+operating_income / revenue
+Inputs, exactly as filed
+Input	XBRL concept	Value as filed	Unit	Period	Accession
+revenue
+us-gaap:Revenues
+39,968,000,000
+USD
+FY 2025
+0001751788-26-000018
+▲ Reported XBRL values needed for this metric are not available for the requested period.
+keyboard_arrow_down
+
+Pre-tax margin (income before income taxes / revenue), fiscal year — DOW INC. · FY2025 · Calculated
+
+Value
+−6.3% (unrounded: −6.2825%)
+Basis
+Calculated by the CII engine from filed values
+Formula
+pretax_income / revenue
+Inputs, exactly as filed
+Input	XBRL concept	Value as filed	Unit	Period	Accession
+pretax
+us-gaap:IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest
+−2,511,000,000
+USD
+FY 2025
+0001751788-26-000018
+revenue
+us-gaap:Revenues
+39,968,000,000
+USD
+FY 2025
+0001751788-26-000018
+keyboard_arrow_down
+
+Scope and data freshness
+
+1 issuer(s) covered (cap 12) — in this order:
+
+DOW INC. — added for this question · latest filing 2026-10-23 · availability checked 2026-11-30 00:⁠12 UTC · check overdue
+
+Factual analysis of SEC filings. Not investment advice. · Run 13d2ada6-2c90-4869-9d0c-cb5bc7bd7bb3 · 2026-12-03 00:⁠46 UTC
+
+Factual analysis of SEC filings. Not investment advice. Your question is processed by an external inference provider — do not include personal or confidential information. Limits: 20 questions per hour, one at a time; up to 2,000 characters each.
+
+verified_user
+
+Visitor advisory accepted (version advisory.v1)
