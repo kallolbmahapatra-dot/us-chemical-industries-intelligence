@@ -10,7 +10,8 @@
 # * Secrets live in the GitHub environment `production-monitor`. Restrict that environment's deployment branches to
 #   `main` (Settings -> Environments), so only this workflow on main can read them.
 # * Least privilege: `contents: read`; the database role is `cii_worker`.
-# * Nothing is echoed: CA bundles arrive as `CII_*_PEM` variables and the command writes them to private files.
+# * Nothing is echoed: CA bundles arrive as `CII_*_PEM` secrets; a step writes them to 0600 files and passes paths on.
+# * Manual-run inputs reach the shell only as environment variables, never interpolated into the script.
 #
 # Cost: GitHub-hosted runner minutes only, with no other service. Keep the account's Actions spending limit at $0:
 # a run beyond the free quota is then refused, never billed. See docs/operations/scheduler_and_security.md.
@@ -61,7 +62,6 @@ jobs:
       CII_BGE_TOKENIZER_PATH: ${{ github.workspace }}/config/models/bge-small-en-v1.5/tokenizer.json
       CII_BGE_TOKENIZER_SHA256: d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66
       CII_IIT_CHAT_MAX_CONTEXT_TOKENS: "8192"
-      CII_RUNTIME_SECRETS_DIR: ${{ runner.temp }}/cii-secrets
       # Secrets (environment `production-monitor`). Values never appear in logs.
       CII_WORKER_DATABASE_URL: ${{ secrets.CII_WORKER_DATABASE_URL }}
       CII_DATABASE_SSL_ROOT_CERT_PEM: ${{ secrets.CII_DATABASE_SSL_ROOT_CERT_PEM }}
@@ -107,6 +107,8 @@ jobs:
           python -m pip install "uv==0.11.32"
           uv sync --locked --extra tokenizer --python 3.12
       - name: Write the CA bundles to private files (paths only are passed on)
+        env:
+          CII_RUNTIME_SECRETS_DIR: ${{ runner.temp }}/cii-secrets
         run: |
           uv run --locked python - <<'PY' >> "$GITHUB_ENV"
           import os
@@ -117,12 +119,19 @@ jobs:
           PY
       - name: Run the daily monitor
         id: monitor
+        env:
+          # A scheduled run has no inputs: it is a full run.
+          INPUT_MODE: ${{ github.event.inputs.mode || 'run' }}
+          INPUT_MAX_ISSUERS: ${{ github.event.inputs.max_issuers }}
+          INPUT_NO_DOWNSTREAM: ${{ github.event.inputs.no_downstream }}
         run: |
-          mode="${{ github.event.inputs.mode || 'run' }}"
           args=(--confirm-production --acknowledge-write-set --summary-json "$RUNNER_TEMP/daily_summary.json" --report-md "$RUNNER_TEMP/daily_report.md" --time-budget-minutes 120)
-          if [ "$mode" = "dry-run" ]; then args+=(--dry-run); fi
-          if [ -n "${{ github.event.inputs.max_issuers }}" ]; then args+=(--max-issuers "${{ github.event.inputs.max_issuers }}"); fi
-          if [ "${{ github.event.inputs.no_downstream }}" = "true" ]; then args+=(--no-downstream); fi
+          if [ "$INPUT_MODE" = "dry-run" ]; then args+=(--dry-run); fi
+          if [ -n "$INPUT_MAX_ISSUERS" ]; then
+            if ! [[ "$INPUT_MAX_ISSUERS" =~ ^[0-9]+$ ]]; then echo "::error::max_issuers must be a whole number"; exit 78; fi
+            args+=(--max-issuers "$INPUT_MAX_ISSUERS")
+          fi
+          if [ "$INPUT_NO_DOWNSTREAM" = "true" ]; then args+=(--no-downstream); fi
           set +e
           uv run --locked python -m cii.cli.daily_monitor "${args[@]}"
           code=$?

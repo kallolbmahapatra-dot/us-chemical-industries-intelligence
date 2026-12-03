@@ -1,0 +1,96 @@
+"""Static checks of the daily SEC monitor workflow: its schedule and its security boundaries.
+
+GitHub rejects a workflow whose expressions use a context where it is not available, and then
+runs nothing at all: no job, no log, only a failed run named after the file. These checks catch
+the mistakes that would silently stop daily monitoring or widen access to production secrets.
+"""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+
+import yaml
+
+from tests.helpers import REPO_ROOT
+
+WORKFLOW = REPO_ROOT / ".github" / "workflows" / "daily-sec-monitor.yml"
+EXPRESSION = re.compile(r"\$\{\{(.*?)\}\}", re.DOTALL)
+# Contexts GitHub allows in workflow-level and job-level `env`
+# (docs: "Contexts > Context availability").
+JOB_ENV_CONTEXTS = {"github", "secrets", "inputs", "vars", "needs", "strategy", "matrix"}
+
+
+def _workflow() -> dict[Any, Any]:
+    loaded = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
+    assert isinstance(loaded, dict)
+    return loaded
+
+
+def _triggers() -> dict[str, Any]:
+    workflow = _workflow()
+    triggers = workflow.get("on", workflow.get(True))  # YAML 1.1 reads the bare key `on` as True
+    assert isinstance(triggers, dict)
+    return triggers
+
+
+def _job() -> dict[str, Any]:
+    jobs = _workflow()["jobs"]
+    assert list(jobs) == ["monitor"]
+    job = jobs["monitor"]
+    assert isinstance(job, dict)
+    return job
+
+
+def _contexts(value: str) -> set[str]:
+    return {m.group(1) for e in EXPRESSION.findall(value) for m in re.finditer(r"\b([a-z_]+)\.", e)}
+
+
+def test_it_runs_every_day_at_six_in_the_morning_india_time() -> None:
+    assert _triggers()["schedule"] == [{"cron": "30 0 * * *"}]  # 00:30 UTC = 06:00 Asia/Kolkata
+
+
+def test_only_the_schedule_and_a_manual_dispatch_can_start_it() -> None:
+    """No pull_request (or any other) trigger: untrusted code never runs with production secrets."""
+    assert set(_triggers()) == {"schedule", "workflow_dispatch"}
+
+
+def test_it_runs_only_on_main_in_the_protected_environment_with_read_only_token() -> None:
+    workflow, job = _workflow(), _job()
+    assert workflow["permissions"] == {"contents": "read"}
+    assert job["if"] == "github.ref == 'refs/heads/main'"
+    assert job["environment"] == "production-monitor"
+    assert workflow["concurrency"] == {"group": "daily-sec-monitor", "cancel-in-progress": False}
+    assert isinstance(job["timeout-minutes"], int) and job["timeout-minutes"] <= 180
+
+
+def test_job_level_env_uses_only_contexts_github_allows_there() -> None:
+    """`runner.temp` in job-level env made GitHub reject the whole file (fixed); keep it out."""
+    for name, value in _job()["env"].items():
+        used = _contexts(str(value))
+        assert used <= JOB_ENV_CONTEXTS, f"{name} uses {sorted(used - JOB_ENV_CONTEXTS)}"
+
+
+def test_secrets_come_only_from_the_environment_and_are_never_echoed() -> None:
+    steps = _job()["steps"]
+    for step in steps:
+        script = step.get("run", "")
+        assert "secrets." not in script, step.get("name")
+        assert not re.search(r"\b(echo|printf|cat)\b[^\n]*\$\{?CII_[A-Z_]*(KEY|URL|PEM|SECRET)", script), step.get("name")
+
+
+def test_manual_inputs_never_reach_a_script_by_interpolation() -> None:
+    """Interpolating `github.event.inputs.*` into `run:` would let a dispatcher inject shell code."""
+    for step in _job()["steps"]:
+        assert "github.event" not in step.get("run", ""), step.get("name")
+
+
+def test_the_real_run_is_acknowledged_and_its_report_is_kept() -> None:
+    steps = {step.get("name", ""): step for step in _job()["steps"]}
+    run = steps["Run the daily monitor"]["run"]
+    assert "python -m cii.cli.daily_monitor" in run
+    assert "--confirm-production" in run and "--acknowledge-write-set" in run
+    assert "--summary-json" in run and "--report-md" in run
+    keep = steps["Keep the run report (90 days)"]
+    assert keep["if"] == "always()"
+    assert keep["with"]["retention-days"] == 90
