@@ -1,0 +1,145 @@
+# Daily SEC monitoring with conditional downstream processing (cii.cli.daily_monitor).
+#
+# Schedule: every day at 00:30 UTC = 06:00 Asia/Kolkata. GitHub runs scheduled workflows only from the DEFAULT
+# branch (main) and may start them some minutes late under load. Manual runs: Actions -> "Daily SEC monitor" ->
+# Run workflow (main only).
+#
+# Security:
+# * Triggers are `schedule` and `workflow_dispatch` only. There is no `pull_request` trigger, so untrusted code
+#   never runs with production secrets.
+# * Secrets live in the GitHub environment `production-monitor`. Restrict that environment's deployment branches to
+#   `main` (Settings -> Environments), so only this workflow on main can read them.
+# * Least privilege: `contents: read`; the database role is `cii_worker`.
+# * Nothing is echoed: CA bundles arrive as `CII_*_PEM` variables and the command writes them to private files.
+#
+# Cost: GitHub-hosted runner minutes only, with no other service. Keep the account's Actions spending limit at $0:
+# a run beyond the free quota is then refused, never billed. See docs/operations/scheduler_and_security.md.
+name: Daily SEC monitor
+
+on:
+  schedule:
+    - cron: "30 0 * * *" # 06:00 Asia/Kolkata
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run (no SEC request, no write) or run"
+        type: choice
+        options: [dry-run, run]
+        default: dry-run
+      max_issuers:
+        description: "limit the number of issuers (empty = all)"
+        required: false
+        default: ""
+      no_downstream:
+        description: "monitor and record only; queue and run no ingest/index jobs"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-sec-monitor
+  cancel-in-progress: false # never kill a running monitor; the next one waits
+
+jobs:
+  monitor:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    environment: production-monitor
+    env:
+      CII_ENVIRONMENT: production
+      CII_LOG_LEVEL: INFO
+      CII_SEC_EGRESS_AUTHORIZED: "true"
+      CII_OBJECT_STORE_WRITE_AUTHORIZED_BUCKET: cii-artifacts
+      CII_QDRANT_WRITE_AUTHORIZED_COLLECTION: cii_prod_c2_v1_e2
+      CII_INGEST_CHUNKERS: c2_section_recursive_v1
+      CII_DISCOVERY_TRACK_INACTIVE_FILINGS: "false"
+      CII_DENSE_LAYOUT: multivector_maxsim
+      CII_DENSE_UNIT_TOKEN_BUDGET: "480"
+      CII_BGE_TOKENIZER_PATH: ${{ github.workspace }}/config/models/bge-small-en-v1.5/tokenizer.json
+      CII_BGE_TOKENIZER_SHA256: d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66
+      CII_IIT_CHAT_MAX_CONTEXT_TOKENS: "8192"
+      CII_RUNTIME_SECRETS_DIR: ${{ runner.temp }}/cii-secrets
+      # Secrets (environment `production-monitor`). Values never appear in logs.
+      CII_WORKER_DATABASE_URL: ${{ secrets.CII_WORKER_DATABASE_URL }}
+      CII_DATABASE_SSL_ROOT_CERT_PEM: ${{ secrets.CII_DATABASE_SSL_ROOT_CERT_PEM }}
+      CII_SESSION_HMAC_KEY: ${{ secrets.CII_SESSION_HMAC_KEY }}
+      CII_SEC_USER_AGENT_ORG: ${{ secrets.CII_SEC_USER_AGENT_ORG }}
+      CII_SEC_USER_AGENT_EMAIL: ${{ secrets.CII_SEC_USER_AGENT_EMAIL }}
+      CII_OBJECT_STORE_ENDPOINT_URL: ${{ secrets.CII_OBJECT_STORE_ENDPOINT_URL }}
+      CII_OBJECT_STORE_REGION: ${{ secrets.CII_OBJECT_STORE_REGION }}
+      CII_OBJECT_STORE_BUCKET: ${{ secrets.CII_OBJECT_STORE_BUCKET }}
+      CII_OBJECT_STORE_ACCESS_KEY_ID: ${{ secrets.CII_OBJECT_STORE_ACCESS_KEY_ID }}
+      CII_OBJECT_STORE_SECRET_ACCESS_KEY: ${{ secrets.CII_OBJECT_STORE_SECRET_ACCESS_KEY }}
+      CII_QDRANT_URL: ${{ secrets.CII_QDRANT_URL }}
+      CII_QDRANT_API_KEY: ${{ secrets.CII_QDRANT_API_KEY }}
+      CII_IIT_EMBEDDING_BASE_URL: ${{ secrets.CII_IIT_EMBEDDING_BASE_URL }}
+      CII_IIT_EMBEDDING_API_KEY: ${{ secrets.CII_IIT_EMBEDDING_API_KEY }}
+      CII_IIT_EMBEDDING_CA_BUNDLE_PEM: ${{ secrets.CII_IIT_EMBEDDING_CA_BUNDLE_PEM }}
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+      - name: Refuse visibly when the production secrets are not configured
+        run: |
+          missing=""
+          for name in CII_WORKER_DATABASE_URL CII_DATABASE_SSL_ROOT_CERT_PEM CII_SESSION_HMAC_KEY CII_SEC_USER_AGENT_ORG \
+                      CII_SEC_USER_AGENT_EMAIL CII_OBJECT_STORE_ENDPOINT_URL CII_OBJECT_STORE_BUCKET \
+                      CII_OBJECT_STORE_ACCESS_KEY_ID CII_OBJECT_STORE_SECRET_ACCESS_KEY; do
+            if [ -z "${!name}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Daily SEC monitor not configured. Missing secrets in environment production-monitor:$missing"
+            echo "Daily monitor BLOCKED: secrets missing:$missing" >> "$GITHUB_STEP_SUMMARY"
+            exit 78
+          fi
+          for name in CII_QDRANT_URL CII_QDRANT_API_KEY CII_IIT_EMBEDDING_API_KEY; do
+            if [ -z "${!name}" ]; then echo "::warning::$name is not set: index builds cannot run; ingested filings stay unindexed and the run is reported as partial"; fi
+          done
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned uv and the locked environment
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "uv==0.11.32"
+          uv sync --locked --extra tokenizer --python 3.12
+      - name: Write the CA bundles to private files (paths only are passed on)
+        run: |
+          uv run --locked python - <<'PY' >> "$GITHUB_ENV"
+          import os
+          from pathlib import Path
+          from cii.deploy.pem import materialize_pem_files
+          for name, path in materialize_pem_files(os.environ, directory=Path(os.environ["CII_RUNTIME_SECRETS_DIR"])).items():
+              print(f"{name}={path}")
+          PY
+      - name: Run the daily monitor
+        id: monitor
+        run: |
+          mode="${{ github.event.inputs.mode || 'run' }}"
+          args=(--confirm-production --acknowledge-write-set --summary-json "$RUNNER_TEMP/daily_summary.json" --report-md "$RUNNER_TEMP/daily_report.md" --time-budget-minutes 120)
+          if [ "$mode" = "dry-run" ]; then args+=(--dry-run); fi
+          if [ -n "${{ github.event.inputs.max_issuers }}" ]; then args+=(--max-issuers "${{ github.event.inputs.max_issuers }}"); fi
+          if [ "${{ github.event.inputs.no_downstream }}" = "true" ]; then args+=(--no-downstream); fi
+          set +e
+          uv run --locked python -m cii.cli.daily_monitor "${args[@]}"
+          code=$?
+          set -e
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          exit $code
+      - name: Publish the run report
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/daily_report.md" ]; then cat "$RUNNER_TEMP/daily_report.md" >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Keep the run report (90 days)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-sec-monitor-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/daily_summary.json
+            ${{ runner.temp }}/daily_report.md
+          if-no-files-found: ignore
+          retention-days: 90

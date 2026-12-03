@@ -64,6 +64,7 @@ from cii.contracts.jobs import (
     FilingReparsePayload,
     IndexActivatePayload,
     IndexBuildPayload,
+    JobRef,
     JobSpec,
     LeasedJob,
     RetentionGcPayload,
@@ -258,15 +259,29 @@ class JobHandlers:
 
     # --- refresh chain -----------------------------------------------------------------------
 
+    def queue_latest_ingest(self, issuer_id: UUID, *, requested_by: str, tier: PublishedTier) -> JobRef | None:
+        """The refresh chain's decision for one checked issuer, for callers outside the worker (the
+        daily monitor, ``cii.cli.daily_monitor``): queue the ingest of the latest original 10-K when it
+        is not ingested yet, or its index build when it is ingested but not indexed. Idempotent: both
+        jobs carry the accession in their idempotency key. Returns the queue's answer (``deduplicated``
+        with the existing job's status when the key was taken), or None when nothing was queued."""
+        return self._queue_latest_ingest(issuer_id, requested_by=requested_by, tier=tier)
+
+    def retry_index_build(self, filing_id: UUID, *, requested_by: str, attempt_key: str) -> JobRef | None:
+        """A new index build of one filing after the previous one FAILED (its idempotency key is taken by
+        the failed job, so the chain alone would never build it). ``attempt_key`` (e.g. the run date)
+        keeps it to one retry per key. An index build is safe to repeat: points are upserted by id."""
+        return self._queue_index_build(filing_id, requested_by=requested_by, key_suffix=f":retry-{attempt_key}")
+
     def _queue_latest_ingest(
         self, issuer_id: UUID, *, requested_by: str, tier: PublishedTier
-    ) -> None:
+    ) -> JobRef | None:
         filings = self._app.filings.list_filings(
             FilingQuery(issuer_ids=[issuer_id], form_families=[FormFamily.form_10k], limit=10)
         )
         latest = next((f for f in filings if not f.is_amendment), None)
         if latest is None:
-            return
+            return None
         if latest.stage_status.parse is StageStatus.succeeded:
             # Ingested earlier but never indexed: typically as evidence while the issuer was under
             # classification review, which ended after that ingest (filing_ingest, the only other
@@ -280,9 +295,9 @@ class JobHandlers:
                 and issuer.sec_reporting_status is SecReportingStatus.active
                 and tier in _PUBLISHABLE
             ):
-                self._queue_index_build(latest.filing_id, requested_by=requested_by)
-            return
-        self._app.jobs.enqueue(
+                return self._queue_index_build(latest.filing_id, requested_by=requested_by)
+            return None
+        return self._app.jobs.enqueue(
             JobSpec(
                 job_type=JobType.filing_ingest,
                 subject_type=JobSubjectType.filing,
@@ -293,21 +308,21 @@ class JobHandlers:
             )
         )
 
-    def _queue_index_build(self, filing_id: UUID, *, requested_by: str) -> None:
+    def _queue_index_build(self, filing_id: UUID, *, requested_by: str, key_suffix: str = "") -> JobRef | None:
         service = self._app.index_service
         if service is None:
-            return
+            return None
         try:
             serving = service.serving_index()
         except CIIError:
-            return  # no serving index yet: the bootstrap builds and activates the first one
+            return None  # no serving index yet: the bootstrap builds and activates the first one
         filing = self._app.filings.get_filing(filing_id)
-        self._app.jobs.enqueue(
+        return self._app.jobs.enqueue(
             JobSpec(
                 job_type=JobType.index_build,
                 subject_type=JobSubjectType.index,
                 subject_key=serving.index_id,
-                idempotency_key=f"index_build:{serving.index_id}:{filing.accession_number}",
+                idempotency_key=f"index_build:{serving.index_id}:{filing.accession_number}{key_suffix}",
                 requested_by=requested_by,
                 payload={"index_id": serving.index_id, "scope": {"filing_ids": [str(filing_id)]}},
             )
