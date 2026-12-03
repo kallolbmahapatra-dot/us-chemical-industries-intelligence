@@ -25,6 +25,7 @@ from app import state
 from app.domain.answer_audit import AuditedBlock, audit_answer
 from app.domain.answer_view import (
     AVAILABILITY_TITLE,
+    NOT_COMPUTED_TEXT,
     MetricTable,
     Notice,
     availability_notice,
@@ -32,6 +33,7 @@ from app.domain.answer_view import (
     evidence_by_company,
     metric_table,
     other_notices,
+    sentence,
     short_name,
     split_tables,
     unique_calculations,
@@ -119,7 +121,7 @@ def _section_title(text: str) -> str:
 
 def _notice_html(notice: Notice) -> str:
     sev = {"info": "info", "caution": "warn", "critical": "bad"}[notice.severity]
-    who = f' <span class="cii-kpi-note">Applies to: {escape(", ".join(notice.applies_to))}.</span>' if notice.applies_to else ""
+    who = f' <span class="cii-kpi-note">{escape(sentence("Applies to: " + ", ".join(notice.applies_to)))}</span>' if notice.applies_to else ""
     return f'<div class="cii-banner cii-banner-{sev}" role="status"><div><b>{escape(notice.title)}.</b> {escape(notice.message)}{who}</div></div>'
 
 
@@ -257,7 +259,8 @@ def calculation_html(calc: CalculationResult) -> str:
     value = (
         f'<b>{escape(fmt_metric(calc.value, calc.unit, currency=calc.currency))}</b> <span class="cii-muted">(unrounded: {escape(_exact(calc))})</span>'
         if computed
-        else f"Not computable ({escape(calc.status.replace('_', ' '))}). No value is shown."
+        else escape(f"{NOT_COMPUTED_TEXT.get(calc.status, 'Not computable')}. No value is shown"
+                    + ("; the reason is listed below." if calc.warnings else "."))
     )
     rows = [
         f"<dt>Value</dt><dd>{value}</dd>",
