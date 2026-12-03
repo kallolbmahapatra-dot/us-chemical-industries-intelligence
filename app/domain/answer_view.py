@@ -59,6 +59,12 @@ def join_names(names: Sequence[str]) -> str:
     return ", ".join(names[:-1]) + " and " + names[-1]
 
 
+def sentence(text: str) -> str:
+    """End ``text`` with one full stop: issuer names such as "DOW INC." already carry one."""
+    text = text.rstrip()
+    return text if text.endswith((".", "!", "?")) else f"{text}."
+
+
 # ------------------------------------------------------------------------------------------------ notices
 
 
@@ -129,6 +135,8 @@ Basis = Literal["Reported", "Calculated"]
 _OPERATOR = re.compile(r"[/*+×÷]|\s-\s")
 _COMPUTED = ("ok", "ok_with_warnings")
 _STATUS_TEXT = {"not_computable": "Not available", "not_meaningful": "Not meaningful", "conflict": "Conflicting data"}
+# The same statuses in the calculation trace, where the calculation itself is the subject.
+NOT_COMPUTED_TEXT = {"not_computable": "Not computable", "not_meaningful": "Not meaningful", "conflict": "Conflicting data"}
 
 
 def basis(calc: CalculationResult) -> Basis:

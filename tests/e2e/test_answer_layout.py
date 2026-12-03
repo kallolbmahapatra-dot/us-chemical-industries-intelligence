@@ -96,6 +96,16 @@ def test_each_calculation_is_shown_once_with_its_formula_and_inputs(app, serve):
     assert "cii-num" not in html and html.count("Revenue (reported), fiscal year") == 1
 
 
+def test_a_calculation_without_a_value_says_so_once_and_points_to_its_reason(app, serve):
+    missing = DataWarning(code="FACTS_MISSING", cik=DOW_CIK, message="Reported XBRL values needed for this metric are not available for the requested period.")
+    calcs = [c.model_copy(update={"warnings": [missing]}) if c.calculation_id == "calc-dow-opm" else c for c in comparison_calculations()]
+    show(app, serve, comparison_answer(calculations=calcs))
+    opm = next(e for e in app.expander if e.label.startswith("Operating margin") and "DOW" in e.label)
+    body = " ".join(str(h.value) for h in opm.get("html"))
+    assert "Not computable. No value is shown; the reason is listed below." in body
+    assert "(not computable)" not in body and missing.message in body
+
+
 def test_the_summary_comes_first_and_missing_evidence_is_stated_after_the_metrics(app, serve):
     html = show(app, serve, comparison_answer())
     order = [html.index(marker) for marker in (">Summary<", "Availability check overdue.", ">Key metrics<", ">Missing evidence and caveats<")]
@@ -151,7 +161,8 @@ def test_other_warnings_stay_separate_from_the_availability_notice(app, serve):
     html = show(app, serve, comparison_answer(warnings=warnings))
     assert html.count("Availability check overdue.") == 1
     caveats = html[html.index(">Missing evidence and caveats<"):]
-    assert "Facts Missing.</b> Total debt is not reported for this period." in caveats and "Applies to: DOW INC.." in caveats
+    assert "Facts Missing.</b> Total debt is not reported for this period." in caveats and "Applies to: DOW INC.</span>" in caveats
+    assert "DOW INC.." not in caveats  # the issuer name's own full stop ends the sentence
     assert "Non Aligned Fiscal Periods." in caveats
 
 
