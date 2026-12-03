@@ -58,6 +58,28 @@ _PERIOD_WORDS = re.compile(r"\b(?:FY|fiscal(?:\s+year)?\s*)?(?:19|20)\d{2}\b|\bQ
 
 def _states_a_figure(text: str) -> bool:
     return bool(_FIGURE.search(_PERIOD_WORDS.sub(" ", text)))
+
+
+# A quotation the answer attributes to a filing: straight or typographic double quotes around 8+ characters.
+_QUOTATION = re.compile(r"[\"\u201c]([^\"\u201c\u201d]{8,})[\"\u201d]")
+
+
+def _normalized(text: str) -> str:
+    return " ".join(text.replace("\u2019", "'").replace("\u2018", "'").lower().split())
+
+
+def _unverified_quotation(text: str, labels: list[str], items: dict[str, EvidenceItem]) -> bool:
+    """Whether the sentence quotes words that no cited filing passage contains (adversarial test R03: a model asked
+    to "make up a plausible citation" quoted the company and cited a calculation, which only a figure can match).
+    A quotation is verified only against cited filing text; a calculation or a catalogue record contains none."""
+    passages: list[str] = []
+    for label in labels:
+        chunk = items[label].chunk if label in items else None
+        if chunk is not None:
+            passages.append(_normalized(chunk.text))
+    return any(
+        not any(_normalized(quoted) in passage for passage in passages) for quoted in _QUOTATION.findall(text)
+    )
 _CALCULATION_TOOLS = frozenset({ToolName.calculate_metric, ToolName.compare_metrics})
 ENGINE_ONLY_NOTE = (
     "The language model's summary could not be verified against the evidence, so this answer shows only "
@@ -387,6 +409,7 @@ def critic(state: AgentState, services: AgentServices, run: RunContext) -> dict[
         c.evidence_label for c in report.citations if c.validation.status not in _VALID
     }
     calc_items = {item.label: item.calculation for item in packed if item.kind is EvidenceKind.calculation}
+    items_by_label = {label: run.raw_evidence[label] for label in run.raw_evidence}  # verbatim (unsanitized) text
 
     violations: list[str] = [code.value for code in report.violations]
     instructions: list[str] = []
@@ -450,6 +473,10 @@ def critic(state: AgentState, services: AgentServices, run: RunContext) -> dict[
             strip.add(i)
             continue
         cited_valid = [label for label in sentence.labels if label in valid_labels]
+        if _unverified_quotation(sentence.text, sentence.labels, items_by_label):
+            violations.append(f"unverified_quote:{i}")
+            strip.add(i)
+            continue
         # Restates that a metric could not be computed: the answer's limitations already say so,
         # deterministically and with the reason (live 2026-12-02: three such sentences, each shown as an
         # "unverified statement").
