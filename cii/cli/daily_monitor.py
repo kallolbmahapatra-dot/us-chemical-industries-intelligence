@@ -95,6 +95,7 @@ from cii.cli.availability_refresh import (
 )
 from cii.config import ConfigurationError
 from cii.contracts.enums import (
+    DownloadTestStatus,
     ErrorCode,
     FormFamily,
     JobStatus,
@@ -134,6 +135,20 @@ TRANSIENT_INGEST_ERRORS = frozenset(
         ErrorCode.SEC_TIMEOUT,
         ErrorCode.SEC_CONNECTION,
         ErrorCode.SEC_CIRCUIT_OPEN,
+    }
+)
+# Download smoke tests that failed for a cause that clears by itself (SEC throttling or outage, an object-store
+# error). The approved availability rules still apply to the stored run (a failed test lowers the tier), but such a
+# day is not a success: it stays open and the next run checks again. A 404 or a parse failure is a real finding.
+TRANSIENT_DOWNLOAD_ERRORS = frozenset(
+    {
+        ErrorCode.SEC_HTTP_429,
+        ErrorCode.SEC_HTTP_5XX,
+        ErrorCode.SEC_TIMEOUT,
+        ErrorCode.SEC_CONNECTION,
+        ErrorCode.SEC_CIRCUIT_OPEN,
+        ErrorCode.STORE_READ_FAILED,
+        ErrorCode.STORE_WRITE_FAILED,
     }
 )
 Progress = Callable[[dict[str, Any]], None]
@@ -301,10 +316,11 @@ class IssuerReport:
     changes: list[str] = dataclasses.field(default_factory=list)
     new_filings: list[dict[str, Any]] = dataclasses.field(default_factory=list)
     decisions: list[str] = dataclasses.field(default_factory=list)
-    # unchanged | projected | projection_failed | fetch_failed | not_available | not_checked
+    # unchanged | projected | projection_failed | fetch_failed | not_loaded | not_available | not_checked
     companyfacts: str = "not_checked"
     companyfacts_reason: str | None = None
     outstanding: list[str] = dataclasses.field(default_factory=list)
+    download_problems: list[str] = dataclasses.field(default_factory=list)  # transient smoke-test failures
 
 
 @dataclasses.dataclass(slots=True)
@@ -694,7 +710,20 @@ def _companyfacts_result(record: IssuerRecord, outcome: IssuerOutcome, facts: Co
         return "not_available"  # SEC has no Company Facts for this issuer
     if outcome.companyfacts_http_status != 200:
         return "fetch_failed"
-    return "not_loaded"
+    return "not_loaded"  # SEC answered 200, but the snapshot was neither stored nor valid: nothing was projected
+
+
+def _transient_download_failures(app: Application, record: IssuerRecord, outcome: IssuerOutcome) -> list[str]:
+    """The download smoke tests of today's stored availability run that failed for a transient cause."""
+    stored = app.catalogue_repo.latest_availability(record.issuer_id)
+    if stored is None or str(stored.result.run_id) != outcome.availability_run_id:
+        return []
+    tier = stored.result.published_tier.value
+    return [
+        f"download test of {test.accession_number} failed ({test.error_code.value}); tier {tier} may be understated"
+        for test in stored.result.download_tests
+        if test.outcome is DownloadTestStatus.failed and test.error_code in TRANSIENT_DOWNLOAD_ERRORS
+    ]
 
 
 def run_daily(
@@ -783,6 +812,7 @@ def run_daily(
                 report.changes, report.new_filings = _detect(before, after)
                 report.companyfacts = _companyfacts_result(record, outcome, facts)
                 report.companyfacts_reason = facts.reasons.get(record.issuer_id)
+                report.download_problems = _transient_download_failures(app, record, outcome)
                 need = _work_needed(chain, record.issuer_id, after)
                 if need is not None and downstream:
                     assert after.tier is not None
@@ -797,6 +827,10 @@ def run_daily(
                     report.decisions.append("project_companyfacts failed: previous facts kept; projected again on the next run")
                 elif report.companyfacts == "fetch_failed":
                     report.decisions.append("companyfacts_fetch_failed: figures not re-checked today")
+                elif report.companyfacts == "not_loaded":
+                    report.decisions.append("companyfacts_not_loaded: snapshot not stored or not valid; checked again on the next run")
+                if report.download_problems:
+                    report.decisions.append("download_test_failed_transiently: the day stays open; checked again on the next run")
                 if report.new_filings and need is None:
                     report.decisions.append("new filings recorded; corpus rule ingests only the latest original 10-K")
                 if not report.decisions:
@@ -874,8 +908,9 @@ def _problems(summary: DailySummary, downstream: bool) -> list[str]:
     if summary.issuers_not_checked:
         problems.append(f"{summary.issuers_not_checked} issuer(s) not checked")
     for issuer in summary.issuers:
-        if issuer.companyfacts in ("projection_failed", "fetch_failed"):
+        if issuer.companyfacts in ("projection_failed", "fetch_failed", "not_loaded"):
             problems.append(f"{issuer.cik}: company facts {issuer.companyfacts.replace('_', ' ')}")
+        problems += [f"{issuer.cik}: {problem}" for problem in issuer.download_problems]
         if any(d.startswith("ingest_previously_failed") or "operator review" in d for d in issuer.decisions):
             problems.append(f"{issuer.cik}: operator review needed")
         if downstream:

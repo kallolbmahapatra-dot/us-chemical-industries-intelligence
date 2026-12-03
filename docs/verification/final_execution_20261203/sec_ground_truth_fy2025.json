@@ -1,0 +1,79 @@
+{
+ "source": "https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json, fetched 2026-12-03 21:12 UTC; 10-K, fp=FY, fy=2025, period 2025-01-01..2025-12-31 (instants at 2025-12-31)",
+ "issuers": {
+  "0001751788": {
+   "name": "Dow Inc.",
+   "facts": {
+    "Revenues": {
+     "value_usd": 39968000000,
+     "accession": "0001751788-26-000018"
+    },
+    "ProfitLoss": {
+     "value_usd": -2444000000,
+     "accession": "0001751788-26-000018"
+    },
+    "NetIncomeLoss": null,
+    "OperatingIncomeLoss": null,
+    "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest": {
+     "value_usd": -2511000000,
+     "accession": "0001751788-26-000018"
+    },
+    "LongTermDebt": null,
+    "LongTermDebtNoncurrent": null,
+    "LongTermDebtCurrent": null,
+    "ShortTermBorrowings": null,
+    "CommercialPaper": null,
+    "LongTermDebtAndCapitalLeaseObligations (not in total_debt_v1)": {
+     "value_usd": 17849000000,
+     "accession": "0001751788-26-000018"
+    }
+   },
+   "derived": {
+    "pretax_margin_pct": -6.28
+   }
+  },
+  "0001489393": {
+   "name": "LyondellBasell Industries N.V.",
+   "facts": {
+    "Revenues": {
+     "value_usd": 30153000000,
+     "accession": "0001489393-26-000012"
+    },
+    "ProfitLoss": {
+     "value_usd": -738000000,
+     "accession": "0001489393-26-000012"
+    },
+    "NetIncomeLoss": null,
+    "OperatingIncomeLoss": {
+     "value_usd": -420000000,
+     "accession": "0001489393-26-000012"
+    },
+    "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest": {
+     "value_usd": -715000000,
+     "accession": "0001489393-26-000012"
+    },
+    "LongTermDebt": null,
+    "LongTermDebtNoncurrent": null,
+    "LongTermDebtCurrent": null,
+    "ShortTermBorrowings": {
+     "value_usd": 226000000,
+     "accession": "0001489393-26-000012"
+    },
+    "CommercialPaper": null,
+    "LongTermDebtAndCapitalLeaseObligations (not in total_debt_v1)": {
+     "value_usd": 12124000000,
+     "accession": "0001489393-26-000012"
+    }
+   },
+   "derived": {
+    "pretax_margin_pct": -2.37,
+    "operating_margin_pct": -1.39
+   }
+  }
+ },
+ "live_answers_compared": {
+  "82c9303f-a9d8-47e7-9372-fcf895651e8e": "revenue 39,968.0 / 30,153.0; net income incl. NCI -2,444.0 / -738.0; operating margin n/a (Dow, no OperatingIncomeLoss) / -1.4; pretax margin -6.3 / -2.4; total debt v1 n/a / n/a -> all equal",
+  "498ba53f-36bd-4b10-a8fb-0440733668e5": "LYB pretax margin -2.4 from -715,000,000 / 30,153,000,000 -> equal",
+  "f1c8779f-c1b0-4fbe-bdec-84def2760619": "Dow GAAP operating income: not available (no OperatingIncomeLoss); pretax -2,511.0 shown as a different measure -> equal"
+ }
+}

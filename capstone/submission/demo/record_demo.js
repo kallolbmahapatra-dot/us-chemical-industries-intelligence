@@ -31,7 +31,7 @@ const OVERLAY_CSS = `
 #cii-demo-card{position:fixed;inset:0;z-index:2147483647;background:linear-gradient(135deg,#0c203a,#16365f);color:#fff;
  display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif}
 #cii-demo-card .in{width:min(1280px,86vw)} #cii-demo-card .k{font:700 15px/1 Inter;letter-spacing:2.4px;color:#9cc0f0;text-transform:uppercase;margin-bottom:22px}
-#cii-demo-card h1{font:800 54px/1.12 Inter;margin:0 0 18px;letter-spacing:-1px} #cii-demo-card h2{font:700 38px/1.15 Inter;margin:0 0 22px}
+#cii-demo-card h1{font:800 54px/1.12 Inter;margin:0 0 18px;letter-spacing:-1px;color:#fff!important} #cii-demo-card h2{font:700 38px/1.15 Inter;margin:0 0 22px;color:#fff!important}
 #cii-demo-card p{font:400 25px/1.5 Inter;color:#dbe7f7;margin:0 0 14px} #cii-demo-card li{font:400 24px/1.5 Inter;color:#e6eefa;margin:0 0 8px}
 #cii-demo-card .note{font:400 16px/1.4 Inter;color:#a9bfdc;margin-top:26px}
 #cii-demo-card table{border-collapse:collapse;font:400 21px/1.4 Inter;color:#e6eefa;width:100%} #cii-demo-card td{padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.14)}

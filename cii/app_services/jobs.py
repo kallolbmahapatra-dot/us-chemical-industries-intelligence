@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Mapping
+from datetime import timedelta
 from uuid import UUID
 
 from cii.app_services.composition import Application
@@ -251,8 +252,9 @@ class JobHandlers:
         if stale and (under_review or issuer.classification in _RESEARCH_CLASSES):
             # An availability run is a claim that SEC was checked: refresh the issuer's submissions first, as the
             # scheduled refresh does, never re-evaluate from stored submissions alone (a co-registrant whose own
-            # check failed today, or an issuer under review, would otherwise look freshly checked).
-            app.discovery.refresh_issuer(issuer.cik)
+            # check failed today, or an issuer under review, would otherwise look freshly checked). max_age=0: a response
+            # cached earlier in this process is not a check, so SEC is always asked (and a failed request raises here).
+            app.discovery.refresh_issuer(issuer.cik, max_age=timedelta(0))
             tier = app.availability.evaluate(issuer_id, download_test=True).published_tier
         else:
             tier = latest.result.published_tier if latest is not None else PublishedTier.C

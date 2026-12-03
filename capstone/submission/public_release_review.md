@@ -96,3 +96,20 @@ No history was rewritten, no branch was force-pushed and the repository visibili
 - [ ] Check the branch protection on `main` before inviting outside contributors.
 - [ ] Add a licence file if the code is to be reusable. There is none at present.
 - [ ] Make the repository public. **Only the owner does this**, after the boxes above are ticked.
+
+## 7. Re-run of 2026-12-03, 21:10–21:45 UTC (owner authorized publication after a clean review)
+
+The owner's instruction of 2026-12-03 authorizes making the repository public once this review is clean. The review was repeated independently on a fresh mirror clone (130 refs, 668 commits):
+
+| Check | Result |
+|---|---|
+| gitleaks 8.30.1 (archive SHA-256 verified against the CI pin), full history, repository config | 618 commits scanned, **0 leaks** |
+| gitleaks over the tracked tree of `6d806a1` (`git archive`, so no untracked `.venv`) | 11 matches, all public SHA-256 digests: the tokenizer digest (`d241a60d…`, recomputed from `config/models/bge-small-en-v1.5/tokenizer.json`) in the workflow, `tools/local_census.py` and the model README, and file digests in the sealed `architecture-design/*/MANIFEST.sha256.json` |
+| **Every production credential value**, read in memory from the Render service and never printed, searched as bytes in all 3,185 blobs of the history and in every commit message: both database passwords and role names, the Qdrant, IIT chat and IIT embedding API keys, both S3 keys, the session HMAC key | **none found** |
+| Non-credential identifiers in the same search | the SEC User-Agent contact address (3 history blobs; already removed from the tree, P1), the Qdrant host name (1 history blob, P5), the Supabase project reference (12 blobs, P3) |
+| Owner of the personal addresses | the SEC contact address and the commit-author address are both the owner's own (checked by comparing name tokens; the values were not displayed) |
+| Screenshots (O6) | a sample of 26 of the 189 tracked images across every evidence folder was inspected: application pages from headless automation only, with no browser chrome, notification, account name or personal data |
+
+**Verdict:** no credential or third-party personal data is exposed. What remains public on release is the owner's own contact addresses and non-credential infrastructure identifiers (P1–P6), which the owner's instruction accepts by authorizing publication without a history rewrite.
+
+**Visibility change: not applied by the agent.** `PATCH /repos/{owner}/{repo}` with `private=false` was refused by this session's GitHub proxy ("Repository settings writes are not permitted through this proxy", HTTP 403). The owner makes the change: Settings → General → Danger Zone → Change repository visibility → Public. After it, enable secret scanning and push protection (Settings → Code security; free for public repositories), and consider rotating the production credentials as routine hygiene.

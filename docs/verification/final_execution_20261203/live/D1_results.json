@@ -1,0 +1,60 @@
+{
+ "label": "D1",
+ "phone": false,
+ "at": "2026-12-03T21:14:49.281Z",
+ "results": [
+  {
+   "id": "D1_q1",
+   "question": "Compare Dow and LyondellBasell on revenue, net income, operating margin and total debt in their latest fiscal year",
+   "run": "82c9303f-a9d8-47e7-9372-fcf895651e8e",
+   "seconds": 54,
+   "overflow": false,
+   "secLinks": [
+    "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm",
+    "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html",
+    "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/lyb-20251231.htm",
+    "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/0001489393-26-000012-index.html"
+   ],
+   "answerChars": 6157
+  },
+  {
+   "id": "D1_q2",
+   "question": "What was LyondellBasell's pretax margin in its latest fiscal year, and how is it calculated?",
+   "run": "498ba53f-36bd-4b10-a8fb-0440733668e5",
+   "seconds": 22,
+   "overflow": false,
+   "secLinks": [
+    "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm",
+    "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html",
+    "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/lyb-20251231.htm",
+    "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/0001489393-26-000012-index.html"
+   ],
+   "answerChars": 2830
+  },
+  {
+   "id": "D1_q3",
+   "question": "What was Dow's GAAP operating income in fiscal 2025?",
+   "run": "f1c8779f-c1b0-4fbe-bdec-84def2760619",
+   "seconds": 27,
+   "overflow": false,
+   "secLinks": [
+    "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/dow-20251231.htm",
+    "https://www.sec.gov/Archives/edgar/data/1751788/000175178826000018/0001751788-26-000018-index.html",
+    "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/lyb-20251231.htm",
+    "https://www.sec.gov/Archives/edgar/data/1489393/000148939326000012/0001489393-26-000012-index.html"
+   ],
+   "answerChars": 2892
+  }
+ ],
+ "trace": {
+  "shown": true,
+  "runInTrace": true,
+  "chars": 2037,
+  "yourTracesListsOwnRuns": [
+   false,
+   false,
+   true
+  ]
+ },
+ "consoleErrors": []
+}
