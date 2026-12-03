@@ -127,6 +127,7 @@ Each mode below has a realistic example.
 6. **Unsupported calculations.** Metrics outside the catalogue are declined (`CALC_UNKNOWN_METRIC`).
 7. **Model hallucinations.** Qwen3-8B sometimes combines two issuers in one sentence or phrases a negative margin loosely. Unverifiable sentences are removed or shown as *unverified*; a quotation must occur verbatim in a cited filing passage; figures always come from the engine.
 8. **Retrieval failures.** A relevant passage can be missed, and CII then abstains. Only the latest 10-K per issuer is indexed.
+8b. **Question wording (4 December 2026).** Questions can be asked in many ways. Names, former names, tickers and CIKs are resolved deterministically (tested), and everyday wording is turned into a tool plan by the model. On the live application, 2 of 3 paraphrases of one question were answered fully. One was partial: "sales" was not read as revenue, so revenue was omitted, and no figure was invented. See `question_book.md` §2 and §4.
 9. **Stale source data.** See 2; the notice is never hidden. The daily monitor does not change this rule: an issuer whose check fails stays visibly overdue.
 10. **Incorrect entity resolution.** A name several catalogued issuers share triggers a clarification. A named company that is not selected is reported as such. A company outside coverage is declined (S04).
 11. **Incomplete agent execution.** IIT 401/429/503, Qdrant or database outages and timeouts end in a safe, retryable error state. The failed span is shown red and labelled in the trace.
