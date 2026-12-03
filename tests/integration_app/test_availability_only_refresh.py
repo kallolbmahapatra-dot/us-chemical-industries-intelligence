@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+from collections.abc import Iterator
 from datetime import timedelta
 from pathlib import Path
 from types import SimpleNamespace
@@ -33,6 +34,14 @@ from cii.platform.clock import FixedClock
 from tests.e2e_offline import scenario
 from tests.fakes.sec import status
 from tests.helpers import BASE_ENV
+from tests.unit.observability.logstate import preserved_logging
+
+
+@pytest.fixture(autouse=True)
+def _restore_logging() -> Iterator[None]:
+    """``cmd.main`` calls ``configure_logging`` (the ``cii`` logger stops propagating); leave no trace of it."""
+    with preserved_logging():
+        yield
 
 
 def _world(tmp_path: Path) -> tuple[Application, cmd.ObservingTransport, Any]:
