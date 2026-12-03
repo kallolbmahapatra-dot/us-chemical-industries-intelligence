@@ -41,6 +41,8 @@ from collections.abc import Mapping
 from uuid import UUID
 
 from cii.app_services.composition import Application
+from cii.catalogue.models import IssuerRecord
+from cii.catalogue.repo import CatalogueRepository
 from cii.contracts.enums import (
     AvailabilityReason,
     ErrorCode,
@@ -62,6 +64,7 @@ from cii.contracts.jobs import (
     FilingReparsePayload,
     IndexActivatePayload,
     IndexBuildPayload,
+    JobRef,
     JobSpec,
     LeasedJob,
     RetentionGcPayload,
@@ -75,7 +78,20 @@ _log = logging.getLogger(__name__)
 _PUBLISHABLE = (PublishedTier.A, PublishedTier.B)
 # The bootstrap ingests these too: an issuer awaiting review needs its Item 1 as evidence.
 _INGEST_TIERS = (*_PUBLISHABLE, PublishedTier.REVIEW_REQUIRED)
+INGEST_TIERS = _INGEST_TIERS  # public: the daily monitor applies the same rule
 _RESEARCH_CLASSES = (IndustryClassification.core, IndustryClassification.adjacent)
+
+
+def research_refresh_issuers(repo: CatalogueRepository) -> list[IssuerRecord]:
+    """The issuers a scheduled availability refresh covers: research-eligible (core or adjacent)
+    and SEC-active. One definition, shared by the worker's scheduled refresh and the operator's
+    availability-only command (``cii.cli.availability_refresh``)."""
+    return [
+        record
+        for record in repo.list_issuers()
+        if record.classification in _RESEARCH_CLASSES
+        and record.sec_reporting_status is SecReportingStatus.active
+    ]
 
 
 def _unknown_issuer(issuer_id: UUID) -> ToolInputError:
@@ -133,12 +149,7 @@ class JobHandlers:
         app = self._app
         failures: list[CIIError] = []
         failed_ciks: list[str] = []
-        issuers = [
-            record
-            for record in app.catalogue_repo.list_issuers()
-            if record.classification in _RESEARCH_CLASSES
-            and record.sec_reporting_status is SecReportingStatus.active
-        ]
+        issuers = research_refresh_issuers(app.catalogue_repo)
         for record in issuers:
             try:
                 app.discovery.refresh_issuer(record.cik)
@@ -221,7 +232,7 @@ class JobHandlers:
         changed by an eligibility decision. So the latest successful run is still valid unless it
         and the issuer disagree on "under review": then, and only then, availability runs again
         (the issuer entered or left review, or a retry follows an attempt that stopped between the
-        two steps). A change between core and adjacent keeps the stored run. An excluded issuer is
+        two steps); its submissions are refreshed from SEC first). A change between core and adjacent keeps the stored run. An excluded issuer is
         never evaluated here, as in the bootstrap and the scheduled refresh; it is not publishable
         whatever its tier. A retry therefore adds neither an availability run nor a decision.
         """
@@ -238,6 +249,10 @@ class JobHandlers:
         )
         stale = latest is None or computed_for_review != under_review
         if stale and (under_review or issuer.classification in _RESEARCH_CLASSES):
+            # An availability run is a claim that SEC was checked: refresh the issuer's submissions first, as the
+            # scheduled refresh does, never re-evaluate from stored submissions alone (a co-registrant whose own
+            # check failed today, or an issuer under review, would otherwise look freshly checked).
+            app.discovery.refresh_issuer(issuer.cik)
             tier = app.availability.evaluate(issuer_id, download_test=True).published_tier
         else:
             tier = latest.result.published_tier if latest is not None else PublishedTier.C
@@ -249,15 +264,57 @@ class JobHandlers:
 
     # --- refresh chain -----------------------------------------------------------------------
 
+    def queue_latest_ingest(self, issuer_id: UUID, *, requested_by: str, tier: PublishedTier) -> JobRef | None:
+        """The refresh chain's decision for one checked issuer, for callers outside the worker (the
+        daily monitor, ``cii.cli.daily_monitor``): queue the ingest of the latest original 10-K when it
+        is not ingested yet, or its index build when it is ingested but not indexed. Idempotent: both
+        jobs carry the accession in their idempotency key. Returns the queue's answer (``deduplicated``
+        with the existing job's status when the key was taken), or None when nothing was queued."""
+        return self._queue_latest_ingest(issuer_id, requested_by=requested_by, tier=tier)
+
+    def index_expected(self, issuer_id: UUID, tier: PublishedTier) -> bool:
+        """Whether the chain indexes this issuer's ingested 10-K: the same condition as
+        ``_queue_latest_ingest`` (research class, SEC-active, publishable tier). False means an
+        unindexed filing is by design, not outstanding work."""
+        issuer = self._app.catalogue_repo.get_issuer(issuer_id)
+        return (
+            issuer is not None
+            and issuer.classification in _RESEARCH_CLASSES
+            and issuer.sec_reporting_status is SecReportingStatus.active
+            and tier in _PUBLISHABLE
+        )
+
+    def retry_latest_ingest(self, filing_id: UUID, *, requested_by: str, attempt_key: str) -> JobRef:
+        """A new ingest of one filing after the previous one FAILED for a cause that can clear by
+        itself (SEC or storage unavailable, the document not yet served). Its idempotency key is
+        taken by the failed job; ``attempt_key`` (e.g. the run date) keeps it to one retry per key."""
+        filing = self._app.filings.get_filing(filing_id)
+        return self._app.jobs.enqueue(
+            JobSpec(
+                job_type=JobType.filing_ingest,
+                subject_type=JobSubjectType.filing,
+                subject_key=filing.accession_number,
+                idempotency_key=f"filing_ingest:{filing.accession_number}:retry-{attempt_key}",
+                requested_by=requested_by,
+                payload={"filing_id": str(filing_id)},
+            )
+        )
+
+    def retry_index_build(self, filing_id: UUID, *, requested_by: str, attempt_key: str) -> JobRef | None:
+        """A new index build of one filing after the previous one FAILED (its idempotency key is taken by
+        the failed job, so the chain alone would never build it). ``attempt_key`` (e.g. the run date)
+        keeps it to one retry per key. An index build is safe to repeat: points are upserted by id."""
+        return self._queue_index_build(filing_id, requested_by=requested_by, key_suffix=f":retry-{attempt_key}")
+
     def _queue_latest_ingest(
         self, issuer_id: UUID, *, requested_by: str, tier: PublishedTier
-    ) -> None:
+    ) -> JobRef | None:
         filings = self._app.filings.list_filings(
             FilingQuery(issuer_ids=[issuer_id], form_families=[FormFamily.form_10k], limit=10)
         )
         latest = next((f for f in filings if not f.is_amendment), None)
         if latest is None:
-            return
+            return None
         if latest.stage_status.parse is StageStatus.succeeded:
             # Ingested earlier but never indexed: typically as evidence while the issuer was under
             # classification review, which ended after that ingest (filing_ingest, the only other
@@ -271,9 +328,9 @@ class JobHandlers:
                 and issuer.sec_reporting_status is SecReportingStatus.active
                 and tier in _PUBLISHABLE
             ):
-                self._queue_index_build(latest.filing_id, requested_by=requested_by)
-            return
-        self._app.jobs.enqueue(
+                return self._queue_index_build(latest.filing_id, requested_by=requested_by)
+            return None
+        return self._app.jobs.enqueue(
             JobSpec(
                 job_type=JobType.filing_ingest,
                 subject_type=JobSubjectType.filing,
@@ -284,21 +341,21 @@ class JobHandlers:
             )
         )
 
-    def _queue_index_build(self, filing_id: UUID, *, requested_by: str) -> None:
+    def _queue_index_build(self, filing_id: UUID, *, requested_by: str, key_suffix: str = "") -> JobRef | None:
         service = self._app.index_service
         if service is None:
-            return
+            return None
         try:
             serving = service.serving_index()
         except CIIError:
-            return  # no serving index yet: the bootstrap builds and activates the first one
+            return None  # no serving index yet: the bootstrap builds and activates the first one
         filing = self._app.filings.get_filing(filing_id)
-        self._app.jobs.enqueue(
+        return self._app.jobs.enqueue(
             JobSpec(
                 job_type=JobType.index_build,
                 subject_type=JobSubjectType.index,
                 subject_key=serving.index_id,
-                idempotency_key=f"index_build:{serving.index_id}:{filing.accession_number}",
+                idempotency_key=f"index_build:{serving.index_id}:{filing.accession_number}{key_suffix}",
                 requested_by=requested_by,
                 payload={"index_id": serving.index_id, "scope": {"filing_ids": [str(filing_id)]}},
             )
@@ -313,7 +370,22 @@ class JobHandlers:
         payload = parse_job_payload(job.job_type, job.payload)
         assert isinstance(payload, IndexBuildPayload)
         assert self._app.index_service is not None
-        self._app.index_service.build(payload.index_id, payload.scope)
+        summary = self._app.index_service.build(payload.index_id, payload.scope)
+        if summary.failed or summary.pending:
+            # The service records chunks it could not embed or upsert (an embedding outage, for
+            # example) and returns normally. That build is not done: fail it so the worker retries
+            # with back-off and nobody reads "succeeded" for a filing that is not searchable.
+            raise CIIError(
+                ErrorCode.EMBED_FAILED,
+                retryable=True,
+                user_message="The index build did not index every chunk.",
+                details={
+                    "failure": "index_build_incomplete",
+                    "failed": summary.failed,
+                    "pending": summary.pending,
+                    "upserted": summary.upserted,
+                },
+            )
 
     def index_activate(self, job: LeasedJob) -> None:
         payload = parse_job_payload(job.job_type, job.payload)
@@ -374,4 +446,4 @@ def job_handlers(app: Application) -> Mapping[JobType, JobHandler]:
     return table
 
 
-__all__ = ["JobHandlers", "job_handlers"]
+__all__ = ["INGEST_TIERS", "JobHandlers", "job_handlers", "research_refresh_issuers"]

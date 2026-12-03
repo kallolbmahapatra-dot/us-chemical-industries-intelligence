@@ -23,6 +23,7 @@ import logging
 import threading
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from uuid import UUID
 
 from cii.contracts.enums import ErrorCode, EventStage, EventType, JobType
 from cii.contracts.errors import CIIError, ErrorPayload
@@ -103,6 +104,24 @@ class Worker:
         job = self._queue.lease(
             self._worker_id, job_types=set(self._handlers), lease_s=self._lease_s
         )
+        if job is None:
+            return None
+        outcome = self._execute_leased(job)
+        self._queue.complete(job.job_id, outcome, worker_id=self._worker_id)
+        self._record(job, outcome)
+        return JobRun(job=job, outcome=outcome)
+
+    def run_job(self, job_id: UUID) -> JobRun | None:
+        """Run one named job of a handled type, if it is queued (``JobQueue.lease_job``).
+
+        For callers that must run exactly their own jobs and never take another requester's due
+        job of the same type (the daily SEC monitor). The caller decides whether the job is due.
+        The outcome, retry back-off, lease renewal and event are the same as in ``run_once``.
+        """
+        current = self._queue.get(job_id)
+        if current is None or current.job_type not in self._handlers:
+            return None
+        job = self._queue.lease_job(job_id, self._worker_id, lease_s=self._lease_s)
         if job is None:
             return None
         outcome = self._execute_leased(job)

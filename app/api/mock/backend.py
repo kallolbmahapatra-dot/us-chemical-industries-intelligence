@@ -101,6 +101,16 @@ from api_contract.models.system import (
     RefreshTimes,
     ResearchActivity,
 )
+from api_contract.models.traces import (
+    TraceAggregate,
+    TraceDetail,
+    TraceNodeStat,
+    TraceOverview,
+    TraceRunSummary,
+    TraceSpan,
+    TraceTokenUse,
+    TraceToolCall,
+)
 from api_contract.routes import API_VERSION, Operation
 from app.api.errors import (
     ApiAdvisoryRequiredError,
@@ -670,6 +680,56 @@ class MockBackend:
         answer = rs.build_answer(p["query_id"], request, now)
         return QueryState(query_id=p["query_id"], status=QueryStatus.COMPLETED, updated_at=now, started_at=rec["created"],
                           steps=self._steps(len(STEPS)), result=answer), {"rate": self._rate(s)}
+
+    # --- trace dashboard (contract 1.4.0): synthetic demo traces of this mock session's queries ---------
+
+    _MOCK_NODES = (
+        ("ingress", 4, 0, ()), ("policy_gate", 1, 0, ()), ("planner", 12, 0, ()),
+        ("executor", 900, 0, (("s1", "compare_metrics", 640), ("s2", "hybrid_retrieve", 230))),
+        ("synthesizer", 4200, 1, ()), ("critic", 180, 0, (("c1", "validate_citations", 120),)), ("finalize", 3, 0, ()),
+    )
+
+    def _mock_trace(self, qid: str, rec: dict) -> tuple[TraceRunSummary, list[TraceSpan]]:  # type: ignore[type-arg]
+        created = rec["created"]
+        spans: list[TraceSpan] = []
+        offset = 0
+        for n, (node, ms, llm, tools) in enumerate(self._MOCK_NODES, start=1):
+            spans.append(TraceSpan(
+                span_id=f"{qid}:{n}", parent_span_id=qid, step_no=n, node=node, role=f"Demo span for {node}.",
+                status="succeeded", started_at=created + timedelta(milliseconds=offset), offset_ms=offset, duration_ms=ms,
+                llm_calls=llm, tool_calls=[TraceToolCall(call_id=c, tool=t, status="ok", duration_ms=d) for c, t, d in tools],
+            ))
+            offset += ms + 5
+        summary = TraceRunSummary(
+            trace_id=qid, created_at=created, completed_at=created + timedelta(milliseconds=offset), status="completed",
+            intent="comparison", policy_decision="allow", plan_source="deterministic_fast_path", model_id="demo-model",
+            step_count=len(spans), tool_call_count=3, latency_ms=offset, prompt_tokens=1200, completion_tokens=150,
+            question=rec["request"].question, companies=list(rec["request"].selected_ciks or []),
+        )
+        return summary, spans
+
+    def _h_listTraces(self, p, q, b, s):  # type: ignore[no-untyped-def]
+        self._check_visitor(s)
+        own = [(qid, rec) for qid, rec in self._queries.items() if rec["session"] == s]
+        runs = [self._mock_trace(qid, rec)[0] for qid, rec in reversed(own)]
+        aggregate = TraceAggregate(
+            runs=len(runs), status_counts={"completed": len(runs)} if runs else {}, model_ids=["demo-model"] if runs else [],
+            latency_p50_ms=runs[0].latency_ms if runs else None, latency_p95_ms=runs[0].latency_ms if runs else None,
+            nodes=[TraceNodeStat(node=node, spans=len(runs), failed=0, mean_ms=ms, p95_ms=ms) for node, ms, _l, _t in self._MOCK_NODES] if runs else [],
+        )
+        return TraceOverview(runs=runs, aggregate=aggregate), {}
+
+    def _h_getTrace(self, p, q, b, s):  # type: ignore[no-untyped-def]
+        self._check_visitor(s)
+        rec = self._queries.get(p["query_id"])
+        if rec is None or rec["session"] != s:  # another visitor's run is simply not found (isolation)
+            raise ApiNotFoundError("That trace was not found.", code="NOT_FOUND", status=404)
+        summary, spans = self._mock_trace(p["query_id"], rec)
+        return TraceDetail(
+            summary=summary, graph_version="demo-graph", repair_count=0, spans=spans,
+            tokens=[TraceTokenUse(stage="synthesis", calls=1, prompt_tokens=1200, completion_tokens=150)],
+            critic_verdict="pass", answer_markdown="Demo answer (synthetic).",
+        ), {}
 
     @staticmethod
     def _steps(done: int) -> list[ProgressStep]:

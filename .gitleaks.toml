@@ -113,10 +113,10 @@ paths = ['''^tests/unit/sec/test_client\.py$''']
 regexes = ['''^.*\.\./\.\./.*etc/passwd.*$''']
 
 [[allowlists]]
-description = "The public SHA-256 digest of the committed tokenizer file config/models/bge-small-en-v1.5/tokenizer.json (sha256sum of that file), quoted where the loader's expected digest is documented and pinned. A digest of a committed public file is not a credential. Only this exact value, rule and these two files are exempt."
+description = "The public SHA-256 digest of the committed tokenizer file config/models/bge-small-en-v1.5/tokenizer.json (sha256sum of that file), quoted where the loader's expected digest is documented and pinned (also CII_BGE_TOKENIZER_SHA256 in the daily SEC monitor workflow, where the name contains 'TOKEN'). A digest of a committed public file is not a credential. Only this exact value, rule and these three files are exempt."
 condition = "AND"
 targetRules = ["generic-api-key"]
-paths = ['''^config/models/bge-small-en-v1\.5/README\.md$''', '''^tools/local_census\.py$''']
+paths = ['''^config/models/bge-small-en-v1\.5/README\.md$''', '''^tools/local_census\.py$''', '''^\.github/workflows/daily-sec-monitor\.yml$''']
 regexes = ['''^d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66$''']
 
 [[allowlists]]

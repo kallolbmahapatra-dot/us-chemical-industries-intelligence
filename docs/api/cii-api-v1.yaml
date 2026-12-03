@@ -3,7 +3,7 @@
 openapi: 3.1.0
 info:
   title: CII API
-  version: 1.3.0
+  version: 1.4.0
   summary: Chemical Industries Intelligence — canonical public UI/backend contract
   description: "HTTP/JSON contract between the CII Streamlit UI and the CII backend.\n\n**Status: APPROVED BASELINE\
     \ under ADR-0018** (v1.0.0 accepted by the owner; v1.1.0 adds only the ADR-0018 session\namendment, the documented\
@@ -50,6 +50,7 @@ tags:
 - name: Filings
 - name: Analysis
 - name: Research
+- name: Observability
 paths:
   /health:
     get:
@@ -1106,7 +1107,7 @@ paths:
       - name: query_id
         in: path
         required: true
-        schema:
+        schema: &id003
           type: string
           pattern: ^[A-Za-z0-9_\-]{8,64}$
       - $ref: '#/components/parameters/SessionHeader'
@@ -1144,6 +1145,154 @@ paths:
         '422':
           description: Request invalid (`VALIDATION_ERROR`, or a domain code such as an unknown metric id). Submitted
             values are never echoed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limited. Honour `Retry-After`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: true
+      x-client-cacheable: false
+  /traces:
+    get:
+      operationId: listTraces
+      tags:
+      - Observability
+      summary: Trace dashboard overview
+      description: 'The calling session''s research runs (traces), newest first, with their questions, plus anonymous
+        aggregates over the most recent runs of all visitors: status, intent and plan-source counts, latency percentiles,
+        per-node and per-tool timings and failures, token totals. No question, answer, company, run id or session
+        of another visitor is returned.'
+      parameters:
+      - $ref: '#/components/parameters/SessionHeader'
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TraceOverviewResponse'
+        '400':
+          description: Malformed request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Advisory not accepted for this session (`ADVISORY_REQUIRED`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '410':
+          description: Anonymous session expired (`SESSION_EXPIRED`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '429':
+          description: Rate limited. Honour `Retry-After`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+        '500':
+          description: Internal error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Dependency unavailable or busy. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+          headers:
+            Retry-After:
+              description: Seconds to wait.
+              schema:
+                type: integer
+                minimum: 0
+      x-idempotent: true
+      x-client-cacheable: false
+  /traces/{query_id}:
+    get:
+      operationId: getTrace
+      tags:
+      - Observability
+      summary: One research run's trace
+      description: 'The span hierarchy of one research run of the calling session: each executed graph node (ingress,
+        policy_gate, planner, executor, synthesizer, critic, finalize) with its start, duration, status, language-model
+        calls, tool calls and errors; the plan, token usage, evidence with its SEC provenance and citation validation,
+        the critic''s verdict, warnings and the final answer. A run of another session answers 404.'
+      parameters:
+      - name: query_id
+        in: path
+        required: true
+        schema: *id003
+      - $ref: '#/components/parameters/SessionHeader'
+      responses:
+        '200':
+          description: Success.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TraceDetailResponse'
+        '400':
+          description: Malformed request.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Advisory not accepted for this session (`ADVISORY_REQUIRED`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: 'Not found (also returned for another visitor''s query: runs are isolated by session).'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '410':
+          description: Anonymous session expired (`SESSION_EXPIRED`).
           content:
             application/json:
               schema:
@@ -4829,6 +4978,666 @@ components:
       required:
       - ticker
       title: TickerAlias
+      type: object
+    TraceAggregate:
+      description: Anonymous statistics over the most recent runs of every visitor (no identifiers, no text).
+      properties:
+        runs:
+          minimum: 0
+          title: Runs
+          type: integer
+        since:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Since
+        until:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Until
+        status_counts:
+          additionalProperties:
+            type: integer
+          title: Status Counts
+          type: object
+        intent_counts:
+          additionalProperties:
+            type: integer
+          title: Intent Counts
+          type: object
+        plan_source_counts:
+          additionalProperties:
+            type: integer
+          title: Plan Source Counts
+          type: object
+        model_ids:
+          items:
+            type: string
+          title: Model Ids
+          type: array
+        latency_p50_ms:
+          anyOf:
+          - minimum: 0
+            type: integer
+          - type: 'null'
+          default: null
+          title: Latency P50 Ms
+        latency_p95_ms:
+          anyOf:
+          - minimum: 0
+            type: integer
+          - type: 'null'
+          default: null
+          title: Latency P95 Ms
+        prompt_tokens:
+          default: 0
+          minimum: 0
+          title: Prompt Tokens
+          type: integer
+        completion_tokens:
+          default: 0
+          minimum: 0
+          title: Completion Tokens
+          type: integer
+        llm_calls:
+          default: 0
+          minimum: 0
+          title: Llm Calls
+          type: integer
+        nodes:
+          items:
+            $ref: '#/components/schemas/TraceNodeStat'
+          title: Nodes
+          type: array
+        tools:
+          items:
+            $ref: '#/components/schemas/TraceToolStat'
+          title: Tools
+          type: array
+        error_codes:
+          additionalProperties:
+            type: integer
+          title: Error Codes
+          type: object
+      required:
+      - runs
+      title: TraceAggregate
+      type: object
+    TraceDetail:
+      properties:
+        summary:
+          $ref: '#/components/schemas/TraceRunSummary'
+        graph_version:
+          maxLength: 60
+          title: Graph Version
+          type: string
+        prompt_strategy:
+          anyOf:
+          - maxLength: 8
+            type: string
+          - type: 'null'
+          default: null
+          title: Prompt Strategy
+        prompt_versions:
+          additionalProperties:
+            type: string
+          title: Prompt Versions
+          type: object
+        index_id:
+          anyOf:
+          - maxLength: 60
+            type: string
+          - type: 'null'
+          default: null
+          title: Index Id
+        repair_count:
+          minimum: 0
+          title: Repair Count
+          type: integer
+        plan:
+          description: The planned tool steps (status 'planned').
+          items:
+            $ref: '#/components/schemas/TraceToolCall'
+          title: Plan
+          type: array
+        spans:
+          items:
+            $ref: '#/components/schemas/TraceSpan'
+          title: Spans
+          type: array
+        tokens:
+          items:
+            $ref: '#/components/schemas/TraceTokenUse'
+          title: Tokens
+          type: array
+        evidence:
+          items:
+            $ref: '#/components/schemas/TraceEvidence'
+          title: Evidence
+          type: array
+        warnings:
+          items:
+            $ref: '#/components/schemas/TraceWarning'
+          title: Warnings
+          type: array
+        critic_verdict:
+          anyOf:
+          - maxLength: 24
+            type: string
+          - type: 'null'
+          default: null
+          title: Critic Verdict
+        critic_findings:
+          items:
+            type: string
+          title: Critic Findings
+          type: array
+        citation_violations:
+          items:
+            type: string
+          title: Citation Violations
+          type: array
+        error_code:
+          anyOf:
+          - maxLength: 64
+            type: string
+          - type: 'null'
+          default: null
+          title: Error Code
+        error_message:
+          anyOf:
+          - maxLength: 300
+            type: string
+          - type: 'null'
+          default: null
+          title: Error Message
+        answer_markdown:
+          anyOf:
+          - maxLength: 40000
+            type: string
+          - type: 'null'
+          default: null
+          title: Answer Markdown
+      required:
+      - summary
+      - graph_version
+      - repair_count
+      title: TraceDetail
+      type: object
+    TraceDetailResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/TraceDetail'
+      required:
+      - meta
+      - data
+      title: TraceDetailResponse
+      type: object
+    TraceEvidence:
+      properties:
+        label:
+          description: Evidence label the answer cites, e.g. E3.
+          maxLength: 8
+          title: Label
+          type: string
+        kind:
+          description: chunk | fact | calculation | catalogue
+          maxLength: 16
+          title: Kind
+          type: string
+        company:
+          anyOf:
+          - maxLength: 200
+            type: string
+          - type: 'null'
+          default: null
+          title: Company
+        accession:
+          anyOf:
+          - maxLength: 20
+            type: string
+          - type: 'null'
+          default: null
+          title: Accession
+        form:
+          anyOf:
+          - maxLength: 20
+            type: string
+          - type: 'null'
+          default: null
+          title: Form
+        filing_date:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: Filing Date
+        period_end:
+          anyOf:
+          - format: date
+            type: string
+          - type: 'null'
+          default: null
+          title: Period End
+        section:
+          anyOf:
+          - maxLength: 40
+            type: string
+          - type: 'null'
+          default: null
+          title: Section
+        sec_url:
+          anyOf:
+          - maxLength: 500
+            type: string
+          - type: 'null'
+          default: null
+          title: Sec Url
+        quote_excerpt:
+          anyOf:
+          - maxLength: 300
+            type: string
+          - type: 'null'
+          default: null
+          title: Quote Excerpt
+        cited:
+          default: false
+          title: Cited
+          type: boolean
+        citation_no:
+          anyOf:
+          - minimum: 1
+            type: integer
+          - type: 'null'
+          default: null
+          title: Citation No
+        validation_status:
+          anyOf:
+          - maxLength: 16
+            type: string
+          - type: 'null'
+          default: null
+          description: valid | invalid | weak_support
+          title: Validation Status
+      required:
+      - label
+      - kind
+      title: TraceEvidence
+      type: object
+    TraceGraphEdge:
+      properties:
+        source:
+          maxLength: 32
+          title: Source
+          type: string
+        target:
+          maxLength: 32
+          title: Target
+          type: string
+        condition:
+          maxLength: 60
+          title: Condition
+          type: string
+      required:
+      - source
+      - target
+      - condition
+      title: TraceGraphEdge
+      type: object
+    TraceNodeStat:
+      properties:
+        node:
+          maxLength: 32
+          title: Node
+          type: string
+        spans:
+          minimum: 0
+          title: Spans
+          type: integer
+        failed:
+          minimum: 0
+          title: Failed
+          type: integer
+        mean_ms:
+          minimum: 0
+          title: Mean Ms
+          type: integer
+        p95_ms:
+          minimum: 0
+          title: P95 Ms
+          type: integer
+      required:
+      - node
+      - spans
+      - failed
+      - mean_ms
+      - p95_ms
+      title: TraceNodeStat
+      type: object
+    TraceOverview:
+      properties:
+        runs:
+          description: Your session's runs, newest first.
+          items:
+            $ref: '#/components/schemas/TraceRunSummary'
+          title: Runs
+          type: array
+        aggregate:
+          $ref: '#/components/schemas/TraceAggregate'
+        graph:
+          description: The research graph's possible transitions.
+          items:
+            $ref: '#/components/schemas/TraceGraphEdge'
+          title: Graph
+          type: array
+        node_roles:
+          additionalProperties:
+            type: string
+          title: Node Roles
+          type: object
+      required:
+      - aggregate
+      title: TraceOverview
+      type: object
+    TraceOverviewResponse:
+      properties:
+        meta:
+          $ref: '#/components/schemas/ResponseMeta'
+        data:
+          $ref: '#/components/schemas/TraceOverview'
+      required:
+      - meta
+      - data
+      title: TraceOverviewResponse
+      type: object
+    TraceRunSummary:
+      properties:
+        trace_id:
+          description: The research run id (query_id of getResearchQuery).
+          maxLength: 36
+          title: Trace Id
+          type: string
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+        completed_at:
+          anyOf:
+          - format: date-time
+            type: string
+          - type: 'null'
+          default: null
+          title: Completed At
+        status:
+          description: completed | abstained | refused | needs_clarification | failed | timed_out | budget_exhausted
+            | running
+          maxLength: 24
+          title: Status
+          type: string
+        intent:
+          anyOf:
+          - maxLength: 32
+            type: string
+          - type: 'null'
+          default: null
+          title: Intent
+        policy_decision:
+          anyOf:
+          - maxLength: 40
+            type: string
+          - type: 'null'
+          default: null
+          title: Policy Decision
+        plan_source:
+          anyOf:
+          - maxLength: 32
+            type: string
+          - type: 'null'
+          default: null
+          title: Plan Source
+        model_id:
+          anyOf:
+          - maxLength: 120
+            type: string
+          - type: 'null'
+          default: null
+          title: Model Id
+        step_count:
+          minimum: 0
+          title: Step Count
+          type: integer
+        tool_call_count:
+          minimum: 0
+          title: Tool Call Count
+          type: integer
+        latency_ms:
+          anyOf:
+          - minimum: 0
+            type: integer
+          - type: 'null'
+          default: null
+          title: Latency Ms
+        prompt_tokens:
+          default: 0
+          minimum: 0
+          title: Prompt Tokens
+          type: integer
+        completion_tokens:
+          default: 0
+          minimum: 0
+          title: Completion Tokens
+          type: integer
+        question:
+          anyOf:
+          - maxLength: 2000
+            type: string
+          - type: 'null'
+          default: null
+          description: Your own question, as stored (redacted).
+          title: Question
+        companies:
+          items:
+            type: string
+          title: Companies
+          type: array
+      required:
+      - trace_id
+      - created_at
+      - status
+      - step_count
+      - tool_call_count
+      title: TraceRunSummary
+      type: object
+    TraceSpan:
+      properties:
+        span_id:
+          description: <trace_id>:<step_no>
+          maxLength: 60
+          title: Span Id
+          type: string
+        parent_span_id:
+          description: 'The trace (run) id: every node span is a child of the run.'
+          maxLength: 60
+          title: Parent Span Id
+          type: string
+        step_no:
+          maximum: 10
+          minimum: 1
+          title: Step No
+          type: integer
+        node:
+          description: 'Graph node: ingress, policy_gate, planner, executor, synthesizer, critic, finalize.'
+          maxLength: 32
+          title: Node
+          type: string
+        role:
+          description: What this node is responsible for.
+          maxLength: 240
+          title: Role
+          type: string
+        status:
+          description: succeeded | failed | skipped | timed_out
+          maxLength: 16
+          title: Status
+          type: string
+        started_at:
+          format: date-time
+          title: Started At
+          type: string
+        offset_ms:
+          description: Start relative to the first span.
+          minimum: 0
+          title: Offset Ms
+          type: integer
+        duration_ms:
+          minimum: 0
+          title: Duration Ms
+          type: integer
+        llm_calls:
+          minimum: 0
+          title: Llm Calls
+          type: integer
+        tool_calls:
+          items:
+            $ref: '#/components/schemas/TraceToolCall'
+          title: Tool Calls
+          type: array
+        error_code:
+          anyOf:
+          - maxLength: 64
+            type: string
+          - type: 'null'
+          default: null
+          title: Error Code
+      required:
+      - span_id
+      - parent_span_id
+      - step_no
+      - node
+      - role
+      - status
+      - started_at
+      - offset_ms
+      - duration_ms
+      - llm_calls
+      title: TraceSpan
+      type: object
+    TraceTokenUse:
+      properties:
+        stage:
+          description: e.g. planner, synthesis, repair
+          maxLength: 40
+          title: Stage
+          type: string
+        calls:
+          minimum: 0
+          title: Calls
+          type: integer
+        prompt_tokens:
+          anyOf:
+          - minimum: 0
+            type: integer
+          - type: 'null'
+          default: null
+          title: Prompt Tokens
+        completion_tokens:
+          anyOf:
+          - minimum: 0
+            type: integer
+          - type: 'null'
+          default: null
+          title: Completion Tokens
+        estimated:
+          default: false
+          description: True when the provider reported no usage and it was estimated.
+          title: Estimated
+          type: boolean
+      required:
+      - stage
+      - calls
+      title: TraceTokenUse
+      type: object
+    TraceToolCall:
+      properties:
+        call_id:
+          maxLength: 16
+          title: Call Id
+          type: string
+        tool:
+          description: Agent tool, e.g. hybrid_retrieve, compare_metrics, validate_citations.
+          maxLength: 40
+          title: Tool
+          type: string
+        status:
+          description: ok | partial | error | timeout | skipped
+          maxLength: 16
+          title: Status
+          type: string
+        duration_ms:
+          minimum: 0
+          title: Duration Ms
+          type: integer
+        error_code:
+          anyOf:
+          - maxLength: 64
+            type: string
+          - type: 'null'
+          default: null
+          title: Error Code
+      required:
+      - call_id
+      - tool
+      - status
+      - duration_ms
+      title: TraceToolCall
+      type: object
+    TraceToolStat:
+      properties:
+        tool:
+          maxLength: 40
+          title: Tool
+          type: string
+        calls:
+          minimum: 0
+          title: Calls
+          type: integer
+        failed:
+          minimum: 0
+          title: Failed
+          type: integer
+        mean_ms:
+          minimum: 0
+          title: Mean Ms
+          type: integer
+      required:
+      - tool
+      - calls
+      - failed
+      - mean_ms
+      title: TraceToolStat
+      type: object
+    TraceWarning:
+      properties:
+        code:
+          maxLength: 64
+          title: Code
+          type: string
+        message:
+          maxLength: 300
+          title: Message
+          type: string
+      required:
+      - code
+      - message
+      title: TraceWarning
       type: object
     XbrlSummary:
       properties:

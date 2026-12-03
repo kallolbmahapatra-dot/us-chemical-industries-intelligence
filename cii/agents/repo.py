@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import threading
+from collections.abc import Sequence
 from datetime import datetime
 from typing import Any, Protocol, runtime_checkable
 from uuid import UUID
@@ -59,6 +60,14 @@ class QueryRunRepository(Protocol):
     def steps(self, query_run_id: UUID) -> list[QueryStepRecord]: ...
 
     def evidence(self, query_run_id: UUID) -> list[AnswerEvidenceRecord]: ...
+
+    def recent(self, *, limit: int = 200) -> list[QueryRunRecord]:
+        """The most recent runs of every session (newest first), for anonymous aggregates only."""
+        ...
+
+    def steps_for(self, query_run_ids: Sequence[UUID]) -> dict[UUID, list[QueryStepRecord]]:
+        """The steps of several runs in one read, keyed by run, each list in step order."""
+        ...
 
     def count_since(self, session_id: UUID, since: datetime) -> int:
         """Runs of the session created at or after ``since`` (session rate limit, I §4.2)."""
@@ -125,6 +134,15 @@ class InMemoryQueryRunRepository:
         with self._lock:
             rows = list(self._evidence.get(query_run_id, {}).values())
         return sorted(rows, key=_label_key)
+
+    def recent(self, *, limit: int = 200) -> list[QueryRunRecord]:
+        with self._lock:
+            runs = list(self._runs.values())
+        runs.sort(key=lambda run: (run.created_at, str(run.query_run_id)), reverse=True)
+        return runs[: max(limit, 0)]
+
+    def steps_for(self, query_run_ids: Sequence[UUID]) -> dict[UUID, list[QueryStepRecord]]:
+        return {run_id: self.steps(run_id) for run_id in query_run_ids}
 
     def count_since(self, session_id: UUID, since: datetime) -> int:
         with self._lock:
@@ -212,6 +230,13 @@ _SELECT_SESSION_RUNS = text(
 )
 _SELECT_STEPS = text(
     f"SELECT {_STEP_COLUMNS} FROM cii.query_step WHERE query_run_id = :query_run_id ORDER BY step_no"
+)
+_SELECT_RECENT_RUNS = text(
+    f"SELECT {_RUN_COLUMNS} FROM cii.query_run ORDER BY created_at DESC, query_run_id DESC LIMIT :limit"
+)
+_SELECT_STEPS_FOR = text(
+    f"SELECT {_STEP_COLUMNS} FROM cii.query_step WHERE query_run_id = ANY(CAST(:ids AS uuid[])) "
+    "ORDER BY query_run_id, step_no"
 )
 _SELECT_EVIDENCE = text(
     f"SELECT {_EVIDENCE_COLUMNS} FROM cii.answer_evidence WHERE query_run_id = :query_run_id"
@@ -368,6 +393,26 @@ class PostgresQueryRunRepository:
         with self._database.transaction() as connection:
             rows = connection.execute(_SELECT_EVIDENCE, {"query_run_id": query_run_id}).all()
         return sorted((_evidence_from_row(row) for row in rows), key=_label_key)
+
+    def recent(self, *, limit: int = 200) -> list[QueryRunRecord]:
+        if limit <= 0:
+            return []
+        with self._database.transaction() as connection:
+            rows = connection.execute(_SELECT_RECENT_RUNS, {"limit": limit}).all()
+        return [_run_from_row(row) for row in rows]
+
+    def steps_for(self, query_run_ids: Sequence[UUID]) -> dict[UUID, list[QueryStepRecord]]:
+        found: dict[UUID, list[QueryStepRecord]] = {run_id: [] for run_id in query_run_ids}
+        if not query_run_ids:
+            return found
+        with self._database.transaction() as connection:
+            rows = connection.execute(
+                _SELECT_STEPS_FOR, {"ids": [str(run_id) for run_id in query_run_ids]}
+            ).all()
+        for row in rows:
+            step = _step_from_row(row)
+            found.setdefault(step.query_run_id, []).append(step)
+        return found
 
     def count_since(self, session_id: UUID, since: datetime) -> int:
         with self._database.transaction() as connection:

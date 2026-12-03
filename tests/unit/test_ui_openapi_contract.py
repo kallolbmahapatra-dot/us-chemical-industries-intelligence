@@ -41,7 +41,7 @@ def test_committed_yaml_matches_the_generator(doc):
 
 
 def test_document_is_a_valid_openapi_31_structure(doc):
-    assert doc["openapi"].startswith("3.1") and doc["info"]["version"] == API_VERSION == "1.3.0" and doc["servers"][0]["url"] == BASE_PATH
+    assert doc["openapi"].startswith("3.1") and doc["info"]["version"] == API_VERSION == "1.4.0" and doc["servers"][0]["url"] == BASE_PATH
     seen_ids = set()
     for item in doc["paths"].values():
         for method, op in item.items():
@@ -115,6 +115,8 @@ def test_mock_responses_satisfy_the_documented_response_schemas(doc):
     responses["getSectionExcerpt"] = call("getSectionExcerpt", path_params={"cik": "0099000101", "accession": tenk.accession, "section_id": "item_1a"})
     run = client.run_research(visitor, ResearchRequest(question="margins", selected_ciks=["0099000101"]), sleep=lambda s: None)
     responses["getResearchQuery"] = call("getResearchQuery", path_params={"query_id": run.state.query_id}, session_id=visitor.session_id)
+    responses["listTraces"] = call("listTraces", session_id=visitor.session_id)
+    responses["getTrace"] = call("getTrace", path_params={"query_id": run.state.query_id}, session_id=visitor.session_id)
     accepted = mock.execute(BY_ID["submitResearchQuery"], body=ResearchRequest(question="x", selected_ciks=["0099000101"]), session_id=visitor.session_id)
     responses["submitResearchQuery"] = accepted
     sess = mock.execute(BY_ID["createSession"], body=__import__("api_contract.models", fromlist=["x"]).SessionCreateRequest())

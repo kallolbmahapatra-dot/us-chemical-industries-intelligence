@@ -124,5 +124,21 @@ from .system import (
     SystemStatus,
     SystemStatusResponse,
 )
+from .traces import (
+    TraceAggregate,
+    TraceDetail,
+    TraceDetailResponse,
+    TraceEvidence,
+    TraceGraphEdge,
+    TraceNodeStat,
+    TraceOverview,
+    TraceOverviewResponse,
+    TraceRunSummary,
+    TraceSpan,
+    TraceTokenUse,
+    TraceToolCall,
+    TraceToolStat,
+    TraceWarning,
+)
 
 __all__ = [name for name in dir() if not name.startswith("_")]

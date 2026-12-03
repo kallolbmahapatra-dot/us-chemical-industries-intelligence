@@ -54,6 +54,7 @@ PAGES = {
         st.Page("views/filings.py", title="Filings & evidence", icon=":material/description:", url_path="filings"),
     ],
     "System": [
+        st.Page("views/traces.py", title="Trace dashboard", icon=":material/timeline:", url_path="traces"),
         st.Page("views/status.py", title="System & data status", icon=":material/monitor_heart:", url_path="status"),
         st.Page("views/advisory.py", title="Visitor advisory", icon=":material/gavel:", url_path="advisory"),
     ],

@@ -8,7 +8,7 @@
 
 ```dotenv
 CII_SEC_UA_ORG=Chemical Industries Intelligence (CII)
-CII_SEC_UA_EMAIL=kallol.mahapatra@outlook.com
+CII_SEC_UA_EMAIL=<owner contact address; redacted from the repository 2026-12-03, held only in the deployment environment as CII_SEC_USER_AGENT_EMAIL>
 ```
 
 The application must construct a descriptive SEC HTTP User-Agent from these values. The contact email is an operational contact identifier, not an authentication credential or secret.

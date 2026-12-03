@@ -200,3 +200,35 @@ class QueryRunRepositoryConformance:
         assert repo.list_for_session(uuid4()) == []
         assert repo.count_since(session, T0 + timedelta(seconds=1)) == 2
         assert repo.count_since(session, T0) == 3
+
+    # --- the trace dashboard's reads (contract 1.4.0) ---------------------------------------------
+
+    def test_recent_runs_are_newest_first_across_sessions_and_limited(self) -> None:
+        repo = self.make_repo()
+        session, other = self.make_session(), self.make_session()
+        mine = self.run_record(session_id=session, created_offset_s=1)
+        theirs = self.run_record(session_id=other, created_offset_s=3)
+        unsessioned = self.run_record(session_id=None, created_offset_s=2)
+        for record in (mine, theirs, unsessioned):
+            repo.start(record)
+        assert [r.query_run_id for r in repo.recent()] == [
+            theirs.query_run_id, unsessioned.query_run_id, mine.query_run_id,
+        ]
+        assert [r.query_run_id for r in repo.recent(limit=1)] == [theirs.query_run_id]
+
+    def test_steps_for_reads_many_runs_at_once_in_step_order(self) -> None:
+        repo = self.make_repo()
+        first, second, empty = (self.run_record(session_id=None, created_offset_s=i) for i in range(3))
+        for record in (first, second, empty):
+            repo.start(record)
+        for n, node in ((2, GraphNode.executor), (1, GraphNode.ingress)):
+            repo.add_step(self.step(first.query_run_id, n, node))
+        repo.add_step(self.step(second.query_run_id, 1, GraphNode.ingress))
+        unknown = uuid4()
+        found = repo.steps_for([first.query_run_id, second.query_run_id, empty.query_run_id, unknown])
+        assert set(found) == {first.query_run_id, second.query_run_id, empty.query_run_id, unknown}
+        assert [s.step_no for s in found[first.query_run_id]] == [1, 2]
+        assert found[first.query_run_id][1] == self.step(first.query_run_id, 2, GraphNode.executor)
+        assert [s.node for s in found[second.query_run_id]] == [GraphNode.ingress]
+        assert found[empty.query_run_id] == [] and found[unknown] == []
+        assert repo.steps_for([]) == {}

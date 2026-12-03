@@ -96,7 +96,7 @@ def test_workflow_1_open_application_without_login(tmp_path: Path, contract: dic
     with full_stack(tmp_path) as stack:
         client = stack.client
         health = client.get_health().data
-        assert health.status == "ok" and health.api_version == "1.3.0"
+        assert health.status == "ok" and health.api_version == "1.4.0"
         caps = client.get_capabilities().data
         assert caps.service_mode == "live" and caps.max_research_ready_issuers == 12
         assert caps.max_selected_issuers == 5 and caps.question_max_chars == 2000
@@ -384,7 +384,9 @@ def test_every_canonical_operation_conforms_and_no_secret_leaves(tmp_path: Path,
         client.list_metrics()
         client.compare(ComparisonRequest(ciks=[CIK, CIK2], metric_ids=["gross_margin_fy"]))
         client.get_series(SeriesRequest(cik=CIK, metric_ids=["gross_margin_fy"]))
-        client.run_research(visitor, ResearchRequest(question=QUESTION, selected_ciks=[CIK]))
+        research = client.run_research(visitor, ResearchRequest(question=QUESTION, selected_ciks=[CIK]))
+        client.list_traces(visitor)
+        client.get_trace(visitor, research.state.query_id)
         assert page.data.items
         seen = assert_conforms(stack, contract)
         assert seen == {op.operation_id for op in OPERATIONS}

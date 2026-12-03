@@ -96,6 +96,19 @@ class FactRepositoryConformance:
         assert stored.fact.frame == "CY2025"
         assert stored.fact.status is FactStatus.active
 
+    def test_a_snapshot_counts_as_delivered_once_it_was_loaded(self, env: FactEnv) -> None:
+        assert not env.repo.snapshot_delivered(env.issuer_id, env.artifacts[0])
+        env.repo.upsert_companyfacts([make_fact(env)], now=T0)
+        assert env.repo.snapshot_delivered(env.issuer_id, env.artifacts[0])
+        assert not env.repo.snapshot_delivered(env.issuer_id, env.artifacts[1])
+        env.repo.upsert_companyfacts([make_fact(env, artifact=1)], now=T0 + timedelta(days=1))
+        assert env.repo.snapshot_delivered(env.issuer_id, env.artifacts[1])  # a refresh counts
+        conflicting = make_fact(env, value="999", artifact=0)
+        env.repo.upsert_companyfacts([conflicting], now=T0 + timedelta(days=2))
+        assert env.repo.snapshot_delivered(env.issuer_id, env.artifacts[0])  # conflicted rows too
+        other = UUID("00000000-0000-0000-0000-00000000ffff")
+        assert not env.repo.snapshot_delivered(other, env.artifacts[0])
+
     def test_value_change_under_the_same_key_marks_the_fact_conflicted(self, env: FactEnv) -> None:
         env.repo.upsert_companyfacts([make_fact(env, value="1000")], now=T0)
         counts = env.repo.upsert_companyfacts(

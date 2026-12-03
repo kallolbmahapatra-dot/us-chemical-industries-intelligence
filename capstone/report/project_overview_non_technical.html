@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CII — Project overview for non-technical readers</title>
+<style>
+@font-face { font-family: "Inter"; src: url("../../app/static/fonts/Inter-latin-variable.woff2") format("woff2"); font-weight: 100 900; }
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body { font-family: "Inter", sans-serif; color: #1b2430; font-size: 10.2pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page { width: 210mm; height: 297mm; position: relative; page-break-after: always; overflow: hidden; }
+.page:last-child { page-break-after: auto; }
+.content { position: absolute; top: 14mm; left: 17mm; right: 17mm; bottom: 15mm; overflow: hidden; }
+.foot { position: absolute; bottom: 6.5mm; left: 17mm; right: 17mm; display: flex; justify-content: space-between; font-size: 7.5pt; color: #6a7788; border-top: 0.4pt solid #d7dde6; padding-top: 1.6mm; }
+h1 { font-size: 24pt; line-height: 1.15; margin: 0 0 2mm; letter-spacing: -0.4pt; color: #0f2a4a; }
+h2 { font-size: 16pt; margin: 0 0 3mm; color: #0f2a4a; letter-spacing: -0.2pt; }
+h3 { font-size: 11pt; margin: 3.5mm 0 1.5mm; color: #0f2a4a; }
+p { margin: 0 0 2.2mm; }
+ul { margin: 0 0 2.2mm; padding-left: 5mm; }
+li { margin: 0 0 1mm; }
+table { width: 100%; border-collapse: collapse; margin: 1mm 0 3mm; font-size: 9pt; line-height: 1.38; }
+th { text-align: left; background: #eef2f7; color: #0f2a4a; padding: 1.6mm 2mm; border-bottom: 0.7pt solid #c4ccd8; }
+td { padding: 1.5mm 2mm; border-bottom: 0.4pt solid #e2e7ee; vertical-align: top; }
+.box { border-radius: 2.2mm; padding: 3mm 4mm; margin: 2mm 0 3mm; }
+.blue { background: #eef4fd; border: 0.6pt solid #bcd2f3; }
+.amber { background: #fff7e8; border: 0.6pt solid #f0d39c; }
+.green { background: #edf8f1; border: 0.6pt solid #b7e1c6; }
+.grey { background: #f4f6f9; border: 0.6pt solid #d5dbe4; }
+.lead { font-size: 11.5pt; line-height: 1.55; color: #24364d; }
+.icon { display: inline-flex; width: 7mm; height: 7mm; border-radius: 50%; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 10pt; margin-right: 2mm; vertical-align: middle; }
+.i-blue { background: #2563c9; } .i-green { background: #2f855a; } .i-amber { background: #b7791f; } .i-red { background: #c0392b; } .i-slate { background: #3d5a80; } .i-purple { background: #6c5dd3; }
+figure { margin: 1mm 0 2mm; }
+figure img { width: 100%; border: 0.5pt solid #c9d3e0; border-radius: 1.2mm; display: block; }
+figcaption { font-size: 8pt; color: #4f5d70; margin-top: 1mm; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+.muted { color: #5a6779; }
+.tagline { font-size: 12.5pt; color: #3a4f6b; margin-bottom: 6mm; }
+.band { position: absolute; top: 0; left: 0; right: 0; height: 52mm; background: #0f2a4a; color: #fff; padding: 15mm 17mm 0; }
+.content.cover { top: 60mm; }
+.band h1 { color: #fff; }
+.band .tagline { color: #cfe0f6; margin-bottom: 0; }
+.step { display: grid; grid-template-columns: 9mm 1fr; gap: 2mm; align-items: start; margin-bottom: 1.6mm; }
+.n { width: 7mm; height: 7mm; border-radius: 50%; background: #c0392b; color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 9pt; }
+.n.g { background: #2f855a; }
+a { color: #1d5bbf; text-decoration: none; }
+.small { font-size: 8.6pt; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ 1 -->
+<section class="page"><div class="band">
+    <h1>Chemical Industries Intelligence (CII)</h1>
+    <div class="tagline">A research assistant that answers questions about US chemical companies, using only their official filings, and shows its work.</div>
+  </div><div class="content cover">
+  <h2>What is this, in one minute?</h2>
+  <p class="lead">Public companies in the United States must file detailed reports with the government regulator, the <b>SEC</b>. A company's annual report (called a <b>10-K</b>) can run to 200 pages: what it makes, the risks it faces, and its financial results.</p>
+  <p class="lead">CII lets anyone ask a plain-English question about these reports and get a clear answer, where <b>every fact points to the exact page it came from</b>.</p>
+  <div class="box blue">
+    <h3 style="margin-top:0"><span class="icon i-blue">?</span>A real example</h3>
+    <p>A student preparing a class presentation asks: <b>"Compare Dow and LyondellBasell on revenue, net income, operating margin and debt."</b></p>
+    <p>About 40 seconds later, CII replies with:</p>
+    <ul>
+      <li>a short summary;</li>
+      <li>a table of the figures: Dow's 2025 revenue was <b>$39,968 million</b> and LyondellBasell's was <b>$30,153 million</b>;</li>
+      <li>a plain statement of what it <i>could not</i> find (for example, total debt);</li>
+      <li>links that open the original reports on the SEC website.</li>
+    </ul>
+    <p>Every number in that reply was calculated by the system itself from the companies' filed data, not guessed by an AI.</p>
+  </div>
+  <div class="cols">
+    <div class="box green" style="margin:0"><h3 style="margin-top:0"><span class="icon i-green">✓</span>Who it is for</h3><p class="small">Students, analysts, researchers and anyone who needs trustworthy facts about chemical companies quickly. A person always stays in charge of the conclusions.</p></div>
+    <div class="box amber" style="margin:0"><h3 style="margin-top:0"><span class="icon i-amber">!</span>Not financial advice</h3><p class="small">CII states facts from filings. It never says whether to buy or sell a share, predicts prices or gives personal financial advice. It politely refuses such requests.</p></div>
+  </div>
+  <p class="muted small" style="margin-top:4mm">This overview is written for readers without a technical background. The 12-page technical report gives the full details. A glossary is on page 6.</p>
+</div><div class="foot"><span>CII · project overview</span><span>1 / 7</span></div></section>
+
+<!-- ============================================================ 2 -->
+<section class="page"><div class="content">
+  <h2>Before and after: the work CII saves</h2>
+  <p>Without help, answering the Dow-versus-LyondellBasell question takes an experienced analyst most of an afternoon. Here are the usual seven steps, and what CII does instead.</p>
+  <table>
+    <tr><th style="width:50%">The traditional way (by hand)</th><th>With CII</th></tr>
+    <tr><td><div class="step"><div class="n">1</div><div>Find each company's latest annual report on the SEC website</div></div></td><td><div class="step"><div class="n g">1</div><div>Type the question once</div></div></td></tr>
+    <tr><td><div class="step"><div class="n">2</div><div>Scroll through 200+ pages to the financial statements</div></div></td><td><div class="step"><div class="n g">2</div><div>CII has already read and organized the reports of 108 companies</div></div></td></tr>
+    <tr><td><div class="step"><div class="n">3</div><div>Copy the figures into a spreadsheet, checking the year and units</div></div></td><td><div class="step"><div class="n g">3</div><div>Figures come from the SEC's own structured data, with year and units checked automatically</div></div></td></tr>
+    <tr><td><div class="step"><div class="n">4</div><div>Compute ratios (for example operating margin) with consistent formulas</div></div></td><td><div class="step"><div class="n g">4</div><div>A calculator built into CII applies the same approved formulas every time</div></div></td></tr>
+    <tr><td><div class="step"><div class="n">5</div><div>Read the text sections for context (risks, strategy)</div></div></td><td><div class="step"><div class="n g">5</div><div>CII finds the relevant passages in seconds</div></div></td></tr>
+    <tr><td><div class="step"><div class="n">6</div><div>Write down where every number came from</div></div></td><td><div class="step"><div class="n g">6</div><div>Every sentence links to its source automatically</div></div></td></tr>
+    <tr><td><div class="step"><div class="n">7</div><div>Notice what is missing or inconsistent, which is easy to overlook</div></div></td><td><div class="step"><div class="n g">7</div><div>CII says plainly what it could not find, and why</div></div></td></tr>
+  </table>
+  <div class="cols">
+    <div class="box grey" style="margin:0"><b>Time:</b> a few hours by hand, compared with under a minute for CII. CII's answer still needs a person's review, as any research would.</div>
+    <div class="box grey" style="margin:0"><b>Trust:</b> by hand, mistakes hide in spreadsheets. With CII, every answer comes with a <b>trace</b>, a step-by-step record of how it was produced (page 4).</div>
+  </div>
+  <h3>The journey of one question</h3>
+  <svg viewBox="0 0 700 120" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif" font-size="11">
+    <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#47566b"/></marker></defs>
+    <g>
+      <rect x="2" y="20" width="100" height="62" rx="10" fill="#eef4fd" stroke="#2563c9"/><text x="52" y="46" text-anchor="middle" font-weight="700">Ask a</text><text x="52" y="62" text-anchor="middle" font-weight="700">question</text>
+      <rect x="120" y="20" width="100" height="62" rx="10" fill="#edf8f1" stroke="#2f855a"/><text x="170" y="46" text-anchor="middle" font-weight="700">Find</text><text x="170" y="62" text-anchor="middle" font-weight="700">evidence</text>
+      <rect x="238" y="20" width="100" height="62" rx="10" fill="#edf8f1" stroke="#2f855a"/><text x="288" y="46" text-anchor="middle" font-weight="700">Analyse</text><text x="288" y="62" text-anchor="middle" font-weight="700">financial data</text>
+      <rect x="356" y="20" width="100" height="62" rx="10" fill="#fff7e8" stroke="#b7791f"/><text x="406" y="46" text-anchor="middle" font-weight="700">Verify</text><text x="406" y="62" text-anchor="middle" font-weight="700">calculations</text>
+      <rect x="474" y="20" width="100" height="62" rx="10" fill="#fdf0e6" stroke="#e07b25"/><text x="524" y="46" text-anchor="middle" font-weight="700">Generate</text><text x="524" y="62" text-anchor="middle" font-weight="700">an answer</text>
+      <rect x="592" y="20" width="104" height="62" rx="10" fill="#e7ecf3" stroke="#3d5a80"/><text x="644" y="46" text-anchor="middle" font-weight="700">Inspect</text><text x="644" y="62" text-anchor="middle" font-weight="700">the trace</text>
+      <path d="M102,51 L117,51" stroke="#47566b" stroke-width="1.6" marker-end="url(#a)"/><path d="M220,51 L235,51" stroke="#47566b" stroke-width="1.6" marker-end="url(#a)"/><path d="M338,51 L353,51" stroke="#47566b" stroke-width="1.6" marker-end="url(#a)"/><path d="M456,51 L471,51" stroke="#47566b" stroke-width="1.6" marker-end="url(#a)"/><path d="M574,51 L589,51" stroke="#47566b" stroke-width="1.6" marker-end="url(#a)"/>
+      <text x="52" y="104" text-anchor="middle" font-size="9" fill="#5a6779">you</text>
+      <text x="229" y="104" text-anchor="middle" font-size="9" fill="#5a6779">CII searches the filings and the SEC data</text>
+      <text x="465" y="104" text-anchor="middle" font-size="9" fill="#5a6779">checked before you see it</text>
+      <text x="644" y="104" text-anchor="middle" font-size="9" fill="#5a6779">anyone can check</text>
+    </g>
+  </svg>
+  <p class="muted small">This simplified view of one question's journey is meant for readers. Inside, CII skips steps that are not needed: a refused question never reaches the later steps (see page 4).</p>
+</div><div class="foot"><span>CII · project overview</span><span>2 / 7</span></div></section>
+
+<!-- ============================================================ 3 -->
+<section class="page"><div class="content">
+  <h2>The technologies behind CII, explained simply</h2>
+  <p>Only tools that are actually used and running today, each with an everyday comparison.</p>
+  <table>
+    <tr><th style="width:24%">Technology</th><th style="width:31%">What it is</th><th style="width:22%">Why CII uses it</th><th>Everyday analogy</th></tr>
+    <tr><td><b>SEC EDGAR</b></td><td>The US regulator's public library of company filings, with a data service for the figures</td><td>The only source of facts</td><td>The official public records office</td></tr>
+    <tr><td><b>XBRL "Company Facts"</b></td><td>Machine-readable figures from each filing</td><td>Exact figures with year and units</td><td>A barcode on every number in the report</td></tr>
+    <tr><td><b>Financial calculator</b> (CII's own engine)</td><td>Code that computes ratios with exact arithmetic and approved formulas</td><td>Numbers are never guessed</td><td>A calibrated calculator that refuses to divide apples by oranges</td></tr>
+    <tr><td><b>Qwen3-8B</b> language model (hosted by IIT Kharagpur)</td><td>An AI model that reads text and writes fluent sentences</td><td>Plans the steps and words the answer</td><td>A fast writing assistant whose drafts are always fact-checked</td></tr>
+    <tr><td><b>BGE embeddings</b> + <b>Qdrant</b> search</td><td>Finds passages by meaning ("fingerprints") and by keywords</td><td>Finds the right passages in thousands of pages</td><td>A librarian who knows which page covers your topic</td></tr>
+    <tr><td><b>LangGraph</b></td><td>A framework for coordinating several AI "agents", each with one job</td><td>Keeps each step small, bounded and checkable</td><td>A project manager handing tasks to specialists</td></tr>
+    <tr><td><b>Safety checks</b> (guardrails and critic)</td><td>Rules that block unsafe requests and remove sentences without proof</td><td>Trust and safety</td><td>An editor and a compliance officer reading every draft</td></tr>
+    <tr><td><b>Streamlit</b> + <b>FastAPI</b></td><td>The web page you use, and the service behind it</td><td>Easy to use in any browser, also on a phone</td><td>The shop front and the back office</td></tr>
+    <tr><td><b>Supabase</b> (PostgreSQL database + storage)</td><td>Where filings, figures and every answer's record are kept</td><td>Nothing is lost; everything is traceable</td><td>A well-organized filing cabinet</td></tr>
+    <tr><td><b>Render</b> (free hosting)</td><td>The internet service that runs the application</td><td>Available to anyone, at no cost</td><td>The building where the shop is open</td></tr>
+  </table>
+  <div class="box blue" style="margin-bottom:2mm"><b>The key design idea:</b> the AI model is good at language but can make things up. So in CII the AI <b>never</b> calculates a number and <b>never</b> has the last word. Calculations come from the financial calculator, and every sentence the AI writes is checked against the filings before you see it.</div>
+  <h3 style="margin-top:2mm">Every morning: the daily SEC check <span class="muted small">(built and tested; it starts running once the owner switches it on)</span></h3>
+  <svg viewBox="0 0 700 92" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif" font-size="10.5">
+    <defs><marker id="d" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#47566b"/></marker></defs>
+    <rect x="2" y="24" width="112" height="44" rx="8" fill="#eef4fd" stroke="#2563c9"/><text x="58" y="42" text-anchor="middle" font-weight="700">06:00 every day</text><text x="58" y="57" text-anchor="middle" fill="#5a6779" font-size="9">check the SEC</text>
+    <rect x="134" y="24" width="104" height="44" rx="8" fill="#fff7e8" stroke="#b7791f"/><text x="186" y="42" text-anchor="middle" font-weight="700">Anything new?</text><text x="186" y="57" text-anchor="middle" fill="#5a6779" font-size="9">filings or figures</text>
+    <rect x="262" y="2" width="160" height="36" rx="8" fill="#f4f6f9" stroke="#8a94a6"/><text x="342" y="18" text-anchor="middle" font-weight="700">No: note "checked"</text><text x="342" y="31" text-anchor="middle" fill="#5a6779" font-size="9">and do no extra work</text>
+    <rect x="262" y="52" width="160" height="38" rx="8" fill="#edf8f1" stroke="#2f855a"/><text x="342" y="68" text-anchor="middle" font-weight="700">Yes: process only that</text><text x="342" y="82" text-anchor="middle" fill="#5a6779" font-size="9">new report or new figures</text>
+    <rect x="446" y="52" width="110" height="38" rx="8" fill="#e7ecf3" stroke="#3d5a80"/><text x="501" y="68" text-anchor="middle" font-weight="700">Check it</text><text x="501" y="82" text-anchor="middle" fill="#5a6779" font-size="9">and make it searchable</text>
+    <rect x="578" y="30" width="120" height="44" rx="8" fill="#fdf0e6" stroke="#c0392b"/><text x="638" y="48" text-anchor="middle" font-weight="700">Problems recorded</text><text x="638" y="63" text-anchor="middle" fill="#5a6779" font-size="9">never shown as success</text>
+    <path d="M114,46 L132,46" stroke="#47566b" marker-end="url(#d)"/><path d="M238,40 L260,22" stroke="#47566b" marker-end="url(#d)"/><path d="M238,54 L260,70" stroke="#47566b" marker-end="url(#d)"/><path d="M422,71 L444,71" stroke="#47566b" marker-end="url(#d)"/><path d="M556,66 L576,58" stroke="#47566b" marker-end="url(#d)"/>
+  </svg>
+  <p class="small" style="margin-top:1mm">Like a librarian checking the new-arrivals shelf each morning: usually nothing is new and the librarian notes "checked"; when a new annual report or new figures arrive, only those are catalogued and shelved for readers; anything that went wrong goes in the logbook, not under the rug. Until it runs, CII shows when it last checked (page 6).</p>
+</div><div class="foot"><span>CII · project overview</span><span>3 / 7</span></div></section>
+
+<!-- ============================================================ 4 -->
+<section class="page"><div class="content">
+  <h2>How the pieces fit together</h2>
+  <p>The diagram shows the real components and their names in the running system. The coloured boxes inside the middle area are the <b>agents</b>, each a specialist with one job. They are <b>not</b> a fixed assembly line. The safety gate can stop a question early, and the checker can send a draft back once to be rewritten.</p>
+  <svg viewBox="0 0 700 330" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif" font-size="10.5">
+    <defs><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#47566b"/></marker></defs>
+    <rect x="4" y="132" width="86" height="56" rx="8" fill="#fff" stroke="#47566b"/><text x="47" y="156" text-anchor="middle" font-weight="700">You</text><text x="47" y="172" text-anchor="middle" fill="#5a6779">web browser</text>
+    <rect x="108" y="14" width="380" height="306" rx="10" fill="#f4f7fb" stroke="#9fb0c7" stroke-dasharray="5 3"/>
+    <text x="120" y="32" font-weight="700" fill="#33445a">CII application (cii-web on Render)</text>
+    <rect x="122" y="44" width="352" height="34" rx="6" fill="#e3edfb" stroke="#2563c9"/><text x="298" y="65" text-anchor="middle" font-weight="600">Web page (Streamlit) and service (FastAPI)</text>
+    <text x="122" y="100" font-weight="700" fill="#0f2a4a">Agents (LangGraph): only the needed steps run</text>
+    <g font-size="10">
+      <rect x="122" y="110" width="96" height="40" rx="6" fill="#ece9fb" stroke="#6c5dd3"/><text x="170" y="127" text-anchor="middle" font-weight="600">Safety gate</text><text x="170" y="141" text-anchor="middle" fill="#5a6779" font-size="8.5">policy gate</text>
+      <rect x="230" y="110" width="96" height="40" rx="6" fill="#e6f0fc" stroke="#257de0"/><text x="278" y="127" text-anchor="middle" font-weight="600">Planner</text><text x="278" y="141" text-anchor="middle" fill="#5a6779" font-size="8.5">decides the steps</text>
+      <rect x="338" y="110" width="124" height="40" rx="6" fill="#e3f5f2" stroke="#0f9d8a"/><text x="400" y="127" text-anchor="middle" font-weight="600">Researcher</text><text x="400" y="141" text-anchor="middle" fill="#5a6779" font-size="8.5">executor: search + calculate</text>
+      <rect x="338" y="172" width="124" height="40" rx="6" fill="#fcefe3" stroke="#e07b25"/><text x="400" y="189" text-anchor="middle" font-weight="600">Writer</text><text x="400" y="203" text-anchor="middle" fill="#5a6779" font-size="8.5">synthesizer (AI model)</text>
+      <rect x="196" y="172" width="124" height="40" rx="6" fill="#e7ecf3" stroke="#3d5a80"/><text x="258" y="189" text-anchor="middle" font-weight="600">Checker</text><text x="258" y="203" text-anchor="middle" fill="#5a6779" font-size="8.5">critic: proof for every line</text>
+      <rect x="122" y="234" width="130" height="40" rx="6" fill="#eceff3" stroke="#566477"/><text x="187" y="251" text-anchor="middle" font-weight="600">Answer + record</text><text x="187" y="265" text-anchor="middle" fill="#5a6779" font-size="8.5">finalize → trace</text>
+      <path d="M218,130 L229,130" stroke="#47566b" marker-end="url(#b)"/><path d="M326,130 L337,130" stroke="#47566b" marker-end="url(#b)"/>
+      <path d="M400,150 L400,172" stroke="#47566b" marker-end="url(#b)"/>
+      <path d="M338,192 L320,192" stroke="#47566b" marker-end="url(#b)"/>
+      <path d="M258,212 L210,234" stroke="#47566b" marker-end="url(#b)"/>
+      <path d="M300,212 C306,232 392,232 400,214" fill="none" stroke="#c0392b" stroke-width="1.3" stroke-dasharray="4 2" marker-end="url(#b)"/>
+      <text x="350" y="242" fill="#c0392b" font-size="8.5" text-anchor="middle" font-weight="600">checker asks for one rewrite</text>
+      <path d="M150,150 C140,190 140,215 160,234" fill="none" stroke="#9aa5b5" stroke-dasharray="3 2" marker-end="url(#b)"/>
+      <text x="150" y="190" fill="#5a6779" font-size="8.5">refused</text><text x="150" y="201" fill="#5a6779" font-size="8.5">early</text>
+      <rect x="276" y="252" width="198" height="60" rx="6" fill="#fff" stroke="#47566b"/><text x="375" y="269" text-anchor="middle" font-weight="600">Financial calculator</text><text x="375" y="284" text-anchor="middle" fill="#5a6779" font-size="8.5">exact arithmetic · 17 approved metrics</text><text x="375" y="298" text-anchor="middle" fill="#5a6779" font-size="8.5">refuses mixed years, currencies, conflicts</text>
+    </g>
+    <rect x="512" y="22" width="184" height="54" rx="8" fill="#fff7ec" stroke="#b7791f"/><text x="604" y="43" text-anchor="middle" font-weight="700">AI models (IIT Kharagpur)</text><text x="604" y="60" text-anchor="middle" fill="#5a6779" font-size="9">Qwen3-8B writer · BGE search</text>
+    <rect x="512" y="92" width="184" height="54" rx="8" fill="#edf8f1" stroke="#2f855a"/><text x="604" y="113" text-anchor="middle" font-weight="700">Qdrant search index</text><text x="604" y="130" text-anchor="middle" fill="#5a6779" font-size="9">17,323 passages from 10-Ks</text>
+    <rect x="512" y="162" width="184" height="62" rx="8" fill="#edf8f1" stroke="#2f855a"/><text x="604" y="183" text-anchor="middle" font-weight="700">Supabase database</text><text x="604" y="199" text-anchor="middle" fill="#5a6779" font-size="9">companies, filings, 328,285 figures,</text><text x="604" y="213" text-anchor="middle" fill="#5a6779" font-size="9">and the trace of every answer</text>
+    <rect x="512" y="240" width="184" height="54" rx="8" fill="#f2f2f2" stroke="#6b7280"/><text x="604" y="261" text-anchor="middle" font-weight="700">SEC EDGAR</text><text x="604" y="278" text-anchor="middle" fill="#5a6779" font-size="9">official filings and figures</text>
+    <path d="M90,160 L122,61" stroke="#47566b" marker-end="url(#b)"/>
+    <path d="M488,60 L512,50 M488,130 L512,119 M488,200 L512,193" stroke="#47566b" marker-end="url(#b)"/>
+    <path d="M604,240 L604,224" stroke="#9aa5b5" stroke-dasharray="3 2" marker-end="url(#b)"/>
+  </svg>
+  <table class="small">
+    <tr><th style="width:24%">Legend</th><th>Meaning</th></tr>
+    <tr><td><span class="icon i-purple" style="width:4mm;height:4mm"></span>Safety gate</td><td>Refuses unsafe or off-topic requests (investment advice, tricks, other industries) <b>before</b> the AI is used</td></tr>
+    <tr><td><span class="icon i-blue" style="width:4mm;height:4mm"></span>Planner · <span class="icon i-green" style="width:4mm;height:4mm"></span>Researcher</td><td>Decide what to look up; search the filings and run the financial calculator</td></tr>
+    <tr><td><span class="icon i-amber" style="width:4mm;height:4mm"></span>Writer · <span class="icon i-slate" style="width:4mm;height:4mm"></span>Checker</td><td>The AI drafts; the checker removes anything without proof and may ask for <b>one</b> rewrite (red dashed arrow back to the writer)</td></tr>
+    <tr><td>Grey dashed arrows</td><td>Shortcuts: a refused question goes straight to the answer. The SEC data is refreshed by the operator, not at every question.</td></tr>
+  </table>
+  <p class="small">Every question leaves a <b>trace</b>: which agents ran, in what order, for how long, what they looked up, and which sources the answer used. Anyone can open the trace of their own question on the <b>Trace dashboard</b>.</p>
+</div><div class="foot"><span>CII · project overview</span><span>4 / 7</span></div></section>
+
+<!-- ============================================================ 5 -->
+<section class="page"><div class="content">
+  <h2>A real worked example: Dow versus LyondellBasell, fiscal year 2025</h2>
+  <p>This question was asked on the live system on 3 December 2026. The screenshot is the real answer (run <b>f7b6410d</b>).</p>
+  <figure><img src="assets/answer.png" alt="Real CII answer comparing Dow and LyondellBasell" style="max-height:118mm; object-fit:cover; object-position:top"><figcaption>Part of the live answer: the one notice about data freshness and the key-metrics table (the written summary sits above it). Figures in millions of US dollars.</figcaption></figure>
+  <table class="small">
+    <tr><th>Measure (fiscal 2025)</th><th>Dow</th><th>LyondellBasell</th><th>What it means</th></tr>
+    <tr><td>Revenue (reported)</td><td>$39,968 m</td><td>$30,153 m</td><td>Total sales as filed with the SEC</td></tr>
+    <tr><td>Net income (reported)</td><td>−$2,444 m</td><td>−$738 m</td><td>Both companies made a loss in 2025</td></tr>
+    <tr><td>Operating margin (operating income ÷ revenue)</td><td><i>not available</i></td><td>−1.4 %</td><td>Dow does not report the standard "operating income" figure, so CII does not invent one</td></tr>
+    <tr><td>Total debt</td><td><i>not available</i></td><td><i>not available</i></td><td>The required borrowing figures are not in the filed data</td></tr>
+  </table>
+  <div class="cols">
+    <div class="box green" style="margin:0"><b>Checked against the SEC.</b> Each figure was compared with an independent table built directly from SEC data, without using CII's code. They all match.</div>
+    <div class="box amber" style="margin:0"><b>Careful with names.</b> "Operating margin" here uses the company's reported <i>operating income</i> (a standard accounting figure). It is <b>not</b> "EBIT" or any "adjusted" figure that companies publish themselves. CII never relabels one as the other.</div>
+  </div>
+</div><div class="foot"><span>CII · project overview</span><span>5 / 7</span></div></section>
+
+<!-- ============================================================ 6 -->
+<section class="page"><div class="content">
+  <h2>Why you can trust it, and where to be careful</h2>
+  <div class="cols">
+  <div>
+  <h3><span class="icon i-green">✓</span>Built-in trust</h3>
+  <ul class="small">
+    <li><b>Sources for every fact.</b> Each sentence carries a reference. Click it to see the company, the report, the section and a link to the SEC website.</li>
+    <li><b>Numbers from a calculator, not the AI.</b> Every figure can be traced to the filed values used.</li>
+    <li><b>Proof-checking.</b> Sentences the filings do not support are removed. Quotations must appear word for word in the report.</li>
+    <li><b>Honest gaps.</b> "Not available, because…" instead of a guess.</li>
+    <li><b>Tested against tricks.</b> Twelve kinds of attack were tried, such as hidden instructions inside a report, fake citations and mixed-up currencies, using an AI deliberately programmed to misbehave. All were stopped.</li>
+  </ul>
+  </div>
+  <div>
+  <h3><span class="icon i-amber">!</span>Be careful</h3>
+  <ul class="small">
+    <li><b>Data freshness.</b> CII records when it last checked the SEC for new filings. The last check was on 30 November 2026, more than 48 hours ago, so answers currently show a notice saying a newer filing might not be included yet.</li>
+    <li><b>Annual reports only.</b> CII reads each company's latest annual report; quarterly reports are not yet searched.</li>
+    <li><b>Wording can vary.</b> The AI may phrase things differently each time. The figures stay the same.</li>
+    <li><b>Speed.</b> An answer takes 20–45 seconds, and the first visit after a quiet period about a minute.</li>
+  </ul>
+  </div>
+  </div>
+  <div class="box blue">
+    <h3 style="margin-top:0">What a citation looks like</h3>
+    <p class="small">The answer says: <i>"Dow's revenue in fiscal 2025 was USD 39,968.0 million (FY2025)." [E1]</i></p>
+    <p class="small">Clicking <b>[E1]</b> shows:</p>
+    <ul class="small">
+      <li><b>DOW INC. · Form 10-K · filed 2026-02-03</b>, accession 0001751788-26-000018;</li>
+      <li>the calculation: <i>Revenues</i> as filed, USD 39,968,000,000, period 2025-01-01 to 2025-12-31;</li>
+      <li>a <b>sec.gov</b> link that opens the original report.</li>
+    </ul>
+  </div>
+  <h3>Glossary</h3>
+  <table class="small">
+    <tr><td style="width:24%"><b>SEC</b></td><td>U.S. Securities and Exchange Commission, the regulator that collects company filings</td></tr>
+    <tr><td><b>10-K / 10-Q</b></td><td>A company's annual report and quarterly report</td></tr>
+    <tr><td><b>EDGAR</b></td><td>The SEC's online system where filings are published</td></tr>
+    <tr><td><b>XBRL</b></td><td>The computer-readable tags on the figures in a filing</td></tr>
+    <tr><td><b>Agent</b></td><td>An AI-assisted program with one specific job (plan, research, write, check)</td></tr>
+    <tr><td><b>Citation</b></td><td>A reference that shows where a statement came from</td></tr>
+    <tr><td><b>Trace</b></td><td>The step-by-step record of how one answer was produced</td></tr>
+    <tr><td><b>Operating margin</b></td><td>Operating income divided by revenue: how much of each sales dollar remains after operating costs</td></tr>
+    <tr><td><b>GAAP / non-GAAP</b></td><td>Standard accounting figures, versus a company's own "adjusted" figures (CII uses only the standard ones)</td></tr>
+  </table>
+</div><div class="foot"><span>CII · project overview</span><span>6 / 7</span></div></section>
+
+<!-- ============================================================ 7 -->
+<section class="page"><div class="content">
+  <h2>Where the project stands</h2>
+  <table>
+    <tr><th style="width:36%">Item</th><th>Status (3 December 2026)</th></tr>
+    <tr><td>Live application</td><td><b>Running</b> at cii-web.onrender.com and answering questions about 108 chemical companies</td></tr>
+    <tr><td>Trace dashboard</td><td><b>Running</b>: anyone can see how their own answers were produced</td></tr>
+    <tr><td>Accuracy of figures</td><td><b>442 of 442</b> checked figures equal the SEC's data</td></tr>
+    <tr><td>Safety testing</td><td><b>12 of 12</b> required attack types stopped, plus 7 extra; one weakness found and fixed</td></tr>
+    <tr><td>Automated tests</td><td><b>6,796</b> tests pass</td></tr>
+    <tr><td>Data freshness</td><td><b>Overdue</b>: the owner has a prepared, safe procedure to refresh it</td></tr>
+    <tr><td>Daily SEC check</td><td><b>Built and tested</b> (59 automated tests). It starts after the owner approves the change and adds the access keys.</td></tr>
+    <tr><td>Demo video</td><td><b>Recorded</b>: 9 min 35 s of the live application, stored with the project files; a public link is pending</td></tr>
+  </table>
+  <figure><img src="assets/trace_detail.png" alt="Trace dashboard" style="max-height:78mm; object-fit:cover; object-position:top"><figcaption>The trace dashboard for a real question: the agents that ran (coloured bars), their timing, what they looked up and the sources used.</figcaption></figure>
+  <h3>Next steps</h3>
+  <ul class="small">
+    <li>Switch on the daily SEC check (owner approval and access keys), then confirm its first run.</li>
+    <li>Add quarterly reports and older annual reports to the searchable library.</li>
+    <li>Have people rate answer quality, and complete the answer key for the remaining test questions.</li>
+  </ul>
+  <h3>Links</h3>
+  <table class="small">
+    <tr><td style="width:36%"><b>Live application</b></td><td><a href="https://cii-web.onrender.com">https://cii-web.onrender.com</a> (verified 3 December 2026)</td></tr>
+    <tr><td><b>Trace dashboard</b></td><td><a href="https://cii-web.onrender.com/traces">https://cii-web.onrender.com/traces</a> (verified 3 December 2026)</td></tr>
+    <tr><td><b>Source code</b></td><td><a href="https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence">github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence</a> (private for now; the owner grants access)</td></tr>
+  </table>
+</div><div class="foot"><span>CII · project overview</span><span>7 / 7</span></div></section>
+
+</body>
+</html>

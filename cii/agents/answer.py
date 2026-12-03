@@ -404,6 +404,21 @@ def _unavailable_text(calc: CalculationResult) -> str:
     if not_meaningful is not None:
         return not_meaningful
     missing_groups = {i.concept_group for i in calc.trace.inputs if i.fact is None and i.concept_group}
+    named = ", ".join(sorted(group.replace("_", " ") for group in missing_groups)) or "an input"
+    reasons = set(calc.reasons or calc.trace.reasons)
+    # A conflicted or wrong-unit fact is excluded, so its input also has no fact: say why, never "not reported".
+    if calc.status is CalcStatus.conflict or ErrorCode.FACTS_CONFLICT in reasons:
+        return (
+            f"not available: the filings report conflicting values for {named} for this period, "
+            "so no value is shown"
+        )
+    if ErrorCode.CALC_UNIT_MISMATCH in reasons:
+        return (
+            f"not available: {named} is reported in a different unit or currency than this metric uses, "
+            "and CII does not convert units or currencies"
+        )
+    if ErrorCode.CALC_PERIOD_MISMATCH in reasons:
+        return "not available: its reported inputs cover different periods, so they are not combined"
     if "operating_income" in missing_groups:
         return (
             "not available: the issuer reports no operating income (us-gaap:OperatingIncomeLoss) "
@@ -415,8 +430,8 @@ def _unavailable_text(calc: CalculationResult) -> str:
             + ", ".join(sorted(group.replace("_", " ") for group in missing_groups))
             + ") is not reported for this period"
         )
-    reasons = [_REASONS.get(code, code.value) for code in calc.reasons or calc.trace.reasons]
-    return "not available: " + ("; ".join(reasons) or "no value was computed")
+    texts = [_REASONS.get(code, code.value) for code in calc.reasons or calc.trace.reasons]
+    return "not available: " + ("; ".join(texts) or "no value was computed")
 
 
 def issuer_names(state: AgentState, run: RunContext) -> dict[UUID, str]:

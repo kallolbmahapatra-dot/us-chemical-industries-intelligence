@@ -188,3 +188,28 @@ def test_the_lease_is_renewed_while_a_long_job_runs() -> None:
     assert len(renewals) >= 2 and set(renewals) == {3}
     view = queue.get(ref.job_id)
     assert view is not None and view.status is JobStatus.succeeded
+
+
+def test_run_job_runs_only_the_named_job_and_records_its_outcome() -> None:
+    seen: list[LeasedJob] = []
+    _clock, queue, events, worker, first = _setup(seen.append, priority=10)
+    mine = queue.enqueue(spec(priority=200))
+    run = worker.run_job(mine.job_id)
+    assert run is not None and run.job.job_id == mine.job_id and run.outcome.outcome == "succeeded"
+    assert [job.job_id for job in seen] == [mine.job_id]  # the better-priority job was not taken
+    assert queue.get(first.job_id).status is JobStatus.queued  # type: ignore[union-attr]
+    assert queue.get(mine.job_id).status is JobStatus.succeeded  # type: ignore[union-attr]
+    assert len(events.events) == 1
+    assert worker.run_job(mine.job_id) is None  # terminal: not run twice
+
+
+def test_run_job_ignores_unhandled_types_and_retries_with_backoff() -> None:
+    _clock, queue, _events, worker, ref = _setup(lambda job: (_ for _ in ()).throw(_retryable()))
+    other = queue.enqueue(spec(job_type=JobType.companyfacts_refresh))
+    assert worker.run_job(other.job_id) is None  # no handler for this type: left untouched
+    assert queue.get(other.job_id).status is JobStatus.queued  # type: ignore[union-attr]
+    run = worker.run_job(ref.job_id)
+    assert run is not None and run.outcome.outcome == "retry" and run.outcome.retry_after_s == 60
+    view = queue.get(ref.job_id)
+    assert view is not None and view.status is JobStatus.queued
+    assert view.scheduled_at == START + timedelta(seconds=60)

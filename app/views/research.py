@@ -221,6 +221,20 @@ def user_message(text: str, turn_id: str) -> None:
         st.markdown(plain(text))
 
 
+def _open_trace(trace_id: str) -> None:
+    state.open_trace(trace_id)
+
+
+def trace_link(turn) -> None:  # type: ignore[no-untyped-def]
+    """A link from an answer to its trace (Trace dashboard, contract 1.4.0): how this answer was produced."""
+    query_id = turn.state.query_id if turn.state else None
+    if not query_id:
+        return
+    if st.button("How was this answer produced? Open its trace", key=f"cii-trace-{turn.turn_id}",
+                 icon=":material/timeline:", type="tertiary", on_click=_open_trace, args=(query_id,)):
+        st.switch_page("views/traces.py")
+
+
 def run(text: str) -> None:
     """Ask one question: show it, stream the run's progress, then the answer or a precise failure."""
     text = text.strip()[: cap.question_max_chars]
@@ -265,6 +279,7 @@ def run(text: str) -> None:
                 turn.answer = result.state.result
                 status.update(label="Done", state="complete", expanded=False)
                 render_answer(turn.answer, key=f"cii-ans-{turn.turn_id}", on_ask=ask)
+                trace_link(turn)
             else:
                 turn.error = error_from_state(result.state)
                 status.update(label="The run failed", state="error", expanded=False)
@@ -324,6 +339,7 @@ with st.container(key="cii-chat"):
             if turn.answer:
                 # Follow-ups belong to the newest answer only; a run that starts now supersedes this one.
                 render_answer(turn.answer, key=f"cii-ans-{turn.turn_id}", on_ask=ask, is_latest=turn is last_turn and not will_run)
+                trace_link(turn)
             elif turn.error:
                 st.error(describe(turn.error)[0], icon=":material/error:")
                 st.button("Ask again", key=f"cii-retry-{turn.turn_id}", on_click=ask, args=(turn.question,), disabled=not turn.error.retryable or waiting)

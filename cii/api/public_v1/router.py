@@ -39,10 +39,12 @@ from api_contract.models import filings as wf
 from api_contract.models import issuers as wi
 from api_contract.models import research as wr
 from api_contract.models import system as ws
+from api_contract.models import traces as wt
 from api_contract.openapi import build_document
 from api_contract.routes import API_VERSION, BASE_PATH, BY_ID, SESSION_HEADER
 from cii.api.errors import ApiErrorCode, api_error_response
 from cii.api.public_v1 import mapping as m
+from cii.api.public_v1 import traces as tm
 from cii.api.security import request_id_of
 from cii.app_services.container import ServiceContainer
 from cii.app_services.public_views import PublicReadService
@@ -1107,6 +1109,32 @@ class PublicApi:
         )
         return _respond(wr.QueryStateResponse(meta=_meta(request), data=state))
 
+    # --- trace dashboard (contract 1.4.0) ----------------------------------------------------------
+
+    def traces(self, request: Request) -> Response:
+        session = self._session(request, accepted=True)
+        service = self._container.traces
+        if service is None:
+            raise PublicApiError(ApiErrorCode.service_unavailable)
+        view = service.overview(session)
+        return _respond(
+            wt.TraceOverviewResponse(meta=_meta(request, as_of=view.generated_at), data=tm.overview(view))
+        )
+
+    def trace(self, request: Request, query_id: str) -> Response:
+        session = self._session(request, accepted=True)
+        service = self._container.traces
+        if service is None:
+            raise PublicApiError(ApiErrorCode.service_unavailable)
+        try:
+            run_id = UUID(query_id)
+        except ValueError:
+            raise PublicApiError(ApiErrorCode.not_found) from None
+        view = service.detail(session, run_id)
+        if view is None:
+            raise PublicApiError(ApiErrorCode.not_found)
+        return _respond(wt.TraceDetailResponse(meta=_meta(request), data=tm.detail(view)))
+
     def _answer(
         self, session: SessionRecord, run_id: UUID, requested_ids: Sequence[UUID], envelope: Any
     ) -> wr.ResearchAnswer:
@@ -1307,6 +1335,14 @@ def register_public_routes(app: FastAPI, container: ServiceContainer) -> PublicA
     @app.get(f"{base}/research/queries/{{query_id}}", **kw)
     async def poll(request: Request, query_id: str) -> Response:
         return await run(api.poll, request, query_id)
+
+    @app.get(f"{base}/traces", **kw)
+    async def list_traces(request: Request) -> Response:
+        return await run(api.traces, request)
+
+    @app.get(f"{base}/traces/{{query_id}}", **kw)
+    async def get_trace(request: Request, query_id: str) -> Response:
+        return await run(api.trace, request, query_id)
 
     if container.expose_docs:
 

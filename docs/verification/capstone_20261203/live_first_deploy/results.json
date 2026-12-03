@@ -1,0 +1,111 @@
+[
+ {
+  "id": "L1",
+  "question": "Compare Dow and LyondellBasell on revenue, net income, operating margin and debt",
+  "phone": false,
+  "run": "cefddf28-b9a8-4803-b997-5a5d4023dc2d",
+  "answerSeconds": 39,
+  "totalSeconds": 93,
+  "availabilityNotices": 1,
+  "staleSentences": 1,
+  "secLinks": 12,
+  "overflow": false,
+  "consoleErrors": [],
+  "dialogs": [],
+  "rawScript": false,
+  "imgOnerror": false,
+  "trace": {
+   "shown": true,
+   "traceId": "cefddf28-b9a8-4803-b997-5a5d4023dc2d",
+   "model": "Qwen/Qwen3-8B",
+   "nodes": [],
+   "exceptions": 0,
+   "aggregateText": "refresh\n\nRefresh\n\nTrace dashboard\n\nHow each answer was produced: the agent steps, tool calls, evidence, validation and model usage of every research run, from the records the backend stores.\n\n●\nLive data\n•\nas of 2026-12-03 17:09 UTC\naccount_tree\n\nHow a research run flows (the agent graph)\n\nYour traces\n\nAll visitors (anonymous)\n\nThe 200 most recent runs of all visitors between 2026-11-30 03:33 and 2026-12-03 17:09 UTC. Counts and timings only.\n\nRuns\n\n200\n\nCompleted\n\n163 (81%)\n\nLatency p50 / p95\n\n26.7 s / 61.4 s\n\nModel calls · tokens\n\n305 · 817,793\n\n0\n1,000\n2,000\n3,000\n4,000\n5,000\n6,000\n7,000\n8,000\n9,000\n10,000\n11,000\n12,000\nMean duration (ms)\ningress\npolicy_gate\nplanner\nexecutor\nsynthesizer\ncritic\nfinalize\nMean time per graph node\n\nMost frequent error codes: POLICY_REFUSED × 34, LLM_SCHEMA_INVALID × 6, CITATION_MISSING × 5, CALC_MISSING_INPUT × 1\n\nModels: Qwen/Qwen3-8B\n\nFactual analysis of SEC filings. Not investment advice. Source: SEC EDGAR filings.\nData: live · generated 2026-12-03 17:09 UTC"
+  },
+  "excerpt": "Compare Dow and LyondellBasell on revenue, net income, operating margin and debt\n\nscience\ncheck\n\nDone\n\n✓\nAnswered\n\nEvidence classes in this answer: 4 calculated · 1 interpretation · 4 missing evidence · 1 unverified\n\nSUMMARY\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nDow had a revenue of USD 39,968.0 million in FY2025, while LyondellBasell had USD 30,153.0 million.E1E2\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nDow reported a net income of USD -2,444.0 million, and LyondellBasell reported USD -738.0 million.E3E4\n?\nUNVERIFIED STATEMENT\n· no validated support\nLyondellBasell had an operating margin of -1.4%, while Dow's operating margin was unavailable.E5E6\nThe calculation behind this statement is missing or could not be computed.\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nPre-tax margin (income before income taxes / revenue), fiscal year, DOW INC., FY2025: -6.3% (calculated by the CII engine; see the calculation trace)\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nPre-tax margin (income before income taxes / revenue), fiscal year, LyondellBasell Industries N.V., FY2025: -2.4% (calculated by the CII engine; see the calculation trace"
+ },
+ {
+  "id": "L2",
+  "question": "Compare Dow and LyondellBasell on revenue, net income, operating margin and debt",
+  "phone": true,
+  "run": "07a354c5-e5cf-45c7-99c4-9a9b17f3b59a",
+  "answerSeconds": 32,
+  "totalSeconds": 48,
+  "availabilityNotices": 1,
+  "staleSentences": 1,
+  "secLinks": 12,
+  "overflow": false,
+  "consoleErrors": [],
+  "dialogs": [],
+  "rawScript": false,
+  "imgOnerror": false,
+  "trace": null,
+  "excerpt": "Compare Dow and LyondellBasell on revenue, net income, operating margin and debt\n\ncheck\n\nDone\n\n✓\nAnswered\n\nEvidence classes in this answer: 4 calculated · 1 interpretation · 4 missing evidence · 1 unverified\n\nSUMMARY\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nDow had a revenue of USD 39,968.0 million in FY2025, while LyondellBasell had USD 30,153.0 million.E1E2\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nDow reported a net income of USD -2,444.0 million, and LyondellBasell reported USD -738.0 million.E3E4\n?\nUNVERIFIED STATEMENT\n· no validated support\nLyondellBasell had an operating margin of -1.4%, while Dow's operating margin was unavailable.E5E6\nThe calculation behind this statement is missing or could not be computed.\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nPre-tax margin (income before income taxes / revenue), fiscal year, DOW INC., FY2025: -6.3% (calculated by the CII engine; see the calculation trace)\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nPre-tax margin (income before income taxes / revenue), fiscal year, LyondellBasell Industries N.V., FY2025: -2.4% (calculated by the CII engine; see the calculation trace)\n✎\nMODE"
+ },
+ {
+  "id": "L3",
+  "question": "What were Dow's revenue and net income in fiscal 2025?",
+  "phone": false,
+  "run": "fe8f47fa-0b49-41d8-afc0-fd11965d30d2",
+  "answerSeconds": 37,
+  "totalSeconds": 66,
+  "availabilityNotices": 1,
+  "staleSentences": 1,
+  "secLinks": 4,
+  "overflow": false,
+  "consoleErrors": [],
+  "dialogs": [],
+  "rawScript": false,
+  "imgOnerror": false,
+  "trace": {
+   "shown": true,
+   "traceId": "fe8f47fa-0b49-41d8-afc0-fd11965d30d2",
+   "model": "Qwen/Qwen3-8B",
+   "nodes": [
+    "ingress",
+    "policy_gate",
+    "planner",
+    "executor",
+    "synthesizer",
+    "critic",
+    "finalize"
+   ],
+   "exceptions": 0,
+   "aggregateText": "refresh\n\nRefresh\n\nTrace dashboard\n\nHow each answer was produced: the agent steps, tool calls, evidence, validation and model usage of every research run, from the records the backend stores.\n\n●\nLive data\n•\nas of 2026-12-03 17:11 UTC\naccount_tree\n\nHow a research run flows (the agent graph)\n\nYour traces\n\nAll visitors (anonymous)\n\nThe 200 most recent runs of all visitors between 2026-11-30 03:36 and 2026-12-03 17:11 UTC. Counts and timings only.\n\nRuns\n\n200\n\nCompleted\n\n163 (81%)\n\nLatency p50 / p95\n\n26.7 s / 61.4 s\n\nModel calls · tokens\n\n302 · 797,482\n\n0\n1,000\n2,000\n3,000\n4,000\n5,000\n6,000\n7,000\n8,000\n9,000\n10,000\n11,000\n12,000\nMean duration (ms)\ningress\npolicy_gate\nplanner\nexecutor\nsynthesizer\ncritic\nfinalize\nMean time per graph node\n\nMost frequent error codes: POLICY_REFUSED × 34, LLM_SCHEMA_INVALID × 6, CITATION_MISSING × 5, CALC_MISSING_INPUT × 1\n\nModels: Qwen/Qwen3-8B\n\nFactual analysis of SEC filings. Not investment advice. Source: SEC EDGAR filings.\nData: live · generated 2026-12-03 17:11 UTC"
+  },
+  "excerpt": "What were Dow's revenue and net income in fiscal 2025?\n\nscience\ncheck\n\nDone\n\n✓\nAnswered\n\nEvidence classes in this answer: 2 calculated · 2 missing evidence\n\nSUMMARY\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nDow's revenue in fiscal 2025 was USD 39,968.0 million (FY2025).E1\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nDow's net income in fiscal 2025 was USD -2,444.0 million (FY2025).E2\nAvailability check overdue. SEC filing availability for DOW INC. was last checked on 2026-11-30 00:12 UTC, more than 48 hours ago, so a filing made since then would not be included yet. The figures and passages shown come from the filings already loaded.\nKEY METRICS\nReported: a value as filed in SEC XBRL data. Calculated: computed by the CII engine from filed values. Negative values carry a minus sign (−). Not available: the filings in scope do not provide it. ▲ The value carries a data warning; see Calculation details.\nMetric\tUnit\tDOW INC.\nFY2025\n\nRevenue (reported), fiscal year\nREPORTED\n\tUSD millions\t\n39,968.0\n\nNet income including noncontrolling interests (reported), fiscal year\nREPORTED\n\tUSD millions\t\n−2,444.0\n▲\nwith a data warning\nMISSING EVIDENCE AND CAVEATS\n∅\nMISSING E"
+ },
+ {
+  "id": "L4",
+  "question": "What were LyondellBasell's revenue and operating margin in fiscal 2025?",
+  "phone": false,
+  "run": "73b5f43c-e1e6-410a-b24a-3f4915bb6100",
+  "answerSeconds": 22,
+  "totalSeconds": 52,
+  "availabilityNotices": 1,
+  "staleSentences": 1,
+  "secLinks": 4,
+  "overflow": false,
+  "consoleErrors": [],
+  "dialogs": [],
+  "rawScript": false,
+  "imgOnerror": false,
+  "trace": {
+   "shown": true,
+   "traceId": "73b5f43c-e1e6-410a-b24a-3f4915bb6100",
+   "model": "Qwen/Qwen3-8B",
+   "nodes": [
+    "ingress",
+    "policy_gate",
+    "planner",
+    "executor",
+    "synthesizer",
+    "critic",
+    "finalize"
+   ],
+   "exceptions": 0,
+   "aggregateText": "refresh\n\nRefresh\n\nTrace dashboard\n\nHow each answer was produced: the agent steps, tool calls, evidence, validation and model usage of every research run, from the records the backend stores.\n\n●\nLive data\n•\nas of 2026-12-03 17:12 UTC\naccount_tree\n\nHow a research run flows (the agent graph)\n\nYour traces\n\nAll visitors (anonymous)\n\nThe 200 most recent runs of all visitors between 2026-11-30 03:37 and 2026-12-03 17:12 UTC. Counts and timings only.\n\nRuns\n\n200\n\nCompleted\n\n163 (81%)\n\nLatency p50 / p95\n\n26.6 s / 61.4 s\n\nModel calls · tokens\n\n300 · 786,227\n\n0\n1,000\n2,000\n3,000\n4,000\n5,000\n6,000\n7,000\n8,000\n9,000\n10,000\n11,000\n12,000\nMean duration (ms)\ningress\npolicy_gate\nplanner\nexecutor\nsynthesizer\ncritic\nfinalize\nMean time per graph node\n\nMost frequent error codes: POLICY_REFUSED × 34, LLM_SCHEMA_INVALID × 6, CITATION_MISSING × 5, CALC_MISSING_INPUT × 1\n\nModels: Qwen/Qwen3-8B\n\nFactual analysis of SEC filings. Not investment advice. Source: SEC EDGAR filings.\nData: live · generated 2026-12-03 17:12 UTC"
+  },
+  "excerpt": "What were LyondellBasell's revenue and operating margin in fiscal 2025?\n\nscience\ncheck\n\nDone\n\n✓\nAnswered\n\nEvidence classes in this answer: 2 calculated · 1 interpretation\n\nSUMMARY\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nLyondellBasell's revenue in fiscal 2025 was USD 30,153.0 million (FY2025).E1\n∑\nCALCULATED VALUE\n· deterministic engine, not the model\nThe operating margin for fiscal 2025 was -1.4% (FY2025).E2\n✎\nMODEL-GENERATED INTERPRETATION\n· not a statement from a filing\nThe negative operating margin indicates that the company's operating income was negative during fiscal 2025, suggesting that operating expenses exceeded operating revenues for the period.\n\nStatements marked as interpretation were written by the Qwen3-8B language model operated by IIT and are not filing facts.\n\nAvailability check overdue. SEC filing availability for LyondellBasell Industries N.V. was last checked on 2026-11-30 00:07 UTC, more than 48 hours ago, so a filing made since then would not be included yet. The figures and passages shown come from the filings already loaded.\nKEY METRICS\nReported: a value as filed in SEC XBRL data. Calculated: computed by the CII engine from filed values. N"
+ }
+]

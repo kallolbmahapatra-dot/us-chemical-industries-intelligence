@@ -93,6 +93,12 @@ class CompanyFactsService:
             conflicted=counts.conflicted,
         )
 
+    def snapshot_delivered(self, issuer_id: UUID, source_artifact_id: UUID) -> bool:
+        """Whether this Company Facts snapshot has already been projected for the issuer
+        (``FactRepository.snapshot_delivered``). The daily monitor projects only snapshots for
+        which this is false."""
+        return self._repo.snapshot_delivered(issuer_id, source_artifact_id)
+
     def _resolve_filing(self, accession: str) -> UUID | None:
         if self._filings is None:
             return None
