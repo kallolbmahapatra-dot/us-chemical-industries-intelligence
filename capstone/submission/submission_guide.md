@@ -22,7 +22,7 @@ Status labels:
 | Live application | https://cii-web.onrender.com | **Public**: HTTP 200. The first load after an idle period takes about 1 minute. |
 | Trace dashboard | https://cii-web.onrender.com/traces | **Public**: HTTP 200 |
 | Source repository | https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence | **Private**: HTTP 404 when signed out. The release review is clean and the owner switches it to public. |
-| Demonstration video | `capstone/submission/demo/cii_capstone_demo.mp4` | Recorded and in the repository on `main`. **Google Drive link: owner upload** (steps in `demo/demo_evidence.md`). |
+| Demonstration video | `capstone/submission/demo/cii_capstone_demo_final.mp4` (presentation copy, title cards restyled 4 December 2026, SHA-256 `e43cc6d4…7f62`); original kept as `cii_capstone_demo.mp4` | Recorded and in the repository on `main`. **Google Drive link: owner upload** (steps in `demo/demo_evidence.md`). |
 | Technical report | `capstone/submission/technical_report.pdf` | 12 pages; the file to upload |
 
 ## Final acceptance matrix
@@ -77,7 +77,7 @@ Also reported: the **daily SEC monitor** is implemented and tested. Its schedule
 
 | | |
 |---|---|
-| File | `capstone/submission/demo/cii_capstone_demo.mp4`: **9 min 35 s**, 1920 × 1080, H.264, 30 fps, 22,922,381 bytes, SHA-256 `9ec4c6dd3c6c454fbe9914a2f24702e5bcdab588e2ee7dbdd32ffe0fcddf74af`. It uses captions instead of narration. |
+| File | Presentation copy `capstone/submission/demo/cii_capstone_demo_final.mp4` (same footage and length; written cards restyled). Original: `capstone/submission/demo/cii_capstone_demo.mp4`: **9 min 35 s**, 1920 × 1080, H.264, 30 fps, 22,922,381 bytes, SHA-256 `9ec4c6dd3c6c454fbe9914a2f24702e5bcdab588e2ee7dbdd32ffe0fcddf74af`. It uses captions instead of narration. |
 | Recorded | 3 December 2026, 18:24–18:33 UTC, from the live application (revision `0b89aaa`). Every frame decodes (`ffmpeg -f null`, exit 0). |
 | Shows | It opens with the problem and workflow. It then runs a Dow vs LyondellBasell comparison while the agents work. Next comes the answer, with the grouped notice, figures, sources and calculations, followed by its trace. It goes on to SEC evidence retrieval, a declined jailbreak (0 model calls) and an abstention on missing data, and closes with results and limitations. It does **not** show daily SEC monitoring, which was built after the recording. |
 | Hosting | 1. **Normal GitHub commit:** done (21.9 MiB, under the 100 MiB limit). The repository is private, so the file answers HTTP 404 when signed out. 2. **Release asset or LFS:** equally private, so not used. 3. **Google Drive:** **owner upload required**. |

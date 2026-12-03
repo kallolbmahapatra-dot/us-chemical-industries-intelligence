@@ -1,5 +1,7 @@
 # Demonstration video: acceptance evidence
 
+> **Final presentation copy (4 December 2026):** `capstone/submission/demo/cii_capstone_demo_final.mp4` (SHA-256 `e43cc6d4ffcf634019c284f924e88f91234d6049bfc441e6ac69e66efc557f62`, 22,628,644 bytes, 575.1 s, 1920×1080, H.264, no audio). The owner authorized restyling the written cards: only the six cards changed, and the application footage and timings are identical. Upload **this file** to Google Drive (steps below; use this file name in place of `cii_capstone_demo.mp4`). The original `cii_capstone_demo.mp4` (SHA-256 `9ec4c6dd…cf74af`) is kept unchanged as the backup. Evidence: `docs/verification/final_execution_20261203/video_restyle/VIDEO_RESTYLE_EVIDENCE.md`.
+
 ## The file
 
 | Field | Value |

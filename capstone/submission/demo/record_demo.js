@@ -7,6 +7,8 @@
 // title cards are drawn as overlays on top of the page (styled and labelled as captions); they never replace or
 // alter application content. Every step, its time and the run ids read from the page are written to
 // <out>.steps.json, the evidence behind demo_evidence.md.
+// Card style revised on 2026-12-04 (white headings on a violet-navy gradient). restyle_cards.js and restyle_video.sh apply
+// the revised style to the existing recording without re-recording it (cii_capstone_demo_final.mp4).
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs');
@@ -28,14 +30,24 @@ const OVERLAY_CSS = `
 #cii-demo-caption .lab{display:block;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:1.6px;color:#9cc0f0;margin-bottom:6px;text-transform:uppercase}
 #cii-demo-badge{position:fixed;top:10px;right:14px;z-index:2147483646;background:rgba(19,122,58,.95);color:#fff;
  font:600 12px/1 Inter,system-ui,sans-serif;padding:7px 10px;border-radius:6px;pointer-events:none}
-#cii-demo-card{position:fixed;inset:0;z-index:2147483647;background:linear-gradient(135deg,#0c203a,#16365f);color:#fff;
- display:flex;align-items:center;justify-content:center;font-family:Inter,system-ui,sans-serif}
-#cii-demo-card .in{width:min(1280px,86vw)} #cii-demo-card .k{font:700 15px/1 Inter;letter-spacing:2.4px;color:#9cc0f0;text-transform:uppercase;margin-bottom:22px}
-#cii-demo-card h1{font:800 54px/1.12 Inter;margin:0 0 18px;letter-spacing:-1px;color:#fff!important} #cii-demo-card h2{font:700 38px/1.15 Inter;margin:0 0 22px;color:#fff!important}
-#cii-demo-card p{font:400 25px/1.5 Inter;color:#dbe7f7;margin:0 0 14px} #cii-demo-card li{font:400 24px/1.5 Inter;color:#e6eefa;margin:0 0 8px}
-#cii-demo-card .note{font:400 16px/1.4 Inter;color:#a9bfdc;margin-top:26px}
-#cii-demo-card table{border-collapse:collapse;font:400 21px/1.4 Inter;color:#e6eefa;width:100%} #cii-demo-card td{padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.14)}
-#cii-demo-card td:first-child{color:#9cc0f0;width:38%}`;
+#cii-demo-card{position:fixed;inset:0;z-index:2147483647;color:#fff;display:flex;align-items:center;justify-content:center;
+ font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+ background:radial-gradient(1100px 700px at 88% 8%,rgba(139,92,246,.24),transparent 70%),
+  radial-gradient(1000px 700px at 6% 96%,rgba(59,130,246,.20),transparent 70%),
+  linear-gradient(135deg,#0b1026 0%,#1a1650 55%,#2b1b6b 100%)}
+#cii-demo-card .in{width:min(1360px,86vw);animation:cii-card-in .5s ease-out both}
+@keyframes cii-card-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+#cii-demo-card .k{font:600 18px/1 Inter,system-ui,sans-serif;letter-spacing:3px;color:#c4b5fd!important;text-transform:uppercase;margin:0 0 30px}
+#cii-demo-card .k::after{content:"";display:block;width:84px;height:3px;margin-top:20px;border-radius:2px;background:linear-gradient(90deg,#a78bfa,#60a5fa)}
+#cii-demo-card h1{font:800 72px/1.08 Inter,system-ui,sans-serif;margin:0 0 28px;letter-spacing:-1.5px;color:#fff!important}
+#cii-demo-card h2{font:700 52px/1.15 Inter,system-ui,sans-serif;margin:0 0 36px;letter-spacing:-.8px;color:#fff!important;max-width:1300px}
+#cii-demo-card p{font:400 29px/1.55 Inter,system-ui,sans-serif;color:#e4e6f5!important;margin:0 0 20px;max-width:1300px}
+#cii-demo-card ul{margin:0;padding-left:34px} #cii-demo-card li{font:400 28px/1.5 Inter,system-ui,sans-serif;color:#e4e6f5!important;margin:0 0 18px;padding-left:6px}
+#cii-demo-card li::marker{color:#a78bfa} #cii-demo-card b{font-weight:700;color:#fff!important}
+#cii-demo-card .note{font:400 19px/1.5 Inter,system-ui,sans-serif;color:#bdb8e3!important;margin-top:40px;padding-top:20px;border-top:1px solid rgba(196,181,253,.25)}
+#cii-demo-card table{border-collapse:collapse;font:400 25px/1.45 Inter,system-ui,sans-serif;color:#e4e6f5!important;width:100%}
+#cii-demo-card td{padding:15px 20px 15px 0;border-bottom:1px solid rgba(196,181,253,.20);vertical-align:top}
+#cii-demo-card td:first-child{color:#c4b5fd!important;font-weight:600;width:30%}`;
 
 async function ensureOverlay(page) {
   await page.evaluate((css) => {
