@@ -108,7 +108,7 @@ def test_calculation_without_a_computed_result_is_unverified(app, serve):
     html = run(app, serve, ans)
     assert "cii-block-unverified" in html and "cii-block-calculation" not in html
     calc = next(e for e in app.expander if e.label.startswith("Gross margin"))
-    assert any("Not computable" in w.value for w in calc.warning)
+    assert any("Not computable" in str(h.value) and "No value is shown" in str(h.value) for h in calc.get("html"))
     _ = (period, CalcInput)
 
 

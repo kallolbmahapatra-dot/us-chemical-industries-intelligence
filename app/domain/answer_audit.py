@@ -16,6 +16,8 @@ Rules (pure, deterministic, covered by tests):
 * ``interpretation`` — always model-generated; never presented as a fact. Citations are shown as context only.
 * ``missing_evidence`` / ``contradiction`` — shown as such; a contradiction needs >= 2 citations to be shown as a
   verified contradiction, else it is shown with a note that its sources are incomplete.
+* A block that repeats an earlier one exactly (same kind, same words, same citations and calculations) is
+  shown and counted once, so the counts are the number of distinct statements displayed (2026-12-02).
 """
 
 from __future__ import annotations
@@ -56,7 +58,18 @@ def audit_answer(answer: ResearchAnswer) -> AuditedAnswer:
     calcs = {c.calculation_id: c for c in answer.calculations}
     audited: list[AuditedBlock] = []
     unresolved: list[str] = []
+    seen: set[tuple[object, ...]] = set()
     for block in answer.blocks:
+        identity = (
+            block.kind,
+            " ".join(block.text.split()).casefold(),
+            tuple(block.citation_labels),
+            block.calculation_id,
+            tuple(block.calculation_ids),
+        )
+        if identity in seen:
+            continue
+        seen.add(identity)
         cites = tuple(by_label[label] for label in block.citation_labels if label in by_label)
         unresolved += [label for label in block.citation_labels if label not in by_label]
         notes: list[str] = []

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 from tests.ui_support import accept_advisory, all_text, cik_of, goto, html_text, pick_companies
@@ -215,9 +217,14 @@ def test_calculated_values_are_labelled_and_show_inputs_and_formula(app):
     ask(app, "Compare gross and operating margins for the latest fiscal year.")
     html = _html(app)
     assert "cii-block-calculation" in html and "Calculated value" in html and "deterministic engine, not the model" in html
-    assert "Gross margin:" in html and "GrossProfit / Revenues" in html
+    # every engine result once, in one key-metrics table: metric, unit, issuer and period stated
+    assert html.count('<table class="cii-table cii-metrics">') == 1 and "Key metrics" in html
+    assert '<th scope="row">Gross margin' in html and 'data-label="Unit">%</td>' in html and "cii-col-period" in html
+    # the formula and the filed inputs, once per calculation, in a compact expandable detail (no data grid)
     calc = next(e for e in app.expander if e.label.startswith("Gross margin"))
-    assert any("formula" in m.value for m in calc.markdown) and any("Input" in df.value.columns for df in calc.dataframe)
+    body = " ".join(str(h.value) for h in calc.get("html"))
+    assert "GrossProfit / Revenues" in body and '<th scope="col">Input</th>' in body and "Inputs, exactly as filed" in body
+    assert "Calculated by the CII engine from filed values" in body and not calc.dataframe
 
 
 def test_contradictory_and_missing_evidence_are_stated_not_smoothed_over(app):
@@ -242,7 +249,11 @@ def test_evidence_panel_lists_each_citation_with_locator_hash_and_excerpt(app):
     open_research(app, "MRDP", "HLCN")
     ask(app, RISK_Q)
     labels = [e.label for e in app.expander if "10-K" in e.label]
-    assert len(labels) == 2 and "Meridian" in labels[0] and "filed" in labels[0]
+    assert len(labels) == 2 and "Item 1A" in labels[0]
+    # sources sit under a heading per company, then per filing (form, period, filing date)
+    page = _html(app)
+    assert page.count('class="cii-company-name"') == 2 and "Meridian" in page
+    assert re.search(r'class="cii-filing">10-K · fiscal year ended \d{4}-\d{2}-\d{2} · filed \d{4}-\d{2}-\d{2}<', page)
     first = next(e for e in app.expander if "10-K" in e.label)
     html = " ".join(h.value for h in first.get("html"))
     assert "Item 1A" in html and "approx." in html and "Artifact SHA-256" in html and "accession" in html.lower()
@@ -279,22 +290,63 @@ def test_every_answer_carries_its_own_sources(app):
 
 def test_a_warning_reported_for_several_issuers_is_shown_once_and_names_them():
     from api_contract.models.common import DataWarning
-    from app.components.answer import merged_warnings
+    from app.domain.answer_view import other_notices
 
-    stale = "Availability was last confirmed more than 48 hours ago; recent filings may be missing."
-
+    broadened = "Search filters were widened to find enough evidence."
+    missing = "Gross profit is not reported."
     answer = SimpleNamespace(
         warnings=[
-            DataWarning(code="STALE_AVAILABILITY", message=stale, cik=cik_of("MRDP")),
-            DataWarning(code="EVIDENCE_BROADENED", message="Search filters were widened to find enough evidence.", severity="info"),
-            DataWarning(code="STALE_AVAILABILITY", message=stale, cik=cik_of("HLCN")),
-            DataWarning(code="STALE_AVAILABILITY", message=stale, cik=cik_of("MRDP")),
-        ]
+            DataWarning(code="FACTS_MISSING", message=missing, cik=cik_of("MRDP")),
+            DataWarning(code="EVIDENCE_BROADENED", message=broadened, severity="info"),
+            DataWarning(code="FACTS_MISSING", message=missing, cik=cik_of("HLCN")),
+            DataWarning(code="FACTS_MISSING", message=missing, cik=cik_of("MRDP")),
+        ],
+        freshness=[], calculations=[], citations=[], context=SimpleNamespace(excluded=[]),
     )
-    merged = merged_warnings(answer)  # type: ignore[arg-type]
-    assert list(merged) == [("caution", "STALE_AVAILABILITY", stale), ("info", "EVIDENCE_BROADENED", "Search filters were widened to find enough evidence.")]
-    assert merged[("caution", "STALE_AVAILABILITY", stale)] == [cik_of("MRDP"), cik_of("HLCN")]
-    assert merged[("info", "EVIDENCE_BROADENED", "Search filters were widened to find enough evidence.")] == []
+    notices = other_notices(answer)  # type: ignore[arg-type]
+    assert [(n.code, n.message) for n in notices] == [("FACTS_MISSING", missing), ("EVIDENCE_BROADENED", broadened)]
+    assert notices[0].applies_to == (f"CIK {cik_of('MRDP')}", f"CIK {cik_of('HLCN')}") and notices[1].applies_to == ()
+
+
+def test_an_answer_shows_one_availability_notice_however_many_issuers_are_overdue(app, monkeypatch):
+    # five issuers in scope, answered three days after the demo data's last availability checks
+    from datetime import timedelta
+
+    from app.api.mock import backend as mock_backend
+
+    build = mock_backend.rs.build_answer
+    monkeypatch.setattr(mock_backend.rs, "build_answer", lambda query_id, request, now, cap=12: build(query_id, request, now + timedelta(days=3), cap))
+    open_research(app, "MRDP", "HLCN", "LMBC", "IWOI", "TDAS")
+    ask(app, RISK_Q)
+    answer = app.session_state["cii.turns"][0].answer
+    assert [w.code for w in answer.warnings].count("STALE_AVAILABILITY") == 1
+    html = _html(app)
+    assert html.count("Availability check overdue.") == 1 and html.count("more than 48 hours ago") == 1
+
+
+def test_per_issuer_availability_texts_from_an_older_service_become_one_notice():
+    from api_contract.models.common import DataWarning
+    from app.domain.answer_view import availability_notice
+
+    checked = {cik_of("MRDP"): datetime(2026, 11, 30, 0, 12, tzinfo=UTC), cik_of("HLCN"): datetime(2026, 11, 30, 0, 7, tzinfo=UTC)}
+    answer = SimpleNamespace(
+        warnings=[
+            DataWarning(code="STALE_AVAILABILITY", message=f"SEC filing availability was last checked on {t:%Y-%m-%d %H:%M} UTC.", cik=c)
+            for c, t in checked.items()
+        ]
+        + [DataWarning(code="FACTS_MISSING", message="Gross profit is not reported.", cik=cik_of("MRDP"))],
+        freshness=[SimpleNamespace(cik=c, issuer_name=n, availability_checked_at=checked[c]) for c, n in ((cik_of("MRDP"), "Meridian"), (cik_of("HLCN"), "Halcyon"))],
+        calculations=[], citations=[], context=SimpleNamespace(excluded=[]),
+    )
+    notice = availability_notice(answer)  # type: ignore[arg-type]
+    assert notice is not None and notice.applies_to == ()
+    assert notice.message.startswith(
+        "SEC filing availability was last checked more than 48 hours ago for Meridian (2026-11-30 00:12 UTC) and Halcyon (2026-11-30 00:07 UTC)"
+    )
+    # one grouped text is shown as it is
+    one = SimpleNamespace(**{**vars(answer), "warnings": [DataWarning(code="STALE_AVAILABILITY", message="Grouped text.")]})
+    assert availability_notice(one).message == "Grouped text."  # type: ignore[arg-type,union-attr]
+    assert availability_notice(SimpleNamespace(**{**vars(answer), "warnings": []})) is None  # type: ignore[arg-type]
 
 
 # ------------------------------------------------------------------------------------------ refusal / abstention

@@ -151,3 +151,27 @@ def test_an_overdue_availability_check_is_not_titled_stale_data():
     assert WARNING_TITLES["STALE_AVAILABILITY"] == "Availability check overdue"
     source = __import__("pathlib").Path("app/components/answer.py").read_text(encoding="utf-8")
     assert "· **stale**" not in source and "check overdue" in source
+
+
+def test_an_exact_repeat_of_a_statement_is_shown_and_counted_once():
+    block = AnswerBlock(kind="fact", text="Revenue  rose.", citation_labels=["E1"])
+    a = answer([block, AnswerBlock(kind="fact", text="Revenue rose.", citation_labels=["E1"]), AnswerBlock(kind="fact", text="Revenue rose.", citation_labels=["E2"])], [cite("E1"), cite("E2")])
+    audited = audit_answer(a)
+    # whitespace differences are the same statement; the same words citing other evidence are not
+    assert len(audited.blocks) == 2 and audited.counts == {"fact": 2}
+
+
+def test_reported_and_calculated_values_are_told_apart_by_their_formula():
+    from app.domain.answer_view import basis
+
+    reported = calc().model_copy(update={"formula": "revenue"})
+    assert basis(reported) == "Reported" and basis(calc()) == "Calculated"  # "a / b"
+
+
+def test_text_without_a_pipe_table_is_one_text_part_and_a_table_is_split_out():
+    from app.domain.answer_view import split_tables
+
+    assert [(p.kind, p.text) for p in split_tables("Revenue | rose.\nIt fell later.")] == [("text", "Revenue | rose. It fell later.")]
+    parts = split_tables("Before.\n| A | B |\n| --- | --- |\n| 1 | 2 |\n| 3 |\nAfter.")
+    assert [p.kind for p in parts] == ["text", "table", "text"]
+    assert parts[1].header == ("A", "B") and parts[1].rows == (("1", "2"), ("3", ""))

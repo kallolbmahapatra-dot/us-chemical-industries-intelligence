@@ -145,3 +145,77 @@ def test_a_complete_debt_total_carries_no_understatement_note(finance: FinanceAp
 
     westlake = finance.calculate("0001262823", ["total_debt_v1"], PeriodSpec(kind="fiscal_year", fiscal_year=2025))[0]
     assert westlake.value == Decimal(5584000000) and partial_debt_text(westlake) is None
+
+
+# --- Dow / LyondellBasell FY2025 and the GAAP operating income boundary (remediation 2026-12-02) ----------
+
+DOW_CIK, LYB_CIK = "0001751788", "0001489393"
+_COMPARED = ("revenue_fy", "net_income_fy", "operating_income_fy", "operating_margin_fy", "pretax_income_fy", "pretax_margin_fy")
+
+
+@pytest.mark.parametrize("cik", [DOW_CIK, LYB_CIK])
+def test_the_dow_and_lyondellbasell_comparison_figures_equal_the_sec_rows(finance: FinanceAppService, cik: str) -> None:
+    """The figures of the Dow/LyondellBasell comparison (production run 103a7999) against the independent SEC rows:
+    each value, the net income concept actually used (ProfitLoss, including noncontrolling interests, for both)
+    and the operating income Dow does not report."""
+    rows = {r["metric"]: r for r in ROWS if r["cik"] == cik and r["metric"] in _COMPARED}
+    assert set(rows) == set(_COMPARED)
+    for metric_id, row in rows.items():
+        result = _calculate(finance, row)
+        assert result.status in _STATUS[row["status"]], (metric_id, result.status)
+        if row["status"] == "value":
+            assert result.value is not None and abs(result.value - Decimal(row["value"])) <= Decimal("1e-20"), metric_id
+    net_income = _calculate(finance, rows["net_income_fy"])
+    assert [i.fact.tag for i in net_income.trace.inputs if i.fact is not None] == ["ProfitLoss"]
+
+
+def test_dow_has_no_gaap_operating_income_so_no_operating_margin(finance: FinanceAppService) -> None:
+    rows = {r["metric"]: r for r in ROWS if r["cik"] == DOW_CIK}
+    for metric_id in ("operating_income_fy", "operating_margin_fy"):
+        result = _calculate(finance, rows[metric_id])
+        assert result.status is CalcStatus.not_computable and result.value is None, metric_id
+        missing = [i for i in result.trace.inputs if i.fact is None]
+        assert [i.concept_group for i in missing] == ["operating_income"], metric_id
+    facts = _fixture(f"companyfacts_CIK{DOW_CIK}.json")
+    assert "OperatingIncomeLoss" not in facts["facts"]["us-gaap"]  # type: ignore[index]
+
+
+def test_a_non_gaap_operating_ebit_fact_is_never_used_as_gaap_operating_income(tmp_path) -> None:  # type: ignore[no-untyped-def]
+    """Dow reports Operating EBIT (USD 422 million for FY2025), a non-GAAP measure, and no
+    us-gaap:OperatingIncomeLoss. Even if an Operating EBIT value were in its Company Facts -- as a company
+    extension or under a non-standard us-gaap name -- operating income and operating margin stay not available:
+    the approved concept group reads us-gaap:OperatingIncomeLoss only (config/concept_groups.v1.0.yaml)."""
+    import copy
+
+    facts = copy.deepcopy(_fixture(f"companyfacts_CIK{DOW_CIK}.json"))
+    revenue = facts["facts"]["us-gaap"]["Revenues"]["units"]["USD"]  # type: ignore[index]
+    basis = next(f for f in revenue if f["form"] == "10-K" and f["fy"] == 2025 and f.get("fp") == "FY" and f["end"] == "2025-12-31")
+    ebit = {**basis, "val": 422000000}
+    facts["facts"]["dow"] = {"OperatingEBIT": {"label": "Operating EBIT", "units": {"USD": [ebit]}}}  # type: ignore[index]
+    facts["facts"]["us-gaap"]["OperatingEBIT"] = {"label": "Operating EBIT", "units": {"USD": [ebit]}}  # type: ignore[index]
+    server = FakeSecServer()
+    server.add(f"/submissions/CIK{DOW_CIK}.json", ok_json(_fixture(f"submissions_CIK{DOW_CIK}.json")))
+    server.add(f"/api/xbrl/companyfacts/CIK{DOW_CIK}.json", ok_json(facts))
+    env = {**BASE_ENV, "CII_SEC_EGRESS_AUTHORIZED": "true", "CII_WORK_DIR": str(tmp_path / "work")}
+    env.pop("CII_DATABASE_URL", None)
+    app = build_application(
+        Settings.from_env(env),
+        overrides=Overrides(
+            use_database=False,
+            sec_transport=server.transport(),
+            object_store=ObjectStoreBinding(
+                store=LocalObjectStore(tmp_path / "objects"), target=StorageTarget("local", "cii-artifacts"), writes_authorized=True
+            ),
+            clock=FixedClock(NOW),
+        ),
+    )
+    app.discovery.refresh_issuer(DOW_CIK)
+    app.availability.evaluate(issuer_id_for(DOW_CIK), download_test=False)
+    finance = FinanceAppService(app.engine, app.metrics, app.catalogue, summary=app.standard_metrics)
+    period = PeriodSpec(kind="fiscal_year", fiscal_year=2025)
+    for result in finance.calculate(DOW_CIK, ["operating_income_fy", "operating_margin_fy"], period):
+        assert result.status is CalcStatus.not_computable and result.value is None, result.metric_id
+        assert all(i.fact is None or i.fact.tag != "OperatingEBIT" for i in result.trace.inputs)
+    # the pre-tax margin, the labelled substitute, is unchanged
+    (pretax,) = finance.calculate(DOW_CIK, ["pretax_margin_fy"], period)
+    assert pretax.value is not None and pretax.value.quantize(Decimal("0.0001")) == Decimal("-0.0628")

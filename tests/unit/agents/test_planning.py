@@ -566,3 +566,20 @@ def test_debt_to_equity_comes_with_total_debt_and_financing_risk_gets_figures_an
     assert not validate_plan(plan, allowed_ciks={DOW.cik, EMN.cik}, metric_ids=set(_ALL_BASIS))
     # a risk question without figures is still left to the risk template
     assert financial_plan(_production_inputs("Identify significant financial risks for Dow.", [DOW])) is None
+
+
+def test_debt_named_with_other_metrics_is_planned_not_dropped() -> None:
+    """Production run 103a7999 (2026-12-02): "Compare Dow and LyondellBasell on revenue, net income, operating
+    margin and debt." planned revenue, net income and operating margin only, and the answer was silent on debt.
+    A question that names other metrics and debt now gets the total debt figure too."""
+    question = "Compare Dow and LyondellBasell on revenue, net income, operating margin and debt. Cite the underlying SEC filings."
+    assert requested_metrics(_production_inputs(question, [DOW, EMN])) == [
+        "revenue_fy", "net_income_fy", "operating_margin_fy", "total_debt_v1",
+    ]
+    plan = financial_plan(_production_inputs(question, [DOW, EMN]))
+    assert plan is not None and plan.steps[0].tool == "compare_metrics"
+    assert plan.steps[0].args["metric_ids"] == ["revenue_fy", "net_income_fy", "operating_margin_fy", "total_debt_v1"]
+    # not for net debt (another measure), and no second debt metric when one is already named
+    assert "total_debt_v1" not in requested_metrics(_production_inputs("What were Dow's revenue and net debt?", [DOW]))
+    assert requested_metrics(_production_inputs("Compare revenue and debt-to-equity for Dow.", [DOW])).count("total_debt_v1") == 1
+    assert requested_metrics(_production_inputs("What were Dow's revenue and total debt?", [DOW])).count("total_debt_v1") == 1

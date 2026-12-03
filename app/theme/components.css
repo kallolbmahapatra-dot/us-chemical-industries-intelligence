@@ -56,7 +56,7 @@
 
 /* Answer blocks: the evidence class is shown in text and by a left rule, never by colour alone */
 .cii-block { border: 1px solid var(--cii-border); border-left-width: 4px; border-radius: var(--cii-radius); background: var(--cii-surface); padding: 0.55rem 0.85rem; margin: 0.35rem 0; }
-.cii-block-kind { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; display: flex; gap: 0.35rem; align-items: center; margin-bottom: 0.15rem; }
+.cii-block-kind { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; display: flex; flex-wrap: wrap; gap: 0 0.35rem; align-items: center; margin-bottom: 0.15rem; }
 .cii-block-fact { border-left-color: var(--cii-series); }
 .cii-block-fact .cii-block-kind { color: var(--cii-accent-ink); }
 .cii-block-calculation { border-left-color: #006c10; }
@@ -69,7 +69,45 @@
 .cii-block-contradiction .cii-block-kind { color: var(--cii-error); }
 .cii-block-unverified { border-left-color: #c68a00; border-left-style: dotted; background: var(--cii-warning-tint); }
 .cii-block-unverified .cii-block-kind { color: var(--cii-warning); }
-.cii-cite { font-family: var(--cii-mono); font-size: 0.78rem; font-weight: 500; color: var(--cii-accent-ink); background: var(--cii-accent-tint); border-radius: 4px; padding: 0.02rem 0.32rem; margin-left: 0.2rem; }
+.cii-cite { font-family: var(--cii-mono); font-size: 0.78rem; font-weight: 500; color: var(--cii-accent-ink); background: var(--cii-accent-tint); border-radius: 4px; padding: 0.02rem 0.32rem; margin-left: 0.2rem; white-space: nowrap; }
+.cii-block-hint { font-weight: 500; text-transform: none; letter-spacing: 0; }
+.cii-block-text { font-size: 0.97rem; line-height: 1.55; color: var(--cii-ink); overflow-wrap: anywhere; }
+.cii-block .cii-table-wrap { margin: 0.35rem 0; }
+
+/* Answer layout (2026-12-02): section titles, key metrics, evidence grouped by company, calculation details */
+.cii-section-title { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--cii-muted); margin: 1rem 0 0.35rem; padding: 0; }
+.cii-table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--cii-border); border-radius: var(--cii-radius); background: var(--cii-surface); margin: 0 0 0.75rem; }
+.cii-table-wrap:focus-visible { outline: 2px solid var(--cii-accent); outline-offset: 2px; }
+.cii-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; line-height: 1.4; }
+.cii-table caption { caption-side: bottom; text-align: left; font-size: 0.78rem; color: var(--cii-muted); padding: 0.45rem 0.7rem; border-top: 1px solid var(--cii-border); }
+.cii-table th, .cii-table td { padding: 0.45rem 0.7rem; border-bottom: 1px solid var(--cii-border); vertical-align: top; text-align: left; overflow-wrap: break-word; }
+.cii-table .cii-wrap { overflow-wrap: anywhere; min-width: 9rem; }
+.cii-table .cii-nowrap { white-space: nowrap; }
+.cii-table thead th { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.03em; color: var(--cii-ink-2); background: var(--cii-surface-2); vertical-align: bottom; }
+.cii-table tbody tr:last-child > * { border-bottom: 0; }
+.cii-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cii-col-period { display: block; font-weight: 600; color: var(--cii-muted); }
+.cii-metrics th[scope="row"] { font-weight: 600; color: var(--cii-ink); min-width: 11rem; }
+.cii-metrics .cii-unit { color: var(--cii-ink-2); white-space: nowrap; font-size: 0.82rem; }
+.cii-metrics td.num { font-weight: 650; color: var(--cii-ink); }
+.cii-metrics .cii-cite { font-weight: 500; }
+.cii-cell { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 0.1rem; }
+.cii-cell-meta { display: inline-flex; align-items: center; gap: 0.1rem; font-size: 0.78rem; }
+.cii-muted { color: var(--cii-muted); }
+.cii-basis { display: block; width: fit-content; margin-top: 0.2rem; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; border: 1px solid var(--cii-border); border-radius: 4px; padding: 0 0.3rem; color: var(--cii-ink-2); background: var(--cii-surface-2); }
+.cii-basis-calculated { color: var(--cii-success); border-color: #b5dcba; background: var(--cii-success-tint); }
+.cii-metrics td.cii-na { font-weight: 500; font-style: italic; color: var(--cii-ink-2); }
+.cii-metrics td.cii-absent { color: var(--cii-muted); font-weight: 500; }
+.cii-flag { color: var(--cii-warning); margin-left: 0.2rem; }
+.cii-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.cii-company { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.6rem; margin: 0.8rem 0 0.2rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--cii-border); }
+.cii-company-name { font-weight: 700; font-size: 1rem; color: var(--cii-ink); }
+.cii-company-meta { font-size: 0.8rem; color: var(--cii-muted); }
+.cii-filing { font-size: 0.82rem; font-weight: 650; color: var(--cii-ink-2); margin: 0.35rem 0 0.1rem; }
+.cii-excerpt { margin: 0.1rem 0 0.6rem; padding: 0.4rem 0.8rem; border-left: 3px solid var(--cii-border-strong); color: var(--cii-ink-2); overflow-wrap: anywhere; font-size: 0.92rem; line-height: 1.5; }
+.cii-calc .cii-dl { margin-bottom: 0.6rem; }
+.cii-formula { font-family: var(--cii-mono); font-size: 0.8rem; overflow-wrap: anywhere; white-space: normal; }
+.cii-calc-warnings { margin: 0.2rem 0 0; padding-left: 1.1rem; font-size: 0.82rem; color: var(--cii-warning); }
 
 /* Compact definition list for identity facts */
 .cii-dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; font-size: 0.9rem; margin: 0; }
@@ -178,6 +216,20 @@
   .cii-block { padding: 0.5rem 0.65rem; }
   .cii-dl { grid-template-columns: 1fr; gap: 0; }
   .cii-dl dt { margin-top: 0.45rem; }
+  /* Answer tables become one card per row: each value is introduced by its column, nothing scrolls sideways */
+  .cii-metrics thead, .cii-stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
+  .cii-metrics, .cii-metrics tbody, .cii-metrics tr, .cii-metrics th, .cii-metrics td,
+  .cii-stack, .cii-stack tbody, .cii-stack tr, .cii-stack td { display: block; width: auto; }
+  .cii-metrics tr, .cii-stack tr { padding: 0.35rem 0; border-bottom: 1px solid var(--cii-border); }
+  .cii-metrics tbody tr:last-child, .cii-stack tbody tr:last-child { border-bottom: 0; }
+  .cii-metrics th[scope="row"] { min-width: 0; padding: 0.2rem 0.7rem 0.3rem; border: 0; }
+  .cii-metrics td, .cii-stack td { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; padding: 0.15rem 0.7rem; border: 0; text-align: right; white-space: normal; }
+  .cii-metrics td::before, .cii-stack td::before { content: attr(data-label); flex: 0 1 auto; text-align: left; font-weight: 600; font-style: normal; font-size: 0.8rem; color: var(--cii-muted); }
+  .cii-metrics .cii-basis { display: inline-block; margin: 0 0 0 0.35rem; }
+  .cii-stack td.cii-nowrap { white-space: normal; }
+  /* the key to the table stays under it */
+  .cii-metrics, .cii-stack { display: flex; flex-direction: column; }
+  .cii-table caption { display: block; order: 1; }
   .cii-footer { flex-direction: column; gap: 0.15rem; font-size: 0.76rem; margin-top: 1.2rem; }
   [class*="st-key-cii-panel-"] { padding: 0.8rem 0.85rem; }
 

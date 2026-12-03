@@ -1,15 +1,21 @@
-"""Research answer renderer: one assistant message, with its sources listed under it.
+"""Research answer renderer: one assistant message, laid out for reading (UI rework, 2026-12-02).
 
-An answer is drawn block by block. Each block declares the *evidence class* of its statement and the UI re-checks
-that class (``app.domain.answer_audit``): filing facts need a validated citation, calculated values need a
-computed result, interpretation is labelled model-generated, missing and contradictory evidence are stated, and
-anything unsupported is shown as *unverified*. Every label combines words, a glyph and a left rule — never colour
-alone. All service text is HTML-escaped; the only links are validated SEC URLs.
+Order: the outcome and headline; a **summary** of the answer's statements; **one** filing-availability notice;
+the **key metrics** (each engine result once, one table, unit and period explicit); **missing evidence and
+caveats**; the **sources**, grouped by company and filing; the **calculation details** (formula and filed
+inputs, once per calculation); scope and freshness. What is drawn is decided in ``app.domain.answer_view``.
+
+Each statement declares its *evidence class* and the UI re-checks that class (``app.domain.answer_audit``):
+filing facts need a validated citation, calculated values need a computed result, interpretation is labelled
+model-generated, missing and contradictory evidence are stated, and anything unsupported is shown as
+*unverified*. Every label combines words, a glyph and a left rule — never colour alone. All service text is
+HTML-escaped; the only links are validated SEC URLs.
 """
 
 from __future__ import annotations
 
 from collections.abc import Callable
+from decimal import Decimal
 from html import escape
 
 import streamlit as st
@@ -17,9 +23,22 @@ import streamlit as st
 from api_contract.models import CalculationResult, Citation, ResearchAnswer
 from app import state
 from app.domain.answer_audit import AuditedBlock, audit_answer
+from app.domain.answer_view import (
+    AVAILABILITY_TITLE,
+    MetricTable,
+    Notice,
+    availability_notice,
+    basis,
+    evidence_by_company,
+    metric_table,
+    other_notices,
+    short_name,
+    split_tables,
+    unique_calculations,
+)
 
 from .chips import chip, render_chips
-from .format import EM_DASH, fmt_date, fmt_exact, fmt_metric, fmt_utc
+from .format import EM_DASH, MINUS, fmt_date, fmt_exact, fmt_metric, fmt_utc, to_decimal
 from .guard import call
 from .safe import code, paragraph, plain
 from .sec_links import is_valid_archive_url
@@ -41,8 +60,8 @@ OUTCOME_CHIP = {
 # Banner titles that the warning code alone would make misleading (6.6, 2026-12-02: "Stale Availability"
 # read as "the data is stale" when only the 48-hour availability check was overdue).
 WARNING_TITLES = {
-    "STALE_AVAILABILITY": "Availability check overdue",
-    "AVAILABILITY_STALE": "Availability check overdue",
+    "STALE_AVAILABILITY": AVAILABILITY_TITLE,
+    "AVAILABILITY_STALE": AVAILABILITY_TITLE,
 }
 REASON_LABEL = {
     "not_research_ready": "not research-ready",
@@ -52,30 +71,91 @@ REASON_LABEL = {
 }
 
 
-def _cites(labels: list[str]) -> str:
+def _cites(labels: list[str] | tuple[str, ...]) -> str:
     return "".join(f'<span class="cii-cite" title="Evidence {escape(label)}">{escape(label)}</span>' for label in labels)
+
+
+def _table_html(header: tuple[str, ...], rows: tuple[tuple[str, ...], ...], *, caption: str = "") -> str:
+    head = "".join(f'<th scope="col">{escape(h)}</th>' for h in header)
+    body = "".join(
+        "<tr>" + "".join(f'<td data-label="{escape(header[n] if n < len(header) else "")}">{escape(cell)}</td>' for n, cell in enumerate(row)) + "</tr>"
+        for row in rows
+    )
+    cap = f"<caption>{escape(caption)}</caption>" if caption else ""
+    return f'<div class="cii-table-wrap"><table class="cii-table cii-stack">{cap}<thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+
+
+def _text_html(text: str, cites: str) -> str:
+    """A statement's words; a Markdown pipe table inside it is drawn as a table, never as raw pipes."""
+    parts = split_tables(text)
+    out = []
+    for n, part in enumerate(parts):
+        last = n == len(parts) - 1
+        if part.kind == "table":
+            out.append(_table_html(part.header, part.rows))
+            if last and cites:
+                out.append(f'<div class="cii-block-text">{cites}</div>')
+        else:
+            out.append(f'<div class="cii-block-text">{escape(part.text)}{cites if last else ""}</div>')
+    return "".join(out)
 
 
 def _block_html(item: AuditedBlock) -> str:
     glyph, label, hint = KIND_LABEL[item.effective]
-    text = escape(item.block.text)
-    extra = ""
-    if item.effective == "calculation" and item.calculation:
-        # one line per calculation the statement rests on (a comparison cites one per issuer)
-        extra = "".join(
-            f'<div class="cii-num"><b>{escape(calc.label)}{escape(" — " + calc.issuer_name if len(item.calculations) > 1 else "")}: '
-            f'{escape(fmt_metric(calc.value, calc.unit, currency=calc.currency))}</b>'
-            f' · {escape(calc.period.label if calc.period else EM_DASH)} · <span style="font-family:var(--cii-mono)">{escape(calc.formula)}</span></div>'
-            for calc in (item.calculations or (item.calculation,))
-        )
     cites = _cites([c.label for c in item.citations] if item.citations else item.block.citation_labels)
     notes = "".join(f'<div class="cii-kpi-note">{escape(n)}</div>' for n in item.notes)
     weak = ' <span class="cii-chip cii-chip-warn">▲ weak support</span>' if item.weak else ""
     return (
         f'<div class="cii-block cii-block-{item.effective}" role="group" aria-label="{escape(label)}">'
         f'<div class="cii-block-kind"><span aria-hidden="true">{glyph}</span>{escape(label)}'
-        f'<span style="font-weight:500;text-transform:none;letter-spacing:0"> · {escape(hint)}</span>{weak}</div>'
-        f"<div>{text}{cites}</div>{extra}{notes}</div>"
+        f'<span class="cii-block-hint"> · {escape(hint)}</span>{weak}</div>'
+        f"{_text_html(item.block.text, cites)}{notes}</div>"
+    )
+
+
+def _section_title(text: str) -> str:
+    return f'<h5 class="cii-section-title">{escape(text)}</h5>'
+
+
+def _notice_html(notice: Notice) -> str:
+    sev = {"info": "info", "caution": "warn", "critical": "bad"}[notice.severity]
+    who = f' <span class="cii-kpi-note">Applies to: {escape(", ".join(notice.applies_to))}.</span>' if notice.applies_to else ""
+    return f'<div class="cii-banner cii-banner-{sev}" role="status"><div><b>{escape(notice.title)}.</b> {escape(notice.message)}{who}</div></div>'
+
+
+def _metrics_html(table: MetricTable) -> str:
+    """Key metrics: one row per metric definition, one column per issuer and period, one unit per row."""
+    head = '<th scope="col">Metric</th><th scope="col">Unit</th>' + "".join(
+        f'<th scope="col" class="num">{escape(c.issuer)}<span class="cii-col-period">{escape(c.period)}</span></th>' for c in table.columns
+    )
+    rows = []
+    flagged = False
+    for row in table.rows:
+        cells = []
+        for column, cell in zip(table.columns, row.cells, strict=True):
+            where = escape(f"{column.issuer} · {column.period}")
+            if cell is None:
+                cells.append(f'<td class="num cii-absent" data-label="{where}"><span aria-hidden="true">{EM_DASH}</span><span class="cii-sr">not part of this answer</span></td>')
+                continue
+            flag = ""
+            if cell.flagged:
+                flagged = True
+                flag = '<span class="cii-flag" aria-hidden="true">▲</span><span class="cii-sr">with a data warning</span>'
+            css = "num" if cell.available else "num cii-na"
+            # the value on its own line so the column's figures align; its markers and evidence labels beneath it
+            meta = f'<span class="cii-cell-meta">{flag}{_cites(cell.citation_labels)}</span>' if flag or cell.citation_labels else ""
+            cells.append(f'<td class="{css}" data-label="{where}"><span class="cii-cell"><span class="cii-val">{escape(cell.text)}</span>{meta}</span></td>')
+        tag = f'<span class="cii-basis cii-basis-{row.basis.lower()}">{escape(row.basis)}</span>'
+        rows.append(f'<tr><th scope="row">{escape(row.label)}{tag}</th><td class="cii-unit" data-label="Unit">{escape(row.unit or EM_DASH)}</td>{"".join(cells)}</tr>')
+    caption = (
+        "Reported: a value as filed in SEC XBRL data. Calculated: computed by the CII engine from filed values. "
+        f"Negative values carry a minus sign ({MINUS}). Not available: the filings in scope do not provide it."
+        + (" ▲ The value carries a data warning; see Calculation details." if flagged else "")
+    )
+    return (
+        _section_title("Key metrics")
+        + '<div class="cii-table-wrap" role="region" aria-label="Key metrics" tabindex="0"><table class="cii-table cii-metrics">'
+        f"<caption>{escape(caption)}</caption><thead><tr>{head}</tr></thead><tbody>{''.join(rows)}</tbody></table></div>"
     )
 
 
@@ -91,31 +171,27 @@ def _citation_links(c: Citation, key: str) -> None:
         st.caption("SEC link unavailable: the backend did not provide a verified SEC URL for this filing.")
 
 
-def merged_warnings(answer: ResearchAnswer) -> dict[tuple[str, str, str], list[str]]:
-    """The answer's warnings, one entry per distinct (severity, code, message), with the issuers each applies to.
-
-    The service reports a warning once per affected issuer. In a twelve-issuer answer that is up to twelve identical
-    banners burying the answer, so the chat shows each warning once and names the issuers instead. Order is kept.
-    """
-    merged: dict[tuple[str, str, str], list[str]] = {}
-    for w in answer.warnings:
-        affected = merged.setdefault((w.severity, w.code, w.message), [])
-        if w.cik and w.cik not in affected:
-            affected.append(w.cik)
-    return merged
-
-
 def render_sources(answer: ResearchAnswer, *, key: str) -> None:
-    """The citations behind one answer, directly under it: issuer, filing, locator, quoted excerpt and SEC links."""
+    """The citations behind one answer, directly under it, grouped by company and then by filing."""
     if not answer.citations:
         if answer.blocks:
             st.caption("This answer cites no filings.")
         return
     count = len(answer.citations)
     st.markdown(f"**Sources** · {count} citation{'s' if count != 1 else ''}")
-    st.caption("Open a source to read the quoted excerpt and follow it to the SEC filing.")
-    for n, c in enumerate(answer.citations):
-        render_citation(c, key=f"{key}-c{n}")
+    st.caption("Grouped by company and filing. Open a source to read the quoted excerpt and follow it to the SEC filing.")
+    n = 0
+    for company in evidence_by_company(answer):
+        cites = company.citation_count
+        st.html(
+            f'<div class="cii-company"><span class="cii-company-name">{escape(company.name)}</span>'
+            f'<span class="cii-company-meta">CIK {escape(company.cik)} · {cites} citation{"s" if cites != 1 else ""}</span></div>'
+        )
+        for filing in company.filings:
+            st.html(f'<div class="cii-filing">{escape(filing.title)}</div>')
+            for c in filing.citations:
+                render_citation(c, key=f"{key}-c{n}")
+                n += 1
 
 
 def validation_chip(c: Citation) -> tuple[str, str]:
@@ -126,15 +202,21 @@ def validation_chip(c: Citation) -> tuple[str, str]:
     return {"verified": (verified, "ok"), "weak_support": ("Weak support", "warn"), "failed": ("Failed validation", "bad")}[c.validation]
 
 
+def citation_title(c: Citation) -> str:
+    """"[E1] 10-K · Item 1A — Risk Factors": the company and filing date head the group the source sits in."""
+    return f"[{c.label}] {c.form.value} · {c.locator.label}"
+
+
 def render_citation(c: Citation, *, key: str, expanded: bool = False) -> None:
-    title = plain(f"[{c.label}] {c.issuer_name.split(' (')[0]} · {c.form.value} · filed {fmt_date(c.filing_date)}")
-    with st.expander(title, expanded=expanded):
+    with st.expander(plain(citation_title(c)), expanded=expanded):
+        if c.excerpt:
+            st.html(f'<blockquote class="cii-excerpt">{escape(c.excerpt)}</blockquote>')
         v = validation_chip(c)
         render_chips(chip(v[0], v[1]), chip({"filing_text": "Filing text", "xbrl_fact": "XBRL fact", "calculation_input": "Calculation input"}[c.kind], "neutral"))
         st.html(
             '<dl class="cii-dl">'
             f"<dt>Issuer</dt><dd>{escape(c.issuer_name)} · CIK {escape(c.cik)}</dd>"
-            f"<dt>Filing</dt><dd>{escape(c.form.value)} · accession {escape(c.accession)}</dd>"
+            f"<dt>Filing</dt><dd>{escape(c.form.value)} · filed {escape(fmt_date(c.filing_date))} · accession {escape(c.accession)}</dd>"
             f"<dt>Period</dt><dd>{escape(fmt_date(c.period_end))}</dd>"
             f"<dt>Locator</dt><dd>{escape(c.locator.label)}"
             + (f" · page ≈{c.locator.page_hint} (approx.)" if c.locator.page_hint else "")
@@ -143,9 +225,7 @@ def render_citation(c: Citation, *, key: str, expanded: bool = False) -> None:
             + (f"<dt>Artifact SHA-256</dt><dd style=\"font-family:var(--cii-mono);font-size:.78rem;word-break:break-all\">{escape(c.artifact_sha256)}</dd>" if c.artifact_sha256 else "")
             + "</dl>"
         )
-        if c.excerpt:
-            st.html(f'<blockquote style="margin:.6rem 0;padding:.4rem .8rem;border-left:3px solid var(--cii-border-strong);color:var(--cii-ink-2)">{escape(c.excerpt)}</blockquote>')
-        else:
+        if not c.excerpt:
             st.caption("No text excerpt: this citation is a reported XBRL value.")
         _citation_links(c, key)
         if c.kind == "filing_text" and c.locator.section_id and st.toggle("Show surrounding section text", key=f"{key}-section"):
@@ -155,23 +235,63 @@ def render_citation(c: Citation, *, key: str, expanded: bool = False) -> None:
                 st.caption(f"{plain(sec.data.label)} · locator {code(sec.data.locator)}" + (" · truncated" if sec.data.truncated else ""))
 
 
-def render_calculation(calc: CalculationResult, *, key: str) -> None:
-    head = plain(f"{calc.label} — {calc.issuer_name.split(' (')[0]} · {calc.period.label if calc.period else EM_DASH}")
-    with st.expander(head):
-        if calc.status in ("ok", "ok_with_warnings"):
-            st.markdown(f"**{plain(fmt_metric(calc.value, calc.unit, currency=calc.currency))}** · formula {code(calc.formula)}")
-        else:
-            st.warning(f"Not computable ({calc.status.replace('_', ' ')}). No value is shown.")
-        if calc.inputs:
-            import pandas as pd
+def _exact(calc: CalculationResult) -> str:
+    """The computed value before display rounding: whole currency units, or four decimals."""
+    v = to_decimal(calc.value)
+    if v is None:
+        return EM_DASH
+    sign = MINUS if v < 0 else ""
+    if calc.unit == "usd":
+        return f"{sign}{abs(v):,f} {calc.currency or 'USD'}"
+    unit = {"percent": "%", "multiple": "×", "days": " days"}.get(calc.unit or "", "")
+    return f"{sign}{abs(v).quantize(Decimal('0.0001')):,}{unit}"
 
-            st.dataframe(
-                # the value exactly as filed (SEC Company Facts), not rounded: "$8.8B" hid 8,752,000,000
-                pd.DataFrame([{"Input": i.label, "Concept": i.concept, "Value": fmt_exact(i.value), "Unit": i.unit, "Period": i.period.label, "Accession": i.accession} for i in calc.inputs]),
-                hide_index=True, width="stretch", key=f"{key}-inputs",
+
+def calculation_title(calc: CalculationResult) -> str:
+    return f"{calc.label} — {short_name(calc.issuer_name)} · {calc.period.label if calc.period else EM_DASH} · {basis(calc)}"
+
+
+def calculation_html(calc: CalculationResult) -> str:
+    computed = calc.status in ("ok", "ok_with_warnings")
+    how = "Reported value as filed (SEC XBRL)" if basis(calc) == "Reported" else "Calculated by the CII engine from filed values"
+    value = (
+        f'<b>{escape(fmt_metric(calc.value, calc.unit, currency=calc.currency))}</b> <span class="cii-muted">(unrounded: {escape(_exact(calc))})</span>'
+        if computed
+        else f"Not computable ({escape(calc.status.replace('_', ' '))}). No value is shown."
+    )
+    rows = [
+        f"<dt>Value</dt><dd>{value}</dd>",
+        f"<dt>Basis</dt><dd>{escape(how)}</dd>",
+        f'<dt>Formula</dt><dd><code class="cii-formula">{escape(calc.formula)}</code></dd>',
+    ]
+    if calc.citation_labels:
+        rows.append(f"<dt>Evidence</dt><dd>{_cites(calc.citation_labels)}</dd>")
+    out = f'<dl class="cii-dl">{"".join(rows)}</dl>'
+    if calc.inputs:
+        header = ("Input", "XBRL concept", "Value as filed", "Unit", "Period", "Accession")
+        numeric = {"Value as filed": ' class="num"', "XBRL concept": ' class="cii-wrap"', "Unit": ' class="cii-nowrap"', "Period": ' class="cii-nowrap"', "Accession": ' class="cii-nowrap"'}
+        body = "".join(
+            "<tr>"
+            + "".join(
+                f'<td data-label="{escape(h)}"{numeric.get(h, "")}>{escape(v)}</td>'
+                for h, v in zip(header, (i.label, i.concept, fmt_exact(i.value).replace("-", MINUS), i.unit, i.period.label, i.accession), strict=True)
             )
-        for w in calc.warnings:
-            st.caption(f"▲ {plain(w.message)}")
+            + "</tr>"
+            for i in calc.inputs
+        )
+        head = "".join(f'<th scope="col"{numeric.get(h, "")}>{escape(h)}</th>' for h in header)
+        out += (
+            '<div class="cii-table-wrap"><table class="cii-table cii-stack cii-inputs"><caption>Inputs, exactly as filed</caption>'
+            f"<thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>"
+        )
+    if calc.warnings:
+        out += '<ul class="cii-calc-warnings">' + "".join(f"<li>▲ {escape(w.message)}</li>" for w in calc.warnings) + "</ul>"
+    return f'<div class="cii-calc">{out}</div>'
+
+
+def render_calculation(calc: CalculationResult, *, key: str) -> None:
+    with st.expander(plain(calculation_title(calc))):
+        st.html(calculation_html(calc))
 
 
 def render_answer(
@@ -197,7 +317,9 @@ def render_answer(
             for n, s in enumerate(answer.abstention.suggestions):
                 st.button(s, key=f"{key}-sugg-{n}", on_click=on_ask, args=(s,), icon=":material/arrow_forward:", disabled=not is_latest)
 
-    if answer.blocks:
+    statements = [b for b in audit.blocks if b.effective != "missing_evidence"]
+    missing = [b for b in audit.blocks if b.effective == "missing_evidence"]
+    if audit.blocks:
         counts = audit.counts
         parts = [
             f"{counts.get(k, 0)} {name}"
@@ -205,26 +327,35 @@ def render_answer(
             if counts.get(k)
         ]
         st.caption("Evidence classes in this answer: " + " · ".join(parts))
-        st.html("".join(_block_html(b) for b in audit.blocks))
-        if audit.has_unverified:
-            st.html('<div class="cii-banner cii-banner-warn" role="status"><div><b>Some statements are unverified.</b> They are shown separately and are not filing facts.</div></div>')
-        if audit.unresolved_labels:
-            st.caption("Unresolved citation labels: " + ", ".join(audit.unresolved_labels))
+    if statements:
+        st.html(_section_title("Summary") + "".join(_block_html(b) for b in statements))
+    if audit.has_unverified:
+        st.html('<div class="cii-banner cii-banner-warn" role="status"><div><b>Some statements are unverified.</b> They are shown separately and are not filing facts.</div></div>')
+    if audit.unresolved_labels:
+        st.caption("Unresolved citation labels: " + ", ".join(audit.unresolved_labels))
     if answer.interpretation_notice:
         st.caption(answer.interpretation_notice)
 
-    names = {f.cik: f.issuer_name.split(" (")[0] for f in answer.freshness}
-    for (severity, warning_code, message), ciks in merged_warnings(answer).items():
-        sev = {"info": "info", "caution": "warn", "critical": "bad"}[severity]
-        who = f' <span class="cii-kpi-note">Applies to: {escape(", ".join(names.get(c, f"CIK {c}") for c in ciks))}.</span>' if ciks else ""
-        title = WARNING_TITLES.get(warning_code, warning_code.replace("_", " ").title())
-        st.html(f'<div class="cii-banner cii-banner-{sev}" role="status"><div><b>{escape(title)}.</b> {escape(message)}{who}</div></div>')
+    # one filing-availability notice for the whole answer, however many issuers it names
+    notice = availability_notice(answer)
+    if notice is not None:
+        st.html(_notice_html(notice))
+
+    table = metric_table(answer)
+    if table is not None:
+        st.html(_metrics_html(table))
+
+    caveats = other_notices(answer, WARNING_TITLES)
+    if missing or caveats:
+        st.html(_section_title("Missing evidence and caveats") + "".join(_block_html(b) for b in missing) + "".join(_notice_html(n) for n in caveats))
 
     render_sources(answer, key=key)
 
-    if answer.calculations:
-        st.markdown("**Calculations**")
-        for n, calc in enumerate(answer.calculations):
+    calculations = unique_calculations(answer)
+    if calculations:
+        st.markdown("**Calculation details**")
+        st.caption("The formula and the filed inputs behind each value in this answer, once per calculation.")
+        for n, calc in enumerate(calculations):
             render_calculation(calc, key=f"{key}-calc-{n}")
 
     with st.expander("Scope and data freshness", icon=":material/schedule:"):

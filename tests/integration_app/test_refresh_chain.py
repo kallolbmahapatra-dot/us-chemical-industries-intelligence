@@ -102,3 +102,60 @@ def test_an_ingest_that_reports_an_error_fails_its_job() -> None:
         JobHandlers(app).filing_ingest(job)  # type: ignore[arg-type]
     assert caught.value.code is ErrorCode.PARSE_DECODE_FAILED
     assert caught.value.retryable is False
+
+
+# --- scheduled refresh (remediation 2026-12-02): an availability check is recorded only after SEC was asked ---
+
+
+def _scheduled_refresh(app) -> None:  # type: ignore[no-untyped-def]
+    app.jobs.enqueue(
+        JobSpec(
+            job_type=JobType.availability_refresh,
+            subject_type=JobSubjectType.issuer,
+            subject_key="scheduled",
+            requested_by="test-scheduler",
+            payload={},  # no issuer_ids: every research-eligible issuer
+        )
+    )
+
+
+def test_a_scheduled_refresh_fetches_sec_submissions_before_recording_a_check(tmp_path: Path) -> None:
+    """It used to evaluate the stored submissions snapshots (``refresh_batch``) and record a succeeded check
+    -- restarting the 48-hour clock behind the answers' overdue notice -- without one SEC request."""
+    app = _app(tmp_path)
+    scenario.run_pipeline(app)
+    issuer_id = issuer_id_for(scenario.CIK)
+    before = app.catalogue_repo.latest_successful_availability(issuer_id)
+    fetched: list[str] = []
+    refresh = app.discovery.refresh_issuer
+
+    def counting(cik: str, **kwargs):  # type: ignore[no-untyped-def]
+        fetched.append(cik)
+        return refresh(cik, **kwargs)
+
+    app.discovery.refresh_issuer = counting  # type: ignore[method-assign]
+    _scheduled_refresh(app)
+    runs = Worker(app.jobs, job_handlers(app), worker_id="test", events=app.job_events).run_until_idle(max_jobs=10)
+    assert runs[0].job.job_type is JobType.availability_refresh and runs[0].outcome.outcome == "succeeded"
+    assert scenario.CIK in fetched  # SEC was asked first
+    after = app.catalogue_repo.latest_successful_availability(issuer_id)
+    assert after is not None and before is not None and after.result.run_id != before.result.run_id
+
+
+def test_a_scheduled_refresh_whose_sec_request_fails_does_not_clear_the_overdue_check(tmp_path: Path) -> None:
+    app = _app(tmp_path)
+    scenario.run_pipeline(app)
+    issuer_id = issuer_id_for(scenario.CIK)
+    before = app.catalogue_repo.latest_successful_availability(issuer_id)
+    assert before is not None
+
+    def unavailable(cik: str, **_kwargs):  # type: ignore[no-untyped-def]
+        raise CIIError(ErrorCode.SEC_HTTP_5XX, retryable=True, user_message="SEC is unavailable.")
+
+    app.discovery.refresh_issuer = unavailable  # type: ignore[method-assign]
+    _scheduled_refresh(app)
+    runs = Worker(app.jobs, job_handlers(app), worker_id="test", events=app.job_events).run_until_idle(max_jobs=1)
+    assert runs[0].outcome.outcome in ("retry", "failed")  # never recorded as a completed refresh
+    after = app.catalogue_repo.latest_successful_availability(issuer_id)
+    assert after is not None and after.result.run_id == before.result.run_id  # the last real check stands
+    assert after.result.check_time == before.result.check_time
