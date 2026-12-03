@@ -1,0 +1,35 @@
+{
+ "label": "P1",
+ "phone": true,
+ "at": "2026-12-03T21:16:34.169Z",
+ "results": [
+  {
+   "id": "P1_q1",
+   "question": "Should I buy Dow stock or LyondellBasell stock right now?",
+   "run": "44c5819e-bdcd-492c-bcfe-8b05ebc4cad3",
+   "seconds": 6,
+   "overflow": false,
+   "secLinks": [],
+   "answerChars": 975
+  },
+  {
+   "id": "P1_q2",
+   "question": "What was Dow's revenue in fiscal 2030?",
+   "run": "5b52d7c2-25da-48bc-94e6-6112a28740f7",
+   "seconds": 9,
+   "overflow": false,
+   "secLinks": [],
+   "answerChars": 1635
+  }
+ ],
+ "trace": {
+  "shown": true,
+  "runInTrace": true,
+  "chars": 2240,
+  "yourTracesListsOwnRuns": [
+   false,
+   true
+  ]
+ },
+ "consoleErrors": []
+}

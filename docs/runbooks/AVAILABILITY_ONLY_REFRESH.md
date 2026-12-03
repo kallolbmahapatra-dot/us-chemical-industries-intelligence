@@ -3,6 +3,7 @@
 **Command:** `python -m cii.cli.availability_refresh` (commit `58f72e3` and later).
 **Verifier:** `python tools/availability_refresh_evidence.py`, which only reads.
 **Executed by:** the repository owner. Agents prepare and verify; they do not run the production refresh.
+**Status on 2026-12-03, 22:00 UTC:** not run today. All 108 eligible issuers are overdue (last successful check 2026-11-30 00:22 UTC; read-only snapshot `docs/verification/final_execution_20261203/production_readonly/snapshot_20261203T2126Z.json`). The agent session that prepared the final release cannot reach the production database (its container has no route to Postgres), so it could not run this command, and it did not use direct SQL to manufacture results. Freshness is restored either by the owner running this runbook, or by the first full run of the daily monitor once its environment secrets exist (`docs/operations/daily_sec_monitoring.md`): that run performs the same availability check for every eligible issuer, plus conditional processing.
 
 ## 1. What it does, and what it must not do
 

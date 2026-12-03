@@ -1,16 +1,16 @@
 # Daily SEC monitoring
 
-**Status (2026-12-03):** **implemented and tested**. Scheduled runs start once the owner activates the schedule. No scheduled run has executed yet.
+**Status (2026-12-03, 22:00 UTC):** **implemented, tested and merged into `main`** (PR #65, merge commit `f3b5d49`, 21:29 UTC). The workflow is enabled on `main`, so GitHub starts it every day at 00:30 UTC. **It cannot do its work until the owner creates the `production-monitor` environment and its 13 secrets** (this session's GitHub access cannot manage environments or secrets). Until then each scheduled run stops at the secrets check with exit 78 and writes nothing. No scheduled run has executed yet.
 * **Code:** `cii/cli/daily_monitor.py`.
 * **Scheduler:** `.github/workflows/daily-sec-monitor.yml`.
 * **Offline tests** (simulated SEC and services):
-  * `tests/integration_app/test_daily_monitor.py`: 42 tests covering the 24 required scenarios and two independent reviews' cases;
+  * `tests/integration_app/test_daily_monitor.py`: 48 tests covering the 24 required scenarios and the cases of three independent reviews;
   * `tests/integration/test_daily_monitor_lock_pg.py`: 4 lock tests on PostgreSQL;
   * `tests/unit/deploy/test_daily_monitor_workflow.py`: 13 workflow checks.
 
 **Activation** (owner, see `scheduler_and_security.md`):
-1. merge the change into `main`; scheduled workflows run only from the default branch;
-2. add the secrets to the GitHub environment `production-monitor`;
+1. ~~merge the change into `main`~~: done (`f3b5d49`); scheduled workflows run only from the default branch;
+2. add the secrets to the GitHub environment `production-monitor`: one command, `tools/setup_production_monitor_env.py --apply` (copies the 13 values from the Render service; values are never printed);
 3. confirm the first scheduled run's report.
 
 Until then, freshness depends on the owner-run refresh (`docs/runbooks/AVAILABILITY_ONLY_REFRESH.md`).
@@ -21,7 +21,7 @@ The design decision is recorded in `docs/decisions/ADR-0021-daily-sec-monitor-20
 
 No production write happens before step 5, and each write step needs the owner's go-ahead.
 
-1. **Merge, with the workflow disabled.** Disable the workflow first (Actions → Daily SEC monitor → ⋯ → Disable workflow), then merge after CI passes. Disabling prevents a 00:30 UTC run before the environment exists. A job that names a missing environment makes GitHub create it with no protection rules. Such a run would stop at the secrets check, but the environment should be created deliberately (step 3).
+1. **Merge.** Done on 2026-12-03 at 21:29 UTC (`f3b5d49`), with the workflow left enabled because the owner's instruction asks for activation. Consequence: a scheduled run before step 3 references an environment that does not exist yet, so GitHub creates `production-monitor` with no protection rules and no secrets; that run stops at the secrets check (exit 78) and writes nothing. Step 3's helper then restricts the environment to `main` (it handles an auto-created environment: it sets the custom branch policy and adds the rule `main`, and refuses if any other rule exists).
 2. **Read-only preconditions.** Run these queries (Supabase SQL editor, read-only):
    * `SELECT index_id, qdrant_collection FROM cii.index_manifest WHERE is_serving_active` must return `c2_v1_e2` / `cii_prod_c2_v1_e2`, the collection the workflow's write gate names;
    * `SELECT count(*) FROM cii.ingestion_job WHERE status IN ('queued','running')` shows any jobs of other requesters, which the monitor will report and not run.
@@ -29,6 +29,8 @@ No production write happens before step 5, and each write step needs the owner's
    * deployment branches `main` only;
    * no required reviewers;
    * the 13 secrets of `scheduler_and_security.md`.
+
+   With `gh` signed in as the repository admin and a Render API key: `RENDER_API_KEY=... uv run --locked python tools/setup_production_monitor_env.py` (plan: presence checks only), then the same with `--apply`, then `--verify`. The plan was run in this session against the live Render service: all 13 names present, exit 0.
 4. **Dry run.** Enable the workflow (a disabled workflow cannot be run manually). This also arms the 00:30 UTC schedule, so finish steps 4 and 5 before then, or disable it again if either fails. Then Actions → Daily SEC monitor → Run workflow, mode `dry-run`. Expected:
    * exit 0, the issuers selected (about 108);
    * no SEC request and no write.
@@ -97,7 +99,7 @@ scheduler → lock → SEC monitoring → change detection → processing decisi
 | Status | Meaning | Exit code |
 |---|---|---|
 | `succeeded` | every selected issuer was checked against SEC, and nothing is failed, pending, outstanding or awaiting review | 0 |
-| `partial` | any of: an issuer check failed; an issuer was not reached within the time budget; a Company Facts fetch or projection failed; a downstream job failed or is still queued; a latest 10-K is outstanding; a newly indexed filing was not found; a failed ingest awaits operator review; the lock row could not be completed | 3 |
+| `partial` | any of: an issuer check failed; an issuer was not reached within the time budget; a Company Facts fetch or projection failed, or the snapshot could not be stored or was not a valid body (`not_loaded`); a download smoke test failed for a transient reason (SEC 429/5xx/timeout/connection/circuit open, storage read or write), so the tier may be understated; a downstream job failed or is still queued; a latest 10-K is outstanding; a newly indexed filing was not found; a failed ingest awaits operator review; the lock row could not be completed | 3 |
 | `failed` | no issuer could be checked, or no issuer was selected (an empty catalogue, the wrong database or a wrong `--cik` is never a success), or the run aborted | 1 |
 | `skipped` | today's full run already succeeded | 0 |
 | `refused` | preflight failed, or another run holds the lock | 78 |
@@ -117,7 +119,7 @@ Derived from the code, not from intent. An independent audit traced every write 
 | `filing`, `filing_issuer` | upsert of the submissions' filings; stage and index status | filing registry | every run (status on ingest/index) | worker role | idempotent; the next run converges |
 | `filing_header_filer` | replace (delete + insert) for one filing | the filers named in the archive header | first verified archive resolution (download test of a new 10-K/10-Q, or ingest) | worker role | rebuilt from the stored header |
 | `issuer_eligibility_decision` | insert | classification decision | only when the outcome changes | worker role | append-only history |
-| `availability_run` | insert | the day's availability check (tier, freshness) | every issuer checked (second pass: after an SEC refresh) | worker role | append-only; the latest successful run counts |
+| `availability_run` | insert | the day's availability check (tier, freshness) | every issuer checked (second pass: only after a fresh SEC request in this run, never from cache; nothing is recorded when SEC fails) | worker role | append-only; the latest successful run counts |
 | `ingestion_event` | insert | stage-level audit (download test, jobs) | every run | worker role | append-only |
 | `source_artifact`, `storage_location` | insert (content-addressed); status `superseded` or `quarantined` | provenance of SEC bytes | new content only | worker role | content-addressed: never overwritten |
 | Supabase Storage bucket `cii-artifacts` | conditional PUT (`If-None-Match`), GET | SEC snapshots and documents; chunk text for builds | new content; reads every run | `CII_OBJECT_STORE_WRITE_AUTHORIZED_BUCKET=cii-artifacts` must equal the bucket | never overwritten, never deleted |

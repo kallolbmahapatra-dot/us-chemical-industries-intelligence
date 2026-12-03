@@ -7,7 +7,7 @@ extends a filing deadline without a validated notice (F §1).
 from __future__ import annotations
 
 from collections.abc import Sequence
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Protocol, runtime_checkable
 from uuid import UUID
@@ -39,7 +39,9 @@ class DiscoveryService(Protocol):
         self, source: DiscoverySource, *, dry_run: bool = False
     ) -> DiscoveryRunSummary: ...
 
-    def refresh_issuer(self, cik: CIK, *, history_since: date | None = None) -> IssuerSnapshot: ...
+    def refresh_issuer(
+        self, cik: CIK, *, history_since: date | None = None, max_age: timedelta | None = None
+    ) -> IssuerSnapshot: ...
 
     def nominate(self, cik: CIK, rationale: str, reviewer: str) -> IssuerSnapshot: ...
 

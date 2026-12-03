@@ -45,7 +45,7 @@ import tempfile
 from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, replace
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
@@ -411,9 +411,13 @@ class RuleBasedDiscoveryService:
 
     # --- public interface -----------------------------------------------------------------
 
-    def refresh_issuer(self, cik: str, *, history_since: date | None = None) -> IssuerSnapshot:
+    def refresh_issuer(
+        self, cik: str, *, history_since: date | None = None, max_age: timedelta | None = None
+    ) -> IssuerSnapshot:
+        """``max_age`` bounds how old a cached submissions response may be; ``timedelta(0)`` always asks SEC
+        (a 304 is SEC's own answer that the cached body is current)."""
         cik = _normalize_cik(cik)
-        submissions = self._sec.get_submissions(cik)
+        submissions = self._sec.get_submissions(cik, max_age=max_age)
         return self._apply(cik, submissions, run_id=None, history_since=history_since).snapshot
 
     def nominate(self, cik: str, rationale: str, reviewer: str) -> IssuerSnapshot:

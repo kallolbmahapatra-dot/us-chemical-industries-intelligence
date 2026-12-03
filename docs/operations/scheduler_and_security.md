@@ -41,7 +41,21 @@ There is no other recurring cost.
 
 ## Secrets (owner action)
 
-Create the environment **`production-monitor`** (Settings → Environments) **only after the pull request is merged**:
+**State on 2026-12-03, 22:00 UTC:** the pull request is merged (`f3b5d49`) and the workflow is enabled; the environment and its secrets do not exist yet. They cannot be created from the session that implemented the monitor: its GitHub access is refused on the environments and secrets APIs (HTTP 403), so this is the owner's step. A scheduled run that starts before it makes GitHub create the environment with no rules; that run stops at the secrets check (exit 78) and writes nothing.
+
+**Fastest path (recommended): the helper.** `tools/setup_production_monitor_env.py` reads the 13 names from the workflow file itself, copies each value from the `cii-web` service on Render, and never prints, logs or stores a value (values reach `gh secret set` on standard input only). It creates or updates the environment with no reviewers and the deployment-branch rule `main`, and refuses if any other rule exists. Tested by `tests/unit/deploy/test_setup_production_monitor_env.py` (7 tests).
+
+```bash
+export RENDER_API_KEY=...   # Render dashboard -> Account settings -> API keys
+gh auth login               # the repository admin account
+uv run --locked python tools/setup_production_monitor_env.py            # plan: names and present/MISSING only
+uv run --locked python tools/setup_production_monitor_env.py --apply    # create/restrict the environment, set the 13 secrets
+uv run --locked python tools/setup_production_monitor_env.py --verify   # compare the environment's secret names
+```
+
+The plan was run in this session against the live Render service: all 13 names "present on Render", exit 0 (presence only; no value was displayed).
+
+**By hand** (Settings → Environments), equivalent:
 
 1. **Deployment branches and tags:** "Selected branches and tags", rule `main` only. Pull-request workflows and other branches then cannot read its secrets.
 2. **Required reviewers:** leave this off. A required reviewer would hold every scheduled run until someone approves it.

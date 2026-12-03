@@ -234,6 +234,69 @@ def test_a_failed_projection_is_partial_and_projected_on_the_next_run(tmp_path: 
     assert w.facts() == before + 1 and second.status == "succeeded"
 
 
+def test_a_snapshot_that_could_not_be_stored_is_not_a_success(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """SEC answered 200, but storing the snapshot failed, so nothing was projected: the day is partial, not closed."""
+    from cii.contracts.enums import ArtifactType
+
+    w = world(tmp_path)
+    w.providers.sec._routes[FACTS] = [ok_json(changed_companyfacts())]
+    before = w.facts()
+    real = w.app.artifacts.register_original
+
+    def store_fails_for_companyfacts(*args: Any, **kwargs: Any) -> Any:
+        if kwargs.get("artifact_type") is ArtifactType.companyfacts_json:
+            raise CIIError(ErrorCode.STORE_WRITE_FAILED, retryable=True, user_message="write failed")
+        return real(*args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(w.app.artifacts, "register_original", store_fails_for_companyfacts)
+        first = w.run(DAY1)
+    assert issuer(first).companyfacts == "not_loaded" and first.status == "partial"
+    assert any("company facts not loaded" in note for note in first.notes)
+    assert w.facts() == before
+    w.new_process()
+    second = w.run(DAY1)  # the day stayed open: a rerun does it again and projects the snapshot
+    assert second.lock.get("state") != "already_done" and issuer(second).companyfacts == "projected"
+    assert w.facts() == before + 1 and second.status == "succeeded"
+
+
+def test_an_unusable_company_facts_body_is_not_a_success(tmp_path: Path) -> None:
+    w = world(tmp_path)
+    w.providers.sec._routes[FACTS] = [ok_json({"cik": "not a number", "facts": "not an object"})]
+    summary = w.run(DAY1)
+    assert issuer(summary).companyfacts == "not_loaded" and summary.status == "partial"
+
+
+def test_a_transient_download_test_failure_keeps_the_day_open(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """An object-store or SEC outage during the smoke tests lowers the tier under the approved rules, but the run
+    is not a success: a later run checks again."""
+    w = world(tmp_path)
+
+    def unreadable(*_a: Any, **_k: Any) -> Any:
+        raise CIIError(ErrorCode.STORE_READ_FAILED, retryable=True, user_message="store unreadable")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(w.app.ingestion, "fetch_and_smoke_test", unreadable)
+        summary = w.run(DAY1)
+    report = issuer(summary)
+    assert report.check["status"] == "succeeded"  # SEC answered; the availability run is stored as the rules say
+    assert report.download_problems and all("STORE_READ_FAILED" in p for p in report.download_problems)
+    assert summary.status == "partial"
+    assert "download_test_failed_transiently: the day stays open; checked again on the next run" in report.decisions
+
+
+def test_a_download_test_404_is_a_finding_not_a_run_problem(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    w = world(tmp_path)
+
+    def gone(*_a: Any, **_k: Any) -> Any:
+        raise CIIError(ErrorCode.SEC_HTTP_404, retryable=False, user_message="not found")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(w.app.ingestion, "fetch_and_smoke_test", gone)
+        summary = w.run(DAY1)
+    assert issuer(summary).download_problems == []
+
+
 def test_a_snapshot_seen_by_the_availability_only_refresh_is_still_projected(tmp_path: Path) -> None:
     from cii.cli.availability_refresh import availability_only_service, refresh_issuer_availability
 
@@ -651,6 +714,42 @@ def test_the_second_eligibility_pass_refreshes_submissions_before_recording_a_ru
     monkeypatch.setattr(w.app.availability, "evaluate", lambda *a, **k: (calls.append("evaluate"), real_evaluate(*a, **k))[1])
     assert JobHandlers(w.app)._publishable(scenario.ISSUER_ID) is False  # under review: never published
     assert calls == ["refresh", "evaluate"]
+
+
+def test_the_second_eligibility_pass_asks_sec_even_when_a_response_is_cached(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Inside a monitor run every issuer's submissions are cached for hours; the second pass must not record a check
+    from that cache. Right after a run (cache warm), it still sends a submissions request to SEC."""
+    from cii.app_services.jobs import JobHandlers
+    from cii.contracts.enums import IndustryClassification
+
+    w = world(tmp_path)
+    assert w.run(DAY1).status == "succeeded"  # the in-memory cache now holds the submissions (TTL 12 h)
+    real_get = w.app.catalogue_repo.get_issuer
+    monkeypatch.setattr(w.app.eligibility, "evaluate", lambda *_a, **_k: None)
+    monkeypatch.setattr(w.app.catalogue_repo, "get_issuer",
+                        lambda issuer_id: (r := real_get(issuer_id)) and dataclasses.replace(r, classification=IndustryClassification.review_required))
+    mark = w.transport.mark()
+    JobHandlers(w.app)._publishable(scenario.ISSUER_ID)
+    asked = [entry for entry in w.transport.since(mark) if SUBMISSIONS in entry[1]]
+    assert asked and asked[0][2] in (200, 304)
+
+
+def test_the_second_eligibility_pass_records_nothing_when_sec_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from cii.app_services.jobs import JobHandlers
+    from cii.contracts.enums import IndustryClassification
+
+    w = world(tmp_path)
+    assert w.run(DAY1).status == "succeeded"
+    runs_before = w.app.catalogue_repo.latest_availability(scenario.ISSUER_ID)
+    w.providers.sec._routes[SUBMISSIONS] = [status(503)] * 10
+    real_get = w.app.catalogue_repo.get_issuer
+    monkeypatch.setattr(w.app.eligibility, "evaluate", lambda *_a, **_k: None)
+    monkeypatch.setattr(w.app.catalogue_repo, "get_issuer",
+                        lambda issuer_id: (r := real_get(issuer_id)) and dataclasses.replace(r, classification=IndustryClassification.review_required))
+    with pytest.raises(CIIError):
+        JobHandlers(w.app)._publishable(scenario.ISSUER_ID)
+    after = w.app.catalogue_repo.latest_availability(scenario.ISSUER_ID)
+    assert after is not None and runs_before is not None and after.result.run_id == runs_before.result.run_id
 
 
 # --- write scope ------------------------------------------------------------------------------------------------

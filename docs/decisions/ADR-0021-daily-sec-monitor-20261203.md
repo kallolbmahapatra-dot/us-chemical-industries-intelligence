@@ -1,6 +1,6 @@
 # ADR-0021: Daily SEC monitor in GitHub Actions with conditional downstream processing (2026-12-03)
 
-**Status:** Proposed, for the owner's approval together with the pull request that implements it
+**Status:** Proposed. Formal acceptance of this record is the owner's. Activation within the bounds below was authorized by the owner's instruction of 2026-12-03 (see "Owner authorization record"); decisions 4 and 6 remain open.
 **Authority:** Project owner (the decision is the owner's; this record describes the implementation submitted for approval)
 **Scope:** The scheduled availability refresh of the sealed specification (G §5.7, nightly batch), its execution environment and its downstream processing. Sealed documents and earlier ADRs are not changed.
 
@@ -55,6 +55,20 @@ Nothing below is in effect until the owner approves it. Merging the pull request
 
    Downstream jobs use requester `daily-monitor:<run id>`, instead of the `scheduler` / `cli:<operator>` names and `availability:{cik}:{date}` keys of G §11.
 7. **Handler behaviour change.** An `index_build` job that leaves chunks failed or pending now fails, retryably, instead of succeeding.
+
+## Owner authorization record (added 2026-12-03, after the owner's instruction)
+
+The owner's instruction of 2026-12-03 ("final master execution prompt") asks for the daily SEC monitor to be activated as `.github/workflows/daily-sec-monitor.yml` running `python -m cii.cli.daily_monitor` at `30 0 * * *` (06:00 Asia/Kolkata), on `main`, with the 13 secrets in a `production-monitor` environment restricted to `main`, at zero cost, within the existing approved architecture. It also states what stays forbidden: migrations, schema changes, deleting or truncating data, index rebuild or activation, retention changes, replacing the serving collection, paid services. This record does **not** turn that instruction into acceptance of the ADR. It maps each decision to what the instruction covers, checked against the sealed text (G §5.7, §6, §11) and the code on `main`:
+
+| # | Decision | Against the sealed specification and `main` | Status |
+|---|---|---|---|
+| 1 | Scheduler and time | Replaces G §5.7 / G §11's worker-internal 05:00 ET schedule. The owner named this workflow, this cron and GitHub Actions explicitly. | Authorized for activation |
+| 2 | GitHub Actions write path, 13 secrets | New path; ADR-0019 named only deployment and bootstrap writes. The owner named the environment, the branch restriction and the secret count explicitly. | Authorized for activation; the environment and secrets are created by the owner (this session's GitHub access cannot manage environments or secrets) |
+| 3 | Write scope per run | As tabulated in `docs/operations/daily_sec_monitoring.md`; nothing the instruction forbids is in it | Authorized for activation |
+| 4 | Corpus rule: the latest original 10-K | G §6 plans 10-K/10-Q families, selected 8-K EX-99 and EX-13 over a frozen five-year window. `main` already ingests "the latest original 10-K" through `JobHandlers._queue_latest_ingest`, the chain of the deployed `availability_refresh` handler (D06; ADR-0019 bootstrap). The instruction says to keep the implemented rule and not to claim full filing coverage. | Kept as implemented. **Open owner decision:** whether to close the G §6 coverage gap (10-Q, 8-K EX-99, EX-13, amendments), a separate change |
+| 5 | Index growth | G §6.4–6.5 serve an index built over a frozen manifest. The existing chain on `main` already adds a newly ingested latest 10-K to the serving collection through the incremental `index_build` handler (no rebuild, no activation, no deletion). The instruction asks that detected changes be processed. | Covered by the instruction's "process only the work justified by detected changes"; the deviation from a frozen serving corpus is recorded here |
+| 6 | Job-queue conventions | Differs from G §11's `scheduler` requester and `availability:{cik}:{date}` keys | **Open owner decision** (naming only; no other requester's job is touched) |
+| 7 | Incomplete `index_build` now fails | Required by the instruction's rule that a run must not succeed while the stored state is incomplete | Authorized |
 
 ## Consequences
 
