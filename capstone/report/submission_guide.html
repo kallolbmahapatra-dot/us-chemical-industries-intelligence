@@ -85,7 +85,7 @@ td code { font-size: 7.8pt; overflow-wrap: anywhere; }
     <tr><td>5. Demonstration</td><td><span class="st lo">COMPLETE — LOCAL ONLY</span><br><span class="st bl">BLOCKED — OWNER ACTION REQUIRED</span></td><td>MP4 recorded from the live application and committed; a public link needs the owner's upload.</td></tr>
     <tr><td>Additional artifact</td><td><span class="st lo">COMPLETE — LOCAL ONLY</span></td><td>Non-technical overview (7 pp) and this guide, both in the repository.</td></tr>
   </table>
-  <p class="small muted">Also: the <b>daily SEC monitor</b> is merged and scheduled (06:00 India time); it writes once the owner adds its secrets (page 5).</p>
+  <p class="small muted">Also: the <b>daily SEC monitor</b> is owner-approved (ADR-0021) and scheduled for 06:00 India time, but not yet operational: it writes once its secrets are added (page 5).</p>
 </div><div class="foot"><span>CII · submission guide and evaluator reference</span><span>1 / 5</span></div></section>
 
 <section class="page"><div class="content">
@@ -121,7 +121,7 @@ td code { font-size: 7.8pt; overflow-wrap: anywhere; }
   <h2>Technical report <span class="st pa">PARTIAL</span></h2>
   <table class="kv">
     <tr><td>File</td><td><code>capstone/submission/technical_report.pdf</code>: <b>12 pages</b> (checked with <code>pdfinfo</code>), A4. Source <code>capstone/report/technical_report.html</code>; build <code>node capstone/report/build_report.js technical_report</code>, which refuses placeholders, missing images and overflowing pages.</td></tr>
-    <tr><td>Contents</td><td>Problem and users; architecture; multi-agent workflow; SEC retrieval; financial engine; daily monitoring (merged and scheduled; writes once the owner adds its secrets); trace dashboard; evaluation; Responsible AI and model card; limitations; links.</td></tr>
+    <tr><td>Contents</td><td>Problem and users; architecture; multi-agent workflow; SEC retrieval; financial engine; daily monitoring (approved and scheduled; not yet operational); trace dashboard; evaluation; Responsible AI and model card; limitations; links.</td></tr>
     <tr><td>Why partial</td><td>Marked <b>PRE-FINAL DRAFT</b>: the Drive video link is not yet added. It goes into <code>capstone/report/links.json</code>; <code>build_report.js all --final</code> then rebuilds, and refuses without the link.</td></tr>
   </table>
   <figure><img src="assets/answer.png" alt="An answer in the live application" style="max-height:92mm;object-fit:cover;object-position:top"><figcaption>The live application's answer to the comparison question: the single overdue-data notice and the key metrics, all from SEC filings.</figcaption></figure>
@@ -150,7 +150,7 @@ td code { font-size: 7.8pt; overflow-wrap: anywhere; }
     <tr><th style="width:22%">Artifact</th><th style="width:27%">Status</th><th>Where and evidence</th></tr>
     <tr><td>Non-technical overview</td><td><span class="st lo">COMPLETE — LOCAL ONLY</span></td><td><code>capstone/submission/project_overview_non_technical.pdf</code> (7 pages) and <code>.md</code>; real screenshots and diagrams.</td></tr>
     <tr><td>This submission guide</td><td><span class="st lo">COMPLETE — LOCAL ONLY</span></td><td><code>capstone/submission/submission_guide.md</code> and <code>.pdf</code> (5 pages).</td></tr>
-    <tr><td>Daily SEC monitoring (06:00 India time)</td><td><span class="st pa wrap">MERGED AND SCHEDULED · SECRETS: OWNER</span></td><td><code>cii/cli/daily_monitor.py</code>, <code>.github/workflows/daily-sec-monitor.yml</code>, <code>docs/operations/</code>. 72 tests pass (48 offline scenarios, 4 PostgreSQL lock tests, 13 workflow checks, 7 for the secrets helper). On <code>main</code> since PR #65; GitHub starts it at 00:30 UTC. Until the owner adds the 13 secrets (<code>tools/setup_production_monitor_env.py --apply</code>), each run stops at its secrets check and writes nothing.</td></tr>
+    <tr><td>Daily SEC monitoring (06:00 India time)</td><td><span class="st pa wrap">APPROVED · SCHEDULED · NOT YET OPERATIONAL</span></td><td><code>cii/cli/daily_monitor.py</code>, <code>.github/workflows/daily-sec-monitor.yml</code>, <code>docs/operations/</code>. 72 tests pass (48 offline scenarios, 4 PostgreSQL lock tests, 13 workflow checks, 7 for the secrets helper). On <code>main</code> since PR #65; GitHub starts it at 00:30 UTC. Until the owner adds the 13 secrets (<code>tools/setup_production_monitor_env.py --apply</code>), each run stops at its secrets check and writes nothing.</td></tr>
   </table>
   <h3>Link verification log (3 December 2026, 22:09 UTC, signed out)</h3>
   <table>

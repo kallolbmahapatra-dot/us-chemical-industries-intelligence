@@ -1,6 +1,7 @@
 # ADR-0021: Daily SEC monitor in GitHub Actions with conditional downstream processing (2026-12-03)
 
-**Status:** Proposed. Formal acceptance of this record is the owner's. Activation within the bounds below was authorized by the owner's instruction of 2026-12-03 (see "Owner authorization record"); decisions 4 and 6 remain open.
+**Status:** ACCEPTED — OWNER APPROVED (authorization date: 4 December 2026). See "Owner acceptance record (4 December 2026)" below. Operational status is separate: owner approval is not evidence of execution, and the first successful production run is recorded as operational evidence elsewhere.
+**Status history:** 2026-12-03, Proposed ("Formal acceptance of this record is the owner's. Activation within the bounds below was authorized by the owner's instruction of 2026-12-03; decisions 4 and 6 remain open."). 2026-12-04, accepted by the owner, including decisions 4 and 6 as implemented.
 **Authority:** Project owner (the decision is the owner's; this record describes the implementation submitted for approval)
 **Scope:** The scheduled availability refresh of the sealed specification (G §5.7, nightly batch), its execution environment and its downstream processing. Sealed documents and earlier ADRs are not changed.
 
@@ -33,6 +34,8 @@
    Details: `docs/operations/conditional_filing_processing.md`.
 
 ## Decisions that require the owner's approval
+
+*Historical wording, kept as proposed on 2026-12-03. All seven decisions were approved on 4 December 2026 (see "Owner acceptance record").*
 
 Nothing below is in effect until the owner approves it. Merging the pull request does not activate the schedule; the environment secrets do.
 
@@ -69,6 +72,33 @@ The owner's instruction of 2026-12-03 ("final master execution prompt") asks for
 | 5 | Index growth | G §6.4–6.5 serve an index built over a frozen manifest. The existing chain on `main` already adds a newly ingested latest 10-K to the serving collection through the incremental `index_build` handler (no rebuild, no activation, no deletion). The instruction asks that detected changes be processed. | Covered by the instruction's "process only the work justified by detected changes"; the deviation from a frozen serving corpus is recorded here |
 | 6 | Job-queue conventions | Differs from G §11's `scheduler` requester and `availability:{cik}:{date}` keys | **Open owner decision** (naming only; no other requester's job is touched) |
 | 7 | Incomplete `index_build` now fails | Required by the instruction's rule that a run must not succeed while the stored state is incomplete | Authorized |
+
+## Owner acceptance record (4 December 2026)
+
+**Authorization.** The project owner explicitly approved proceeding with ADR-0021 and authorized documenting its decisions as accepted for this release (owner instruction, 4 December 2026 IST). The authorization, as given:
+
+* The owner approves proceeding with the daily SEC monitoring implementation.
+* The owner approves the documented production monitoring workflow and its scheduled execution.
+* The owner approves the documented production write scope and the required GitHub environment configuration.
+* The owner authorizes proceeding with the filing coverage and job queue naming decisions documented in the current implementation.
+* The owner authorizes the implementation to proceed where automated tests, security checks and architecture validation pass.
+* No unrelated migrations, destructive production changes, retention changes or Qdrant index rebuilds are authorized by this approval.
+
+**Review of each decision** against the sealed specification (G §5.7, §6, §6.4–6.5, §11), ADR-0019, the code on `main` and the recorded tests. Passing tests were not treated as approval; the approval is the owner's statement above.
+
+| # | Decision | Classification | Evidence | Difference from the sealed text, and its impact |
+|---|---|---|---|---|
+| 1 | Schedule `30 0 * * *` (06:00 IST) in GitHub Actions | **SAFE WITH DOCUMENTED CONDITIONS** | workflow pinned by `tests/unit/deploy/test_daily_monitor_workflow.py`; actionlint clean; workflow `active` on `main` | Replaces G §5.7/§11's worker-internal 05:00 ET schedule, which cannot run on Render Free. Runs only from `main` and may start late under GitHub load; the 48-hour freshness window is unchanged. |
+| 2 | Production write path from GitHub Actions; 13 secrets in environment `production-monitor` | **SAFE WITH DOCUMENTED CONDITIONS** | secrets reach only two steps, never job level; `main`-only environment; least-privilege `cii_worker` role; helper tests (7) | A new write path beyond ADR-0019's named writes, now owner-approved. Condition: the environment must be restricted to `main` when created. **Not configured yet** (operational, not architectural). |
+| 3 | Write scope per run | **CONSISTENT WITH APPROVED ARCHITECTURE** | existing approved handlers and tables only; no migration, configuration, deletion, index creation, rebuild or activation; 48 scenario tests and 4 PostgreSQL lock tests | None. |
+| 4 | Corpus rule: only the latest original 10-K is ingested and indexed | **CONFLICTS WITH SEALED SPECIFICATION** (owner-accepted for this release) | `JobHandlers._queue_latest_ingest` on `main` (D06; ADR-0019 bootstrap) | G §6 plans 10-K and 10-Q families, selected 8-Ks with EX-99 and EX-13 over a frozen five-year window. Impact: new 10-Qs, 8-Ks and amendments are detected and reported, never ingested; answers cannot cite them, and the project does not claim full G §6 coverage. Closing the gap is a separate future decision; this approval does not widen the corpus. |
+| 5 | Index growth: a newly ingested latest 10-K is added; earlier 10-Ks stay | **SAFE WITH DOCUMENTED CONDITIONS** | incremental `index_build` handler already on `main`; no rebuild, activation or deletion | Deviates from G §6.4–6.5's serving index over a frozen manifest: the serving corpus grows. Retrieval may return either year's passages; identical passages collapse to the latest filing and every citation names its filing. |
+| 6 | Job-queue naming: lock row `daily-monitor:lock`, key `daily-sec-monitor:run:<n>`, downstream requester `daily-monitor:<run id>` | **SAFE WITH DOCUMENTED CONDITIONS** (owner-accepted) | lease by id; the monitor never leases, runs or sweeps another requester's job (tests) | Naming differs from G §11 (`scheduler`, `cli:<operator>`, `availability:{cik}:{date}`). Impact: naming only. |
+| 7 | An incomplete `index_build` now fails (retryably) | **CONSISTENT WITH APPROVED ARCHITECTURE** | handler tests; the F1–F3 false-success fixes (`docs/verification/daily_monitor_20261203/DAILY_MONITOR_EVIDENCE.md`) | None: it prevents a false success. |
+
+No decision is BLOCKED, and none still requires an owner decision. One decision (4) conflicts with the sealed corpus plan; its impact is stated above and in the technical report's limitations.
+
+**Operational status at acceptance (not changed by this approval):** the workflow is merged, enabled and scheduled; the `production-monitor` environment and its 13 secrets were not configured at the last check (2026-12-03); no dry run, limited run or successful scheduled production run has been demonstrated; the availability data was overdue (last successful check 2026-11-30 00:22 UTC). These are recorded as operational evidence in `capstone/submission/final_execution_report.md` (K3).
 
 ## Consequences
 

@@ -2,7 +2,25 @@
 
 **Date:** 2026-12-03, 22:30 UTC. The previous version of this file (state at 18:57 UTC, branch `claude/fervent-hamilton-nwvhfz`) is in git history at commit `6d806a1`.
 
-**State of `main`:**
+## 0. Update — 4 December 2026 (owner addendum: refresh, video, visibility, ADR-0021, report)
+
+Written 2026-12-03 23:30 UTC (05:00 IST on 4 December). Everything earlier in this file is kept as it was recorded.
+
+| Item | Result |
+|---|---|
+| Manual SEC availability refresh | **BLOCKED.** The approved path is `python -m cii.cli.availability_refresh --acknowledge-write-set` (`docs/runbooks/AVAILABILITY_ONLY_REFRESH.md`): availability only, no ingestion or indexing job, no Qdrant call, no `financial_fact` write. It needs a direct Postgres connection. From this automation container the production database host does not resolve (DNS failure for both database URLs; values never printed), and the GitHub environment that would let Actions run it is not configured. No other write path was used: no direct SQL, no unrestricted worker. **Issuers attempted: 0; refreshed: 0; failed: 0.** |
+| Read-only production state (2026-12-03 23:14:56 UTC) | `docs/verification/final_execution_20261203/production_readonly/snapshot_20261203T2314Z.json`: 108 eligible issuers, **108 overdue**, latest successful availability check **2026-11-30 00:22:20 UTC**, 0 ingestion jobs, schema `0018`, 328,285 facts. Compared with the post-deploy snapshot (22:12 UTC): **safety PASS, refresh NONE**, no unexpected writes (`compare_postdeploy_to_20261203T2314Z.md`). |
+| Demo video | Restyled presentation copy in preparation; the original `capstone/submission/demo/cii_capstone_demo.mp4` is unchanged (SHA-256 `9ec4c6dd…cf74af`). |
+| Repository visibility | **Private.** The owner authorized publication. A full-history gitleaks scan (610 commits, 2026-12-03 23:05 UTC) found **0 leaks**, on top of the clean release review (`public_release_review.md` §7). The visibility change was attempted once and refused: "Repository settings writes are not permitted through this proxy" (HTTP 403). Signed out: HTTP 404. The owner switches it (K5). |
+| ADR-0021 | **ACCEPTED — OWNER APPROVED** (authorization date 4 December 2026). Decision by decision: 1 safe with documented conditions; 2 safe with documented conditions (environment not configured yet); 3 consistent; 4 **conflicts with the sealed G §6 corpus plan** (latest original 10-K only; owner-accepted, impact documented); 5 safe with documented conditions (the serving corpus grows instead of staying frozen); 6 safe with documented conditions (naming differs from G §11); 7 consistent. Record: `docs/decisions/ADR-0021-daily-sec-monitor-20261203.md`. |
+| Daily SEC monitor tests | 83 passed locally (48 scenario tests, 13 workflow checks, 7 helper tests, the availability-only refresh tests, CI workflow checks); the 4 PostgreSQL lock tests run in CI (no local database in this container). actionlint: all workflows clean. CI on the final commit is recorded in the pull request that carries this update. |
+| Technical report | `capstone/submission/technical_report.pdf`, 12 A4 pages, still a **PRE-FINAL DRAFT**: no verified accessible video link exists (no Drive link, and the repository is private, so the repository copy does not open signed out). |
+
+**Status (4 December 2026, ADR-0021 accepted, owner approved):** The project owner has approved proceeding with ADR-0021 and the daily SEC monitoring implementation. The monitoring workflow is included in the application repository and configured for daily execution at 06:00 IST. Its implementation and automated test coverage have been validated through the recorded CI results. Production execution evidence, including the first successful scheduled run and issuer processing results, is recorded separately as operational evidence.
+
+**Operational status (last checked 2026-12-03, 23:10 UTC):** not operational yet. The GitHub environment `production-monitor` and its 13 secrets are not configured (this project's automation is refused on GitHub's environment and secret APIs, HTTP 403), so no dry run, limited run or successful scheduled production run has been demonstrated, and no issuer has been processed by the monitor. The first scheduled event is due 2026-12-04 00:30 UTC and is expected to stop at the secrets check (exit 78) and write nothing. The availability data is overdue: the last successful check was 2026-11-30 00:22 UTC.
+
+**State of `main` (3 December):**
 * `f3b5d49`: merge of PR #65 (daily SEC monitor, capstone deliverables), 21:29 UTC;
 * `59e2b23`: merge of PR #66 (three final-review fixes, the secrets helper, evidence), 21:47:10 UTC;
 * later commits on `main` change documentation and evidence only (`git diff 59e2b23 main -- cii app api_contract config pyproject.toml uv.lock Dockerfile` is empty).
@@ -30,7 +48,7 @@
 | C3 | Dry run, limited run, before/after, genuine scheduled run | **BLOCKED — OWNER ACTION REQUIRED** | Not possible without the secrets: a run would stop at its secrets check (exit 78). The first scheduled event on `main` is due at 2026-12-04 00:30 UTC; its result is recorded in `final_execution_report.md` K3 once it has happened. | After C2: dry run, limited run, then the next scheduled run (`docs/operations/daily_sec_monitoring.md`, "Safe activation sequence") |
 | C4 | Availability-only refresh | **BLOCKED — OWNER ACTION REQUIRED** | Not run: this container has no route to the production database, and direct SQL inserts were not used. All 108 issuers are overdue (last success 2026-11-30 00:22 UTC). | The first monitor run with secrets, or the runbook |
 | C5 | Write set and secrets documented | **COMPLETE — VERIFIED** | `docs/operations/scheduler_and_security.md`, `docs/operations/daily_sec_monitoring.md` (production write table) | — |
-| D | ADR-0021 reconciled | **COMPLETE — VERIFIED** (record); the ADR itself stays **Proposed** | Owner authorization record: decisions 1, 2, 3 and 7 authorized for activation; 5 covered by the instruction with its deviation recorded; 4 and 6 open | Accept the ADR; decide 4 and 6 |
+| D | ADR-0021 reconciled | **COMPLETE — VERIFIED**: **ACCEPTED — OWNER APPROVED** on 4 December 2026 (on 3 December it stayed Proposed) | Owner authorization record: decisions 1, 2, 3 and 7 authorized for activation; 5 covered by the instruction with its deviation recorded; 4 and 6 open | Accept the ADR; decide 4 and 6 |
 | E | Deploy the final revision; smoke tests | **COMPLETE — VERIFIED** | §3 and §4 | — |
 | F1 | Public repository | **BLOCKED — OWNER ACTION REQUIRED** | Release review re-run clean (§7 of `public_release_review.md`); the visibility PATCH was refused (HTTP 403). Signed out: HTTP 404. | Switch to public |
 | F2 | Model card (15 items, R01–R12) | **COMPLETE — VERIFIED** | `model_card.md`, updated with the final live checks and test totals | — |
@@ -118,5 +136,6 @@ Every one of these runs opened in its trace (`D2_trace.txt`, `P2_trace.txt`). Th
 * No availability refresh has run since 2026-11-30, and no answer's overdue notice has disappeared.
 * No daily-monitor run has written to production. The `production-monitor` environment and its secrets do not exist yet.
 * No Google Drive video link exists yet, and the repository is not public yet.
-* ADR-0021 is not accepted; it is Proposed with an owner authorization record.
+* *(3 December wording; superseded on 4 December 2026, when the owner accepted ADR-0021.)* ADR-0021 is not accepted; it is Proposed with an owner authorization record.
+* Owner approval of ADR-0021 is not evidence of execution: the monitor has not run in production.
 * The 55 unannotated factual evaluation cases are not scored, and answer quality has not been rated by humans.

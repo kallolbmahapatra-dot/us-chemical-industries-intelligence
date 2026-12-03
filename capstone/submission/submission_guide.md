@@ -1,5 +1,7 @@
 # Submission guide and evaluator reference
 
+> **Update, 4 December 2026 (05:00 IST):** ADR-0021 is accepted (owner approved). The daily SEC monitor is approved and scheduled for 06:00 IST, but **not yet operational**: its GitHub environment and 13 secrets are not configured, and no successful production run has happened. The manual availability refresh is **blocked** (this project's automation cannot reach the production database), and the data is still overdue (last successful check 2026-11-30 00:22 UTC). The repository is still **private** and no Google Drive video link exists, so the technical report remains a **pre-final draft**. Details: `final_execution_report.md`, section "Update — 4 December 2026".
+
 **Project:** Chemical Industries Intelligence (CII), IIT Kharagpur capstone, Track B.
 **Date:** 3 December 2026.
 **PDF version:** `capstone/submission/submission_guide.pdf` (5 pages). Source: `capstone/report/submission_guide.html`. Build: `node capstone/report/build_report.js submission_guide`. **This is the pre-final version:** the Google Drive video link is added when the owner sends it (`capstone/report/links.json`, then `node capstone/report/build_report.js all --final`).
@@ -68,7 +70,7 @@ Also reported: the **daily SEC monitor** is implemented and tested. Its schedule
 | | |
 |---|---|
 | File | `capstone/submission/technical_report.pdf`: **12 pages** (checked with `pdfinfo`), A4. The source is `capstone/report/technical_report.html`, built with `node capstone/report/build_report.js technical_report`. The build refuses placeholders, missing images and overflowing pages. |
-| Contents | Problem and users; architecture; multi-agent workflow; SEC retrieval; financial engine; daily monitoring (merged and scheduled; it writes once the owner adds its secrets); trace dashboard; evaluation; Responsible AI and model card; limitations; links. |
+| Contents | Problem and users; architecture; multi-agent workflow; SEC retrieval; financial engine; daily monitoring (approved and scheduled; not yet operational); trace dashboard; evaluation; Responsible AI and model card; limitations; links. |
 | Why partial | The build is marked **PRE-FINAL DRAFT** on page 1. Pages 1 and 12 give the video's repository path, and the Google Drive link is not yet added. When the owner sends it, it goes into `capstone/report/links.json` and `node capstone/report/build_report.js all --final` rebuilds the PDFs. The final build refuses to run without the link, with placeholder wording left, or when the repository or the link does not open signed out. |
 
 ## Requirement 5: Demonstration video (COMPLETE — LOCAL ONLY; public link BLOCKED — OWNER ACTION REQUIRED)
@@ -96,7 +98,7 @@ The link is then added to `links.json`, here, to `submission_links.md`, to repor
 |---|---|---|
 | Non-technical overview | **COMPLETE — LOCAL ONLY** | `capstone/submission/project_overview_non_technical.pdf` (7 pages) and `.md`, with real screenshots and diagrams. |
 | This submission guide | **COMPLETE — LOCAL ONLY** | `capstone/submission/submission_guide.md` and `.pdf` (5 pages). |
-| Daily SEC monitoring (06:00 India time) | **MERGED AND SCHEDULED · SECRETS: OWNER** | `cii/cli/daily_monitor.py`, `.github/workflows/daily-sec-monitor.yml`, `docs/operations/`. 72 tests pass (48 offline scenarios, 4 PostgreSQL lock tests, 13 workflow checks, 7 for the secrets helper). On `main` since PR #65 (`f3b5d49`), with the final-review fixes from PR #66 (`59e2b23`). GitHub starts it at 00:30 UTC. Until the owner adds the 13 secrets (`tools/setup_production_monitor_env.py --apply`), each run stops at its secrets check and writes nothing. |
+| Daily SEC monitoring (06:00 India time) | **APPROVED (ADR-0021) · SCHEDULED · NOT YET OPERATIONAL** | `cii/cli/daily_monitor.py`, `.github/workflows/daily-sec-monitor.yml`, `docs/operations/`. 72 tests pass (48 offline scenarios, 4 PostgreSQL lock tests, 13 workflow checks, 7 for the secrets helper). On `main` since PR #65 (`f3b5d49`), with the final-review fixes from PR #66 (`59e2b23`). GitHub starts it at 00:30 UTC. Until the owner adds the 13 secrets (`tools/setup_production_monitor_env.py --apply`), each run stops at its secrets check and writes nothing. |
 
 ## Link verification log (3 December 2026, 22:09 UTC, signed out)
 

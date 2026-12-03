@@ -1,6 +1,6 @@
 # Submission links and access verification
 
-All links were last checked on **2026-12-03 at 22:09 UTC** with unauthenticated requests (`curl`, no cookies), plus an authenticated GitHub API check where noted. Each status below is what was actually observed. No link has been invented. The previous check (18:57 UTC) is in this file's git history.
+**Re-checked 2026-12-03 at 23:05 UTC:** repository still private (signed out: HTTP 404; the visibility change was attempted once and refused with HTTP 403, so the owner switches it); app and trace dashboard HTTP 200; no Google Drive link exists. Earlier full check: all links were checked on **2026-12-03 at 22:09 UTC** with unauthenticated requests (`curl`, no cookies), plus an authenticated GitHub API check where noted. Each status below is what was actually observed. No link has been invented. The previous check (18:57 UTC) is in this file's git history.
 
 | Deliverable | URL | Access status | How it was verified |
 |---|---|---|---|
@@ -12,7 +12,7 @@ All links were last checked on **2026-12-03 at 22:09 UTC** with unauthenticated 
 | Technical report (the file to upload) | `capstone/submission/technical_report.pdf` | In the repository; **pre-final draft** | 12 pages (`pdfinfo`), A4. Every changed page was rendered and inspected. Marked PRE-FINAL DRAFT until the Drive link is added. |
 | Submission guide | `capstone/submission/submission_guide.md` and `.pdf` | In the repository | 5 pages. The evaluator's map of every requirement to its link, file and evidence. |
 | Non-technical overview | `capstone/submission/project_overview_non_technical.md` and `.pdf` | In the repository | 7 pages. |
-| Daily SEC monitor | `.github/workflows/daily-sec-monitor.yml`, `docs/operations/` | **Merged and scheduled; production secrets: owner** | On `main` since PR #65 (`f3b5d49`), with the PR #66 fixes (`59e2b23`). The cron is `30 0 * * *` (06:00 Asia/Kolkata). 72 tests pass. Until the owner adds the 13 secrets, each run stops at its secrets check and writes nothing. |
+| Daily SEC monitor | `.github/workflows/daily-sec-monitor.yml`, `docs/operations/` | **Approved (ADR-0021 accepted, 4 December 2026) and scheduled; not yet operational** (environment and secrets not configured; no successful production run yet) | On `main` since PR #65 (`f3b5d49`), with the PR #66 fixes (`59e2b23`). The cron is `30 0 * * *` (06:00 Asia/Kolkata). 72 tests pass. Until the owner adds the 13 secrets, each run stops at its secrets check and writes nothing. |
 
 ## How an examiner uses the trace dashboard
 
