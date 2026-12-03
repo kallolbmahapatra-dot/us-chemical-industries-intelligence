@@ -41,7 +41,6 @@ from collections.abc import Mapping
 from uuid import UUID
 
 from cii.app_services.composition import Application
-from cii.contracts.availability import AvailabilityScope
 from cii.contracts.enums import (
     AvailabilityReason,
     ErrorCode,
@@ -98,16 +97,14 @@ class JobHandlers:
         """Refresh the submissions snapshot of each issuer, then re-evaluate availability.
 
         A user-triggered refresh (``POST /issuers/{cik}/refresh``) names its issuers; a
-        scheduled refresh without ``issuer_ids`` evaluates every research-eligible issuer from
-        the stored snapshots (``refresh_batch``).
+        scheduled refresh without ``issuer_ids`` covers every research-eligible issuer, each
+        fetched from SEC before it is evaluated (``_refresh_every_issuer``).
         """
         payload = parse_job_payload(job.job_type, job.payload)
         assert isinstance(payload, AvailabilityRefreshPayload)
         app = self._app
         if payload.issuer_ids is None:
-            app.availability.refresh_batch(
-                AvailabilityScope(issuer_ids=None, download_test=payload.download_test)
-            )
+            self._refresh_every_issuer(job, download_test=payload.download_test)
             return
         for issuer_id in payload.issuer_ids:
             record = app.catalogue_repo.get_issuer(issuer_id)
@@ -119,6 +116,57 @@ class JobHandlers:
                 self._queue_latest_ingest(
                     issuer_id, requested_by=f"chain:{job.job_id}", tier=result.published_tier
                 )
+
+    def _refresh_every_issuer(self, job: LeasedJob, *, download_test: bool) -> None:
+        """A scheduled refresh: every research-eligible issuer, each checked against SEC first.
+
+        It used to call ``AvailabilityService.refresh_batch``, which evaluates the STORED submissions
+        snapshots: it records a succeeded run -- and so restarts the 48-hour availability clock that the
+        answers' overdue notice reads -- without asking SEC whether anything was filed since, and even with
+        SEC egress refused. A scheduled refresh would have cleared every overdue notice without one SEC
+        request (remediation 2026-12-02). Now each issuer's submissions are fetched first, exactly as for a
+        user-requested refresh. An issuer whose fetch or evaluation fails is not recorded as checked: it
+        keeps its last successful check and stays overdue. The issuers that were checked keep their new
+        runs, and the job then fails, naming how many failed, so a partial refresh is never recorded as a
+        complete one (the worker retries it when the failures are retryable).
+        """
+        app = self._app
+        failures: list[CIIError] = []
+        failed_ciks: list[str] = []
+        issuers = [
+            record
+            for record in app.catalogue_repo.list_issuers()
+            if record.classification in _RESEARCH_CLASSES
+            and record.sec_reporting_status is SecReportingStatus.active
+        ]
+        for record in issuers:
+            try:
+                app.discovery.refresh_issuer(record.cik)
+                result = app.availability.evaluate(record.issuer_id, download_test=download_test)
+            except CIIError as exc:
+                failures.append(exc)
+                failed_ciks.append(record.cik)
+                continue
+            if result.run_status != "succeeded":
+                failed_ciks.append(record.cik)
+                continue
+            if result.published_tier in _INGEST_TIERS:
+                self._queue_latest_ingest(
+                    record.issuer_id, requested_by=f"chain:{job.job_id}", tier=result.published_tier
+                )
+        if failed_ciks:
+            first = failures[0] if failures else None
+            raise CIIError(
+                first.code if first is not None else ErrorCode.TOOL_FAILED,
+                retryable=any(exc.retryable for exc in failures) if failures else True,
+                user_message="The availability refresh did not check every issuer against SEC.",
+                details={
+                    "failure": "availability_refresh_partial",
+                    "issuers_total": len(issuers),
+                    "issuers_failed": len(failed_ciks),
+                    "failed_ciks": ",".join(failed_ciks[:20]),
+                },
+            )
 
     def submissions_refresh(self, job: LeasedJob) -> None:
         payload = parse_job_payload(job.job_type, job.payload)

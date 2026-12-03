@@ -404,6 +404,13 @@ _BARE_COMPARISON_WORDS = frozenset(
 )
 MAX_COMPARE_METRICS = 6  # ComparisonRequest.metric_ids max_length
 _COMPANIONS = {"debt_to_equity_v1": "total_debt_v1"}
+# Debt named as one of several things a question asks about: "... operating margin and debt", "debt levels".
+# Not "net debt" (a different measure, not in the catalogue) and not a risk or maturity phrase, which the
+# risk route handles.
+_NAMED_DEBT = re.compile(
+    r"(?<!net\s)\b(?:debt|indebtedness|borrowings)\b(?!\s*(?:-|\s)\s*(?:to|maturit\w*|covenant\w*|risk\w*|financing))",
+    _F,
+)
 # Liquidity and debt words that make a risk question also a question about figures ("debt maturity,
 # liquidity and financing risk"): the figures are calculated and the risk sections retrieved.
 _FINANCIAL_RISK = (3, 4)  # indexes in _ANALYSES: liquidity, debt
@@ -478,6 +485,17 @@ def requested_metrics(inputs: PlanningInputs) -> list[str]:
         if ratio in metrics and companion not in metrics and (offered is None or companion in offered):
             metrics.insert(metrics.index(ratio) + 1, companion)
     named = bool(metrics)
+    # "Compare Dow and LyondellBasell on revenue, net income, operating margin and debt" (production run
+    # 103a7999, 2026-12-02): the named metrics left out the debt analysis, bare "debt" is no reported-metric
+    # keyword, and the answer said nothing about debt. A question that names other metrics and also asks
+    # about debt gets the debt figure (whose limitations say why it may be unavailable), not silence.
+    if (
+        named
+        and _NAMED_DEBT.search(question)
+        and not {"total_debt_v1", "debt_to_equity_v1"} & set(metrics)
+        and (offered is None or "total_debt_v1" in offered)
+    ):
+        metrics.append("total_debt_v1")
     for index, (pattern, analysis) in enumerate(_ANALYSES):
         if (index < _BROAD_ANALYSES or not named) and pattern.search(question):
             metrics += [m for m in available(analysis) if m not in metrics]

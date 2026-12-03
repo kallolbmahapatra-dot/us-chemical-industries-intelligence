@@ -24,6 +24,7 @@ from uuid import UUID
 
 from pydantic import ValidationError
 
+from cii.agents.availability_notice import availability_check_text, overdue_check_warning
 from cii.agents.evidence import question_is_about_embedded_text
 from cii.agents.nodes.common import AgentServices, error_record, remember_entries, terminal
 from cii.agents.planning import EVIDENCE_PURPOSE, STATEMENT_SECTIONS, search_text
@@ -48,7 +49,6 @@ from cii.contracts.enums import ErrorCode, EvidenceKind, Intent, RunStatus, Tool
 from cii.contracts.errors import CIIError
 from cii.contracts.facts import FactSelection
 from cii.contracts.filing import Filing
-from cii.contracts.issuer import CatalogueEntry
 from cii.contracts.retrieval import EvidenceItem, RetrievalRequest, RetrievalResult
 from cii.contracts.tools import CatalogueLookupResult, FilingLookupResult, ToolResponse
 
@@ -224,25 +224,6 @@ def _execute_step(ex: _Run, step: PlanStep, scope: ToolScope) -> None:
     _collect(ex, step, tool, response.data)
     if tool in _CALC_TOOLS and not retried:  # s{n}r is the step's one further dispatch
         _substitute(ex, step, tool, response.data, scope)
-
-
-def availability_check_text(entry: CatalogueEntry) -> str:
-    """What an overdue availability check means, with its dates (6.6, 2026-12-02).
-
-    The warning said "The availability data for this issuer is stale." whenever the last SEC availability
-    check was older than 48 hours, although no newer filing existed (none of the 107 research-ready issuers
-    had filed a 10-K, 10-K/A or 10-Q since the 2026-11-30 refresh). The check's age is not the data's age:
-    the text says when the check ran, what was loaded, and what an overdue check can miss."""
-    checked = f"on {entry.last_success_at.strftime('%Y-%m-%d %H:%M')} UTC" if entry.last_success_at else "not yet"
-    latest = (
-        f" (latest: {entry.latest_tracked_form} filed {entry.latest_tracked_filing_date.isoformat()})"
-        if entry.latest_tracked_form and entry.latest_tracked_filing_date
-        else ""
-    )
-    return (
-        f"SEC filing availability was last checked {checked}, more than 48 hours ago, so a filing made since then "
-        f"would not be included yet. The figures and passages shown come from the filings already loaded{latest}."
-    )[:300]
 
 
 def _with_figures(ex: _Run, step: PlanStep, scope: ToolScope) -> Any:
@@ -505,7 +486,11 @@ def executor(state: AgentState, services: AgentServices, run: RunContext) -> dic
     for ref in state.scope:
         entry = run.entries.get(ref.issuer_id)
         if entry is not None and entry.is_stale:
-            ex.warn(WarningCode.STALE_AVAILABILITY, availability_check_text(entry), ref.issuer_id)
+            # per issuer, with the record it was written from; the answer shows one grouped notice
+            # (``cii.agents.availability_notice``)
+            warning = overdue_check_warning(entry)
+            if warning not in ex.warnings:
+                ex.warnings.append(warning)
 
     labelled, owners = _labelled(ex, list(plan.steps))
     sanitized = services.sanitizer.sanitize(labelled)
@@ -563,4 +548,4 @@ def executor(state: AgentState, services: AgentServices, run: RunContext) -> dic
     return result
 
 
-__all__ = ["executor", "topological"]
+__all__ = ["availability_check_text", "executor", "topological"]

@@ -867,7 +867,12 @@ def test_an_operating_margin_the_issuer_cannot_have_is_followed_by_the_pre_tax_m
     executor_step = next(s for s in h.steps(env.query_run_id) if s.node is GraphNode.executor)
     assert [call.call_id for call in executor_step.tool_calls] == ["s1", "s1r"]
     md = env.answer_markdown or ""
-    assert "Pre-tax margin, fiscal year, Dow Inc., FY2025: -6.3%" in md.split("**Limitations**")[0]
+    calculated = md.split("**Limitations**")[0]
+    # stated once (remediation 2026-12-02): the model's sentence names the pre-tax margin and cites it, so the
+    # engine line is left out; the API attaches the calculation's canonical label, formula and inputs to it
+    assert "Dow's pre-tax margin was -6.3% in FY2025 [1]." in calculated
+    assert "Pre-tax margin, fiscal year, Dow Inc., FY2025: -6.3%" not in calculated
+    assert calculated.count("6.3%") == 1
     limitations = md.split("**Limitations**")[1]
     # said once, deterministically: what is missing, why, and what is shown instead
     assert (
@@ -886,7 +891,7 @@ def test_net_income_from_the_profit_loss_variant_is_not_called_attributable_to_p
     from tests.fakes.agents import metric
 
     variant = _with_input(calculation(DOW, "net_income_fy", value="-2444000000", display="USD -2,444.0 million"),
-                          "net_income", "ProfitLoss", "-2444000000")
+                          "net_income", "ProfitLoss", "-2444000000").model_copy(update={"unit": "USD"})
     h = Harness(chat_script=["Dow's net loss was USD 2,444.0 million in FY2025 [E1]."], engine=FakeEngine([variant]))
     h.agent._services.tools.metrics.metrics.append(
         metric("net_income_fy", "Net income attributable to parent (reported), fiscal year")
@@ -894,7 +899,9 @@ def test_net_income_from_the_profit_loss_variant_is_not_called_attributable_to_p
     env = h.run("What was Dow's net income in fiscal 2025?")
     md = env.answer_markdown or ""
     assert env.status is RunStatus.completed
-    assert "Net income including noncontrolling interests (reported), fiscal year, Dow Inc., FY2025: USD -2,444.0 million" in md
+    # stated once (remediation 2026-12-02): the model's sentence, with the basis named once in the limitations
+    assert md.count("2,444.0") == 1
+    assert "Net income for Dow Inc. is consolidated net income including noncontrolling interests (us-gaap:ProfitLoss)" in md
     assert "attributable to parent" not in md
     prompt = h.fake_chat.requests[-1].messages[1].content
     assert "INCLUDES noncontrolling interests" in prompt
@@ -1528,7 +1535,18 @@ def test_an_overdue_availability_check_is_described_with_its_dates_not_as_stale_
     h = Harness(chat_script=["Gross margin was 23.4% in FY2025 [E1]."], entries=[stale, entry(LYB)])
     env = h.run("What was Dow's gross margin?")
     warnings = [w for w in env.warnings if w.code is WarningCode.STALE_AVAILABILITY]
-    assert warnings and warnings[0].message == text
+    # one answer-level notice (remediation 2026-12-02): the same dates and meaning, naming the issuer; the
+    # latest loaded filing stays on the notice's record and in the answer's per-issuer freshness
+    assert len(warnings) == 1 and warnings[0].issuer_id is None
+    assert warnings[0].message == (
+        "SEC filing availability for Dow Inc. was last checked on 2026-11-30 00:12 UTC, more than 48 hours ago, so "
+        "a filing made since then would not be included yet. The figures and passages shown come from the filings "
+        "already loaded."
+    )
+    assert warnings[0].details[f"latest_filing_date:{DOW.issuer_id}"] == "2026-10-23"
+    assert [(f.latest_filing_form, f.latest_filing_date) for f in env.freshness if f.issuer.issuer_id == DOW.issuer_id] == [
+        ("10-Q", date(2026, 10, 23))
+    ]
 
 
 def test_a_debt_total_missing_its_long_term_part_is_shown_with_an_understatement_limitation() -> None:

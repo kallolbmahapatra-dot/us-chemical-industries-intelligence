@@ -35,6 +35,7 @@ from typing import Literal
 from uuid import UUID
 
 from cii.agents.api import QueryRunQuery, ResearchAgent
+from cii.agents.availability_notice import group_availability_warnings
 from cii.app_services.sessions import SessionRecord, VisitorSessionService
 from cii.catalogue.api import CatalogueQuery
 from cii.contracts.agent import (
@@ -260,6 +261,13 @@ class ResearchRunner:
         answer = self._runs_query.answer(session_id, query_run_id)
         if answer is None:
             return None
+        # A run stored before 2026-12-02 carries one overdue-availability warning per issuer; it is served
+        # with the one grouped notice a new answer carries (idempotent for a run that already has it).
+        names = {f.issuer.issuer_id: f.issuer.name for f in answer.freshness}
+        checked = {f.issuer.issuer_id: f.last_success_at for f in answer.freshness}
+        grouped = group_availability_warnings(answer.warnings, names, checked)
+        if grouped != list(answer.warnings):
+            answer = answer.model_copy(update={"warnings": grouped})
         progress = self._runs_query.progress(session_id, query_run_id) or []
         return ResearchRunView(
             query_run_id=query_run_id, state="finished", progress=tuple(progress), answer=answer

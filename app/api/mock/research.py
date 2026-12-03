@@ -112,9 +112,15 @@ def _choose_topic(question: str) -> str:
     return "finance" if finance else "unknown"
 
 
+def _join(names: Sequence[str]) -> str:
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+
+
 def _freshness(ciks: Sequence[str], now: datetime) -> tuple[list[IssuerFreshness], list[DataWarning]]:
+    """Per-issuer freshness and, like the real service since 2026-12-02, ONE answer-level warning that names
+    every issuer whose availability check is overdue (with each one's own check time)."""
     out: list[IssuerFreshness] = []
-    warns: list[DataWarning] = []
+    overdue: list[tuple[str, datetime | None]] = []
     summaries = {i.cik: i for i in d.all_issuer_summaries()}
     for cik in ciks:
         s = summaries[cik]
@@ -123,9 +129,20 @@ def _freshness(ciks: Sequence[str], now: datetime) -> tuple[list[IssuerFreshness
         out.append(IssuerFreshness(cik=cik, issuer_name=s.name, availability_checked_at=checked,
                                    latest_filing_date=s.latest_qualifying_filing_date, stale=stale))
         if stale:
-            warns.append(DataWarning(code="STALE_AVAILABILITY", cik=cik, message=(
-                "Availability was last confirmed more than 48 hours ago; recent filings may be missing.")))
-    return out, warns
+            overdue.append((s.name.split(" (")[0], checked))
+    if not overdue:
+        return out, []
+    tail = ("more than 48 hours ago, so a filing made since then would not be included yet. The figures and "
+            "passages shown come from the filings already loaded.")
+    stamps = {t.strftime("%Y-%m-%d %H:%M") if t else "never" for _, t in overdue}
+    if len(stamps) == 1 and "never" not in stamps:
+        message = f"SEC filing availability for {_join([n for n, _ in overdue])} was last checked on {stamps.pop()} UTC, {tail}"
+    else:
+        parts = [f"{n} ({t.strftime('%Y-%m-%d %H:%M') + ' UTC' if t else 'never checked'})" for n, t in overdue]
+        message = f"SEC filing availability was last checked for {_join(parts)}, {tail}"
+    if len(message) > 400:
+        message = f"SEC filing availability for {len(overdue)} companies was last checked {tail}"
+    return out, [DataWarning(code="STALE_AVAILABILITY", cik=None, message=message)]
 
 
 def _context(plan: ContextPlan, request: ResearchRequest) -> ResearchContext:

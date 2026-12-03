@@ -30,6 +30,7 @@ from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from uuid import UUID
 
+from cii.agents.availability_notice import group_availability_warnings
 from cii.agents.drafts import is_meta_language, sentence_with_labels
 from cii.agents.issuer_names import IssuerNameGuard
 from cii.agents.models import AnswerEvidenceRecord, QueryRunRecord
@@ -437,6 +438,87 @@ def engine_line(calc: CalculationResult, metric_names: Mapping[str, str], names:
     )
 
 
+# --- one statement per calculation (remediation 2026-12-02, "duplicate calculation evidence") ------------
+#
+# Production run 103a7999 ("Compare Dow and LyondellBasell on revenue, net income, operating margin and debt")
+# stated each net income and each pre-tax margin twice: the model's cited sentence ("Dow Inc. had a pretax
+# margin of -6.3%, and LyondellBasell Industries N.V. had a pretax margin of -2.4% [8][9].") and then the
+# engine's line for each result. The engine line was kept for a substitute or a net income including
+# noncontrolling interests because "only that line names what the figure is". The public API attaches each
+# calculation's canonical label, value, period, formula and inputs to the model sentence that cites it, so
+# the line adds nothing but a second statement. The rules:
+#
+# * a model sentence in the calculated part that cites a result and states its value represents that result;
+#   the result's engine line is then left out (its canonical details stay attached to the sentence);
+# * a sentence that calls a pre-tax substitute "operating" (margin, income, profit, EBIT) without saying
+#   pre-tax, or calls net income including noncontrolling interests "attributable to" the parent, misnames
+#   the figure: it is removed and the engine line, which names it, stays;
+# * a net income including noncontrolling interests whose line is left out is named once, in the
+#   limitations, for every issuer it applies to;
+# * a later model sentence that cites no calculation the earlier one does not, states no figure it does not
+#   and adds no comparison or trend is the same statement again and is removed; any sentence that adds a
+#   figure, an issuer, a period or a comparison is kept.
+#
+# Results are identified by ``calc_id`` (the engine's key over issuer, metric definition, period and inputs),
+# so results of different issuers, periods or definitions are never taken for one another.
+
+_PRE_TAX_WORDS = re.compile(r"\b(?:pre-?\s?tax|before\s+(?:income\s+)?tax(?:es)?)\b", re.IGNORECASE)
+_OPERATING_WORDS = re.compile(r"\b(?:operating\s+(?:margin|income|profit|earnings|loss|result)s?|ebit)\b", re.IGNORECASE)
+_ATTRIBUTABLE_TO_PARENT = re.compile(r"\battributable\s+to\s+(?!(?:the\s+)?non-?\s?controlling)", re.IGNORECASE)
+_COMPARISON_CUE = re.compile(
+    r"\b(?:than|compared|versus|vs\.?|whereas|while|exceed\w*|outpac\w*|higher|lower|more|less|larger|smaller|"
+    r"greater|better|worse|increas\w*|decreas\w*|ros(?:e|en)|fell|fall\w*|grew|grow\w*|declin\w*|drop\w*|"
+    r"improv\w*|deteriorat\w*|because|due\s+to|driven|reflect\w*|change\w*)\b",
+    re.IGNORECASE,
+)
+
+
+def misnames_calculation(text: str, calc: CalculationResult) -> bool:
+    """Whether ``text``, which states ``calc``'s value, calls it a different metric.
+
+    A pre-tax substitute called operating margin or operating income (Dow Inc. reports no
+    us-gaap:OperatingIncomeLoss, so it has no GAAP operating margin), or net income including
+    noncontrolling interests called net income attributable to the parent."""
+    if calc.metric_id in SUBSTITUTES.values():
+        return bool(_OPERATING_WORDS.search(text)) and not _PRE_TAX_WORDS.search(text)
+    if uses_net_income_including_nci(calc):
+        return bool(_ATTRIBUTABLE_TO_PARENT.search(text))
+    return False
+
+
+def _figures(text: str) -> set[str]:
+    return {match.group().replace(",", "") for match in _WRITTEN_NUMBER.finditer(text)}
+
+
+def _normalized(text: str) -> str:
+    return " ".join(re.sub(r"[^a-z0-9.%-]+", " ", text.lower()).split())
+
+
+def repeats_statement(later: DraftSentence, earlier: DraftSentence, calc_labels: set[str]) -> bool:
+    """Whether ``later`` only says again what ``earlier`` said about the same calculations."""
+    if _normalized(later.text) == _normalized(earlier.text) and set(later.labels) == set(earlier.labels):
+        return True
+    cited = {label for label in later.labels if label in calc_labels}
+    if not cited or not set(later.labels) <= set(earlier.labels):
+        return False
+    figures = _figures(later.text)
+    if not figures or not figures <= _figures(earlier.text):
+        return False
+    return _COMPARISON_CUE.search(later.text) is None
+
+
+def _nci_note(calcs: Sequence[CalculationResult], names: Mapping[UUID, str]) -> str | None:
+    issuers = list(dict.fromkeys(names.get(calc.issuer_id, "the issuer") for calc in calcs))
+    if not issuers:
+        return None
+    subject = issuers[0] if len(issuers) == 1 else ", ".join(issuers[:-1]) + " and " + issuers[-1]
+    return (
+        f"Net income for {subject} is consolidated net income including noncontrolling interests "
+        "(us-gaap:ProfitLoss), as labelled on each calculation; no parent-only net income "
+        "(us-gaap:NetIncomeLoss) was used."
+    )
+
+
 def _first_use_numbers(
     ordered: list[tuple[DraftSentence, SentencePart]],
 ) -> dict[str, int]:
@@ -494,6 +576,38 @@ def compose_completed(
             sentence = sentence.model_copy(update={"text": text})
         checked.append((sentence, part))
     ordered = checked
+    packed = _packed_calculations(state, run)
+    calc_by_id = {calc.calc_id: calc for calc in packed}
+    calc_labels = {label for label, citation in by_label.items() if citation.calc_id in calc_by_id}
+    # which kept calculated sentence represents which result (see "one statement per calculation" above)
+    stated: set[UUID] = set()
+    dropped: list[int] = []
+    kept_calculated: list[DraftSentence] = []
+    deduplicated: list[tuple[DraftSentence, SentencePart]] = []
+    for sentence, part in ordered:
+        if part != "calculations":
+            deduplicated.append((sentence, part))
+            continue
+        results = [
+            calc_by_id[citation.calc_id]
+            for citation in (by_label[label] for label in sentence.labels)
+            if citation.calc_id in calc_by_id
+        ]
+        named = [calc for calc in results if states_calc_value(sentence.text, calc)]
+        if any(misnames_calculation(sentence.text, calc) for calc in named) or any(
+            repeats_statement(sentence, earlier, calc_labels) for earlier in kept_calculated
+        ):
+            dropped.append(sentence.index)
+            continue
+        stated.update(calc.calc_id for calc in named)
+        kept_calculated.append(sentence)
+        deduplicated.append((sentence, part))
+    if dropped:
+        _log.info(
+            "answer_calculation_statement_removed",
+            extra={"query_run_id": str(run.query_run_id), "sentence_indexes": dropped[:10]},
+        )
+    ordered = deduplicated
     numbers = _first_use_numbers(ordered)
     citations = [
         by_label[label].model_copy(update={"citation_no": number})
@@ -508,23 +622,7 @@ def compose_completed(
         sections.append("**Source facts**\n\n" + "\n".join(facts))
     calc_lines = [_render_sentence(s, numbers) for s, part in ordered if part == "calculations"]
     unavailable: list[str] = []
-    packed = _packed_calculations(state, run)
-    # A result a kept sentence already states, citing it, gets no second line (live 2026-12-02: "Dow Inc.'s
-    # latest annual revenue was USD 39,968.0 million for FY2025." then "Revenue (reported), fiscal year, DOW
-    # INC., FY2025: USD 39,968.0 million (calculated by the CII engine; ...)"); its calculation summary stays.
-    # A substitute or a net income including noncontrolling interests keeps its line: only that line names
-    # what the figure is, whatever the model called it.
-    by_calc_id = {
-        calc.calc_id: calc
-        for calc in packed
-        if calc.metric_id not in SUBSTITUTES.values() and not uses_net_income_including_nci(calc)
-    }
-    stated = {
-        citation.calc_id
-        for sentence, _part in ordered
-        for citation in (by_label[label] for label in sentence.labels)
-        if citation.calc_id in by_calc_id and states_calc_value(sentence.text, by_calc_id[citation.calc_id])
-    }
+    nci_named_by_sentence: list[CalculationResult] = []
     for calc in packed:
         label = result_label(calc, metric_names.get(calc.metric_id, calc.metric_id))
         issuer = names.get(calc.issuer_id, "issuer")
@@ -545,9 +643,16 @@ def compose_completed(
         partial = partial_debt_text(calc)
         if partial is not None:
             unavailable.append(f"{label}, {issuer}, {calc.period_label}: {partial}")
-        if str(calc.calc_id) in run.engine_only_calc_ids or calc.calc_id in stated:
+        if str(calc.calc_id) in run.engine_only_calc_ids:
             continue  # already a cited sentence of this answer
+        if calc.calc_id in stated:
+            if uses_net_income_including_nci(calc):
+                nci_named_by_sentence.append(calc)
+            continue  # a kept sentence states it; its canonical details are attached to that sentence
         calc_lines.append(f"- {engine_line(calc, metric_names, names)}")
+    nci_note = _nci_note(nci_named_by_sentence, names)
+    if nci_note is not None:
+        unavailable.append(nci_note)
     if calc_lines:
         sections.append("**Calculated metrics**\n\n" + "\n".join(calc_lines))
     interpretation = [_render_sentence(s, numbers) for s, part in ordered if part == "interpretation"]
@@ -579,12 +684,20 @@ def compose_completed(
 
 
 def _packed_calculations(state: AgentState, run: RunContext) -> list[CalculationResult]:
+    """The engine results the answer rests on, each once: a result reached by two steps (a comparison and
+    its substitute dispatch, or an evidence step) is the same ``calc_id`` -- the engine's key over issuer,
+    metric definition, period and inputs -- and is listed at its first occurrence. Results that differ in
+    any of those have different ids and are all kept."""
     packed = set(run.packed_labels)
-    return [
-        item.calculation
-        for item in state.evidence
-        if item.calculation is not None and (not packed or item.label in packed)
-    ]
+    seen: set[UUID] = set()
+    result: list[CalculationResult] = []
+    for item in state.evidence:
+        calc = item.calculation
+        if calc is None or (packed and item.label not in packed) or calc.calc_id in seen:
+            continue
+        seen.add(calc.calc_id)
+        result.append(calc)
+    return result
 
 
 def freshness(state: AgentState, run: RunContext) -> list[IssuerFreshness]:
@@ -640,7 +753,10 @@ def build_envelope(
     template_key: str | None = None,
 ) -> tuple[AnswerEnvelope, ErrorPayload | None]:
     key = template_key or run.terminal_template or _DEFAULT_TEMPLATE.get(status)
-    warnings = list(state.warnings) if state is not None else []
+    # one availability notice per answer, naming every overdue issuer (``cii.agents.availability_notice``)
+    warnings = (
+        group_availability_warnings(list(state.warnings), issuer_names(state, run)) if state is not None else []
+    )
     fresh = freshness(state, run) if state is not None else []
     calculations = _packed_calculations(state, run) if state is not None else []
     refusal: RefusalInfo | None = None
