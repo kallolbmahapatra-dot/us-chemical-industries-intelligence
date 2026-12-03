@@ -39,7 +39,7 @@
 | D2 | Independent review | **COMPLETE — VERIFIED** | 4 blockers, 8 major and 12 minor findings, all fixed or documented | `docs/verification/daily_monitor_20261203/DAILY_MONITOR_EVIDENCE.md` | — | — |
 | D3 | Merge, deployment, genuine scheduled run, production before/after | **BLOCKED — OWNER ACTION REQUIRED** | PR open and ready for review, not merged | CI on the PR | — | Approve and merge; then the steps in D1 |
 | R1 | Reconcile all capstone documents | **COMPLETE — VERIFIED** | `document_change_log.md` | PDFs rebuilt: report 12 pages, overview 7, guide 5 | — | — |
-| C1 | Full regression and CI | **COMPLETE — VERIFIED** | — | 6,787 passed, 0 failed, 0 skipped (local, PostgreSQL 16, code commit `50cdd37`, 6 min 35 s); ruff, strict mypy (253 files) and 3 contract checks clean | — | — |
+| C1 | Full regression and CI | **COMPLETE — VERIFIED** | — | 6,796 passed, 0 failed, 0 skipped (local, PostgreSQL 16, code commit `27d4238`, 6 min 46 s). CI run 47196994279 on that code (head `3f8a65c`, a fresh checkout on GitHub's runners): unit 6,581 passed and 215 skipped; PostgreSQL 16 and 17 6,796 passed each; security and image passed. ruff, strict mypy (253 files) and 3 contract checks clean. | — | — |
 | C2 | Clean-checkout reproducibility | **COMPLETE — VERIFIED** | — | fresh clone: install, lint, types, contracts, full suite (`6ca0b47`); app, query, citations, trace (`0b89aaa`) | — | — |
 | C3 | `capstone/submission/` folder and final report | **COMPLETE — VERIFIED** (contents) | report, guide, model card, reproducibility, overview, links, evidence, change log, demo folder, adversarial results, release review | — | — | Video link and repository access carry over from B1 and B5 |
 
@@ -61,7 +61,9 @@
 | `1e52b27` | Workflow made valid (`runner` context) and inputs kept out of scripts |
 | `7159e06` | gitleaks: the public tokenizer digest in the workflow exempted (exact value and path) |
 | `50cdd37` | Daily monitor revised after the independent review (lock, baseline, own jobs, outcome) |
-| docs commit after `50cdd37` | Documents reconciled; submission guide; evidence; change log |
+| `ad268a5`, `1ef385f`, `7c11bb7` | Documents reconciled; submission guide; evidence; change log; PR link |
+| `27d4238` | Acceptance-review fixes: workflow secrets (13, the embedding URL removed), presence checks, pre-lock failure handling, narrowed lease sweep, retry ownership, SEC refresh before re-evaluation |
+| `3f8a65c` and later | Production write table, activation sequence, ADR-0021 approval list, test totals |
 
 ## 3. CI and deployments
 
@@ -73,6 +75,7 @@
 | Render `dep-dc8qidivcj2c73ab8790` | `0b89aaa` | live 17:40:37 UTC; health 200 (again at 18:57 UTC) |
 | CI 47177595647 | `e9b3878` | 4 of 5 jobs passed; security failed (a gitleaks false positive on the tokenizer digest; fixed in `7159e06`) |
 | Workflow-file run 47177571006 | `e9b3878` | GitHub rejected `daily-sec-monitor.yml` (fixed in `1e52b27`; no such run since) |
+| CI 47196994279 | `3f8a65c` | 5 of 5 jobs passed (unit 6,581 + 215 skipped; PostgreSQL 16 and 17 6,796 each) |
 | CI on the pull request | PR head | see the checks of [kallolbmahapatra-dot/us-chemical-industries-intelligence#65](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/65); the result is reported in the PR description (a commit recording it would start a new run) |
 
 Rollback targets: `dep-dc8q2n3m8hqs73b1jim0` (`6ca0b47`), then `dep-dc8brrec6qcc739hmga0` (`a9a47c5`). The daily monitor is disabled by disabling its workflow or by removing its secrets.
@@ -100,7 +103,7 @@ uv run --locked python tools/export_openapi.py --check                      # up
 uv run --locked python -m cii.api.openapi --check                           # matches
 uv run --locked python -m cii.contracts.export --check                      # matches
 CII_TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:54329/postgres \
-  uv run --locked python -W error -m pytest -W error                        # 6,787 passed, 0 failed, 0 skipped
+  uv run --locked python -W error -m pytest -W error                        # 6,796 passed, 0 failed, 0 skipped
 actionlint .github/workflows/*.yml                                          # 1.7.12, no findings
 gitleaks detect --source . --config .gitleaks.toml                          # 8.30.1, full history, no leaks
 node capstone/report/build_report.js technical_report                       # pages 12, ok

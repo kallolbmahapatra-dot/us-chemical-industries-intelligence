@@ -46,7 +46,7 @@
 
 | Check | Result |
 |---|---|
-| Full local suite, PostgreSQL 16 | 6,787 passed, 0 failed, 0 skipped (local, PostgreSQL 16, code commit `50cdd37`, 6 min 35 s) |
+| Full local suite, PostgreSQL 16 | 6,796 passed, 0 failed, 0 skipped (local, PostgreSQL 16, code commit `27d4238`, 6 min 46 s); CI run 47196994279 on that code: 5 of 5 jobs passed |
 | CI on the pull request | see the checks of [kallolbmahapatra-dot/us-chemical-industries-intelligence#65](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/65); reported in the PR description |
 | Lint, types, contracts | ruff clean; strict mypy clean (253 files); 3 contract checks current |
 | Workflows | actionlint 1.7.12: no findings |
@@ -61,6 +61,7 @@
 5. The invalid daily workflow file (`1e52b27`).
 6. A gitleaks false positive (`7159e06`).
 7. The daily monitor's lock, Company Facts baseline and outcome rules, per the independent review (`50cdd37`).
+8. Acceptance review (`27d4238`). The workflow passed a secret that Render does not define, so every run would have been refused. Also fixed: missing presence checks, a traceback on a database outage before the lock, a lease sweep that could move other requesters' jobs, retry adoption without an ownership check, and an availability re-evaluation without an SEC refresh.
 
 ## Capstone deliverables
 

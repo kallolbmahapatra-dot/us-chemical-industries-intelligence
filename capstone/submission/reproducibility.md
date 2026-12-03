@@ -166,4 +166,4 @@ The availability refresh is an owner operation: `docs/runbooks/AVAILABILITY_ONLY
 | `pytest -W error` with `CII_TEST_DATABASE_URL` (PostgreSQL 16, loopback) | **6,712 passed**, 0 failed |
 | Same clone at the final commit `0b89aaa`: `tools/dev_synthetic_backend.py` plus `streamlit run app/main.py` (live mode) | both healthy; a browser session accepted the advisory and asked "What risks do the companies describe?"; the answer rendered **3 citations**; "Open its trace" showed the spans, tool calls, evidence and critic with no exception and no console error |
 
-The deployed commit `0b89aaa` passed its full suite (6,725 tests) locally and in CI (run 47163483767). The final branch code (`50cdd37`, with the daily monitor) passes 6,787 tests locally with PostgreSQL 16. External services that need credentials are listed in section 6.
+The deployed commit `0b89aaa` passed its full suite (6,725 tests) locally and in CI (run 47163483767). The final branch code (`27d4238`, with the daily monitor) passes 6,796 tests locally with PostgreSQL 16 and in CI (run 47196994279, a fresh checkout on GitHub's runners). External services that need credentials are listed in section 6.

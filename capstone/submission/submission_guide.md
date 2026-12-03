@@ -43,7 +43,7 @@ Also reported: the **daily SEC monitor** is implemented and tested. Its schedule
 | URL | https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence |
 | Access | **Private.** Signed out, it answers HTTP 404. Visibility was not changed, because the owner has not authorized it. Evaluators need one of two things: the owner makes the repository public (after the decisions in `capstone/submission/public_release_review.md`), or the owner grants them collaborator access. |
 | Start here | `README.md` covers the problem, users, multi-agent workflow, SEC retrieval, metrics, validation, launch, dashboard, tests and daily-monitoring status. Then read `capstone/submission/reproducibility.md`. |
-| Verification | A fresh clone from GitHub passed a locked install (`uv sync --locked`), ruff, strict mypy, three contract checks and the full test suite with PostgreSQL 16. The synthetic backend and UI started, and a question rendered 3 citations and its trace. The latest full local run on the branch: **6,787 passed, 0 failed**. The full-history secret scan found nothing (`public_release_review.md`). |
+| Verification | A fresh clone from GitHub passed a locked install (`uv sync --locked`), ruff, strict mypy, three contract checks and the full test suite with PostgreSQL 16. The synthetic backend and UI started, and a question rendered 3 citations and its trace. The latest full run on the final code: **6,796 passed, 0 failed**, locally and in CI on a fresh checkout (run 47196994279). The full-history secret scan found nothing (`public_release_review.md`). |
 
 ## Requirement 2: Track B trace dashboard (COMPLETE — VERIFIED)
 
