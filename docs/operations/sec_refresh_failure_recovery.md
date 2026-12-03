@@ -35,4 +35,4 @@ This applies to the daily monitor (`cii/cli/daily_monitor.py`). Every scenario b
 
 ## What is never done automatically
 
-No database restore or rollback, no deletion of rows, no index rebuild or activation, and no migration. Each needs a separate owner decision. The monitor also never runs a job that another requester queued.
+No database restore or rollback, no row deletion beyond the pipeline's replace-in-place (a filing's header filers, a chunk's dense units), no object deletion, no index rebuild or activation, and no migration. Each needs a separate owner decision. The monitor also never runs a job that another requester queued.

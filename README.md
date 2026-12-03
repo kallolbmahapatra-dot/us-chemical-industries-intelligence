@@ -68,7 +68,7 @@ Unsupported sentences are removed or shown as unverified. Model-written interpre
 
 ### Daily SEC monitoring (implemented and tested; activation pending)
 
-**Status:** **implemented and tested**: 39 offline scenario tests (the 24 required scenarios plus the independent review's cases), 4 PostgreSQL lock tests and 9 workflow checks. Scheduled runs start once the owner activates the schedule, and none has executed yet. Activation takes three steps:
+**Status:** **implemented and tested**: 42 offline scenario tests (the 24 required scenarios plus two independent reviews' cases), 4 PostgreSQL lock tests and 13 workflow checks. Scheduled runs start once the owner activates the schedule, and none has executed yet. Activation takes three steps:
 1. the change is merged into `main`;
 2. the owner adds the production secrets to the GitHub environment `production-monitor`;
 3. a first scheduled run is checked.
@@ -93,7 +93,7 @@ lock (one run at a time) → SEC check per issuer → change detection → condi
   * the token is read-only;
   * secrets sit in an environment restricted to `main` and reach only the two steps that use them;
   * the database role is `cii_worker`;
-  * nothing destructive is automated.
+  * nothing destructive is automated: no restore, rollback, migration or index rebuild, and no deletion beyond the pipeline's replace-in-place of a filing's header filers and a chunk's dense units.
 
 Operations documents: [daily monitoring](docs/operations/daily_sec_monitoring.md), [conditional processing](docs/operations/conditional_filing_processing.md), [failure recovery](docs/operations/sec_refresh_failure_recovery.md), [scheduler and security](docs/operations/scheduler_and_security.md).
 

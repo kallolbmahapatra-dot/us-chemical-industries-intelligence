@@ -27,10 +27,10 @@
 
   Details: `docs/operations/daily_sec_monitoring.md` and the three companion documents.
 * **Independent review:** 4 blockers, 8 major and 12 minor findings. All are fixed, or documented with a recommendation. The table is in `docs/verification/daily_monitor_20261203/DAILY_MONITOR_EVIDENCE.md`. The review also caught a workflow file that GitHub rejected, fixed in `1e52b27`.
-* **Tests:** 39 offline scenario tests (the 24 required scenarios and the review's cases), 4 PostgreSQL lock tests and 9 workflow checks. `actionlint` is clean.
+* **Tests:** 42 offline scenario tests (the 24 required scenarios and two independent reviews' cases), 4 PostgreSQL lock tests and 13 workflow checks. `actionlint` is clean.
 * **Activation (owner):**
   1. approve and merge the pull request;
-  2. create the GitHub environment `production-monitor` with its 14 secrets (`docs/operations/scheduler_and_security.md`);
+  2. create the GitHub environment `production-monitor` with its 13 secrets (`docs/operations/scheduler_and_security.md`);
   3. confirm the first scheduled run's report.
 
   No scheduled run has executed yet. The Render service needs no redeploy, because the monitor runs in GitHub Actions.

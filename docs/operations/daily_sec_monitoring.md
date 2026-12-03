@@ -4,9 +4,9 @@
 * **Code:** `cii/cli/daily_monitor.py`.
 * **Scheduler:** `.github/workflows/daily-sec-monitor.yml`.
 * **Offline tests** (simulated SEC and services):
-  * `tests/integration_app/test_daily_monitor.py`: 39 tests covering the 24 required scenarios and the independent review's cases;
+  * `tests/integration_app/test_daily_monitor.py`: 42 tests covering the 24 required scenarios and two independent reviews' cases;
   * `tests/integration/test_daily_monitor_lock_pg.py`: 4 lock tests on PostgreSQL;
-  * `tests/unit/deploy/test_daily_monitor_workflow.py`: 9 workflow checks.
+  * `tests/unit/deploy/test_daily_monitor_workflow.py`: 13 workflow checks.
 
 **Activation** (owner, see `scheduler_and_security.md`):
 1. merge the change into `main`; scheduled workflows run only from the default branch;
@@ -16,6 +16,36 @@
 Until then, freshness depends on the owner-run refresh (`docs/runbooks/AVAILABILITY_ONLY_REFRESH.md`).
 
 The design decision is recorded in `docs/decisions/ADR-0021-daily-sec-monitor-20261203.md` (proposed, for the owner's approval).
+
+## Safe activation sequence (owner)
+
+No production write happens before step 5, and each write step needs the owner's go-ahead.
+
+1. **Merge, with the workflow disabled.** Disable the workflow first (Actions → Daily SEC monitor → ⋯ → Disable workflow), then merge after CI passes. Disabling prevents a 00:30 UTC run before the environment exists. A job that names a missing environment makes GitHub create it with no protection rules. Such a run would stop at the secrets check, but the environment should be created deliberately (step 3).
+2. **Read-only preconditions.** Run these queries (Supabase SQL editor, read-only):
+   * `SELECT index_id, qdrant_collection FROM cii.index_manifest WHERE is_serving_active` must return `c2_v1_e2` / `cii_prod_c2_v1_e2`, the collection the workflow's write gate names;
+   * `SELECT count(*) FROM cii.ingestion_job WHERE status IN ('queued','running')` shows any jobs of other requesters, which the monitor will report and not run.
+3. **Environment.** Create `production-monitor`:
+   * deployment branches `main` only;
+   * no required reviewers;
+   * the 13 secrets of `scheduler_and_security.md`.
+4. **Dry run.** Enable the workflow (a disabled workflow cannot be run manually). This also arms the 00:30 UTC schedule, so finish steps 4 and 5 before then, or disable it again if either fails. Then Actions → Daily SEC monitor → Run workflow, mode `dry-run`. Expected:
+   * exit 0, the issuers selected (about 108);
+   * no SEC request and no write.
+
+   This also proves that the runner reaches the database. Stop here if it fails.
+5. **Limited authorized run.** Run it manually: mode `run`, `max_issuers` 1, `no_downstream` true.
+   * **Writes:** one issuer's availability check, its registry rows, and one lock row marked limited, so the day stays open.
+   * **Possibly also:** that issuer's Company Facts projection, if today's snapshot has not delivered facts yet.
+
+   Around the run:
+   1. Take a before snapshot first with `tools/availability_refresh_evidence.py snapshot`.
+   2. After the run, take an after snapshot and `compare`. Check that every write is in the declared set.
+6. **First scheduled run.** The next 00:30 UTC run is the first full run.
+   * Before it, take a read-only snapshot; after it, take one and compare.
+   * Read the step summary: lock `acquired`, issuers checked, changes, downstream jobs, the outcome.
+   * Confirm in the database that the lock row has subject `daily-sec-monitor:<date>` and status `succeeded`, or see why it is `partial`.
+7. **Record the evidence** (run id, summary artifact, before/after comparison). Only then call daily monitoring operational.
 
 ## Schedule
 
@@ -60,7 +90,7 @@ scheduler → lock → SEC monitoring → change detection → processing decisi
    * per issuer: the CIK, the check result (HTTP status, run id, tier, failure code), the state before and after, detected changes, decisions and outstanding work;
    * the downstream jobs and their outcomes;
    * the retrieval checks;
-   * other requesters' queued jobs, which are reported and never run.
+   * other requesters' queued jobs, which are reported and never run, leased or swept.
 
 ## Outcome semantics
 
@@ -74,16 +104,40 @@ scheduler → lock → SEC monitoring → change detection → processing decisi
 
 A failed check records **no** successful availability run. The issuer keeps its previous check, and its answers keep the overdue notice. A successful check is never presented as a successful ingestion or indexing.
 
-## Expected database writes (normal day, nothing changed)
+## Production resources read and written
 
-* `sec_request_log`: about 4 requests per issuer;
-* `source_artifact` and storage: only when content changed (content-addressed);
-* the issuer row's submissions fields;
-* one `availability_run` per issuer;
-* `ingestion_event` rows from the download smoke test;
-* one `ingestion_job` row: the run's lock.
+Derived from the code, not from intent. An independent audit traced every write path, with file and line references.
+* **Credentials:** the run connects as `cii_worker`, which may read and write every `cii` table but cannot run DDL, `TRUNCATE` or migrations.
+* **Code-enforced limits:** "no deletes beyond replace-in-place" and "no activation" are enforced by the code, not by the role.
 
-There is **no** `financial_fact` write, no ingestion and no index operation.
+| Resource | Access | Purpose | When | Authorization (gate) | Recovery |
+|---|---|---|---|---|---|
+| `sec_request_log` | insert | audit of every SEC request | every run | worker role | append-only log |
+| `issuer`, `issuer_alias`, ticker and SIC observations | upsert, touch `last_observed_at`, insert or close an observation on change | registry from the issuer's SEC submissions | every run, every issuer | worker role | the next refresh rewrites them from SEC |
+| `filing`, `filing_issuer` | upsert of the submissions' filings; stage and index status | filing registry | every run (status on ingest/index) | worker role | idempotent; the next run converges |
+| `filing_header_filer` | replace (delete + insert) for one filing | the filers named in the archive header | first verified archive resolution (download test of a new 10-K/10-Q, or ingest) | worker role | rebuilt from the stored header |
+| `issuer_eligibility_decision` | insert | classification decision | only when the outcome changes | worker role | append-only history |
+| `availability_run` | insert | the day's availability check (tier, freshness) | every issuer checked (second pass: after an SEC refresh) | worker role | append-only; the latest successful run counts |
+| `ingestion_event` | insert | stage-level audit (download test, jobs) | every run | worker role | append-only |
+| `source_artifact`, `storage_location` | insert (content-addressed); status `superseded` or `quarantined` | provenance of SEC bytes | new content only | worker role | content-addressed: never overwritten |
+| Supabase Storage bucket `cii-artifacts` | conditional PUT (`If-None-Match`), GET | SEC snapshots and documents; chunk text for builds | new content; reads every run | `CII_OBJECT_STORE_WRITE_AUTHORIZED_BUCKET=cii-artifacts` must equal the bucket | never overwritten, never deleted |
+| `financial_fact` | insert, refresh; conflicting values marked `conflicted` | XBRL facts | a snapshot not yet delivered, new filings registered, or `--reproject-companyfacts` | worker role | values never overwritten; the next projection converges |
+| `ingestion_job` | insert one never-due lock row per run; insert `filing_ingest` / `index_build` (and dated retries) on need; lease, heartbeat and complete **only those rows**; sweep only the lock rows and the run's own jobs | run lock and downstream work | every run (lock); on need | worker role; requester `daily-monitor:*` | lock lease expires in 1 h; idempotency keys |
+| `document_section`, `document_chunk`, `chunker_config` (insert if missing) | upsert | ingestion of a latest 10-K | `filing_ingest` only | worker role | idempotent re-ingest |
+| `dense_unit_plan`, `dense_unit` | upsert plan; replace a chunk's units | dense units for embedding | `index_build` only | worker role | rebuilt from the chunk |
+| `chunk_index_entry` | insert / update | per-chunk index status | `index_build` only | worker role | resumable build |
+| Qdrant collection `cii_prod_c2_v1_e2` | point upserts (`PUT …/points`); read-only queries for the retrieval check | serving index, incremental | `index_build`; retrieval check | `CII_QDRANT_WRITE_AUTHORIZED_COLLECTION` checked three times, and it must equal the serving manifest's collection | upsert by point id: a retry is safe |
+| IIT embedding endpoint | `POST /embeddings` (stateless) | vectors for new dense units and the check query | `index_build`; retrieval check | API key and CA bundle | none needed |
+| SEC (`data.sec.gov`, `www.sec.gov`) | GET only, 5 requests/s | submissions, Company Facts, archives | every run | `CII_SEC_EGRESS_AUTHORIZED`, declared User-Agent | — |
+
+**Never written:**
+* `index_manifest` and the corpus, session, query, calculation and evaluation tables;
+* no Qdrant collection is created, recreated or deleted, and no payload index is created;
+* no point is deleted, and no index is activated;
+* no migration runs;
+* no configuration changes, other than `chunker_config` insert-if-missing.
+
+**Normal day, nothing changed:** the "every run" rows above, plus one lock row. There is no `financial_fact` write, no ingestion and no index operation.
 
 ## SEC limits and run time
 

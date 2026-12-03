@@ -96,7 +96,7 @@ The link is then added here, to `submission_links.md` and to report pages 1 and 
 |---|---|---|
 | Non-technical overview | **COMPLETE — LOCAL ONLY** | `capstone/submission/project_overview_non_technical.pdf` (7 pages) and `.md`, with real screenshots and diagrams. |
 | This submission guide | **COMPLETE — LOCAL ONLY** | `capstone/submission/submission_guide.md` and `.pdf` (5 pages). |
-| Daily SEC monitoring (06:00 India time) | **IMPLEMENTED AND TESTED · ACTIVATION PENDING** | `cii/cli/daily_monitor.py`, `.github/workflows/daily-sec-monitor.yml`, `docs/operations/`. 52 tests pass (39 offline scenarios, 4 PostgreSQL lock tests, 9 workflow checks). Scheduled runs start after the owner's merge into `main` and the secrets; none has executed yet. |
+| Daily SEC monitoring (06:00 India time) | **IMPLEMENTED AND TESTED · ACTIVATION PENDING** | `cii/cli/daily_monitor.py`, `.github/workflows/daily-sec-monitor.yml`, `docs/operations/`. 59 tests pass (42 offline scenarios, 4 PostgreSQL lock tests, 13 workflow checks). Scheduled runs start after the owner's merge into `main` and the secrets; none has executed yet. |
 
 ## Link verification log (3 December 2026, 18:57 UTC, signed out)
 

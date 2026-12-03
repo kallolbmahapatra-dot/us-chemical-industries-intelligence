@@ -34,7 +34,7 @@ filing_ingest (fetch → normalize → section → chunk → validate)
         └─ success → retrieval check: a query filtered to the issuer and accession must return chunks of that filing
 ```
 
-* **Own jobs only.** The monitor runs exactly the jobs it queued, plus the jobs those chain (`chain:<job id>`), each leased by id (`Worker.run_job`). It never takes another requester's due job, even of the same type or with a better priority.
+* **Own jobs only.** The monitor runs exactly the jobs it queued, plus the jobs those chain (`chain:<job id>`), each leased by id (`Worker.run_job`). It never takes another requester's due job, even of the same type or with a better priority. Its lease sweep covers only its own lock rows and its own jobs, so another requester's job with an expired lease is never moved. The second eligibility pass refreshes an issuer's submissions from SEC before it records a new availability run.
 * **Worker machinery.** It reuses the existing `Worker`:
   * leases renewed during long builds;
   * bounded retries with backoff (`RETRY_BACKOFF_S`: 1, 5 and 30 minutes);

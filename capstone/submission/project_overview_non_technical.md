@@ -156,7 +156,7 @@ This question was asked on the live system on 3 December 2026 (run `f7b6410d`).
 | Safety testing | **12 of 12** required attack types stopped, plus 7 extra; one weakness found and fixed |
 | Automated tests | **6,787** tests pass |
 | Data freshness | **Overdue**: the owner has a prepared, safe procedure to refresh it |
-| Daily SEC check | **Built and tested** (52 automated tests). It starts after the owner approves the change and adds the access keys. |
+| Daily SEC check | **Built and tested** (59 automated tests). It starts after the owner approves the change and adds the access keys. |
 | Demo video | **Recorded**: 9 min 35 s of the live application, stored with the project files; a public link is pending |
 
 **Next steps**
