@@ -17,7 +17,7 @@ No scheduled run has executed yet. Statuses: **COMPLETE — VERIFIED**, **PARTIA
 | Zero-cost scheduler evaluation | **COMPLETE — VERIFIED** | `docs/operations/scheduler_and_security.md`; GitHub Actions at a $0 spending limit |
 | 24 test scenarios | **COMPLETE — VERIFIED** | numbered comments in `tests/integration_app/test_daily_monitor.py` (scenarios 1–24) |
 | Independent review | **COMPLETE — VERIFIED** | 4 blockers, 8 major and 12 minor findings; every finding fixed or documented (table below) |
-| PR against `main` with rationale, architecture, tests, security and deployment plan | **COMPLETE — VERIFIED** when the PR is open (link in the final report) | — |
+| PR against `main` with rationale, architecture, tests, security and deployment plan | **COMPLETE — VERIFIED** | [kallolbmahapatra-dot/us-chemical-industries-intelligence#65](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/65), open and ready for review |
 | Merge with required checks and owner approval | **BLOCKED — OWNER ACTION REQUIRED** | the owner reviews, approves and merges |
 | Deployment and one genuine scheduled execution | **BLOCKED — OWNER ACTION REQUIRED** | needs the merge and the environment secrets; the Render service needs no redeploy (the monitor runs in GitHub Actions) |
 | Production before/after comparison | **BLOCKED — OWNER ACTION REQUIRED** | `tools/availability_refresh_evidence.py snapshot/compare` around the first scheduled run |

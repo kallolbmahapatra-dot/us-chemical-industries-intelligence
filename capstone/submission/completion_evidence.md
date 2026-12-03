@@ -1,7 +1,7 @@
 # Completion evidence and matrix: CII capstone (Track B), production refresh and daily monitoring
 
 **Date:** 2026-12-03.
-**Branch:** `claude/fervent-hamilton-nwvhfz`. Pull request to `main`: see `final_execution_report.md`.
+**Branch:** `claude/fervent-hamilton-nwvhfz`. Pull request to `main`: [kallolbmahapatra-dot/us-chemical-industries-intelligence#65](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/65) (open, ready for review, not merged).
 **Live application:** revision `0b89aaafae20764a41e05019ecf9bc5c9245c734` (Render deploy `dep-dc8qidivcj2c73ab8790`, live 17:40:37 UTC). It runs on Render Free. The previous revision was `a9a47c5`.
 **Since that deploy:**
 * the daily SEC monitor and its review fixes, which run in GitHub Actions and need no Render deploy;
@@ -73,7 +73,7 @@
 | Render `dep-dc8qidivcj2c73ab8790` | `0b89aaa` | live 17:40:37 UTC; health 200 (again at 18:57 UTC) |
 | CI 47177595647 | `e9b3878` | 4 of 5 jobs passed; security failed (a gitleaks false positive on the tokenizer digest; fixed in `7159e06`) |
 | Workflow-file run 47177571006 | `e9b3878` | GitHub rejected `daily-sec-monitor.yml` (fixed in `1e52b27`; no such run since) |
-| CI on the pull request | PR head | pending at this commit; recorded in a follow-up commit |
+| CI on the pull request | PR head | see the checks of [kallolbmahapatra-dot/us-chemical-industries-intelligence#65](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/65); the result is reported in the PR description (a commit recording it would start a new run) |
 
 Rollback targets: `dep-dc8q2n3m8hqs73b1jim0` (`6ca0b47`), then `dep-dc8brrec6qcc739hmga0` (`a9a47c5`). The daily monitor is disabled by disabling its workflow or by removing its secrets.
 

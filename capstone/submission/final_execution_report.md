@@ -47,7 +47,7 @@
 | Check | Result |
 |---|---|
 | Full local suite, PostgreSQL 16 | 6,787 passed, 0 failed, 0 skipped (local, PostgreSQL 16, code commit `50cdd37`, 6 min 35 s) |
-| CI on the pull request | pending at this commit; recorded in a follow-up commit |
+| CI on the pull request | see the checks of [kallolbmahapatra-dot/us-chemical-industries-intelligence#65](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/65); reported in the PR description |
 | Lint, types, contracts | ruff clean; strict mypy clean (253 files); 3 contract checks current |
 | Workflows | actionlint 1.7.12: no findings |
 | Secrets | gitleaks 8.30.1 over full history: no leaks |
