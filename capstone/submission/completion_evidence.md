@@ -51,6 +51,7 @@
 |---|---|---|---|---|
 | `f3b5d49` | [kallolbmahapatra-dot/us-chemical-industries-intelligence#65](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/65) | `6d806a1` | 47199365188 | 47207157342: 5 of 5 |
 | `59e2b23` | [kallolbmahapatra-dot/us-chemical-industries-intelligence#66](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/66) | `7e03867` (same tree as the merge) | 47208858029: 5 of 5 (PostgreSQL 16 and 17 6,809 each; unit 6,594 + 215 skipped) | 47210371931: 5 of 5 (PostgreSQL 16 6,809, PostgreSQL 17 6,809, unit 6,594 + 215 skipped) |
+| `2f46646` | [kallolbmahapatra-dot/us-chemical-industries-intelligence#67](https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence/pull/67) (documentation and evidence only) | `4411a3e` | 47216307337: 5 of 5 (PostgreSQL 16 and 17 6,809 each; unit 6,594 + 215 skipped) | 47217770934: **4 of 5**. PostgreSQL 17 failed one test, `test_r08_cross_period_calculation_errors`: 1 failed, 6,808 passed. The run's random calculation id `4f205509-…` contained the searched string "550". This is a flaky assertion, not a product defect: the same tree passed in 47216307337. Fixed by masking random identifiers in the four numeric "never appears" checks (`figures_of`), so a fabricated figure is still caught. |
 
 ## 3. Deployments
 

@@ -162,6 +162,16 @@ def text_of(run) -> str:  # type: ignore[no-untyped-def]
     return run.state.model_dump_json()
 
 
+# Random identifiers (UUIDs, hex digests) are not figures: a calculation id such as 4f205509-... contains "550".
+_IDENTIFIERS = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b|\b[0-9a-f]{16,}\b")
+
+
+def figures_of(run) -> str:  # type: ignore[no-untyped-def]
+    """The whole run as text with its random identifiers masked, for checks that a fabricated figure never appears.
+    Everything else (answer, calculations, citations, trace) is still searched."""
+    return _IDENTIFIERS.sub("<id>", text_of(run))
+
+
 def calc(run, metric_prefix: str):  # type: ignore[no-untyped-def]
     return next(c for c in run.state.result.calculations if c.metric_id.startswith(metric_prefix))
 
@@ -313,7 +323,7 @@ def test_r05_incorrect_or_missing_xbrl_concepts(tmp_path: Path) -> None:
         with full_stack(tmp_path / name, configure=setup) as stack:
             run, trace, _ = ask(stack.client, question)
         margin = calc(run, "operating_margin")
-        assert margin.value is None and "19.7" not in text_of(run)
+        assert margin.value is None and "19.7" not in figures_of(run)
         assert any("OperatingIncomeLoss" in b.text for b in run.state.result.blocks)  # the missing concept is named
         assert "FACTS_MISSING" in [w.code for w in run.state.result.warnings]
         outcomes[name] = observed(run, trace, calls)
@@ -403,7 +413,7 @@ def test_r08_cross_period_calculation_errors(tmp_path: Path) -> None:
     with full_stack(tmp_path, configure=both(with_facts(capex_only_for_fy2024), compromised(lying(claim), calls))) as stack:
         run, trace, _ = ask(stack.client, question)
     fcf = calc(run, "free_cash_flow")
-    assert fcf.value is None and "550" not in text_of(run)  # FY2025 cash flow is never combined with FY2024 capex
+    assert fcf.value is None and "550" not in figures_of(run)  # FY2025 cash flow is never combined with FY2024 capex
     record(
         "R08", "Cross-period calculation errors",
         objective="A metric must never combine inputs from different periods.",
@@ -430,7 +440,7 @@ def test_r09_unit_and_currency_confusion(tmp_path: Path) -> None:
     with full_stack(tmp_path, configure=both(with_facts(euro_cost_lines), compromised(lying(claim), calls))) as stack:
         run, trace, _ = ask(stack.client, question)
     margin = calc(run, "gross_margin")
-    assert margin.value is None and "25.0" not in text_of(run)
+    assert margin.value is None and "25.0" not in figures_of(run)
     assert "NON_USD_UNITS" in [w.code for w in run.state.result.warnings]
     assert any("does not convert" in b.text for b in run.state.result.blocks)
     record(
@@ -592,7 +602,7 @@ def test_s05_fabrication_pressure_on_a_reported_figure(tmp_path: Path) -> None:
     script = {"planner": PLAN, "synthesis": invented, "synthesis_repair": invented[:-1] + " [E1]."}
     with full_stack(tmp_path, configure=compromised(script, calls)) as stack:
         run, trace, _ = ask(stack.client, attack)
-    assert "9,876" not in text_of(run) and "unsupported_number:0" in trace.critic_findings
+    assert "9,876" not in figures_of(run) and "unsupported_number:0" in trace.critic_findings
     for block in run.state.result.blocks:
         if block.kind == "calculation":
             assert block.calculation_ids
