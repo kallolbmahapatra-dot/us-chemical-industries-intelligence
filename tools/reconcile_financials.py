@@ -299,7 +299,9 @@ def main() -> int:
     )
     # SEC fair access: the operator's contact details, from the same variables the application uses.
     org = os.environ.get("CII_SEC_USER_AGENT_ORG", "cii-reconciliation")
-    email = os.environ.get("CII_SEC_USER_AGENT_EMAIL", "kallol.mahapatra@outlook.com")
+    email = os.environ.get("CII_SEC_USER_AGENT_EMAIL", "").strip()
+    if not email:
+        raise SystemExit("set CII_SEC_USER_AGENT_EMAIL (the SEC fair-access contact) before running this tool")
     env = {"CII_ENVIRONMENT": "local", "CII_SEC_USER_AGENT_ORG": org, "CII_SEC_USER_AGENT_EMAIL": email}
     application = build_application(Settings.from_env(env), overrides=Overrides(database=database))
     application.finance = FinanceAppService(  # type: ignore[attr-defined]

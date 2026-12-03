@@ -1,0 +1,98 @@
+# Public-release review: secret scan, private-data review and checklist
+
+**Date:** 2026-12-03.
+**Repository:** `kallolbmahapatra-dot/us-chemical-industries-intelligence`.
+**Visibility:** private at the time of review (read with the GitHub API).
+**Visibility was not changed.** Making the repository public is the owner's decision, and the owner has not authorized it.
+
+## 1. Scope
+
+* **History:** a full mirror clone of 62 branches and 66 pull-request refs, 650 commits in total.
+* **Current tree:** the tracked files of branch `claude/fervent-hamilton-nwvhfz`, including the redactions in section 4.
+* **Tool:** gitleaks 8.30.1, the release pinned in CI. The SHA-256 of the archive was verified against the CI pin (`551f6fc8…`).
+* **Private-data review:** a pattern scan of every unique text blob in the history:
+  * email addresses;
+  * private keys and certificates;
+  * JWTs;
+  * database URLs with passwords;
+  * cloud resource identifiers;
+  * private and public IPv4 addresses;
+  * phone numbers;
+  * key-shaped tokens;
+  * file names that look like secrets;
+  * the largest blobs and any data-dump file types;
+  * commit author and committer metadata.
+
+## 2. Secret scan results
+
+| Scan | Rules | Commits / files | Findings |
+|---|---|---:|---:|
+| History, all refs (`--log-opts=--all`) | repository `.gitleaks.toml` (default rules plus narrow allowlists) | 601 non-merge commits | **0** |
+| History, all refs, with merge diffs (`--all -m`) | repository config | 644 commits | 12, all false positives (see below) |
+| History, all refs | **default rules, no allowlist** | 601 commits | 26, all false positives (see below) |
+| Tracked files of the current tree | repository config | every tracked file | **0** |
+
+**Every finding was reviewed and none is a credential:**
+
+* 13 matches are file names next to SHA-256 digests in the sealed `architecture-design/*/MANIFEST.sha256.json` files.
+* 9 matches are the public SHA-256 of the committed tokenizer `config/models/bge-small-en-v1.5/tokenizer.json` (`d241a60d…`, recomputed) and the public Hugging Face revision of that file.
+* The rest are synthetic test vectors:
+  * accession numbers;
+  * a `../../etc/passwd` traversal input;
+  * a deterministic-id assertion;
+  * Streamlit widget keys;
+  * one AWS-shaped guardrail canary built from a sequential alphabet (`AKIAABCD…`) that sits beside `sk-abcdefghijklmnopqrstuvwxyz` in a list of key shapes the output guard must block.
+
+The 12 merge-diff matches are those same values, shown again under merge commits. The repository's allowlist pins exact commits, so these show under the merge SHAs.
+
+**Other secret checks:**
+* No `.env`, `.pem`, `.key`, `.p12`, credentials or token file was ever committed; `.env.example` is the only env file.
+* No JWT appears anywhere in history.
+* Every database URL with a password is a test fixture: placeholder passwords such as `{DUMMY}` on `example`, `invalid` or `localhost` hosts.
+
+## 3. Private-data review findings
+
+| # | Finding | Where | Risk if public | Status |
+|---|---|---|---|---|
+| P1 | **A personal email address** (an `outlook.com` address used as the SEC User-Agent contact) | current tree: `reports/D32_SEC_USER_AGENT_CONTACT_20261123.md` and the default value in `tools/reconcile_financials.py`; also in history | personal data published | **Removed from the current tree** in this branch: redacted in the report, and the tool now requires `CII_SEC_USER_AGENT_EMAIL`. **History still contains it.** Owner decision O2. |
+| P2 | **The owner's personal email address** (`gmail.com`) as git author/committer on 608 author/committer fields | commit metadata, all history | personal data published with every commit | Cannot be changed without rewriting history. Owner decision O3. |
+| P3 | Supabase project reference (an infrastructure identifier, not a credential) | 5 files under `docs/verification/` | discloses the project's API host name; access still needs keys, and row-level security applies | Owner decision O4 |
+| P4 | Render service id (an identifier, not a credential) | `deploy/render.yaml` and 8 files under `docs/verification/` | identifies the service; deploys need the owner's API key | Owner decision O4 |
+| P5 | Qdrant Cloud cluster host name | history only: `.env.example` in two commits of 2026-11-25 (`bd93f3b`, `88edbba`); not in the current tree | discloses the cluster host; access needs the API key | Owner decision O3 (history) |
+| P6 | IIT inference endpoint (a public IP and ports, course-provided, key-protected) | `.env.example`, the `cii/config.py` default and docs | discloses a course-provided host | Owner decision O5: check the course's policy on publishing it |
+| P7 | Phone numbers | SEC submissions fixtures (company business numbers published by SEC), plus `555`-prefixed numbers in redaction tests | none: public SEC data and fictitious test numbers | No action |
+| P8 | Visitor data | none found: no visitor IPs, session ids or third-party questions in docs or fixtures. Screenshots under `docs/` were produced by headless-browser automation of the public site. | — | Screenshots were not reviewed one by one (O6) |
+
+## 4. Changes made in this branch
+
+* `reports/D32_SEC_USER_AGENT_CONTACT_20261123.md`: the contact address is replaced by a note that it lives only in the deployment environment.
+* `tools/reconcile_financials.py`: there is no longer a default contact address. The tool exits with a clear message unless `CII_SEC_USER_AGENT_EMAIL` is set.
+
+No history was rewritten, no branch was force-pushed and the repository visibility was not changed.
+
+## 5. Owner decisions before making the repository public
+
+| # | Decision | Options |
+|---|---|---|
+| O1 | Publish at all, and when | keep private and share access with evaluators (no further work), or make public after O2–O6 |
+| O2 | The personal SEC contact address in history (P1) | accept it (it is sent to SEC in every request's User-Agent anyway), or rewrite history (for example with `git filter-repo --replace-text`) **before** publishing. Rewriting changes every SHA cited in the reports, breaks open PRs and needs a force-push of every branch. |
+| O3 | The personal author email (P2) and the Qdrant host in history (P5) | accept them, or rewrite history (the same costs as O2). For future commits, use GitHub's no-reply address (Settings → Emails → "Keep my email addresses private"). |
+| O4 | Infrastructure identifiers in docs (P3, P4) | accept them (they are not credentials), or replace them with placeholders in the current tree; that is a docs-only change |
+| O5 | The IIT endpoint (P6) | confirm that the course allows publishing it, or replace it with a placeholder and document it as course-provided |
+| O6 | Screenshots | review `docs/**/screenshots/*` and `docs/ui/screenshots/*` by eye for anything personal (browser chrome, notifications) |
+
+## 6. Public-release checklist
+
+- [x] Full-history secret scan with the pinned gitleaks: 0 findings with the repository config; every default-rule finding reviewed and classified as a false positive.
+- [x] The tracked current tree scanned: 0 findings.
+- [x] CI's security job (gitleaks over history plus working tree, and `pip-audit`) passed on commit `7943bae` (run 47154358769).
+- [x] No secret files and no JWTs in history; the database URLs are test fixtures.
+- [x] The personal contact address is removed from the current tree.
+- [ ] O2 / O3: decide whether to rewrite history for the personal addresses and the Qdrant host. If rewriting: work on a fresh mirror, re-run this review afterwards, and update the SHAs cited in the reports.
+- [ ] O4 / O5: decide on the infrastructure identifiers and the IIT endpoint in the current tree.
+- [ ] O6: eye-review the screenshots.
+- [ ] Confirm that the production credentials have never been in the repository (this review found none). As routine hygiene before publication, consider rotating them: the Supabase database passwords, the S3 keys, the Qdrant API key and the IIT keys.
+- [ ] Enable GitHub secret scanning and push protection on the repository. These are free for public repositories.
+- [ ] Check the branch protection on `main` before inviting outside contributors.
+- [ ] Add a licence file if the code is to be reusable. There is none at present.
+- [ ] Make the repository public. **Only the owner does this**, after the boxes above are ticked.
