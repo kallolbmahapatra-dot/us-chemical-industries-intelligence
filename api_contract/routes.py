@@ -47,8 +47,9 @@ from .models.system import (
     SessionResponse,
     SystemStatusResponse,
 )
+from .models.traces import TraceDetailResponse, TraceOverviewResponse
 
-API_VERSION = "1.3.0"  # 1.3.0: AnswerBlock.calculation_ids (a statement citing several calculations); 1.2.0: enforced selection/comparison caps (5), ServiceLimits.queries_per_hour, Capabilities.conversation_context; 1.1.0: ADR-0018 session amendment, documented 422s, Capabilities.max_selected_issuers
+API_VERSION = "1.4.0"  # 1.4.0: trace dashboard (listTraces, getTrace; additive); 1.3.0: AnswerBlock.calculation_ids (a statement citing several calculations); 1.2.0: enforced selection/comparison caps (5), ServiceLimits.queries_per_hour, Capabilities.conversation_context; 1.1.0: ADR-0018 session amendment, documented 422s, Capabilities.max_selected_issuers
 BASE_PATH = "/api/v1"
 SESSION_HEADER = "X-CII-Session"
 REQUEST_ID_HEADER = "X-Request-ID"
@@ -308,6 +309,35 @@ OPERATIONS: tuple[Operation, ...] = (
         response=QueryStateResponse,
         needs_session=True,
         errors=(400, 403, 404, 410, 422, 429, 500, 503),
+    ),
+    _op(
+        operation_id="listTraces",
+        method="GET",
+        path="/traces",
+        tag="Observability",
+        summary="Trace dashboard overview",
+        description="The calling session's research runs (traces), newest first, with their questions, plus "
+        "anonymous aggregates over the most recent runs of all visitors: status, intent and plan-source counts, "
+        "latency percentiles, per-node and per-tool timings and failures, token totals. No question, answer, "
+        "company, run id or session of another visitor is returned.",
+        response=TraceOverviewResponse,
+        needs_session=True,
+        errors=(400, 403, 410, 429, 500, 503),
+    ),
+    _op(
+        operation_id="getTrace",
+        method="GET",
+        path="/traces/{query_id}",
+        tag="Observability",
+        summary="One research run's trace",
+        description="The span hierarchy of one research run of the calling session: each executed graph node "
+        "(ingress, policy_gate, planner, executor, synthesizer, critic, finalize) with its start, duration, "
+        "status, language-model calls, tool calls and errors; the plan, token usage, evidence with its SEC "
+        "provenance and citation validation, the critic's verdict, warnings and the final answer. A run of "
+        "another session answers 404.",
+        response=TraceDetailResponse,
+        needs_session=True,
+        errors=(400, 403, 404, 410, 429, 500, 503),
     ),
 )
 

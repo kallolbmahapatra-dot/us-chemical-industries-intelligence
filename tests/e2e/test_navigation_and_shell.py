@@ -17,6 +17,7 @@ PAGES = {
     "financials": "Financial analysis",
     "filings": "Filings & evidence",
     "status": "System & data status",
+    "traces": "Trace dashboard",
     "advisory": "Visitor advisory",
 }
 

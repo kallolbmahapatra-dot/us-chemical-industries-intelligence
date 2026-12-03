@@ -10,6 +10,7 @@ from cii.app_services.public_views import PublicReadService
 from cii.app_services.research import ResearchAppService
 from cii.app_services.sessions import VisitorSessionService
 from cii.app_services.status import SystemStatusService, VisitorAdvisory
+from cii.app_services.traces import TraceAppService
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,6 +48,8 @@ class ServiceContainer:
     # Mount the backend's original routes under /api/internal/v1 (not part of the public
     # contract). Off by default in production (CII_API_INTERNAL_ROUTES_ENABLED).
     internal_routes_enabled: bool = True
+    # The trace dashboard (contract 1.4.0); None in harnesses without run records (503).
+    traces: TraceAppService | None = None
 
 
 __all__ = ["ApiLimits", "ServiceContainer"]

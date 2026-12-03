@@ -64,6 +64,7 @@ from cii.app_services.sessions import (
     VisitorSessionService,
 )
 from cii.app_services.status import ProviderConfiguration, SystemStatusService, VisitorAdvisory
+from cii.app_services.traces import TraceAppService
 from cii.catalogue.availability import RuleBasedAvailabilityService
 from cii.catalogue.discovery import RuleBasedDiscoveryService
 from cii.catalogue.eligibility import RuleBasedEligibilityService
@@ -344,6 +345,18 @@ def _registrant_directory(catalogue: RepositoryCatalogueQuery) -> SecRegistrantD
     except (OSError, ValueError) as exc:
         _log.warning("sec registrant snapshot unavailable", extra={"error_type": type(exc).__name__})
         return None
+
+
+def _company_name(app: Application) -> Callable[[UUID], str | None]:
+    """Catalogue names for the trace dashboard (public SEC registrant names); None when unknown."""
+
+    def name(issuer_id: UUID) -> str | None:
+        try:
+            return app.catalogue.get_entry(issuer_id).issuer.name
+        except CIIError:
+            return None
+
+    return name
 
 
 def build_application(settings: Settings, *, overrides: Overrides | None = None) -> Application:
@@ -794,6 +807,7 @@ def build_container(app: Application, *, expose_docs: bool = True) -> ServiceCon
         on_shutdown=(runner.shutdown, app.close),
         public=public,
         internal_routes_enabled=settings.api_internal_routes_enabled,
+        traces=TraceAppService(app.query_runs, company_name=_company_name(app), clock=app.clock),
     )
 
 

@@ -183,3 +183,12 @@ def open_filing(cik: str, accession: str) -> None:
 
 def current_filing() -> tuple[str, str] | None:
     return st.session_state.get(_K + "filing_ref")
+
+
+def open_trace(trace_id: str) -> None:
+    _set("trace_id", trace_id)
+
+
+def current_trace() -> str | None:
+    return st.session_state.get(_K + "trace_id")
+

@@ -51,6 +51,7 @@ from api_contract.models.research import (
     QueryStatus,
     ResearchRequest,
 )
+from api_contract.models.traces import TraceDetail, TraceOverview
 from api_contract.routes import BY_ID, Operation
 
 from ..config import UiSettings
@@ -293,6 +294,19 @@ class CiiApiClient:
         )
         visitor.accepted_version = advisory_version
         return visitor
+
+    # ------------------------------------------------------------------------------------ traces
+    def list_traces(self, visitor: VisitorSession) -> Fetched[TraceOverview]:
+        """The trace dashboard overview: this visitor's runs and anonymous aggregates (contract 1.4.0)."""
+        self.ensure_session(visitor)
+        return self._fetch("listTraces", session_id=visitor.session_id)  # type: ignore[return-value]
+
+    def get_trace(self, visitor: VisitorSession, trace_id: str) -> Fetched[TraceDetail]:
+        """One of this visitor's runs as a span hierarchy with tool calls, evidence and the answer."""
+        self.ensure_session(visitor)
+        return self._fetch(  # type: ignore[return-value]
+            "getTrace", path_params={"query_id": trace_id}, session_id=visitor.session_id
+        )
 
     # ------------------------------------------------------------------------------------ research
     def _submit(self, visitor: VisitorSession, request: ResearchRequest) -> BaseModel:
