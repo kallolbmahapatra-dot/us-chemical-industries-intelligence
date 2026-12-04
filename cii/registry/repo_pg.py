@@ -112,6 +112,12 @@ _SELECT_FILING_FOR_UPDATE = text(
 _SELECT_FILING_BY_ACCESSION = text(
     f"SELECT {_FILING_COLUMNS} FROM cii.filing WHERE accession_number = :accession"
 )
+# One statement for every accession of a Company Facts projection (served by the unique index on
+# accession_number).
+_SELECT_IDS_BY_ACCESSION = text(
+    "SELECT accession_number, filing_id FROM cii.filing "
+    "WHERE accession_number = ANY(CAST(:accessions AS char(20)[]))"
+)
 # Batched reads for the submissions upsert. Rows are locked in filing_id order, so two writers locking the same
 # filings never wait on each other in opposite orders.
 _SELECT_FILINGS = text(
@@ -374,6 +380,12 @@ class _PostgresFilingUnit:
 
     def get_by_accession(self, accession: str) -> FilingRow | None:
         return self._one(_SELECT_FILING_BY_ACCESSION, {"accession": accession})
+
+    def ids_by_accession(self, accessions: Sequence[str]) -> dict[str, UUID]:
+        if not accessions:
+            return {}
+        rows = self._c.execute(_SELECT_IDS_BY_ACCESSION, {"accessions": list(accessions)}).all()
+        return {str(row[0]): row[1] for row in rows}
 
     def insert(self, row: FilingRow) -> None:
         self._c.execute(_INSERT_FILING, _filing_params(row))

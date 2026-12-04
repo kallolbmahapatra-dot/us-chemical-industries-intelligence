@@ -52,6 +52,10 @@ class FilingUnit(Protocol):
 
     def get_by_accession(self, accession: str) -> FilingRow | None: ...
 
+    def ids_by_accession(self, accessions: Sequence[str]) -> dict[str, UUID]:
+        """``filing_id`` per registered accession, in one statement; unregistered ones are absent."""
+        ...
+
     def insert(self, row: FilingRow) -> None: ...
 
     def update(self, row: FilingRow) -> None: ...
@@ -136,6 +140,14 @@ class _InMemoryFilingUnit:
         return next(
             (row for row in self._s.filings.values() if row.accession_number == accession), None
         )
+
+    def ids_by_accession(self, accessions: Sequence[str]) -> dict[str, UUID]:
+        wanted = set(accessions)
+        return {
+            row.accession_number: row.filing_id
+            for row in self._s.filings.values()
+            if row.accession_number in wanted
+        }
 
     def insert(self, row: FilingRow) -> None:
         if row.filing_id in self._s.filings:

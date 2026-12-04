@@ -188,3 +188,74 @@ def test_read_model_over_v_catalogue_as_the_app_role(
     assert entry.selectable and not entry.chat_enabled and not entry.calc_enabled
     assert not entry.is_stale
     assert query.get_entry(ready.cik) == entry
+
+
+def test_a_companyfacts_load_resolves_every_accession_in_one_registry_read(pg_db: PgDatabase) -> None:
+    """Daily monitor run 47299479987: issuers whose Company Facts were projected took ~100 s longer than
+    the others. The projection read the registry once per distinct accession (``get_filing``: ~6 round
+    trips, ~0.24 s each from a GitHub-hosted runner). It now resolves them in one read, so a load is
+    three statements whatever the number of accessions, and it links the same filings as before."""
+    from sqlalchemy import event
+
+    from cii.contracts.errors import CIIError
+    from cii.contracts.sec_payloads import SubmissionsDoc
+    from cii.platform.db import DatabaseConfig
+    from cii.registry.filings import FilingRegistryService
+    from cii.registry.repo_pg import PostgresFilingStore
+    from cii.xbrl.companyfacts import parse_companyfacts_json
+    from cii.xbrl.concept_groups import default_projection, load_concept_groups
+    from cii.xbrl.service import CompanyFactsService
+    from tests.fakes.sec import fixture_bytes
+    from tests.fakes.xbrl import companyfacts_json
+    from tests.integration.pg import _PLACEHOLDER_URL
+    from tests.unit.registry.conformance import SNAPSHOT, URLS
+
+    engine = pg_db.engine("cii_worker")
+    database = SqlAlchemyDatabase(
+        DatabaseConfig(url=_PLACEHOLDER_URL), engine_factory=lambda *_a, **_k: engine
+    )
+    statements: list[str] = []
+    event.listen(engine, "before_cursor_execute",
+                 lambda _conn, _cur, statement, _params, _ctx, _many: statements.append(statement))
+    try:
+        issuer = issuer_record(cik(2969), "AIR PRODUCTS & CHEMICALS, INC.")
+        PostgresCatalogueRepository(database).save_issuer(issuer)
+        artifact = insert_source_artifact(pg_db, 2969, issuer.issuer_id)
+        registry = FilingRegistryService(PostgresFilingStore(database), urls=URLS,
+                                         clock=FixedClock(NOW))
+        registry.upsert_filings_from_submissions(
+            issuer.issuer_id, issuer.cik,
+            SubmissionsDoc.model_validate_json(fixture_bytes("truth/submissions_CIK0000002969.json")),
+            SNAPSHOT, tracked_forms={"10-K"},  # the 10-Q accessions stay unregistered
+        )
+        service = CompanyFactsService(PostgresFactRepository(database), filings=registry,
+                                      clock=FixedClock(NOW))
+        doc = companyfacts_json(
+            parse_companyfacts_json(fixture_bytes("truth/companyfacts_CIK0000002969.json")),
+            snapshot_artifact_id=artifact,
+        )
+        projection = default_projection(load_concept_groups())
+        for expected in ("INSERT INTO cii.financial_fact", "UPDATE cii.financial_fact"):
+            statements.clear()
+            service.load_companyfacts(issuer.issuer_id, doc, projection)
+            assert len(statements) == 3, statements
+            assert "FROM cii.filing" in statements[0] and statements[2].startswith(expected)
+
+        with database.transaction() as connection:
+            stored: dict[str, UUID | None] = {
+                str(row[0]): row[1]
+                for row in connection.execute(text(
+                    "SELECT DISTINCT accession_number, filing_id FROM cii.financial_fact"))
+            }
+
+        def one_by_one(accession: str) -> UUID | None:
+            try:
+                return registry.get_filing(accession).filing_id
+            except CIIError:
+                return None
+
+        assert len(stored) >= 10  # one read for all of them, not one each
+        assert stored == {accession: one_by_one(accession) for accession in stored}
+        assert None in stored.values() and len(set(stored.values())) > 1  # linked and unlinked
+    finally:
+        database.dispose()

@@ -159,11 +159,19 @@ class FilingIssuerLinks(Protocol):
     def issuer_ids_for(self, filing_ids: Sequence[UUID]) -> dict[UUID, list[UUID]]: ...
 
 
+@runtime_checkable
+class FilingAccessionLookup(Protocol):
+    """Read side used by the Company Facts projection to link facts to registered filings."""
+
+    def filing_ids_by_accession(self, accessions: Sequence[str]) -> dict[str, UUID]: ...
+
+
 __all__ = [
     "ArchiveProbeResult",
     "ArchiveSelection",
     "ArtifactRegistry",
     "CorpusService",
+    "FilingAccessionLookup",
     "FilingIssuerLinks",
     "FilingRegistry",
     "normalize_candidate_cik",
