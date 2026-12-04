@@ -144,7 +144,7 @@ Every one of these runs opened in its trace (`D2_trace.txt`, `P2_trace.txt`). Th
 ## 6. What is not claimed
 
 * No availability refresh has run since 2026-11-30, and no answer's overdue notice has disappeared.
-* No daily-monitor run has written to production. The `production-monitor` environment and its secrets do not exist yet.
+* No daily-monitor run has written to production. The `production-monitor` environment and its 13 GitHub secrets are not configured.
 * The repository is public and the owner-provided Google Drive link is confirmed to play signed out; the historical 3 December text is superseded.
 * *(3 December wording; superseded on 4 December 2026, when the owner accepted ADR-0021.)* ADR-0021 is not accepted; it is Proposed with an owner authorization record.
 * Owner approval of ADR-0021 is not evidence of execution: the monitor has not run in production.
