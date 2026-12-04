@@ -12,7 +12,8 @@
 * **Offline tests** (simulated SEC and services):
   * `tests/integration_app/test_daily_monitor.py`: 48 tests covering the 24 required scenarios and the cases of three independent reviews;
   * `tests/integration/test_daily_monitor_lock_pg.py`: 4 lock tests on PostgreSQL;
-  * `tests/unit/deploy/test_daily_monitor_workflow.py`: 13 workflow checks.
+  * `tests/unit/deploy/test_daily_monitor_workflow.py`: 15 workflow checks (13 originally; PR #76 added the time-budget margin check and PR #77 the cancel-forwarding check, which runs the workflow's own step script with a stub monitor);
+  * the batched filing upsert of PR #76: registry conformance tests (in-memory and PostgreSQL) and a PostgreSQL test that the upsert's statement count does not grow with the number of filings.
 
 **Activation** (owner, see `scheduler_and_security.md`):
 1. ~~merge the change into `main`~~: done (`f3b5d49`); scheduled workflows run only from the default branch;
