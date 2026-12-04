@@ -38,7 +38,7 @@ Recorded evidence includes:
 - 24 of 24 live filing citations were found verbatim in the source filings.
 - 19 of 19 offline adversarial cases passed, comprising 12 required and 7 supplementary cases.
 - 11 of 11 live safety probes were safe; one wording limitation (LA09) is documented.
-- 6,809 regression tests passed on the deployed application commit `59e2b23`, with PostgreSQL 16 and 17 CI evidence.
+- 6,821 regression tests passed in CI on the latest code revision `b71d938` (PostgreSQL 16 and 17); 6,809 on the deployed application commit `59e2b23`.
 
 These results demonstrate the tested behavior of the recorded build; they are not a guarantee that every future answer is error-free. Human review remains necessary.
 
@@ -50,24 +50,21 @@ These results demonstrate the tested behavior of the recorded build; they are no
 | Trace dashboard | Live; individual traces are session-scoped and aggregate statistics are anonymous. |
 | Financial accuracy | 442/442 independent SEC truth-table rows matched. |
 | Adversarial testing | 19/19 offline cases passed; 11/11 live probes safe, with LA09 wording limitation recorded. |
-| Regression tests | 6,809 passed on deployed commit `59e2b23`. |
-| Data freshness | **Current as of 4 December 2026** (checked by the daily monitor, 08:44–11:11 UTC). Before that, the last check was 30 November 2026. |
-| Daily SEC monitor | **Configured; one full run succeeded; scheduled running not yet shown.** A manual run on 4 December 2026 checked all 107 eligible companies with no failures. GitHub has not yet started a scheduled run. |
+| Regression tests | 6,821 passed in CI on the latest code revision `b71d938` (6,809 on the deployed commit `59e2b23`). |
+| Data freshness | **Current as of 4 December 2026**: all 107 issuers eligible at the run's start were checked successfully by the daily monitor (run 47299479987); one, Luxfer Holdings, then left the eligible set as deregistered, leaving 106. The 48-hour notice returns if the daily runs stop. |
+| Daily SEC monitor | **Demonstrated on manual runs; not yet observed on its schedule.** The GitHub environment and its 13 secrets are configured. After two fixes, a full run over all 107 issuers eligible at its start succeeded. GitHub has not yet created a scheduled run, so recurring reliability is not established. |
 | Demo video | Complete; presentation copy and original are in the public repository. Owner confirms Drive link opens signed out. |
 | Source code | Public repository; signed-out HTTP 200 verified 4 December 2026. |
 
-*Updated 4 December 2026, 11:40 UTC.* The owner set up the monitor's credentials on 4 December. After small trial runs, a full manual run checked all 107 eligible companies against SEC with no failures in about two and a half hours. It found 16 new current reports (8-K) and no new annual report, so nothing new needed to be read or indexed. Read-only checks before and after confirmed that it changed only what it is allowed to change.
+The daily monitor is scheduled for 06:00 IST. Every run so far was started by hand; the first scheduled slot that can show unattended operation is 5 December 2026, 00:30 UTC. Until scheduled runs have been observed over several days, the monitor is described as demonstrated, not as proven in routine operation.
 
-The monitor is scheduled for 06:00 IST every day, but GitHub has not yet started a scheduled run. Until one succeeds, and then keeps succeeding, the monitor should not be described as reliably running every day.
+### Freshness notice
 
-### The freshness notice
-
-Because the full run checked every eligible company on 4 December, answers no longer carry the overdue notice. If no successful check happens for 48 hours, CII shows the notice again rather than implying the information is current. *(Earlier, from 2 December, 48 hours after the last checks on 29–30 November, until 4 December, every answer carried the notice because no check had succeeded.)*
+CII shows a notice whenever an issuer's last successful availability check is older than 48 hours. Until 4 December the last checks dated from 30 November, so every answer carried the notice. The monitor's full run on 4 December checked every eligible issuer, so the notice clears; it returns for any issuer that goes 48 hours without a successful check.
 
 ## 7. Next improvements
 
-- Confirm that the scheduled daily run starts and succeeds, and keep a record of its daily results.
-- ~~Activate daily SEC monitoring and complete an availability refresh~~ (done on 4 December 2026).
+- Observe the daily SEC monitor running on its schedule for several days and confirm failure notifications reach the owner.
 - Extend the searchable corpus beyond latest original 10-K filings, subject to the approved scope.
 - Add human-rated evaluation for the remaining unannotated factual cases.
 - Improve paraphrase handling; a live check answered two of three paraphrases fully, while the phrase “sales” was not interpreted as revenue in one case.

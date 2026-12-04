@@ -100,6 +100,8 @@ No decision is BLOCKED, and none still requires an owner decision. One decision 
 
 **Operational status at acceptance (not changed by this approval):** the workflow is merged, enabled and scheduled; the `production-monitor` environment and its 13 secrets were not configured at the last check (2026-12-03); no dry run, limited run or successful scheduled production run has been demonstrated; the availability data was overdue (last successful check 2026-11-30 00:22 UTC). These are recorded as operational evidence in `capstone/submission/final_execution_report.md` (K3).
 
+**Operational evidence after acceptance (pointer added at the release closeout, 4 December 2026; the decision is unchanged):** `docs/verification/daily_monitor_activation_20261204/ACTIVATION_EVIDENCE.md` and `REMEDIATION_AND_VALIDATION.md` record the manual production runs of 4 December 2026, the two fixes they led to (PRs #76 and #77) and the status at the closeout: manual runs demonstrated, scheduled runs not yet observed, recurring reliability not established.
+
 ## Consequences
 
 * **Activation steps.** Daily monitoring needs:

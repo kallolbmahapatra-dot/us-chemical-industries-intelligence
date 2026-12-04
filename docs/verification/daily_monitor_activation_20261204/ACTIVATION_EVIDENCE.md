@@ -108,9 +108,11 @@ Fix: PR #77, merge commit `d9add90` (merged 07:47:51).
 
 A dry run (47292946317, below) then ran the new step on `d9add90` and succeeded.
 
-## 6. Other runs on 4 December, dispatched from the owner's account
+## 6. Other runs on 4 December, dispatched from the owner's account by another session
 
 Up to 11:40 this automation dispatched two runs on 4 December: 47280044395 (06:16) and 47299479987 (08:39). At 11:48 it dispatched a third, the limited PR #78 check 47328539756 (section 8.4). The other runs at `d9add90` were dispatched from the owner's account:
+
+*Attribution (added 12:20 UTC).* Every dispatch, this automation's included, uses the owner's account, so GitHub does not show which session started a run. The parallel session's record, merged as PR #79 (`REMEDIATION_AND_VALIDATION.md` §4), says that session dispatched run 47299476968 (08:39:39) and run 47300364953 (08:45:47), and sent the cancel for 47300364953 at 11:20:17. It lists dry run 47292946317 as its "Stage 0". Where this file says "the owner" for those three runs, read "a session working for the owner, under the owner's account".
 
 | Run | Created | Inputs | Result |
 |---|---|---|---|
@@ -234,14 +236,14 @@ Every delta from the before snapshot to the quiescent end state is the sum of th
 
 The schema (`0018`) and all 23 tables outside the declared write set are unchanged.
 
-### 8.2 Run 47300364953 (owner, queued) and PR #77 in production
+### 8.2 Run 47300364953 (parallel session, queued) and PR #77 in production
 
 The owner's queued run started at 11:18:51, after run 47299479987 finished:
 * inputs `mode: run`, `max_issuers: 10`, `no_downstream: true`, at `d9add90`;
 * lock `run:5` at 11:19:12;
 * CIK 0000002969 `succeeded` (`no_change`) at 11:20:08.
 
-It was then cancelled from the owner's account; this automation issued no cancel for it.
+It was then cancelled from the owner's account; this automation issued no cancel for it. PR #79's record says its session sent the cancel at 11:20:17, deliberately, to verify PR #77.
 * The monitor received the forwarded signal, completed its lock row as `failed` at 11:20:19 and printed `daily_finished` `failed` at 11:20:20.
 * GitHub logged the cancel at 11:20:21.
 
@@ -303,4 +305,4 @@ A follow-up check is scheduled for 5 December 01:15 UTC. It reads the Actions AP
 
 ## 10. Documents and PDFs
 
-The status documents and the three submission PDFs were updated from this evidence on 4 December 2026. The rebuilt PDFs' SHA-256 values are in `capstone/submission/document_change_log.md` ("Rebuilt PDFs and their SHA-256"). The sealed root `SHA256SUMS.json` is unchanged.
+The status documents and the three submission PDFs were updated from this evidence on 4 December 2026. The submission files' SHA-256 values are in `capstone/submission/release_manifest.md`, prepared by PR #79 and updated by PR #80 for the two PDFs rebuilt after section 8.4. The sealed root `SHA256SUMS.json` is unchanged.

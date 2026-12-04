@@ -104,33 +104,41 @@ After PR #65 merged into `main` (`f3b5d49`, 21:29 UTC), the documents were broug
 This reconciliation branch is documentation-only. At the 4 December 2026, 04:41 UTC checkpoint the scheduled monitor event count was zero, the two documentation-triggered CI runs on `main` were still in progress, and replacement PDFs had not been built from the revised sources. Do not treat this change log as evidence that those checks later passed or that revised PDFs were generated. Record their actual results in a subsequent addendum.
 
 
-## Daily monitor activation update — 4 December 2026, 11:40 UTC (17:10 IST)
+## Release closeout — 4 December 2026 (branch `claude/nice-clarke-q1298i`)
 
-The owner configured the `production-monitor` environment and its 13 secrets, and the monitor ran in production. The evidence is `docs/verification/daily_monitor_activation_20261204/ACTIVATION_EVIDENCE.md`. Earlier statuses are kept in each document and marked historical; none were deleted.
+### What happened between the reconciliation above and the closeout
+
+- The owner created the `production-monitor` environment and its 13 secrets, and dispatched monitor runs #2–#4 (`docs/verification/daily_monitor_activation_20261204/ACTIVATION_EVIDENCE.md`). Run #4, the first full attempt, was cancelled after 81 minutes.
+- PRs #75–#77 were merged: the source reconciliation recorded above (#75, `4aeabc6`), the batched filing upsert (#76, `495b84b`) and, with the activation evidence, cancel and timeout forwarding (#77, `d9add90`). CI passed 5/5 on the heads and merge commits of #76 and #77; on `d9add90`, 6,816 tests.
+- Runs #5–#8 on `d9add90`: see `REMEDIATION_AND_VALIDATION.md` in the same folder (staged validation; this branch's audit).
+- PR #78 (`b71d938`, merged 10:02 UTC from a parallel session) made the Company Facts projection resolve its accessions in one registry read. The documents now cite CI on `b71d938` (6,821 passed on PostgreSQL 16 and 17) and state that the monitor runs used `d9add90`, so PR #78's code has not yet run in production. Luxfer Holdings PLC's deregistration during run #7 changed the eligible counts to 106 eligible and 105 indexed.
+
+### Changes per document
+
+| Document | Change |
+|---|---|
+| `capstone/report/technical_report.html` → `.pdf` | Abstract, §3 (eligible issuers 107, tiers, monitor status), §6 (CI and monitor workflow wording), §8 (monitor production row; offline row 67 tests; test totals; notice wording dated), §10 (known issues: monitor status, deregistration rule; failure modes; future work), §11. Still 12 pages. |
+| `submission_guide.html` / `.md`, `project_overview_non_technical.html` / `.md` | Monitor, freshness, test-total and owner-action wording made current; duplicated "(public)" removed from the overview; empty trailing heading removed from the guide. |
+| `model_card.md`, `reproducibility.md` | Coverage, freshness and monitor status; reproducibility's workflow timeout corrected (345 min job timeout, 300 min budget, not 150 min). |
+| `submission_links.md`, `completion_evidence.md`, `final_execution_report.md`, `README.md` | Release-closeout status sections added above the dated history, which is kept unchanged. |
+| `public_release_review.md` | Section 9: repository settings at the closeout. |
+| `docs/operations/daily_sec_monitoring.md`, ADR-0021 | Current status with evidence pointers; ADR-0021's decision unchanged (a dated pointer only). |
+| `release_manifest.md` (new) | Release commit, document paths, page counts and SHA-256 hashes. |
+
+### Validation boundary
+
+Sealed architecture artifacts, the original R2.5 documents, historical evidence and manifests are unchanged. No application code, workflow, deployment setting or production data was changed by this branch; every production write in the period was made by the monitor itself through the workflow on `main`.
+
+## Addendum — 4 December 2026, 12:25 UTC (pull request #80, merged onto the release closeout)
+
+Pull request #80 began in parallel with pull request #79 from the session that merged PR #78. On merging `main`, every status document took #79's version; only the changes below were applied on top.
 
 | Document | Change | Evidence |
 |---|---|---|
-| `README.md` | New status section (4 December 2026, 11:40 UTC); monitoring header and freshness bullet updated; earlier status marked historical | `ACTIVATION_EVIDENCE.md` §1–9 |
-| `completion_evidence.md` | New status block; C2 → COMPLETE, C3 → PARTIAL (scheduled run pending), C4 → COMPLETE (refreshed by the monitor), row I and check 20 stay NOT MET with new wording; §6 updated | §5–9 |
-| `final_execution_report.md` | New status block; K3 rows (environment, secrets, dry and limited runs, scheduled run none yet, 107 issuers, before/after); K2 limitation; K4 monitor row; K5 items 1 and 3 | §5–9 |
-| `submission_links.md`, `submission_guide.md`, `project_overview_non_technical.md` | Operational status and owner actions rewritten; earlier status kept as history | §8–9 |
-| `model_card.md`, `reproducibility.md` | Freshness and monitor status; limitation 2 and item 13 (what the first runs measured, and what is still unmeasured: Qdrant and the IIT endpoint from the runner) | §8 |
-| `docs/operations/daily_sec_monitoring.md`, `scheduler_and_security.md`, `docs/runbooks/AVAILABILITY_ONLY_REFRESH.md` | Operational status; earlier status kept as history | §8 |
-| `technical_report.html`, `submission_guide.html`, `project_overview_non_technical.html` → PDFs | Abstract, monitoring subsection, limitations, status tables and owner actions. An independent visual and content review of the first rebuild found further stale sentences, now corrected: TR p7 "runs … on its schedule", p9 "the availability check is overdue", p10 R10 "production is overdue", p11 future work "add the secrets", p12 conclusion "refresh the availability data", p4 "Today" tier counts (now dated 3 December); overview p3 "Until it runs" and a duplicated "(public)"; guide p3 caption dated to 3 December. Layout fixes: TR Fig. 1 label no longer crosses the Render border; monospace ligatures turned off, so `<\|im_start\|>` prints literally (it showed as triangles); date wraps in the guide. Page counts unchanged (12 / 7 / 5) | rebuilt below |
-| `tools/ui_browser_check.js` | Waits for the Scope & filters popover's loading placeholders to go before looking for the company picker; the check itself is unchanged | §8.3 |
+| `README.md`, `completion_evidence.md`, `final_execution_report.md`, `submission_guide.md`, `daily_sec_monitoring.md`, `release_manifest.md`, `REMEDIATION_AND_VALIDATION.md` (one dated note) | PR #78 recorded as run in production for one issuer. Run #9 (47328539756, `b71d938`, 11:48 UTC, 1 issuer, Company Facts reprojected) refreshed Air Products' 4,385 facts in 58.9 s, inserted none, linked all 2,593 registered facts correctly, and wrote only inside the declared set. It has not yet run in a full run. | `ACTIVATION_EVIDENCE.md` §8.4; read-only snapshots 11:47:53 and 11:51:48 |
+| `technical_report.html` → `.pdf`, `submission_guide.html` → `.pdf` | The same PR #78 status. R10's "production is overdue" replaced. Monospace ligatures turned off, so `<\|im_start\|>` prints literally on report pages 5 and 10; before, it printed as triangles. Rebuilt in final mode, 12 and 5 pages; overview PDF unchanged | `release_manifest.md` (updated hashes, previous values kept) |
+| `ACTIVATION_EVIDENCE.md` | §8 full run; §8.1 attribution; §8.2 PR #77; §8.3 live application check (25 of 25 after the checker fix; the overdue notice is absent from a live answer at 11:44 UTC); §8.4 PR #78; §9 not yet evidenced. Runs 47299476968 and 47300364953 are attributed to the parallel session, following PR #79's record. | job logs, snapshots, `live_retrieval_check/` |
+| `docs/runbooks/AVAILABILITY_ONLY_REFRESH.md` | Status: freshness restored by the monitor; this runbook is the fallback | `ACTIVATION_EVIDENCE.md` §8 |
+| `tools/ui_browser_check.js` | Waits for the Scope & filters popover's loading skeletons before looking for the company picker. The same check, made reliable: 24 of 25 before the change, 25 of 25 after | §8.3 |
 
-**Classification used:** implemented and tested (CI 5 of 5 on `main` at `b71d938`); limited-scope validation succeeded (owner dry and limited runs); full production execution succeeded once (run 47299479987, 107 of 107 issuers); PR #78 exercised in production by a limited run (47328539756, one issuer), not yet at scale; scheduled execution not evidenced (no `schedule` run); recurring reliability not established.
-
-### Rebuilt PDFs and their SHA-256 (4 December 2026, 12:05 UTC)
-
-Built with `node capstone/report/build_report.js all --final --attest-signed-out=<Drive link>`. The build checked the repository signed out (HTTP 200), recorded the owner's signed-out check of the Drive link, refused overflow and placeholders, and checked page counts. These hashes are recorded here, not in the sealed `SHA256SUMS.json`, which is unchanged.
-
-| File | Pages | Bytes | SHA-256 | Previous SHA-256 (build of 4 December 00:49 UTC) |
-|---|---:|---:|---|---|
-| `capstone/submission/technical_report.pdf` | 12 | 1,864,824 | `2a3acfed4ed3f46e4ac67e5d8b14fc10ee6d801b7e12aab8d021ed316fdb5f27` | `dfdbaec1511a08cb937a453a8ddad5c3ca01bacb22ad26b405744c641ac104bc` |
-| `capstone/submission/project_overview_non_technical.pdf` | 7 | 870,616 | `50297146943e8427f816edd545abe2019f42fbf2744fbcdbb8a53fbaae33e8fc` | `33943083d905954445ee22c13f9c6f09d7b75fb4bcba61bde8fe520f0669313c` |
-| `capstone/submission/submission_guide.pdf` | 5 | 1,397,212 | `13e0d16e4c5858861a8f6e4aeaecbbcd7442605ebd80ec7254fd7786d2ee987e` | `d4f20e1e6bab00c2cf77865ac79d6c00959e075c6571ad4394dd95add6d5d8eb` |
-
-Unchanged: `demo/cii_capstone_demo.mp4` `9ec4c6dd3c6c454fbe9914a2f24702e5bcdab588e2ee7dbdd32ffe0fcddf74af` (original) and `demo/cii_capstone_demo_final.mp4` `e43cc6d4ffcf634019c284f924e88f91234d6049bfc441e6ac69e66efc557f62` (presentation copy).
-
-**Independent review.** A separate reviewer examined every rendered page of the first rebuild and listed stale sentences and layout faults, which were corrected as described above. Its second pass found all 16 items resolved and no new overflow, clipping or overlap. Two last wording items it raised were also fixed before this final build: the Company Facts condition (an operator may request reprojection), and "final commit/code" (now "deployed", since `main` has moved to `b71d938`).
+Not changed: `SHA256SUMS.json` (sealed); the demo MP4s (`9ec4c6dd…cf74af` original, `e43cc6d4…7f62` presentation copy); the overview PDF and Markdown, model card and reproducibility guide (#79's hashes stand).
