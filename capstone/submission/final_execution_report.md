@@ -88,7 +88,7 @@ Written 2026-12-03 23:30 UTC (05:00 IST on 4 December). Everything earlier in th
 | File | Path | Status | Purpose |
 |---|---|---|---|
 | Technical report (PDF, 12 pages) | `capstone/submission/technical_report.pdf` | **COMPLETE — VERIFIED**: final build, 4 December 2026 00:30 UTC (*earlier: pre-final draft*) | the file to upload; source `capstone/report/technical_report.html`, built by `capstone/report/build_report.js` |
-| Demonstration video | `capstone/submission/demo/cii_capstone_demo_final.mp4` (presentation copy, 4 December); original `capstone/submission/demo/cii_capstone_demo.mp4` | **COMPLETE — LOCAL ONLY**; Drive link **PROVIDED BY THE OWNER** (4 December 2026; signed-out access is the owner's check) | 9 min 35 s, 1920×1080, SHA-256 `9ec4c6dd…cf74af`, unchanged |
+| Demonstration video | `capstone/submission/demo/cii_capstone_demo_final.mp4` (presentation copy, 4 December); original `capstone/submission/demo/cii_capstone_demo.mp4` | **COMPLETE — VERIFIED**: presentation copy available from the public repository; Drive link owner-confirmed to play signed out | 9 min 35 s, 1920×1080; presentation-copy SHA-256 recorded in `submission_links.md`; original preserved |
 | Demo evidence and script | `capstone/submission/demo/demo_evidence.md`, `demo_script.md` | **COMPLETE — VERIFIED** | timeline, run ids, known imperfections, exact Drive steps |
 | Model card | `capstone/submission/model_card.md` | **COMPLETE — VERIFIED** | the 15 required topics (index at the top), R01–R12, S01–S07, live probes |
 | Reproducibility guide | `capstone/submission/reproducibility.md` | **COMPLETE — VERIFIED** | install, verify, run, deploy, monitor; clean clone of `59e2b23` |
@@ -100,7 +100,7 @@ Written 2026-12-03 23:30 UTC (05:00 IST on 4 December). Everything earlier in th
 | Document change log | `capstone/submission/document_change_log.md` | **COMPLETE — VERIFIED** | what changed in each document, and why |
 | Adversarial results | `capstone/submission/adversarial/` | **COMPLETE — VERIFIED** | offline records of R01–R12 and S01–S07 |
 | Trace dashboard | https://cii-web.onrender.com/traces | **COMPLETE — VERIFIED** | Track B observability, live |
-| Git repository | https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence | **COMPLETE — VERIFIED**: public, HTTP 200 signed out (4 December 2026; *earlier: blocked on the owner*) | private; the visibility switch is the owner's |
+| Git repository | https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence | **COMPLETE — VERIFIED**: public, HTTP 200 signed out (4 December 2026) | publication completed by the owner |
 | Daily SEC monitor | `.github/workflows/daily-sec-monitor.yml`, `cii/cli/daily_monitor.py`, `docs/operations/` | **PARTIAL**: merged and scheduled; production secrets: owner | 06:00 IST change detection and conditional processing |
 | Secrets helper | `tools/setup_production_monitor_env.py` | **COMPLETE — VERIFIED** (tests; plan mode against Render) | the owner's one-command environment setup |
 
@@ -109,15 +109,15 @@ Written 2026-12-03 23:30 UTC (05:00 IST on 4 December). Everything earlier in th
 | 1. Git repository | **COMPLETE — VERIFIED** (public since 4 December 2026) |
 | 2. Track B dashboard | **COMPLETE — VERIFIED** |
 | 3. Responsible AI / model card | **COMPLETE — VERIFIED** |
-| 4. 12-page technical report | **PARTIAL** (Drive link, then the final build) |
-| 5. Demonstration video | **COMPLETE — LOCAL ONLY**; Google Drive link **PROVIDED BY THE OWNER** (4 December 2026; signed-out access is the owner's check) |
+| 4. 12-page technical report | **COMPLETE — VERIFIED** (final-mode build, 4 December 2026, 00:30 UTC) |
+| 5. Demonstration video | **COMPLETE — VERIFIED** (public repository and owner-confirmed Drive playback) |
 
 ## K5. Remaining owner actions
 
 Only the steps that need the owner's own accounts or decisions:
 
 1. ~~Make the repository public~~: done by the owner on 4 December 2026. Remaining: turn on secret scanning and push protection (Settings → Code security). *As recorded on 3 December:* **Make the repository public.** Settings → General → Danger Zone → Change repository visibility → Public; then turn on secret scanning and push protection. Repository settings are refused to this session.
-2. ~~Upload the demonstration video to Google Drive~~: link provided on 4 December 2026. Remaining: confirm it plays in a signed-out window. *As recorded on 3 December:* **Upload the demonstration video to Google Drive** with Anyone with the link → Viewer, check it in a signed-out window, and send the link (exact steps in `demo/demo_evidence.md`). The report, guide, overview and links file are then updated and rebuilt with `--final`.
+2. ~~Upload the demonstration video to Google Drive~~: complete; the owner confirmed signed-out playback on 4 December 2026.
 3. **Create the monitor's environment and secrets:** `RENDER_API_KEY=… uv run --locked python tools/setup_production_monitor_env.py --apply`, with `gh` signed in as the repository admin. This needs the owner's GitHub admin rights and a Render API key. The dry run, the limited run, the before/after snapshots and the check of the next scheduled run can follow, and Claude can perform them in a later session.
 4. ~~**Decide on ADR-0021**~~: done; the owner accepted it on 4 December 2026, decisions 4 and 6 included.
 5. **Upload `technical_report.pdf`** to the capstone portal after the final build. Add a full name or enrolment number on page 1 if the programme requires it.
