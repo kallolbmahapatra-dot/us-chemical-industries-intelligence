@@ -199,3 +199,54 @@ def test_the_sec_request_log_stores_one_path_only_row_per_attempt(
         assert LEAK_MARKER not in dump and "example.com" not in dump
     finally:
         database.dispose()
+
+
+def _submissions_with_quarterlies(extra: int) -> Any:
+    """The issuer's submissions fixture plus ``extra`` synthetic 10-Q rows (a large filer's history)."""
+    from tests.unit.registry.conformance import submissions
+
+    def edit(data: dict[str, Any]) -> None:
+        recent = data["filings"]["recent"]
+        source = recent["form"].index("10-Q")
+        for n in range(extra):
+            for values in recent.values():
+                values.append(values[source])
+            recent["accessionNumber"][-1] = f"0009990001-25-{900000 + n:06d}"
+
+    return submissions(edit=edit)
+
+
+def test_a_submissions_upsert_costs_the_same_statements_for_6_or_206_filings(pg_db: PgDatabase) -> None:
+    """Daily monitor run 47280044395 spent ~0.95 s per filing on four round trips each from a GitHub-hosted runner.
+    The batched upsert reads in two statements and writes in three, whatever the number of filings (an
+    executemany is one statement here; psycopg 3 sends its rows in pipeline mode)."""
+    from sqlalchemy import event
+
+    from cii.platform.clock import FixedClock
+    from cii.platform.db import DatabaseConfig
+    from cii.registry.filings import FilingRegistryService
+    from tests.integration.pg import _PLACEHOLDER_URL
+    from tests.unit.registry.conformance import SNAPSHOT, TRACKED, URLS
+
+    engine = pg_db.engine("cii_worker")
+    database = SqlAlchemyDatabase(DatabaseConfig(url=_PLACEHOLDER_URL), engine_factory=lambda *_a, **_k: engine)
+    statements: list[str] = []
+    event.listen(engine, "before_cursor_execute",
+                 lambda _conn, _cur, statement, _params, _ctx, _many: statements.append(statement))
+    try:
+        _add_issuer(database, ISSUER, "SYNTHETIC POLYMERS CORP")
+        registry = FilingRegistryService(PostgresFilingStore(database), urls=URLS, clock=FixedClock(START))
+        counts = []
+        for doc in (_submissions_with_quarterlies(0), _submissions_with_quarterlies(200)):
+            statements.clear()
+            summary = registry.upsert_filings_from_submissions(issuer_id_for(ISSUER), ISSUER, doc, SNAPSHOT,
+                                                               tracked_forms=TRACKED)
+            counts.append(len(statements))
+        assert (summary.inserted, summary.unchanged) == (200, 6)
+        assert counts[0] == counts[1] <= 10, counts  # independent of the number of filings
+        with database.transaction() as connection:
+            stored = connection.execute(text(
+                "SELECT count(*) FROM cii.filing_issuer WHERE issuer_id = :i"), {"i": issuer_id_for(ISSUER)}).scalar_one()
+        assert stored == 206
+    finally:
+        database.dispose()

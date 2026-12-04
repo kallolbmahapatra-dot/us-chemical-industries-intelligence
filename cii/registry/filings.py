@@ -380,25 +380,34 @@ class FilingRegistryService:
                 selected.append(item)
         now = self._clock.now()
         inserted = updated = unchanged = 0
+        # Read every selected filing and its links in two statements and write in three, instead of four round
+        # trips per filing (daily monitor run 47280044395: ~0.95 s per filing from a GitHub-hosted runner). The
+        # decisions per filing are unchanged; filings are written before their links (foreign key).
+        filing_ids = [filing_id_for(item.accession_number) for item in selected]
         with self._store.unit() as unit:
-            for item in selected:
-                filing_id = filing_id_for(item.accession_number)
+            existing_rows = unit.get_many(filing_ids, for_update=True)
+            own_links = {
+                link.filing_id: link for link in unit.links(filing_ids) if link.issuer_id == issuer_id
+            }
+            inserts: list[FilingRow] = []
+            updates: list[FilingRow] = []
+            link_rows: list[FilingIssuerRow] = []
+            for filing_id, item in zip(filing_ids, selected, strict=True):
                 desired = self._row_from_submissions(filing_id, item, now)
-                existing = unit.get(filing_id, for_update=True)
-                links = {link.issuer_id: link for link in unit.links([filing_id])}
-                link = links.get(issuer_id)
+                existing = existing_rows.get(filing_id)
+                link = own_links.get(filing_id)
                 link_changed = link is None or not _has(
                     link.evidence, FilingIssuerEvidence.submissions
                 )
                 if existing is None:
-                    unit.insert(desired)
+                    inserts.append(desired)
                     inserted += 1
                 else:
                     changed = (
                         existing.metadata() != desired.metadata()
                         or existing.sec_presence is not SecPresence.listed
                     )
-                    unit.update(
+                    updates.append(
                         replace(
                             existing,
                             **_metadata_fields(desired),
@@ -410,7 +419,7 @@ class FilingRegistryService:
                         updated += 1
                     else:
                         unchanged += 1
-                unit.upsert_link(
+                link_rows.append(
                     FilingIssuerRow(
                         filing_id=filing_id,
                         issuer_id=issuer_id,
@@ -422,6 +431,9 @@ class FilingRegistryService:
                         first_seen_at=link.first_seen_at if link else now,
                     )
                 )
+            unit.insert_many(inserts)
+            unit.update_many(updates)
+            unit.upsert_links(link_rows)
             self._relink_amendments(unit, issuer_id)
         return FilingUpsertSummary(
             issuer_id=issuer_id,

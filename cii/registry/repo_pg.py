@@ -112,6 +112,16 @@ _SELECT_FILING_FOR_UPDATE = text(
 _SELECT_FILING_BY_ACCESSION = text(
     f"SELECT {_FILING_COLUMNS} FROM cii.filing WHERE accession_number = :accession"
 )
+# Batched reads for the submissions upsert. Rows are locked in filing_id order, so two writers locking the same
+# filings never wait on each other in opposite orders.
+_SELECT_FILINGS = text(
+    f"SELECT {_FILING_COLUMNS} FROM cii.filing WHERE filing_id = ANY(CAST(:ids AS uuid[])) "
+    "ORDER BY filing_id"
+)
+_SELECT_FILINGS_FOR_UPDATE = text(
+    f"SELECT {_FILING_COLUMNS} FROM cii.filing WHERE filing_id = ANY(CAST(:ids AS uuid[])) "
+    "ORDER BY filing_id FOR UPDATE"
+)
 _INSERT_FILING = text(
     "INSERT INTO cii.filing (filing_id, accession_number, form, form_family, is_amendment, "
     "filing_date, report_date, acceptance_datetime_raw, act, file_number, film_number, items, "
@@ -339,6 +349,17 @@ def _filing_row(m: RowMapping) -> FilingRow:
     )
 
 
+def _link_params(link: FilingIssuerRow) -> dict[str, Any]:
+    return {
+        "filing_id": link.filing_id,
+        "issuer_id": link.issuer_id,
+        "cik": link.cik,
+        "evidence": link.evidence.value,
+        "header_filer_ordinal": link.header_filer_ordinal,
+        "first_seen_at": link.first_seen_at,
+    }
+
+
 class _PostgresFilingUnit:
     def __init__(self, connection: Connection) -> None:
         self._c = connection
@@ -377,17 +398,29 @@ class _PostgresFilingUnit:
         ]
 
     def upsert_link(self, link: FilingIssuerRow) -> None:
-        self._c.execute(
-            _UPSERT_LINK,
-            {
-                "filing_id": link.filing_id,
-                "issuer_id": link.issuer_id,
-                "cik": link.cik,
-                "evidence": link.evidence.value,
-                "header_filer_ordinal": link.header_filer_ordinal,
-                "first_seen_at": link.first_seen_at,
-            },
-        )
+        self._c.execute(_UPSERT_LINK, _link_params(link))
+
+    def get_many(
+        self, filing_ids: Sequence[UUID], *, for_update: bool = False
+    ) -> dict[UUID, FilingRow]:
+        if not filing_ids:
+            return {}
+        statement = _SELECT_FILINGS_FOR_UPDATE if for_update else _SELECT_FILINGS
+        rows = self._c.execute(statement, {"ids": list(filing_ids)}).mappings().all()
+        return {row["filing_id"]: _filing_row(row) for row in rows}
+
+    # executemany: psycopg 3 sends the statements in pipeline mode, one network round trip for the batch.
+    def insert_many(self, rows: Sequence[FilingRow]) -> None:
+        if rows:
+            self._c.execute(_INSERT_FILING, [_filing_params(row) for row in rows])
+
+    def update_many(self, rows: Sequence[FilingRow]) -> None:
+        if rows:
+            self._c.execute(_UPDATE_FILING, [_filing_params(row) for row in rows])
+
+    def upsert_links(self, links: Sequence[FilingIssuerRow]) -> None:
+        if links:
+            self._c.execute(_UPSERT_LINK, [_link_params(link) for link in links])
 
     def header_filers(self, filing_ids: Sequence[UUID]) -> list[HeaderFilerRow]:
         if not filing_ids:

@@ -61,7 +61,17 @@ def test_it_runs_only_on_main_in_the_protected_environment_with_read_only_token(
     assert job["if"] == "github.ref == 'refs/heads/main'"
     assert job["environment"] == "production-monitor"
     assert workflow["concurrency"] == {"group": "daily-sec-monitor", "cancel-in-progress": False}
-    assert isinstance(job["timeout-minutes"], int) and job["timeout-minutes"] <= 180
+    # 360 min is GitHub's limit for a hosted job; the monitor's own budget must end well before the timeout.
+    assert isinstance(job["timeout-minutes"], int) and job["timeout-minutes"] <= 360
+
+
+def test_the_time_budget_ends_at_least_30_minutes_before_the_job_timeout() -> None:
+    """When the budget ends the run stops starting issuers and jobs; the margin lets the one in progress finish
+    and the report be written and uploaded before GitHub kills the job."""
+    run = next(step["run"] for step in _job()["steps"] if "cii.cli.daily_monitor" in str(step.get("run", "")))
+    budget = re.search(r"--time-budget-minutes (\d+)", run)
+    assert budget is not None
+    assert int(budget.group(1)) + 30 <= _job()["timeout-minutes"]
 
 
 def test_job_level_env_uses_only_contexts_github_allows_there() -> None:
