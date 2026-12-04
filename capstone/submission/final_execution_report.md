@@ -1,5 +1,18 @@
 # Final execution report: CII capstone (Track B), final release and owner handoff
 
+## Final status — 4 December 2026, 00:30 UTC (06:00 IST)
+
+This section supersedes earlier statements in this file about the repository, the video link and the report.
+
+| Item | Status |
+|---|---|
+| GitHub repository | **Public** (made public by the owner). Checked signed out at 00:26 UTC: the repository page, `technical_report.pdf` and the MP4 all answered HTTP 200; the MP4 downloaded in full (22,628,644 bytes). None of the production credential values appear in the tree, any commit or any commit message (fixed-string search of all refs, 00:27 UTC). Secret scanning and push protection are **disabled**: enabling them is a repository-settings change that this project's automation is refused (HTTP 403), so it is the owner's step. |
+| Demo video (Google Drive) | https://drive.google.com/file/d/1nS0SyOPkPZOVFFDRIvNZ5tNYMi3svPYS/view?usp=sharing: **the owner confirmed it plays in a signed-out window** (4 December 2026). This project's automation cannot reach Google Drive. |
+| Technical report | **FINAL**: `capstone/submission/technical_report.pdf`, 12 A4 pages, built with `build_report.js all --final`. The build checked the repository signed out (HTTP 200) and recorded the owner's signed-out check of the Drive link. No draft banner, no placeholder; 9 clickable links (repository, app, trace dashboard, Drive video, model card, reproducibility guide, submission guide, question book, the report itself). The submission guide (5 pages) and the overview (7 pages) were built in the same final run. |
+| Daily SEC monitor | Approved (ADR-0021) and scheduled for 06:00 IST, but **not operational yet**: the `production-monitor` environment and its 13 secrets are not configured. The approved helper was run on 4 December 2026 and refused at the first GitHub environment call (HTTP 403); nothing was written. Credentials sent in the conversation were not used or stored: they could not help, because the blockers are GitHub's settings API and the database's network reachability, not missing values. |
+| Manual SEC refresh | **Blocked** (the database host does not resolve from the automation). The data remains overdue: last successful check 2026-11-30 00:22 UTC. |
+
+
 **Date:** 2026-12-03, written 22:30 UTC (04:00 IST on 4 December). Section K3 records the first scheduled event once it happens: it is due at 00:30 UTC (06:00 IST) on 4 December.
 
 **Companion files:**
@@ -74,7 +87,7 @@ Written 2026-12-03 23:30 UTC (05:00 IST on 4 December). Everything earlier in th
 
 | File | Path | Status | Purpose |
 |---|---|---|---|
-| Technical report (PDF, 12 pages) | `capstone/submission/technical_report.pdf` | **PARTIAL**: pre-final draft until the Drive link is added | the file to upload; source `capstone/report/technical_report.html`, built by `capstone/report/build_report.js` |
+| Technical report (PDF, 12 pages) | `capstone/submission/technical_report.pdf` | **COMPLETE — VERIFIED**: final build, 4 December 2026 00:30 UTC (*earlier: pre-final draft*) | the file to upload; source `capstone/report/technical_report.html`, built by `capstone/report/build_report.js` |
 | Demonstration video | `capstone/submission/demo/cii_capstone_demo_final.mp4` (presentation copy, 4 December); original `capstone/submission/demo/cii_capstone_demo.mp4` | **COMPLETE — LOCAL ONLY**; Drive link **PROVIDED BY THE OWNER** (4 December 2026; signed-out access is the owner's check) | 9 min 35 s, 1920×1080, SHA-256 `9ec4c6dd…cf74af`, unchanged |
 | Demo evidence and script | `capstone/submission/demo/demo_evidence.md`, `demo_script.md` | **COMPLETE — VERIFIED** | timeline, run ids, known imperfections, exact Drive steps |
 | Model card | `capstone/submission/model_card.md` | **COMPLETE — VERIFIED** | the 15 required topics (index at the top), R01–R12, S01–S07, live probes |
@@ -87,13 +100,13 @@ Written 2026-12-03 23:30 UTC (05:00 IST on 4 December). Everything earlier in th
 | Document change log | `capstone/submission/document_change_log.md` | **COMPLETE — VERIFIED** | what changed in each document, and why |
 | Adversarial results | `capstone/submission/adversarial/` | **COMPLETE — VERIFIED** | offline records of R01–R12 and S01–S07 |
 | Trace dashboard | https://cii-web.onrender.com/traces | **COMPLETE — VERIFIED** | Track B observability, live |
-| Git repository | https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence | **BLOCKED — OWNER ACTION REQUIRED** (contents verified) | private; the visibility switch is the owner's |
+| Git repository | https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence | **COMPLETE — VERIFIED**: public, HTTP 200 signed out (4 December 2026; *earlier: blocked on the owner*) | private; the visibility switch is the owner's |
 | Daily SEC monitor | `.github/workflows/daily-sec-monitor.yml`, `cii/cli/daily_monitor.py`, `docs/operations/` | **PARTIAL**: merged and scheduled; production secrets: owner | 06:00 IST change detection and conditional processing |
 | Secrets helper | `tools/setup_production_monitor_env.py` | **COMPLETE — VERIFIED** (tests; plan mode against Render) | the owner's one-command environment setup |
 
 | Requirement | Status |
 |---|---|
-| 1. Git repository | **BLOCKED — OWNER ACTION REQUIRED** (visibility) |
+| 1. Git repository | **COMPLETE — VERIFIED** (public since 4 December 2026) |
 | 2. Track B dashboard | **COMPLETE — VERIFIED** |
 | 3. Responsible AI / model card | **COMPLETE — VERIFIED** |
 | 4. 12-page technical report | **PARTIAL** (Drive link, then the final build) |
@@ -103,7 +116,7 @@ Written 2026-12-03 23:30 UTC (05:00 IST on 4 December). Everything earlier in th
 
 Only the steps that need the owner's own accounts or decisions:
 
-1. **Make the repository public.** Settings → General → Danger Zone → Change repository visibility → Public; then turn on secret scanning and push protection. Repository settings are refused to this session.
+1. ~~Make the repository public~~: done by the owner on 4 December 2026. Remaining: turn on secret scanning and push protection (Settings → Code security). *As recorded on 3 December:* **Make the repository public.** Settings → General → Danger Zone → Change repository visibility → Public; then turn on secret scanning and push protection. Repository settings are refused to this session.
 2. ~~Upload the demonstration video to Google Drive~~: link provided on 4 December 2026. Remaining: confirm it plays in a signed-out window. *As recorded on 3 December:* **Upload the demonstration video to Google Drive** with Anyone with the link → Viewer, check it in a signed-out window, and send the link (exact steps in `demo/demo_evidence.md`). The report, guide, overview and links file are then updated and rebuilt with `--final`.
 3. **Create the monitor's environment and secrets:** `RENDER_API_KEY=… uv run --locked python tools/setup_production_monitor_env.py --apply`, with `gh` signed in as the repository admin. This needs the owner's GitHub admin rights and a Render API key. The dry run, the limited run, the before/after snapshots and the check of the next scheduled run can follow, and Claude can perform them in a later session.
 4. ~~**Decide on ADR-0021**~~: done; the owner accepted it on 4 December 2026, decisions 4 and 6 included.

@@ -1,5 +1,18 @@
 # Submission guide and evaluator reference
 
+## Final status — 4 December 2026, 00:30 UTC (06:00 IST)
+
+This section supersedes earlier statements in this file about the repository, the video link and the report.
+
+| Item | Status |
+|---|---|
+| GitHub repository | **Public** (made public by the owner). Checked signed out at 00:26 UTC: the repository page, `technical_report.pdf` and the MP4 all answered HTTP 200; the MP4 downloaded in full (22,628,644 bytes). None of the production credential values appear in the tree, any commit or any commit message (fixed-string search of all refs, 00:27 UTC). Secret scanning and push protection are **disabled**: enabling them is a repository-settings change that this project's automation is refused (HTTP 403), so it is the owner's step. |
+| Demo video (Google Drive) | https://drive.google.com/file/d/1nS0SyOPkPZOVFFDRIvNZ5tNYMi3svPYS/view?usp=sharing: **the owner confirmed it plays in a signed-out window** (4 December 2026). This project's automation cannot reach Google Drive. |
+| Technical report | **FINAL**: `capstone/submission/technical_report.pdf`, 12 A4 pages, built with `build_report.js all --final`. The build checked the repository signed out (HTTP 200) and recorded the owner's signed-out check of the Drive link. No draft banner, no placeholder; 9 clickable links (repository, app, trace dashboard, Drive video, model card, reproducibility guide, submission guide, question book, the report itself). The submission guide (5 pages) and the overview (7 pages) were built in the same final run. |
+| Daily SEC monitor | Approved (ADR-0021) and scheduled for 06:00 IST, but **not operational yet**: the `production-monitor` environment and its 13 secrets are not configured. The approved helper was run on 4 December 2026 and refused at the first GitHub environment call (HTTP 403); nothing was written. Credentials sent in the conversation were not used or stored: they could not help, because the blockers are GitHub's settings API and the database's network reachability, not missing values. |
+| Manual SEC refresh | **Blocked** (the database host does not resolve from the automation). The data remains overdue: last successful check 2026-11-30 00:22 UTC. |
+
+
 > **Demo video (Google Drive, provided by the owner on 4 December 2026):** https://drive.google.com/file/d/1nS0SyOPkPZOVFFDRIvNZ5tNYMi3svPYS/view?usp=sharing
 >
 > **Question book:** `question_book.md` lists example questions by category, with live run ids, and shows how questions can be phrased (names, tickers, CIKs, everyday wording). A live check of three paraphrases: 2 answered fully, 1 partly.
@@ -25,7 +38,7 @@ Status labels:
 |---|---|---|
 | Live application | https://cii-web.onrender.com | **Public**: HTTP 200. The first load after an idle period takes about 1 minute. |
 | Trace dashboard | https://cii-web.onrender.com/traces | **Public**: HTTP 200 |
-| Source repository | https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence | **Private**: HTTP 404 when signed out. The release review is clean and the owner switches it to public. |
+| Source repository | https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence | **Public** since 4 December 2026 (HTTP 200 signed out). *Earlier:* **Private**: HTTP 404 when signed out. The release review is clean and the owner switches it to public. |
 | Demonstration video | `capstone/submission/demo/cii_capstone_demo_final.mp4` (presentation copy, title cards restyled 4 December 2026, SHA-256 `e43cc6d4…7f62`); original kept as `cii_capstone_demo.mp4` | Recorded and in the repository on `main`. **Google Drive link: owner upload** (steps in `demo/demo_evidence.md`). |
 | Technical report | `capstone/submission/technical_report.pdf` | 12 pages; the file to upload |
 
@@ -36,7 +49,7 @@ Status labels:
 | 1. Git repository | **BLOCKED — OWNER ACTION REQUIRED** | Contents are complete and verified from a clean checkout of the final commit `59e2b23`: install, lint, types, contracts and the full test suite (6,809 passed). The release review is clean and publication is authorized; evaluators can open it once the owner switches visibility. |
 | 2. Track B dashboard | **COMPLETE — VERIFIED** | Live, with real production traces and an anonymous aggregate; cross-session isolation checked. |
 | 3. Responsible AI | **COMPLETE — VERIFIED** | Model card. The 12 required attacks plus 7 supplementary pass offline, and 11 of 11 live probes were safe. Also on report pages 10–11. |
-| 4. Technical report | **PARTIAL** | The 12-page PDF is built and checked. It is marked PRE-FINAL DRAFT until the Google Drive video link is added. |
+| 4. Technical report | **COMPLETE — VERIFIED** (final build, 4 December 2026; *earlier: PARTIAL*) | The 12-page PDF is built and checked. It is marked PRE-FINAL DRAFT until the Google Drive video link is added. |
 | 5. Demonstration | **COMPLETE — LOCAL ONLY**; public link **BLOCKED — OWNER ACTION REQUIRED** | The MP4 was recorded from the live application and committed. A public link needs the owner's upload. |
 | Additional artifact | **COMPLETE — LOCAL ONLY** | The non-technical overview (7 pages) and this guide, both in the repository. |
 

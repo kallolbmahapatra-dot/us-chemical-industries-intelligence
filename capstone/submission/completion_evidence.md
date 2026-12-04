@@ -1,5 +1,18 @@
 # Completion evidence and matrix: CII capstone (Track B), final release
 
+## Final status — 4 December 2026, 00:30 UTC (06:00 IST)
+
+This section supersedes earlier statements in this file about the repository, the video link and the report.
+
+| Item | Status |
+|---|---|
+| GitHub repository | **Public** (made public by the owner). Checked signed out at 00:26 UTC: the repository page, `technical_report.pdf` and the MP4 all answered HTTP 200; the MP4 downloaded in full (22,628,644 bytes). None of the production credential values appear in the tree, any commit or any commit message (fixed-string search of all refs, 00:27 UTC). Secret scanning and push protection are **disabled**: enabling them is a repository-settings change that this project's automation is refused (HTTP 403), so it is the owner's step. |
+| Demo video (Google Drive) | https://drive.google.com/file/d/1nS0SyOPkPZOVFFDRIvNZ5tNYMi3svPYS/view?usp=sharing: **the owner confirmed it plays in a signed-out window** (4 December 2026). This project's automation cannot reach Google Drive. |
+| Technical report | **FINAL**: `capstone/submission/technical_report.pdf`, 12 A4 pages, built with `build_report.js all --final`. The build checked the repository signed out (HTTP 200) and recorded the owner's signed-out check of the Drive link. No draft banner, no placeholder; 9 clickable links (repository, app, trace dashboard, Drive video, model card, reproducibility guide, submission guide, question book, the report itself). The submission guide (5 pages) and the overview (7 pages) were built in the same final run. |
+| Daily SEC monitor | Approved (ADR-0021) and scheduled for 06:00 IST, but **not operational yet**: the `production-monitor` environment and its 13 secrets are not configured. The approved helper was run on 4 December 2026 and refused at the first GitHub environment call (HTTP 403); nothing was written. Credentials sent in the conversation were not used or stored: they could not help, because the blockers are GitHub's settings API and the database's network reachability, not missing values. |
+| Manual SEC refresh | **Blocked** (the database host does not resolve from the automation). The data remains overdue: last successful check 2026-11-30 00:22 UTC. |
+
+
 **Date:** 2026-12-03, 22:30 UTC. The previous version of this file (state at 18:57 UTC, branch `claude/fervent-hamilton-nwvhfz`) is in git history at commit `6d806a1`.
 
 ## 0. Update — 4 December 2026 (owner addendum: refresh, video, visibility, ADR-0021, report)
@@ -137,7 +150,7 @@ Every one of these runs opened in its trace (`D2_trace.txt`, `P2_trace.txt`). Th
 
 * No availability refresh has run since 2026-11-30, and no answer's overdue notice has disappeared.
 * No daily-monitor run has written to production. The `production-monitor` environment and its secrets do not exist yet.
-* No Google Drive video link exists yet, and the repository is not public yet.
+* *(3 December wording, superseded on 4 December 2026: the repository is public and the Drive link exists.)* No Google Drive video link exists yet, and the repository is not public yet.
 * *(3 December wording; superseded on 4 December 2026, when the owner accepted ADR-0021.)* ADR-0021 is not accepted; it is Proposed with an owner authorization record.
 * Owner approval of ADR-0021 is not evidence of execution: the monitor has not run in production.
 * The 55 unannotated factual evaluation cases are not scored, and answer quality has not been rated by humans.
