@@ -92,10 +92,10 @@ No history was rewritten, no branch was force-pushed and the repository visibili
 - [ ] O4 / O5: decide on the infrastructure identifiers and the IIT endpoint in the current tree.
 - [ ] O6: eye-review the screenshots.
 - [ ] Confirm that the production credentials have never been in the repository (this review found none). As routine hygiene before publication, consider rotating them: the Supabase database passwords, the S3 keys, the Qdrant API key and the IIT keys.
-- [ ] Enable GitHub secret scanning and push protection on the repository. These are free for public repositories.
+- [x] Enable GitHub secret scanning and push protection on the repository. These are free for public repositories. *(Done by the owner; verified enabled on 4 December 2026, §9.)*
 - [ ] Check the branch protection on `main` before inviting outside contributors.
 - [ ] Add a licence file if the code is to be reusable. There is none at present.
-- [ ] Make the repository public. **Only the owner does this**, after the boxes above are ticked.
+- [x] Make the repository public. **Only the owner does this**, after the boxes above are ticked. *(Done by the owner on 4 December 2026, §8.)*
 
 ## 7. Re-run of 2026-12-03, 21:10–21:45 UTC (owner authorized publication after a clean review)
 
@@ -128,4 +128,22 @@ The security and privacy review in §7 remains the evidence supporting the publi
 - The earlier review recommends routine credential rotation. Any credentials pasted into a conversation should be rotated; this is separate from the finding that no production credential value was found in the searched repository history.
 
 **Current verdict:** repository publication is complete. This does not mean all repository-hardening actions are complete. Turn on secret scanning and push protection, review branch protection before inviting contributors, and add a licence if the code is intended for reuse.
+
+## 9. Release closeout check — 4 December 2026, 07:51 UTC
+
+Read from the repository settings API (`GET /repos/kallolbmahapatra-dot/us-chemical-industries-intelligence`, field `security_and_analysis`), read only:
+
+| Setting | State |
+|---|---|
+| Visibility | **public** |
+| Secret scanning | **enabled** |
+| Secret scanning push protection | **enabled** |
+| Secret scanning for non-provider patterns | disabled |
+| Secret scanning validity checks | disabled |
+| Dependabot security updates | disabled (Dependabot alerts are also disabled) |
+| Branch protection on `main` | none configured (`GET …/branches/main/protection`: "Branch not protected") |
+
+This supersedes the statements in §7 and §8 that secret scanning and push protection were disabled: the owner has enabled both. The secret-scanning **alert list** cannot be read by this project's automation (the session's GitHub proxy refuses that API path), so whether GitHub raised any alert after enabling scanning is the owner's check: Security → Secret scanning. CI's own security job (gitleaks over the full history plus the working tree, and `pip-audit`) passed on `main` at `d9add90` (run 47292114305).
+
+Remaining optional hardening, not a submission blocker: Dependabot alerts, branch protection on `main` before inviting contributors, and a licence file if the code is meant for reuse.
 
