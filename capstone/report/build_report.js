@@ -31,6 +31,8 @@ const signedOut = (url) => { try { return execFileSync('curl', ['-s', '-L', '-o'
 // --attest-signed-out=<url>: only when this machine cannot reach a host at all (HTTP 000, e.g. a proxy that blocks
 // drive.google.com) AND a person opened that URL in a signed-out browser window and saw it play. The build then
 // prints that this link was checked by a person, not by the build. A reachable URL that is not open is never overridden.
+const REPO_PUBLIC = (() => { const [code, landed = ''] = signedOut(REPO).split(' '); return code === '200' && !/github\.com\/login/.test(landed); })();
+console.log(`repository signed out: ${REPO_PUBLIC ? 'public (HTTP 200)' : 'not public'}`);
 const ATTESTED = argv.filter((a) => a.startsWith('--attest-signed-out=')).map((a) => a.slice('--attest-signed-out='.length));
 if (FINAL) {
   for (const url of [REPO, VIDEO]) {
@@ -56,13 +58,20 @@ if (!pages) { console.error(`unknown document ${name}`); process.exit(2); }
   const page = await browser.newPage();
   await page.goto('file://' + src, { waitUntil: 'networkidle' });
   await page.evaluate(() => document.fonts.ready);
-  await page.evaluate((url) => {
-    document.querySelectorAll(url ? '.draft-only' : '.final-only').forEach((e) => e.remove());
+  // Three independent states, so no wording outruns the evidence:
+  //   draft-only / final-only     the document's status: final only with --final, which checks both links signed out;
+  //   video-pending / video-ready whether links.json holds the owner's Drive link;
+  //   repo-private / repo-public  whether THIS build saw the repository open signed out (HTTP 200, no login page).
+  await page.evaluate(({ url, repoPublic, final }) => {
+    const drop = (sel) => document.querySelectorAll(sel).forEach((e) => e.remove());
+    drop(final ? '.draft-only' : '.final-only');
+    drop(url ? '.video-pending' : '.video-ready');
+    drop(repoPublic ? '.repo-private' : '.repo-public');
     document.querySelectorAll('[data-link="demo-video"]').forEach((e) => {
       if (!url) return;
       const a = document.createElement('a'); a.href = url; a.textContent = url; e.replaceChildren(a);
     });
-  }, VIDEO);
+  }, { url: VIDEO, repoPublic: REPO_PUBLIC, final: FINAL });
   await page.evaluate(() => document.fonts.ready);
   const overflow = await page.evaluate(() => [...document.querySelectorAll('.page')].map((p, i) => ({
     page: i + 1, over: Math.max(0, p.querySelector('.content') ? p.querySelector('.content').scrollHeight - p.querySelector('.content').clientHeight : 0),
@@ -82,7 +91,7 @@ if (!pages) { console.error(`unknown document ${name}`); process.exit(2); }
   fs.rmSync(previews, { recursive: true, force: true });
   fs.mkdirSync(previews, { recursive: true });
   execFileSync('pdftoppm', ['-r', '60', '-png', out, path.join(previews, 'page')]);
-  console.log(JSON.stringify({ pdf: path.relative(process.cwd(), out), pages: count, expected: pages, ok, draft: !VIDEO,
+  console.log(JSON.stringify({ pdf: path.relative(process.cwd(), out), pages: count, expected: pages, ok, draft: !FINAL, video_link: Boolean(VIDEO), repo_public: REPO_PUBLIC,
     previews: path.relative(process.cwd(), previews) }));
   return ok;
 }

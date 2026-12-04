@@ -22,7 +22,8 @@ Written 2026-12-03 23:30 UTC (05:00 IST on 4 December). Everything earlier in th
 | ADR-0021 | **ACCEPTED — OWNER APPROVED** (authorization date 4 December 2026). Decision by decision: 1 safe with documented conditions; 2 safe with documented conditions (environment not configured yet); 3 consistent; 4 **conflicts with the sealed G §6 corpus plan** (latest original 10-K only; owner-accepted, impact documented); 5 safe with documented conditions (the serving corpus grows instead of staying frozen); 6 safe with documented conditions (naming differs from G §11); 7 consistent. Record: `docs/decisions/ADR-0021-daily-sec-monitor-20261203.md`. |
 | Daily SEC monitor tests | 83 passed locally (48 scenario tests, 13 workflow checks, 7 helper tests, the availability-only refresh tests, CI workflow checks); the 4 PostgreSQL lock tests run in CI (no local database in this container). actionlint: all workflows clean. CI on the final commit is recorded in the pull request that carries this update. |
 | Question book and paraphrase check | `capstone/submission/question_book.md`, linked from the report (page 12). Live check of three paraphrases of one question on the deployed revision: 2 fully answered, 1 partial ("sales" not read as revenue); no figure invented; runs `31b89930…`, `007b9bba…`, `4473b121…` (`docs/verification/final_execution_20261203/live_paraphrase/`). |
-| Technical report | `capstone/submission/technical_report.pdf`, 12 A4 pages, still a **PRE-FINAL DRAFT**: no verified accessible video link exists (no Drive link, and the repository is private, so the repository copy does not open signed out). |
+| Demo video Drive link (4 December 2026, 00:00 UTC) | Google Drive link provided by the owner on 4 December 2026: https://drive.google.com/file/d/1nS0SyOPkPZOVFFDRIvNZ5tNYMi3svPYS/view?usp=sharing (the presentation copy). It could not be opened from this project's automation, which cannot reach Google Drive, so its signed-out access is the owner's check. The report, guide and overview were rebuilt with it (12, 5 and 7 pages). The report still carries the PRE-FINAL DRAFT banner because the repository is private. The final build (`--final`) checks both links signed out and refuses while the repository returns 404. The builder now keeps three separate states (document status, video link, repository visibility), so adding the video link can no longer make the report call the repository public. |
+| Technical report | `capstone/submission/technical_report.pdf`, 12 A4 pages, still a **PRE-FINAL DRAFT**: the Drive link is now included (provided by the owner), but the repository is private, so the final build cannot run. *(At 23:30 UTC on 3 December there was no Drive link either.)* |
 
 **Status (4 December 2026, ADR-0021 accepted, owner approved):** The project owner has approved proceeding with ADR-0021 and the daily SEC monitoring implementation. The monitoring workflow is included in the application repository and configured for daily execution at 06:00 IST. Its implementation and automated test coverage have been validated through the recorded CI results. Production execution evidence, including the first successful scheduled run and issuer processing results, is recorded separately as operational evidence.
 
@@ -74,7 +75,7 @@ Written 2026-12-03 23:30 UTC (05:00 IST on 4 December). Everything earlier in th
 | File | Path | Status | Purpose |
 |---|---|---|---|
 | Technical report (PDF, 12 pages) | `capstone/submission/technical_report.pdf` | **PARTIAL**: pre-final draft until the Drive link is added | the file to upload; source `capstone/report/technical_report.html`, built by `capstone/report/build_report.js` |
-| Demonstration video | `capstone/submission/demo/cii_capstone_demo_final.mp4` (presentation copy, 4 December); original `capstone/submission/demo/cii_capstone_demo.mp4` | **COMPLETE — LOCAL ONLY**; Drive link **BLOCKED — OWNER ACTION REQUIRED** | 9 min 35 s, 1920×1080, SHA-256 `9ec4c6dd…cf74af`, unchanged |
+| Demonstration video | `capstone/submission/demo/cii_capstone_demo_final.mp4` (presentation copy, 4 December); original `capstone/submission/demo/cii_capstone_demo.mp4` | **COMPLETE — LOCAL ONLY**; Drive link **PROVIDED BY THE OWNER** (4 December 2026; signed-out access is the owner's check) | 9 min 35 s, 1920×1080, SHA-256 `9ec4c6dd…cf74af`, unchanged |
 | Demo evidence and script | `capstone/submission/demo/demo_evidence.md`, `demo_script.md` | **COMPLETE — VERIFIED** | timeline, run ids, known imperfections, exact Drive steps |
 | Model card | `capstone/submission/model_card.md` | **COMPLETE — VERIFIED** | the 15 required topics (index at the top), R01–R12, S01–S07, live probes |
 | Reproducibility guide | `capstone/submission/reproducibility.md` | **COMPLETE — VERIFIED** | install, verify, run, deploy, monitor; clean clone of `59e2b23` |
@@ -96,14 +97,14 @@ Written 2026-12-03 23:30 UTC (05:00 IST on 4 December). Everything earlier in th
 | 2. Track B dashboard | **COMPLETE — VERIFIED** |
 | 3. Responsible AI / model card | **COMPLETE — VERIFIED** |
 | 4. 12-page technical report | **PARTIAL** (Drive link, then the final build) |
-| 5. Demonstration video | **COMPLETE — LOCAL ONLY**; public link **BLOCKED — OWNER ACTION REQUIRED** |
+| 5. Demonstration video | **COMPLETE — LOCAL ONLY**; Google Drive link **PROVIDED BY THE OWNER** (4 December 2026; signed-out access is the owner's check) |
 
 ## K5. Remaining owner actions
 
 Only the steps that need the owner's own accounts or decisions:
 
 1. **Make the repository public.** Settings → General → Danger Zone → Change repository visibility → Public; then turn on secret scanning and push protection. Repository settings are refused to this session.
-2. **Upload the demonstration video to Google Drive** with Anyone with the link → Viewer, check it in a signed-out window, and send the link (exact steps in `demo/demo_evidence.md`). The report, guide, overview and links file are then updated and rebuilt with `--final`.
+2. ~~Upload the demonstration video to Google Drive~~: link provided on 4 December 2026. Remaining: confirm it plays in a signed-out window. *As recorded on 3 December:* **Upload the demonstration video to Google Drive** with Anyone with the link → Viewer, check it in a signed-out window, and send the link (exact steps in `demo/demo_evidence.md`). The report, guide, overview and links file are then updated and rebuilt with `--final`.
 3. **Create the monitor's environment and secrets:** `RENDER_API_KEY=… uv run --locked python tools/setup_production_monitor_env.py --apply`, with `gh` signed in as the repository admin. This needs the owner's GitHub admin rights and a Render API key. The dry run, the limited run, the before/after snapshots and the check of the next scheduled run can follow, and Claude can perform them in a later session.
 4. ~~**Decide on ADR-0021**~~: done; the owner accepted it on 4 December 2026, decisions 4 and 6 included.
 5. **Upload `technical_report.pdf`** to the capstone portal after the final build. Add a full name or enrolment number on page 1 if the programme requires it.

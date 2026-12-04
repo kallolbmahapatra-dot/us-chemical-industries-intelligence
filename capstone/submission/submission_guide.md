@@ -1,5 +1,7 @@
 # Submission guide and evaluator reference
 
+> **Demo video (Google Drive, provided by the owner on 4 December 2026):** https://drive.google.com/file/d/1nS0SyOPkPZOVFFDRIvNZ5tNYMi3svPYS/view?usp=sharing
+>
 > **Question book:** `question_book.md` lists example questions by category, with live run ids, and shows how questions can be phrased (names, tickers, CIKs, everyday wording). A live check of three paraphrases: 2 answered fully, 1 partly.
 >
 > **Update, 4 December 2026 (05:00 IST):** ADR-0021 is accepted (owner approved). The daily SEC monitor is approved and scheduled for 06:00 IST, but **not yet operational**: its GitHub environment and 13 secrets are not configured, and no successful production run has happened. The manual availability refresh is **blocked** (this project's automation cannot reach the production database), and the data is still overdue (last successful check 2026-11-30 00:22 UTC). The repository is still **private** and no Google Drive video link exists, so the technical report remains a **pre-final draft**. Details: `final_execution_report.md`, section "Update — 4 December 2026".

@@ -1,4 +1,4 @@
 {
   "_comment": "Final public links used by build_report.js. Set demo_video_url to the owner's Google Drive link (Anyone with the link: Viewer), then run: node capstone/report/build_report.js all --final",
-  "demo_video_url": ""
+  "demo_video_url": "https://drive.google.com/file/d/1nS0SyOPkPZOVFFDRIvNZ5tNYMi3svPYS/view?usp=sharing"
 }
