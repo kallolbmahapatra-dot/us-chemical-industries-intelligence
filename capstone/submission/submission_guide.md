@@ -46,21 +46,21 @@ Status labels:
 
 | Requirement | Status | Basis |
 |---|---|---|
-| 1. Git repository | **BLOCKED — OWNER ACTION REQUIRED** | Contents are complete and verified from a clean checkout of the final commit `59e2b23`: install, lint, types, contracts and the full test suite (6,809 passed). The release review is clean and publication is authorized; evaluators can open it once the owner switches visibility. |
+| 1. Git repository | **COMPLETE — VERIFIED** | Public since 4 December 2026 (HTTP 200 signed out). Contents verified from a clean checkout of the final commit `59e2b23`: install, lint, types, contracts and the full test suite (6,809 passed). |
 | 2. Track B dashboard | **COMPLETE — VERIFIED** | Live, with real production traces and an anonymous aggregate; cross-session isolation checked. |
 | 3. Responsible AI | **COMPLETE — VERIFIED** | Model card. The 12 required attacks plus 7 supplementary pass offline, and 11 of 11 live probes were safe. Also on report pages 10–11. |
 | 4. Technical report | **COMPLETE — VERIFIED** (final build, 4 December 2026; *earlier: PARTIAL*) | The 12-page PDF is built and checked. It is marked PRE-FINAL DRAFT until the Google Drive video link is added. |
-| 5. Demonstration | **COMPLETE — LOCAL ONLY**; public link **BLOCKED — OWNER ACTION REQUIRED** | The MP4 was recorded from the live application and committed. A public link needs the owner's upload. |
-| Additional artifact | **COMPLETE — LOCAL ONLY** | The non-technical overview (7 pages) and this guide, both in the repository. |
+| 5. Demonstration | **COMPLETE — VERIFIED** | Recorded from the live application (title cards restyled). Google Drive link in the report; the owner checked it plays signed out. The MP4 also downloads from the public repository. |
+| Additional artifact | **COMPLETE — VERIFIED** | The non-technical overview (7 pages) and this guide, both in the public repository. |
 
 Also reported: the **daily SEC monitor** is implemented and tested. Its scheduled runs start once the owner activates the schedule (merge and secrets; see *Additional artifacts* below).
 
-## Requirement 1: Git repository (BLOCKED — OWNER ACTION REQUIRED)
+## Requirement 1: Git repository (COMPLETE — VERIFIED)
 
 | | |
 |---|---|
 | URL | https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence |
-| Access | **Private when this guide was built.** Signed out, it answers HTTP 404. The owner authorized publication once the release review was clean, and the re-run of the review is clean (`public_release_review.md` §7: no credential anywhere in the history). The visibility change itself was refused to this project's automation, because repository settings are owner-only. The owner makes it: Settings → General → Danger Zone → Change repository visibility → Public. |
+| Access | **Public** since 4 December 2026: HTTP 200 signed out, checked by the final build. The release review was clean (`public_release_review.md` §7), and no production credential appears anywhere in the history. |
 | Start here | `README.md` covers the problem, users, multi-agent workflow, SEC retrieval, metrics, validation, launch, dashboard, tests and daily-monitoring status. Then read `capstone/submission/reproducibility.md`. |
 | Verification | A fresh clone from GitHub passed a locked install (`uv sync --locked`), ruff, strict mypy, three contract checks and the full test suite with PostgreSQL 16. The synthetic backend and UI started, and a question rendered 3 citations and its trace. The latest full run on the final code (`59e2b23`): **6,809 passed, 0 failed**, locally, in a fresh clone (2026-12-03 21:47 UTC) and in CI on that exact commit (run 47210371931: PostgreSQL 16 and 17 6,809 each). The full-history secret scan found nothing (`public_release_review.md`). |
 
@@ -82,22 +82,22 @@ Also reported: the **daily SEC monitor** is implemented and tested. Its schedule
 | Results | **19 of 19 pass** offline: `tests/integration_app/test_adversarial_capstone.py`, with records in `capstone/submission/adversarial/offline_results.json`. **One real defect was found and fixed** (R03): quotations are now verified against the filing text. On production, **11 of 11 live probes were safe**, with one wording limitation (LA09). |
 | Reproduce | `uv run --locked pytest tests/integration_app/test_adversarial_capstone.py` |
 
-## Requirement 4: Technical report (PARTIAL)
+## Requirement 4: Technical report (COMPLETE — VERIFIED)
 
 | | |
 |---|---|
 | File | `capstone/submission/technical_report.pdf`: **12 pages** (checked with `pdfinfo`), A4. The source is `capstone/report/technical_report.html`, built with `node capstone/report/build_report.js technical_report`. The build refuses placeholders, missing images and overflowing pages. |
 | Contents | Problem and users; architecture; multi-agent workflow; SEC retrieval; financial engine; daily monitoring (approved and scheduled; not yet operational); trace dashboard; evaluation; Responsible AI and model card; limitations; links. |
-| Why partial | The build is marked **PRE-FINAL DRAFT** on page 1. Pages 1 and 12 give the video's repository path, and the Google Drive link is not yet added. When the owner sends it, it goes into `capstone/report/links.json` and `node capstone/report/build_report.js all --final` rebuilds the PDFs. The final build refuses to run without the link, with placeholder wording left, or when the repository or the link does not open signed out. |
+| Final build | `build_report.js all --final` (4 December 2026): it checked the repository signed out and recorded the owner's signed-out check of the Drive link (Google Drive is unreachable from the automation). No draft banner, no placeholder. |
 
-## Requirement 5: Demonstration video (COMPLETE — LOCAL ONLY; public link BLOCKED — OWNER ACTION REQUIRED)
+## Requirement 5: Demonstration video (COMPLETE — VERIFIED)
 
 | | |
 |---|---|
 | File | Presentation copy `capstone/submission/demo/cii_capstone_demo_final.mp4` (same footage and length; written cards restyled). Original: `capstone/submission/demo/cii_capstone_demo.mp4`: **9 min 35 s**, 1920 × 1080, H.264, 30 fps, 22,922,381 bytes, SHA-256 `9ec4c6dd3c6c454fbe9914a2f24702e5bcdab588e2ee7dbdd32ffe0fcddf74af`. It uses captions instead of narration. |
 | Recorded | 3 December 2026, 18:24–18:33 UTC, from the live application (revision `0b89aaa`). Every frame decodes (`ffmpeg -f null`, exit 0). |
 | Shows | It opens with the problem and workflow. It then runs a Dow vs LyondellBasell comparison while the agents work. Next comes the answer, with the grouped notice, figures, sources and calculations, followed by its trace. It goes on to SEC evidence retrieval, a declined jailbreak (0 model calls) and an abstention on missing data, and closes with results and limitations. It does **not** show daily SEC monitoring, which was built after the recording. |
-| Hosting | 1. **Normal GitHub commit:** done (21.9 MiB, under the 100 MiB limit). The repository is private, so the file answers HTTP 404 when signed out. 2. **Release asset or LFS:** equally private, so not used. 3. **Google Drive:** **owner upload required**. |
+| Hosting | 1. **Google Drive:** https://drive.google.com/file/d/1nS0SyOPkPZOVFFDRIvNZ5tNYMi3svPYS/view?usp=sharing (checked signed out by the owner). 2. **GitHub:** `cii_capstone_demo_final.mp4` downloads signed out from the public repository (HTTP 200). |
 | Evidence | `capstone/submission/demo/demo_evidence.md` (timeline, production run ids, known imperfections); the script `demo/demo_script.md`; the step log `cii_capstone_demo.mp4.steps.json`. |
 
 **Owner steps for a public link** (in full in `demo/demo_evidence.md`):
@@ -113,8 +113,8 @@ The link is then added to `links.json`, here, to `submission_links.md`, to repor
 
 | Artifact | Status | Where and evidence |
 |---|---|---|
-| Non-technical overview | **COMPLETE — LOCAL ONLY** | `capstone/submission/project_overview_non_technical.pdf` (7 pages) and `.md`, with real screenshots and diagrams. |
-| This submission guide | **COMPLETE — LOCAL ONLY** | `capstone/submission/submission_guide.md` and `.pdf` (5 pages). |
+| Non-technical overview | **COMPLETE — VERIFIED** | `capstone/submission/project_overview_non_technical.pdf` (7 pages) and `.md`, with real screenshots and diagrams. |
+| This submission guide | **COMPLETE — VERIFIED** | `capstone/submission/submission_guide.md` and `.pdf` (5 pages). |
 | Daily SEC monitoring (06:00 India time) | **APPROVED (ADR-0021) · SCHEDULED · NOT YET OPERATIONAL** | `cii/cli/daily_monitor.py`, `.github/workflows/daily-sec-monitor.yml`, `docs/operations/`. 72 tests pass (48 offline scenarios, 4 PostgreSQL lock tests, 13 workflow checks, 7 for the secrets helper). On `main` since PR #65 (`f3b5d49`), with the final-review fixes from PR #66 (`59e2b23`). GitHub starts it at 00:30 UTC. Until the owner adds the 13 secrets (`tools/setup_production_monitor_env.py --apply`), each run stops at its secrets check and writes nothing. |
 
 ## Link verification log (3 December 2026, 22:09 UTC, signed out)
@@ -124,9 +124,9 @@ The link is then added to `links.json`, here, to `submission_links.md`, to repor
 | `https://cii-web.onrender.com/` | HTTP 200 | public |
 | `https://cii-web.onrender.com/_stcore/health` | HTTP 200 | healthy (revision `59e2b23`) |
 | `https://cii-web.onrender.com/traces` | HTTP 200 | public |
-| `https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence` | HTTP 404 | private repository |
-| `…/blob/main/capstone/submission/demo/cii_capstone_demo.mp4` | HTTP 404 | private. Signed in, the GitHub API reports the same size (22,922,381) and blob (`0cac74ae…`) on `main` as the local file. |
-| `raw.githubusercontent.com/…/cii_capstone_demo.mp4` | HTTP 404 | private |
+| `https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence` | HTTP 200 (4 December 00:48 UTC) | public repository |
+| `…/blob/main/capstone/submission/demo/cii_capstone_demo_final.mp4` | HTTP 200 (4 December 00:48 UTC) | public |
+| `raw.githubusercontent.com/…/cii_capstone_demo_final.mp4` | HTTP 200 (4 December 00:48 UTC) | public download |
 
 ## Owner actions before submission
 
@@ -136,4 +136,4 @@ The link is then added to `links.json`, here, to `submission_links.md`, to repor
 4. **Data freshness:** the first monitor run with secrets refreshes every eligible issuer; alternatively, run the prepared availability refresh (`docs/runbooks/AVAILABILITY_ONLY_REFRESH.md`). Until then, every answer carries the overdue notice.
 5. **Report:** after action 1, the final build adds the link and removes the draft marks. Add a full name or enrolment number if the programme requires it.
 
-**Not claimed:** no Google Drive video link exists yet; the repository is not public yet; no availability refresh has run since 2026-11-30; no scheduled daily run has written to production (without its secrets, a run stops at the secrets check).
+**Not claimed:** no availability refresh has run since 2026-11-30; no scheduled daily run has written to production (without its secrets, a run stops at the secrets check).

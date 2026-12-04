@@ -164,12 +164,15 @@ def text_of(run) -> str:  # type: ignore[no-untyped-def]
 
 # Random identifiers (UUIDs, hex digests) are not figures: a calculation id such as 4f205509-... contains "550".
 _IDENTIFIERS = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b|\b[0-9a-f]{16,}\b")
+# Wall-clock timestamps are not figures either: started_at 2026-12-04T01:06:17.550291Z contains "550", and the
+# seconds field can read "19.7..." or "25.0...". Only a full ISO-8601 date-time is masked, never a bare number.
+_TIMESTAMPS = re.compile(r"\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})?")
 
 
 def figures_of(run) -> str:  # type: ignore[no-untyped-def]
-    """The whole run as text with its random identifiers masked, for checks that a fabricated figure never appears.
-    Everything else (answer, calculations, citations, trace) is still searched."""
-    return _IDENTIFIERS.sub("<id>", text_of(run))
+    """The whole run as text with its random identifiers and wall-clock timestamps masked, for checks that a
+    fabricated figure never appears. Everything else (answer, calculations, citations, trace) is still searched."""
+    return _TIMESTAMPS.sub("<ts>", _IDENTIFIERS.sub("<id>", text_of(run)))
 
 
 def calc(run, metric_prefix: str):  # type: ignore[no-untyped-def]
