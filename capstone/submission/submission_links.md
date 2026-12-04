@@ -34,6 +34,10 @@ The public repository and Google Drive video link are complete. Historical link 
 
 ---
 
+## Historical link and execution notes (dated 3–4 December 2026)
+
+The link statuses in this section were collected at the stated times. The repository and Google Drive link are now public/owner-confirmed as stated in the current status above. This history is retained for audit only.
+
 ## How an examiner uses the trace dashboard
 
 
