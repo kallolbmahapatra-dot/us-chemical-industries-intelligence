@@ -87,7 +87,7 @@ Written 2026-12-03 23:30 UTC (05:00 IST on 4 December). Everything earlier in th
 
 | File | Path | Status | Purpose |
 |---|---|---|---|
-| Technical report (PDF, 12 pages) | `capstone/submission/technical_report.pdf` | **COMPLETE — VERIFIED**: final build, 4 December 2026 00:30 UTC (*earlier: pre-final draft*) | the file to upload; source `capstone/report/technical_report.html`, built by `capstone/report/build_report.js` |
+| Technical report (PDF, 12 pages) | `capstone/submission/technical_report.pdf` | **COMPLETE — VERIFIED**: final build, 4 December 2026 00:30 UTC (*earlier: previous draft*) | the file to upload; source `capstone/report/technical_report.html`, built by `capstone/report/build_report.js` |
 | Demonstration video | `capstone/submission/demo/cii_capstone_demo_final.mp4` (presentation copy, 4 December); original `capstone/submission/demo/cii_capstone_demo.mp4` | **COMPLETE — VERIFIED**: presentation copy available from the public repository; Drive link owner-confirmed to play signed out | 9 min 35 s, 1920×1080; presentation-copy SHA-256 recorded in `submission_links.md`; original preserved |
 | Demo evidence and script | `capstone/submission/demo/demo_evidence.md`, `demo_script.md` | **COMPLETE — VERIFIED** | timeline, run ids, known imperfections, exact Drive steps |
 | Model card | `capstone/submission/model_card.md` | **COMPLETE — VERIFIED** | the 15 required topics (index at the top), R01–R12, S01–S07, live probes |
