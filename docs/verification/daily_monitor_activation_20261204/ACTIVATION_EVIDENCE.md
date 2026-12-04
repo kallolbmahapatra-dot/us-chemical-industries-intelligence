@@ -300,3 +300,7 @@ On `d9add90`, issuers of similar size whose snapshot was projected took 159–16
 | Qdrant, directly | Not queried (no credentials in this automation). The database's index tables are unchanged and no index build ran |
 
 A follow-up check is scheduled for 5 December 01:15 UTC. It reads the Actions API for a `schedule` run and records its id, commit, start and outcome. It will not dispatch a manual run to stand in for the scheduled one.
+
+## 10. Documents and PDFs
+
+The status documents and the three submission PDFs were updated from this evidence on 4 December 2026. The rebuilt PDFs' SHA-256 values are in `capstone/submission/document_change_log.md` ("Rebuilt PDFs and their SHA-256"). The sealed root `SHA256SUMS.json` is unchanged.

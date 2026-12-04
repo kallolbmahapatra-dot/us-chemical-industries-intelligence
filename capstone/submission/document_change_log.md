@@ -120,3 +120,17 @@ The owner configured the `production-monitor` environment and its 13 secrets, an
 | `tools/ui_browser_check.js` | Waits for the Scope & filters popover's loading placeholders to go before looking for the company picker; the check itself is unchanged | §8.3 |
 
 **Classification used:** implemented and tested (CI 5 of 5 on `main` at `b71d938`); limited-scope validation succeeded (owner dry and limited runs); full production execution succeeded once (run 47299479987, 107 of 107 issuers); PR #78 exercised in production by a limited run (47328539756, one issuer), not yet at scale; scheduled execution not evidenced (no `schedule` run); recurring reliability not established.
+
+### Rebuilt PDFs and their SHA-256 (4 December 2026, 12:05 UTC)
+
+Built with `node capstone/report/build_report.js all --final --attest-signed-out=<Drive link>`. The build checked the repository signed out (HTTP 200), recorded the owner's signed-out check of the Drive link, refused overflow and placeholders, and checked page counts. These hashes are recorded here, not in the sealed `SHA256SUMS.json`, which is unchanged.
+
+| File | Pages | Bytes | SHA-256 | Previous SHA-256 (build of 4 December 00:49 UTC) |
+|---|---:|---:|---|---|
+| `capstone/submission/technical_report.pdf` | 12 | 1,864,824 | `2a3acfed4ed3f46e4ac67e5d8b14fc10ee6d801b7e12aab8d021ed316fdb5f27` | `dfdbaec1511a08cb937a453a8ddad5c3ca01bacb22ad26b405744c641ac104bc` |
+| `capstone/submission/project_overview_non_technical.pdf` | 7 | 870,616 | `50297146943e8427f816edd545abe2019f42fbf2744fbcdbb8a53fbaae33e8fc` | `33943083d905954445ee22c13f9c6f09d7b75fb4bcba61bde8fe520f0669313c` |
+| `capstone/submission/submission_guide.pdf` | 5 | 1,397,212 | `13e0d16e4c5858861a8f6e4aeaecbbcd7442605ebd80ec7254fd7786d2ee987e` | `d4f20e1e6bab00c2cf77865ac79d6c00959e075c6571ad4394dd95add6d5d8eb` |
+
+Unchanged: `demo/cii_capstone_demo.mp4` `9ec4c6dd3c6c454fbe9914a2f24702e5bcdab588e2ee7dbdd32ffe0fcddf74af` (original) and `demo/cii_capstone_demo_final.mp4` `e43cc6d4ffcf634019c284f924e88f91234d6049bfc441e6ac69e66efc557f62` (presentation copy).
+
+**Independent review.** A separate reviewer examined every rendered page of the first rebuild and listed stale sentences and layout faults, which were corrected as described above. Its second pass found all 16 items resolved and no new overflow, clipping or overlap. Two last wording items it raised were also fixed before this final build: the Company Facts condition (an operator may request reprojection), and "final commit/code" (now "deployed", since `main` has moved to `b71d938`).

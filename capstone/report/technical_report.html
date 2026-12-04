@@ -227,7 +227,7 @@ a { color: #1d5bbf; text-decoration: none; }
   <ul>
     <li><b>Monitoring:</b> each eligible issuer's submissions are fetched from SEC (HTTP 200 observed in the run), then evaluated with the approved availability rules. A failed check records nothing successful, so the overdue notice stays.</li>
     <li><b>Change detection</b> uses content-addressed artifacts and accessions, not timestamps alone: new filings, amendments, a new latest 10-K, changed Company Facts, tier changes.</li>
-    <li><b>Conditional operations,</b> all through existing components. Company Facts are projected only for a snapshot that has not delivered facts yet. A new latest original 10-K is ingested and then incrementally indexed by the existing job chain, under idempotency keys, and a retrieval check confirms it is searchable. 10-Qs, 8-Ks and amendments are reported, not ingested.</li>
+    <li><b>Conditional operations,</b> all through existing components. Company Facts are projected only for an undelivered snapshot or on operator request. A new latest original 10-K is ingested and then incrementally indexed by the existing job chain, under idempotency keys, and a retrieval check confirms it is searchable. 10-Qs, 8-Ks and amendments are reported, not ingested.</li>
     <li><b>Reliability:</b> one run at a time (a never-due lock row leased by id); failed days rerun; only the monitor's own jobs run; daily retries; the day is judged by the stored state, so the status is an honest succeeded / partial / failed.</li>
   </ul>
   <p><b>Status (4 Dec 2026):</b> ADR-0021 accepted; environment <span class="mono">production-monitor</span> and its 13 secrets configured. Manual run 47299479987: 107/107 issuers, 0 failed, 154.5 min, all writes in the declared set. <b>No scheduled run yet.</b> A final review's three false-success paths were fixed, each with a failing-first test.</p>
@@ -388,7 +388,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <tr><td>Real backend, synthetic providers</td><td><span class="mono">python tools/dev_synthetic_backend.py --port 8000</span>, then the UI with <span class="mono">CII_UI_API_MODE=live</span></td></tr>
     <tr><td>Docker demo</td><td><span class="mono">docker compose --profile demo up --build demo-api demo-ui</span></td></tr>
   </table>
-  <p><b>Verified clean checkout</b> (2026-12-03, 21:47 UTC). A fresh clone from GitHub at the final commit <span class="mono">59e2b23</span> passed the locked install, ruff, strict mypy (253 files), all three contract checks and <b>6,809 tests with PostgreSQL 16, 0 failures</b>. An earlier clean clone (at <span class="mono">0b89aaa</span>) started the synthetic backend and the UI. A sample question completed with 3 rendered citations, and its trace rendered in the dashboard with no exception or console error. Production needs the provider credentials listed in <span class="mono">.env.example</span>: IIT keys and CA bundle, Qdrant, Supabase and an SEC contact.</p>
+  <p><b>Verified clean checkout</b> (2026-12-03, 21:47 UTC). A fresh clone from GitHub at the deployed commit <span class="mono">59e2b23</span> passed the locked install, ruff, strict mypy (253 files), all three contract checks and <b>6,809 tests with PostgreSQL 16, 0 failures</b>. An earlier clean clone (at <span class="mono">0b89aaa</span>) started the synthetic backend and the UI. A sample question completed with 3 rendered citations, and its trace rendered in the dashboard with no exception or console error. Production needs the provider credentials listed in <span class="mono">.env.example</span>: IIT keys and CA bundle, Qdrant, Supabase and an SEC contact.</p>
   <h3>Continuous integration</h3>
   <p>GitHub Actions <span class="mono">python-ci.yml</span> runs five jobs:</p>
   <ul>
@@ -574,7 +574,7 @@ a { color: #1d5bbf; text-decoration: none; }
   <p>Over-reliance on answers as advice is mitigated by the advisory gate, disclaimers and advice refusals. Stale data presented as current is mitigated by the notice, which is never hidden. Provider availability (IIT endpoints, free tiers) is handled by precise errors and retries. Privacy is protected by redacted storage, session-scoped traces and anonymous aggregates.</p>
   <h3>Future improvements</h3>
   <ol>
-    <li>Confirm the daily monitor's scheduled runs and track their run time on GitHub runners (154.5 min for 107 issuers on 4 December).</li>
+    <li>Confirm the daily monitor's scheduled runs and track their run time on GitHub runners (154.5 min for 107 issuers on 4&nbsp;December).</li>
     <li>Index 10-Q and earlier 10-K narrative text.</li>
     <li>Human-rated answer quality and annotation of the remaining 55 gold answers.</li>
     <li>Retrieval recall metrics.</li>
