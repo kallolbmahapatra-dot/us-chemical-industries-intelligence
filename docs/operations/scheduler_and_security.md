@@ -85,7 +85,7 @@ The plan was run in this session against the live Render service: all 13 names "
 * the job runs only on `main`, in the protected environment;
 * `permissions: contents: read`;
 * `concurrency: daily-sec-monitor`;
-* `timeout-minutes: 150`.
+* `timeout-minutes: 345`, with the monitor's own time budget (300 minutes) at least 30 minutes below it.
 
 How secrets are handled:
 * Secrets are **never set at job level**. Only two steps receive them: the step that writes the CA bundles (the two `*_PEM` secrets) and the step that runs the monitor.

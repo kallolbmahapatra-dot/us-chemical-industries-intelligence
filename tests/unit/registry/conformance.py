@@ -14,7 +14,7 @@ import gzip
 import hashlib
 import io
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -262,6 +262,38 @@ class RegistryConformance:
         summary = self.upsert(doc=submissions(edit=edit))
         assert (summary.updated, summary.unchanged) == (1, 5)
         assert self.filings.get_filing(ACC_10Q).primary_doc_description == "QUARTERLY REPORT"
+
+    def test_one_upsert_inserts_new_filings_and_refreshes_known_ones(self) -> None:
+        """The batched upsert: new filings are inserted, known ones refreshed, links kept, in one pass."""
+        self.catalogue(ISSUER)
+        first = self.upsert(tracked={"10-K", "10-Q"})
+        assert (first.inserted, first.updated, first.unchanged) == (2, 0, 0)
+        self.clock.advance(timedelta(hours=1))
+        second = self.upsert()
+        assert (second.inserted, second.updated, second.unchanged) == (4, 0, 2)
+        known = self.filings.processing_state(filing_id_for(ACC_10K))
+        new = self.filings.processing_state(filing_id_for(ACC_NT))
+        assert (known.first_seen_at, known.last_seen_at) == (START, START + timedelta(hours=1))
+        assert new.first_seen_at == new.last_seen_at == START + timedelta(hours=1)
+        assert [link.cik for link in self.filings.get_filing(ACC_10K).linked_issuers] == [ISSUER]
+        assert self.filings.get_filing(ACC_10KA).amends_filing_id == filing_id_for(ACC_10K)
+
+    def test_the_batched_unit_methods_agree_with_the_single_row_ones(self) -> None:
+        self.catalogue(ISSUER)
+        self.upsert()
+        known = [filing_id_for(ACC_10K), filing_id_for(ACC_10Q)]
+        unknown = filing_id_for("0009990001-26-999999")
+        with self.backend.filing_store.unit() as unit:
+            assert unit.get_many([]) == {}
+            rows = unit.get_many([*known, unknown], for_update=True)
+            assert set(rows) == set(known) and all(rows[fid] == unit.get(fid) for fid in known)
+            assert unit.get_many(known) == rows
+            unit.insert_many([])  # empty batches are no-ops
+            unit.update_many([])
+            unit.upsert_links([])
+            unit.update_many([replace(rows[fid], retry_count=7) for fid in known])
+        with self.backend.filing_store.unit() as unit:
+            assert [unit.get(fid).retry_count for fid in known] == [7, 7]  # type: ignore[union-attr]
 
     def test_an_invalid_primary_document_name_is_never_stored(self) -> None:
         self.catalogue(ISSUER)

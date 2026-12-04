@@ -61,7 +61,11 @@ jobs:
   monitor:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    # Measured on 4 Dec 2026 (run 47280044395): a runner is ~0.24 s from the database, and one issuer took ~5 min
+    # before the filing upsert was batched (~1 min after). 300 min of budget leaves room for 108 issuers plus
+    # downstream jobs; the 45 min margin lets the last issuer or job finish and the report be written.
+    # GitHub's limit for a hosted job is 360 min; minutes are free for a public repository.
+    timeout-minutes: 345
     environment: production-monitor
     env: # configuration only: no secret at job level
       CII_ENVIRONMENT: production
@@ -143,7 +147,7 @@ jobs:
           INPUT_REPROJECT: ${{ github.event.inputs.reproject_companyfacts }}
           INPUT_RETRY_INGESTS: ${{ github.event.inputs.retry_failed_ingests }}
         run: |
-          args=(--confirm-production --acknowledge-write-set --summary-json "$RUNNER_TEMP/daily_summary.json" --report-md "$RUNNER_TEMP/daily_report.md" --time-budget-minutes 120)
+          args=(--confirm-production --acknowledge-write-set --summary-json "$RUNNER_TEMP/daily_summary.json" --report-md "$RUNNER_TEMP/daily_report.md" --time-budget-minutes 300)
           if [ "$INPUT_MODE" = "dry-run" ]; then args+=(--dry-run); fi
           if [ -n "$INPUT_MAX_ISSUERS" ]; then
             if ! [[ "$INPUT_MAX_ISSUERS" =~ ^[1-9][0-9]*$ ]]; then echo "::error::max_issuers must be a whole number of at least 1"; exit 78; fi

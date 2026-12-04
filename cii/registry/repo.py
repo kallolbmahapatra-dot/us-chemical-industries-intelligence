@@ -60,6 +60,18 @@ class FilingUnit(Protocol):
 
     def upsert_link(self, link: FilingIssuerRow) -> None: ...
 
+    # Batched forms of get / insert / update / upsert_link: one statement each, so that a submissions upsert costs
+    # a few database round trips instead of four per filing (a GitHub-hosted runner is ~0.24 s from the database).
+    def get_many(
+        self, filing_ids: Sequence[UUID], *, for_update: bool = False
+    ) -> dict[UUID, FilingRow]: ...
+
+    def insert_many(self, rows: Sequence[FilingRow]) -> None: ...
+
+    def update_many(self, rows: Sequence[FilingRow]) -> None: ...
+
+    def upsert_links(self, links: Sequence[FilingIssuerRow]) -> None: ...
+
     def header_filers(self, filing_ids: Sequence[UUID]) -> list[HeaderFilerRow]: ...
 
     def replace_header_filers(self, filing_id: UUID, rows: Sequence[HeaderFilerRow]) -> None: ...
@@ -146,6 +158,23 @@ class _InMemoryFilingUnit:
             link = replace(link, first_seen_at=existing.first_seen_at)
         self._s.links[key] = link
         self._s.issuers.setdefault(link.cik, link.issuer_id)
+
+    def get_many(
+        self, filing_ids: Sequence[UUID], *, for_update: bool = False
+    ) -> dict[UUID, FilingRow]:
+        return {fid: self._s.filings[fid] for fid in filing_ids if fid in self._s.filings}
+
+    def insert_many(self, rows: Sequence[FilingRow]) -> None:
+        for row in rows:
+            self.insert(row)
+
+    def update_many(self, rows: Sequence[FilingRow]) -> None:
+        for row in rows:
+            self.update(row)
+
+    def upsert_links(self, links: Sequence[FilingIssuerRow]) -> None:
+        for link in links:
+            self.upsert_link(link)
 
     def header_filers(self, filing_ids: Sequence[UUID]) -> list[HeaderFilerRow]:
         return [row for fid in filing_ids for row in self._s.filers.get(fid, ())]
