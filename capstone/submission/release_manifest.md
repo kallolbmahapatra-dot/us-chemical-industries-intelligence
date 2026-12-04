@@ -1,6 +1,6 @@
 # Release manifest — CII capstone final submission
 
-**Prepared:** 4 December 2026, 11:45 UTC (release closeout); revised 12:05 UTC after monitor run #9.
+**Prepared:** 4 December 2026, 11:45 UTC (release closeout); revised 12:01 UTC after monitor run #9.
 **Scope:** the final submission files as committed on branch `claude/nice-clarke-q1298i`, which is based on `main` at `a515bd5` (the release closeout, PR #79). The hashes below are of those exact files. A merge into `main` leaves them unchanged. This revision supersedes the hashes recorded at `a515bd5`.
 
 | Field | Value |
@@ -32,7 +32,7 @@ To check a file: `sha256sum capstone/submission/technical_report.pdf`.
 
 * **Build.** `node capstone/report/build_report.js all --final --attest-signed-out=<Drive link>`. The final mode refuses placeholder text, missing images, overflowing pages and page counts outside 12–12 (report), 5–7 (overview) and 4–6 (guide). It found the repository public (HTTP 200, signed out). Google Drive cannot be reached from the build machine, so the Drive link rests on the owner's signed-out check.
 * **Independent checks** (pypdf, pdffonts, pdftotext). All pages are A4 (210 × 297 mm) and every font is embedded. No placeholder tokens remain (`@@`, `{{`, pending, TBD, INSERT LINK, TO BE UPDATED, "not yet operational"). Link annotations: report 16, overview 5, guide 11.
-* **Visual inspection.** All 24 pages (12 + 7 + 5) were rendered and inspected one by one. After the last source edits, each rebuilt page was compared pixel by pixel with the inspected render, and every changed page was inspected again. One pre-existing defect was fixed: on report page 3, a diagram label crossed a container border. The 12:05 revision changed report page 11 and guide page 5 (run #9); both were inspected, and the other 22 pages are pixel-identical to the inspected release closeout renders. Page fit was kept without shrinking fonts, adding whitespace or removing content; the minimum spare height on any report page is 9 px.
+* **Visual inspection.** All 24 pages (12 + 7 + 5) were rendered and inspected one by one. After the last source edits, each rebuilt page was compared pixel by pixel with the inspected render, and every changed page was inspected again. One pre-existing defect was fixed: on report page 3, a diagram label crossed a container border. The 12:01 revision changed report page 11 and guide page 5 (run #9); both were inspected, and the other 22 pages are pixel-identical to the inspected release closeout renders. Page fit was kept without shrinking fonts, adding whitespace or removing content; the minimum spare height on any report page is 9 px.
 * **Reproducibility note.** A rebuild produces pixel-identical pages but a different file hash, because Chromium embeds the creation time and a document id. The guide was rebuilt twice from the same source: same byte count, different hash, identical pages. Verify these files by the hashes above, not by rebuilding.
 
 ## Links (signed out, 4 December 2026, 11:32 UTC)
