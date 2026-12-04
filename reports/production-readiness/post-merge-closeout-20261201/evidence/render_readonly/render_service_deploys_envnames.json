@@ -1,0 +1,144 @@
+{
+ "retrieved_utc": "2026-12-01T22:33:10Z",
+ "method": "Render REST API GET only: /v1/services, /v1/services/{id}/deploys, /v1/services/{id}/env-vars (KEYS ONLY are kept; values were discarded unread), /v1/env-groups",
+ "services": [
+  {
+   "id": "srv-dc4p0q4ipgvc738euof0",
+   "name": "cii-web",
+   "type": "web_service",
+   "repo": "https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence",
+   "branch": "claude/zen-pascal-ay5u12",
+   "autoDeploy": "no",
+   "suspended": "not_suspended",
+   "createdAt": "2026-11-27T14:15:05.294051Z",
+   "updatedAt": "2026-11-30T04:44:27.142075Z",
+   "plan": "free",
+   "region": "singapore",
+   "url": "https://cii-web.onrender.com",
+   "healthCheckPath": "/_stcore/health",
+   "runtime": "docker",
+   "numInstances": 1
+  }
+ ],
+ "service_count": 1,
+ "worker_or_cron_services": [],
+ "deploys": [
+  {
+   "id": "dep-dc6ftj56e07s73drobtg",
+   "status": "live",
+   "trigger": "api",
+   "commit": "43322c9dae1d0b999c1f70cf3f7098ccffaa52d5",
+   "createdAt": "2026-11-30T04:42:53.027602Z",
+   "finishedAt": "2026-11-30T04:44:27.051549Z"
+  },
+  {
+   "id": "dep-dc6fi9uc6qcc73c3kog0",
+   "status": "deactivated",
+   "trigger": "api",
+   "commit": "827e97434cacf1dd0c144ebb6a211d33ddc1e60b",
+   "createdAt": "2026-11-30T04:18:48.010371Z",
+   "finishedAt": "2026-11-30T04:20:10.537125Z"
+  },
+  {
+   "id": "dep-dc6emop7lnhs73eu04g0",
+   "status": "deactivated",
+   "trigger": "api",
+   "commit": "dcca8fc3100deecd127420d9dc722861276b61d8",
+   "createdAt": "2026-11-30T03:20:03.464485Z",
+   "finishedAt": "2026-11-30T03:21:31.154503Z"
+  },
+  {
+   "id": "dep-dc6e1695efls738i63f0",
+   "status": "deactivated",
+   "trigger": "api",
+   "commit": "6f7ccf8576a59ad7e93a4c6935b37d7665ab4299",
+   "createdAt": "2026-11-30T02:34:01.576055Z",
+   "finishedAt": "2026-11-30T02:35:21.989532Z"
+  },
+  {
+   "id": "dep-dc6dvc97lnhs73erohm0",
+   "status": "deactivated",
+   "trigger": "api",
+   "commit": "6f7ccf8576a59ad7e93a4c6935b37d7665ab4299",
+   "createdAt": "2026-11-30T02:30:09.671968Z",
+   "finishedAt": "2026-11-30T02:31:00.111775Z"
+  },
+  {
+   "id": "dep-dc6du7ui0phs738lh280",
+   "status": "deactivated",
+   "trigger": "api",
+   "commit": "6f7ccf8576a59ad7e93a4c6935b37d7665ab4299",
+   "createdAt": "2026-11-30T02:27:44.047257Z",
+   "finishedAt": "2026-11-30T02:28:20.936086Z"
+  },
+  {
+   "id": "dep-dc6c56uc6qcc73bp6t10",
+   "status": "deactivated",
+   "trigger": "api",
+   "commit": "2e02216bc11cadef3de5b7b8f8537c8da38ec4a5",
+   "createdAt": "2026-11-30T00:26:03.446028Z",
+   "finishedAt": "2026-11-30T00:26:38.306339Z"
+  },
+  {
+   "id": "dep-dc6b9gc9v7es73dako7g",
+   "status": "deactivated",
+   "trigger": "api",
+   "commit": "2e02216bc11cadef3de5b7b8f8537c8da38ec4a5",
+   "createdAt": "2026-11-29T23:26:57.701527Z",
+   "finishedAt": "2026-11-29T23:27:35.044595Z"
+  },
+  {
+   "id": "dep-dc6b8as9v7es73dah80g",
+   "status": "deactivated",
+   "trigger": "api",
+   "commit": "2e02216bc11cadef3de5b7b8f8537c8da38ec4a5",
+   "createdAt": "2026-11-29T23:24:27.453436Z",
+   "finishedAt": "2026-11-29T23:26:14.702608Z"
+  },
+  {
+   "id": "dep-dc52hs5g1s2s738bh790",
+   "status": "deactivated",
+   "trigger": "api",
+   "commit": "755fd38e1a6c2ccab8001af00842d250b6d7a444",
+   "createdAt": "2026-11-28T01:05:52.268276Z",
+   "finishedAt": "2026-11-28T01:07:12.736247Z"
+  }
+ ],
+ "env_var_names": [
+  "CII_API_INTERNAL_ROUTES_ENABLED",
+  "CII_BGE_TOKENIZER_PATH",
+  "CII_BGE_TOKENIZER_SHA256",
+  "CII_DATABASE_SSL_ROOT_CERT_PEM",
+  "CII_DATABASE_URL",
+  "CII_DENSE_LAYOUT",
+  "CII_DENSE_UNIT_TOKEN_BUDGET",
+  "CII_DISCOVERY_TRACK_INACTIVE_FILINGS",
+  "CII_ENVIRONMENT",
+  "CII_IIT_API_KEY",
+  "CII_IIT_CA_BUNDLE_PEM",
+  "CII_IIT_CHAT_MAX_CONTEXT_TOKENS",
+  "CII_IIT_EMBEDDING_API_KEY",
+  "CII_IIT_EMBEDDING_CA_BUNDLE_PEM",
+  "CII_INGEST_CHUNKERS",
+  "CII_LOG_LEVEL",
+  "CII_OBJECT_STORE_ACCESS_KEY_ID",
+  "CII_OBJECT_STORE_BUCKET",
+  "CII_OBJECT_STORE_ENDPOINT_URL",
+  "CII_OBJECT_STORE_REGION",
+  "CII_OBJECT_STORE_SECRET_ACCESS_KEY",
+  "CII_OBJECT_STORE_WRITE_AUTHORIZED_BUCKET",
+  "CII_QDRANT_API_KEY",
+  "CII_QDRANT_URL",
+  "CII_QDRANT_WRITE_AUTHORIZED_COLLECTION",
+  "CII_SEC_EGRESS_AUTHORIZED",
+  "CII_SEC_USER_AGENT_EMAIL",
+  "CII_SEC_USER_AGENT_ORG",
+  "CII_SESSION_HMAC_KEY",
+  "CII_UI_API_TIMEOUT_S",
+  "CII_UI_TRUSTED_PROXY_HOPS",
+  "CII_WORKER_DATABASE_URL"
+ ],
+ "env_var_count": 32,
+ "CII_WORKER_DATABASE_URL_present_on_cii_web": true,
+ "env_groups": 0
+}

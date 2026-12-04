@@ -1,0 +1,50 @@
+[
+ {
+  "rolname": "cii_app",
+  "rolcanlogin": true,
+  "rolsuper": false,
+  "rolbypassrls": false,
+  "rolinherit": true,
+  "member_of": null
+ },
+ {
+  "rolname": "cii_eval",
+  "rolcanlogin": true,
+  "rolsuper": false,
+  "rolbypassrls": false,
+  "rolinherit": true,
+  "member_of": null
+ },
+ {
+  "rolname": "cii_migrator",
+  "rolcanlogin": true,
+  "rolsuper": false,
+  "rolbypassrls": false,
+  "rolinherit": true,
+  "member_of": null
+ },
+ {
+  "rolname": "cii_worker",
+  "rolcanlogin": true,
+  "rolsuper": false,
+  "rolbypassrls": false,
+  "rolinherit": true,
+  "member_of": null
+ },
+ {
+  "rolname": "postgres",
+  "rolcanlogin": true,
+  "rolsuper": false,
+  "rolbypassrls": true,
+  "rolinherit": true,
+  "member_of": "pg_monitor,pg_signal_backend,pg_read_all_data,pg_create_subscription,anon,authenticated,service_role,authenticator,supabase_privileged_role,cii_migrator,cii_migrator,cii_worker,cii_app,cii_eval"
+ },
+ {
+  "rolname": "supabase_read_only_user",
+  "rolcanlogin": true,
+  "rolsuper": false,
+  "rolbypassrls": true,
+  "rolinherit": true,
+  "member_of": "pg_monitor,pg_read_all_data"
+ }
+]

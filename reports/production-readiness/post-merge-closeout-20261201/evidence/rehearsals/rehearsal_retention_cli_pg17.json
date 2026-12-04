@@ -1,0 +1,330 @@
+{
+ "rehearsal": "operator retention CLI on disposable PostgreSQL over verify-full TLS (never production)",
+ "server_version": "17.12",
+ "repo_commit": "3b8d7f4c88c4945e6e9d38a3882e333ab157aff1",
+ "python": "3.12.3",
+ "preview_report": {
+  "dry_run": true,
+  "counts": {
+   "answer_evidence": 2,
+   "chat_session": 3,
+   "query_run": 2,
+   "query_step": 2
+  },
+  "batches": 0,
+  "retained_sessions": 2,
+  "pending_sessions": 0
+ },
+ "apply_report": {
+  "dry_run": false,
+  "counts": {
+   "answer_evidence": 2,
+   "chat_session": 3,
+   "query_run": 2,
+   "query_step": 2
+  },
+  "batches": 1,
+  "retained_sessions": 2,
+  "pending_sessions": 0
+ },
+ "steps": [
+  {
+   "step": "0019 applied with the production payload",
+   "expected": [
+    0,
+    "0019"
+   ],
+   "observed": [
+    0,
+    "0019"
+   ],
+   "pass": true
+  },
+  {
+   "step": "host clock and database clock agree within 5 s (NTP precondition)",
+   "expected": true,
+   "observed": true,
+   "pass": true
+  },
+  {
+   "step": "cii_worker can log in",
+   "expected": [
+    [
+     1
+    ]
+   ],
+   "observed": [
+    [
+     1
+    ]
+   ],
+   "pass": true
+  },
+  {
+   "step": "CLI refuses --apply without --confirm (exit 2)",
+   "expected": 2,
+   "observed": 2,
+   "pass": true
+  },
+  {
+   "step": "CLI refuses --apply with a wrong phrase (exit 2)",
+   "expected": 2,
+   "observed": 2,
+   "pass": true
+  },
+  {
+   "step": "CLI refuses --confirm without --apply (exit 2)",
+   "expected": 2,
+   "observed": 2,
+   "pass": true
+  },
+  {
+   "step": "CLI refuses --batch-size 0 (exit 2)",
+   "expected": 2,
+   "observed": 2,
+   "pass": true
+  },
+  {
+   "step": "CLI refuses --batch-size 1001 (exit 2)",
+   "expected": 2,
+   "observed": 2,
+   "pass": true
+  },
+  {
+   "step": "verify-full TLS: an untrusted CA is refused (no connection, exit 1)",
+   "expected": [
+    1,
+    "Retention operation failed"
+   ],
+   "observed": [
+    1,
+    "Retention operation failed"
+   ],
+   "pass": true
+  },
+  {
+   "step": "wrong role (cii_app) fails closed: no EXECUTE on the 0019 function",
+   "expected": [
+    1,
+    "Retention operation failed"
+   ],
+   "observed": [
+    1,
+    "Retention operation failed"
+   ],
+   "pass": true
+  },
+  {
+   "step": "preview over verify-full TLS as cii_worker (exit 0)",
+   "expected": [
+    0,
+    ""
+   ],
+   "observed": [
+    0,
+    ""
+   ],
+   "pass": true
+  },
+  {
+   "step": "preview counts: 3 eligible sessions (one empty), 2 runs, 2 steps, 2 evidence; 2 retained",
+   "expected": {
+    "dry_run": true,
+    "counts": {
+     "chat_session": 3,
+     "query_run": 2,
+     "query_step": 2,
+     "answer_evidence": 2
+    },
+    "batches": 0,
+    "retained_sessions": 2,
+    "pending_sessions": 0
+   },
+   "observed": {
+    "dry_run": true,
+    "counts": {
+     "answer_evidence": 2,
+     "chat_session": 3,
+     "query_run": 2,
+     "query_step": 2
+    },
+    "batches": 0,
+    "retained_sessions": 2,
+    "pending_sessions": 0
+   },
+   "pass": true
+  },
+  {
+   "step": "preview wrote nothing (all table checksums unchanged, no audit event)",
+   "expected": [
+    true,
+    {}
+   ],
+   "observed": [
+    true,
+    {}
+   ],
+   "pass": true
+  },
+  {
+   "step": "disposable database rolled back to 0018 for the fail-closed check",
+   "expected": [
+    0,
+    "0018"
+   ],
+   "observed": [
+    0,
+    "0018"
+   ],
+   "pass": true
+  },
+  {
+   "step": "without migration 0019 the preview fails closed (exit 1)",
+   "expected": [
+    1,
+    "Retention operation failed"
+   ],
+   "observed": [
+    1,
+    "Retention operation failed"
+   ],
+   "pass": true
+  },
+  {
+   "step": "0019 re-applied",
+   "expected": [
+    0,
+    "0019"
+   ],
+   "observed": [
+    0,
+    "0019"
+   ],
+   "pass": true
+  },
+  {
+   "step": "apply with the exact phrase (exit 0)",
+   "expected": [
+    0,
+    ""
+   ],
+   "observed": [
+    0,
+    ""
+   ],
+   "pass": true
+  },
+  {
+   "step": "apply deleted exactly what the preview counted, in one batch, nothing pending",
+   "expected": {
+    "dry_run": false,
+    "counts": {
+     "chat_session": 3,
+     "query_run": 2,
+     "query_step": 2,
+     "answer_evidence": 2
+    },
+    "batches": 1,
+    "retained_sessions": 2,
+    "pending_sessions": 0
+   },
+   "observed": {
+    "dry_run": false,
+    "counts": {
+     "answer_evidence": 2,
+     "chat_session": 3,
+     "query_run": 2,
+     "query_step": 2
+    },
+    "batches": 1,
+    "retained_sessions": 2,
+    "pending_sessions": 0
+   },
+   "pass": true
+  },
+  {
+   "step": "only the eligible sessions are gone",
+   "expected": {
+    "elig_a": false,
+    "elig_b": false,
+    "elig_empty": false,
+    "recent": true,
+    "protected": true,
+    "in_use": true,
+    "user": true
+   },
+   "observed": {
+    "elig_a": false,
+    "elig_b": false,
+    "elig_empty": false,
+    "recent": true,
+    "protected": true,
+    "in_use": true,
+    "user": true
+   },
+   "pass": true
+  },
+  {
+   "step": "only the eligible runs are gone (eval-linked, running, recent and user runs kept)",
+   "expected": {
+    "r_a": false,
+    "r_b": false,
+    "r_recent": true,
+    "r_eval": true,
+    "r_running": true,
+    "r_user": true
+   },
+   "observed": {
+    "r_a": false,
+    "r_b": false,
+    "r_recent": true,
+    "r_eval": true,
+    "r_running": true,
+    "r_user": true
+   },
+   "pass": true
+  },
+  {
+   "step": "audit: one batch event and one run summary in cii.ingestion_event (stage gc)",
+   "expected": {
+    "batch": 1,
+    "run": 1
+   },
+   "observed": {
+    "batch": 1,
+    "run": 1
+   },
+   "pass": true
+  },
+  {
+   "step": "rerun is idempotent: nothing more to delete, 2 still retained",
+   "expected": [
+    0,
+    {
+     "chat_session": 0,
+     "query_run": 0,
+     "query_step": 0,
+     "answer_evidence": 0
+    },
+    0,
+    2
+   ],
+   "observed": [
+    0,
+    {
+     "answer_evidence": 0,
+     "chat_session": 0,
+     "query_run": 0,
+     "query_step": 0
+    },
+    0,
+    2
+   ],
+   "pass": true
+  }
+ ],
+ "passed": true,
+ "checks": 22,
+ "failed": [],
+ "seconds": 25.8
+}

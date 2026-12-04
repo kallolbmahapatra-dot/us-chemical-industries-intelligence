@@ -1,0 +1,131 @@
+{
+ "rehearsal": "logical backup export + restore procedure on disposable PostgreSQL (never production)",
+ "server_version": "17.12",
+ "repo_commit": "3b8d7f4c88c4945e6e9d38a3882e333ab157aff1",
+ "tool": "tools/supabase_logical_backup.py",
+ "tool_sha256": "e07f8ab4d927badb65c07d42a95ebe94d9b9022729d30084c6789f365e7c54fb",
+ "manifest_sha256": "2bcb52dbf625b17c88de569c8664481db68b86fc24d424c44fdfc49d636827e2",
+ "export_requests": 186,
+ "export_seconds": 0.18,
+ "restore_report": {
+  "restore_seconds": 0.1,
+  "tables": 46,
+  "tables_matching": 46,
+  "mismatches": [],
+  "restored_revision": "0018",
+  "source_revision": "0018",
+  "ok": true
+ },
+ "steps": [
+  {
+   "step": "source is a disposable database at 0018",
+   "expected": "0018",
+   "observed": "0018",
+   "pass": true
+  },
+  {
+   "step": "export reports ok and a consistent snapshot",
+   "expected": [
+    true,
+    true
+   ],
+   "observed": [
+    true,
+    true
+   ],
+   "pass": true
+  },
+  {
+   "step": "export ran as a read-only BYPASSRLS role",
+   "expected": [
+    "ro_reader",
+    "on"
+   ],
+   "observed": [
+    "ro_reader",
+    "on"
+   ],
+   "pass": true
+  },
+  {
+   "step": "manifest records revision and server version",
+   "expected": [
+    "0018",
+    true
+   ],
+   "observed": [
+    "0018",
+    true
+   ],
+   "pass": true
+  },
+  {
+   "step": "every table of cii and cii_meta exported",
+   "expected": 46,
+   "observed": 46,
+   "pass": true
+  },
+  {
+   "step": "independently recomputed SHA-256 and size match the manifest for every file",
+   "expected": [],
+   "observed": [],
+   "pass": true
+  },
+  {
+   "step": "every gzip file decompresses and holds exactly server_count rows",
+   "expected": [],
+   "observed": [],
+   "pass": true
+  },
+  {
+   "step": "verify-restore: all tables match (count + content checksum) and revision matches",
+   "expected": [
+    true,
+    46,
+    46,
+    []
+   ],
+   "observed": [
+    true,
+    46,
+    46,
+    []
+   ],
+   "pass": true
+  },
+  {
+   "step": "restored data equals the source data, table by table",
+   "expected": true,
+   "observed": true,
+   "pass": true
+  },
+  {
+   "step": "restored catalog equals production's catalog object for object",
+   "expected": {
+    "only_in_first": [],
+    "only_in_second": []
+   },
+   "observed": {
+    "only_in_first": [],
+    "only_in_second": []
+   },
+   "pass": true
+  },
+  {
+   "step": "Alembic sees the restored revision; 0019 remains to apply",
+   "expected": [
+    "0018",
+    "0019"
+   ],
+   "observed": [
+    "0018",
+    "0019"
+   ],
+   "pass": true
+  }
+ ],
+ "passed": true,
+ "checks": 11,
+ "failed": [],
+ "seconds": 1.8
+}

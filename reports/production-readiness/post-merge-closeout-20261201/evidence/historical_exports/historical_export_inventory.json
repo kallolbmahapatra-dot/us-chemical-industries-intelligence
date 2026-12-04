@@ -1,0 +1,120 @@
+{
+ "generated_utc": "2026-12-01T22:35Z",
+ "evidence_classes": {
+  "VERIFIED": "independently checked in this closeout",
+  "DOCUMENTED": "stated by the creating session's transcript (read-only scan of session_01KroAiiXog9RUEFzBZkntxk) or committed docs; not independently re-checked because the location is not reachable",
+  "UNKNOWN": "no evidence either way"
+ },
+ "exports": [
+  {
+   "export_id": "backup_prod_0017",
+   "source_revision": "0017 (VERIFIED: committed manifest source.alembic_revision)",
+   "created_utc": {
+    "started": "2026-11-29T21:01:48.869Z",
+    "server_time": "2026-11-29T21:01:51.085Z",
+    "finished": "2026-11-29T21:09:13.941Z",
+    "class": "VERIFIED (decoded from committed manifest)"
+   },
+   "file_location": {
+    "path": "/tmp/claude-0/-home-user-us-chemical-industries-intelligence/a1e28186-227c-5810-a983-f9180dd58e7a/scratchpad/backup_prod_0017/",
+    "host": "ephemeral cloud container of Claude Code session session_01KroAiiXog9RUEFzBZkntxk (idle since 2026-11-30T05:13Z, connection_status disconnected)",
+    "last_seen": "2026-11-30T02:53:20Z (ls in transcript)",
+    "class": "DOCUMENTED",
+    "status": "UNLOCATED from this closeout: not reachable; existence now UNKNOWN"
+   },
+   "format": "cii-logical-backup/1: 46 files cii.<table>.jsonl.gz + manifest.json",
+   "sha256": {
+    "raw_manifest_json": "9c96cdef3055add42b92f292c29f226fd7e7ca319092f88af79924e682f72487 (DOCUMENTED, transcript 21:11:17Z/22:20:40Z)",
+    "committed_reduced_manifest": "77359126d62a5488de0756701f023b9374c3ed3e37f7bca3665bc77bec2c87e0 (VERIFIED)",
+    "committed_reduced_manifest_git_blob": "70011ceff3e80e2780b49a6fc67bc18797f3436a (VERIFIED; this is the value earlier reports quoted as a 'SHA-256')",
+    "data_files": "per-table file_sha256 in the committed manifest (DOCUMENTED; files not accessible, not recomputed)"
+   },
+   "size_bytes": {
+    "du_sb": "12566531 (DOCUMENTED)",
+    "sum_of_manifest_file_bytes": 12548865,
+    "class_sum": "VERIFIED from committed manifest"
+   },
+   "visitor_history_rows": {
+    "cii.answer_evidence": 365,
+    "cii.chat_session": 29,
+    "cii.evaluation_result": 0,
+    "cii.model_usage_ledger": 0,
+    "cii.query_run": 58,
+    "cii.query_step": 396
+   },
+   "restore_verification": "46/46 tables, revision 0017, into local PostgreSQL 16.15 (committed restore_verification_cii_restore_0017.json; target version DOCUMENTED from transcript)",
+   "additional_copies": [
+    "restored databases in the same container's local PostgreSQL 16.15 (127.0.0.1:54329, data dir /var/lib/cii-pgtest/data): cii_restore_0017, cii_census_proj, cii_census_lean, cii_mig_dryrun (DOCUMENTED)",
+    "read by the D06 benchmark (verify_production_conformance.py, production_rank_evidence.py, canary.py) from the same path; D06_CACHE was not overridden (DOCUMENTED); committed D06 outputs contain aggregates only (VERIFIED)"
+   ],
+   "not_in": [
+    "GitHub: no .jsonl.gz/.dump in any of 590 commits on any branch (VERIFIED, unshallowed clone)",
+    "GitHub releases: 0; Actions artifacts: 0 (VERIFIED)",
+    "this closeout container (VERIFIED: filesystem search)"
+   ],
+   "retention_status": "UNRESOLVED: no retention, encryption or access arrangement recorded (transcript and repo); ADR-0020 3-day limit applies",
+   "recommended_action": "PRESERVE (no deletion authorized); owner to confirm whether any copy was taken off the container; see 03_historical_export_inventory.md"
+  },
+  {
+   "export_id": "backup_prod_pre0018",
+   "source_revision": "0017 (VERIFIED)",
+   "created_utc": {
+    "started": "2026-11-29T23:12:41.122Z",
+    "server_time": "2026-11-29T23:12:43.025Z",
+    "finished": "2026-11-29T23:21:34.571Z",
+    "class": "VERIFIED"
+   },
+   "consistent_snapshot": true,
+   "file_location": {
+    "path": "/tmp/claude-0/-home-user-us-chemical-industries-intelligence/a1e28186-227c-5810-a983-f9180dd58e7a/scratchpad/backup_prod_pre0018/",
+    "host": "same container as above",
+    "last_seen": "2026-11-30T03:59:25Z (ls in transcript)",
+    "class": "DOCUMENTED",
+    "status": "UNLOCATED from this closeout; existence now UNKNOWN"
+   },
+   "format": "cii-logical-backup/1",
+   "sha256": {
+    "raw_manifest_json": "5456d436d707bf3dda040dc9b616286eccdc534014bb343dbddd25746aa7e375 (DOCUMENTED, transcript 23:23:12Z)",
+    "committed_reduced_manifest": "353e16eb990083a2e61c1f8185759c78eea5bfbe0b3d4adaba445802aadce611 (VERIFIED)",
+    "committed_reduced_manifest_git_blob": "79b468f714fabb705c116dc2e0db14f85defa3e3 (VERIFIED)",
+    "data_files": "per-table file_sha256 in the committed manifest (DOCUMENTED)"
+   },
+   "size_bytes": {
+    "du_sb": "12566589 (DOCUMENTED)",
+    "sum_of_manifest_file_bytes": 12548865
+   },
+   "visitor_history_rows": {
+    "cii.answer_evidence": 365,
+    "cii.chat_session": 29,
+    "cii.evaluation_result": 0,
+    "cii.model_usage_ledger": 0,
+    "cii.query_run": 58,
+    "cii.query_step": 396
+   },
+   "restore_verification": "46/46 tables, revision 0017, into cii_restore_pre0018 on local PostgreSQL 16.15 (committed restore_verification_pre0018.json)",
+   "additional_copies": [
+    "restored database cii_restore_pre0018 in the same container (DOCUMENTED)",
+    "re-read at 2026-11-30T02:16Z and 02:29Z to remap chunk ids into config/acceptance/retrieval_probe_queries.v1.json (chunk ids only, DOCUMENTED)"
+   ],
+   "not_in": [
+    "GitHub (all branches, releases, artifacts) (VERIFIED)",
+    "this closeout container (VERIFIED)"
+   ],
+   "retention_status": "UNRESOLVED",
+   "recommended_action": "PRESERVE; owner decision required (see 03_historical_export_inventory.md)"
+  },
+  {
+   "export_id": "backup_prod_0017 (first attempt, 2026-11-29T20:51:41Z)",
+   "source_revision": "0017",
+   "status": "DOCUMENTED as removed by the creating session (rm -rf of the same --out directory before the 21:01:48Z export); not independently verifiable",
+   "visitor_history": "yes (same tables)",
+   "recommended_action": "none possible; record only"
+  }
+ ],
+ "adr_0020_deadline": {
+  "rule": "each visitor record may be kept until last_active_at + 3 days; a copy taken at time T holds no record newer than T",
+  "backup_prod_0017": "every visitor record past the limit no later than 2026-12-02T21:09:13Z (export finish; per-table stability only)",
+  "backup_prod_pre0018": "every visitor record past the limit no later than 2026-12-02T23:12:43Z (consistent snapshot: nothing newer than its start)",
+  "evaluated_at": "2026-12-01T22:31Z: both deadlines are in the future (about 22.6 h and 24.7 h); records with older last_active_at are already past the limit"
+ }
+}
