@@ -16,15 +16,15 @@
 
 | File | Pages | Bytes | SHA-256 |
 |---|---|---|---|
-| `capstone/submission/technical_report.pdf` (the file to upload) | **12** (A4) | 1,868,420 | `410dc5d2b6ae3123b44cf12e1e3ef2b5d6ded27861cff5d166a9d3535e91d154` |
-| `capstone/submission/submission_guide.pdf` | 5 (A4) | 1,393,854 | `2c4e217fc7b970acfb5baeb4d7daf8ff514070050d07705bcba4acc6909f1ac3` |
+| `capstone/submission/technical_report.pdf` (the file to upload) | **12** (A4) | 1,867,880 | `58159c6af18766da978d47d4383a6a17a76c7f9593b4ac68eea1dd34c95d6b48` |
+| `capstone/submission/submission_guide.pdf` | 5 (A4) | 1,393,854 | `5e107ad9300bee40349c643c5146de423f72c33be51f0667b9c837351cc27751` |
 | `capstone/submission/submission_guide.md` | — | 7,583 | `7375581551055668f7f698e6e44c341b2306081a4df41864e02ed865905a5807` |
-| `capstone/submission/project_overview_non_technical.pdf` | 7 (A4) | 868,418 | `9a4bc0dd4ed3cbfcfe9d466c692633d8f08a659344445b11a697dc629ed50e35` |
+| `capstone/submission/project_overview_non_technical.pdf` | 7 (A4) | 868,418 | `2f95d799410ea9c6d8ecfd0b15d698179a4aef64a8cca4882ba7dab2cae0c22b` |
 | `capstone/submission/project_overview_non_technical.md` | — | 6,016 | `fcce581511ebb6eeeedcaeb583c4e61a2ceae49339f5bfe306de30f809441fc4` |
 | `capstone/submission/model_card.md` | — | 27,285 | `00d3d6daa8d7840c49bd77dcefc70cc86973854512e19baf4998a9b1ab2549d1` |
 | `capstone/submission/reproducibility.md` | — | 13,792 | `68c19bd3c701eaf103a1021d357041cc34067432996acd6339c20a8b3ec79faa` |
 | `capstone/submission/demo/cii_capstone_demo_final.mp4` (unchanged) | 9 min 35 s | 22,628,644 | `e43cc6d4ffcf634019c284f924e88f91234d6049bfc441e6ac69e66efc557f62` |
-| `capstone/report/technical_report.html` (report source) | — | — | `5de55ceca63551d2cf10547a631a04718870d1658ecb4641503bb6892e64c031` |
+| `capstone/report/technical_report.html` (report source) | — | — | `be9849b2e4790ea94f0dcced59fb264be451a9d98a522090ea8c9ea5ab64deff` |
 
 To check a file: `sha256sum capstone/submission/technical_report.pdf`.
 
@@ -32,7 +32,7 @@ To check a file: `sha256sum capstone/submission/technical_report.pdf`.
 
 * **Build.** `node capstone/report/build_report.js all --final --attest-signed-out=<Drive link>`. The final mode refuses placeholder text, missing images, overflowing pages and page counts outside 12–12 (report), 5–7 (overview) and 4–6 (guide). It found the repository public (HTTP 200, signed out). Google Drive cannot be reached from the build machine, so the Drive link rests on the owner's signed-out check.
 * **Independent checks** (pypdf, pdffonts, pdftotext). All pages are A4 (210 × 297 mm) and every font is embedded. No placeholder tokens remain (`@@`, `{{`, pending, TBD, INSERT LINK, TO BE UPDATED, "not yet operational"). Link annotations: report 16, overview 5, guide 11.
-* **Visual inspection.** All 24 pages (12 + 7 + 5) were rendered and inspected one by one. After the last source edits, each rebuilt page was compared pixel by pixel with the inspected render, and every changed page was inspected again. One pre-existing defect was fixed: on report page 3, a diagram label crossed a container border. The 12:01 revision changed report page 11 and guide page 5 (run #9); both were inspected, and the other 22 pages are pixel-identical to the inspected release closeout renders. Page fit was kept without shrinking fonts, adding whitespace or removing content; the minimum spare height on any report page is 9 px.
+* **Visual inspection.** All 24 pages (12 + 7 + 5) were rendered and inspected one by one. After the last source edits, each rebuilt page was compared pixel by pixel with the inspected render, and every changed page was inspected again. One pre-existing defect was fixed: on report page 3, a diagram label crossed a container border. The 12:01 revision changed report page 11 and guide page 5 (run #9). It also turns off the monospace font's ligatures in the report: JetBrains Mono had drawn `<|im_start|>` as triangle glyphs and `--`, `://` and `<…>:<…>` as joined glyphs on pages 5, 7, 8 and 10. The release closeout inspection missed this defect; PR #80's description pointed it out. The changed pages were inspected, and every other page is pixel-identical to the inspected renders. Page fit was kept without shrinking fonts, adding whitespace or removing content; the minimum spare height on any report page is 9 px.
 * **Reproducibility note.** A rebuild produces pixel-identical pages but a different file hash, because Chromium embeds the creation time and a document id. The guide was rebuilt twice from the same source: same byte count, different hash, identical pages. Verify these files by the hashes above, not by rebuilding.
 
 ## Links (signed out, 4 December 2026, 11:32 UTC)
