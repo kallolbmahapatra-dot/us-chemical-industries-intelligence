@@ -1,0 +1,3 @@
+{"event": "lock", "state": "acquired", "day": "daily-sec-monitor:2026-12-04", "scope": "limited", "key": "daily-sec-monitor:run:6", "job_id": "59e00e12-628c-4fbc-b2ff-5b62096cd2a9", "run_number": 6}
+{"event": "issuer", "cik": "0000002969", "status": "succeeded", "changes": [], "decisions": ["project_companyfacts: reprojection requested"]}
+{"event": "daily_finished", "status": "succeeded", "run_id": "981eac24-d204-40ee-b900-0552d605ca12"}

@@ -22,7 +22,7 @@ h3 { font-size: 9.2pt; margin: 2.2mm 0 0.9mm; color: #0f2a4a; }
 p { margin: 0 0 1.3mm; }
 ul, ol { margin: 0 0 1.3mm; padding-left: 4.3mm; }
 li { margin: 0 0 0.25mm; }
-code, .mono { font-family: "JBMono", monospace; font-size: 7.6pt; color: #134f8a; }
+code, .mono { font-family: "JBMono", monospace; font-variant-ligatures: none; font-size: 7.6pt; color: #134f8a; }
 table { width: 100%; border-collapse: collapse; margin: 0.8mm 0 1.6mm; font-size: 7.3pt; line-height: 1.28; }
 th { text-align: left; background: #eef2f7; color: #0f2a4a; font-weight: 600; padding: 0.8mm 1.2mm; border-bottom: 0.6pt solid #c4ccd8; }
 td { padding: 0.7mm 1.2mm; border-bottom: 0.4pt solid #e2e7ee; vertical-align: top; }
@@ -557,7 +557,7 @@ a { color: #1d5bbf; text-decoration: none; }
   </div>
   <h3>Known issues and open owner decisions</h3>
   <ul>
-    <li><b>Daily monitoring: demonstrated, not yet proven recurring.</b> Manual runs on 4 December, on <span class="mono">d9add90</span>, succeeded, including a full run (§3) that refreshed every availability check (previous checks: 30 November). GitHub has <b>not yet created a scheduled run</b>, so unattended operation and recurring reliability are <b>not established</b>. Not yet run in production: ingesting and indexing a new 10-K (none appeared; tested offline) and PR #78, a later Company Facts speed-up.</li>
+    <li><b>Daily monitoring: demonstrated, not yet proven recurring.</b> Manual runs on 4 December (<span class="mono">d9add90</span>) succeeded, including a full run (§3) that refreshed every availability check (previously 30 November). GitHub has <b>not yet created a scheduled run</b>, so unattended operation and recurring reliability are <b>not established</b>. A new 10-K has not been ingested or indexed in production (none appeared; tested offline). PR #78, a later Company Facts speed-up, ran once (run 47328539756, one issuer).</li>
     <li><b>Owner review: deregistration rule.</b> The approved rule treats any Form 15 after the latest periodic report as deregistration. On 4 December it removed Magnera Corp (NYSE: MAGN, now tier C) because of two Form 15-15D filings made with S-8 post-effective amendments, which usually end only the §15(d) duty for those plan registrations. The rule was applied as approved and left unchanged. Luxfer Holdings also left, a genuine deregistration (Form 25 delisting, then Form 15-12G).</li>
     <li><b>Repository visibility:</b> a full-history scan found no credential; what remains is the owner's own contact addresses and non-credential identifiers, which the owner accepted.<span class="repo-public"> The repository is public.</span></li>
     <li>Coverage is the latest 10-K per issuer only. Latency is p50 26.9 s and p95 60.4 s over the last 200 runs; the first visit after idling takes about a minute (Render Free).</li>

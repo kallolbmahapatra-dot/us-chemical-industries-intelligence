@@ -194,7 +194,7 @@ the projection changed no stored value (above).
 | Downstream ingestion | Not exercised in production (no new latest 10-K); tested offline | §4 |
 | Qdrant indexing | Not exercised in production; index and collection unchanged | §4 |
 | Company Facts projection | Exercised on `d9add90`: 16 issuers, +3 facts, no stored value changed | §4 |
-| Code on `main` after the runs | `b71d938`: PR #78 (merged 10:02 UTC, during run #7, from the parallel session) resolves the projection's accessions in one registry read; CI 5/5 (run 47312205851, 6,821 passed on PostgreSQL 16 and 17). **Not yet run in production**; the next run from `main` will be the first | PR #78 |
+| Code on `main` after the runs | `b71d938`: PR #78 (merged 10:02 UTC, during run #7, from the parallel session) resolves the projection's accessions in one registry read; CI 5/5 (run 47312205851, 6,821 passed on PostgreSQL 16 and 17). First production run: run #9, 47328539756, dispatched 11:48 UTC under the owner's account, not by this audit (1 issuer, CIK 0000002969, `reproject_companyfacts`, no downstream). It succeeded at 11:50. Writes: `availability_run` +1, `sec_request_log` +2, `ingestion_event` +4, `ingestion_job` +1 (its lock row, `succeeded`); `financial_fact` count and value digest unchanged, `last_seen_at` refreshed; index unchanged | `events_run9_47328539756.jsonl`, `snapshot_after_run9_20261204T1200Z.json`, `compare_1121Z_to_1200Z.md` |
 | Scheduled execution | **Not observed**: GitHub has created no `schedule` run (first slot 4 December 00:30 UTC passed without one) | Actions API |
 | Recurring reliability | **Not established** (one successful full run, started manually) | — |
 
@@ -213,5 +213,7 @@ then confirm runs with event `schedule` from 5 December 00:30 UTC.
 * `snapshot_before_stage1_20261204T0838Z.json`, `snapshot_after_stage1_20261204T0844Z.json`,
   `snapshot_after_runs7_8_20261204T1121Z.json`: read-only snapshots (`tools/availability_refresh_evidence.py snapshot`
   through the Supabase Management API's read-only endpoint).
+* Added after the validation: `events_run9_47328539756.jsonl`, `snapshot_after_run9_20261204T1200Z.json` and
+  `compare_1121Z_to_1200Z.md` (run #9, see the §5 row "Code on `main` after the runs").
 * `compare_stage1_0838Z_to_0844Z.md`, `compare_0838Z_to_1121Z.md`: the tool's comparisons, unedited (see §4 for how to
   read their "safety FAIL" lines).
