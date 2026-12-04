@@ -1,0 +1,3 @@
+{"dup_filing_accessions": 0, "dup_filing_issuer_links": 0, "dup_fact_keys": 0, "fact_status": {"active": 328288}, "facts_wrong_or_missing_link": 0, "facts_dangling_filing_id": 0, "facts_inverted_period": 0, "top_units": {"USD": 322384, "shares": 5891, "ZAR": 7, "EUR": 4, "CAD": 2}, "e2_entry_status": {"upserted": 17323}, "e2_points_indexed": 0, "e2_manifest_points": 17323}
+{"latest10k_marked_indexed": 105, "with_e2_points": 105, "partially_indexed": 0, "latest10k_points": "17827"}
+{"distinct_latest10k_filings": 102, "shared_accessions": ["0001755672-26-000004", "0001437749-26-004524", "0001751788-26-000018"], "distinct_latest10k_points": 17132, "e2_upserted_total": 17323}

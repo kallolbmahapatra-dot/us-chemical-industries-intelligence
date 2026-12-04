@@ -1,0 +1,16 @@
+2026-12-04T13:28:28.6600998Z if [ "$INPUT_MODE" = "dry-run" ]; then args+=(--dry-run); fi
+2026-12-04T13:28:28.6601542Z if [ -n "$INPUT_MAX_ISSUERS" ]; then
+2026-12-04T13:28:28.6602252Z   if ! [[ "$INPUT_MAX_ISSUERS" =~ ^[1-9][0-9]*$ ]]; then echo "::error::max_issuers must be a whole number of at least 1"; exit 78; fi
+2026-12-04T13:28:28.6602955Z   args+=(--max-issuers "$INPUT_MAX_ISSUERS")
+2026-12-04T13:28:28.6603862Z if [ "$INPUT_NO_DOWNSTREAM" = "true" ]; then args+=(--no-downstream); fi
+2026-12-04T13:28:28.6604535Z if [ "$INPUT_FORCE_RERUN" = "true" ]; then args+=(--force-rerun); fi
+2026-12-04T13:28:28.6605322Z if [ "$INPUT_REPROJECT" = "true" ]; then args+=(--reproject-companyfacts); fi
+2026-12-04T13:28:28.6606004Z if [ "$INPUT_RETRY_INGESTS" = "true" ]; then args+=(--retry-failed-ingests); fi
+2026-12-04T13:28:28.6653609Z   INPUT_MODE: run
+2026-12-04T13:28:28.6653944Z   INPUT_MAX_ISSUERS: 
+2026-12-04T13:28:28.6654308Z   INPUT_NO_DOWNSTREAM: 
+2026-12-04T13:28:28.6654656Z   INPUT_FORCE_RERUN: 
+2026-12-04T13:28:28.6654991Z   INPUT_REPROJECT: 
+2026-12-04T13:28:28.6655334Z   INPUT_RETRY_INGESTS: 
+2026-12-04T13:28:39.5288669Z {"event": "lock", "state": "already_done", "day": "daily-sec-monitor:2026-12-04", "scope": "full", "job_id": "fd0d6e09-42a4-44bc-9b98-9115f56ca4b8"}
+2026-12-04T13:28:39.5299016Z {"event": "daily_finished", "status": "skipped", "run_id": "8c8422a0-34aa-42be-bcfa-8206e45d38da"}

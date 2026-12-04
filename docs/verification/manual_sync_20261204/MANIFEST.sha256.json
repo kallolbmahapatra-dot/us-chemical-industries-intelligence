@@ -1,0 +1,66 @@
+{
+  "commit": "638dfe07eefb463ca6464163e61a98583157749b",
+  "algorithm": "sha256",
+  "files": {
+    "README.md": {
+      "sha256": "d1ee8e0fccc655fc8a4755db084c6f738b36836ae60149933d14fda82dcb51bf",
+      "bytes": 1497
+    },
+    "compare_preflight_to_closing.md": {
+      "sha256": "776b442adaa9e98f48f2aaf1f51d295e01a7df89b834f30252bf45f0e523a9b8",
+      "bytes": 12955
+    },
+    "events_schedule_run_47344067866.txt": {
+      "sha256": "483c4b5e42b7bb373ac45d729c607a5b45fbf519b38ec2dedc6f421768b34c6d",
+      "bytes": 1420
+    },
+    "integrity_readonly_queries_20261204T1415Z.jsonl": {
+      "sha256": "439ac7bbeff063b30545aa347c9b448bcdb0030385c2d8d69304e4b4a9c1b425",
+      "bytes": 681
+    },
+    "manual-sync-execution-report.md": {
+      "sha256": "95a1c7621147a17d4fc9f3d88b8f75f442cb93958da03f23d4364bae5a138d06",
+      "bytes": 5434
+    },
+    "manual-sync-preflight-report.md": {
+      "sha256": "6bfdff1136717ba1ca875e1d1d9820e6d6ad43afd6592f3fee2464fd639f5960",
+      "bytes": 10923
+    },
+    "manual-sync-summary.json": {
+      "sha256": "4fbadcd56ac124c0df4022d0741941ed11c592f0a43318aa36d37ecd7e59052c",
+      "bytes": 4229
+    },
+    "manual-sync-validation-results.md": {
+      "sha256": "e6bb87823497aea2d7f9dd873f05855e0863dbb09dd434562c693eece5197bc8",
+      "bytes": 4720
+    },
+    "manual-sync-write-set.md": {
+      "sha256": "69fc366400ac8cd3ce2a6e2ced72c1b183ed3da0280c089ba93928b9ad112196",
+      "bytes": 3272
+    },
+    "preflight_readonly_queries_20261204T1350Z.jsonl": {
+      "sha256": "3d025bba1af77040780ddd4f8c6fd1ca3f4cac86bb377ce86eb4d6f8a814f4ea",
+      "bytes": 745
+    },
+    "snapshot_closing_20261204T1408Z.json": {
+      "sha256": "cb140d7282ba2f39e010511e6a8809e18dce1b4d0cdc81e649589ef6f6f794f7",
+      "bytes": 34042
+    },
+    "snapshot_preflight_20261204T1346Z.json": {
+      "sha256": "36ec89e625096dcb15cd09b0966563b3f142f848b904ee9cf790d4c3dd18a0b5",
+      "bytes": 34042
+    },
+    "tests/pytest_sync_suites_no_pg.txt": {
+      "sha256": "3d93e400cb81c429c19b3a736100c800f76f3c6492d90395d84330351a0df3c8",
+      "bytes": 760
+    },
+    "tests/pytest_sync_suites_pg16.txt": {
+      "sha256": "78a06c6c7253108f5ae80e1c7e9d598d62d5220facb3d495757f160162c0b1e6",
+      "bytes": 192
+    },
+    "tests/pytest_xbrl_finance_ingest.txt": {
+      "sha256": "1c28e9f1ab0941adfb8696b462f54f90ce514fc78b2a7a73f628a4ff4e93bdff",
+      "bytes": 1061
+    }
+  }
+}
