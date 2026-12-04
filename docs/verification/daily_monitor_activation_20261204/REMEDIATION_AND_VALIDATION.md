@@ -116,6 +116,99 @@ run ids and lock rows are quoted so each can be checked against the Actions hist
   while run #7 (below) was starting: its job listing already holds run #7's lock row (created 08:44:09), while its
   table counts were read just before; the window-scoped counts above exclude run #7.
 
-@@STAGE2
+### Stage 2: full run, run #7 (`47299479987`)
 
-@@STAGE1B
+* **Who started it.** Not this audit. It was created at 08:39:42 by a separate `workflow_dispatch` under the owner's
+  account (every dispatch, this audit's included, uses that account), two seconds after this audit's single Stage 1
+  dispatch. Its inputs, from the job log: `INPUT_MODE: run`, `INPUT_MAX_ISSUERS` empty, `INPUT_NO_DOWNSTREAM: false`,
+  `INPUT_FORCE_RERUN`, `INPUT_REPROJECT` and `INPUT_RETRY_INGESTS` all `false`: a **full run** (all issuers, downstream
+  on). This audit first mistook it for a duplicate of its own dispatch; its lock row's subject (no `:limited` suffix)
+  and its log show otherwise. Because it was exactly Stage 2's planned run, on the fixed code, no other full run was
+  dispatched; this audit watched it and verified it.
+* **Timeline.** Queued behind run #6 by the workflow's concurrency group (job start 08:43:49); lock
+  `daily-sec-monitor:run:4` (job `fd0d6e09-42a4-44bc-9b98-9115f56ca4b8`, subject `daily-sec-monitor:2026-12-04`, scope
+  `full`) taken at 08:44:10; first issuer event 08:45:27, last 11:12:00; then the stored-state re-check of every issuer
+  (about 7 min); `{"event": "daily_finished", "status": "succeeded", "run_id": "26c488a6-ddd9-49f4-bd50-24b57d770bf2"}` at
+  11:18:42; lock row completed `succeeded` at 11:18:41. Monitor step 2 h 34 min 44 s, inside the 300-minute budget and
+  the 345-minute timeout. GitHub conclusion `success` at 11:18:52.
+* **Every issuer:** 107 issuer events, **107 `succeeded`**, 0 failed, 0 not checked (`events_run7_47299479987.jsonl`).
+  Pace: 107 issuers in 8,868 s, **about 83 s per issuer** (234 s before PR #76); issuers with new filings or a Company
+  Facts projection take longer than unchanged ones (66–68 s).
+* **Changes detected:** 28 issuers no change; 79 with a changed submissions snapshot, of which 15 had new filings
+  (8-Ks, 10-Qs and similar: none a new latest original 10-K), 1 changed Company Facts and 1 a tier change.
+* **Downstream:** no new latest 10-K, so **no `filing_ingest` or `index_build` job was queued**; `run_downstream` found
+  no own job and the post-run check found nothing outstanding. Qdrant and the index are untouched: `index_manifest`
+  identical (serving `c2_v1_e2`, 17,323 points), `chunk_index_entry`, `document_chunk` and `dense_unit` unchanged.
+  The ingestion and indexing paths are therefore **not exercised in production**; they remain covered by the offline
+  tests.
+* **Company Facts:** projected for 16 issuers (15 with new filings registered, 1 snapshot not yet delivered), as the
+  write set allows. `financial_fact` 328,285 → 328,288: three new facts (CIK 0000875582, `NetIncomeLoss` from a
+  DEF 14A); 43,592 facts had `last_seen_at` refreshed. **No stored value changed:** the value digest of the 328,285
+  facts that existed before Stage 1 is identical (`169043035db0e864670557ce121f283a`) before and after.
+* **Status changes found by the rules:** Luxfer Holdings PLC (CIK 0001096056) is now `deregistered` (Form 25-NSE of
+  2026-11-19 delisted it; Form 15-12G of 2026-11-30) and its check published `REVIEW_REQUIRED` (data tier C; reasons
+  `DEREGISTERED`, `IDENTITY_REVIEW`, the latter because a Form 25 with no remaining listing raises an identity
+  question). This is a genuine deregistration, unlike Magnera's (§2). Eligible issuers after the run: **106** (97 A,
+  8 B, 1 C), 105 with their latest 10-K indexed.
+* **Write set in the lock window (08:44:09.9 → 11:18:41.2):** `availability_run` +107, `ingestion_event` +424,
+  `sec_request_log` +214, `source_artifact` +65 (new content only), `filing` +16 new and 20,511 existing rows touched
+  (upsert of the submissions' filings), `issuer` 107 updated, `financial_fact` +3 (above), `ingestion_job` +1 (the lock
+  row). Report artifact `daily-sec-monitor-47299479987` (29,611 bytes) kept.
+
+### Stage 1b: deliberate cancel, run #8 (`47300364953`)
+
+* Inputs dispatched by this audit at 08:45:47: `mode: run`, `max_issuers: 10`, `no_downstream: true`. It waited behind
+  run #7 in the concurrency group and started at 11:19:00.
+* This audit's script sent the cancel (`POST …/actions/runs/47300364953/cancel`, HTTP 202) at **11:20:17**,
+  once the run held its own lock row (`daily-sec-monitor:run:5`, job `2f11d9ed-c46d-4dd3-8f46-74544fec58db`, created
+  11:19:12) and had checked one issuer (CIK 0000002969, `succeeded`).
+* **Result, PR #77 verified in production:** the monitor logged `{"event": "daily_finished", "status": "failed",
+  "run_id": "0011812d-4ded-4f42-aa4f-03a7e7b67b75"}`; its lock row was completed **`failed` at 11:20:19.13, two seconds
+  after the cancel**, lease cleared (run 4's lock had stayed `running` for an hour); the steps "Publish the run report"
+  and "Keep the run report" ran, and the artifact `daily-sec-monitor-47300364953` (2,498 bytes) was kept. GitHub
+  conclusion `cancelled`. As designed, the interrupted run leaves the day's state to the stored rows.
+
+### Before/after comparison over all three stages
+
+`compare_0838Z_to_1121Z.md` compares the read-only snapshots of 08:38:54 and 11:21:56: `availability_run` +111 (3 + 107
++ 1), `ingestion_job` +3 (the three lock rows, nothing else), `financial_fact` +3, `filing` and `filing_issuer` +16,
+`source_artifact` and `storage_location` +65, `sec_request_log` +223, `ingestion_event` +440; the 23 other
+must-not-change tables (index, corpus, chunks, dense units, evaluation, relationships) unchanged; schema `0018`.
+**Refresh verdict: COMPLETE, 106 of 106 eligible issuers checked successfully, 0 overdue.** The tool's "safety FAIL"
+lines are `ingestion_job` and `financial_fact`: the tool encodes the availability-only refresh, which may write
+neither; the monitor's write set (ADR-0021) declares its lock rows and the conditional Company Facts projection, and
+the projection changed no stored value (above).
+
+## 5. Status at the end of the validation (4 December 2026, 11:22 UTC)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Implementation | Implemented and tested: 48 scenario tests, 4 PostgreSQL lock tests, 15 workflow checks, 7 helper tests | CI 47292114305 on `d9add90` |
+| PR #76 (batched filing upsert) | Merged; **verified in production**: 83 s per issuer over a full run (234 s before) | runs #6, #7 |
+| PR #77 (cancel forwarding) | Merged; **verified in production**: lock completed `failed` 2 s after a cancel, report kept | run #8 |
+| Production configuration | 13 secrets present (presence check passed in runs #2–#8); environment settings not readable by this automation | job logs |
+| Limited-scope execution | Demonstrated (manual): runs #3 (1 issuer) and #6 (3 issuers) | §4 |
+| Full execution | Demonstrated once (manual): run #7, 107 of 107 issuers `succeeded` | §4 |
+| Downstream ingestion | Not exercised in production (no new latest 10-K); tested offline | §4 |
+| Qdrant indexing | Not exercised in production; index and collection unchanged | §4 |
+| Company Facts projection | Exercised: 16 issuers, +3 facts, no stored value changed | §4 |
+| Scheduled execution | **Not observed**: GitHub has created no `schedule` run (first slot 4 December 00:30 UTC passed without one) | Actions API |
+| Recurring reliability | **Not established** (one successful full run, started manually) | — |
+
+**Scheduling ownership.** The cron line was created and last changed in commits authored by this project's automation
+identity (`4558010`, GitHub account `claude`, which has read permission only on this repository). GitHub sends
+scheduled-run notifications to the account that created or last changed the cron line (or that re-enabled the
+workflow), so the owner would not receive failure e-mails for scheduled runs. Whether this identity is also why no
+scheduled run was created is not proven. Owner action: disable and re-enable the workflow from the owner's account,
+then confirm runs with event `schedule` from 5 December 00:30 UTC.
+
+## 6. Files added with this section
+
+* `events_run5_47292946317.jsonl`, `events_run6_47299476968.jsonl`, `events_run7_47299479987.jsonl`,
+  `events_run8_47300364953.jsonl`: the monitor's own JSON events (lock, issuer, daily_finished) copied from each job
+  log; the write-set event and all other log lines are omitted. The logs mask secrets as `***`; none occur here.
+* `snapshot_before_stage1_20261204T0838Z.json`, `snapshot_after_stage1_20261204T0844Z.json`,
+  `snapshot_after_runs7_8_20261204T1121Z.json`: read-only snapshots (`tools/availability_refresh_evidence.py snapshot`
+  through the Supabase Management API's read-only endpoint).
+* `compare_stage1_0838Z_to_0844Z.md`, `compare_0838Z_to_1121Z.md`: the tool's comparisons, unedited (see §4 for how to
+  read their "safety FAIL" lines).

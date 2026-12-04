@@ -77,10 +77,10 @@ Nodes run conditionally, not as a fixed sequence of agents. A refusal by the pol
   * XBRL Company Facts.
 * **Access:** declared User-Agent; rate limited at 5 requests/s with a 9/s ceiling.
 * **Coverage** (production, read-only queries of 4 December 2026 after the daily monitor's full run; the 3 December snapshot had 108 issuers, 99 A, 8 B, 1 C):
-  * 107 research-eligible, SEC-active issuers (classification core or adjacent); Magnera Corp left the set on 4 December when the approved rule classified its Form 15-15D filings as deregistration (owner review);
-  * published availability tiers: @@TIERS;
-  * 17,323 indexed chunks in the serving index `c2_v1_e2`, from the latest 10-K per issuer (106 of the 107 eligible issuers indexed);
-  * 328,285 XBRL financial facts.
+  * 106 research-eligible, SEC-active issuers (classification core or adjacent); two left the set on 4 December: Magnera Corp, when the approved rule classified its Form 15-15D filings as deregistration (owner review), and Luxfer Holdings PLC, a genuine deregistration (Form 25-NSE delisting, then Form 15-12G);
+  * published availability tiers: 97 A, 8 B, 1 C;
+  * 17,323 indexed chunks in the serving index `c2_v1_e2`, from the latest 10-K per issuer (105 of the 106 eligible issuers indexed);
+  * 328,288 XBRL financial facts (328,285 until the monitor run of 4 December added three).
 * **Freshness:**
   * every eligible issuer was checked successfully on 4 December 2026 by the daily monitor (run 47299479987); before that, the last successful checks dated from 2026-11-29 and 2026-11-30;
   * an issuer whose last successful check is older than 48 hours carries the **overdue** notice, so freshness depends on the daily runs continuing.
@@ -131,7 +131,7 @@ Each mode below has a realistic example.
 10. **Incorrect entity resolution.** A name several catalogued issuers share triggers a clarification. A named company that is not selected is reported as such. A company outside coverage is declined (S04).
 11. **Incomplete agent execution.** IIT 401/429/503, Qdrant or database outages and timeouts end in a safe, retryable error state. The failed span is shown red and labelled in the trace.
 12. **Latency.** p50 26.9 s, p95 60.4 s over the last 200 production runs. The Render free instance sleeps when idle. Questions are English only, about US SEC registrants only, capped at 2,000 characters, with 20 questions per session per hour.
-13. **Daily monitoring: what production runs have and have not shown.** Manual runs on 4 December showed that a GitHub-hosted runner reaches the database, storage and SEC, and measured the pace (about @@R7RATE s per issuer, @@R7DUR for 107 issuers). Not yet shown in production: indexing through the IIT embedding endpoint (no new 10-K appeared) and unattended scheduled runs. If the IIT endpoint refuses the runner, new filings are ingested but not indexed, and the run reports `partial`. SEC outages make a day `partial` or `failed`; they never turn into a reported success.
+13. **Daily monitoring: what production runs have and have not shown.** Manual runs on 4 December showed that a GitHub-hosted runner reaches the database, storage and SEC, and measured the pace (about 83 s per issuer, 2 h 35 min for 107 issuers). Not yet shown in production: indexing through the IIT embedding endpoint (no new 10-K appeared) and unattended scheduled runs. If the IIT endpoint refuses the runner, new filings are ingested but not indexed, and the run reports `partial`. SEC outages make a day `partial` or `failed`; they never turn into a reported success.
 
 ## 7. Refusals and adversarial testing
 

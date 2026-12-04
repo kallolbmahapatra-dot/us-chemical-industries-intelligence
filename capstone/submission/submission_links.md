@@ -18,7 +18,7 @@
 
 ## Operational status (not a capstone completion blocker)
 
-The daily SEC monitor (ADR-0021) is implemented, tested and configured, and was **demonstrated on manual production runs** on 4 December 2026: on `d9add90` a full run over all 107 eligible issuers succeeded (run 47299479987). **No scheduled run has been observed yet** (GitHub created none for the 4 December 00:30 UTC slot; the next slot is 5 December 00:30 UTC, and scheduled events may be delayed or skipped), so recurring reliability is **not established**. Details: `docs/verification/daily_monitor_activation_20261204/REMEDIATION_AND_VALIDATION.md`.
+The daily SEC monitor (ADR-0021) is implemented, tested and configured, and was **demonstrated on manual production runs** on 4 December 2026: on `d9add90` a full run over all 107 issuers eligible at its start succeeded (run 47299479987). **No scheduled run has been observed yet** (GitHub created none for the 4 December 00:30 UTC slot; the next slot is 5 December 00:30 UTC, and scheduled events may be delayed or skipped), so recurring reliability is **not established**. Details: `docs/verification/daily_monitor_activation_20261204/REMEDIATION_AND_VALIDATION.md`.
 
 SEC availability freshness: every eligible issuer was checked successfully by that run. The 48-hour overdue notice returns for any issuer not checked again within 48 hours.
 

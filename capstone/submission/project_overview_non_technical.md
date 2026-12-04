@@ -51,8 +51,8 @@ These results demonstrate the tested behavior of the recorded build; they are no
 | Financial accuracy | 442/442 independent SEC truth-table rows matched. |
 | Adversarial testing | 19/19 offline cases passed; 11/11 live probes safe, with LA09 wording limitation recorded. |
 | Regression tests | 6,816 passed in CI on the latest code revision `d9add90` (6,809 on the deployed commit `59e2b23`). |
-| Data freshness | **Current as of 4 December 2026**: all 107 eligible issuers were checked successfully by the daily monitor (run 47299479987). The 48-hour notice returns if the daily runs stop. |
-| Daily SEC monitor | **Demonstrated on manual runs; not yet observed on its schedule.** The GitHub environment and its 13 secrets are configured. After two fixes, a full run over all 107 eligible issuers succeeded. GitHub has not yet created a scheduled run, so recurring reliability is not established. |
+| Data freshness | **Current as of 4 December 2026**: all 107 issuers eligible at the run's start were checked successfully by the daily monitor (run 47299479987); one, Luxfer Holdings, then left the eligible set as deregistered, leaving 106. The 48-hour notice returns if the daily runs stop. |
+| Daily SEC monitor | **Demonstrated on manual runs; not yet observed on its schedule.** The GitHub environment and its 13 secrets are configured. After two fixes, a full run over all 107 issuers eligible at its start succeeded. GitHub has not yet created a scheduled run, so recurring reliability is not established. |
 | Demo video | Complete; presentation copy and original are in the public repository. Owner confirms Drive link opens signed out. |
 | Source code | Public repository; signed-out HTTP 200 verified 4 December 2026. |
 
@@ -60,7 +60,7 @@ The daily monitor is scheduled for 06:00 IST. Every run so far was started by ha
 
 ### Freshness notice
 
-CII shows a notice whenever an issuer's last successful availability check is older than 48 hours. Until 4 December the last checks dated from 30 November, so every answer carried the notice. The monitor's full run on 4 December checked all 107 eligible issuers, so the notice clears; it returns for any issuer that goes 48 hours without a successful check.
+CII shows a notice whenever an issuer's last successful availability check is older than 48 hours. Until 4 December the last checks dated from 30 November, so every answer carried the notice. The monitor's full run on 4 December checked every eligible issuer, so the notice clears; it returns for any issuer that goes 48 hours without a successful check.
 
 ## 7. Next improvements
 

@@ -71,7 +71,7 @@ Unsupported sentences are removed or shown as unverified. Model-written interpre
 **Status (4 December 2026, release closeout):**
 * **Implemented and tested:** 48 offline scenario tests (the 24 required scenarios plus the cases of three independent reviews), 4 PostgreSQL lock tests, 15 workflow checks and 7 tests for the secrets helper.
 * **Configured:** the owner created the GitHub environment `production-monitor` with its 13 secrets; every run since passed the workflow's secrets check.
-* **Demonstrated (manual runs):** after the first full attempt exposed two defects (PRs #76 and #77 fixed them), a dry run, a 3-issuer run and a full run over all 107 eligible issuers succeeded on `d9add90`. Run list: "Project status — release closeout" below.
+* **Demonstrated (manual runs):** after the first full attempt exposed two defects (PRs #76 and #77 fixed them), a dry run, a 3-issuer run and a full run over all 107 issuers eligible at its start succeeded on `d9add90`. Run list: "Project status — release closeout" below.
 * **Not yet observed:** a scheduled run. GitHub created no run for the 4 December 00:30 UTC slot; the next slot is 5 December 00:30 UTC (06:00 IST). One successful manual full run does not establish recurring reliability.
 * **Scheduling ownership (owner action):** GitHub ties a schedule's notifications, and the identity its runs act as, to the account that created or last changed the cron line. Here that is this project's automation commit identity (GitHub account `claude`, read-only on this repository), so failure e-mails for scheduled runs would not reach the owner; it may also be why no scheduled run was created (not proven). Disabling and re-enabling the workflow from the owner's account (Actions → Daily SEC monitor → ⋯) makes the owner the recipient.
 * **Not exercised in production:** ingestion and indexing of a new 10-K by the monitor (no new latest 10-K appeared); these paths are covered by the offline tests.
@@ -192,8 +192,8 @@ This section is current. The dated sections under "Status history" below are kep
 | Code on `main` | `d9add90` adds the daily monitor's two fixes: PR #76 (batched filing upsert) and PR #77 (a cancel or timeout reaches the monitor, which then releases its lock and writes its report). CI 5/5 (run 47292114305): 6,816 tests passed on PostgreSQL 16 and on 17. |
 | Live application | Render `cii-web`, deploy `dep-dc8uamjrjlhs739cil00` = `59e2b23`, unchanged. The monitor fixes run from `main` in GitHub Actions and need no web redeploy. |
 | Daily SEC monitor | **Demonstrated on manual runs; scheduled operation not yet observed; recurring reliability not established.** Runs below and in [`REMEDIATION_AND_VALIDATION.md`](docs/verification/daily_monitor_activation_20261204/REMEDIATION_AND_VALIDATION.md). |
-| Data freshness | @@FRESH |
-| Eligible issuers | **107** research-eligible and SEC-active (@@TIERS); 106 have their latest 10-K indexed. 108 until 4 December 06:58 UTC, when the approved rule classified Magnera Corp as deregistered after two Form 15-15D filings (owner review). |
+| Data freshness | **Current.** Every eligible issuer has a successful check from 4 December (read-only snapshot at 11:21 UTC: 0 of 106 overdue). The 48-hour notice returns for any issuer not checked again within 48 hours, so freshness depends on the daily runs continuing. |
+| Eligible issuers | **106** research-eligible and SEC-active (97 A, 8 B, 1 C); 105 have their latest 10-K indexed. 108 until 4 December: at 06:58 UTC the approved rule classified Magnera Corp as deregistered after two Form 15-15D filings (owner review), and during run #7 (10:02 UTC) Luxfer Holdings PLC after its Form 25-NSE delisting and Form 15-12G (a genuine deregistration). |
 | Technical report | `capstone/submission/technical_report.pdf`: 12 A4 pages, rebuilt in final mode for this closeout. Hashes: [`release_manifest.md`](capstone/submission/release_manifest.md). |
 
 Daily monitor runs (workflow `daily-sec-monitor.yml`; every run was started manually with `workflow_dispatch`; GitHub has created **no scheduled run** yet):
@@ -205,8 +205,8 @@ Daily monitor runs (workflow `daily-sec-monitor.yml`; every run was started manu
 | #4 | 47280044395 | `4aeabc6` | full | **cancelled** after 81 min: 20 of 108 issuers checked at 234 s each; the cancel left the lock held for an hour (fixed by PRs #76 and #77) |
 | #5 | 47292946317 | `d9add90` | dry run | succeeded |
 | #6 | 47299476968 | `d9add90` | 3 issuers, no downstream | succeeded; 68 s per issuer; recovered run #4's expired lock |
-| #7 | 47299479987 | `d9add90` | full (all issuers, downstream on) | @@R7README |
-| #8 | 47300364953 | `d9add90` | 10 issuers, no downstream, cancelled on purpose | @@R8README |
+| #7 | 47299479987 | `d9add90` | full (all issuers, downstream on) | **succeeded**: 107 of 107 issuers checked in 2 h 35 min (83 s each); 15 issuers with new filings but no new latest 10-K, so nothing to ingest or index; Company Facts projected for 16 issuers (+3 facts, no stored value changed); found Luxfer Holdings deregistered; lock released, report kept. Started under the owner's account, not by this audit |
+| #8 | 47300364953 | `d9add90` | 10 issuers, no downstream, cancelled on purpose | **cancelled on purpose** after 1 issuer: the lock row was completed `failed` 2 s after the cancel and the report was kept (PR #77 verified) |
 
 
 ## Status history (superseded; kept for the record)

@@ -1,0 +1,109 @@
+{"event": "lock", "state": "acquired", "day": "daily-sec-monitor:2026-12-04", "scope": "full", "key": "daily-sec-monitor:run:4", "job_id": "fd0d6e09-42a4-44bc-9b98-9115f56ca4b8", "run_number": 4}
+{"event": "issuer", "cik": "0000002969", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000005981", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000009326", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000016040", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000021076", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000021665", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000029915", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000030554", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000031462", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000037785", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000039368", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000046250", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000051253", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000059255", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000060714", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000074303", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000076267", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000079879", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000080424", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000081362", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0000084748", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000089800", "status": "succeeded", "changes": ["submissions_snapshot_changed", "new_filings"], "decisions": ["project_companyfacts: new filings registered", "new filings recorded; corpus rule ingests only the latest original 10-K"]}
+{"event": "issuer", "cik": "0000094049", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000095953", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000100726", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000100790", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000101295", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000105132", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000110621", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000310142", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000313927", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000717605", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000738214", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000744187", "status": "succeeded", "changes": ["submissions_snapshot_changed", "new_filings"], "decisions": ["project_companyfacts: new filings registered", "new filings recorded; corpus rule ingests only the latest original 10-K"]}
+{"event": "issuer", "cik": "0000778164", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000822663", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000825542", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000844965", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000857949", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000875582", "status": "succeeded", "changes": ["submissions_snapshot_changed", "companyfacts_changed"], "decisions": ["project_companyfacts: snapshot not projected yet"]}
+{"event": "issuer", "cik": "0000880242", "status": "succeeded", "changes": ["submissions_snapshot_changed", "new_filings"], "decisions": ["project_companyfacts: new filings registered", "new filings recorded; corpus rule ingests only the latest original 10-K"]}
+{"event": "issuer", "cik": "0000883107", "status": "succeeded", "changes": ["submissions_snapshot_changed", "new_filings"], "decisions": ["project_companyfacts: new filings registered", "new filings recorded; corpus rule ingests only the latest original 10-K"]}
+{"event": "issuer", "cik": "0000885462", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000891014", "status": "succeeded", "changes": ["submissions_snapshot_changed", "new_filings"], "decisions": ["project_companyfacts: new filings registered", "new filings recorded; corpus rule ingests only the latest original 10-K"]}
+{"event": "issuer", "cik": "0000894556", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000915389", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000915913", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000925528", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0000928054", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001000623", "status": "succeeded", "changes": ["submissions_snapshot_changed", "new_filings"], "decisions": ["project_companyfacts: new filings registered", "new filings recorded; corpus rule ingests only the latest original 10-K"]}
+{"event": "issuer", "cik": "0001001250", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001006028", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001024305", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0001026655", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001054905", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001069394", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001089748", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001096056", "status": "succeeded", "changes": ["submissions_snapshot_changed", "tier_changed"], "decisions": ["recorded: submissions_snapshot_changed, tier_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001096752", "status": "succeeded", "changes": ["submissions_snapshot_changed", "new_filings"], "decisions": ["project_companyfacts: new filings registered", "new filings recorded; corpus rule ingests only the latest original 10-K"]}
+{"event": "issuer", "cik": "0001101302", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001122976", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0001145986", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001227654", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001257640", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0001262823", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001282637", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001285785", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001306830", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001307954", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001309402", "status": "succeeded", "changes": ["submissions_snapshot_changed", "new_filings"], "decisions": ["project_companyfacts: new filings registered", "new filings recorded; corpus rule ingests only the latest original 10-K"]}
+{"event": "issuer", "cik": "0001315257", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001324404", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001337298", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001371451", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0001392380", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001421461", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001425292", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001489393", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001504678", "status": "succeeded", "changes": ["submissions_snapshot_changed", "new_filings"], "decisions": ["project_companyfacts: new filings registered", "new filings recorded; corpus rule ingests only the latest original 10-K"]}
+{"event": "issuer", "cik": "0001515156", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0001519061", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001530804", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001575858", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001590714", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0001597672", "status": "succeeded", "changes": ["submissions_snapshot_changed", "new_filings"], "decisions": ["project_companyfacts: new filings registered", "new filings recorded; corpus rule ingests only the latest original 10-K"]}
+{"event": "issuer", "cik": "0001600033", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001604665", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001609804", "status": "succeeded", "changes": ["submissions_snapshot_changed", "new_filings"], "decisions": ["project_companyfacts: new filings registered", "new filings recorded; corpus rule ingests only the latest original 10-K"]}
+{"event": "issuer", "cik": "0001616862", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001624794", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001627223", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001653477", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001666700", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001673985", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001674862", "status": "succeeded", "changes": ["submissions_snapshot_changed", "new_filings"], "decisions": ["project_companyfacts: new filings registered", "new filings recorded; corpus rule ingests only the latest original 10-K"]}
+{"event": "issuer", "cik": "0001680378", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001707925", "status": "succeeded", "changes": ["submissions_snapshot_changed", "new_filings"], "decisions": ["project_companyfacts: new filings registered", "new filings recorded; corpus rule ingests only the latest original 10-K"]}
+{"event": "issuer", "cik": "0001708035", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001751788", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001755672", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001830033", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0001842939", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0001880319", "status": "succeeded", "changes": [], "decisions": ["no_change: availability recorded, nothing else done"]}
+{"event": "issuer", "cik": "0001921865", "status": "succeeded", "changes": ["submissions_snapshot_changed", "new_filings"], "decisions": ["project_companyfacts: new filings registered", "new filings recorded; corpus rule ingests only the latest original 10-K"]}
+{"event": "issuer", "cik": "0002013745", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0002058873", "status": "succeeded", "changes": ["submissions_snapshot_changed"], "decisions": ["recorded: submissions_snapshot_changed; no downstream operation needed"]}
+{"event": "issuer", "cik": "0002064953", "status": "succeeded", "changes": ["submissions_snapshot_changed", "new_filings"], "decisions": ["project_companyfacts: new filings registered", "new filings recorded; corpus rule ingests only the latest original 10-K"]}
+{"event": "daily_finished", "status": "succeeded", "run_id": "26c488a6-ddd9-49f4-bd50-24b57d770bf2"}

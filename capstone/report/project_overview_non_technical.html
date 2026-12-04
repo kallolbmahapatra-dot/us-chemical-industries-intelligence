@@ -83,7 +83,7 @@ a { color: #1d5bbf; text-decoration: none; }
   <table>
     <tr><th style="width:50%">The traditional way (by hand)</th><th>With CII</th></tr>
     <tr><td><div class="step"><div class="n">1</div><div>Find each company's latest annual report on the SEC website</div></div></td><td><div class="step"><div class="n g">1</div><div>Type the question once</div></div></td></tr>
-    <tr><td><div class="step"><div class="n">2</div><div>Scroll through 200+ pages to the financial statements</div></div></td><td><div class="step"><div class="n g">2</div><div>CII has already read and organized the reports of 106 companies</div></div></td></tr>
+    <tr><td><div class="step"><div class="n">2</div><div>Scroll through 200+ pages to the financial statements</div></div></td><td><div class="step"><div class="n g">2</div><div>CII has already read and organized the reports of 105 companies</div></div></td></tr>
     <tr><td><div class="step"><div class="n">3</div><div>Copy the figures into a spreadsheet, checking the year and units</div></div></td><td><div class="step"><div class="n g">3</div><div>Figures come from the SEC's own structured data, with year and units checked automatically</div></div></td></tr>
     <tr><td><div class="step"><div class="n">4</div><div>Compute ratios (for example operating margin) with consistent formulas</div></div></td><td><div class="step"><div class="n g">4</div><div>A calculator built into CII applies the same approved formulas every time</div></div></td></tr>
     <tr><td><div class="step"><div class="n">5</div><div>Read the text sections for context (risks, strategy)</div></div></td><td><div class="step"><div class="n g">5</div><div>CII finds the relevant passages in seconds</div></div></td></tr>
@@ -176,7 +176,7 @@ a { color: #1d5bbf; text-decoration: none; }
     </g>
     <rect x="512" y="22" width="184" height="54" rx="8" fill="#fff7ec" stroke="#b7791f"/><text x="604" y="43" text-anchor="middle" font-weight="700">AI models (IIT Kharagpur)</text><text x="604" y="60" text-anchor="middle" fill="#5a6779" font-size="9">Qwen3-8B writer · BGE search</text>
     <rect x="512" y="92" width="184" height="54" rx="8" fill="#edf8f1" stroke="#2f855a"/><text x="604" y="113" text-anchor="middle" font-weight="700">Qdrant search index</text><text x="604" y="130" text-anchor="middle" fill="#5a6779" font-size="9">17,323 passages from 10-Ks</text>
-    <rect x="512" y="162" width="184" height="62" rx="8" fill="#edf8f1" stroke="#2f855a"/><text x="604" y="183" text-anchor="middle" font-weight="700">Supabase database</text><text x="604" y="199" text-anchor="middle" fill="#5a6779" font-size="9">companies, filings, 328,285 figures,</text><text x="604" y="213" text-anchor="middle" fill="#5a6779" font-size="9">and the trace of every answer</text>
+    <rect x="512" y="162" width="184" height="62" rx="8" fill="#edf8f1" stroke="#2f855a"/><text x="604" y="183" text-anchor="middle" font-weight="700">Supabase database</text><text x="604" y="199" text-anchor="middle" fill="#5a6779" font-size="9">companies, filings, 328,288 figures,</text><text x="604" y="213" text-anchor="middle" fill="#5a6779" font-size="9">and the trace of every answer</text>
     <rect x="512" y="240" width="184" height="54" rx="8" fill="#f2f2f2" stroke="#6b7280"/><text x="604" y="261" text-anchor="middle" font-weight="700">SEC EDGAR</text><text x="604" y="278" text-anchor="middle" fill="#5a6779" font-size="9">official filings and figures</text>
     <path d="M90,160 L122,61" stroke="#47566b" marker-end="url(#b)"/>
     <path d="M488,60 L512,50 M488,130 L512,119 M488,200 L512,193" stroke="#47566b" marker-end="url(#b)"/>
@@ -263,12 +263,12 @@ a { color: #1d5bbf; text-decoration: none; }
   <h2>Where the project stands</h2>
   <table>
     <tr><th style="width:36%">Item</th><th>Status (4 December 2026)</th></tr>
-    <tr><td>Live application</td><td><b>Running</b> at cii-web.onrender.com and answering questions about 106 chemical companies</td></tr>
+    <tr><td>Live application</td><td><b>Running</b> at cii-web.onrender.com and answering questions about 105 chemical companies</td></tr>
     <tr><td>Trace dashboard</td><td><b>Running</b>: anyone can see how their own answers were produced</td></tr>
     <tr><td>Accuracy of figures</td><td><b>442 of 442</b> checked figures equal the SEC's data</td></tr>
     <tr><td>Safety testing</td><td><b>12 of 12</b> required attack types stopped, plus 7 extra; one weakness found and fixed</td></tr>
     <tr><td>Automated tests</td><td><b>6,816</b> tests pass (GitHub CI, latest code revision)</td></tr>
-    <tr><td>Data freshness</td><td><b>Current</b>: all 107 monitored companies were checked on 4 December 2026. It stays current only if the daily check keeps running</td></tr>
+    <tr><td>Data freshness</td><td><b>Current</b>: every monitored company was checked on 4 December 2026. It stays current only if the daily check keeps running</td></tr>
     <tr><td>Daily SEC check</td><td><b>Works when started by hand</b>: on 4 December it checked all 107 companies successfully, after two fixes. <b>Not yet proven on its own</b>: it is scheduled for 06:00 India time, but no scheduled run has happened yet</td></tr>
     <tr><td>Demo video</td><td><b>Recorded</b>: 9 min 35 s of the live application, stored with the project files.<span class="video-ready"> Watch: <b data-link="demo-video" style="overflow-wrap:anywhere;word-break:break-all"></b></span></td></tr>
   </table>

@@ -42,7 +42,7 @@ Opening `/traces` directly in a new browser session starts an empty session. Ask
 |---|---|
 | Implemented and tested | Yes: 48 offline scenario tests, 4 PostgreSQL lock tests, 15 workflow checks, 7 secrets-helper tests; CI 5/5 on `d9add90`. |
 | Configured | Yes: the `production-monitor` environment's 13 secrets are present (every run since 4 December passed the presence check). |
-| Manual production runs | Demonstrated. The first full attempt (run 47280044395) was cancelled after 81 minutes; its two causes were fixed (PRs #76 and #77). On the fixed code a dry run, a 3-issuer run and a full run over all 107 eligible issuers succeeded (full run: 47299479987). @@CANCELGUIDE |
+| Manual production runs | Demonstrated. The first full attempt (run 47280044395) was cancelled after 81 minutes; its two causes were fixed (PRs #76 and #77). On the fixed code a dry run, a 3-issuer run and a full run over all 107 issuers eligible at its start succeeded (full run: 47299479987). A deliberate cancel (run 47300364953) released the lock within 2 s and kept the report (PR #77). |
 | Ingestion and indexing of a new 10-K by the monitor | Not exercised in production (no new latest 10-K appeared); tested offline. |
 | Scheduled runs | **Not yet observed.** GitHub created no run for the 4 December 00:30 UTC slot; the next slot is 5 December 00:30 UTC. |
 | Recurring reliability | **Not established.** |
