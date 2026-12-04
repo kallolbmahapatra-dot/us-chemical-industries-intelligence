@@ -42,12 +42,7 @@ Written 2026-12-03 23:30 UTC (05:00 IST on 4 December). Everything earlier in th
 
 **Live application:** commit `59e2b231c6358fa75532538f4db152863b160660` (Render deploy `dep-dc8uamjrjlhs739cil00`, live 21:58:04 UTC). It runs on Render Free, with auto-deploy off. The previous revision was `0b89aaa` (`dep-dc8qidivcj2c73ab8790`), which is the rollback target.
 
-**Statuses:**
-* **COMPLETE — VERIFIED:** built, tested and checked where it is used.
-* **COMPLETE — LOCAL ONLY:** built and checked, but held in the private repository.
-* **PARTIAL.**
-* **BLOCKED — OWNER ACTION REQUIRED.**
-* **NOT STARTED.**
+**Status legend:** COMPLETE — VERIFIED means built, tested and accessible; PARTIAL means a named requirement remains incomplete; BLOCKED — OWNER ACTION REQUIRED means an owner-side configuration or access step is needed; NOT STARTED means no implementation evidence exists. The former LOCAL ONLY label is retired because the repository is now public.
 
 ## 1. Completion matrix
 
@@ -67,9 +62,9 @@ Written 2026-12-03 23:30 UTC (05:00 IST on 4 December). Everything earlier in th
 | E | Deploy the final revision; smoke tests | **COMPLETE — VERIFIED** | §3 and §4 | — |
 | F1 | Public repository | **PASS** | Owner changed repository visibility 4 December; signed-out HTTP 200. | Completed by owner |
 | F2 | Model card (15 items, R01–R12) | **COMPLETE — VERIFIED** | `model_card.md`, updated with the final live checks and test totals | — |
-| F3 | 12-page technical report | **PASS — EXISTING PDF VERIFIED** | 12 pages (`pdfinfo`), A4, pages rendered and inspected; **pre-final draft** (Drive link missing). The final-mode layout was tested with a dummy link: 12 pages, no overflow, no draft wording. | Send the Drive link |
-| F4 | Non-technical overview (5–7 pages) | **COMPLETE — LOCAL ONLY** | 7 pages, `.md` and `.pdf` | — |
-| F5 | Submission guide | **COMPLETE — LOCAL ONLY** | 5 pages, `.md` and `.pdf` | — |
+| F3 | 12-page technical report | **PASS — FINAL PDF VERIFIED** | 12 pages (`pdfinfo`), A4; final-mode build recorded in PR #72 and published in the public repository. | Upload to capstone portal |
+| F4 | Non-technical overview (5–7 pages) | **COMPLETE — VERIFIED** | 7-page PDF published in the public repository. | — |
+| F5 | Submission guide | **COMPLETE — VERIFIED** | 5-page PDF published in the public repository; guide status corrections included in PR #73. | — |
 | F6 | Reproducibility guide | **COMPLETE — VERIFIED** | `reproducibility.md` §8: clean clone of `59e2b23`, 6,809 passed | — |
 | F7 | `submission_links.md` | **COMPLETE — VERIFIED** (as of 22:09 UTC) | signed-out checks | — |
 | G | Demo video preserved; Drive instructions | **COMPLETE — LOCAL ONLY**; Drive link **BLOCKED — OWNER ACTION REQUIRED** | SHA-256 `9ec4c6dd…cf74af`, unchanged since `e9b3878`; exact steps in `demo/demo_evidence.md` | Upload and send the link |
