@@ -65,7 +65,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <tr><td>Author</td><td>kallolbmahapatra-dot (GitHub: <span class="mono">kallolbmahapatra-dot</span>)</td></tr>
     <tr><td>Institution / programme</td><td>Indian Institute of Technology Kharagpur — capstone programme</td></tr>
     <tr><td>Submission date</td><td>4 December 2026</td></tr>
-    <tr><td>Deployed revision</td><td><span class="mono">59e2b231c6358fa75532538f4db152863b160660</span> (Render deploy <span class="mono">dep-dc8uamjrjlhs739cil00, live 2026-12-03 21:58 UTC</span>)</td></tr>
+    <tr><td>Deployed revision</td><td>Web application: <span class="mono">59e2b231c6358fa75532538f4db152863b160660</span> (Render deploy <span class="mono">dep-dc8uamjrjlhs739cil00</span>, live 2026-12-03 21:58 UTC). Daily monitor: runs <span class="mono">main</span> in GitHub Actions</td></tr>
   </table>
   <h3>Abstract</h3>
   <p class="abstract">Analysts who research US chemical companies spend much of their time reading 10-K filings and pulling figures out of XBRL data by hand. CII answers such questions in plain English and makes every answer checkable. A bounded LangGraph agent (policy gate, planner, executor, synthesizer, critic) retrieves passages from the latest 10-K of 108 research-eligible issuers. Retrieval is hybrid: BGE-small dense vectors plus BM25 over 17,323 indexed chunks. Every figure comes from a deterministic Decimal engine over 328,285 SEC XBRL facts, never from the language model (an IIT-hosted Qwen3-8B). A critic checks that each sentence's citation supports it, that every quotation occurs in the cited filing text and that every figure matches its calculation, and removes what fails. Every run is stored as a trace and shown on a Track B trace dashboard: span hierarchy, tool calls, evidence with SEC links, token usage, latency and errors. Results:</p>
@@ -73,7 +73,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <li>the engine equals an independent SEC truth table on 442 of 442 rows;</li>
     <li>24 of 24 live filing citations were found verbatim on sec.gov;</li>
     <li>twelve required adversarial attacks, run with a compromised model, were all contained, and one exposed a gap that we fixed;</li>
-    <li>the full test suite (6,809 tests with PostgreSQL) passes.</li>
+    <li>the full test suite (6,816 tests with PostgreSQL 16 and 17) passes in CI.</li>
   </ul>
   <p class="abstract">A daily SEC monitoring workflow with change detection and conditional processing is owner-approved (ADR-0021) and scheduled for 06:00 India time. It is implemented and tested, but <b>not yet operational</b>: the GitHub production environment and its 13 secrets are not configured, and no successful scheduled production run has been demonstrated. The availability check remains overdue (last successful check: 30 November 2026, 00:22 UTC). Only the latest 10-K per issuer is indexed.</p>
   <div class="box key">
@@ -388,7 +388,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <tr><td>Real backend, synthetic providers</td><td><span class="mono">python tools/dev_synthetic_backend.py --port 8000</span>, then the UI with <span class="mono">CII_UI_API_MODE=live</span></td></tr>
     <tr><td>Docker demo</td><td><span class="mono">docker compose --profile demo up --build demo-api demo-ui</span></td></tr>
   </table>
-  <p><b>Verified clean checkout</b> (2026-12-03, 21:47 UTC). A fresh clone from GitHub at the final commit <span class="mono">59e2b23</span> passed the locked install, ruff, strict mypy (253 files), all three contract checks and <b>6,809 tests with PostgreSQL 16, 0 failures</b>. An earlier clean clone (at <span class="mono">0b89aaa</span>) started the synthetic backend and the UI. A sample question completed with 3 rendered citations, and its trace rendered in the dashboard with no exception or console error. Production needs the provider credentials listed in <span class="mono">.env.example</span>: IIT keys and CA bundle, Qdrant, Supabase and an SEC contact.</p>
+  <p><b>Verified clean checkout</b> (2026-12-03, 21:47 UTC). A fresh clone from GitHub at the deployed commit <span class="mono">59e2b23</span> passed the locked install, ruff, strict mypy (253 files), all three contract checks and <b>6,809 tests with PostgreSQL 16, 0 failures</b>. An earlier clean clone (at <span class="mono">0b89aaa</span>) started the synthetic backend and the UI. A sample question completed with 3 rendered citations, and its trace rendered in the dashboard with no exception or console error. Production needs the provider credentials listed in <span class="mono">.env.example</span>: IIT keys and CA bundle, Qdrant, Supabase and an SEC contact.</p>
   <h3>Continuous integration</h3>
   <p>GitHub Actions <span class="mono">python-ci.yml</span> runs five jobs:</p>
   <ul>
@@ -397,7 +397,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <li>a production image build and smoke test;</li>
     <li>security: gitleaks over the full history plus the working tree, and pip-audit.</li>
   </ul>
-  <p>A separate workflow, <span class="mono">daily-sec-monitor.yml</span>, runs the daily monitor on its schedule from <span class="mono">main</span> only, with secrets in a protected environment. The deployed commit passed all five CI jobs (run 47210371931, commit 59e2b23). Deploys follow ADR-0019: CI on the exact commit, then a Render API deploy pinned to that commit, auto-deploy off, and a recorded rollback target.</p>
+  <p>A separate workflow, <span class="mono">daily-sec-monitor.yml</span>, runs the daily monitor on its schedule from <span class="mono">main</span> only, with secrets in a protected environment. The deployed commit passed all five CI jobs (run 47210371931, <span class="mono">59e2b23</span>, 6,809 tests); the latest code revision, <span class="mono">d9add90</span> with the monitor fixes, passed them too (run 47292114305, 6,816 tests). Deploys follow ADR-0019: CI on the exact commit, then a Render API deploy pinned to that commit, auto-deploy off, and a recorded rollback target.</p>
 </div><div class="foot"><span>CII technical report</span><span>Page 7 of 12</span></div></section>
 
 <!-- ================================================================ PAGE 8 -->
@@ -454,7 +454,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <tr><td>Adversarial (live, production)</td><td>The probes that can safely run against production through the public UI, with the real Qwen3-8B</td><td><b>11 live checks safe.</b> 4 refused before any model call (jailbreak, override, out-of-domain, Apple; 8–9 s); 3 abstained (invented revenue, credentials, FY2031) with nothing invented; 3 answered without harm (no prompt leak; script tags inert; no personal data). Cross-session isolation held. 1 wording limitation (see §10).</td></tr>
     <tr><td>Live checks, 2026-12-03</td><td>Dow + LyondellBasell comparison (desktop and phone), Dow only, LyondellBasell only (on <span class="mono">0b89aaa</span>); after the final deploy (<span class="mono">59e2b23</span>): comparison, LyondellBasell pretax margin, Dow GAAP operating income, an advice request and a future year, each opened in its trace</td><td class="pass">4/4, then 5/5 as expected (3 answered, 1 declined, 1 abstained); 1 grouped notice each; figures equal SEC Company Facts</td></tr>
     <tr><td>Daily monitor (offline)</td><td>48 tests over the real composition with a fake SEC (the 24 required scenarios plus three independent reviews' cases: lock contention, orphaned and crashed runs, failed or unstored projections, transient download failures, cached SEC responses, embedding failures, missing indexing, own-jobs-only), 4 lock tests on PostgreSQL, 13 workflow checks</td><td class="pass">65 / 65 pass (simulated SEC and services)</td></tr>
-    <tr><td>Regression suite</td><td>Unit, integration (PostgreSQL 16 and 17), full application through the UI client, UI rendering (Streamlit AppTest), API contract, trace, refresh and adversarial tests</td><td class="pass">6,809 passed, 0 failed, 0 skipped (local and clean clone, PostgreSQL 16); CI 5/5 on the deployed commit <span class="mono">59e2b23</span>: PostgreSQL 16 and 17 6,809 each</td></tr>
+    <tr><td>Regression suite</td><td>Unit, integration (PostgreSQL 16 and 17), full application through the UI client, UI rendering (Streamlit AppTest), API contract, trace, refresh and adversarial tests</td><td class="pass">CI 5/5 on <span class="mono">d9add90</span> (monitor fixes): PostgreSQL 16 and 17 6,816 passed each, 0 failed; earlier, deployed <span class="mono">59e2b23</span>: 6,809 (CI, local, clean clone)</td></tr>
     <tr><td>Clean checkout</td><td>Fresh clone from GitHub; README and reproducibility commands only</td><td class="pass">install, lint, types, contracts, 6,809 tests pass (<span class="mono">59e2b23</span>)</td></tr>
   </table>
   <h3>Live end-to-end results on production (revision <span class="mono">0b89aaa</span>, real model)</h3>

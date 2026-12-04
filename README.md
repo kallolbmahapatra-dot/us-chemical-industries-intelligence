@@ -181,9 +181,15 @@ A visitor sees their own traces in full. The "All visitors" tab shows only anony
 
 The model card has more: [capstone/submission/model_card.md](capstone/submission/model_card.md).
 
-## Final status (capstone submission) — 4 December 2026, 00:30 UTC (06:00 IST)
+<!-- RELEASE-CLOSEOUT-STATUS -->
 
-This section supersedes earlier statements in this file about the repository, the video link and the report.
+## Status history (superseded; kept for the record)
+
+The dated sections below record what was true when each was written. Where they disagree with "Project status — release closeout" above, the release closeout is current. They are kept, not rewritten, so the project's history stays auditable.
+
+### Status of 2026-12-04, 00:30 UTC (06:00 IST) (history; superseded by the release closeout)
+
+This section superseded earlier statements in this file about the repository, the video link and the report.
 
 | Item | Status |
 |---|---|
@@ -193,7 +199,7 @@ This section supersedes earlier statements in this file about the repository, th
 | Daily SEC monitor | Approved (ADR-0021) and scheduled for 06:00 IST, but **not operational yet**: the `production-monitor` environment and its 13 secrets are not configured. The approved helper was run on 4 December 2026 and refused at the first GitHub environment call (HTTP 403); nothing was written. Credentials sent in the conversation were not used or stored: they could not help, because the blockers are GitHub's settings API and the database's network reachability, not missing values. |
 | Manual SEC refresh | **Blocked** (the database host does not resolve from the automation). The data remains overdue: last successful check 2026-11-30 00:22 UTC. |
 
-## Current status (2026-12-03, 22:30 UTC)
+### Status of 2026-12-03, 22:30 UTC (history; superseded)
 
 - **Deployed:** https://cii-web.onrender.com runs commit `59e2b23` (`59e2b231c6358fa75532538f4db152863b160660`, the merge of PR #66 into `main`).
   - Render deploy `dep-dc8uamjrjlhs739cil00`, live 2026-12-03 21:58:04 UTC.
@@ -213,7 +219,7 @@ This section supersedes earlier statements in this file about the repository, th
   - The video `capstone/submission/demo/cii_capstone_demo.mp4` (9 min 35 s) is unchanged.
   - Start with the [submission guide](capstone/submission/submission_guide.md) and the [final execution report](capstone/submission/final_execution_report.md).
 
-## Status of 2026-12-03, 17:40 UTC (history; superseded by the status above)
+### Status of 2026-12-03, 17:40 UTC (history; superseded)
 
 - **Deployed:** https://cii-web.onrender.com: commit `0b89aaa`, Render deploy `dep-dc8qidivcj2c73ab8790`, live 2026-12-03 17:40 UTC, after CI run 47163483767 passed 5 of 5 jobs. The services are the same free tiers as before. There is no schema, data, index or configuration change.
 - **New in this release:**
@@ -238,7 +244,7 @@ This section supersedes earlier statements in this file about the repository, th
 
   The monitor runs in GitHub Actions, not in the Render service, so it needs no new Render deploy. Its scheduled runs start once it is merged and its secrets are added; the first scheduled run's report then confirms it.
 
-## Status of 2026-12-03, 00:56 UTC (history; superseded by the status above)
+### Status of 2026-12-03, 00:56 UTC (history; superseded)
 
 - **Deployed:** https://cii-web.onrender.com — commit `a9a47c5` (Render deploy `dep-dc8brrec6qcc739hmga0`, live 2026-12-03 00:56 UTC), on the
   same free services as before (Render Free, Supabase Free at migration 0018, Qdrant serving index `c2_v1_e2`, IIT
@@ -259,7 +265,7 @@ This section supersedes earlier statements in this file about the repository, th
   approved catalogue); the 2026-12-02 decision papers (below).
 - **Report:** [remediation, UI rework and release package](docs/verification/remediation_20261203/README.md).
 
-## Status of 2026-12-02 (history; superseded by the status above)
+### Status of 2026-12-02 (history; superseded)
 
 - **Deployed:** https://cii-web.onrender.com — commit `05524f6` (Render deploy `dep-dc89f5om7kps73dhovmg`, live
   2026-12-02 22:12 UTC), on the same services as on 2026-11-30 (below): Render Free, Supabase Free at migration 0018,
@@ -284,7 +290,7 @@ This section supersedes earlier statements in this file about the repository, th
   check is overdue.
 - **Report:** [functional remediation package](docs/verification/remediation_20261202/README.md).
 
-## Status of 2026-11-30 (history; superseded by the statuses above)
+### Status of 2026-11-30 (history; superseded)
 
 - **Deployed:** https://cii-web.onrender.com — Render Free (`cii-web`, one instance, manual deploys of
   `claude/zen-pascal-ay5u12`), Supabase Free (`cii-production`, migration 0018), Qdrant Cloud free tier

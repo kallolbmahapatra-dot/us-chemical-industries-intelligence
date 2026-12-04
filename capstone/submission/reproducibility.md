@@ -162,9 +162,11 @@ Operational status (re-checked 2026-12-04, 04:41 UTC): **not operational yet**. 
 * Against a local stack (`docker compose up`), `python -m cii.cli.daily_monitor --dry-run` selects issuers and inspects the queue. It makes no SEC request and no write.
 * A real run requires `--acknowledge-write-set`. In production it also requires `--confirm-production`; without them the command refuses (exit 78). Do not point a local run at the production database.
 
-## 8. Verified clean-checkout run (2026-12-03, final commit)
+## 8. Verified clean-checkout run (2026-12-03, deployed commit)
 
-Run on 2026-12-03 at 21:47–21:55 UTC against the final `main` commit, which is also the deployed one.
+**Current totals (4 December 2026).** `main` at `d9add90` adds the daily monitor's two fixes (PR #76, batched filing upsert; PR #77, cancel and timeout forwarding) and their tests. CI run 47292114305 checked it out fresh on GitHub's runners and passed 5 of 5 jobs: **PostgreSQL 16 and 17: 6,816 passed each**; unit: 6,598 passed and 218 skipped (database-only tests skip without a database); security scans and the production image passed. The record below is the manual clean-clone run of 3 December on the deployed commit, kept as recorded.
+
+Run on 2026-12-03 at 21:47–21:55 UTC against the then-final `main` commit, which is also the deployed one.
 
 | Step | Result |
 |---|---|
