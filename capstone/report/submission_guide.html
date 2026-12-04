@@ -71,8 +71,8 @@ td code { font-size: 7.8pt; overflow-wrap: anywhere; }
     <tr><th style="width:24%">Item</th><th style="width:44%">Where</th><th>Access (observed)</th></tr>
     <tr><td>Live application</td><td><a href="https://cii-web.onrender.com">https://cii-web.onrender.com</a></td><td><b>Public</b>: HTTP 200; first load after idle ≈ 1 min</td></tr>
     <tr><td>Trace dashboard</td><td><a href="https://cii-web.onrender.com/traces">https://cii-web.onrender.com/traces</a></td><td><b>Public</b>: HTTP 200</td></tr>
-    <tr><td>Source repository</td><td><a href="https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence">github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence</a></td><td class="draft-only"><b>Private</b>: HTTP 404 signed out (owner switches to public)</td><td class="final-only"><b>Public</b>: HTTP 200 when signed out</td></tr>
-    <tr><td>Demonstration video</td><td><code>capstone/submission/demo/cii_capstone_demo_final.mp4</code> (cards restyled; original kept)</td><td><span class="draft-only">Recorded and in the repository; <b>Google Drive link: owner upload</b></span><span class="final-only"><b data-link="demo-video"></b> (anyone with the link)</span></td></tr>
+    <tr><td>Source repository</td><td><a href="https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence">github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence</a></td><td class="repo-private"><b>Private</b>: HTTP 404 signed out (owner switches to public)</td><td class="repo-public"><b>Public</b>: HTTP 200 when signed out</td></tr>
+    <tr><td>Demonstration video</td><td><code>capstone/submission/demo/cii_capstone_demo_final.mp4</code> (cards restyled; original kept)</td><td><span class="video-pending">Recorded and in the repository; <b>Google Drive link: owner upload</b></span><span class="video-ready"><b data-link="demo-video"></b> (Google Drive link provided by the owner)</span></td></tr>
     <tr><td>Technical report</td><td><code>capstone/submission/technical_report.pdf</code></td><td>12 pages; the file to upload</td></tr>
   </table>
   <h3>Final acceptance matrix</h3>
@@ -170,7 +170,7 @@ td code { font-size: 7.8pt; overflow-wrap: anywhere; }
     <li><b>Data freshness:</b> the first monitor run with secrets refreshes every eligible issuer; alternatively run the prepared availability refresh (<code>docs/runbooks/AVAILABILITY_ONLY_REFRESH.md</code>). Until then every answer carries the overdue notice.</li>
     <li><b>Report:</b> after 1 and 2, the report's pages 1 and 12 are updated and rebuilt; add a full name or enrolment number if the programme requires it.</li>
   </ol>
-  <div class="box grey small"><b>Not claimed:</b> <span class="draft-only">no Google Drive video link exists yet; the repository is not public yet; </span>no availability refresh has run since 2026-11-30; no scheduled daily run has written to production (without its secrets a run stops at the secrets check).</div>
+  <div class="box grey small"><b>Not claimed:</b> <span class="video-pending">no Google Drive video link exists yet; </span><span class="repo-private">the repository is not public yet; </span>no availability refresh has run since 2026-11-30; no scheduled daily run has written to production (without its secrets a run stops at the secrets check).</div>
 </div><div class="foot"><span>CII · submission guide and evaluator reference</span><span>5 / 5</span></div></section>
 
 </body>
