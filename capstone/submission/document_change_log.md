@@ -80,3 +80,26 @@ After PR #65 merged into `main` (`f3b5d49`, 21:29 UTC), the documents were broug
 | `capstone/submission/technical_report.pdf`, `submission_guide.pdf`, `project_overview_non_technical.pdf`, `README.md`, `submission_links.md`, `submission_guide.md`, `final_execution_report.md`, `completion_evidence.md`, `demo/demo_evidence.md` | **final build** (4 December 2026, 00:30 UTC): repository public (checked signed out by the build), Drive link checked signed out by the owner; a final-status section at the top of each status file | the owner made the repository public and confirmed the Drive link |
 | `capstone/report/submission_guide.html`, `submission_guide.md`, `project_overview_non_technical.html` and the rebuilt PDFs (PR #73) | the final guide's static statuses: Git repository, Demonstration, Additional artifact, Non-technical overview and This guide marked COMPLETE — VERIFIED; access public; link log HTTP 200 signed out (4 December, 00:48 UTC); the Drive URL wraps instead of being clipped | the final build still carried pre-public text (PARTIAL / BLOCKED, private, HTTP 404) that the placeholder check does not look for |
 | `tests/integration_app/test_adversarial_capstone.py` | `figures_of` now also masks full ISO-8601 date-times (`started_at`, `updated_at`, `generated_at`), as it already masked UUIDs and hex digests | CI run 47240376488 (unit-tests, PR #73 head `d47e98a`) failed `test_r08` once: the run's `started_at` was `…T01:06:17.550291Z`, which contains "550". The product was correct (free cash flow "not available"). A fabricated figure (`$550 million`, `"value":550`, `19.7%`, `25.0%`, `9,876`) is still found; 19 of 19 in three consecutive local runs |
+
+## Final reconciliation addendum — 4 December 2026
+
+### PRs #72–#74 and post-merge follow-up
+
+| Change | Result |
+|---|---|
+| PR #72 | Built the final submission PDFs after the repository became public and the owner provided the Google Drive demo link: technical report (12 pages), submission guide (5 pages), non-technical overview (7 pages). |
+| PR #73 | Corrected stale status text in the submission guide, fixed the page-1 overflow and wrapped the Drive URL. Also fixed the `test_r08_cross_period_calculation_errors` CI flake by masking ISO timestamps in the numeric-fabrication search; the fabricated-figure assertion remains effective. CI passed 5/5 on PR head and main merge commit. |
+| PR #74 | Recorded that GitHub had not created the first scheduled monitor event when checked at 01:38 UTC on 4 December. Documentation-only change; CI passed 5/5 on the merge commit according to the execution record. |
+
+### Source reconciliation in this branch
+
+- Updated `capstone/report/technical_report.html`, `submission_guide.html` and `project_overview_non_technical.html` to use current repository, demo and monitor status, and current status dates.
+- Replaced the stale Markdown evaluator guide and non-technical overview with current versions.
+- Updated `final_execution_report.md`, `completion_evidence.md` and `submission_links.md` with a fresh 4 December 2026, 10:11 IST status checkpoint.
+- Added a publication-state addendum to `public_release_review.md`, preserving the historical review and stating the owner-accepted residual disclosure and remaining security-setting actions.
+- Corrected the reproducibility and model-card wording so it does not imply the first successful scheduled production run occurred.
+
+### Validation boundary
+
+This reconciliation branch is documentation-only. At the 4 December 2026, 04:41 UTC checkpoint the scheduled monitor event count was zero, the two documentation-triggered CI runs on `main` were still in progress, and replacement PDFs had not been built from the revised sources. Do not treat this change log as evidence that those checks later passed or that revised PDFs were generated. Record their actual results in a subsequent addendum.
+
