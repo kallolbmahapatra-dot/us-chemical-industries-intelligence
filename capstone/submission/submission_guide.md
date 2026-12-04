@@ -51,13 +51,13 @@ Availability is overdue: the last successful check was 30 November 2026, 00:22 U
 5. Rotate credentials exposed in earlier conversation messages.
 6. Upload `technical_report.pdf` to the capstone portal. Add a full name or enrolment number only if the programme requires it.
 
-**PDF note:** the currently published PDFs are the 4 December PR #72/#73 builds. The underlying HTML/Markdown sources are being reconciled in this branch. Replacement PDFs must be rebuilt from the revised sources and checked for page count, overflow and stale status wording before replacing the published PDFs.
+**PDF note:** the currently published PDFs are the 4 December PR #72/#73 builds. The underlying HTML/Markdown sources are being reconciled in this branch. The published 4 December PR #72/#73 PDFs remain the submission versions until a replacement build is generated. Source edits in this reconciliation do not change those PDFs; a replacement must be rebuilt and checked for page count, overflow and stale status wording before use.
 
 ---
 
 ## Historical verification notes (3–4 December 2026)
 
-Previous link checks, implementation status and owner actions from earlier in the execution are retained below as historical records. Any historical statement that the repository was private, the Drive link was pending, or the PDF was pre-final was superseded by the 4 December final release checks described above.
+Previous link checks, implementation status and owner actions from earlier in the execution are retained below as historical records. Any historical statement that the repository was private or the Drive link was pending was superseded by the 4 December final release checks described above.
 
 ## Historical link verification log (3 December 2026, 22:09 UTC, signed out)
 
