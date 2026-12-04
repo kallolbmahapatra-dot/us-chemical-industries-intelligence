@@ -59,7 +59,10 @@ Availability is overdue: the last successful check was 30 November 2026, 00:22 U
 
 Previous link checks, implementation status and owner actions from earlier in the execution are retained below as historical records. Any historical statement that the repository was private, the Drive link was pending, or the PDF was pre-final was superseded by the 4 December final release checks described above.
 
-## Link verification log (3 December 2026, 22:09 UTC, signed out)
+## Historical link verification log (3 December 2026, 22:09 UTC, signed out)
+
+This table records the earlier check time and must be read with the 4 December current-status summary at the top of this guide.
+
 
 | URL | Result | Meaning |
 |---|---|---|
@@ -72,10 +75,4 @@ Previous link checks, implementation status and owner actions from earlier in th
 
 ## Owner actions before submission
 
-1. **Video:** upload the MP4 to Google Drive (Anyone with the link, Viewer), verify the link while signed out, and send it.
-2. **Repository access:** switch visibility to public (the review is clean), then enable secret scanning and push protection.
-3. **Daily monitor:** create the GitHub environment `production-monitor` with its 13 secrets: `RENDER_API_KEY=… uv run --locked python tools/setup_production_monitor_env.py --apply` (`docs/operations/scheduler_and_security.md`). Then confirm the next scheduled run.
-4. **Data freshness:** the first monitor run with secrets refreshes every eligible issuer; alternatively, run the prepared availability refresh (`docs/runbooks/AVAILABILITY_ONLY_REFRESH.md`). Until then, every answer carries the overdue notice.
-5. **Report:** after action 1, the final build adds the link and removes the draft marks. Add a full name or enrolment number if the programme requires it.
 
-**Not claimed:** no availability refresh has run since 2026-11-30; no scheduled daily run has written to production (without its secrets, a run stops at the secrets check).
