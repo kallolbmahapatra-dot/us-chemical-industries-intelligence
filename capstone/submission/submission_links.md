@@ -36,6 +36,7 @@ The public repository and Google Drive video link are complete. Historical link 
 
 ## How an examiner uses the trace dashboard
 
+
 Each examiner's own questions produce traces only they can see. Nothing private is exposed, so the dashboard is safe to share.
 
 1. Open https://cii-web.onrender.com. The first load after an idle period takes about a minute (Render Free).
@@ -46,13 +47,3 @@ Each examiner's own questions produce traces only they can see. Nothing private 
 
 Opening https://cii-web.onrender.com/traces directly in a new browser tab starts a new session. The page then asks the visitor to accept the advisory on the Assistant page first, because traces belong to a session.
 
-## Remaining owner actions before submission
-
-1. **Repository visibility:** Settings → General → Danger Zone → Change repository visibility → **Public**. Then enable secret scanning and push protection (Settings → Code security). Check it by opening the repository URL in a signed-out window.
-2. **Demo video:** *Drive link provided on 4 December 2026 and built into the report. Remaining: confirm it plays in a signed-out window.* Original steps, kept for reference: the MP4 is recorded; do not re-record it.
-   1. Upload `capstone/submission/demo/cii_capstone_demo_final.mp4` (the presentation copy) to Google Drive with "Anyone with the link: Viewer".
-   2. Verify the link in a signed-out window.
-   3. Send the link. It goes into `capstone/report/links.json`. Then `node capstone/report/build_report.js all --final` rebuilds the report, overview and guide. The build refuses to run if the link or the repository does not open signed out, or if any placeholder wording remains.
-3. **Daily SEC monitor:** `RENDER_API_KEY=… uv run --locked python tools/setup_production_monitor_env.py --apply`, signed in to `gh` as the repository admin. It creates `production-monitor` (branch `main` only) with the 13 secrets copied from Render.
-4. **Author line:** the report names the GitHub account `kallolbmahapatra-dot`. Add a full name and enrolment number on page 1 if the programme requires them, and rebuild.
-5. **Upload `technical_report.pdf`** (after step 2's final build) to the capstone portal.
