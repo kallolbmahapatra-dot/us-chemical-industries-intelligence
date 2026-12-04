@@ -179,6 +179,9 @@ async function run(viewport, browser) {
   l = await layout(page);
   check('scope menu: no horizontal overflow', !l.horizontalOverflow, l);
   let picked = null;
+  // The popover first renders grey skeletons and replaces them with its widgets a moment later; the status
+  // widget does not cover that, so wait for the skeletons to go (measured on the live app: about 2 s).
+  await page.waitForFunction(() => !document.querySelector('[data-testid="stPopoverBody"] [data-testid="stSkeleton"]'), null, { timeout: 30000 }).catch(() => {});
   const picker = page.locator('[data-testid="stPopoverBody"] [data-testid="stMultiSelect"] input').first();
   if (await picker.count()) {
     await picker.click();

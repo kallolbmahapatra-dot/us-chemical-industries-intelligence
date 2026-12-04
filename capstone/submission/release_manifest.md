@@ -1,6 +1,6 @@
 # Release manifest — CII capstone final submission
 
-**Prepared:** 4 December 2026, 11:45 UTC (release closeout); revised 12:01 UTC after monitor run #9.
+**Prepared:** 4 December 2026, 11:45 UTC (release closeout); revised 12:01 UTC after monitor run #9; report PDF and source revised 12:20 UTC (pull request #80, R10 wording).
 **Scope:** the final submission files as committed on branch `claude/nice-clarke-q1298i`, which is based on `main` at `a515bd5` (the release closeout, PR #79). The hashes below are of those exact files. A merge into `main` leaves them unchanged. This revision supersedes the hashes recorded at `a515bd5`.
 
 | Field | Value |
@@ -16,7 +16,7 @@
 
 | File | Pages | Bytes | SHA-256 |
 |---|---|---|---|
-| `capstone/submission/technical_report.pdf` (the file to upload) | **12** (A4) | 1,867,880 | `58159c6af18766da978d47d4383a6a17a76c7f9593b4ac68eea1dd34c95d6b48` |
+| `capstone/submission/technical_report.pdf` (the file to upload) | **12** (A4) | 1,867,881 | `6b2fe418864974c33d9a836d3a2b79f45bbee41997805c566fbee0ee66f521d9` |
 | `capstone/submission/submission_guide.pdf` | 5 (A4) | 1,393,854 | `5e107ad9300bee40349c643c5146de423f72c33be51f0667b9c837351cc27751` |
 | `capstone/submission/submission_guide.md` | — | 7,583 | `7375581551055668f7f698e6e44c341b2306081a4df41864e02ed865905a5807` |
 | `capstone/submission/project_overview_non_technical.pdf` | 7 (A4) | 868,418 | `2f95d799410ea9c6d8ecfd0b15d698179a4aef64a8cca4882ba7dab2cae0c22b` |
@@ -24,9 +24,11 @@
 | `capstone/submission/model_card.md` | — | 27,285 | `00d3d6daa8d7840c49bd77dcefc70cc86973854512e19baf4998a9b1ab2549d1` |
 | `capstone/submission/reproducibility.md` | — | 13,792 | `68c19bd3c701eaf103a1021d357041cc34067432996acd6339c20a8b3ec79faa` |
 | `capstone/submission/demo/cii_capstone_demo_final.mp4` (unchanged) | 9 min 35 s | 22,628,644 | `e43cc6d4ffcf634019c284f924e88f91234d6049bfc441e6ac69e66efc557f62` |
-| `capstone/report/technical_report.html` (report source) | — | — | `be9849b2e4790ea94f0dcced59fb264be451a9d98a522090ea8c9ea5ab64deff` |
+| `capstone/report/technical_report.html` (report source) | — | — | `1ddc1315a29e3b9ba30aab2b960ad284f237db32e0132d3145264685db739247` |
 
 To check a file: `sha256sum capstone/submission/technical_report.pdf`.
+
+**Update, 12:20 UTC (pull request #80).** The report's R10 row (page 10) said "A refresh is needed to clear it (production is overdue)". That has been untrue since the 4 December full run refreshed every check (read-only snapshot at 11:21 UTC: 0 of 106 overdue). It now reads "A successful check clears it, as the 4 December run did". Only the report was rebuilt (`build_report.js technical_report --final`). Its text differs from the 12:01 file only in that cell, and page 10 was inspected. The other files above are unchanged from `main` at `d77ea61` (pull request #81). Superseded values, kept for audit: report PDF 1,867,880 bytes `58159c6af18766da978d47d4383a6a17a76c7f9593b4ac68eea1dd34c95d6b48`; report HTML `be9849b2e4790ea94f0dcced59fb264be451a9d98a522090ea8c9ea5ab64deff`.
 
 ## PDF verification
 
@@ -65,7 +67,7 @@ The Google Drive link cannot be reached from this automation; the owner confirme
 | Activation | **Demonstrated on manual runs** (`workflow_dispatch`) on `d9add90`: dry run 47292946317; 3 issuers, 47299476968; full run 47299479987 over all 107 issuers eligible at its start (107 succeeded, 2 h 35 min, 83 s per issuer); deliberate cancel 47300364953 (lock released in 2 s, report kept) |
 | Scheduled execution | **Not observed.** GitHub has created no `schedule` run (the first slot, 4 December 00:30 UTC, passed without one). Next slot: 5 December 00:30 UTC. |
 | Recurring reliability | **Not established** |
-| Code on `main` since the runs | PR #78 (`b71d938`, a faster Company Facts projection) first ran in production in run #9, 47328539756 (11:48–11:50 UTC; started under the owner's account, not by this audit): 1 issuer, Company Facts reprojection, no downstream; succeeded, no stored fact value changed |
+| Code on `main` since the runs | PR #78 (`b71d938`, a faster Company Facts projection) first ran in production in run #9, 47328539756 (11:48–11:50 UTC; dispatched under the owner's account by the activation-evidence session to validate PR #78, not by the closeout audit; `ACTIVATION_EVIDENCE.md` §8.4): 1 issuer, Company Facts reprojection, no downstream; succeeded, no stored fact value changed |
 
 ## Production refresh
 

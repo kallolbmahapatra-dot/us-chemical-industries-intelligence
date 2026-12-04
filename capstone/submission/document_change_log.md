@@ -129,3 +129,18 @@ This reconciliation branch is documentation-only. At the 4 December 2026, 04:41 
 ### Validation boundary
 
 Sealed architecture artifacts, the original R2.5 documents, historical evidence and manifests are unchanged. No application code, workflow, deployment setting or production data was changed by this branch; every production write in the period was made by the monitor itself through the workflow on `main`.
+
+## Addendum — 4 December 2026, 12:20 UTC (pull request #80, branch `claude/lucid-bohr-mo6it9`)
+
+This branch adds the activation session's evidence on top of PRs #79 and #81. Where it overlapped them, the merge took `main`'s text and files, then made the changes below.
+
+- **Evidence:** `docs/verification/daily_monitor_activation_20261204/ACTIVATION_EVIDENCE.md` §8–§9 cover:
+  - full run 47299479987, with issuers, lock-window attribution and a quiescent after-snapshot;
+  - the live application check (§8.3: 25 of 25 after a checker fix; no overdue notice at 11:44 UTC);
+  - run #9 with before and after snapshots (§8.4: 11:47:53 and 11:51:48).
+
+  The new snapshots, comparisons, attribution query, run events and live-check records are in the same folder. On run #9, §8.4 agrees with PR #81's independent record: 328,288 facts and an unchanged value digest.
+- **Attribution:** runs 47280044395 (#4), 47299479987 (#7) and 47328539756 (#9) were dispatched by the activation session, under the owner's account like every run. This corrects "the owner … dispatched monitor runs #2–#4" above, and "started under the owner's account" for #7 and #9 in the README, both execution reports, `REMEDIATION_AND_VALIDATION.md` and the release manifest.
+- **Technical report:** R10 (page 10) no longer says "production is overdue"; the data has been current since the 4 December full run. Only the report was rebuilt (12 pages, final mode). Its text differs from PR #81's file only in that cell, and page 10 was inspected. New hashes are in `release_manifest.md`. The guide and overview PDFs are PR #81's files.
+- **`tools/ui_browser_check.js`:** waits for the Scope & filters popover's loading skeletons before looking for the company picker. This makes the check reliable; what it checks is unchanged.
+- **Not changed:** `SHA256SUMS.json` (sealed) and the demo MP4s.
