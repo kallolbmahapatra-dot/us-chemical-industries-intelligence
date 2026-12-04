@@ -1,0 +1,3 @@
+desktop 1440px: 24/25 checks passed
+  FAILED a company can be picked from Scope & filters: null
+exit 1

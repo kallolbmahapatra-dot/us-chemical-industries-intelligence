@@ -62,7 +62,7 @@ td code { font-size: 7.8pt; overflow-wrap: anywhere; }
 
 <section class="page"><div class="band">
   <h1>Submission guide and evaluator reference</h1>
-  <div class="tagline">Chemical Industries Intelligence (CII) · IIT Kharagpur capstone, Track B · 4 December 2026</div>
+  <div class="tagline">Chemical Industries Intelligence (CII) · IIT Kharagpur capstone, Track B · 4&nbsp;December&nbsp;2026</div>
 </div>
 <div class="content cover" style="top:58mm">
   <p>This guide maps each of the five capstone requirements to its exact link or file, how to open it and the evidence that it works. Every status was observed on 3–4 December 2026 (repository links last checked 4 December, 00:48 UTC); nothing is claimed from a file merely existing. Repository paths are on <code>main</code>.</p>
@@ -85,7 +85,7 @@ td code { font-size: 7.8pt; overflow-wrap: anywhere; }
     <tr><td>5. Demonstration</td><td><span class="st ok">COMPLETE — VERIFIED</span></td><td>Recorded from the live app; on Google Drive (owner-checked signed out) and in the repository.</td></tr>
     <tr><td>Additional artifact</td><td><span class="st ok">COMPLETE — VERIFIED</span></td><td>Non-technical overview (7 pp) and this guide.</td></tr>
   </table>
-  <p class="small muted">Also: the <b>daily SEC monitor</b> is owner-approved (ADR-0021) and scheduled for 06:00 India time, but not yet operational: it writes once its secrets are added (page 5).</p>
+  <p class="small muted">Also: the <b>daily SEC monitor</b> is owner-approved (ADR-0021), scheduled for 06:00 India time and configured; one full run succeeded on 4 December, no scheduled run yet (page 5).</p>
 </div><div class="foot"><span>CII · submission guide and evaluator reference</span><span>1 / 5</span></div></section>
 
 <section class="page"><div class="content">
@@ -121,10 +121,10 @@ td code { font-size: 7.8pt; overflow-wrap: anywhere; }
   <h2>Technical report <span class="st ok">COMPLETE — VERIFIED</span></h2>
   <table class="kv">
     <tr><td>File</td><td><code>capstone/submission/technical_report.pdf</code>: <b>12 pages</b> (checked with <code>pdfinfo</code>), A4. Source <code>capstone/report/technical_report.html</code>; build <code>node capstone/report/build_report.js technical_report</code>, which refuses placeholders, missing images and overflowing pages.</td></tr>
-    <tr><td>Contents</td><td>Problem and users; architecture; multi-agent workflow; SEC retrieval; financial engine; daily monitoring (approved and scheduled; not yet operational); trace dashboard; evaluation; Responsible AI and model card; limitations; links.</td></tr>
+    <tr><td>Contents</td><td>Problem and users; architecture; multi-agent workflow; SEC retrieval; financial engine; daily monitoring (configured; one full run; no scheduled run yet); trace dashboard; evaluation; Responsible AI and model card; limitations; links.</td></tr>
     <tr><td>Final build</td><td><code>build_report.js all --final</code> (4 December 2026): it checked the repository signed out and recorded the owner's signed-out check of the Drive link (Google Drive is unreachable from the automation). No draft banner, no placeholder.</td></tr>
   </table>
-  <figure><img src="assets/answer.png" alt="An answer in the live application" style="max-height:92mm;object-fit:cover;object-position:top"><figcaption>The live application's answer to the comparison question: the single overdue-data notice and the key metrics, all from SEC filings.</figcaption></figure>
+  <figure><img src="assets/answer.png" alt="An answer in the live application" style="max-height:92mm;object-fit:cover;object-position:top"><figcaption>The live application's answer to the comparison question on 3 December (run f7b6410d), when the data was overdue: the single overdue-data notice and the key metrics, all from SEC filings.</figcaption></figure>
 </div><div class="foot"><span>CII · submission guide and evaluator reference</span><span>3 / 5</span></div></section>
 
 <section class="page"><div class="content">
@@ -150,9 +150,9 @@ td code { font-size: 7.8pt; overflow-wrap: anywhere; }
     <tr><th style="width:22%">Artifact</th><th style="width:27%">Status</th><th>Where and evidence</th></tr>
     <tr><td>Non-technical overview</td><td><span class="st ok">COMPLETE — VERIFIED</span></td><td><code>capstone/submission/project_overview_non_technical.pdf</code> (7 pages) and <code>.md</code>; real screenshots and diagrams.</td></tr>
     <tr><td>This submission guide</td><td><span class="st ok">COMPLETE — VERIFIED</span></td><td><code>capstone/submission/submission_guide.md</code> and <code>.pdf</code> (5 pages).</td></tr>
-    <tr><td>Daily SEC monitoring (06:00 India time)</td><td><span class="st pa wrap">APPROVED · SCHEDULED · NOT YET OPERATIONAL</span></td><td><code>cii/cli/daily_monitor.py</code>, <code>.github/workflows/daily-sec-monitor.yml</code>, <code>docs/operations/</code>. 72 tests pass (48 offline scenarios, 4 PostgreSQL lock tests, 13 workflow checks, 7 for the secrets helper). On <code>main</code> since PR #65; GitHub starts it at 00:30 UTC. Until the owner adds the 13 secrets (<code>tools/setup_production_monitor_env.py --apply</code>), each run stops at its secrets check and writes nothing.</td></tr>
+    <tr><td>Daily SEC monitoring (06:00 India time)</td><td><span class="st pa wrap">CONFIGURED · FULL RUN PASSED · SCHEDULE NOT YET SHOWN</span></td><td><code>cii/cli/daily_monitor.py</code>, <code>.github/workflows/daily-sec-monitor.yml</code>, <code>docs/operations/</code>. 72 tests pass: the report's 65 monitor tests (48 offline scenarios, 4 PostgreSQL lock tests, 13 workflow checks) and 7 for the secrets helper. On <code>main</code> since PR #65; secrets added 4 Dec. Manual run 47299479987: 107/107 issuers, 0 failed, writes in the declared set. GitHub has created no <code>schedule</code> run yet.</td></tr>
   </table>
-  <h3>Link verification log (signed out; app links 3 December 22:09 UTC, repository links 4 December 00:48 UTC)</h3>
+  <h3>Link verification log (signed out; app links 3 December 22:09 UTC, repository links 4&nbsp;December 00:48&nbsp;UTC)</h3>
   <table>
     <tr><th style="width:52%">URL</th><th style="width:16%">Result</th><th>Meaning</th></tr>
     <tr><td><code>https://cii-web.onrender.com/</code></td><td>HTTP 200</td><td>public</td></tr>
@@ -165,12 +165,12 @@ td code { font-size: 7.8pt; overflow-wrap: anywhere; }
   <h3>Owner actions before submission</h3>
   <ol class="small">
     <li><b>Video:</b> complete; the Drive link is in the report and the owner confirmed signed-out playback.</li>
-    <li><b>Repository security:</b> turn on secret scanning and push protection (Settings → Code security); they were still disabled at the latest recorded check.</li>
-    <li><b>Daily monitor:</b> create the GitHub environment <code>production-monitor</code> with its 13 secrets: <code>tools/setup_production_monitor_env.py --apply</code> (<code>docs/operations/scheduler_and_security.md</code>); confirm the next scheduled run.</li>
-    <li><b>Data freshness:</b> the first monitor run with secrets refreshes every eligible issuer; alternatively run the prepared availability refresh (<code>docs/runbooks/AVAILABILITY_ONLY_REFRESH.md</code>). Until then every answer carries the overdue notice.</li>
+    <li><b>Repository security:</b> secret scanning and push protection are on (checked 4 December 2026).</li>
+    <li><b>Daily monitor:</b> environment and 13 secrets configured; dry, limited and full runs passed. Remaining: confirm a scheduled run (Actions, event <code>schedule</code>) after 5 December, 00:30 UTC.</li>
+    <li><b>Data freshness:</b> current since the full run on 4 December; the notice returns after 48 hours without a successful check (fallback: <code>docs/runbooks/AVAILABILITY_ONLY_REFRESH.md</code>).</li>
     <li><b>Report:</b> final; add a full name or enrolment number on page 1 if the programme requires it.</li>
   </ol>
-  <div class="box grey small"><b>Not claimed:</b> <span class="repo-private"></span>the availability refresh remains blocked; no scheduled daily run has written to production (without its secrets a run stops at the secrets check).</div>
+  <div class="box grey small"><b>Not claimed:</b> <span class="repo-private"></span>no scheduled daily run has happened yet; one successful manual run does not establish daily reliability.</div>
 </div><div class="foot"><span>CII · submission guide and evaluator reference</span><span>5 / 5</span></div></section>
 
 </body>

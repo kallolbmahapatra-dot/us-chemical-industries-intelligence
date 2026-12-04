@@ -1,6 +1,20 @@
 # Completion evidence and matrix: CII capstone (Track B), final release
 
-## Final status — 4 December 2026, 00:30 UTC (06:00 IST)
+## Status update — 4 December 2026, 11:55 UTC (17:25 IST): daily SEC monitor activated
+
+This section supersedes rows C2, C3, C4 and check 20, and the §6 statements about the monitor and data freshness. The evidence is in `docs/verification/daily_monitor_activation_20261204/ACTIVATION_EVIDENCE.md`.
+
+| Item | Status |
+|---|---|
+| Implemented functionality | The daily SEC monitor (ADR-0021) is on `main` with its tests; CI passed 5 of 5 jobs on `main` at `b71d938`. |
+| Limited-scope validation | **Succeeded.** Owner-dispatched dry runs 47277273210 and 47292946317; limited runs 47277641940 (1 issuer) and 47299476968 (3 issuers). Later, this automation's limited run 47328539756 on `b71d938` (1 issuer, Company Facts reprojected) also succeeded. |
+| Full production execution | **Succeeded once.** Manual run 47299479987, revision `d9add90`, 08:44–11:18 UTC (154.5 minutes): 107 of 107 eligible issuers checked, 0 failed; 16 new 8-K filings recorded; Company Facts projected for 16 issuers (43,592 facts refreshed, 3 added, 0 conflicts); no new 10-K, so nothing was ingested and no index was built; lock released as `succeeded`. Every write was inside the declared write set; schema, index tables and the serving index were unchanged. |
+| PR #78 (Company Facts batching) | Merged at `b71d938`, CI 5 of 5. Exercised in production by the limited run 47328539756 on `b71d938` (11:48–11:50 UTC): Air Products' 4,385 facts reprojected in 58.9 s, every filing link correct, against 159–162 s for similar projected issuers on `d9add90`. Not yet exercised at scale (no full run on `b71d938` yet). |
+| Scheduled execution | **Not evidenced.** GitHub has created no run with event `schedule`. The next slot is 5 December 2026, 00:30 UTC (06:00 IST). |
+| Recurring reliability | **Not established** by one successful run. |
+| Repository security | Secret scanning and push protection enabled (repository API, 4 December 2026, 10:40 UTC). |
+
+## Final status — 4 December 2026, 00:30 UTC (06:00 IST) *(historical: monitor rows superseded above)*
 
 This section supersedes earlier statements in this file about the repository, the video link and the report.
 
@@ -31,9 +45,9 @@ Written 2026-12-03 23:30 UTC (05:00 IST on 4 December). Everything earlier in th
 | Demo video Drive link (4 December 2026, 00:00 UTC) | Google Drive link provided by the owner on 4 December 2026: https://drive.google.com/file/d/1nS0SyOPkPZOVFFDRIvNZ5tNYMi3svPYS/view?usp=sharing (the presentation copy). It could not be opened from this project's automation, which cannot reach Google Drive, so its signed-out access is the owner's check. The report, guide and overview were built with the owner-provided link in final mode (12, 5 and 7 pages). PR #73 then corrected stale guide statuses and rebuilt all three PDFs. The builder tracks document status, video link and repository visibility separately. |
 | Technical report | `capstone/submission/technical_report.pdf`, 12 A4 pages, **FINAL** (4 December 2026, 00:30 UTC). Final-mode build checked repository signed-out access and included the owner-provided Drive link. |
 
-**Status (4 December 2026, ADR-0021 accepted, owner approved):** The project owner has approved proceeding with ADR-0021 and the daily SEC monitoring implementation. The monitoring workflow is included in the application repository and configured for daily execution at 06:00 IST. Its implementation and automated test coverage have been validated through the recorded CI results. No successful scheduled production run or issuer processing has yet been demonstrated. The monitor remains non-operational until the GitHub environment and its 13 secrets are configured and a real run succeeds.
+**Status (4 December 2026, ADR-0021 accepted, owner approved):** The project owner has approved proceeding with ADR-0021 and the daily SEC monitoring implementation. The monitoring workflow is included in the application repository and configured for daily execution at 06:00 IST. Its implementation and automated test coverage have been validated through the recorded CI results. *(As written at approval, before the owner configured the secrets; superseded by the 4 December 2026, 11:55 UTC status update: issuer processing is now demonstrated by run 47299479987, and a scheduled run is still not.)* No successful scheduled production run or issuer processing has yet been demonstrated. The monitor remains non-operational until the GitHub environment and its 13 secrets are configured and a real run succeeds.
 
-**Operational status (last checked 2026-12-03, 23:10 UTC):** not operational yet. The GitHub environment `production-monitor` and its 13 secrets are not configured (this project's automation is refused on GitHub's environment and secret APIs, HTTP 403), so no dry run, limited run or successful scheduled production run has been demonstrated, and no issuer has been processed by the monitor. The first scheduled event is due 2026-12-04 00:30 UTC and is expected to stop at the secrets check (exit 78) and write nothing. The availability data is overdue: the last successful check was 2026-11-30 00:22 UTC.
+*(Historical; superseded by the status update of 4 December 2026, 11:55 UTC at the top of this file.)* **Operational status (last checked 2026-12-03, 23:10 UTC):** not operational yet. The GitHub environment `production-monitor` and its 13 secrets are not configured (this project's automation is refused on GitHub's environment and secret APIs, HTTP 403), so no dry run, limited run or successful scheduled production run has been demonstrated, and no issuer has been processed by the monitor. The first scheduled event is due 2026-12-04 00:30 UTC and is expected to stop at the secrets check (exit 78) and write nothing. The availability data is overdue: the last successful check was 2026-11-30 00:22 UTC.
 
 **State of `main` (3 December):**
 * `f3b5d49`: merge of PR #65 (daily SEC monitor, capstone deliverables), 21:29 UTC;
@@ -54,9 +68,9 @@ Written 2026-12-03 23:30 UTC (05:00 IST on 4 December). Everything earlier in th
 | B3 | Trace dashboard | **COMPLETE — VERIFIED** | After the deploy, each smoke run opened in its trace; "All 2 traces of this session" was listed; a fresh session saw none of them (`live_postdeploy/cross_session_isolation.json`); `/traces` HTTP 200 | — |
 | B4 | Defects fixed with regression tests | **COMPLETE — VERIFIED** | F1–F3 of the third independent review, each with a test that fails on the unfixed code (6 of 6) and passes with it | — |
 | C1 | Daily monitor workflow on `main` (`30 0 * * *`, 06:00 IST) | **COMPLETE — VERIFIED** | `.github/workflows/daily-sec-monitor.yml` on `main`; workflow id 440004076, state `active`; actionlint 1.7.12 clean | — |
-| C2 | 13 secrets: presence check | **PARTIAL** | All 13 names are present on the Render service with non-empty values (plan mode of `tools/setup_production_monitor_env.py`; presence only, no value displayed). The GitHub environment `production-monitor` and its secrets **do not exist yet**: this session's GitHub access is refused on the environments and secrets APIs (HTTP 403). | Run the helper with `--apply` |
-| C3 | Dry run, limited run, before/after, genuine scheduled run | **BLOCKED — OWNER ACTION REQUIRED** | Not possible without the secrets: a run would stop at its secrets check (exit 78). The first scheduled event on `main` was due at 2026-12-04 00:30 UTC. **GitHub had not created it**: initially checked 2026-12-04 01:38 UTC (07:08 IST), 68 minutes after it was due, and re-checked at 04:41 UTC: the workflow (id 440004076, `active` on `main`, actionlint clean) has no `schedule` run, and the repository has no `schedule` event of any kind. GitHub can start scheduled runs late or drop them under load. The workflow's only recorded run, 47177571006, is a `push` on branch `claude/fervent-hamilton-nwvhfz` (`e9b3878`, 3 December 18:46 UTC) from a version that was not yet valid, fixed in `1e52b27`; it is not a scheduled run. Next due: 2026-12-05 00:30 UTC (06:00 IST) (`final_execution_report.md` K3). | After C2: dry run, limited run, then the next scheduled run (`docs/operations/daily_sec_monitoring.md`, "Safe activation sequence") |
-| C4 | Availability-only refresh | **BLOCKED — OWNER ACTION REQUIRED** | Not run: this container has no route to the production database, and direct SQL inserts were not used. All 108 issuers are overdue (last success 2026-11-30 00:22 UTC). | The first monitor run with secrets, or the runbook |
+| C2 | 13 secrets: presence check | **COMPLETE — VERIFIED** *(4 December 2026, 11:40 UTC)* | The owner created the GitHub environment `production-monitor` with its 13 secrets on 4 December 2026. Every monitor run that day passed the workflow's secrets check, and the full run reached production (`ACTIVATION_EVIDENCE.md` §5–8). The earlier PARTIAL status (environment absent; this session's access refused with HTTP 403) is historical. | — |
+| C3 | Dry run, limited run, before/after, genuine scheduled run | **PARTIAL** *(4 December 2026, 11:40 UTC)* | Dry runs 47277273210 and 47292946317, limited runs 47277641940 and 47299476968, full run 47299479987 (107 of 107 issuers, 0 failed) and read-only before/after snapshots with per-run attribution: **done** (`ACTIVATION_EVIDENCE.md` §5–8). Genuine scheduled run: **not yet**; GitHub has created no `schedule` run, including for the 4 December 00:30 UTC slot. The earlier BLOCKED status is historical. | Confirm the 5 December 00:30 UTC scheduled run |
+| C4 | Availability-only refresh | **COMPLETE — VERIFIED** *(by the monitor, 4 December 2026)* | The monitor's full run 47299479987 recorded a successful availability check for each of the 107 eligible issuers (08:44–11:11 UTC), so the overdue notice no longer applies; it returns 48 hours after the last success without a further run. No direct SQL insert was used. The earlier BLOCKED status (all 108 issuers overdue since 2026-11-30) is historical. | — |
 | C5 | Write set and secrets documented | **COMPLETE — VERIFIED** | `docs/operations/scheduler_and_security.md`, `docs/operations/daily_sec_monitoring.md` (production write table) | — |
 | D | ADR-0021 reconciled | **COMPLETE — VERIFIED**: **ACCEPTED — OWNER APPROVED** on 4 December 2026 (on 3 December it stayed Proposed) | Owner authorization record: decisions 1, 2, 3 and 7 authorized for activation; 5 covered by the instruction with its deviation recorded; 4 and 6 open | Accept the ADR; decide 4 and 6 |
 | E | Deploy the final revision; smoke tests | **COMPLETE — VERIFIED** | §3 and §4 | — |
@@ -69,7 +83,7 @@ Written 2026-12-03 23:30 UTC (05:00 IST on 4 December). Everything earlier in th
 | F7 | `submission_links.md` | **COMPLETE — VERIFIED** (as of 22:09 UTC) | signed-out checks | — |
 | G | Demo video preserved; Drive instructions | **COMPLETE — VERIFIED** | Presentation copy is public in the repository; owner confirmed the supplied Drive link plays signed out; original SHA-256 `9ec4c6dd…cf74af` is retained. | — |
 | H | Final PDFs | **PARTIAL** | Draft builds pass; `--final` refuses until the link exists and the repository opens signed out | As F3 |
-| I | 20 acceptance checks | see §5 | 17 checks pass. Not met: check 20, the scheduled run (due 00:30 UTC; not created by GitHub as of 01:38 UTC). Partial: 16 and 17 for the final build. | — |
+| I | 20 acceptance checks | see §5 | 17 checks pass. Not met: check 20, the scheduled run: still no `schedule` event as of 4 December 2026, 11:40 UTC, although the environment is configured and a manual full run succeeded. Partial: 16 and 17 for the final build. | Confirm the 5 December 00:30 UTC scheduled run |
 | J | Documentation updated | **COMPLETE — VERIFIED** | `document_change_log.md`, "Final execution update" | — |
 | K | Final execution report | **COMPLETE — VERIFIED** | `final_execution_report.md` (K1–K5) | — |
 
@@ -139,13 +153,16 @@ Every one of these runs opened in its trace (`D2_trace.txt`, `P2_trace.txt`). Th
 | 17 | PDF visual inspection | pass for the 4 December PR #72/#73 PDF set; the current source reconciliation has not yet been rebuilt or visually inspected as replacement PDFs | PR #72/#73 evidence; new rebuild pending |
 | 18 | Public URL checks | app, dashboard, repository and presentation MP4 accessible signed out; owner confirmed Drive playback | `submission_links.md`; owner confirmation |
 | 19 | Production smoke tests | pass | §4 |
-| 20 | Actual scheduled workflow execution | **NOT MET**: no scheduled workflow event was created by the 4 December 2026 04:41 UTC re-check; the GitHub Actions API returned zero runs with event `schedule`. The 13-secret environment is not configured, so no successful production monitor run has been demonstrated. | `final_execution_report.md`, current-status addendum |
+| 20 | Actual scheduled workflow execution | **NOT MET** *(4 December 2026, 11:40 UTC)*: GitHub has created no workflow run with event `schedule`. The `production-monitor` environment and its 13 secrets are now configured, and a manual full run succeeded (47299479987), but a manual dispatch is not a scheduled run. Next slot: 5 December 2026, 00:30 UTC. | `ACTIVATION_EVIDENCE.md` §8–9 |
 
 ## 6. What is not claimed
 
-* No availability refresh has run since 2026-11-30, and no answer's overdue notice has disappeared.
-* No daily-monitor run has written to production. The `production-monitor` environment and its 13 GitHub secrets are not configured.
+* *(Updated 4 December 2026, 11:40 UTC.)* No scheduled monitor run has happened: GitHub has created no `schedule` event. Daily operation and recurring reliability are therefore not claimed; one manual full run succeeded.
+* PR #78's Company Facts batching has run in production for one issuer only (limited run 47328539756), not yet in a full run.
+* The production ingest-and-index path for a new 10-K has not run under the monitor: the full run found no new 10-K.
+* *(Superseded on 4 December 2026 by the monitor's full run 47299479987.)* ~~No availability refresh has run since 2026-11-30, and no answer's overdue notice has disappeared.~~
+* *(Superseded on 4 December 2026: the owner configured the environment and the monitor wrote to production.)* ~~No daily-monitor run has written to production. The `production-monitor` environment and its 13 GitHub secrets are not configured.~~
 * The repository is public and the owner-provided Google Drive link is confirmed to play signed out; the historical 3 December text is superseded.
 * *(3 December wording; superseded on 4 December 2026, when the owner accepted ADR-0021.)* ADR-0021 is not accepted; it is Proposed with an owner authorization record.
-* Owner approval of ADR-0021 is not evidence of execution: the monitor has not run in production.
+* Owner approval of ADR-0021 is not evidence of execution. *(4 December 2026: the execution evidence is now the run record in `ACTIVATION_EVIDENCE.md`, not the approval.)*
 * The 55 unannotated factual evaluation cases are not scored, and answer quality has not been rated by humans.

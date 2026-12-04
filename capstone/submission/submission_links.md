@@ -18,15 +18,23 @@
 
 ## Operational status (not a capstone completion blocker)
 
-The daily SEC monitor is approved (ADR-0021), implemented, tested and scheduled, but **not operational**. The `production-monitor` GitHub environment and its 13 secrets are not configured. A fresh Actions API query at 4 December 2026, 04:41 UTC returned zero runs with event `schedule`. The next nominal run is 5 December at 00:30 UTC (06:00 IST), but scheduled events may be delayed or skipped and must not be presumed to have run.
+**4 December 2026, 11:40 UTC (17:10 IST).** The daily SEC monitor is approved (ADR-0021), implemented, tested, scheduled and **configured**: the owner created the `production-monitor` environment and its 13 secrets on 4 December 2026.
 
-SEC availability freshness remains overdue: last successful check 30 November 2026, 00:22 UTC. A read-only production snapshot on 3 December recorded 108/108 eligible issuers overdue. The approved manual availability-only refresh was not run because the automation could not reach the production database.
+* **Limited-scope validation succeeded:** owner-dispatched dry runs 47277273210 and 47292946317; limited runs 47277641940 and 47299476968.
+* **One full production run succeeded:** manual run 47299479987 (revision `d9add90`, 08:44–11:18 UTC) checked 107 of 107 eligible issuers with 0 failures. It recorded 16 new 8-K filings and found no new 10-K, so nothing was ingested or indexed. Read-only before/after snapshots show every write inside the monitor's declared write set.
+* **SEC availability is current** as of 4 December 2026 (checks 08:44–11:11 UTC). The overdue notice returns 48 hours after the last successful check if no further run succeeds.
+* **Scheduled execution is not evidenced:** GitHub has created no run with event `schedule`. The next slot is 5 December 2026, 00:30 UTC (06:00 IST). Scheduled events may be delayed or skipped and must not be presumed to have run.
+* **Recurring reliability is not established** by a single run. PR #78 (Company Facts batching) has run in production for one issuer (limited run 47328539756), not yet in a full run.
+
+Evidence: `docs/verification/daily_monitor_activation_20261204/ACTIVATION_EVIDENCE.md`.
+
+*Earlier status (4 December 2026, 04:41 UTC), kept for history:* the monitor was not operational because the environment and secrets were not configured; zero `schedule` runs; availability overdue, last successful check 30 November 2026, 00:22 UTC (108 of 108 eligible issuers overdue on 3 December).
 
 ## Owner actions
 
-1. Enable GitHub secret scanning and push protection.
-2. Set up the `production-monitor` environment and its 13 secrets; then complete a dry run, limited run and production verification.
-3. Verify freshness after a successful monitor run or perform the approved availability-only refresh.
+1. ~~Enable GitHub secret scanning and push protection.~~ Done (repository API, 4 December 2026, 10:40 UTC).
+2. ~~Set up the `production-monitor` environment and its 13 secrets; then complete a dry run, limited run and production verification.~~ Done on 4 December 2026 (runs above).
+3. ~~Verify freshness after a successful monitor run.~~ Done: run 47299479987. **Remaining:** confirm an actual scheduled run after 5 December 2026, 00:30 UTC (Actions → Daily SEC monitor, event `schedule`).
 4. Rotate credentials exposed in earlier conversation messages.
 5. Upload the technical report PDF to the capstone portal; add academic identifiers only if required by the programme.
 

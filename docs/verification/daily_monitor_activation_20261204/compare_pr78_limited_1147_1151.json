@@ -1,0 +1,2076 @@
+{
+ "safety_verdict": "FAIL",
+ "refresh_verdict": "PARTIAL",
+ "unexpected_writes": [
+  "financial_fact unchanged (count, value digest, max last_seen_at: no Company Facts projection)",
+  "ingestion_job unchanged (no job enqueued, leased or run)",
+  "ingestion_job: row count unchanged",
+  "financial_fact.last_seen_at: maximum unchanged",
+  "ingestion_job.created_at: maximum unchanged"
+ ],
+ "window": {
+  "pre_snapshot": "2026-12-04 11:47:53.576391",
+  "post_snapshot": "2026-12-04 11:51:48.547155"
+ },
+ "eligible_issuers": 106,
+ "refreshed": 1,
+ "not_refreshed": [
+  {
+   "cik": "0000005981",
+   "name": "AMERICAN VANGUARD CORP",
+   "last_success": "2026-12-04 08:45:55.054637+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000009326",
+   "name": "BALCHEM CORP",
+   "last_success": "2026-12-04 08:47:02.418389+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000016040",
+   "name": "CABOT CORP",
+   "last_success": "2026-12-04 08:48:06.980772+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000021076",
+   "name": "CLOROX CO /DE/",
+   "last_success": "2026-12-04 08:49:12.935427+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000021665",
+   "name": "COLGATE PALMOLIVE CO",
+   "last_success": "2026-12-04 08:50:20.312282+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000029915",
+   "name": "DOW CHEMICAL CO /DE/",
+   "last_success": "2026-12-04 08:51:25.890706+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000030554",
+   "name": "EIDP, Inc.",
+   "last_success": "2026-12-04 08:52:34.268217+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000031462",
+   "name": "ECOLAB INC.",
+   "last_success": "2026-12-04 08:53:41.741278+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000037785",
+   "name": "FMC CORP",
+   "last_success": "2026-12-04 08:54:49.359539+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000039368",
+   "name": "FULLER H B CO",
+   "last_success": "2026-12-04 08:55:54.596759+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000046250",
+   "name": "HAWKINS INC",
+   "last_success": "2026-12-04 08:57:00.1381+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000051253",
+   "name": "INTERNATIONAL FLAVORS & FRAGRANCES INC",
+   "last_success": "2026-12-04 08:58:06.075331+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000059255",
+   "name": "VALHI INC /DE/",
+   "last_success": "2026-12-04 08:59:12.591979+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000060714",
+   "name": "LSB INDUSTRIES, INC.",
+   "last_success": "2026-12-04 09:00:18.228214+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000074303",
+   "name": "OLIN Corp",
+   "last_success": "2026-12-04 09:01:24.545607+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000076267",
+   "name": "PARK AEROSPACE CORP",
+   "last_success": "2026-12-04 09:02:30.66875+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000079879",
+   "name": "PPG INDUSTRIES INC",
+   "last_success": "2026-12-04 09:03:35.481311+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000080424",
+   "name": "PROCTER & GAMBLE Co",
+   "last_success": "2026-12-04 09:04:42.806331+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000081362",
+   "name": "QUAKER CHEMICAL CORP",
+   "last_success": "2026-12-04 09:05:50.568341+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000084748",
+   "name": "ROGERS CORP",
+   "last_success": "2026-12-04 09:07:03.007908+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000089800",
+   "name": "SHERWIN WILLIAMS CO",
+   "last_success": "2026-12-04 09:08:14.405266+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000094049",
+   "name": "STEPAN CO",
+   "last_success": "2026-12-04 09:10:53.161527+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000095953",
+   "name": "ASCENT INDUSTRIES CO.",
+   "last_success": "2026-12-04 09:12:08.181021+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000100726",
+   "name": "UNIFI INC",
+   "last_success": "2026-12-04 09:13:20.090206+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000100790",
+   "name": "UNION CARBIDE CORP /NEW/",
+   "last_success": "2026-12-04 09:14:34.264677+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000101295",
+   "name": "UNITED GUARDIAN INC",
+   "last_success": "2026-12-04 09:15:50.27771+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000105132",
+   "name": "WD 40 CO",
+   "last_success": "2026-12-04 09:17:05.475165+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000110621",
+   "name": "RPM INTERNATIONAL INC/DE/",
+   "last_success": "2026-12-04 09:18:17.366021+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000310142",
+   "name": "SENSIENT TECHNOLOGIES CORP",
+   "last_success": "2026-12-04 09:19:30.614522+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000313927",
+   "name": "CHURCH & DWIGHT CO INC /DE/",
+   "last_success": "2026-12-04 09:20:44.722316+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000717605",
+   "name": "HEXCEL CORP /DE/",
+   "last_success": "2026-12-04 09:21:57.750197+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000738214",
+   "name": "AEMETIS, INC",
+   "last_success": "2026-12-04 09:23:14.756865+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000744187",
+   "name": "REX AMERICAN RESOURCES Corp",
+   "last_success": "2026-12-04 09:24:29.192313+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000778164",
+   "name": "Alto Ingredients, Inc.",
+   "last_success": "2026-12-04 09:27:16.969975+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000822663",
+   "name": "INTERPARFUMS INC",
+   "last_success": "2026-12-04 09:28:31.73272+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000825542",
+   "name": "SCOTTS MIRACLE-GRO CO",
+   "last_success": "2026-12-04 09:29:45.53095+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000844965",
+   "name": "TETRA TECHNOLOGIES INC",
+   "last_success": "2026-12-04 09:30:54.009171+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000857949",
+   "name": "Enlightify Inc.",
+   "last_success": "2026-12-04 09:32:09.701468+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000875582",
+   "name": "NORTHERN TECHNOLOGIES INTERNATIONAL CORP",
+   "last_success": "2026-12-04 09:32:58.623505+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000880242",
+   "name": "BIOLARGO, INC.",
+   "last_success": "2026-12-04 09:35:52.866958+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000883107",
+   "name": "SOLESENCE, INC.",
+   "last_success": "2026-12-04 09:38:41.401186+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000885462",
+   "name": "GULF RESOURCES, INC.",
+   "last_success": "2026-12-04 09:41:35.124394+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000891014",
+   "name": "MINERALS TECHNOLOGIES INC",
+   "last_success": "2026-12-04 09:42:51.780348+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000894556",
+   "name": "CitroTech Inc.",
+   "last_success": "2026-12-04 09:45:29.6316+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000915389",
+   "name": "EASTMAN CHEMICAL CO",
+   "last_success": "2026-12-04 09:46:39.106633+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000915913",
+   "name": "ALBEMARLE CORP",
+   "last_success": "2026-12-04 09:47:51.654771+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000925528",
+   "name": "HUDSON TECHNOLOGIES INC /NY",
+   "last_success": "2026-12-04 09:49:04.204357+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0000928054",
+   "name": "FLOTEK INDUSTRIES INC/CN/",
+   "last_success": "2026-12-04 09:50:19.509874+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001000623",
+   "name": "Mativ Holdings, Inc.",
+   "last_success": "2026-12-04 09:51:36.219821+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001001250",
+   "name": "ESTEE LAUDER COMPANIES INC",
+   "last_success": "2026-12-04 09:54:17.253145+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001006028",
+   "name": "PURE BIOSCIENCE, INC.",
+   "last_success": "2026-12-04 09:55:31.751609+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001024305",
+   "name": "COTY INC.",
+   "last_success": "2026-12-04 09:56:43.530736+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001026655",
+   "name": "CORE MOLDING TECHNOLOGIES INC",
+   "last_success": "2026-12-04 09:57:57.908708+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001054905",
+   "name": "INNOSPEC INC.",
+   "last_success": "2026-12-04 09:59:11.16733+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001069394",
+   "name": "FLEXIBLE SOLUTIONS INTERNATIONAL INC",
+   "last_success": "2026-12-04 10:00:24.41571+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001089748",
+   "name": "HUNTSMAN INTERNATIONAL LLC",
+   "last_success": "2026-12-04 10:01:37.215315+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001096752",
+   "name": "EDGEWELL PERSONAL CARE Co",
+   "last_success": "2026-12-04 10:04:01.872353+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001101302",
+   "name": "ENTEGRIS INC",
+   "last_success": "2026-12-04 10:06:49.404797+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001122976",
+   "name": "AVIENT CORP",
+   "last_success": "2026-12-04 10:07:57.547556+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001145986",
+   "name": "ASPEN AEROGELS INC",
+   "last_success": "2026-12-04 10:09:08.535682+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001227654",
+   "name": "COMPASS MINERALS INTERNATIONAL INC",
+   "last_success": "2026-12-04 10:10:21.545783+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001257640",
+   "name": "KRONOS WORLDWIDE INC",
+   "last_success": "2026-12-04 10:11:31.766946+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001262823",
+   "name": "WESTLAKE CORP",
+   "last_success": "2026-12-04 10:12:44.390472+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001282637",
+   "name": "NEWMARKET CORP",
+   "last_success": "2026-12-04 10:13:56.154294+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001285785",
+   "name": "MOSAIC CO",
+   "last_success": "2026-12-04 10:15:08.842323+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001306830",
+   "name": "Celanese Corp",
+   "last_success": "2026-12-04 10:16:18.72136+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001307954",
+   "name": "Huntsman CORP",
+   "last_success": "2026-12-04 10:17:31.215902+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001309402",
+   "name": "Green Plains Inc.",
+   "last_success": "2026-12-04 10:18:48.074872+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001315257",
+   "name": "Koppers Holdings Inc.",
+   "last_success": "2026-12-04 10:21:24.603186+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001324404",
+   "name": "CF Industries Holdings, Inc.",
+   "last_success": "2026-12-04 10:22:36.295759+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001337298",
+   "name": "FutureFuel Corp.",
+   "last_success": "2026-12-04 10:23:52.654724+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001371451",
+   "name": "HIGHWATER ETHANOL LLC",
+   "last_success": "2026-12-04 10:25:03.505281+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001392380",
+   "name": "Gevo, Inc.",
+   "last_success": "2026-12-04 10:26:17.696645+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001421461",
+   "name": "Intrepid Potash, Inc.",
+   "last_success": "2026-12-04 10:27:31.609033+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001425292",
+   "name": "CVR PARTNERS, LP",
+   "last_success": "2026-12-04 10:28:43.70621+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001489393",
+   "name": "LyondellBasell Industries N.V.",
+   "last_success": "2026-12-04 10:29:55.230604+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001504678",
+   "name": "Loop Industries, Inc.",
+   "last_success": "2026-12-04 10:31:09.194727+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001515156",
+   "name": "Arq, Inc.",
+   "last_success": "2026-12-04 10:33:55.240282+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001519061",
+   "name": "Trinseo PLC",
+   "last_success": "2026-12-04 10:35:11.510877+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001530804",
+   "name": "Tronox Holdings plc",
+   "last_success": "2026-12-04 10:36:29.005739+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001575858",
+   "name": "Purebase Corp",
+   "last_success": "2026-12-04 10:37:42.976846+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001590714",
+   "name": "Element Solutions Inc",
+   "last_success": "2026-12-04 10:38:54.239399+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001597672",
+   "name": "RAYONIER ADVANCED MATERIALS INC.",
+   "last_success": "2026-12-04 10:40:16.898722+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001600033",
+   "name": "e.l.f. Beauty, Inc.",
+   "last_success": "2026-12-04 10:42:44.216722+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001604665",
+   "name": "Westlake Chemical Partners LP",
+   "last_success": "2026-12-04 10:43:58.823576+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001609804",
+   "name": "Orion S.A.",
+   "last_success": "2026-12-04 10:45:10.828749+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001616862",
+   "name": "Axalta Coating Systems Ltd.",
+   "last_success": "2026-12-04 10:47:12.783434+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001624794",
+   "name": "CSW INDUSTRIALS, INC.",
+   "last_success": "2026-12-04 10:48:27.7837+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001627223",
+   "name": "Chemours Co",
+   "last_success": "2026-12-04 10:49:39.689789+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001653477",
+   "name": "Ingevity Corp",
+   "last_success": "2026-12-04 10:50:59.248495+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001666700",
+   "name": "DuPont de Nemours, Inc.",
+   "last_success": "2026-12-04 10:52:11.342983+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001673985",
+   "name": "AdvanSix Inc.",
+   "last_success": "2026-12-04 10:53:24.11689+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001674862",
+   "name": "ASHLAND INC.",
+   "last_success": "2026-12-04 10:54:36.168263+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001680378",
+   "name": "SenesTech, Inc.",
+   "last_success": "2026-12-04 10:56:47.797627+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001707925",
+   "name": "LINDE PLC",
+   "last_success": "2026-12-04 10:57:59.057271+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001708035",
+   "name": "Ecovyst Inc.",
+   "last_success": "2026-12-04 11:00:02.788855+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001751788",
+   "name": "DOW INC.",
+   "last_success": "2026-12-04 11:01:17.794582+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001755672",
+   "name": "Corteva, Inc.",
+   "last_success": "2026-12-04 11:02:30.951162+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001830033",
+   "name": "PureCycle Technologies, Inc.",
+   "last_success": "2026-12-04 11:03:43.610407+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001842939",
+   "name": "Longevity Health Holdings, Inc.",
+   "last_success": "2026-12-04 11:04:55.008448+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001880319",
+   "name": "Perimeter Group Inc.",
+   "last_success": "2026-12-04 11:06:03.456375+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0001921865",
+   "name": "ASP Isotopes Inc.",
+   "last_success": "2026-12-04 11:07:14.576725+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0002013745",
+   "name": "Calumet, Inc. /DE",
+   "last_success": "2026-12-04 11:08:55.132275+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0002058873",
+   "name": "Qnity Electronics, Inc.",
+   "last_success": "2026-12-04 11:10:04.512184+00",
+   "latest_attempt": "succeeded"
+  },
+  {
+   "cik": "0002064953",
+   "name": "Solstice Advanced Materials Inc.",
+   "last_success": "2026-12-04 11:11:14.426815+00",
+   "latest_attempt": "succeeded"
+  }
+ ],
+ "overdue_after": 0,
+ "tier_changes": [],
+ "checks": [
+  {
+   "check": "schema version unchanged (no migration)",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": [
+     "0018"
+    ],
+    "after": [
+     "0018"
+    ]
+   }
+  },
+  {
+   "check": "financial_fact unchanged (count, value digest, max last_seen_at: no Company Facts projection)",
+   "ok": false,
+   "safety": true,
+   "detail": {
+    "before": {
+     "max_last_seen": "2026-12-04 11:11:50.389761+00",
+     "n": 328288,
+     "value_digest": "7ea057905827300f814d4d49c0062075"
+    },
+    "after": {
+     "max_last_seen": "2026-12-04 11:49:59.902577+00",
+     "n": 328288,
+     "value_digest": "7ea057905827300f814d4d49c0062075"
+    }
+   }
+  },
+  {
+   "check": "ingestion_job unchanged (no job enqueued, leased or run)",
+   "ok": false,
+   "safety": true,
+   "detail": {
+    "before": [
+     {
+      "job_type": "availability_refresh",
+      "max_created": "2026-12-04 06:16:56.177645+00",
+      "n": 1,
+      "status": "dead_letter"
+     },
+     {
+      "job_type": "availability_refresh",
+      "max_created": "2026-12-04 11:19:12.021101+00",
+      "n": 1,
+      "status": "failed"
+     },
+     {
+      "job_type": "availability_refresh",
+      "max_created": "2026-12-04 08:44:09.902852+00",
+      "n": 3,
+      "status": "succeeded"
+     }
+    ],
+    "after": [
+     {
+      "job_type": "availability_refresh",
+      "max_created": "2026-12-04 06:16:56.177645+00",
+      "n": 1,
+      "status": "dead_letter"
+     },
+     {
+      "job_type": "availability_refresh",
+      "max_created": "2026-12-04 11:19:12.021101+00",
+      "n": 1,
+      "status": "failed"
+     },
+     {
+      "job_type": "availability_refresh",
+      "max_created": "2026-12-04 11:49:11.101794+00",
+      "n": 4,
+      "status": "succeeded"
+     }
+    ]
+   }
+  },
+  {
+   "check": "index_manifest rows identical (no index build, activation or point-count change)",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": [
+     {
+      "coverage_measured_at": "2026-11-28 00:54:22.807517+00",
+      "index_id": "c2_v1_e1",
+      "is_serving_active": false,
+      "point_count": 3734,
+      "purpose": "serving",
+      "qdrant_collection": "cii_prod_c2_v1_e1",
+      "ready_at": "2026-11-28 00:54:22.807517+00",
+      "retired_at": null,
+      "status": "ready"
+     },
+     {
+      "coverage_measured_at": "2026-11-30 02:31:57.388242+00",
+      "index_id": "c2_v1_e2",
+      "is_serving_active": true,
+      "point_count": 17323,
+      "purpose": "serving",
+      "qdrant_collection": "cii_prod_c2_v1_e2",
+      "ready_at": "2026-11-30 02:14:26.240882+00",
+      "retired_at": null,
+      "status": "ready"
+     }
+    ],
+    "after": [
+     {
+      "coverage_measured_at": "2026-11-28 00:54:22.807517+00",
+      "index_id": "c2_v1_e1",
+      "is_serving_active": false,
+      "point_count": 3734,
+      "purpose": "serving",
+      "qdrant_collection": "cii_prod_c2_v1_e1",
+      "ready_at": "2026-11-28 00:54:22.807517+00",
+      "retired_at": null,
+      "status": "ready"
+     },
+     {
+      "coverage_measured_at": "2026-11-30 02:31:57.388242+00",
+      "index_id": "c2_v1_e2",
+      "is_serving_active": true,
+      "point_count": 17323,
+      "purpose": "serving",
+      "qdrant_collection": "cii_prod_c2_v1_e2",
+      "ready_at": "2026-11-30 02:14:26.240882+00",
+      "retired_at": null,
+      "status": "ready"
+     }
+    ]
+   }
+  },
+  {
+   "check": "chunk_index_entry: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 21061,
+    "after": 21061
+   }
+  },
+  {
+   "check": "chunker_config: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 3,
+    "after": 3
+   }
+  },
+  {
+   "check": "corpus_document: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 0,
+    "after": 0
+   }
+  },
+  {
+   "check": "corpus_manifest: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 0,
+    "after": 0
+   }
+  },
+  {
+   "check": "dense_unit: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 38009,
+    "after": 38009
+   }
+  },
+  {
+   "check": "dense_unit_plan: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 21061,
+    "after": 21061
+   }
+  },
+  {
+   "check": "discovery_run: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 2,
+    "after": 2
+   }
+  },
+  {
+   "check": "document_chunk: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 32367,
+    "after": 32367
+   }
+  },
+  {
+   "check": "document_section: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 2538,
+    "after": 2538
+   }
+  },
+  {
+   "check": "evaluation_audit_log: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 0,
+    "after": 0
+   }
+  },
+  {
+   "check": "evaluation_binding: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 0,
+    "after": 0
+   }
+  },
+  {
+   "check": "evaluation_case: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 0,
+    "after": 0
+   }
+  },
+  {
+   "check": "evaluation_freeze: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 0,
+    "after": 0
+   }
+  },
+  {
+   "check": "evaluation_result: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 0,
+    "after": 0
+   }
+  },
+  {
+   "check": "evaluation_run: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 0,
+    "after": 0
+   }
+  },
+  {
+   "check": "evidence_pack: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 0,
+    "after": 0
+   }
+  },
+  {
+   "check": "financial_fact: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 328288,
+    "after": 328288
+   }
+  },
+  {
+   "check": "gold_annotation: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 0,
+    "after": 0
+   }
+  },
+  {
+   "check": "index_manifest: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 2,
+    "after": 2
+   }
+  },
+  {
+   "check": "ingestion_job: row count unchanged",
+   "ok": false,
+   "safety": true,
+   "detail": {
+    "before": 5,
+    "after": 6
+   }
+  },
+  {
+   "check": "integration_preflight_run: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 0,
+    "after": 0
+   }
+  },
+  {
+   "check": "issuer_relationship: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 0,
+    "after": 0
+   }
+  },
+  {
+   "check": "late_filing_notice: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 0,
+    "after": 0
+   }
+  },
+  {
+   "check": "ref_edgar_location_code: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 309,
+    "after": 309
+   }
+  },
+  {
+   "check": "worker_heartbeat: row count unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": 0,
+    "after": 0
+   }
+  },
+  {
+   "check": "discovery_run.started_at: maximum unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": "2026-11-29 23:28:45.951883+00",
+    "after": "2026-11-29 23:28:45.951883+00"
+   }
+  },
+  {
+   "check": "document_chunk.created_at: maximum unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": "2026-11-30 00:20:21.782667+00",
+    "after": "2026-11-30 00:20:21.782667+00"
+   }
+  },
+  {
+   "check": "financial_fact.last_seen_at: maximum unchanged",
+   "ok": false,
+   "safety": true,
+   "detail": {
+    "before": "2026-12-04 11:11:50.389761+00",
+    "after": "2026-12-04 11:49:59.902577+00"
+   }
+  },
+  {
+   "check": "ingestion_job.created_at: maximum unchanged",
+   "ok": false,
+   "safety": true,
+   "detail": {
+    "before": "2026-12-04 11:19:12.021101+00",
+    "after": "2026-12-04 11:49:11.101794+00"
+   }
+  },
+  {
+   "check": "issuer_relationship.recorded_at: maximum unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": null,
+    "after": null
+   }
+  },
+  {
+   "check": "late_filing_notice.assessed_at: maximum unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": null,
+    "after": null
+   }
+  },
+  {
+   "check": "worker_heartbeat.last_beat_at: maximum unchanged",
+   "ok": true,
+   "safety": true,
+   "detail": {
+    "before": null,
+    "after": null
+   }
+  },
+  {
+   "check": "every eligible issuer has a successful check newer than the pre-snapshot",
+   "ok": false,
+   "safety": false,
+   "detail": {
+    "eligible": 106,
+    "refreshed": 1,
+    "not_refreshed": [
+     {
+      "cik": "0000005981",
+      "name": "AMERICAN VANGUARD CORP",
+      "last_success": "2026-12-04 08:45:55.054637+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000009326",
+      "name": "BALCHEM CORP",
+      "last_success": "2026-12-04 08:47:02.418389+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000016040",
+      "name": "CABOT CORP",
+      "last_success": "2026-12-04 08:48:06.980772+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000021076",
+      "name": "CLOROX CO /DE/",
+      "last_success": "2026-12-04 08:49:12.935427+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000021665",
+      "name": "COLGATE PALMOLIVE CO",
+      "last_success": "2026-12-04 08:50:20.312282+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000029915",
+      "name": "DOW CHEMICAL CO /DE/",
+      "last_success": "2026-12-04 08:51:25.890706+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000030554",
+      "name": "EIDP, Inc.",
+      "last_success": "2026-12-04 08:52:34.268217+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000031462",
+      "name": "ECOLAB INC.",
+      "last_success": "2026-12-04 08:53:41.741278+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000037785",
+      "name": "FMC CORP",
+      "last_success": "2026-12-04 08:54:49.359539+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000039368",
+      "name": "FULLER H B CO",
+      "last_success": "2026-12-04 08:55:54.596759+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000046250",
+      "name": "HAWKINS INC",
+      "last_success": "2026-12-04 08:57:00.1381+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000051253",
+      "name": "INTERNATIONAL FLAVORS & FRAGRANCES INC",
+      "last_success": "2026-12-04 08:58:06.075331+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000059255",
+      "name": "VALHI INC /DE/",
+      "last_success": "2026-12-04 08:59:12.591979+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000060714",
+      "name": "LSB INDUSTRIES, INC.",
+      "last_success": "2026-12-04 09:00:18.228214+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000074303",
+      "name": "OLIN Corp",
+      "last_success": "2026-12-04 09:01:24.545607+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000076267",
+      "name": "PARK AEROSPACE CORP",
+      "last_success": "2026-12-04 09:02:30.66875+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000079879",
+      "name": "PPG INDUSTRIES INC",
+      "last_success": "2026-12-04 09:03:35.481311+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000080424",
+      "name": "PROCTER & GAMBLE Co",
+      "last_success": "2026-12-04 09:04:42.806331+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000081362",
+      "name": "QUAKER CHEMICAL CORP",
+      "last_success": "2026-12-04 09:05:50.568341+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000084748",
+      "name": "ROGERS CORP",
+      "last_success": "2026-12-04 09:07:03.007908+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000089800",
+      "name": "SHERWIN WILLIAMS CO",
+      "last_success": "2026-12-04 09:08:14.405266+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000094049",
+      "name": "STEPAN CO",
+      "last_success": "2026-12-04 09:10:53.161527+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000095953",
+      "name": "ASCENT INDUSTRIES CO.",
+      "last_success": "2026-12-04 09:12:08.181021+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000100726",
+      "name": "UNIFI INC",
+      "last_success": "2026-12-04 09:13:20.090206+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000100790",
+      "name": "UNION CARBIDE CORP /NEW/",
+      "last_success": "2026-12-04 09:14:34.264677+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000101295",
+      "name": "UNITED GUARDIAN INC",
+      "last_success": "2026-12-04 09:15:50.27771+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000105132",
+      "name": "WD 40 CO",
+      "last_success": "2026-12-04 09:17:05.475165+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000110621",
+      "name": "RPM INTERNATIONAL INC/DE/",
+      "last_success": "2026-12-04 09:18:17.366021+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000310142",
+      "name": "SENSIENT TECHNOLOGIES CORP",
+      "last_success": "2026-12-04 09:19:30.614522+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000313927",
+      "name": "CHURCH & DWIGHT CO INC /DE/",
+      "last_success": "2026-12-04 09:20:44.722316+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000717605",
+      "name": "HEXCEL CORP /DE/",
+      "last_success": "2026-12-04 09:21:57.750197+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000738214",
+      "name": "AEMETIS, INC",
+      "last_success": "2026-12-04 09:23:14.756865+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000744187",
+      "name": "REX AMERICAN RESOURCES Corp",
+      "last_success": "2026-12-04 09:24:29.192313+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000778164",
+      "name": "Alto Ingredients, Inc.",
+      "last_success": "2026-12-04 09:27:16.969975+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000822663",
+      "name": "INTERPARFUMS INC",
+      "last_success": "2026-12-04 09:28:31.73272+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000825542",
+      "name": "SCOTTS MIRACLE-GRO CO",
+      "last_success": "2026-12-04 09:29:45.53095+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000844965",
+      "name": "TETRA TECHNOLOGIES INC",
+      "last_success": "2026-12-04 09:30:54.009171+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000857949",
+      "name": "Enlightify Inc.",
+      "last_success": "2026-12-04 09:32:09.701468+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000875582",
+      "name": "NORTHERN TECHNOLOGIES INTERNATIONAL CORP",
+      "last_success": "2026-12-04 09:32:58.623505+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000880242",
+      "name": "BIOLARGO, INC.",
+      "last_success": "2026-12-04 09:35:52.866958+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000883107",
+      "name": "SOLESENCE, INC.",
+      "last_success": "2026-12-04 09:38:41.401186+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000885462",
+      "name": "GULF RESOURCES, INC.",
+      "last_success": "2026-12-04 09:41:35.124394+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000891014",
+      "name": "MINERALS TECHNOLOGIES INC",
+      "last_success": "2026-12-04 09:42:51.780348+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000894556",
+      "name": "CitroTech Inc.",
+      "last_success": "2026-12-04 09:45:29.6316+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000915389",
+      "name": "EASTMAN CHEMICAL CO",
+      "last_success": "2026-12-04 09:46:39.106633+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000915913",
+      "name": "ALBEMARLE CORP",
+      "last_success": "2026-12-04 09:47:51.654771+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000925528",
+      "name": "HUDSON TECHNOLOGIES INC /NY",
+      "last_success": "2026-12-04 09:49:04.204357+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0000928054",
+      "name": "FLOTEK INDUSTRIES INC/CN/",
+      "last_success": "2026-12-04 09:50:19.509874+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001000623",
+      "name": "Mativ Holdings, Inc.",
+      "last_success": "2026-12-04 09:51:36.219821+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001001250",
+      "name": "ESTEE LAUDER COMPANIES INC",
+      "last_success": "2026-12-04 09:54:17.253145+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001006028",
+      "name": "PURE BIOSCIENCE, INC.",
+      "last_success": "2026-12-04 09:55:31.751609+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001024305",
+      "name": "COTY INC.",
+      "last_success": "2026-12-04 09:56:43.530736+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001026655",
+      "name": "CORE MOLDING TECHNOLOGIES INC",
+      "last_success": "2026-12-04 09:57:57.908708+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001054905",
+      "name": "INNOSPEC INC.",
+      "last_success": "2026-12-04 09:59:11.16733+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001069394",
+      "name": "FLEXIBLE SOLUTIONS INTERNATIONAL INC",
+      "last_success": "2026-12-04 10:00:24.41571+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001089748",
+      "name": "HUNTSMAN INTERNATIONAL LLC",
+      "last_success": "2026-12-04 10:01:37.215315+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001096752",
+      "name": "EDGEWELL PERSONAL CARE Co",
+      "last_success": "2026-12-04 10:04:01.872353+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001101302",
+      "name": "ENTEGRIS INC",
+      "last_success": "2026-12-04 10:06:49.404797+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001122976",
+      "name": "AVIENT CORP",
+      "last_success": "2026-12-04 10:07:57.547556+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001145986",
+      "name": "ASPEN AEROGELS INC",
+      "last_success": "2026-12-04 10:09:08.535682+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001227654",
+      "name": "COMPASS MINERALS INTERNATIONAL INC",
+      "last_success": "2026-12-04 10:10:21.545783+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001257640",
+      "name": "KRONOS WORLDWIDE INC",
+      "last_success": "2026-12-04 10:11:31.766946+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001262823",
+      "name": "WESTLAKE CORP",
+      "last_success": "2026-12-04 10:12:44.390472+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001282637",
+      "name": "NEWMARKET CORP",
+      "last_success": "2026-12-04 10:13:56.154294+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001285785",
+      "name": "MOSAIC CO",
+      "last_success": "2026-12-04 10:15:08.842323+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001306830",
+      "name": "Celanese Corp",
+      "last_success": "2026-12-04 10:16:18.72136+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001307954",
+      "name": "Huntsman CORP",
+      "last_success": "2026-12-04 10:17:31.215902+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001309402",
+      "name": "Green Plains Inc.",
+      "last_success": "2026-12-04 10:18:48.074872+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001315257",
+      "name": "Koppers Holdings Inc.",
+      "last_success": "2026-12-04 10:21:24.603186+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001324404",
+      "name": "CF Industries Holdings, Inc.",
+      "last_success": "2026-12-04 10:22:36.295759+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001337298",
+      "name": "FutureFuel Corp.",
+      "last_success": "2026-12-04 10:23:52.654724+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001371451",
+      "name": "HIGHWATER ETHANOL LLC",
+      "last_success": "2026-12-04 10:25:03.505281+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001392380",
+      "name": "Gevo, Inc.",
+      "last_success": "2026-12-04 10:26:17.696645+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001421461",
+      "name": "Intrepid Potash, Inc.",
+      "last_success": "2026-12-04 10:27:31.609033+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001425292",
+      "name": "CVR PARTNERS, LP",
+      "last_success": "2026-12-04 10:28:43.70621+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001489393",
+      "name": "LyondellBasell Industries N.V.",
+      "last_success": "2026-12-04 10:29:55.230604+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001504678",
+      "name": "Loop Industries, Inc.",
+      "last_success": "2026-12-04 10:31:09.194727+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001515156",
+      "name": "Arq, Inc.",
+      "last_success": "2026-12-04 10:33:55.240282+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001519061",
+      "name": "Trinseo PLC",
+      "last_success": "2026-12-04 10:35:11.510877+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001530804",
+      "name": "Tronox Holdings plc",
+      "last_success": "2026-12-04 10:36:29.005739+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001575858",
+      "name": "Purebase Corp",
+      "last_success": "2026-12-04 10:37:42.976846+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001590714",
+      "name": "Element Solutions Inc",
+      "last_success": "2026-12-04 10:38:54.239399+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001597672",
+      "name": "RAYONIER ADVANCED MATERIALS INC.",
+      "last_success": "2026-12-04 10:40:16.898722+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001600033",
+      "name": "e.l.f. Beauty, Inc.",
+      "last_success": "2026-12-04 10:42:44.216722+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001604665",
+      "name": "Westlake Chemical Partners LP",
+      "last_success": "2026-12-04 10:43:58.823576+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001609804",
+      "name": "Orion S.A.",
+      "last_success": "2026-12-04 10:45:10.828749+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001616862",
+      "name": "Axalta Coating Systems Ltd.",
+      "last_success": "2026-12-04 10:47:12.783434+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001624794",
+      "name": "CSW INDUSTRIALS, INC.",
+      "last_success": "2026-12-04 10:48:27.7837+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001627223",
+      "name": "Chemours Co",
+      "last_success": "2026-12-04 10:49:39.689789+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001653477",
+      "name": "Ingevity Corp",
+      "last_success": "2026-12-04 10:50:59.248495+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001666700",
+      "name": "DuPont de Nemours, Inc.",
+      "last_success": "2026-12-04 10:52:11.342983+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001673985",
+      "name": "AdvanSix Inc.",
+      "last_success": "2026-12-04 10:53:24.11689+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001674862",
+      "name": "ASHLAND INC.",
+      "last_success": "2026-12-04 10:54:36.168263+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001680378",
+      "name": "SenesTech, Inc.",
+      "last_success": "2026-12-04 10:56:47.797627+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001707925",
+      "name": "LINDE PLC",
+      "last_success": "2026-12-04 10:57:59.057271+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001708035",
+      "name": "Ecovyst Inc.",
+      "last_success": "2026-12-04 11:00:02.788855+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001751788",
+      "name": "DOW INC.",
+      "last_success": "2026-12-04 11:01:17.794582+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001755672",
+      "name": "Corteva, Inc.",
+      "last_success": "2026-12-04 11:02:30.951162+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001830033",
+      "name": "PureCycle Technologies, Inc.",
+      "last_success": "2026-12-04 11:03:43.610407+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001842939",
+      "name": "Longevity Health Holdings, Inc.",
+      "last_success": "2026-12-04 11:04:55.008448+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001880319",
+      "name": "Perimeter Group Inc.",
+      "last_success": "2026-12-04 11:06:03.456375+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0001921865",
+      "name": "ASP Isotopes Inc.",
+      "last_success": "2026-12-04 11:07:14.576725+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0002013745",
+      "name": "Calumet, Inc. /DE",
+      "last_success": "2026-12-04 11:08:55.132275+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0002058873",
+      "name": "Qnity Electronics, Inc.",
+      "last_success": "2026-12-04 11:10:04.512184+00",
+      "latest_attempt": "succeeded"
+     },
+     {
+      "cik": "0002064953",
+      "name": "Solstice Advanced Materials Inc.",
+      "last_success": "2026-12-04 11:11:14.426815+00",
+      "latest_attempt": "succeeded"
+     }
+    ]
+   }
+  }
+ ],
+ "tables": [
+  {
+   "table": "answer_evidence",
+   "class": "ambient",
+   "before": 2120,
+   "after": 2120,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "availability_run",
+   "class": "declared",
+   "before": 270,
+   "after": 271,
+   "delta": 1,
+   "changed": true
+  },
+  {
+   "table": "calculation_input",
+   "class": "ambient",
+   "before": 251,
+   "after": 251,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "calculation_result",
+   "class": "ambient",
+   "before": 180,
+   "after": 180,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "chat_session",
+   "class": "ambient",
+   "before": 244,
+   "after": 244,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "chunk_index_entry",
+   "class": "must_not_change",
+   "before": 21061,
+   "after": 21061,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "chunker_config",
+   "class": "must_not_change",
+   "before": 3,
+   "after": 3,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "corpus_document",
+   "class": "must_not_change",
+   "before": 0,
+   "after": 0,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "corpus_manifest",
+   "class": "must_not_change",
+   "before": 0,
+   "after": 0,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "dense_unit",
+   "class": "must_not_change",
+   "before": 38009,
+   "after": 38009,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "dense_unit_plan",
+   "class": "must_not_change",
+   "before": 21061,
+   "after": 21061,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "discovery_run",
+   "class": "must_not_change",
+   "before": 2,
+   "after": 2,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "document_chunk",
+   "class": "must_not_change",
+   "before": 32367,
+   "after": 32367,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "document_section",
+   "class": "must_not_change",
+   "before": 2538,
+   "after": 2538,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "evaluation_audit_log",
+   "class": "must_not_change",
+   "before": 0,
+   "after": 0,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "evaluation_binding",
+   "class": "must_not_change",
+   "before": 0,
+   "after": 0,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "evaluation_case",
+   "class": "must_not_change",
+   "before": 0,
+   "after": 0,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "evaluation_freeze",
+   "class": "must_not_change",
+   "before": 0,
+   "after": 0,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "evaluation_result",
+   "class": "must_not_change",
+   "before": 0,
+   "after": 0,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "evaluation_run",
+   "class": "must_not_change",
+   "before": 0,
+   "after": 0,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "evidence_pack",
+   "class": "must_not_change",
+   "before": 0,
+   "after": 0,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "filing",
+   "class": "declared",
+   "before": 27999,
+   "after": 27999,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "filing_header_filer",
+   "class": "declared",
+   "before": 215,
+   "after": 215,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "filing_issuer",
+   "class": "declared",
+   "before": 28210,
+   "after": 28210,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "financial_fact",
+   "class": "must_not_change",
+   "before": 328288,
+   "after": 328288,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "gold_annotation",
+   "class": "must_not_change",
+   "before": 0,
+   "after": 0,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "index_manifest",
+   "class": "must_not_change",
+   "before": 2,
+   "after": 2,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "ingestion_event",
+   "class": "declared",
+   "before": 3148,
+   "after": 3152,
+   "delta": 4,
+   "changed": true
+  },
+  {
+   "table": "ingestion_job",
+   "class": "must_not_change",
+   "before": 5,
+   "after": 6,
+   "delta": 1,
+   "changed": true
+  },
+  {
+   "table": "integration_preflight_run",
+   "class": "must_not_change",
+   "before": 0,
+   "after": 0,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "issuer",
+   "class": "declared",
+   "before": 1355,
+   "after": 1355,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "issuer_alias",
+   "class": "declared",
+   "before": 2043,
+   "after": 2043,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "issuer_eligibility_decision",
+   "class": "declared",
+   "before": 1527,
+   "after": 1527,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "issuer_relationship",
+   "class": "must_not_change",
+   "before": 0,
+   "after": 0,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "issuer_sic_observation",
+   "class": "declared",
+   "before": 1355,
+   "after": 1355,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "issuer_ticker_observation",
+   "class": "declared",
+   "before": 193,
+   "after": 193,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "late_filing_notice",
+   "class": "must_not_change",
+   "before": 0,
+   "after": 0,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "model_usage_ledger",
+   "class": "ambient",
+   "before": 0,
+   "after": 0,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "query_run",
+   "class": "ambient",
+   "before": 339,
+   "after": 339,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "query_step",
+   "class": "ambient",
+   "before": 2396,
+   "after": 2396,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "ref_edgar_location_code",
+   "class": "must_not_change",
+   "before": 309,
+   "after": 309,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "sec_request_log",
+   "class": "declared",
+   "before": 864,
+   "after": 866,
+   "delta": 2,
+   "changed": true
+  },
+  {
+   "table": "source_artifact",
+   "class": "declared",
+   "before": 2364,
+   "after": 2364,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "storage_location",
+   "class": "declared",
+   "before": 2364,
+   "after": 2364,
+   "delta": 0,
+   "changed": false
+  },
+  {
+   "table": "worker_heartbeat",
+   "class": "must_not_change",
+   "before": 0,
+   "after": 0,
+   "delta": 0,
+   "changed": false
+  }
+ ]
+}

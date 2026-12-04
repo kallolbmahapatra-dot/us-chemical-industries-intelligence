@@ -38,18 +38,22 @@ Opening `/traces` directly in a new browser session starts an empty session. Ask
 
 ## Important operational limitation
 
-The daily SEC monitoring workflow is **approved (ADR-0021), implemented, tested and scheduled for 06:00 IST, but not operational yet**. The GitHub `production-monitor` environment and its 13 secrets are not configured. At the latest check on 4 December 2026, 04:41 UTC, GitHub had created zero workflow runs with event `schedule`. No successful scheduled production run is claimed.
+*Updated 4 December 2026, 11:40 UTC (17:10 IST).* The daily SEC monitoring workflow is **approved (ADR-0021), implemented, tested, scheduled for 06:00 IST and configured**: the owner created the GitHub `production-monitor` environment and its 13 secrets on 4 December 2026.
 
-Availability is overdue: the last successful check was 30 November 2026, 00:22 UTC. A read-only production snapshot on 3 December recorded 108 of 108 eligible issuers overdue. The prepared availability-only refresh was not run because the automation could not reach the production database. CII continues to display the overdue notice rather than implying that the information is current.
+* **Limited-scope validation succeeded:** dry runs 47277273210 and 47292946317; limited runs 47277641940 and 47299476968 (all owner-dispatched).
+* **One full production run succeeded:** manual run 47299479987 checked 107 of 107 eligible issuers with 0 failures (08:44–11:18 UTC). It recorded 16 new 8-K filings; no new 10-K arrived, so nothing was ingested or indexed. Read-only before/after snapshots show every write inside the declared write set.
+* **Availability is current** as of 4 December 2026, so answers no longer carry the overdue notice. CII shows it again if no successful check happens for 48 hours.
+* **Scheduled execution is not evidenced:** GitHub has created zero runs with event `schedule`. No successful scheduled run is claimed, and one manual run does not establish recurring reliability.
+
+*Earlier status (4 December 2026, 04:41 UTC), kept for history:* the environment and secrets were not configured, and the last successful availability check was 30 November 2026, 00:22 UTC, so answers carried the overdue notice.
 
 ## Remaining owner actions (not capstone deliverables)
 
-1. Enable GitHub secret scanning and push protection in repository Settings → Code security.
-2. Create the `production-monitor` environment and add its 13 secrets using the approved `tools/setup_production_monitor_env.py --apply` procedure.
-3. After secret setup, perform the dry run, limited run, read-only before/after verification and confirm an actual successful scheduled run.
-4. Run the approved availability-only refresh or verify that a successful monitor run has refreshed the 108 eligible issuers.
-5. Rotate credentials exposed in earlier conversation messages.
-6. Upload `technical_report.pdf` to the capstone portal. Add a full name or enrolment number only if the programme requires it.
+1. ~~Enable GitHub secret scanning and push protection.~~ Done (4 December 2026).
+2. ~~Create the `production-monitor` environment and its 13 secrets.~~ Done (4 December 2026).
+3. ~~Dry run, limited run, read-only before/after verification and an availability refresh.~~ Done (runs above). **Remaining:** confirm an actual successful scheduled run after 5 December 2026, 00:30 UTC.
+4. Rotate credentials exposed in earlier conversation messages.
+5. Upload `technical_report.pdf` to the capstone portal. Add a full name or enrolment number only if the programme requires it.
 
 **PDF note:** the currently published PDFs are the 4 December PR #72/#73 builds. The underlying HTML/Markdown sources are being reconciled in this branch. The published 4 December PR #72/#73 PDFs remain the submission versions until a replacement build is generated. Source edits in this reconciliation do not change those PDFs; a replacement must be rebuilt and checked for page count, overflow and stale status wording before use.
 

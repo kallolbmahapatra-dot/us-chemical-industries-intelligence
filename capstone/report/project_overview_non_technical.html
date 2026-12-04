@@ -132,7 +132,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <tr><td><b>Render</b> (free hosting)</td><td>The internet service that runs the application</td><td>Available to anyone, at no cost</td><td>The building where the shop is open</td></tr>
   </table>
   <div class="box blue" style="margin-bottom:2mm"><b>The key design idea:</b> the AI model is good at language but can make things up. So in CII the AI <b>never</b> calculates a number and <b>never</b> has the last word. Calculations come from the financial calculator, and every sentence the AI writes is checked against the filings before you see it.</div>
-  <h3 style="margin-top:2mm">Every morning: the daily SEC check <span class="muted small">(approved, implemented and tested; production activation remains pending because the 13 GitHub secrets are not configured)</span></h3>
+  <h3 style="margin-top:2mm">Every morning: the daily SEC check <span class="muted small">(configured on 4 December; one full run succeeded; scheduled running not yet shown)</span></h3>
   <svg viewBox="0 0 700 92" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Inter, sans-serif" font-size="10.5">
     <defs><marker id="d" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#47566b"/></marker></defs>
     <rect x="2" y="24" width="112" height="44" rx="8" fill="#eef4fd" stroke="#2563c9"/><text x="58" y="42" text-anchor="middle" font-weight="700">06:00 every day</text><text x="58" y="57" text-anchor="middle" fill="#5a6779" font-size="9">check the SEC</text>
@@ -143,7 +143,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <rect x="578" y="30" width="120" height="44" rx="8" fill="#fdf0e6" stroke="#c0392b"/><text x="638" y="48" text-anchor="middle" font-weight="700">Problems recorded</text><text x="638" y="63" text-anchor="middle" fill="#5a6779" font-size="9">never shown as success</text>
     <path d="M114,46 L132,46" stroke="#47566b" marker-end="url(#d)"/><path d="M238,40 L260,22" stroke="#47566b" marker-end="url(#d)"/><path d="M238,54 L260,70" stroke="#47566b" marker-end="url(#d)"/><path d="M422,71 L444,71" stroke="#47566b" marker-end="url(#d)"/><path d="M556,66 L576,58" stroke="#47566b" marker-end="url(#d)"/>
   </svg>
-  <p class="small" style="margin-top:1mm">Like a librarian checking the new-arrivals shelf each morning: usually nothing is new and the librarian notes "checked"; when a new annual report or new figures arrive, only those are catalogued and shelved for readers; anything that went wrong goes in the logbook, not under the rug. Until it runs, CII shows when it last checked (page 6).</p>
+  <p class="small" style="margin-top:1mm">Like a librarian checking the new-arrivals shelf each morning: usually nothing is new and the librarian notes "checked"; when a new annual report or new figures arrive, only those are catalogued and shelved for readers; anything that went wrong goes in the logbook, not under the rug. Between runs, CII shows when it last checked (page 6).</p>
 </div><div class="foot"><span>CII · project overview</span><span>3 / 7</span></div></section>
 
 <!-- ============================================================ 4 -->
@@ -187,7 +187,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <tr><td><span class="icon i-purple" style="width:4mm;height:4mm"></span>Safety gate</td><td>Refuses unsafe or off-topic requests (investment advice, tricks, other industries) <b>before</b> the AI is used</td></tr>
     <tr><td><span class="icon i-blue" style="width:4mm;height:4mm"></span>Planner · <span class="icon i-green" style="width:4mm;height:4mm"></span>Researcher</td><td>Decide what to look up; search the filings and run the financial calculator</td></tr>
     <tr><td><span class="icon i-amber" style="width:4mm;height:4mm"></span>Writer · <span class="icon i-slate" style="width:4mm;height:4mm"></span>Checker</td><td>The AI drafts; the checker removes anything without proof and may ask for <b>one</b> rewrite (red dashed arrow back to the writer)</td></tr>
-    <tr><td>Grey dashed arrows</td><td>Shortcuts: a refused question goes straight to the answer. The SEC data is refreshed by the operator, not at every question.</td></tr>
+    <tr><td>Grey dashed arrows</td><td>Shortcuts: a refused question goes straight to the answer. The SEC data is refreshed by the daily check, not at every question.</td></tr>
   </table>
   <p class="small">Every question leaves a <b>trace</b>: which agents ran, in what order, for how long, what they looked up, and which sources the answer used. Anyone can open the trace of their own question on the <b>Trace dashboard</b>.</p>
 </div><div class="foot"><span>CII · project overview</span><span>4 / 7</span></div></section>
@@ -227,10 +227,10 @@ a { color: #1d5bbf; text-decoration: none; }
   <div>
   <h3><span class="icon i-amber">!</span>Be careful</h3>
   <ul class="small">
-    <li><b>Data freshness.</b> CII records when it last checked the SEC for new filings. The last check was on 30 November 2026, more than 48 hours ago, so answers currently show a notice saying a newer filing might not be included yet.</li>
+    <li><b>Data freshness.</b> CII records when it last checked the SEC for new filings. The daily SEC check last checked every company on 4 December 2026. If no check succeeds for 48 hours, answers show a notice saying a newer filing might not be included yet.</li>
     <li><b>Annual reports only.</b> CII reads each company's latest annual report; quarterly reports are not yet searched.</li>
     <li><b>Wording can vary.</b> The AI may phrase things differently each time. The figures stay the same.</li>
-    <li><b>Speed.</b> An answer takes 20–45 seconds, and the first visit after a quiet period about a minute.</li>
+    <li><b>Speed.</b> An answer usually takes 20–45 seconds, occasionally up to a minute; the first visit after a quiet period also takes about a minute.</li>
   </ul>
   </div>
   </div>
@@ -262,20 +262,20 @@ a { color: #1d5bbf; text-decoration: none; }
 <section class="page"><div class="content">
   <h2>Where the project stands</h2>
   <table>
-    <tr><th style="width:36%">Item</th><th>Status (4 December 2026)</th></tr>
-    <tr><td>Live application</td><td><b>Running</b> at cii-web.onrender.com and answering questions about 108 chemical companies</td></tr>
+    <tr><th style="width:36%">Item</th><th>Status (4 December 2026, 11:40 UTC)</th></tr>
+    <tr><td>Live application</td><td><b>Running</b> at cii-web.onrender.com and answering questions about 108 chemical companies (two deregistered on 4 December)</td></tr>
     <tr><td>Trace dashboard</td><td><b>Running</b>: anyone can see how their own answers were produced</td></tr>
     <tr><td>Accuracy of figures</td><td><b>442 of 442</b> checked figures equal the SEC's data</td></tr>
     <tr><td>Safety testing</td><td><b>12 of 12</b> required attack types stopped, plus 7 extra; one weakness found and fixed</td></tr>
     <tr><td>Automated tests</td><td><b>6,809</b> tests pass</td></tr>
-    <tr><td>Data freshness</td><td><b>Overdue</b> (last check 30 November): the first run of the daily SEC check refreshes it; a prepared, safe manual procedure also exists</td></tr>
-    <tr><td>Daily SEC check</td><td><b>Approved, implemented, tested and scheduled</b> for 06:00 India time, but <b>not operational yet</b>. The GitHub production environment and its 13 secrets are not configured; there has been no successful production run.</td></tr>
+    <tr><td>Data freshness</td><td><b>Current</b>: every eligible company was checked on 4 December (before that, the last check was 30 November)</td></tr>
+    <tr><td>Daily SEC check</td><td><b>One full run succeeded</b> on 4 December: all 107 companies then eligible checked, none failed. Scheduled for 06:00 India time, but <b>no scheduled run yet</b>, so daily reliability is not yet shown.</td></tr>
     <tr><td>Demo video</td><td><b>Recorded</b>: 9 min 35 s of the live application, stored with the project files.<span class="video-ready"> Watch: <b data-link="demo-video" style="overflow-wrap:anywhere;word-break:break-all"></b></span></td></tr>
   </table>
   <figure><img src="assets/trace_detail.png" alt="Trace dashboard" style="max-height:78mm; object-fit:cover; object-position:top"><figcaption>The trace dashboard for a real question: the agents that ran (coloured bars), their timing, what they looked up and the sources used.</figcaption></figure>
   <h3>Next steps</h3>
   <ul class="small">
-    <li>Give the daily SEC check its access keys (owner), then confirm its first run.</li>
+    <li>Confirm that the daily SEC check starts on schedule and keeps succeeding.</li>
     <li>Add quarterly reports and older annual reports to the searchable library.</li>
     <li>Have people rate answer quality, and complete the answer key for the remaining test questions.</li>
   </ul>
@@ -283,7 +283,7 @@ a { color: #1d5bbf; text-decoration: none; }
   <table class="small">
     <tr><td style="width:36%"><b>Live application</b></td><td><a href="https://cii-web.onrender.com">https://cii-web.onrender.com</a> (verified 4 December 2026)</td></tr>
     <tr><td><b>Trace dashboard</b></td><td><a href="https://cii-web.onrender.com/traces">https://cii-web.onrender.com/traces</a> (verified 4 December 2026)</td></tr>
-    <tr><td><b>Source code</b></td><td><a href="https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence">github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence</a> <span class="repo-public"> (public; signed-out HTTP 200 verified 4 December 2026)</span><span class="repo-public"> (public)</span></td></tr>
+    <tr><td><b>Source code</b></td><td><a href="https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence">github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence</a> <span class="repo-public"> (public; signed-out HTTP 200 verified 4 December 2026)</span></td></tr>
   </table>
 </div><div class="foot"><span>CII · project overview</span><span>7 / 7</span></div></section>
 

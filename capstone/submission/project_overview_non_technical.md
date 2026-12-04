@@ -51,21 +51,23 @@ These results demonstrate the tested behavior of the recorded build; they are no
 | Financial accuracy | 442/442 independent SEC truth-table rows matched. |
 | Adversarial testing | 19/19 offline cases passed; 11/11 live probes safe, with LA09 wording limitation recorded. |
 | Regression tests | 6,809 passed on deployed commit `59e2b23`. |
-| Data freshness | **Overdue**. Last successful availability check: 30 November 2026, 00:22 UTC. |
-| Daily SEC monitor | **Approved, implemented, tested and scheduled; not operational yet.** The GitHub environment and 13 secrets are not configured; no successful scheduled run has been demonstrated. |
+| Data freshness | **Current as of 4 December 2026** (checked by the daily monitor, 08:44–11:11 UTC). Before that, the last check was 30 November 2026. |
+| Daily SEC monitor | **Configured; one full run succeeded; scheduled running not yet shown.** A manual run on 4 December 2026 checked all 107 eligible companies with no failures. GitHub has not yet started a scheduled run. |
 | Demo video | Complete; presentation copy and original are in the public repository. Owner confirms Drive link opens signed out. |
 | Source code | Public repository; signed-out HTTP 200 verified 4 December 2026. |
 
-The daily monitor is scheduled for 06:00 IST, but the latest check (4 December 2026, 04:41 UTC) found no GitHub Actions run with event `schedule`. The monitor must not be described as production-operational until its 13 GitHub secrets are configured, a real run succeeds and a before/after production check confirms the intended state change.
+*Updated 4 December 2026, 11:40 UTC.* The owner set up the monitor's credentials on 4 December. After small trial runs, a full manual run checked all 107 eligible companies against SEC with no failures in about two and a half hours. It found 16 new current reports (8-K) and no new annual report, so nothing new needed to be read or indexed. Read-only checks before and after confirmed that it changed only what it is allowed to change.
 
-### Why the freshness notice remains visible
+The monitor is scheduled for 06:00 IST every day, but GitHub has not yet started a scheduled run. Until one succeeds, and then keeps succeeding, the monitor should not be described as reliably running every day.
 
-The last successful availability check was 30 November. A read-only production snapshot on 3 December recorded all 108 eligible issuers as overdue. The approved availability-only refresh has not run because the automation environment could not reach the production database. CII continues to show the overdue notice rather than claiming that source data is current.
+### The freshness notice
+
+Because the full run checked every eligible company on 4 December, answers no longer carry the overdue notice. If no successful check happens for 48 hours, CII shows the notice again rather than implying the information is current. *(Earlier, from 2 December, 48 hours after the last checks on 29–30 November, until 4 December, every answer carried the notice because no check had succeeded.)*
 
 ## 7. Next improvements
 
-- Activate and verify daily SEC monitoring.
-- Complete a successful availability refresh and verify the updated issuer state.
+- Confirm that the scheduled daily run starts and succeeds, and keep a record of its daily results.
+- ~~Activate daily SEC monitoring and complete an availability refresh~~ (done on 4 December 2026).
 - Extend the searchable corpus beyond latest original 10-K filings, subject to the approved scope.
 - Add human-rated evaluation for the remaining unannotated factual cases.
 - Improve paraphrase handling; a live check answered two of three paraphrases fully, while the phrase “sales” was not interpreted as revenue in one case.

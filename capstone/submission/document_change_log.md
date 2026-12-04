@@ -103,3 +103,20 @@ After PR #65 merged into `main` (`f3b5d49`, 21:29 UTC), the documents were broug
 
 This reconciliation branch is documentation-only. At the 4 December 2026, 04:41 UTC checkpoint the scheduled monitor event count was zero, the two documentation-triggered CI runs on `main` were still in progress, and replacement PDFs had not been built from the revised sources. Do not treat this change log as evidence that those checks later passed or that revised PDFs were generated. Record their actual results in a subsequent addendum.
 
+
+## Daily monitor activation update — 4 December 2026, 11:40 UTC (17:10 IST)
+
+The owner configured the `production-monitor` environment and its 13 secrets, and the monitor ran in production. The evidence is `docs/verification/daily_monitor_activation_20261204/ACTIVATION_EVIDENCE.md`. Earlier statuses are kept in each document and marked historical; none were deleted.
+
+| Document | Change | Evidence |
+|---|---|---|
+| `README.md` | New status section (4 December 2026, 11:40 UTC); monitoring header and freshness bullet updated; earlier status marked historical | `ACTIVATION_EVIDENCE.md` §1–9 |
+| `completion_evidence.md` | New status block; C2 → COMPLETE, C3 → PARTIAL (scheduled run pending), C4 → COMPLETE (refreshed by the monitor), row I and check 20 stay NOT MET with new wording; §6 updated | §5–9 |
+| `final_execution_report.md` | New status block; K3 rows (environment, secrets, dry and limited runs, scheduled run none yet, 107 issuers, before/after); K2 limitation; K4 monitor row; K5 items 1 and 3 | §5–9 |
+| `submission_links.md`, `submission_guide.md`, `project_overview_non_technical.md` | Operational status and owner actions rewritten; earlier status kept as history | §8–9 |
+| `model_card.md`, `reproducibility.md` | Freshness and monitor status; limitation 2 and item 13 (what the first runs measured, and what is still unmeasured: Qdrant and the IIT endpoint from the runner) | §8 |
+| `docs/operations/daily_sec_monitoring.md`, `scheduler_and_security.md`, `docs/runbooks/AVAILABILITY_ONLY_REFRESH.md` | Operational status; earlier status kept as history | §8 |
+| `technical_report.html`, `submission_guide.html`, `project_overview_non_technical.html` → PDFs | Abstract, monitoring subsection, limitations, status tables and owner actions. An independent visual and content review of the first rebuild found further stale sentences, now corrected: TR p7 "runs … on its schedule", p9 "the availability check is overdue", p10 R10 "production is overdue", p11 future work "add the secrets", p12 conclusion "refresh the availability data", p4 "Today" tier counts (now dated 3 December); overview p3 "Until it runs" and a duplicated "(public)"; guide p3 caption dated to 3 December. Layout fixes: TR Fig. 1 label no longer crosses the Render border; monospace ligatures turned off, so `<\|im_start\|>` prints literally (it showed as triangles); date wraps in the guide. Page counts unchanged (12 / 7 / 5) | rebuilt below |
+| `tools/ui_browser_check.js` | Waits for the Scope & filters popover's loading placeholders to go before looking for the company picker; the check itself is unchanged | §8.3 |
+
+**Classification used:** implemented and tested (CI 5 of 5 on `main` at `b71d938`); limited-scope validation succeeded (owner dry and limited runs); full production execution succeeded once (run 47299479987, 107 of 107 issuers); PR #78 exercised in production by a limited run (47328539756, one issuer), not yet at scale; scheduled execution not evidenced (no `schedule` run); recurring reliability not established.

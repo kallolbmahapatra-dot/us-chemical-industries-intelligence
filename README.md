@@ -66,7 +66,11 @@ It reports "not available" with the reason instead. Every calculation keeps a fu
 
 Unsupported sentences are removed or shown as unverified. Model-written interpretation is labelled as such. If nothing survives, CII abstains and says what is missing.
 
-### Daily SEC monitoring (merged and scheduled; production secrets: owner)
+### Daily SEC monitoring (merged, scheduled and activated; first full run succeeded)
+
+**Status (2026-12-04, 11:55 UTC):** the owner configured the `production-monitor` environment and its 13 secrets. Two dry runs and two limited runs succeeded. The first full production run (manual dispatch 47299479987) checked **107 of 107** eligible issuers with 0 failures. A later limited run on `b71d938` (47328539756) exercised PR #78 for one issuer. **No scheduled run has happened yet**: GitHub created none for 4 December, and the next slot is 5 December 00:30 UTC. Details and limits: "Status update — 4 December 2026, 11:55 UTC" below.
+
+*Earlier status, kept for history:*
 
 **Status (2026-12-03, 22:00 UTC):** **implemented, tested, merged into `main` and scheduled.**
 * **Tests:** 48 offline scenario tests (the 24 required scenarios plus the cases of three independent reviews), 4 PostgreSQL lock tests, 13 workflow checks and 7 tests for the secrets helper.
@@ -174,16 +178,33 @@ A visitor sees their own traces in full. The "All visitors" tab shows only anony
 
 ### Known limitations
 
-* **Freshness:** production availability checks are older than 48 hours (last successful check 2026-11-30 00:22 UTC), so every answer says so. The daily SEC monitor is scheduled and refreshes every eligible issuer on its first run with secrets (see above). A manual refresh is also prepared: [runbook](docs/runbooks/AVAILABILITY_ONLY_REFRESH.md).
+* **Freshness:** every eligible issuer was checked successfully on 4 December 2026 (08:44–11:11 UTC, the monitor's first full run), so answers carry no overdue notice until 48 hours after each check. The daily scheduled run is meant to keep it so; it has not yet been observed (next slot 5 December 00:30 UTC). *Earlier (to 4 December): checks were older than 48 hours (last success 2026-11-30 00:22 UTC).* A manual refresh is also prepared: [runbook](docs/runbooks/AVAILABILITY_ONLY_REFRESH.md).
 * **Corpus:** only the latest 10-K per issuer is indexed for passages.
 * **Language and region:** English only; US SEC registrants only.
 * **Latency:** 20–45 s per answer.
 
 The model card has more: [capstone/submission/model_card.md](capstone/submission/model_card.md).
 
+## Status update — 4 December 2026, 11:55 UTC (17:25 IST): daily SEC monitor activated
+
+This section supersedes the rows below about the daily SEC monitor, the manual refresh, data freshness and repository security. The evidence is in [docs/verification/daily_monitor_activation_20261204/ACTIVATION_EVIDENCE.md](docs/verification/daily_monitor_activation_20261204/ACTIVATION_EVIDENCE.md).
+
+| Item | Status |
+|---|---|
+| Implemented functionality | The daily SEC monitor (ADR-0021) is on `main` and tested: offline scenarios, the PostgreSQL lock tests and the workflow checks. CI passed 5 of 5 jobs on `main` at `b71d938`. |
+| Owner setup | The owner configured the GitHub environment `production-monitor` and its 13 secrets on 4 December 2026; every run below passed the secrets check. |
+| Limited-scope validation | **Succeeded.** Owner-dispatched runs: dry runs 47277273210 and 47292946317; limited runs 47277641940 (1 issuer) and 47299476968 (3 issuers). Later, this automation's limited run 47328539756 on `b71d938` (1 issuer, Company Facts reprojected) also succeeded. |
+| Full production execution | **Succeeded once.** Manual run 47299479987, revision `d9add90`, 08:44–11:18 UTC (154.5 minutes): **107 of 107 eligible issuers checked, 0 failed**. The run also: <br>• recorded 16 new 8-K filings; <br>• projected Company Facts for 16 issuers (43,592 facts refreshed, 3 added, 0 conflicts); <br>• found no new 10-K, so it ingested nothing and built no index; <br>• released its lock as `succeeded`. <br>Read-only before/after snapshots and per-run attribution show every write inside the monitor's declared write set, with schema, index tables and the serving index unchanged. |
+| Data freshness | **Current as of 4 December 2026.** Each of the 106 eligible issuers (Luxfer Holdings became deregistered during the run, like Magnera Corp earlier in the day) has a successful check from 08:44–11:11 UTC. Without a further successful run, the overdue notice returns 48 hours later, from 6 December about 08:44 UTC. |
+| Performance fixes | <br>• PR #76 batched the filing upsert: 1,026 → 5–6 statements for 256 filings; about 5 minutes per issuer became about 72 s. The full run used this code. <br>• PR #77 forwards a cancel to the monitor so it releases its lock. It was exercised in production when the owner's run 47300364953 was cancelled at 11:20 UTC: the lock was released within two seconds. <br>• PR #78 (`b71d938`) resolves a Company Facts projection's accessions in one read: 47 → 3 statements and 23.8 → 2.2 s in a latency benchmark; CI 5 of 5. The full run used `d9add90`, where projected issuers took a median of 161 s against 72 s for the others. **PR #78 was then exercised in production** by the limited run 47328539756 on `b71d938` (one issuer, reprojection requested): Air Products' 4,385 facts were reprojected in 58.9 s with every filing link correct. It has not yet run at scale. |
+| Scheduled execution | **Not evidenced.** GitHub has created no run with event `schedule`: none for the 4 December 00:30 UTC slot, none so far. The next slot is 5 December 00:30 UTC (06:00 IST), on `main`. A manual dispatch is not evidence that the schedule works. |
+| Recurring reliability | **Not established.** One successful full run does not show daily operation, budget fit on busy filing days, or the production ingest-and-index path for a new 10-K (none arrived). |
+| Repository security | Secret scanning and push protection are **enabled**, read from the repository API on 4 December 2026, 10:40 UTC. |
+| Production application | https://cii-web.onrender.com still runs `59e2b23` (deploy `dep-dc8uamjrjlhs739cil00`); the monitor runs on GitHub's runners and needs no deploy. A live question after the run was answered with 12 filing facts and 12 sec.gov sources from the serving index, and a full answer captured at 11:44 UTC carried no overdue notice. The browser check passed 25 of 25 once a timing fault in the checker was fixed. |
+
 ## Final status (capstone submission) — 4 December 2026, 00:30 UTC (06:00 IST)
 
-This section supersedes earlier statements in this file about the repository, the video link and the report.
+This section supersedes earlier statements in this file about the repository, the video link and the report. Its rows on the daily SEC monitor, the manual refresh and secret scanning are superseded by the status update above.
 
 | Item | Status |
 |---|---|
@@ -194,6 +215,8 @@ This section supersedes earlier statements in this file about the repository, th
 | Manual SEC refresh | **Blocked** (the database host does not resolve from the automation). The data remains overdue: last successful check 2026-11-30 00:22 UTC. |
 
 ## Current status (2026-12-03, 22:30 UTC)
+
+*Historical. Superseded by "Status update — 4 December 2026, 11:55 UTC" and "Final status" above for the monitor, data, repository and report.*
 
 - **Deployed:** https://cii-web.onrender.com runs commit `59e2b23` (`59e2b231c6358fa75532538f4db152863b160660`, the merge of PR #66 into `main`).
   - Render deploy `dep-dc8uamjrjlhs739cil00`, live 2026-12-03 21:58:04 UTC.
