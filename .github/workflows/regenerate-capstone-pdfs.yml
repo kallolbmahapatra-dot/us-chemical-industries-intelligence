@@ -6,6 +6,7 @@ on:
       - ops/regenerate-capstone-pdfs-20261204
     paths:
       - ".github/workflows/regenerate-capstone-pdfs.yml"
+      - "capstone/report/pdf-build-trigger.txt"
 
 permissions:
   contents: read
