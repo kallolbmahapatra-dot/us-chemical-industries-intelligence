@@ -134,9 +134,9 @@ The availability refresh is an owner operation: `docs/runbooks/AVAILABILITY_ONLY
 
 ## 7. Daily SEC monitoring (scheduled job)
 
-**Status (4 December 2026, ADR-0021 accepted, owner approved):** The project owner has approved proceeding with ADR-0021 and the daily SEC monitoring implementation. The monitoring workflow is included in the application repository and configured for daily execution at 06:00 IST. Its implementation and automated test coverage have been validated through the recorded CI results. Production execution evidence, including the first successful scheduled run and issuer processing results, is recorded separately as operational evidence.
+**Status (4 December 2026, ADR-0021 accepted, owner approved):** The project owner has approved proceeding with ADR-0021 and the daily SEC monitoring implementation. The monitoring workflow is included in the application repository and configured for daily execution at 06:00 IST. Its implementation and automated test coverage have been validated through the recorded CI results. No successful scheduled production run or issuer processing has yet been demonstrated. The monitor is approved, merged, active and scheduled, but remains non-operational until the GitHub environment and its 13 secrets are configured and a real run succeeds.
 
-Operational status (last checked 2026-12-03, 23:10 UTC): **not operational yet**. The `production-monitor` environment and its 13 secrets are not configured; no dry run, limited run or successful scheduled production run has been demonstrated; availability data is overdue (last successful check 2026-11-30 00:22 UTC).
+Operational status (re-checked 2026-12-04, 04:41 UTC): **not operational yet**. A fresh Actions API query returned zero runs with event `schedule`. The `production-monitor` environment and its 13 secrets are not configured; no dry run, limited run or successful scheduled production run has been demonstrated; availability data is overdue (last successful check 2026-11-30 00:22 UTC); the latest Actions API check found no scheduled run.
 
 *Status as recorded on 3 December, kept for history:*
 

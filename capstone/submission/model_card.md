@@ -2,7 +2,7 @@
 
 **System:** CII, a research assistant for US chemical-industry companies that answers from their SEC filings.
 **Version:** the application at the commit recorded in `completion_evidence.md`; public API contract 1.4.0; graph `cii-research-graph.v1`.
-**Date:** 2026-12-03.
+**Date:** 2026-12-04.
 **Owner:** the repository owner (IIT Kharagpur capstone, Track B).
 
 CII is a *system* built around two hosted models, not a model trained here. This card describes the system: what the models do inside it, what is deterministic, how it was evaluated, how it fails, and what it refuses to do.
@@ -85,7 +85,7 @@ Nodes run conditionally, not as a fixed sequence of agents. A refusal by the pol
   * the last successful availability checks ran on 2026-11-29 and 2026-11-30;
   * every answer therefore says that the 48-hour availability check is **overdue**;
   * a refresh is prepared but not yet run. The owner executes it (`docs/runbooks/AVAILABILITY_ONLY_REFRESH.md`).
-* **Daily SEC monitoring** (`docs/operations/daily_sec_monitoring.md`). Status (4 December 2026): The project owner has approved proceeding with ADR-0021 and the daily SEC monitoring implementation. The monitoring workflow is included in the application repository and configured for daily execution at 06:00 IST. Its implementation and automated test coverage have been validated through the recorded CI results. Production execution evidence, including the first successful scheduled run and issuer processing results, is recorded separately as operational evidence. Operational status (last checked 2026-12-03, 23:10 UTC): **not operational yet**. The `production-monitor` environment and its 13 secrets are not configured; no dry run, limited run or successful scheduled production run has been demonstrated; availability data is overdue (last successful check 2026-11-30 00:22 UTC).
+* **Daily SEC monitoring** (`docs/operations/daily_sec_monitoring.md`). Status (4 December 2026): The project owner has approved proceeding with ADR-0021 and the daily SEC monitoring implementation. The monitoring workflow is included in the application repository and configured for daily execution at 06:00 IST. Its implementation and automated test coverage have been validated through the recorded CI results. No successful scheduled production run or issuer processing has yet been demonstrated. The monitor is approved, merged, active and scheduled, but remains non-operational until the GitHub environment and its 13 secrets are configured and a real run succeeds. Operational status (re-checked 2026-12-04, 04:41 UTC): **not operational yet**. The `production-monitor` environment and its 13 secrets are not configured; no dry run, limited run or successful scheduled production run has been demonstrated; a fresh Actions API query found zero runs with event `schedule`; availability data is overdue (last successful check 2026-11-30 00:22 UTC).
   * A scheduled job checks every covered issuer at SEC each day at 00:30 UTC (06:00 Asia/Kolkata) and records the same availability check as above.
   * Processing is conditional. Unchanged issuers cause no further work. A new latest 10-K is ingested and indexed, and then checked for searchability. A Company Facts snapshot that has not delivered facts yet is projected through the existing validation; a failed projection is retried on the next run.
   * New 10-Qs, 8-Ks and **amendments** are detected and reported, but not ingested: the approved corpus indexes the latest original 10-K only.

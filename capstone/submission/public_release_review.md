@@ -113,3 +113,19 @@ The owner's instruction of 2026-12-03 authorizes making the repository public on
 **Verdict:** no credential or third-party personal data is exposed. What remains public on release is the owner's own contact addresses and non-credential infrastructure identifiers (P1–P6), which the owner's instruction accepts by authorizing publication without a history rewrite.
 
 **Visibility change: not applied by the agent.** `PATCH /repos/{owner}/{repo}` with `private=false` was refused by this session's GitHub proxy ("Repository settings writes are not permitted through this proxy", HTTP 403). The owner makes the change: Settings → General → Danger Zone → Change repository visibility → Public. After it, enable secret scanning and push protection (Settings → Code security; free for public repositories), and consider rotating the production credentials as routine hygiene.
+
+## 8. Publication-state addendum — 4 December 2026
+
+The repository owner changed repository visibility to public on 4 December 2026. The repository was subsequently verified signed out with HTTP 200. The historical statement in §7 that the agent did not apply the visibility change remains accurate as a record of that earlier action; it does not describe the current visibility.
+
+The security and privacy review in §7 remains the evidence supporting the publication decision. Its scope and limitations should be read precisely:
+
+- The configured gitleaks history scan reported zero findings across 618 commits. The current-tree scan's 11 reported matches were identified as public SHA-256 digests, not credentials.
+- Production credential values were searched against all 3,185 blobs and commit messages and were not found in that review.
+- The review did identify owner-controlled personal metadata and non-credential infrastructure identifiers in history. The owner's publication decision accepted those residual disclosures; no history rewrite was performed.
+- The screenshot review was a sample of 26 of 189 images, not a full review of all screenshots.
+- GitHub secret scanning and push protection were still disabled at the last settings check. Enabling both remains an owner action.
+- The earlier review recommends routine credential rotation. Any credentials pasted into a conversation should be rotated; this is separate from the finding that no production credential value was found in the searched repository history.
+
+**Current verdict:** repository publication is complete. This does not mean all repository-hardening actions are complete. Turn on secret scanning and push protection, review branch protection before inviting contributors, and add a licence if the code is intended for reuse.
+
