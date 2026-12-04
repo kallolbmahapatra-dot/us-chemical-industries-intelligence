@@ -1,56 +1,40 @@
 # Release manifest — CII capstone final submission
 
-**Prepared:** 4 December 2026, 11:45 UTC (release closeout).
-**Scope:** the final submission files as committed on branch `claude/nice-clarke-q1298i`, which is based on `main` at `b71d938`. The hashes below are of those exact files. A merge into `main` leaves them unchanged.
+**Prepared:** 4 December 2026, 11:45 UTC (release closeout); revised 12:01 UTC after monitor run #9; report PDF and source revised 12:20 UTC (pull request #80, R10 wording).
+**Scope:** the final submission files as committed on branch `claude/nice-clarke-q1298i`, which is based on `main` at `a515bd5` (the release closeout, PR #79). The hashes below are of those exact files. A merge into `main` leaves them unchanged. This revision supersedes the hashes recorded at `a515bd5`.
 
 | Field | Value |
 |---|---|
 | Project | Chemical Industries Intelligence (CII), IIT Kharagpur capstone, Track B (multi-agent system with trace dashboard) |
 | Repository | https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence (public) |
 | Default branch | `main` |
-| Base commit | `b71d938ec6c356df97f89e0913c378dbef4e8090`: `main` when this release was prepared (merge of PR #78) |
-| Release commit | The merge commit of this branch's pull request into `main`. A commit cannot record its own hash, so the pull request records it. |
+| Base commit | `a515bd54bf4190ff7ee5a268460eac023d784be8`: `main` after the release closeout (merge of PR #79; application code as at `b71d938`, the merge of PR #78) |
+| Release commit | The merge commit of this revision's pull request into `main`. A commit cannot record its own hash, so the pull request records it. |
 | Live application | https://cii-web.onrender.com, Render deploy `dep-dc8uamjrjlhs739cil00` = `59e2b23`, unchanged by this release |
 
 ## Submission files
 
 | File | Pages | Bytes | SHA-256 |
 |---|---|---|---|
-| `capstone/submission/technical_report.pdf` (the file to upload) | **12** (A4) | 1,867,803 | `0c027ed20fa1c486ebedb05277badc333304f2804ab213cc6c9aab38f179d3f6` |
-| `capstone/submission/submission_guide.pdf` | 5 (A4) | 1,393,892 | `44f2d822e7d3da4b6909deec4ebb0860268ca0790d05b6c2fdb88e9d842dc5e1` |
-| `capstone/submission/submission_guide.md` | — | 7,720 | `38daa913836b1db419cec9c12e323716a66e3db49b611753533cb2d1f3513748` |
-| `capstone/submission/project_overview_non_technical.pdf` | 7 (A4) | 868,418 | `7b97dc1699d76ca1c20ab7ce4d571154bd49e9d1c39e61897ecf444b3dcaa442` |
+| `capstone/submission/technical_report.pdf` (the file to upload) | **12** (A4) | 1,867,881 | `6b2fe418864974c33d9a836d3a2b79f45bbee41997805c566fbee0ee66f521d9` |
+| `capstone/submission/submission_guide.pdf` | 5 (A4) | 1,393,854 | `5e107ad9300bee40349c643c5146de423f72c33be51f0667b9c837351cc27751` |
+| `capstone/submission/submission_guide.md` | — | 7,583 | `7375581551055668f7f698e6e44c341b2306081a4df41864e02ed865905a5807` |
+| `capstone/submission/project_overview_non_technical.pdf` | 7 (A4) | 868,418 | `2f95d799410ea9c6d8ecfd0b15d698179a4aef64a8cca4882ba7dab2cae0c22b` |
 | `capstone/submission/project_overview_non_technical.md` | — | 6,016 | `fcce581511ebb6eeeedcaeb583c4e61a2ceae49339f5bfe306de30f809441fc4` |
 | `capstone/submission/model_card.md` | — | 27,285 | `00d3d6daa8d7840c49bd77dcefc70cc86973854512e19baf4998a9b1ab2549d1` |
-| `capstone/submission/reproducibility.md` | — | 13,729 | `c344913876ae40df035e6902bb4c65216cbea7aaf429ffb03728f3caf201c514` |
+| `capstone/submission/reproducibility.md` | — | 13,792 | `68c19bd3c701eaf103a1021d357041cc34067432996acd6339c20a8b3ec79faa` |
 | `capstone/submission/demo/cii_capstone_demo_final.mp4` (unchanged) | 9 min 35 s | 22,628,644 | `e43cc6d4ffcf634019c284f924e88f91234d6049bfc441e6ac69e66efc557f62` |
-| `capstone/report/technical_report.html` (report source) | — | — | `8403cc49f1ba2d7ce79edbd2103bd58bca19cd20fe2b24c8c49d2b27873e36ab` |
-
-**Update, 4 December 2026, 12:25 UTC (pull request #80).** Four rows above changed after this manifest was first prepared:
-* the technical report and submission guide were rebuilt in final mode (12 and 5 A4 pages, no overflow or placeholder);
-* the guide's Markdown and the report's HTML source changed with them.
-
-The edits are these:
-* PR #78 is now recorded as having run in a one-issuer production check (run #9, 47328539756);
-* the report's R10 row no longer says production is overdue;
-* report pages 5 and 10 show `<|im_start|>` literally (monospace ligatures are off).
-
-The overview files, model card, reproducibility guide and MP4 are unchanged. The previous values, from pull request #79, were:
-
-| File | Bytes | SHA-256 |
-|---|---|---|
-| `technical_report.pdf` | 1,868,337 | `506fdaf6d4442e4170e03b9ac33a5b08d312cd84a0496886999dd60a75ff916a` |
-| `submission_guide.pdf` | 1,393,878 | `4ded4f392d91f4b6499a8393b7ee75a75514a5e68603d4f2706a9bd3e0301e7e` |
-| `submission_guide.md` | 7,514 | `033557f8bdcc55319ff17ac1c43cc732343028c59e18d133f736bd102c7ef49e` |
-| `technical_report.html` | — | `7cd66256e30ba93964e8c1778b4e9a6c022edf1d4c39dc56d4884c52056cefc5` |
+| `capstone/report/technical_report.html` (report source) | — | — | `1ddc1315a29e3b9ba30aab2b960ad284f237db32e0132d3145264685db739247` |
 
 To check a file: `sha256sum capstone/submission/technical_report.pdf`.
+
+**Update, 12:20 UTC (pull request #80).** The report's R10 row (page 10) said "A refresh is needed to clear it (production is overdue)". That has been untrue since the 4 December full run refreshed every check (read-only snapshot at 11:21 UTC: 0 of 106 overdue). It now reads "A successful check clears it, as the 4 December run did". Only the report was rebuilt (`build_report.js technical_report --final`). Its text differs from the 12:01 file only in that cell, and page 10 was inspected. The other files above are unchanged from `main` at `d77ea61` (pull request #81). Superseded values, kept for audit: report PDF 1,867,880 bytes `58159c6af18766da978d47d4383a6a17a76c7f9593b4ac68eea1dd34c95d6b48`; report HTML `be9849b2e4790ea94f0dcced59fb264be451a9d98a522090ea8c9ea5ab64deff`.
 
 ## PDF verification
 
 * **Build.** `node capstone/report/build_report.js all --final --attest-signed-out=<Drive link>`. The final mode refuses placeholder text, missing images, overflowing pages and page counts outside 12–12 (report), 5–7 (overview) and 4–6 (guide). It found the repository public (HTTP 200, signed out). Google Drive cannot be reached from the build machine, so the Drive link rests on the owner's signed-out check.
 * **Independent checks** (pypdf, pdffonts, pdftotext). All pages are A4 (210 × 297 mm) and every font is embedded. No placeholder tokens remain (`@@`, `{{`, pending, TBD, INSERT LINK, TO BE UPDATED, "not yet operational"). Link annotations: report 16, overview 5, guide 11.
-* **Visual inspection.** All 24 pages (12 + 7 + 5) were rendered and inspected one by one. After the last source edits, each rebuilt page was compared pixel by pixel with the inspected render, and every changed page was inspected again. One pre-existing defect was fixed: on report page 3, a diagram label crossed a container border. Page fit was kept without shrinking fonts, adding whitespace or removing content; the minimum spare height on any report page is 9 px.
+* **Visual inspection.** All 24 pages (12 + 7 + 5) were rendered and inspected one by one. After the last source edits, each rebuilt page was compared pixel by pixel with the inspected render, and every changed page was inspected again. One pre-existing defect was fixed: on report page 3, a diagram label crossed a container border. The 12:01 revision changed report page 11 and guide page 5 (run #9). It also turns off the monospace font's ligatures in the report: JetBrains Mono had drawn `<|im_start|>` as triangle glyphs and `--`, `://` and `<…>:<…>` as joined glyphs on pages 5, 7, 8 and 10. The release closeout inspection missed this defect; PR #80's description pointed it out. The changed pages were inspected, and every other page is pixel-identical to the inspected renders. Page fit was kept without shrinking fonts, adding whitespace or removing content; the minimum spare height on any report page is 9 px.
 * **Reproducibility note.** A rebuild produces pixel-identical pages but a different file hash, because Chromium embeds the creation time and a document id. The guide was rebuilt twice from the same source: same byte count, different hash, identical pages. Verify these files by the hashes above, not by rebuilding.
 
 ## Links (signed out, 4 December 2026, 11:32 UTC)
@@ -66,6 +50,7 @@ The Google Drive link cannot be reached from this automation; the owner confirme
 
 ## CI status
 
+* **`main` at `a515bd5`** (release closeout, PR #79): CI run 47328581660 passed 5 of 5 jobs, with the same totals as below.
 * **`main` at `b71d938`:** CI run 47312205851 passed 5 of 5 jobs.
   * PostgreSQL 16: 6,821 passed.
   * PostgreSQL 17: 6,821 passed.
@@ -82,7 +67,7 @@ The Google Drive link cannot be reached from this automation; the owner confirme
 | Activation | **Demonstrated on manual runs** (`workflow_dispatch`) on `d9add90`: dry run 47292946317; 3 issuers, 47299476968; full run 47299479987 over all 107 issuers eligible at its start (107 succeeded, 2 h 35 min, 83 s per issuer); deliberate cancel 47300364953 (lock released in 2 s, report kept) |
 | Scheduled execution | **Not observed.** GitHub has created no `schedule` run (the first slot, 4 December 00:30 UTC, passed without one). Next slot: 5 December 00:30 UTC. |
 | Recurring reliability | **Not established** |
-| Code on `main` since the runs | PR #78 (`b71d938`, a faster Company Facts projection). *(Update, 11:52 UTC: run #9 (47328539756, `b71d938`, 11:48 UTC: 1 issuer, Company Facts reprojected) exercised it: Air Products' 4,385 facts in 58.9 s with every filing link correct, against 159–162 s for similar projected issuers on `d9add90`; not yet in a full run.)* |
+| Code on `main` since the runs | PR #78 (`b71d938`, a faster Company Facts projection) first ran in production in run #9, 47328539756 (11:48–11:50 UTC; dispatched under the owner's account by the activation-evidence session to validate PR #78, not by the closeout audit; `ACTIVATION_EVIDENCE.md` §8.4): 1 issuer, Company Facts reprojection, no downstream; succeeded, no stored fact value changed |
 
 ## Production refresh
 

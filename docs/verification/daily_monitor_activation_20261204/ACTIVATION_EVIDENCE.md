@@ -280,12 +280,14 @@ Dispatched by this automation after no run was queued or running, with read-only
 | Writes (snapshots 11:47:53 → 11:51:48) | `availability_run` +1, `ingestion_event` +4, `sec_request_log` +2, `ingestion_job` +1 (the lock row), `financial_fact` refreshed in place. No `source_artifact` or `storage_location` row: the Company Facts content was unchanged. Schema 0018, `index_manifest`, chunk, corpus and evaluation tables unchanged (`compare_pr78_limited_1147_1151.md`). The tool marks `financial_fact` and `ingestion_job` as FAIL because it applies the availability-only rules; both are in the monitor's declared write set. |
 | Log | inputs and monitor events: `run_47328539756_pr78_events.txt`; no `ERROR` or `WARNING` event |
 
+The parallel session recorded the same run independently in PR #81: `events_run9_47328539756.jsonl`, a snapshot at 12:00 UTC (`snapshot_after_run9_20261204T1200Z.json`) and `compare_1121Z_to_1200Z.md`. Its figures agree with the table above: `financial_fact` row count 328,288 and value digest unchanged, `availability_run` +1, `sec_request_log` +2, `ingestion_event` +4, and `ingestion_job` +1 (lock row `succeeded`). That record says the run was "started under the owner's account, not by this audit". It was dispatched by this automation, under the owner's account like every other run.
+
 **Time for the issuer** (log timestamps, lock acquired → `issuer` event):
 
 | Run | Revision | Air Products | Work |
 |---|---|---|---|
 | 47299479987 (full run) | `d9add90` | 75.1 s | no change, no projection; the first issuer of the run |
-| 47300364953 (owner, limited) | `d9add90` | 54.6 s | no change, no projection |
+| 47300364953 (parallel session, limited) | `d9add90` | 54.6 s | no change, no projection |
 | **47328539756** | **`b71d938`** | **58.9 s** | **all 4,385 facts reprojected** |
 
 On `d9add90`, issuers of similar size whose snapshot was projected took 159–162 s: Sherwin-Williams (4,478 facts, 70 accessions) 162.0 s; Minerals Technologies (4,299, 66) 159.2 s. That is about 90 s more than an issuer without projection. On `b71d938` the projection added about 4 s to the same issuer's no-change time.
@@ -305,4 +307,4 @@ A follow-up check is scheduled for 5 December 01:15 UTC. It reads the Actions AP
 
 ## 10. Documents and PDFs
 
-The status documents and the three submission PDFs were updated from this evidence on 4 December 2026. The submission files' SHA-256 values are in `capstone/submission/release_manifest.md`, prepared by PR #79 and updated by PR #80 for the two PDFs rebuilt after section 8.4. The sealed root `SHA256SUMS.json` is unchanged.
+The status documents and the three submission PDFs were updated from this evidence on 4 December 2026. The submission files' SHA-256 values are in `capstone/submission/release_manifest.md`, prepared by PR #79 and revised by PR #81 after section 8.4's run. PR #80 rebuilt only the technical report, to correct its R10 row, and updated those two hashes (report PDF and HTML source); the guide and overview PDFs are PR #81's files. The sealed root `SHA256SUMS.json` is unchanged.

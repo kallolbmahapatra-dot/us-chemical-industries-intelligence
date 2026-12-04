@@ -112,6 +112,7 @@ This reconciliation branch is documentation-only. At the 4 December 2026, 04:41 
 - PRs #75–#77 were merged: the source reconciliation recorded above (#75, `4aeabc6`), the batched filing upsert (#76, `495b84b`) and, with the activation evidence, cancel and timeout forwarding (#77, `d9add90`). CI passed 5/5 on the heads and merge commits of #76 and #77; on `d9add90`, 6,816 tests.
 - Runs #5–#8 on `d9add90`: see `REMEDIATION_AND_VALIDATION.md` in the same folder (staged validation; this branch's audit).
 - PR #78 (`b71d938`, merged 10:02 UTC from a parallel session) made the Company Facts projection resolve its accessions in one registry read. The documents now cite CI on `b71d938` (6,821 passed on PostgreSQL 16 and 17) and state that the monitor runs used `d9add90`, so PR #78's code has not yet run in production. Luxfer Holdings PLC's deregistration during run #7 changed the eligible counts to 106 eligible and 105 indexed.
+- Follow-up after the merge of PR #79 (`a515bd5`): run #9 (47328539756, 11:48 UTC, started under the owner's account, not by this audit) reprojected one issuer's Company Facts on `b71d938` and succeeded, with no stored fact value changed. The statement that PR #78 had not yet run in production was corrected in the README, the technical report (§10), both guides, the evidence documents and the release manifest; the report and guide PDFs were rebuilt. The report's monospace text now has ligatures turned off, so code such as `<|im_start|>` prints literally (pages 5, 7, 8 and 10); the release closeout inspection had missed this.
 
 ### Changes per document
 
@@ -129,16 +130,17 @@ This reconciliation branch is documentation-only. At the 4 December 2026, 04:41 
 
 Sealed architecture artifacts, the original R2.5 documents, historical evidence and manifests are unchanged. No application code, workflow, deployment setting or production data was changed by this branch; every production write in the period was made by the monitor itself through the workflow on `main`.
 
-## Addendum — 4 December 2026, 12:25 UTC (pull request #80, merged onto the release closeout)
+## Addendum — 4 December 2026, 12:20 UTC (pull request #80, branch `claude/lucid-bohr-mo6it9`)
 
-Pull request #80 began in parallel with pull request #79 from the session that merged PR #78. On merging `main`, every status document took #79's version; only the changes below were applied on top.
+This branch adds the activation session's evidence on top of PRs #79 and #81. Where it overlapped them, the merge took `main`'s text and files, then made the changes below.
 
-| Document | Change | Evidence |
-|---|---|---|
-| `README.md`, `completion_evidence.md`, `final_execution_report.md`, `submission_guide.md`, `daily_sec_monitoring.md`, `release_manifest.md`, `REMEDIATION_AND_VALIDATION.md` (one dated note) | PR #78 recorded as run in production for one issuer. Run #9 (47328539756, `b71d938`, 11:48 UTC, 1 issuer, Company Facts reprojected) refreshed Air Products' 4,385 facts in 58.9 s, inserted none, linked all 2,593 registered facts correctly, and wrote only inside the declared set. It has not yet run in a full run. | `ACTIVATION_EVIDENCE.md` §8.4; read-only snapshots 11:47:53 and 11:51:48 |
-| `technical_report.html` → `.pdf`, `submission_guide.html` → `.pdf` | The same PR #78 status. R10's "production is overdue" replaced. Monospace ligatures turned off, so `<\|im_start\|>` prints literally on report pages 5 and 10; before, it printed as triangles. Rebuilt in final mode, 12 and 5 pages; overview PDF unchanged | `release_manifest.md` (updated hashes, previous values kept) |
-| `ACTIVATION_EVIDENCE.md` | §8 full run; §8.1 attribution; §8.2 PR #77; §8.3 live application check (25 of 25 after the checker fix; the overdue notice is absent from a live answer at 11:44 UTC); §8.4 PR #78; §9 not yet evidenced. Runs 47299476968 and 47300364953 are attributed to the parallel session, following PR #79's record. | job logs, snapshots, `live_retrieval_check/` |
-| `docs/runbooks/AVAILABILITY_ONLY_REFRESH.md` | Status: freshness restored by the monitor; this runbook is the fallback | `ACTIVATION_EVIDENCE.md` §8 |
-| `tools/ui_browser_check.js` | Waits for the Scope & filters popover's loading skeletons before looking for the company picker. The same check, made reliable: 24 of 25 before the change, 25 of 25 after | §8.3 |
+- **Evidence:** `docs/verification/daily_monitor_activation_20261204/ACTIVATION_EVIDENCE.md` §8–§9 cover:
+  - full run 47299479987, with issuers, lock-window attribution and a quiescent after-snapshot;
+  - the live application check (§8.3: 25 of 25 after a checker fix; no overdue notice at 11:44 UTC);
+  - run #9 with before and after snapshots (§8.4: 11:47:53 and 11:51:48).
 
-Not changed: `SHA256SUMS.json` (sealed); the demo MP4s (`9ec4c6dd…cf74af` original, `e43cc6d4…7f62` presentation copy); the overview PDF and Markdown, model card and reproducibility guide (#79's hashes stand).
+  The new snapshots, comparisons, attribution query, run events and live-check records are in the same folder. On run #9, §8.4 agrees with PR #81's independent record: 328,288 facts and an unchanged value digest.
+- **Attribution:** runs 47280044395 (#4), 47299479987 (#7) and 47328539756 (#9) were dispatched by the activation session, under the owner's account like every run. This corrects "the owner … dispatched monitor runs #2–#4" above, and "started under the owner's account" for #7 and #9 in the README, both execution reports, `REMEDIATION_AND_VALIDATION.md` and the release manifest.
+- **Technical report:** R10 (page 10) no longer says "production is overdue"; the data has been current since the 4 December full run. Only the report was rebuilt (12 pages, final mode). Its text differs from PR #81's file only in that cell, and page 10 was inspected. New hashes are in `release_manifest.md`. The guide and overview PDFs are PR #81's files.
+- **`tools/ui_browser_check.js`:** waits for the Scope & filters popover's loading skeletons before looking for the company picker. This makes the check reliable; what it checks is unchanged.
+- **Not changed:** `SHA256SUMS.json` (sealed) and the demo MP4s.
