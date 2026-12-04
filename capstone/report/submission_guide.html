@@ -62,7 +62,7 @@ td code { font-size: 7.8pt; overflow-wrap: anywhere; }
 
 <section class="page"><div class="band">
   <h1>Submission guide and evaluator reference</h1>
-  <div class="tagline">Chemical Industries Intelligence (CII) · IIT Kharagpur capstone, Track B · 3 December 2026</div>
+  <div class="tagline">Chemical Industries Intelligence (CII) · IIT Kharagpur capstone, Track B · 4 December 2026</div>
 </div>
 <div class="content cover" style="top:58mm">
   <p>This guide maps each of the five capstone requirements to its exact link or file, how to open it and the evidence that it works. Every status was observed on 3–4 December 2026 (repository links last checked 4 December, 00:48 UTC); nothing is claimed from a file merely existing. Repository paths are on <code>main</code>.</p>
@@ -71,8 +71,8 @@ td code { font-size: 7.8pt; overflow-wrap: anywhere; }
     <tr><th style="width:24%">Item</th><th style="width:44%">Where</th><th>Access (observed)</th></tr>
     <tr><td>Live application</td><td><a href="https://cii-web.onrender.com">https://cii-web.onrender.com</a></td><td><b>Public</b>: HTTP 200; first load after idle ≈ 1 min</td></tr>
     <tr><td>Trace dashboard</td><td><a href="https://cii-web.onrender.com/traces">https://cii-web.onrender.com/traces</a></td><td><b>Public</b>: HTTP 200</td></tr>
-    <tr><td>Source repository</td><td><a href="https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence">github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence</a></td><td class="repo-private"><b>Private</b>: HTTP 404 signed out (owner switches to public)</td><td class="repo-public"><b>Public</b>: HTTP 200 when signed out</td></tr>
-    <tr><td>Demonstration video</td><td><code>capstone/submission/demo/cii_capstone_demo_final.mp4</code> (cards restyled; original kept)</td><td><span class="video-pending">Recorded and in the repository; <b>Google Drive link: owner upload</b></span><span class="video-ready"><b data-link="demo-video" style="overflow-wrap:anywhere;word-break:break-all"></b> (Google Drive link provided by the owner)</span></td></tr>
+    <tr><td>Source repository</td><td><a href="https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence">github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence</a></td><td class="repo-public"><b>Public</b>: HTTP 200 when signed out</td></tr>
+    <tr><td>Demonstration video</td><td><code>capstone/submission/demo/cii_capstone_demo_final.mp4</code> (cards restyled; original kept)</td><td><span class="video-ready"><b data-link="demo-video" style="overflow-wrap:anywhere;word-break:break-all"></b> (owner-confirmed signed-out playback)</span></td></tr>
     <tr><td>Technical report</td><td><code>capstone/submission/technical_report.pdf</code></td><td>12 pages; the file to upload</td></tr>
   </table>
   <h3>Final acceptance matrix</h3>
@@ -93,7 +93,7 @@ td code { font-size: 7.8pt; overflow-wrap: anywhere; }
   <h2>Git repository <span class="st ok">COMPLETE — VERIFIED</span></h2>
   <table class="kv">
     <tr><td>URL</td><td><a href="https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence">https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence</a></td></tr>
-    <tr><td>Access</td><td><b>Public</b> since 4 December 2026: HTTP 200 signed out, checked by the final build. The release review was clean (<code>public_release_review.md</code> §7) and no production credential appears anywhere in the history.</td></tr>
+    <tr><td>Access</td><td><b>Public</b>: HTTP 200 signed out (4 December 2026, 00:48 UTC). The release review found no production credential values in the scanned history or current tree; owner-accepted personal metadata and non-credential infrastructure identifiers are documented in <code>public_release_review.md</code>.</td></tr>
     <tr><td>Start here</td><td><code>README.md</code> (problem, users, multi-agent workflow, SEC retrieval, metrics, validation, launch, dashboard, tests, daily monitoring status); <code>capstone/submission/reproducibility.md</code>.</td></tr>
     <tr><td>Verification</td><td>Fresh clone from GitHub: locked install (<code>uv sync --locked</code>), ruff, strict mypy, three contract checks and the full test suite with PostgreSQL 16 passed; the synthetic backend and UI started and a question rendered 3 citations and its trace. Latest full run on the final code: <b>6,809 passed, 0 failed</b>, locally and in CI on a fresh checkout. Full-history secret scan: 0 findings (<code>public_release_review.md</code>).</td></tr>
   </table>
@@ -132,7 +132,7 @@ td code { font-size: 7.8pt; overflow-wrap: anywhere; }
   <h2>Demonstration video <span class="st ok">COMPLETE — VERIFIED</span></h2>
   <table class="kv">
     <tr><td>File</td><td>Presentation copy <code>…/demo/cii_capstone_demo_final.mp4</code> (SHA-256 <code>e43cc6d4…7f62</code>; written cards restyled). Original <code>cii_capstone_demo.mp4</code>: <b>9 min 35 s</b>, 1920 × 1080, H.264, 30 fps, 22,922,381 bytes, SHA-256 <code>9ec4c6dd…cf74af</code>. Captions instead of narration.</td></tr>
-    <tr><td>Recorded</td><td>3 December 2026, 18:24–18:33 UTC, from the live application (revision <code>0b89aaa</code>). Every frame decodes (<code>ffmpeg -f null</code>, exit 0).</td></tr>
+    <tr><td>Recorded</td><td>Recorded 3 December 2026, 18:24–18:33 UTC, from the live application (revision <code>0b89aaa</code>). Presentation copy title cards restyled 4 December; original preserved. Every frame decodes (<code>ffmpeg -f null</code>, exit 0).</td></tr>
     <tr><td>Shows</td><td>Problem and workflow; a Dow vs LyondellBasell comparison while the agents work; the answer with the grouped notice, figures, sources and calculations; its trace; SEC evidence retrieval; a declined jailbreak (0 model calls); an abstention on missing data; results and limitations. It does <b>not</b> show daily SEC monitoring, which was built after the recording.</td></tr>
     <tr><td>Hosting</td><td>1. Google Drive: <a href="https://drive.google.com/file/d/1nS0SyOPkPZOVFFDRIvNZ5tNYMi3svPYS/view?usp=sharing">the owner's link</a> (checked signed out by the owner). 2. GitHub: <code>cii_capstone_demo_final.mp4</code> downloads signed out from the public repository (HTTP 200).</td></tr>
     <tr><td>Evidence</td><td><code>capstone/submission/demo/demo_evidence.md</code> (timeline, production run ids, known imperfections); script <code>demo/demo_script.md</code>; step log <code>cii_capstone_demo.mp4.steps.json</code>.</td></tr>
@@ -164,13 +164,13 @@ td code { font-size: 7.8pt; overflow-wrap: anywhere; }
   </table>
   <h3>Owner actions before submission</h3>
   <ol class="small">
-    <li><b>Video:</b> done; the Drive link is in the report.</li>
-    <li><b>Repository access:</b> public; still to do: enable secret scanning and push protection (Settings → Code security).</li>
+    <li><b>Video:</b> complete; the Drive link is in the report and the owner confirmed signed-out playback.</li>
+    <li><b>Repository security:</b> turn on secret scanning and push protection (Settings → Code security); they were still disabled at the latest recorded check.</li>
     <li><b>Daily monitor:</b> create the GitHub environment <code>production-monitor</code> with its 13 secrets: <code>tools/setup_production_monitor_env.py --apply</code> (<code>docs/operations/scheduler_and_security.md</code>); confirm the next scheduled run.</li>
     <li><b>Data freshness:</b> the first monitor run with secrets refreshes every eligible issuer; alternatively run the prepared availability refresh (<code>docs/runbooks/AVAILABILITY_ONLY_REFRESH.md</code>). Until then every answer carries the overdue notice.</li>
     <li><b>Report:</b> final; add a full name or enrolment number on page 1 if the programme requires it.</li>
   </ol>
-  <div class="box grey small"><b>Not claimed:</b> <span class="video-pending">no Google Drive video link exists yet; </span><span class="repo-private">the repository is not public yet; </span>no availability refresh has run since 2026-11-30; no scheduled daily run has written to production (without its secrets a run stops at the secrets check).</div>
+  <div class="box grey small"><b>Not claimed:</b> <span class="video-pending">no Google Drive video link exists yet; </span><span class="repo-private"></span>the availability refresh remains blocked; no scheduled daily run has written to production (without its secrets a run stops at the secrets check).</div>
 </div><div class="foot"><span>CII · submission guide and evaluator reference</span><span>5 / 5</span></div></section>
 
 </body>
