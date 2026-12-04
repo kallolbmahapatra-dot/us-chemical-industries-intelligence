@@ -1,17 +1,17 @@
 # Submission links and current access status
 
-**Status check:** 4 December 2026, @@LINKTIME UTC (release closeout).
+**Status check:** 4 December 2026, 11:32 UTC (release closeout).
 **Repository:** https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence
 
 | Deliverable | Location | Current access / status |
 |---|---|---|
-| Live application | https://cii-web.onrender.com | Public; HTTP 200 signed out at @@LINKTIME UTC (deploy `59e2b23`). |
-| Trace dashboard | https://cii-web.onrender.com/traces | Public; HTTP 200 signed out at @@LINKTIME UTC. |
-| Source repository | https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence | Public; HTTP 200 signed out at @@LINKTIME UTC. |
+| Live application | https://cii-web.onrender.com | Public; HTTP 200 signed out at 11:32 UTC (deploy `59e2b23`). |
+| Trace dashboard | https://cii-web.onrender.com/traces | Public; HTTP 200 signed out at 11:32 UTC. |
+| Source repository | https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence | Public; HTTP 200 signed out at 11:32 UTC. |
 | Technical report | `capstone/submission/technical_report.pdf` | 12 A4 pages, rebuilt in final mode at the release closeout; SHA-256 in `release_manifest.md`. |
 | Submission guide | `capstone/submission/submission_guide.pdf` and `.md` | Rebuilt at the release closeout; page count and SHA-256 in `release_manifest.md`. |
 | Non-technical overview | `capstone/submission/project_overview_non_technical.pdf` and `.md` | Rebuilt at the release closeout; page count and SHA-256 in `release_manifest.md`. |
-| Demo presentation copy | `capstone/submission/demo/cii_capstone_demo_final.mp4` | Public repository; 9 min 35 s; SHA-256 `e43cc6d4ffcf634019c284f924e88f91234d6049bfc441e6ac69e66efc557f62`. |
+| Demo presentation copy | `capstone/submission/demo/cii_capstone_demo_final.mp4` | Public repository (raw download HTTP 200 at 11:32 UTC, hash matches); 9 min 35 s; SHA-256 `e43cc6d4ffcf634019c284f924e88f91234d6049bfc441e6ac69e66efc557f62`. |
 | Original demo backup | `capstone/submission/demo/cii_capstone_demo.mp4` | Preserved unchanged; SHA-256 `9ec4c6dd3c6c454fbe9914a2f24702e5bcdab588e2ee7dbdd32ffe0fcddf74af`. |
 | Google Drive demo | https://drive.google.com/file/d/1nS0SyOPkPZOVFFDRIvNZ5tNYMi3svPYS/view?usp=sharing | Owner-provided link; owner confirmed it plays in a signed-out window. This automation cannot independently access Google Drive. |
 | Question book | `capstone/submission/question_book.md` | Public repository; example questions and live run identifiers. |

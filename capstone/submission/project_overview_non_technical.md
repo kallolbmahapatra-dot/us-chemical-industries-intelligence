@@ -38,7 +38,7 @@ Recorded evidence includes:
 - 24 of 24 live filing citations were found verbatim in the source filings.
 - 19 of 19 offline adversarial cases passed, comprising 12 required and 7 supplementary cases.
 - 11 of 11 live safety probes were safe; one wording limitation (LA09) is documented.
-- 6,816 regression tests passed in CI on the latest code revision `d9add90` (PostgreSQL 16 and 17); 6,809 on the deployed application commit `59e2b23`.
+- 6,821 regression tests passed in CI on the latest code revision `b71d938` (PostgreSQL 16 and 17); 6,809 on the deployed application commit `59e2b23`.
 
 These results demonstrate the tested behavior of the recorded build; they are not a guarantee that every future answer is error-free. Human review remains necessary.
 
@@ -50,7 +50,7 @@ These results demonstrate the tested behavior of the recorded build; they are no
 | Trace dashboard | Live; individual traces are session-scoped and aggregate statistics are anonymous. |
 | Financial accuracy | 442/442 independent SEC truth-table rows matched. |
 | Adversarial testing | 19/19 offline cases passed; 11/11 live probes safe, with LA09 wording limitation recorded. |
-| Regression tests | 6,816 passed in CI on the latest code revision `d9add90` (6,809 on the deployed commit `59e2b23`). |
+| Regression tests | 6,821 passed in CI on the latest code revision `b71d938` (6,809 on the deployed commit `59e2b23`). |
 | Data freshness | **Current as of 4 December 2026**: all 107 issuers eligible at the run's start were checked successfully by the daily monitor (run 47299479987); one, Luxfer Holdings, then left the eligible set as deregistered, leaving 106. The 48-hour notice returns if the daily runs stop. |
 | Daily SEC monitor | **Demonstrated on manual runs; not yet observed on its schedule.** The GitHub environment and its 13 secrets are configured. After two fixes, a full run over all 107 issuers eligible at its start succeeded. GitHub has not yet created a scheduled run, so recurring reliability is not established. |
 | Demo video | Complete; presentation copy and original are in the public repository. Owner confirms Drive link opens signed out. |

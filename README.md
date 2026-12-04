@@ -71,7 +71,7 @@ Unsupported sentences are removed or shown as unverified. Model-written interpre
 **Status (4 December 2026, release closeout):**
 * **Implemented and tested:** 48 offline scenario tests (the 24 required scenarios plus the cases of three independent reviews), 4 PostgreSQL lock tests, 15 workflow checks and 7 tests for the secrets helper.
 * **Configured:** the owner created the GitHub environment `production-monitor` with its 13 secrets; every run since passed the workflow's secrets check.
-* **Demonstrated (manual runs):** after the first full attempt exposed two defects (PRs #76 and #77 fixed them), a dry run, a 3-issuer run and a full run over all 107 issuers eligible at its start succeeded on `d9add90`. Run list: "Project status — release closeout" below.
+* **Demonstrated (manual runs):** after the first full attempt exposed two defects (PRs #76 and #77 fixed them), a dry run, a 3-issuer run and a full run over all 107 issuers eligible at its start succeeded on `d9add90`. `main` has since gained PR #78 (faster Company Facts projection, merged later), which no production run has exercised yet. Run list: "Project status — release closeout" below.
 * **Not yet observed:** a scheduled run. GitHub created no run for the 4 December 00:30 UTC slot; the next slot is 5 December 00:30 UTC (06:00 IST). One successful manual full run does not establish recurring reliability.
 * **Scheduling ownership (owner action):** GitHub ties a schedule's notifications, and the identity its runs act as, to the account that created or last changed the cron line. Here that is this project's automation commit identity (GitHub account `claude`, read-only on this repository), so failure e-mails for scheduled runs would not reach the owner; it may also be why no scheduled run was created (not proven). Disabling and re-enabling the workflow from the owner's account (Actions → Daily SEC monitor → ⋯) makes the owner the recipient.
 * **Not exercised in production:** ingestion and indexing of a new 10-K by the monitor (no new latest 10-K appeared); these paths are covered by the offline tests.
@@ -182,14 +182,14 @@ A visitor sees their own traces in full. The "All visitors" tab shows only anony
 
 The model card has more: [capstone/submission/model_card.md](capstone/submission/model_card.md).
 
-## Project status — release closeout (4 December 2026, @@CLOSE UTC)
+## Project status — release closeout (4 December 2026, 11:33 UTC)
 
 This section is current. The dated sections under "Status history" below are kept for the record.
 
 | Item | Status |
 |---|---|
 | Repository | Public. Secret scanning and push protection **enabled** (checked 07:51 UTC). `main` has no branch protection. |
-| Code on `main` | `d9add90` adds the daily monitor's two fixes: PR #76 (batched filing upsert) and PR #77 (a cancel or timeout reaches the monitor, which then releases its lock and writes its report). CI 5/5 (run 47292114305): 6,816 tests passed on PostgreSQL 16 and on 17. |
+| Code on `main` | `b71d938`, the merge of PR #78 (10:02 UTC): the Company Facts projection resolves its accessions in one registry read instead of one read per accession (performance only; its tests show the same decisions, fact ids and values). Before it, `d9add90` added the daily monitor's two fixes: PR #76 (batched filing upsert) and PR #77 (a cancel or timeout reaches the monitor, which then releases its lock and writes its report). CI 5/5 on `b71d938` (run 47312205851): 6,821 tests passed on PostgreSQL 16 and on 17 (6,816 on `d9add90`). The 4 December monitor runs used `d9add90`; PR #78's code has not yet run in production. |
 | Live application | Render `cii-web`, deploy `dep-dc8uamjrjlhs739cil00` = `59e2b23`, unchanged. The monitor fixes run from `main` in GitHub Actions and need no web redeploy. |
 | Daily SEC monitor | **Demonstrated on manual runs; scheduled operation not yet observed; recurring reliability not established.** Runs below and in [`REMEDIATION_AND_VALIDATION.md`](docs/verification/daily_monitor_activation_20261204/REMEDIATION_AND_VALIDATION.md). |
 | Data freshness | **Current.** Every eligible issuer has a successful check from 4 December (read-only snapshot at 11:21 UTC: 0 of 106 overdue). The 48-hour notice returns for any issuer not checked again within 48 hours, so freshness depends on the daily runs continuing. |

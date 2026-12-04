@@ -124,7 +124,9 @@ run ids and lock rows are quoted so each can be checked against the Actions hist
   `INPUT_FORCE_RERUN`, `INPUT_REPROJECT` and `INPUT_RETRY_INGESTS` all `false`: a **full run** (all issuers, downstream
   on). This audit first mistook it for a duplicate of its own dispatch; its lock row's subject (no `:limited` suffix)
   and its log show otherwise. Because it was exactly Stage 2's planned run, on the fixed code, no other full run was
-  dispatched; this audit watched it and verified it.
+  dispatched; this audit watched it and verified it. A parallel session working for the owner committed a read-only
+  snapshot "before the fixed full monitor run (08:39 UTC)" at 08:39:21 (`ab09933`, on `main` through PR #78:
+  `snapshot_before_fixed_full_20261204T0838Z.json`), which is consistent with that session having dispatched it.
 * **Timeline.** Queued behind run #6 by the workflow's concurrency group (job start 08:43:49); lock
   `daily-sec-monitor:run:4` (job `fd0d6e09-42a4-44bc-9b98-9115f56ca4b8`, subject `daily-sec-monitor:2026-12-04`, scope
   `full`) taken at 08:44:10; first issuer event 08:45:27, last 11:12:00; then the stored-state re-check of every issuer
@@ -191,7 +193,8 @@ the projection changed no stored value (above).
 | Full execution | Demonstrated once (manual): run #7, 107 of 107 issuers `succeeded` | §4 |
 | Downstream ingestion | Not exercised in production (no new latest 10-K); tested offline | §4 |
 | Qdrant indexing | Not exercised in production; index and collection unchanged | §4 |
-| Company Facts projection | Exercised: 16 issuers, +3 facts, no stored value changed | §4 |
+| Company Facts projection | Exercised on `d9add90`: 16 issuers, +3 facts, no stored value changed | §4 |
+| Code on `main` after the runs | `b71d938`: PR #78 (merged 10:02 UTC, during run #7, from the parallel session) resolves the projection's accessions in one registry read; CI 5/5 (run 47312205851, 6,821 passed on PostgreSQL 16 and 17). **Not yet run in production**; the next run from `main` will be the first | PR #78 |
 | Scheduled execution | **Not observed**: GitHub has created no `schedule` run (first slot 4 December 00:30 UTC passed without one) | Actions API |
 | Recurring reliability | **Not established** (one successful full run, started manually) | — |
 

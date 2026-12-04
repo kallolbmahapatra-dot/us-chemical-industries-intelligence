@@ -65,7 +65,7 @@ td code { font-size: 7.8pt; overflow-wrap: anywhere; }
   <div class="tagline">Chemical Industries Intelligence (CII) · IIT Kharagpur capstone, Track B · 4 December 2026</div>
 </div>
 <div class="content cover" style="top:58mm">
-  <p>This guide maps each of the five capstone requirements to its exact link or file, how to open it and the evidence that it works. Every status was observed on 3–4 December 2026 (repository links last checked 4 December, 00:48 UTC); nothing is claimed from a file merely existing. Repository paths are on <code>main</code>.</p>
+  <p>This guide maps each of the five capstone requirements to its exact link or file, how to open it and the evidence that it works. Every status was observed on 3–4 December 2026 (all links last checked signed out on 4 December, 11:32 UTC); nothing is claimed from a file merely existing. Repository paths are on <code>main</code>.</p>
   <h3>Quick access</h3>
   <table>
     <tr><th style="width:24%">Item</th><th style="width:44%">Where</th><th>Access (observed)</th></tr>
@@ -93,9 +93,9 @@ td code { font-size: 7.8pt; overflow-wrap: anywhere; }
   <h2>Git repository <span class="st ok">COMPLETE — VERIFIED</span></h2>
   <table class="kv">
     <tr><td>URL</td><td><a href="https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence">https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence</a></td></tr>
-    <tr><td>Access</td><td><b>Public</b>: HTTP 200 signed out (4 December 2026, 00:48 UTC). The release review found no production credential values in the scanned history or current tree; owner-accepted personal metadata and non-credential infrastructure identifiers are documented in <code>public_release_review.md</code>.</td></tr>
+    <tr><td>Access</td><td><b>Public</b>: HTTP 200 signed out (4 December 2026, 11:32 UTC). The release review found no production credential values in the scanned history or current tree; owner-accepted personal metadata and non-credential infrastructure identifiers are documented in <code>public_release_review.md</code>.</td></tr>
     <tr><td>Start here</td><td><code>README.md</code> (problem, users, multi-agent workflow, SEC retrieval, metrics, validation, launch, dashboard, tests, daily monitoring status); <code>capstone/submission/reproducibility.md</code>.</td></tr>
-    <tr><td>Verification</td><td>Fresh clone from GitHub: locked install (<code>uv sync --locked</code>), ruff, strict mypy, three contract checks and the full test suite with PostgreSQL 16 passed; the synthetic backend and UI started and a question rendered 3 citations and its trace. <b>6,809 passed, 0 failed</b> on the deployed <code>59e2b23</code>; <b>6,816</b> in CI on the latest code, <code>d9add90</code>. Full-history secret scan: 0 findings (<code>public_release_review.md</code>).</td></tr>
+    <tr><td>Verification</td><td>Fresh clone from GitHub: locked install (<code>uv sync --locked</code>), ruff, strict mypy, three contract checks and the full test suite with PostgreSQL 16 passed; the synthetic backend and UI started and a question rendered 3 citations and its trace. <b>6,809 passed, 0 failed</b> on the deployed <code>59e2b23</code>; <b>6,821</b> in CI on the latest code, <code>b71d938</code>. Full-history secret scan: 0 findings (<code>public_release_review.md</code>).</td></tr>
   </table>
   <div class="req" style="margin-top:4mm">Requirement 2</div>
   <h2>Track B trace dashboard <span class="st ok">COMPLETE — VERIFIED</span></h2>
@@ -150,17 +150,18 @@ td code { font-size: 7.8pt; overflow-wrap: anywhere; }
     <tr><th style="width:22%">Artifact</th><th style="width:27%">Status</th><th>Where and evidence</th></tr>
     <tr><td>Non-technical overview</td><td><span class="st ok">COMPLETE — VERIFIED</span></td><td><code>capstone/submission/project_overview_non_technical.pdf</code> (7 pages) and <code>.md</code>; real screenshots and diagrams.</td></tr>
     <tr><td>This submission guide</td><td><span class="st ok">COMPLETE — VERIFIED</span></td><td><code>capstone/submission/submission_guide.md</code> and <code>.pdf</code> (5 pages).</td></tr>
-    <tr><td>Daily SEC monitoring (06:00 India time)</td><td><span class="st pa wrap">MANUAL RUNS DEMONSTRATED · SCHEDULED RUNS NOT YET OBSERVED</span></td><td><code>cii/cli/daily_monitor.py</code>, <code>.github/workflows/daily-sec-monitor.yml</code>. 74 tests pass (48 offline scenarios, 4 PostgreSQL lock tests, 15 workflow checks, 7 for the secrets helper). Secrets configured. On <code>d9add90</code> (after fixes PR #76 and #77) a full run over all 107 eligible issuers succeeded (run 47299479987). A deliberate cancel (run 47300364953) released the lock within 2 s and kept the report (PR #77). GitHub has created no scheduled run yet; recurring reliability is not established. Evidence: <code>docs/verification/daily_monitor_activation_20261204/</code>.</td></tr>
+    <tr><td>Daily SEC monitoring (06:00 India time)</td><td><span class="st pa wrap">MANUAL RUNS DEMONSTRATED · SCHEDULED RUNS NOT YET OBSERVED</span></td><td><code>cii/cli/daily_monitor.py</code>, <code>.github/workflows/daily-sec-monitor.yml</code>. 74 tests pass (48 offline scenarios, 4 PostgreSQL lock tests, 15 workflow checks, 7 for the secrets helper). Secrets configured. On <code>d9add90</code> (after fixes PR #76 and #77) a full run over all 107 issuers eligible at its start succeeded (run 47299479987); PR #78 (faster Company Facts projection, merged later) has not yet run in production. A deliberate cancel (run 47300364953) released the lock within 2 s and kept the report (PR #77). GitHub has created no scheduled run yet; recurring reliability is not established. Evidence: <code>docs/verification/daily_monitor_activation_20261204/</code>.</td></tr>
   </table>
-  <h3>Link verification log (signed out; app links 3 December 22:09 UTC, repository links 4 December 00:48 UTC)</h3>
+  <h3>Link verification log (signed out, 4 December 2026, 11:32 UTC)</h3>
   <table>
     <tr><th style="width:52%">URL</th><th style="width:16%">Result</th><th>Meaning</th></tr>
     <tr><td><code>https://cii-web.onrender.com/</code></td><td>HTTP 200</td><td>public</td></tr>
-    <tr><td><code>https://cii-web.onrender.com/_stcore/health</code></td><td>HTTP 200</td><td>healthy (revision <code>59e2b23</code>)</td></tr>
+    <tr><td><code>https://cii-web.onrender.com/_stcore/health</code></td><td>HTTP 200</td><td>healthy (live deploy <code>59e2b23</code>)</td></tr>
     <tr><td><code>https://cii-web.onrender.com/traces</code></td><td>HTTP 200</td><td>public</td></tr>
     <tr><td><code>github.com/…/us-chemical-industries-intelligence</code></td><td>HTTP 200</td><td>public repository</td></tr>
     <tr><td><code>github.com/…/blob/main/…/cii_capstone_demo_final.mp4</code></td><td>HTTP 200</td><td>public</td></tr>
-    <tr><td><code>raw.githubusercontent.com/…/cii_capstone_demo_final.mp4</code></td><td>HTTP 200</td><td>public download</td></tr>
+    <tr><td><code>raw.githubusercontent.com/…/cii_capstone_demo_final.mp4</code></td><td>HTTP 200</td><td>public download; SHA-256 as recorded</td></tr>
+    <tr><td><code>github.com/…/blob/main/capstone/submission/…</code> (the 5 linked files)</td><td>HTTP 200</td><td>public</td></tr>
   </table>
   <h3>Owner actions before submission</h3>
   <ol class="small">

@@ -187,7 +187,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <tr><td><span class="icon i-purple" style="width:4mm;height:4mm"></span>Safety gate</td><td>Refuses unsafe or off-topic requests (investment advice, tricks, other industries) <b>before</b> the AI is used</td></tr>
     <tr><td><span class="icon i-blue" style="width:4mm;height:4mm"></span>Planner · <span class="icon i-green" style="width:4mm;height:4mm"></span>Researcher</td><td>Decide what to look up; search the filings and run the financial calculator</td></tr>
     <tr><td><span class="icon i-amber" style="width:4mm;height:4mm"></span>Writer · <span class="icon i-slate" style="width:4mm;height:4mm"></span>Checker</td><td>The AI drafts; the checker removes anything without proof and may ask for <b>one</b> rewrite (red dashed arrow back to the writer)</td></tr>
-    <tr><td>Grey dashed arrows</td><td>Shortcuts: a refused question goes straight to the answer. The SEC data is refreshed by the operator, not at every question.</td></tr>
+    <tr><td>Grey dashed arrows</td><td>Shortcuts: a refused question goes straight to the answer. The SEC data is refreshed by the daily check and the operator, not at every question.</td></tr>
   </table>
   <p class="small">Every question leaves a <b>trace</b>: which agents ran, in what order, for how long, what they looked up, and which sources the answer used. Anyone can open the trace of their own question on the <b>Trace dashboard</b>.</p>
 </div><div class="foot"><span>CII · project overview</span><span>4 / 7</span></div></section>
@@ -267,7 +267,7 @@ a { color: #1d5bbf; text-decoration: none; }
     <tr><td>Trace dashboard</td><td><b>Running</b>: anyone can see how their own answers were produced</td></tr>
     <tr><td>Accuracy of figures</td><td><b>442 of 442</b> checked figures equal the SEC's data</td></tr>
     <tr><td>Safety testing</td><td><b>12 of 12</b> required attack types stopped, plus 7 extra; one weakness found and fixed</td></tr>
-    <tr><td>Automated tests</td><td><b>6,816</b> tests pass (GitHub CI, latest code revision)</td></tr>
+    <tr><td>Automated tests</td><td><b>6,821</b> tests pass (GitHub CI, latest code revision)</td></tr>
     <tr><td>Data freshness</td><td><b>Current</b>: every monitored company was checked on 4 December 2026. It stays current only if the daily check keeps running</td></tr>
     <tr><td>Daily SEC check</td><td><b>Works when started by hand</b>: on 4 December it checked all 107 companies successfully, after two fixes. <b>Not yet proven on its own</b>: it is scheduled for 06:00 India time, but no scheduled run has happened yet</td></tr>
     <tr><td>Demo video</td><td><b>Recorded</b>: 9 min 35 s of the live application, stored with the project files.<span class="video-ready"> Watch: <b data-link="demo-video" style="overflow-wrap:anywhere;word-break:break-all"></b></span></td></tr>

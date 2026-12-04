@@ -1,12 +1,12 @@
 # Final execution report: CII capstone (Track B), final release and owner handoff
 
-## Release closeout — 4 December 2026, @@CLOSE UTC (supersedes every status below)
+## Release closeout — 4 December 2026, 11:33 UTC (supersedes every status below)
 
 The dated sections below are kept unchanged for the record. Where they disagree with this section, this section is current.
 
 | Item | Status |
 |---|---|
-| `main` | `d9add90` (merge of PR #77) at the start of the closeout; PRs #68–#77 merged. CI 5/5 on `d9add90` (run 47292114305): PostgreSQL 16 and 17 6,816 passed each, 0 failed; unit job 6,598 passed, 218 skipped. Local full suite at `d9add90` (PostgreSQL 16): 6,816 passed in 443 s. |
+| `main` | `d9add90` (merge of PR #77) at the start of the closeout; PRs #68–#77 merged. CI 5/5 on `d9add90` (run 47292114305): PostgreSQL 16 and 17 6,816 passed each, 0 failed; unit job 6,598 passed, 218 skipped. Local full suite at `d9add90` (PostgreSQL 16): 6,816 passed in 443 s. `main` then moved to `b71d938`, the merge of PR #78 at 10:02 UTC (from a parallel session: the Company Facts projection resolves its accessions in one registry read; performance only). CI 5/5 on `b71d938` (run 47312205851): PostgreSQL 16 and 17 6,821 passed each; unit 6,601 passed, 220 skipped. Monitor runs #5–#8 used `d9add90`; PR #78's code has not yet run in production. |
 | Live application | Render `cii-web`, deploy `dep-dc8uamjrjlhs739cil00` = `59e2b23`, unchanged; health and `/traces` HTTP 200 at the closeout. |
 | Repository settings | Public; secret scanning **enabled**; push protection **enabled**; no branch protection on `main`; Dependabot alerts disabled (checked 07:51 UTC). |
 | Daily SEC monitor | **Demonstrated on manual runs; scheduled operation not yet observed; recurring reliability not established.** Runs #2–#8 with inputs, lock rows and write sets: `docs/verification/daily_monitor_activation_20261204/REMEDIATION_AND_VALIDATION.md`. Full run 47299479987 on `d9add90`: 107 of 107 issuers `succeeded` in 2 h 35 min (83 s each); no new latest 10-K, so no ingestion or indexing (Qdrant and the index unchanged); Company Facts projected for 16 issuers (+3 facts, no stored value changed); lock released `succeeded`. Run 47300364953 was cancelled on purpose after one issuer: its lock row was completed `failed` 2 s after the cancel and its report was kept (PR #77 verified in production). |
