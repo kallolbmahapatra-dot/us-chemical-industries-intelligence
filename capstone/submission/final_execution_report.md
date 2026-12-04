@@ -116,9 +116,9 @@ Written 2026-12-03 23:30 UTC (05:00 IST on 4 December). Everything earlier in th
 
 Only the steps that need the owner's own accounts or decisions:
 
-1. ~~Make the repository public~~: done by the owner on 4 December 2026. Remaining: turn on secret scanning and push protection (Settings → Code security). *As recorded on 3 December:* **Make the repository public.** Settings → General → Danger Zone → Change repository visibility → Public; then turn on secret scanning and push protection. Repository settings are refused to this session.
+1. ~~Make the repository public~~: completed by the owner on 4 December 2026. Remaining: enable secret scanning and push protection in Settings → Code security. The earlier 3 December publication instructions are historical and superseded.
 2. ~~Upload the demonstration video to Google Drive~~: complete; the owner confirmed signed-out playback on 4 December 2026.
-3. **Create the monitor's environment and secrets:** `RENDER_API_KEY=… uv run --locked python tools/setup_production_monitor_env.py --apply`, with `gh` signed in as the repository admin. This needs the owner's GitHub admin rights and a Render API key. The dry run, the limited run, the before/after snapshots and the check of the next scheduled run can follow, and Claude can perform them in a later session.
-4. ~~**Decide on ADR-0021**~~: done; the owner accepted it on 4 December 2026, decisions 4 and 6 included.
-5. **Upload `technical_report.pdf`** to the capstone portal after the final build. Add a full name or enrolment number on page 1 if the programme requires it.
-6. ~~Authorize a video re-styling~~: authorized on 4 December 2026; see the update above.
+3. **Create the monitor's environment and secrets:** use the approved `tools/setup_production_monitor_env.py --apply` helper with the owner's GitHub admin session and Render API key. Then perform a dry run, limited run, read-only before/after verification and confirm an actual successful scheduled production run. No such successful run is currently demonstrated.
+4. ~~Decide on ADR-0021~~: complete; the owner accepted ADR-0021 on 4 December 2026.
+5. **Upload `technical_report.pdf`** to the capstone portal. Add a full name or enrolment number on page 1 only if the programme requires it.
+
