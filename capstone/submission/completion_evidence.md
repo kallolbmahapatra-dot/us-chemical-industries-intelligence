@@ -140,17 +140,17 @@ Every one of these runs opened in its trace (`D2_trace.txt`, `P2_trace.txt`). Th
 | 13 | Adversarial tests | pass: 19 of 19 offline (in the suite); 11 of 11 live probes earlier today | `model_card.md` §7 |
 | 14 | End-to-end application tests | pass: full-application tests in the suite; 5 live runs after the deploy | §4 |
 | 15 | Clean-checkout reproducibility | pass: 6,809 | `reproducibility.md` §8 |
-| 16 | PDF page counts | pass for the draft: report 12, overview 7, guide 5 | builder output |
-| 17 | PDF visual inspection | pass for the draft; the final-mode layout was tested with a dummy link | report pages 1, 4, 12; guide pages 1, 5 |
-| 18 | Public URL checks | app and dashboard public; the repository and MP4 answer 404 signed out (private) | `submission_links.md` |
+| 16 | PDF page counts | pass for the published 4 December final-mode set: report 12, overview 7, guide 5 | PR #72/#73 build output |
+| 17 | PDF visual inspection | pass for the 4 December PR #72/#73 PDF set; the current source reconciliation has not yet been rebuilt or visually inspected as replacement PDFs | PR #72/#73 evidence; new rebuild pending |
+| 18 | Public URL checks | app, dashboard, repository and presentation MP4 accessible signed out; owner confirmed Drive playback | `submission_links.md`; owner confirmation |
 | 19 | Production smoke tests | pass | §4 |
-| 20 | Actual scheduled workflow execution | **not met**: GitHub had not created the first scheduled event (due 2026-12-04 00:30 UTC) when checked at 01:38 UTC (07:08 IST), and no `schedule` event exists in the repository; when one runs, without secrets it is expected to stop at the secrets check (exit 78), which is **not** a passing monitor run | `final_execution_report.md` K3 |
+| 20 | Actual scheduled workflow execution | **NOT MET**: no scheduled workflow event was created by the 4 December 2026 04:41 UTC re-check; the GitHub Actions API returned zero runs with event `schedule`. The 13-secret environment is not configured, so no successful production monitor run has been demonstrated. | `final_execution_report.md`, current-status addendum |
 
 ## 6. What is not claimed
 
 * No availability refresh has run since 2026-11-30, and no answer's overdue notice has disappeared.
 * No daily-monitor run has written to production. The `production-monitor` environment and its secrets do not exist yet.
-* *(3 December wording, superseded on 4 December 2026: the repository is public and the Drive link exists.)* No Google Drive video link exists yet, and the repository is not public yet.
+* The repository is public and the owner-provided Google Drive link is confirmed to play signed out; the historical 3 December text is superseded.
 * *(3 December wording; superseded on 4 December 2026, when the owner accepted ADR-0021.)* ADR-0021 is not accepted; it is Proposed with an owner authorization record.
 * Owner approval of ADR-0021 is not evidence of execution: the monitor has not run in production.
 * The 55 unannotated factual evaluation cases are not scored, and answer quality has not been rated by humans.
