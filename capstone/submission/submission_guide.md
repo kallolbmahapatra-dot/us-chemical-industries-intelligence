@@ -42,7 +42,7 @@ Opening `/traces` directly in a new browser session starts an empty session. Ask
 
 | | Status (4 December 2026) |
 |---|---|
-| Implemented and tested | Yes: 48 offline scenario tests, 4 PostgreSQL lock tests, 15 workflow checks, 7 secrets-helper tests; CI 5/5 on `d9add90`, which the runs used, and on `b71d938`, current `main`, which adds PR #78 (faster Company Facts projection, merged later); that change has not yet run in production. |
+| Implemented and tested | Yes: 48 offline scenario tests, 4 PostgreSQL lock tests, 15 workflow checks, 7 secrets-helper tests; CI 5/5 on `d9add90`, which the runs used, and on `b71d938`, current `main`, which adds PR #78 (faster Company Facts projection, merged later); that change first ran in production in run 47328539756 (1 issuer, Company Facts reprojection), which succeeded. |
 | Configured | Yes: the `production-monitor` environment's 13 secrets are present (every run since 4 December passed the presence check). |
 | Manual production runs | Demonstrated. The first full attempt (run 47280044395) was cancelled after 81 minutes; its two causes were fixed (PRs #76 and #77). On the fixed code a dry run, a 3-issuer run and a full run over all 107 issuers eligible at its start succeeded (full run: 47299479987). A deliberate cancel (run 47300364953) released the lock within 2 s and kept the report (PR #77). |
 | Ingestion and indexing of a new 10-K by the monitor | Not exercised in production (no new latest 10-K appeared); tested offline. |
