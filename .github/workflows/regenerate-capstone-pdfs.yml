@@ -8,6 +8,7 @@ on:
       - ".github/workflows/regenerate-capstone-pdfs.yml"
       - "capstone/report/pdf-build-trigger.txt"
       - "capstone/report/technical_report.html"
+      - "capstone/report/build_report.js"
 
 permissions:
   contents: read
