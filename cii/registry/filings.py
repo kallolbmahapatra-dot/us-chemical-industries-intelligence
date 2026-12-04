@@ -1,4 +1,5 @@
-"""``FilingRegistryService``: ``FilingRegistry`` and ``FilingIssuerLinks`` (F §2.4; G §2.1, §7.4, §9.3).
+"""``FilingRegistryService``: ``FilingRegistry``, ``FilingIssuerLinks`` and ``FilingAccessionLookup``
+(F §2.4; G §2.1, §7.4, §9.3).
 
 Guarantees
     * Submissions upsert (E §3.4): one ``filing`` row per accession (``filing_id_for``), one
@@ -69,7 +70,7 @@ from cii.contracts.sec_payloads import (
 )
 from cii.platform.clock import Clock
 from cii.platform.request_cache import memo
-from cii.registry.api import FilingIssuerLinks, FilingRegistry
+from cii.registry.api import FilingAccessionLookup, FilingIssuerLinks, FilingRegistry
 from cii.registry.archive import plan_archive_candidates
 from cii.registry.models import (
     ArchiveUrlBuilder,
@@ -185,7 +186,7 @@ def to_filing(
 
 
 class FilingRegistryService:
-    """``FilingRegistry`` + ``FilingIssuerLinks`` over a ``FilingStore``."""
+    """``FilingRegistry`` + ``FilingIssuerLinks`` + ``FilingAccessionLookup`` over a ``FilingStore``."""
 
     def __init__(self, store: FilingStore, *, urls: ArchiveUrlBuilder, clock: Clock) -> None:
         self._store = store
@@ -266,6 +267,16 @@ class FilingRegistryService:
         """Per-form counts over the filings linked to ``issuer_ids``, computed in the store."""
         with self._store.unit() as unit:
             return unit.rollup(issuer_ids)
+
+    def filing_ids_by_accession(self, accessions: Sequence[str]) -> dict[str, UUID]:
+        """``filing_id`` per registered accession, in one read; malformed or unregistered accessions
+        are absent. The same answer as ``get_filing(accession).filing_id`` for each accession, without
+        loading the filings (the Company Facts projection links ~65 accessions per issuer)."""
+        wanted = sorted({a for a in accessions if ACCESSION_RE.fullmatch(a)})
+        if not wanted:
+            return {}
+        with self._store.unit() as unit:
+            return unit.ids_by_accession(wanted)
 
     def issuer_ids_for(self, filing_ids: Sequence[UUID]) -> dict[UUID, list[UUID]]:
         """Every linked issuer per filing (header order first, then CIK); ``[]`` when none."""
@@ -725,9 +736,10 @@ def _metadata_fields(row: FilingRow) -> dict[str, Any]:
     }
 
 
-if TYPE_CHECKING:  # static proof that the service satisfies both Protocols of api.py
+if TYPE_CHECKING:  # static proof that the service satisfies the Protocols of api.py
     _registry: type[FilingRegistry] = FilingRegistryService
     _links: type[FilingIssuerLinks] = FilingRegistryService
+    _accessions: type[FilingAccessionLookup] = FilingRegistryService
 
 
 def _slice(

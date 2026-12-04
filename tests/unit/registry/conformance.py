@@ -295,6 +295,20 @@ class RegistryConformance:
         with self.backend.filing_store.unit() as unit:
             assert [unit.get(fid).retry_count for fid in known] == [7, 7]  # type: ignore[union-attr]
 
+    def test_filing_ids_by_accession_answers_as_get_filing_does_in_one_read(self) -> None:
+        self.catalogue(ISSUER)
+        self.upsert()
+        unregistered = "0009990001-26-999999"
+        found = self.filings.filing_ids_by_accession(
+            [ACC_10Q, ACC_10K, unregistered, "not-an-accession", ACC_10K]
+        )
+        assert found == {acc: self.filings.get_filing(acc).filing_id for acc in (ACC_10K, ACC_10Q)}
+        assert self.filings.filing_ids_by_accession([]) == {}
+        assert self.filings.filing_ids_by_accession(["not-an-accession"]) == {}
+        with self.backend.filing_store.unit() as unit:
+            assert unit.ids_by_accession([]) == {}
+            assert unit.ids_by_accession([ACC_10K, unregistered]) == {ACC_10K: filing_id_for(ACC_10K)}
+
     def test_an_invalid_primary_document_name_is_never_stored(self) -> None:
         self.catalogue(ISSUER)
 

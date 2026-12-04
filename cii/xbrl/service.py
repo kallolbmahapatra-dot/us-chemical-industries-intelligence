@@ -28,9 +28,9 @@ from cii.contracts.facts import (
 from cii.contracts.ids import issuer_id_for
 from cii.contracts.sec_payloads import CompanyFactsDoc, SecJson
 from cii.platform.clock import Clock, SystemClock
-from cii.registry.api import FilingRegistry
+from cii.registry.api import FilingAccessionLookup, FilingRegistry
 from cii.xbrl import coverage as _coverage
-from cii.xbrl.companyfacts import project_companyfacts
+from cii.xbrl.companyfacts import FilingResolver, iter_projected_items, project_companyfacts
 from cii.xbrl.concept_groups import load_concept_groups
 from cii.xbrl.coverage import CoverageTolerances
 from cii.xbrl.models import EXTRACTION_VERSION, FactsConsistency
@@ -80,7 +80,7 @@ class CompanyFactsService:
             doc.parsed,
             projection,
             source_artifact_id=source_artifact_id,
-            resolve_filing=self._resolve_filing,
+            resolve_filing=self._filing_resolver(doc.parsed, projection),
             extraction_version=self._extraction_version,
         )
         counts = self._repo.upsert_companyfacts(facts, now=self._clock.now())
@@ -98,6 +98,22 @@ class CompanyFactsService:
         (``FactRepository.snapshot_delivered``). The daily monitor projects only snapshots for
         which this is false."""
         return self._repo.snapshot_delivered(issuer_id, source_artifact_id)
+
+    def _filing_resolver(
+        self, doc: CompanyFactsDoc, projection: ConceptProjection
+    ) -> FilingResolver:
+        """Resolve every accession the projection will name in one registry read when the registry
+        offers ``FilingAccessionLookup``; otherwise one ``get_filing`` per accession, which is ~6
+        database round trips each (~1.5 s from a GitHub-hosted runner; ~65 accessions an issuer)."""
+        if not isinstance(self._filings, FilingAccessionLookup):
+            return self._resolve_filing
+        accessions = {item.accn for _t, _g, _u, item in iter_projected_items(doc, projection)}
+        found: dict[str, UUID] = {}
+        try:
+            found = self._filings.filing_ids_by_accession(sorted(accessions))
+        except CIIError:
+            found = {}  # as _resolve_filing: unresolved links stay NULL until a later load
+        return found.get
 
     def _resolve_filing(self, accession: str) -> UUID | None:
         if self._filings is None:

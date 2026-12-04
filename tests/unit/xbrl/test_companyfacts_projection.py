@@ -2,17 +2,20 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 from uuid import UUID
 
 import pytest
 
-from cii.contracts.enums import FactSourceKind, FactStatus, PeriodType
-from cii.contracts.errors import FactsError
+from cii.contracts.enums import ErrorCode, FactSourceKind, FactStatus, PeriodType
+from cii.contracts.errors import FactsError, StorageError
 from cii.contracts.facts import ConceptProjection, FactQuery
+from cii.contracts.filing import Filing
 from cii.contracts.ids import dims_hash, fact_id_for, issuer_id_for
 from cii.platform.clock import FixedClock
+from cii.registry.api import FilingAccessionLookup
 from cii.xbrl.companyfacts import parse_companyfacts_json, project_companyfacts
 from cii.xbrl.concept_groups import default_projection, load_concept_groups
 from cii.xbrl.repo import InMemoryFactRepository
@@ -271,6 +274,77 @@ def test_filing_id_is_resolved_when_the_accession_is_registered() -> None:
     svc.load_companyfacts(ISSUER, companyfacts_json(doc, snapshot_artifact_id=SNAP_1), PROJECTION)
     by_accession = {f.accession_number: f.filing_id for f in svc.query(FactQuery(issuer_id=ISSUER))}
     assert by_accession == {ACC_2025: registered.filing_id, ACC_2024: None}
+
+
+class _BatchedFilingRegistry(FakeFilingRegistry):
+    """Also a ``FilingAccessionLookup``: records each batched read and refuses per-accession reads."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.lookups: list[list[str]] = []
+
+    def filing_ids_by_accession(self, accessions: Sequence[str]) -> dict[str, UUID]:
+        self.lookups.append(list(accessions))
+        return {f.accession_number: f.filing_id for f in self.filings.values()
+                if f.accession_number in accessions}
+
+    def get_filing(self, ref: UUID | str) -> Filing:
+        raise AssertionError(f"per-accession read of {ref}")
+
+
+def test_a_batched_registry_resolves_every_accession_in_one_read() -> None:
+    filings = _BatchedFilingRegistry()
+    registered = filings.add(
+        make_filing(
+            ISSUER,
+            CIK,
+            FilingSpec("10-K", date(2026, 2, 15), date(2025, 12, 31), accession=ACC_2025),
+        )
+    )
+    assert isinstance(filings, FilingAccessionLookup)
+    doc = (
+        CompanyFactsBuilder(CIK)
+        .add(
+            FactItem(
+                "us-gaap", "Assets", "USD", date(2025, 12, 31), 1, ACC_2025, date(2026, 2, 15)
+            ),
+            FactItem(
+                "us-gaap", "Assets", "USD", date(2024, 12, 31), 1, ACC_2024, date(2025, 2, 15)
+            ),
+            FactItem(
+                "us-gaap", "Revenues", "USD", date(2025, 12, 31), 2, ACC_2025, date(2026, 2, 15),
+                start=date(2025, 1, 1),
+            ),
+        )
+        .doc()
+    )
+    svc, _clock = service(filings)
+    svc.load_companyfacts(ISSUER, companyfacts_json(doc, snapshot_artifact_id=SNAP_1), PROJECTION)
+    assert filings.lookups == [sorted([ACC_2024, ACC_2025])]  # once, each accession once
+    by_accession = {f.accession_number: f.filing_id for f in svc.query(FactQuery(issuer_id=ISSUER))}
+    assert by_accession == {ACC_2025: registered.filing_id, ACC_2024: None}
+
+
+def test_a_failed_batched_read_leaves_the_links_unresolved_like_a_failed_single_read() -> None:
+    class _Failing(_BatchedFilingRegistry):
+        def filing_ids_by_accession(self, accessions: Sequence[str]) -> dict[str, UUID]:
+            raise StorageError(ErrorCode.STORE_READ_FAILED, retryable=True,
+                               user_message="The database is unavailable.")
+
+    filings = _Failing()
+    filings.add(
+        make_filing(
+            ISSUER,
+            CIK,
+            FilingSpec("10-K", date(2026, 2, 15), date(2025, 12, 31), accession=ACC_2025),
+        )
+    )
+    svc, _clock = service(filings)
+    summary = svc.load_companyfacts(
+        ISSUER, companyfacts_json(builder().doc(), snapshot_artifact_id=SNAP_1), PROJECTION
+    )
+    assert summary.inserted > 0
+    assert {f.filing_id for f in svc.query(FactQuery(issuer_id=ISSUER))} == {None}
 
 
 def test_load_refuses_an_unregistered_snapshot_or_another_issuers_document() -> None:
