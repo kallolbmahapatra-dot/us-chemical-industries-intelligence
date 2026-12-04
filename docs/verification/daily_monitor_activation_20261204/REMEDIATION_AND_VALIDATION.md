@@ -56,8 +56,11 @@ amendments), after its 10-K of 2026-11-25. The approved rule (G §4.4; `config/a
 `deregistration` forms) classifies any Form 15 later than the latest periodic report as deregistered, so the monitor
 applied the sealed rule correctly. **Finding for owner review (rule limitation, not changed):** a 15-15D filed with
 S-8 POS amendments usually suspends only the §15(d) duty for the plan securities, while the company stays registered
-under §12(b) and listed (Magnera: NYSE `MAGN`). Magnera's latest 10-K stays in the serving index. Every "108 issuers"
-figure dated before 4 December 2026 06:58 UTC is correct for its date.
+under §12(b) and listed (Magnera: NYSE `MAGN`). Magnera's latest 10-K stays in the serving index, but its check of 06:59:11
+published tier **C**, so by the catalogue rule (`cii/catalogue/query.py`: selectable only when research-eligible and
+tier A or B) Magnera is no longer selectable for questions; this follows from the code and was not exercised in the
+live interface. Every "108 issuers" figure dated before 4 December 2026 06:58 UTC is
+correct for its date.
 
 **Expected downstream write set (read-only query, about 08:00 UTC).** Of the 107 eligible issuers, 106 have their latest
 original 10-K parsed and indexed (104 distinct filings; combined filers share one 10-K). The remaining issuer (CIK
@@ -78,3 +81,41 @@ database lock).
 | 2 | `mode: run`, all issuers, downstream on | the full daily write set (`docs/operations/daily_sec_monitoring.md`): availability rows for every issuer; one lock row; ingest and index jobs only for a new latest 10-K | the first full run on the fixed code: every issuer's outcome, downstream, timing, lock cleanup |
 
 Results follow in section 4.
+
+## 4. Results
+
+All runs below were started with `workflow_dispatch` on `main` at `d9add90` (manual runs). GitHub run ids, monitor
+run ids and lock rows are quoted so each can be checked against the Actions history and the `ingestion_job` table.
+
+### Stage 0: dry run, run #5 (`47292946317`)
+
+* Inputs from the job log: `INPUT_MODE: dry-run`, every other input empty or `false`. Started 07:54:04, success.
+* The step ran the new PR #77 script (background `.venv/bin/python`, `trap … INT TERM`); the monitor logged its write
+  set and `{"event": "daily_finished", "status": "succeeded", "run_id": "cda98c7a-a91a-4925-9c0c-0c996fc7f484"}`.
+* The report artifact `daily-sec-monitor-47292946317` (1,828 bytes) was kept. A dry run makes no SEC request and
+  no write; none was found.
+
+### Stage 1: limited run, run #6 (`47299476968`)
+
+* Inputs dispatched by this audit (one `POST …/dispatches` at 08:39:39): `mode: run`, `max_issuers: 3`,
+  `no_downstream: true`. Created 08:39:40, success.
+* **Stale-lock recovery:** the acquire swept run 4's expired lock row `daily-sec-monitor:run:2` to `dead_letter`
+  (`finished_at` 08:40:07). The new lock row `daily-sec-monitor:run:3` (job `7fdbc2bb-ab28-419c-b141-f647f27a659e`,
+  subject `daily-sec-monitor:2026-12-04:limited`) was taken at 08:40:08 and completed `succeeded` at 08:43:40.
+* **Issuers:** CIK 0000002969, 0000005981 and 0000009326, each `succeeded`, tier A, "no_change: availability recorded,
+  nothing else done". Their checks were recorded at 08:40:41, 08:41:49 and 08:42:57: **68 s and 67 s
+  apart**; in run 4, before PR #76, the same three checks were 310 s and 287 s apart (234 s mean over its 20 issuers).
+* Monitor run id `a986fa6f-0cdd-4a65-8de7-3d4b3754cf15`; artifact `daily-sec-monitor-47299476968` (2,947 bytes).
+* **Write set, by lock window (08:40:08.9 → 08:43:40.9):** `availability_run` +3, `ingestion_event` +12,
+  `sec_request_log` +6, `source_artifact` +0, `ingestion_job` +1 (the declared lock row). `financial_fact`,
+  `index_manifest`, `chunk_index_entry`, `document_chunk`, `dense_unit`, `corpus_document` and the schema version were
+  unchanged (read-only snapshots 08:38:54 and 08:44:57, compared with `tools/availability_refresh_evidence.py`).
+* **Reading the comparison tool's verdict.** The tool was written for the availability-only refresh, which must not
+  create any job, so it reports "safety FAIL" on `ingestion_job`. The only new row in Stage 1's window is the monitor's
+  own lock row, which ADR-0021's write set declares; the verdict is recorded, not edited. The after-snapshot was taken
+  while run #7 (below) was starting: its job listing already holds run #7's lock row (created 08:44:09), while its
+  table counts were read just before; the window-scoped counts above exclude run #7.
+
+@@STAGE2
+
+@@STAGE1B

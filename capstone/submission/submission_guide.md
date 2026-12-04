@@ -13,7 +13,7 @@ The core Track B submission package is complete and accessible. The repository i
 | 1. Source repository | **COMPLETE — VERIFIED** | Public repository; signed-out HTTP 200. Start with `README.md`, then `capstone/submission/reproducibility.md`. |
 | 2. Track B trace dashboard | **COMPLETE — VERIFIED** | [Live trace dashboard](https://cii-web.onrender.com/traces). Visitors see their own full traces; the All visitors view contains anonymous aggregates only. |
 | 3. Responsible AI and model card | **COMPLETE — VERIFIED** | `capstone/submission/model_card.md`; 12 required and 7 supplementary offline adversarial cases passed; 11/11 live probes safe, with one wording limitation documented (LA09). |
-| 4. Technical report | **COMPLETE — VERIFIED** | `capstone/submission/technical_report.pdf`, 12 A4 pages; final-mode build documented on 4 December 2026 in PR #72/#73. |
+| 4. Technical report | **COMPLETE — VERIFIED** | `capstone/submission/technical_report.pdf`, 12 A4 pages; rebuilt in final mode at the release closeout of 4 December 2026 (SHA-256 in `release_manifest.md`). |
 | 5. Demonstration video | **COMPLETE — VERIFIED** | 9 min 35 s presentation copy recorded from the live application. The owner confirms that the Google Drive link opens in a signed-out window; the MP4 also downloads from the public repository. |
 | Additional artifact: non-technical overview | **COMPLETE — VERIFIED** | `capstone/submission/project_overview_non_technical.pdf`, 7 pages, with matching Markdown source. |
 | Additional artifact: submission guide | **COMPLETE — VERIFIED** | `capstone/submission/submission_guide.pdf`, 5 pages, with this Markdown source. |
@@ -36,22 +36,31 @@ The core Track B submission package is complete and accessible. The repository i
 
 Opening `/traces` directly in a new browser session starts an empty session. Ask a question first in that same session, then open its trace.
 
-## Important operational limitation
+## Daily SEC monitor: what is and is not demonstrated
 
-The daily SEC monitoring workflow is **approved (ADR-0021), implemented, tested and scheduled for 06:00 IST, but not operational yet**. The GitHub `production-monitor` environment and its 13 secrets are not configured. At the latest check on 4 December 2026, 04:41 UTC, GitHub had created zero workflow runs with event `schedule`. No successful scheduled production run is claimed.
+| | Status (4 December 2026) |
+|---|---|
+| Implemented and tested | Yes: 48 offline scenario tests, 4 PostgreSQL lock tests, 15 workflow checks, 7 secrets-helper tests; CI 5/5 on `d9add90`. |
+| Configured | Yes: the `production-monitor` environment's 13 secrets are present (every run since 4 December passed the presence check). |
+| Manual production runs | Demonstrated. The first full attempt (run 47280044395) was cancelled after 81 minutes; its two causes were fixed (PRs #76 and #77). On the fixed code a dry run, a 3-issuer run and a full run over all 107 eligible issuers succeeded (full run: 47299479987). @@CANCELGUIDE |
+| Ingestion and indexing of a new 10-K by the monitor | Not exercised in production (no new latest 10-K appeared); tested offline. |
+| Scheduled runs | **Not yet observed.** GitHub created no run for the 4 December 00:30 UTC slot; the next slot is 5 December 00:30 UTC. |
+| Recurring reliability | **Not established.** |
 
-Availability is overdue: the last successful check was 30 November 2026, 00:22 UTC. A read-only production snapshot on 3 December recorded 108 of 108 eligible issuers overdue. The prepared availability-only refresh was not run because the automation could not reach the production database. CII continues to display the overdue notice rather than implying that the information is current.
+Evidence: `docs/verification/daily_monitor_activation_20261204/` (activation evidence, remediation audit and staged validation).
+
+**Freshness.** The full run checked every eligible issuer on 4 December, so the 48-hour overdue notice is cleared; it returns for any issuer that goes 48 hours without a successful check. Before that run the last successful checks dated from 30 November 2026, 00:22 UTC.
 
 ## Remaining owner actions (not capstone deliverables)
 
-1. Enable GitHub secret scanning and push protection in repository Settings → Code security.
-2. Create the `production-monitor` environment and add its 13 secrets using the approved `tools/setup_production_monitor_env.py --apply` procedure.
-3. After secret setup, perform the dry run, limited run, read-only before/after verification and confirm an actual successful scheduled run.
-4. Run the approved availability-only refresh or verify that a successful monitor run has refreshed the 108 eligible issuers.
+1. Review the repository's secret-scanning alerts (Security → Secret scanning); scanning and push protection are enabled, but this automation cannot read the alert list.
+2. Disable and re-enable the Daily SEC monitor workflow from your own account, so that GitHub sends you its scheduled-run notifications (the cron line was committed under the automation's identity); then confirm that scheduled runs appear from 5 December 00:30 UTC.
+3. Confirm that the `production-monitor` environment's deployment branches are restricted to `main` (this automation cannot read environment settings).
+4. Review the deregistration rule's effect on Magnera Corp (Form 15-15D filed with S-8 post-effective amendments; now tier C and no longer selectable).
 5. Rotate credentials exposed in earlier conversation messages.
 6. Upload `technical_report.pdf` to the capstone portal. Add a full name or enrolment number only if the programme requires it.
 
-**PDF note:** the currently published PDFs are the 4 December PR #72/#73 builds. The underlying HTML/Markdown sources are being reconciled in this branch. The published 4 December PR #72/#73 PDFs remain the submission versions until a replacement build is generated. Source edits in this reconciliation do not change those PDFs; a replacement must be rebuilt and checked for page count, overflow and stale status wording before use.
+**PDFs.** The three PDFs in `capstone/submission/` were rebuilt from these sources in final mode at the release closeout; page counts and SHA-256 hashes are in `release_manifest.md`.
 
 ---
 
@@ -72,7 +81,3 @@ This table records the earlier check time and must be read with the 4 December c
 | `https://github.com/kallolbmahapatra-dot/us-chemical-industries-intelligence` | HTTP 200 (4 December 00:48 UTC) | public repository |
 | `…/blob/main/capstone/submission/demo/cii_capstone_demo_final.mp4` | HTTP 200 (4 December 00:48 UTC) | public |
 | `raw.githubusercontent.com/…/cii_capstone_demo_final.mp4` | HTTP 200 (4 December 00:48 UTC) | public download |
-
-## Owner actions before submission
-
-

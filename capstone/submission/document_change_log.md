@@ -103,3 +103,27 @@ After PR #65 merged into `main` (`f3b5d49`, 21:29 UTC), the documents were broug
 
 This reconciliation branch is documentation-only. At the 4 December 2026, 04:41 UTC checkpoint the scheduled monitor event count was zero, the two documentation-triggered CI runs on `main` were still in progress, and replacement PDFs had not been built from the revised sources. Do not treat this change log as evidence that those checks later passed or that revised PDFs were generated. Record their actual results in a subsequent addendum.
 
+
+## Release closeout — 4 December 2026 (branch `claude/nice-clarke-q1298i`)
+
+### What happened between the reconciliation above and the closeout
+
+- The owner created the `production-monitor` environment and its 13 secrets, and dispatched monitor runs #2–#4 (`docs/verification/daily_monitor_activation_20261204/ACTIVATION_EVIDENCE.md`). Run #4, the first full attempt, was cancelled after 81 minutes.
+- PRs #75–#77 were merged: the source reconciliation recorded above (#75, `4aeabc6`), the batched filing upsert (#76, `495b84b`) and, with the activation evidence, cancel and timeout forwarding (#77, `d9add90`). CI passed 5/5 on the heads and merge commits of #76 and #77; on `d9add90`, 6,816 tests.
+- Runs #5–#8 on `d9add90`: see `REMEDIATION_AND_VALIDATION.md` in the same folder (staged validation; this branch's audit).
+
+### Changes per document
+
+| Document | Change |
+|---|---|
+| `capstone/report/technical_report.html` → `.pdf` | Abstract, §3 (eligible issuers 107, tiers, monitor status), §6 (CI and monitor workflow wording), §8 (monitor production row; offline row 67 tests; test totals; notice wording dated), §10 (known issues: monitor status, deregistration rule; failure modes; future work), §11. Still 12 pages. |
+| `submission_guide.html` / `.md`, `project_overview_non_technical.html` / `.md` | Monitor, freshness, test-total and owner-action wording made current; duplicated "(public)" removed from the overview; empty trailing heading removed from the guide. |
+| `model_card.md`, `reproducibility.md` | Coverage, freshness and monitor status; reproducibility's workflow timeout corrected (345 min job timeout, 300 min budget, not 150 min). |
+| `submission_links.md`, `completion_evidence.md`, `final_execution_report.md`, `README.md` | Release-closeout status sections added above the dated history, which is kept unchanged. |
+| `public_release_review.md` | Section 9: repository settings at the closeout. |
+| `docs/operations/daily_sec_monitoring.md`, ADR-0021 | Current status with evidence pointers; ADR-0021's decision unchanged (a dated pointer only). |
+| `release_manifest.md` (new) | Release commit, document paths, page counts and SHA-256 hashes. |
+
+### Validation boundary
+
+Sealed architecture artifacts, the original R2.5 documents, historical evidence and manifests are unchanged. No application code, workflow, deployment setting or production data was changed by this branch; every production write in the period was made by the monitor itself through the workflow on `main`.

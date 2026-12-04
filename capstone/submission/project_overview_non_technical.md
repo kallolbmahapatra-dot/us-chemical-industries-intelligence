@@ -38,7 +38,7 @@ Recorded evidence includes:
 - 24 of 24 live filing citations were found verbatim in the source filings.
 - 19 of 19 offline adversarial cases passed, comprising 12 required and 7 supplementary cases.
 - 11 of 11 live safety probes were safe; one wording limitation (LA09) is documented.
-- 6,809 regression tests passed on the deployed application commit `59e2b23`, with PostgreSQL 16 and 17 CI evidence.
+- 6,816 regression tests passed in CI on the latest code revision `d9add90` (PostgreSQL 16 and 17); 6,809 on the deployed application commit `59e2b23`.
 
 These results demonstrate the tested behavior of the recorded build; they are not a guarantee that every future answer is error-free. Human review remains necessary.
 
@@ -50,22 +50,21 @@ These results demonstrate the tested behavior of the recorded build; they are no
 | Trace dashboard | Live; individual traces are session-scoped and aggregate statistics are anonymous. |
 | Financial accuracy | 442/442 independent SEC truth-table rows matched. |
 | Adversarial testing | 19/19 offline cases passed; 11/11 live probes safe, with LA09 wording limitation recorded. |
-| Regression tests | 6,809 passed on deployed commit `59e2b23`. |
-| Data freshness | **Overdue**. Last successful availability check: 30 November 2026, 00:22 UTC. |
-| Daily SEC monitor | **Approved, implemented, tested and scheduled; not operational yet.** The GitHub environment and 13 secrets are not configured; no successful scheduled run has been demonstrated. |
+| Regression tests | 6,816 passed in CI on the latest code revision `d9add90` (6,809 on the deployed commit `59e2b23`). |
+| Data freshness | **Current as of 4 December 2026**: all 107 eligible issuers were checked successfully by the daily monitor (run 47299479987). The 48-hour notice returns if the daily runs stop. |
+| Daily SEC monitor | **Demonstrated on manual runs; not yet observed on its schedule.** The GitHub environment and its 13 secrets are configured. After two fixes, a full run over all 107 eligible issuers succeeded. GitHub has not yet created a scheduled run, so recurring reliability is not established. |
 | Demo video | Complete; presentation copy and original are in the public repository. Owner confirms Drive link opens signed out. |
 | Source code | Public repository; signed-out HTTP 200 verified 4 December 2026. |
 
-The daily monitor is scheduled for 06:00 IST, but the latest check (4 December 2026, 04:41 UTC) found no GitHub Actions run with event `schedule`. The monitor must not be described as production-operational until its 13 GitHub secrets are configured, a real run succeeds and a before/after production check confirms the intended state change.
+The daily monitor is scheduled for 06:00 IST. Every run so far was started by hand; the first scheduled slot that can show unattended operation is 5 December 2026, 00:30 UTC. Until scheduled runs have been observed over several days, the monitor is described as demonstrated, not as proven in routine operation.
 
-### Why the freshness notice remains visible
+### Freshness notice
 
-The last successful availability check was 30 November. A read-only production snapshot on 3 December recorded all 108 eligible issuers as overdue. The approved availability-only refresh has not run because the automation environment could not reach the production database. CII continues to show the overdue notice rather than claiming that source data is current.
+CII shows a notice whenever an issuer's last successful availability check is older than 48 hours. Until 4 December the last checks dated from 30 November, so every answer carried the notice. The monitor's full run on 4 December checked all 107 eligible issuers, so the notice clears; it returns for any issuer that goes 48 hours without a successful check.
 
 ## 7. Next improvements
 
-- Activate and verify daily SEC monitoring.
-- Complete a successful availability refresh and verify the updated issuer state.
+- Observe the daily SEC monitor running on its schedule for several days and confirm failure notifications reach the owner.
 - Extend the searchable corpus beyond latest original 10-K filings, subject to the approved scope.
 - Add human-rated evaluation for the remaining unannotated factual cases.
 - Improve paraphrase handling; a live check answered two of three paraphrases fully, while the phrase “sales” was not interpreted as revenue in one case.

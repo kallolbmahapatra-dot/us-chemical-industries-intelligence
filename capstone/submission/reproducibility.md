@@ -132,11 +132,13 @@ ADR-0019 sets the release path:
 
 The availability refresh is an owner operation: `docs/runbooks/AVAILABILITY_ONLY_REFRESH.md`.
 
-## 7. Daily SEC monitoring (scheduled job)
+## 7. Daily SEC monitoring (scheduled job; manual runs demonstrated)
 
-**Status (4 December 2026, ADR-0021 accepted, owner approved):** The project owner has approved proceeding with ADR-0021 and the daily SEC monitoring implementation. The monitoring workflow is included in the application repository and configured for daily execution at 06:00 IST. Its implementation and automated test coverage have been validated through the recorded CI results. No successful scheduled production run or issuer processing has yet been demonstrated. The monitor is approved, merged, active and scheduled, but remains non-operational until the GitHub environment and its 13 secrets are configured and a real run succeeds.
+**Status at the release closeout (4 December 2026; ADR-0021 accepted, owner approved):** implemented, tested and configured (the `production-monitor` environment's 13 secrets are present). **Demonstrated on manual runs** (`workflow_dispatch`) on `main` at `d9add90`: dry run 47292946317, 3-issuer run 47299476968 and a full run over all 107 eligible issuers, 47299479987, all succeeded. @@CANCELREPRO **Not yet observed:** a scheduled run; GitHub created none for the 4 December 00:30 UTC slot. **Not established:** recurring reliability. Every run with its inputs, lock row and write set: `docs/verification/daily_monitor_activation_20261204/REMEDIATION_AND_VALIDATION.md`.
 
-Operational status (re-checked 2026-12-04, 04:41 UTC): **not operational yet**. A fresh Actions API query returned zero runs with event `schedule`. The `production-monitor` environment and its 13 secrets are not configured; no dry run, limited run or successful scheduled production run has been demonstrated; availability data is overdue (last successful check 2026-11-30 00:22 UTC); the latest Actions API check found no scheduled run.
+To re-check the run history yourself (read-only): `gh api repos/kallolbmahapatra-dot/us-chemical-industries-intelligence/actions/workflows/daily-sec-monitor.yml/runs --jq '.workflow_runs[] | [.id, .event, .head_sha[0:7], .conclusion, .created_at] | @tsv'`. A scheduled run shows the event `schedule`.
+
+*Earlier statuses, kept for history:* on 4 December 2026, 04:41 UTC the monitor was recorded as not operational (environment and secrets not configured at that check; zero scheduled runs).
 
 *Status as recorded on 3 December, kept for history:*
 
@@ -149,7 +151,7 @@ Operational status (re-checked 2026-12-04, 04:41 UTC): **not operational yet**. 
 | Aspect | How it works |
 |---|---|
 | Code and entry point | `cii/cli/daily_monitor.py` (`python -m cii.cli.daily_monitor`). It reuses the existing availability service, `HttpSecClient`, job queue, `Worker`, ingestion and incremental index build. It adds no new database table or migration. |
-| Scheduler | GitHub Actions, `.github/workflows/daily-sec-monitor.yml`: cron `30 0 * * *` (00:30 UTC = 06:00 Asia/Kolkata) plus manual `workflow_dispatch`. It runs only on `main`, in the `production-monitor` environment, with `permissions: contents: read`, a concurrency group and a 150-minute timeout. |
+| Scheduler | GitHub Actions, `.github/workflows/daily-sec-monitor.yml`: cron `30 0 * * *` (00:30 UTC = 06:00 Asia/Kolkata) plus manual `workflow_dispatch`. It runs only on `main`, in the `production-monitor` environment, with `permissions: contents: read`, a concurrency group (a second run waits; a running one is never cancelled by it), a 300-minute time budget for the monitor and a 345-minute job timeout (raised from 150 minutes by PR #76 after run 47280044395 measured the pre-fix pace). |
 | Environment variables | Non-secret settings are in the workflow file. The 13 secrets are listed in `scheduler_and_security.md`: worker database role, database CA, SEC contact, object store, Qdrant, IIT embeddings. CA bundles are passed as `*_PEM` secrets and written to `0600` files at run time. |
 | Permissions | Database role `cii_worker`, never the migrator. Qdrant writes are allowed only to `CII_QDRANT_WRITE_AUTHORIZED_COLLECTION`. No pull-request trigger can read the secrets. |
 | Run identity | Each run has a run id (UUID) in its report. The workflow artifact is named `daily-sec-monitor-<GitHub run id>`. Each run's lock is one never-due `ingestion_job` row (requester `daily-monitor:lock`, key `daily-sec-monitor:run:<n>`, subject `daily-sec-monitor:<UTC date>`), leased by id. The report includes its job id and run number. Downstream jobs have keys `filing_ingest:<accession>` and `index_build:<index>:<accession>` (daily retries add `:retry-<date>`), so a rerun never duplicates work. |

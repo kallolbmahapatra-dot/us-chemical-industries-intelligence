@@ -1,6 +1,20 @@
 # Completion evidence and matrix: CII capstone (Track B), final release
 
-## Final status — 4 December 2026, 00:30 UTC (06:00 IST)
+## Release closeout — 4 December 2026, @@CLOSE UTC (supersedes every status below)
+
+The dated sections below are kept unchanged for the record. Where they disagree with this section, this section is current.
+
+| Item | Status |
+|---|---|
+| `main` | `d9add90` (merge of PR #77) at the start of the closeout; PRs #68–#77 merged. CI 5/5 on `d9add90` (run 47292114305): PostgreSQL 16 and 17 6,816 passed each, 0 failed; unit job 6,598 passed, 218 skipped. Local full suite at `d9add90` (PostgreSQL 16): 6,816 passed in 443 s. |
+| Live application | Render `cii-web`, deploy `dep-dc8uamjrjlhs739cil00` = `59e2b23`, unchanged; health and `/traces` HTTP 200 at the closeout. |
+| Repository settings | Public; secret scanning **enabled**; push protection **enabled**; no branch protection on `main`; Dependabot alerts disabled (checked 07:51 UTC). |
+| Daily SEC monitor | **Demonstrated on manual runs; scheduled operation not yet observed; recurring reliability not established.** Runs #2–#8 with inputs, lock rows and write sets: `docs/verification/daily_monitor_activation_20261204/REMEDIATION_AND_VALIDATION.md`. Full run 47299479987 on `d9add90`: @@R7SHORT. @@CANCELOPS |
+| Availability freshness | @@FRESH |
+| Eligible issuers | 107 (@@TIERS); 108 until 06:58 UTC, when the approved rule classified Magnera Corp (CIK 0000041719) as deregistered after two Form 15-15D filings; flagged for owner review, rule unchanged. |
+| PDFs | Rebuilt in final mode at the closeout; page counts and SHA-256: `release_manifest.md`. |
+
+## Status of 4 December 2026, 00:30 UTC (06:00 IST) (history; superseded by the release closeout)
 
 This section supersedes earlier statements in this file about the repository, the video link and the report.
 

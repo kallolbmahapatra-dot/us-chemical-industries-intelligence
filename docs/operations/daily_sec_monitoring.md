@@ -1,10 +1,14 @@
 # Daily SEC monitoring
 
-**Status (4 December 2026, ADR-0021 accepted, owner approved):** The project owner has approved proceeding with ADR-0021 and the daily SEC monitoring implementation. The monitoring workflow is included in the application repository and configured for daily execution at 06:00 IST. Its implementation and automated test coverage have been validated through the recorded CI results. Production execution evidence, including the first successful scheduled run and issuer processing results, is recorded separately as operational evidence.
+**Status at the release closeout (4 December 2026; ADR-0021 accepted, owner approved):** implemented, tested and configured. The owner created the `production-monitor` environment and its 13 secrets on 4 December; every run since passed the secrets check.
+* **Demonstrated on manual runs** (`workflow_dispatch`): the first full attempt, run 47280044395 on `4aeabc6`, was cancelled after 81 minutes (234 s per issuer; the cancel left its lock held). PR #76 (batched filing upsert) and PR #77 (cancel and timeout forwarding) fixed both causes. On `d9add90`: dry run 47292946317, 3-issuer run 47299476968 and the full run 47299479987 over all 107 eligible issuers succeeded. @@CANCELOPS
+* **Not yet observed:** a scheduled run. GitHub created none for the 4 December 00:30 UTC slot. Scheduled-run notifications go to the account that created or last changed the cron line, here the automation's commit identity (GitHub account `claude`); the owner should disable and re-enable the workflow from their own account.
+* **Not established:** recurring reliability. **Not exercised in production:** ingestion and indexing of a new 10-K (none appeared during the runs).
+* Evidence: `docs/verification/daily_monitor_activation_20261204/ACTIVATION_EVIDENCE.md` and `REMEDIATION_AND_VALIDATION.md`.
+
+*Earlier statuses, kept for history:*
 
 **Operational status (last checked 2026-12-03, 23:10 UTC):** not operational yet. The GitHub environment `production-monitor` and its 13 secrets are not configured (this project's automation is refused on GitHub's environment and secret APIs, HTTP 403), so no dry run, limited run or successful scheduled production run has been demonstrated, and no issuer has been processed by the monitor. The first scheduled event is due 2026-12-04 00:30 UTC and is expected to stop at the secrets check (exit 78) and write nothing. The availability data is overdue: the last successful check was 2026-11-30 00:22 UTC.
-
-*Earlier status, kept for history:*
 
 **Status (2026-12-03, 22:00 UTC):** **implemented, tested and merged into `main`** (PR #65, merge commit `f3b5d49`, 21:29 UTC). The workflow is enabled on `main`, so GitHub starts it every day at 00:30 UTC. **It cannot do its work until the owner creates the `production-monitor` environment and its 13 secrets** (this session's GitHub access cannot manage environments or secrets). Until then each scheduled run stops at the secrets check with exit 78 and writes nothing. No scheduled run has executed yet.
 * **Code:** `cii/cli/daily_monitor.py`.

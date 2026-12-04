@@ -66,16 +66,17 @@ It reports "not available" with the reason instead. Every calculation keeps a fu
 
 Unsupported sentences are removed or shown as unverified. Model-written interpretation is labelled as such. If nothing survives, CII abstains and says what is missing.
 
-### Daily SEC monitoring (merged and scheduled; production secrets: owner)
+### Daily SEC monitoring (demonstrated on manual runs; scheduled runs not yet observed)
 
-**Status (2026-12-03, 22:00 UTC):** **implemented, tested, merged into `main` and scheduled.**
-* **Tests:** 48 offline scenario tests (the 24 required scenarios plus the cases of three independent reviews), 4 PostgreSQL lock tests, 13 workflow checks and 7 tests for the secrets helper.
-* **On `main`:** PR #65 (`f3b5d49`) and the final-review fixes in PR #66 (`59e2b23`). GitHub starts the workflow daily at 00:30 UTC.
-* **Not yet writing.** A run needs the 13 production secrets in the GitHub environment `production-monitor`. Only the owner can create them; this project's automation is refused on GitHub's environment and secret APIs. One command does it: `RENDER_API_KEY=… uv run --locked python tools/setup_production_monitor_env.py --apply`. It copies the values from the Render service without displaying them and restricts the environment to `main`.
-* **Until then** each scheduled run stops at its secrets check (exit 78) and writes nothing.
-* **No run has written to production yet.** The first run with secrets is the first full refresh, and its report and a before/after database comparison confirm it.
+**Status (4 December 2026, release closeout):**
+* **Implemented and tested:** 48 offline scenario tests (the 24 required scenarios plus the cases of three independent reviews), 4 PostgreSQL lock tests, 15 workflow checks and 7 tests for the secrets helper.
+* **Configured:** the owner created the GitHub environment `production-monitor` with its 13 secrets; every run since passed the workflow's secrets check.
+* **Demonstrated (manual runs):** after the first full attempt exposed two defects (PRs #76 and #77 fixed them), a dry run, a 3-issuer run and a full run over all 107 eligible issuers succeeded on `d9add90`. Run list: "Project status — release closeout" below.
+* **Not yet observed:** a scheduled run. GitHub created no run for the 4 December 00:30 UTC slot; the next slot is 5 December 00:30 UTC (06:00 IST). One successful manual full run does not establish recurring reliability.
+* **Scheduling ownership (owner action):** GitHub ties a schedule's notifications, and the identity its runs act as, to the account that created or last changed the cron line. Here that is this project's automation commit identity (GitHub account `claude`, read-only on this repository), so failure e-mails for scheduled runs would not reach the owner; it may also be why no scheduled run was created (not proven). Disabling and re-enabling the workflow from the owner's account (Actions → Daily SEC monitor → ⋯) makes the owner the recipient.
+* **Not exercised in production:** ingestion and indexing of a new 10-K by the monitor (no new latest 10-K appeared); these paths are covered by the offline tests.
 
-A GitHub Actions workflow ([`.github/workflows/daily-sec-monitor.yml`](.github/workflows/daily-sec-monitor.yml)) runs `python -m cii.cli.daily_monitor` every day at **00:30 UTC (06:00 Asia/Kolkata)**:
+A GitHub Actions workflow ([`.github/workflows/daily-sec-monitor.yml`](.github/workflows/daily-sec-monitor.yml)) is scheduled to run `python -m cii.cli.daily_monitor` every day at **00:30 UTC (06:00 Asia/Kolkata)**, and can be started manually:
 
 ```text
 lock (one run at a time) → SEC check per issuer → change detection → conditional processing → validation → report
@@ -93,7 +94,7 @@ lock (one run at a time) → SEC check per issuer → change detection → condi
 * **Security:**
   * triggers are only the schedule and manual dispatch, with no pull-request trigger;
   * the token is read-only;
-  * secrets sit in an environment restricted to `main` and reach only the two steps that use them;
+  * the job runs only on `main` (`if: github.ref == 'refs/heads/main'`); secrets sit in the environment `production-monitor` and reach only the two steps that use them (restricting that environment's deployment branches to `main` is an owner setting that this project's automation cannot read);
   * the database role is `cii_worker`;
   * nothing destructive is automated: no restore, rollback, migration or index rebuild, and no deletion beyond the pipeline's replace-in-place of a filing's header filers and a chunk's dense units.
 
@@ -174,14 +175,39 @@ A visitor sees their own traces in full. The "All visitors" tab shows only anony
 
 ### Known limitations
 
-* **Freshness:** production availability checks are older than 48 hours (last successful check 2026-11-30 00:22 UTC), so every answer says so. The daily SEC monitor is scheduled and refreshes every eligible issuer on its first run with secrets (see above). A manual refresh is also prepared: [runbook](docs/runbooks/AVAILABILITY_ONLY_REFRESH.md).
+* **Freshness:** every eligible issuer was checked successfully on 4 December 2026 (monitor run 47299479987). A check older than 48 hours brings back the overdue notice, so freshness depends on the daily runs continuing; scheduled runs have not yet been observed (see above). A manual refresh is also prepared: [runbook](docs/runbooks/AVAILABILITY_ONLY_REFRESH.md).
 * **Corpus:** only the latest 10-K per issuer is indexed for passages.
 * **Language and region:** English only; US SEC registrants only.
 * **Latency:** 20–45 s per answer.
 
 The model card has more: [capstone/submission/model_card.md](capstone/submission/model_card.md).
 
-<!-- RELEASE-CLOSEOUT-STATUS -->
+## Project status — release closeout (4 December 2026, @@CLOSE UTC)
+
+This section is current. The dated sections under "Status history" below are kept for the record.
+
+| Item | Status |
+|---|---|
+| Repository | Public. Secret scanning and push protection **enabled** (checked 07:51 UTC). `main` has no branch protection. |
+| Code on `main` | `d9add90` adds the daily monitor's two fixes: PR #76 (batched filing upsert) and PR #77 (a cancel or timeout reaches the monitor, which then releases its lock and writes its report). CI 5/5 (run 47292114305): 6,816 tests passed on PostgreSQL 16 and on 17. |
+| Live application | Render `cii-web`, deploy `dep-dc8uamjrjlhs739cil00` = `59e2b23`, unchanged. The monitor fixes run from `main` in GitHub Actions and need no web redeploy. |
+| Daily SEC monitor | **Demonstrated on manual runs; scheduled operation not yet observed; recurring reliability not established.** Runs below and in [`REMEDIATION_AND_VALIDATION.md`](docs/verification/daily_monitor_activation_20261204/REMEDIATION_AND_VALIDATION.md). |
+| Data freshness | @@FRESH |
+| Eligible issuers | **107** research-eligible and SEC-active (@@TIERS); 106 have their latest 10-K indexed. 108 until 4 December 06:58 UTC, when the approved rule classified Magnera Corp as deregistered after two Form 15-15D filings (owner review). |
+| Technical report | `capstone/submission/technical_report.pdf`: 12 A4 pages, rebuilt in final mode for this closeout. Hashes: [`release_manifest.md`](capstone/submission/release_manifest.md). |
+
+Daily monitor runs (workflow `daily-sec-monitor.yml`; every run was started manually with `workflow_dispatch`; GitHub has created **no scheduled run** yet):
+
+| Run | GitHub run id | Code | Inputs | Result |
+|---|---|---|---|---|
+| #2 | 47277273210 | `4aeabc6` | dry run | succeeded |
+| #3 | 47277641940 | `4aeabc6` | 1 issuer, no downstream | succeeded |
+| #4 | 47280044395 | `4aeabc6` | full | **cancelled** after 81 min: 20 of 108 issuers checked at 234 s each; the cancel left the lock held for an hour (fixed by PRs #76 and #77) |
+| #5 | 47292946317 | `d9add90` | dry run | succeeded |
+| #6 | 47299476968 | `d9add90` | 3 issuers, no downstream | succeeded; 68 s per issuer; recovered run #4's expired lock |
+| #7 | 47299479987 | `d9add90` | full (all issuers, downstream on) | @@R7README |
+| #8 | 47300364953 | `d9add90` | 10 issuers, no downstream, cancelled on purpose | @@R8README |
+
 
 ## Status history (superseded; kept for the record)
 
