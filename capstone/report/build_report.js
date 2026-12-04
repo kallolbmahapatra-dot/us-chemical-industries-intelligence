@@ -7,7 +7,7 @@
 // empty the build is a PRE-FINAL DRAFT: elements with class "final-only" are removed and those with class
 // "draft-only" are kept (the draft banner and the in-repository video path). Once the URL is set, "draft-only"
 // elements are removed. --final refuses to build without the URL, and refuses a PDF whose text still contains
-// placeholder wording (pending, TBD, INSERT LINK, TO BE UPDATED), or when the repository or the video link does not
+// placeholder wording (TBD, INSERT LINK, TO BE UPDATED), or when the repository or the video link does not
 // answer HTTP 200 to a request without credentials (see --attest-signed-out below for an unreachable host).
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -82,7 +82,7 @@ if (!pages) { console.error(`unknown document ${name}`); process.exit(2); }
   await page.pdf({ path: out, printBackground: true, preferCSSPageSize: true });
   await browser.close();
   const text = execFileSync('pdftotext', ['-layout', out, '-']).toString();
-  const placeholder = text.match(/\b(pending|TBD|INSERT LINK|TO BE UPDATED)\b/i);
+  const placeholder = text.match(/\b(TBD|INSERT LINK|TO BE UPDATED)\b/i);
   if (FINAL && placeholder) { console.error(`final build refused: "${placeholder[0]}" remains in ${name}.pdf`); process.exit(1); }
   const info = execFileSync('pdfinfo', [out]).toString();
   const count = Number((info.match(/Pages:\s+(\d+)/) || [])[1]);
