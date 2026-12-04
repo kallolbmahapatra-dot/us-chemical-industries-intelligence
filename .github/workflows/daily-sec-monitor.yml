@@ -157,9 +157,17 @@ jobs:
           if [ "$INPUT_FORCE_RERUN" = "true" ]; then args+=(--force-rerun); fi
           if [ "$INPUT_REPROJECT" = "true" ]; then args+=(--reproject-companyfacts); fi
           if [ "$INPUT_RETRY_INGESTS" = "true" ]; then args+=(--retry-failed-ingests); fi
+          # A cancel or a timeout signals this shell (SIGINT, then SIGTERM), not its children, which GitHub then kills
+          # as orphans (run 47280044395): the monitor never released its lock, so the day stayed locked for up to an
+          # hour, and no report was written. Forward ONE SIGTERM to the monitor and wait for it: its handler releases
+          # the lock and writes the report (cii.cli.daily_monitor._terminate). The locked venv's Python runs directly
+          # (installed by `uv sync --locked` above), so no wrapper process stands in between.
           set +e
-          uv run --locked python -m cii.cli.daily_monitor "${args[@]}"
-          code=$?
+          .venv/bin/python -m cii.cli.daily_monitor "${args[@]}" &
+          pid=$!
+          trap 'if [ -z "${forwarded:-}" ]; then forwarded=1; kill -TERM "$pid" 2>/dev/null; fi' INT TERM
+          wait "$pid"; code=$?
+          while kill -0 "$pid" 2>/dev/null; do wait "$pid"; code=$?; done
           set -e
           echo "exit_code=$code" >> "$GITHUB_OUTPUT"
           exit $code

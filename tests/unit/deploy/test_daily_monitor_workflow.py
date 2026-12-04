@@ -7,7 +7,13 @@ the mistakes that would silently stop daily monitoring or widen access to produc
 
 from __future__ import annotations
 
+import os
 import re
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
 from typing import Any
 
 import yaml
@@ -136,6 +142,50 @@ def test_the_real_run_is_acknowledged_and_its_report_is_kept() -> None:
     keep = steps["Keep the run report (90 days)"]
     assert keep["if"] == "always()"
     assert keep["with"]["retention-days"] == 90
+
+
+_STUB_MONITOR = """
+import pathlib, signal, sys, time
+log = pathlib.Path(sys.argv[1])
+def stop(signum, frame):
+    with log.open("a") as f:
+        f.write(f"signal {signum}\\n")
+    time.sleep(0.6)  # releasing the lock and writing the report take a moment
+    with log.open("a") as f:
+        f.write("released\\n")
+    sys.exit(128 + signum)
+signal.signal(signal.SIGTERM, stop)
+log.write_text("started\\n")
+time.sleep(30)
+"""
+
+
+def test_a_cancel_reaches_the_monitor_once_so_it_releases_its_lock(tmp_path: Path) -> None:
+    """Run 47280044395 was cancelled: GitHub signalled the step's shell, then killed uv and python as orphans, so the
+    monitor never released its lock (the day stayed locked until the lease expired) and wrote no report. The step
+    must forward a single SIGTERM to the monitor process and wait for it to exit."""
+    run = {step.get("name", ""): step for step in _job()["steps"]}["Run the daily monitor"]["run"]
+    invocation = '.venv/bin/python -m cii.cli.daily_monitor "${args[@]}" &'
+    assert invocation in run and "uv run" not in run
+    stub, log, output = tmp_path / "monitor.py", tmp_path / "monitor.log", tmp_path / "github_output"
+    stub.write_text(_STUB_MONITOR, encoding="utf-8")
+    script = run.replace(invocation, f'"{sys.executable}" "{stub}" "{log}" &')
+    env = {"PATH": os.environ["PATH"], "RUNNER_TEMP": str(tmp_path), "GITHUB_OUTPUT": str(output), "INPUT_MODE": "run"}
+    shell = subprocess.Popen(["bash", "-e", "-c", script], env=env)  # GitHub's shell for a run step: bash -e
+    try:
+        deadline = time.monotonic() + 10
+        while not (log.exists() and log.read_text(encoding="utf-8")):
+            assert time.monotonic() < deadline, "the stub monitor did not start"
+            time.sleep(0.05)
+        shell.send_signal(signal.SIGINT)  # GitHub's cancel: SIGINT to the shell, then SIGTERM
+        time.sleep(0.2)
+        shell.send_signal(signal.SIGTERM)
+        assert shell.wait(timeout=10) == 128 + signal.SIGTERM
+    finally:
+        if shell.poll() is None:
+            shell.kill()
+    assert log.read_text(encoding="utf-8").splitlines() == ["started", f"signal {signal.SIGTERM.value}", "released"]
+    assert output.read_text(encoding="utf-8").strip() == f"exit_code={128 + signal.SIGTERM}"
 
 
 RENDER = REPO_ROOT / "deploy" / "render.yaml"
