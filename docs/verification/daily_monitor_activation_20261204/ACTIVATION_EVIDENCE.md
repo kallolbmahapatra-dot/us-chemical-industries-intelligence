@@ -87,4 +87,53 @@ Validation:
 * CI 5/5 on the PR head and on `main` (run 47286220808);
 * the full suite on local PostgreSQL 16: 6,815 passed.
 
-Run 47280044395 itself ran the pre-fix code that it had checked out, and was left to finish within its budget. The workflow never cancels a running monitor.
+Run 47280044395 itself ran the pre-fix code that it had checked out. Section 5 covers how it ended.
+
+## 5. The cancel of run 47280044395 and its lock: PR #77
+
+To start the fixed code sooner, this automation cancelled run 47280044395 at 07:37:12. By then it had checked 20 issuers, all `succeeded`.
+
+The cancel did not release the monitor's lock:
+* GitHub signals a cancelled step's shell (SIGINT, then SIGTERM), not the shell's children, and then kills the children;
+* so the monitor never reached the code that releases its lock row (`daily-sec-monitor:run:2`);
+* the row stayed `running` until its lease ran out at 08:37:03. Any run started before then would have been refused (`in_progress`).
+
+So cancelling delayed the next full run by about an hour; it did not save time. The next run swept the row to `dead_letter` at 08:40:07, as designed for a crashed run.
+
+Fix: PR #77, merge commit `d9add90` (merged 07:47:51).
+* The run step now starts the monitor in the background and traps INT and TERM.
+* On the first signal it forwards one SIGTERM to the monitor and waits for it to exit.
+* The monitor's SIGTERM handling releases the lock.
+* A test runs the real step script with a stub monitor, sends SIGINT and then SIGTERM, and expects the monitor to see one SIGTERM, release, and exit 143.
+
+A dry run (47292946317, below) then ran the new step on `d9add90` and succeeded.
+
+## 6. Other runs on 4 December, dispatched from the owner's account
+
+This automation dispatched only two runs on 4 December: 47280044395 (06:16) and 47299479987 (08:39). The other runs at `d9add90` were dispatched from the owner's account:
+
+| Run | Created | Inputs | Result |
+|---|---|---|---|
+| 47292946317 | 07:54:04 | `mode: dry-run` | `daily_finished` `succeeded` at 07:54:30; no lock, no SEC request, no write |
+| 47299476968 | 08:39:40 | `mode: run`, `max_issuers: 3`, `no_downstream: true` | Lock `daily-sec-monitor:run:3`, scope `limited`; CIKs 0000002969, 0000005981, 0000009326 `succeeded` with `no_change`; `succeeded` at 08:43:41 |
+| 47300364953 | 08:45:49 | not visible until it starts | queued behind run 47299479987 (the workflow's concurrency group) |
+
+Run 47299476968 swept the expired `run:2` lock. The full run below was queued behind it and took its lock at 08:44:10.
+
+## 7. PR #78: the Company Facts projection (merged, not yet exercised in production)
+
+In the full run (section 8), issuers whose Company Facts snapshot was projected took about 170 s each, against about 70 s for the others. CIKs 0000744187, 0000875582, 0000880242 and 0000883107 are examples: 2,780–3,154 facts and about 65 distinct accessions each.
+
+The projection resolved each distinct accession with its own `FilingRegistry.get_filing`, about six round trips each. PR #78 resolves them all in one registry read.
+
+| | |
+|---|---|
+| Merge commit | `b71d938` (merged 10:02:50) |
+| CI | Python CI run 47310928523 on the PR head `7941e4a` and run 47312205851 on `b71d938`: 5 of 5 jobs each |
+| Local | full suite on PostgreSQL 16: 6,821 passed |
+| Benchmark | PostgreSQL 16 through a proxy adding 120 ms each way, Air Products Company Facts fixture (666 facts, 15 accessions): 47 statements / 23.8 s before, 3 statements / 2.2 s after |
+
+**Not exercised in production yet.**
+* Run 47299479987 was dispatched at `d9add90`, before PR #78. Its projection times are the "before" figures above, not evidence for PR #78.
+* The first production run on `b71d938` or later is the next one created after the queued run 47300364953, which is also pinned to `d9add90`.
+* Its job log will show the per-issuer times. Section 9 says what is still to be observed.
