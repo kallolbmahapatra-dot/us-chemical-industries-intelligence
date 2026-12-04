@@ -1,0 +1,1128 @@
+{
+ "availability_runs_by_status": [
+  {
+   "max_check": "2026-12-04 11:49:35.514986+00",
+   "n": 271,
+   "run_status": "succeeded"
+  }
+ ],
+ "captured_at": "2026-12-04 14:08:48.405422",
+ "eligible_issuers": [
+  {
+   "cik": "0000002969",
+   "latest_check": "2026-12-04 11:49:35.514986+00",
+   "latest_status": "succeeded",
+   "name": "Air Products & Chemicals, Inc.",
+   "ok_check_time": "2026-12-04 11:49:35.514986+00",
+   "ok_run_id": "254d6ef7-bdfc-4431-ad59-25c19797c4ea",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000005981",
+   "latest_check": "2026-12-04 08:45:55.054637+00",
+   "latest_status": "succeeded",
+   "name": "AMERICAN VANGUARD CORP",
+   "ok_check_time": "2026-12-04 08:45:55.054637+00",
+   "ok_run_id": "6c74ec01-6767-4cc7-bedf-64fef6c9a59e",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000009326",
+   "latest_check": "2026-12-04 08:47:02.418389+00",
+   "latest_status": "succeeded",
+   "name": "BALCHEM CORP",
+   "ok_check_time": "2026-12-04 08:47:02.418389+00",
+   "ok_run_id": "e048b6f8-b0fc-4345-9520-cadd73a37d12",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000016040",
+   "latest_check": "2026-12-04 08:48:06.980772+00",
+   "latest_status": "succeeded",
+   "name": "CABOT CORP",
+   "ok_check_time": "2026-12-04 08:48:06.980772+00",
+   "ok_run_id": "79035de4-9272-4337-8a97-b9778dda7e20",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000021076",
+   "latest_check": "2026-12-04 08:49:12.935427+00",
+   "latest_status": "succeeded",
+   "name": "CLOROX CO /DE/",
+   "ok_check_time": "2026-12-04 08:49:12.935427+00",
+   "ok_run_id": "6090f82d-64b6-4214-8065-6a1d645f8012",
+   "ok_tier": "B"
+  },
+  {
+   "cik": "0000021665",
+   "latest_check": "2026-12-04 08:50:20.312282+00",
+   "latest_status": "succeeded",
+   "name": "COLGATE PALMOLIVE CO",
+   "ok_check_time": "2026-12-04 08:50:20.312282+00",
+   "ok_run_id": "fdcc54de-cf7c-469d-b1f2-1e3ff36ffc47",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000029915",
+   "latest_check": "2026-12-04 08:51:25.890706+00",
+   "latest_status": "succeeded",
+   "name": "DOW CHEMICAL CO /DE/",
+   "ok_check_time": "2026-12-04 08:51:25.890706+00",
+   "ok_run_id": "ce50ffef-805e-493d-bdb3-d1d82db4d342",
+   "ok_tier": "B"
+  },
+  {
+   "cik": "0000030554",
+   "latest_check": "2026-12-04 08:52:34.268217+00",
+   "latest_status": "succeeded",
+   "name": "EIDP, Inc.",
+   "ok_check_time": "2026-12-04 08:52:34.268217+00",
+   "ok_run_id": "5f65d4f3-67a5-4f3c-aa27-baff00fb9080",
+   "ok_tier": "B"
+  },
+  {
+   "cik": "0000031462",
+   "latest_check": "2026-12-04 08:53:41.741278+00",
+   "latest_status": "succeeded",
+   "name": "ECOLAB INC.",
+   "ok_check_time": "2026-12-04 08:53:41.741278+00",
+   "ok_run_id": "2263fa24-8b6a-4c79-9b62-6d9191c4e56a",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000037785",
+   "latest_check": "2026-12-04 08:54:49.359539+00",
+   "latest_status": "succeeded",
+   "name": "FMC CORP",
+   "ok_check_time": "2026-12-04 08:54:49.359539+00",
+   "ok_run_id": "f93a82b0-a854-44ec-9866-4916f484f631",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000039368",
+   "latest_check": "2026-12-04 08:55:54.596759+00",
+   "latest_status": "succeeded",
+   "name": "FULLER H B CO",
+   "ok_check_time": "2026-12-04 08:55:54.596759+00",
+   "ok_run_id": "c2a791e9-c817-4b97-86cd-8fab6dbe39ec",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000046250",
+   "latest_check": "2026-12-04 08:57:00.1381+00",
+   "latest_status": "succeeded",
+   "name": "HAWKINS INC",
+   "ok_check_time": "2026-12-04 08:57:00.1381+00",
+   "ok_run_id": "c1d0b666-1485-4e8b-8ba8-d55e7136856e",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000051253",
+   "latest_check": "2026-12-04 08:58:06.075331+00",
+   "latest_status": "succeeded",
+   "name": "INTERNATIONAL FLAVORS & FRAGRANCES INC",
+   "ok_check_time": "2026-12-04 08:58:06.075331+00",
+   "ok_run_id": "f67c12ce-46d1-453f-a46d-ce82e362bc9b",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000059255",
+   "latest_check": "2026-12-04 08:59:12.591979+00",
+   "latest_status": "succeeded",
+   "name": "VALHI INC /DE/",
+   "ok_check_time": "2026-12-04 08:59:12.591979+00",
+   "ok_run_id": "c7909523-a742-4c9c-b9f6-6c2742f3fdcc",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000060714",
+   "latest_check": "2026-12-04 09:00:18.228214+00",
+   "latest_status": "succeeded",
+   "name": "LSB INDUSTRIES, INC.",
+   "ok_check_time": "2026-12-04 09:00:18.228214+00",
+   "ok_run_id": "4298bb75-1840-404b-bb04-4abcb10b56b0",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000074303",
+   "latest_check": "2026-12-04 09:01:24.545607+00",
+   "latest_status": "succeeded",
+   "name": "OLIN Corp",
+   "ok_check_time": "2026-12-04 09:01:24.545607+00",
+   "ok_run_id": "b6cc85f7-febc-4d4e-b753-2ef8d33baa79",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000076267",
+   "latest_check": "2026-12-04 09:02:30.66875+00",
+   "latest_status": "succeeded",
+   "name": "PARK AEROSPACE CORP",
+   "ok_check_time": "2026-12-04 09:02:30.66875+00",
+   "ok_run_id": "89467cc1-ea77-4c91-936b-f4303a862e96",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000079879",
+   "latest_check": "2026-12-04 09:03:35.481311+00",
+   "latest_status": "succeeded",
+   "name": "PPG INDUSTRIES INC",
+   "ok_check_time": "2026-12-04 09:03:35.481311+00",
+   "ok_run_id": "6fe2f4d1-f77b-42f1-9461-60327ae398e9",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000080424",
+   "latest_check": "2026-12-04 09:04:42.806331+00",
+   "latest_status": "succeeded",
+   "name": "PROCTER & GAMBLE Co",
+   "ok_check_time": "2026-12-04 09:04:42.806331+00",
+   "ok_run_id": "c9491171-1853-4073-bb32-9120bd10bd6f",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000081362",
+   "latest_check": "2026-12-04 09:05:50.568341+00",
+   "latest_status": "succeeded",
+   "name": "QUAKER CHEMICAL CORP",
+   "ok_check_time": "2026-12-04 09:05:50.568341+00",
+   "ok_run_id": "fc0398cf-92d2-4877-841a-254512b4a118",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000084748",
+   "latest_check": "2026-12-04 09:07:03.007908+00",
+   "latest_status": "succeeded",
+   "name": "ROGERS CORP",
+   "ok_check_time": "2026-12-04 09:07:03.007908+00",
+   "ok_run_id": "92c79b5b-9d2d-46fd-b0e5-6310ac6b09dd",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000089800",
+   "latest_check": "2026-12-04 09:08:14.405266+00",
+   "latest_status": "succeeded",
+   "name": "SHERWIN WILLIAMS CO",
+   "ok_check_time": "2026-12-04 09:08:14.405266+00",
+   "ok_run_id": "9358cc10-1b7b-4d39-9d51-ce9cd97ba1bc",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000094049",
+   "latest_check": "2026-12-04 09:10:53.161527+00",
+   "latest_status": "succeeded",
+   "name": "STEPAN CO",
+   "ok_check_time": "2026-12-04 09:10:53.161527+00",
+   "ok_run_id": "7179ef8f-ff13-421f-9752-846bbcf4e3dc",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000095953",
+   "latest_check": "2026-12-04 09:12:08.181021+00",
+   "latest_status": "succeeded",
+   "name": "ASCENT INDUSTRIES CO.",
+   "ok_check_time": "2026-12-04 09:12:08.181021+00",
+   "ok_run_id": "845e81dd-1410-4665-90bf-876db594cc4b",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000100726",
+   "latest_check": "2026-12-04 09:13:20.090206+00",
+   "latest_status": "succeeded",
+   "name": "UNIFI INC",
+   "ok_check_time": "2026-12-04 09:13:20.090206+00",
+   "ok_run_id": "d14aa757-a1b9-4f39-8f28-5744523cba9b",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000100790",
+   "latest_check": "2026-12-04 09:14:34.264677+00",
+   "latest_status": "succeeded",
+   "name": "UNION CARBIDE CORP /NEW/",
+   "ok_check_time": "2026-12-04 09:14:34.264677+00",
+   "ok_run_id": "48f65fac-b5d6-4852-8c88-92eee2c7193e",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000101295",
+   "latest_check": "2026-12-04 09:15:50.27771+00",
+   "latest_status": "succeeded",
+   "name": "UNITED GUARDIAN INC",
+   "ok_check_time": "2026-12-04 09:15:50.27771+00",
+   "ok_run_id": "8364719a-82e8-4d79-b227-cebca8e867b3",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000105132",
+   "latest_check": "2026-12-04 09:17:05.475165+00",
+   "latest_status": "succeeded",
+   "name": "WD 40 CO",
+   "ok_check_time": "2026-12-04 09:17:05.475165+00",
+   "ok_run_id": "22f4693e-32b1-4642-a6aa-b4018b1bae44",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000110621",
+   "latest_check": "2026-12-04 09:18:17.366021+00",
+   "latest_status": "succeeded",
+   "name": "RPM INTERNATIONAL INC/DE/",
+   "ok_check_time": "2026-12-04 09:18:17.366021+00",
+   "ok_run_id": "ed0fad74-b798-4661-aa7b-4db28c8844cf",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000310142",
+   "latest_check": "2026-12-04 09:19:30.614522+00",
+   "latest_status": "succeeded",
+   "name": "SENSIENT TECHNOLOGIES CORP",
+   "ok_check_time": "2026-12-04 09:19:30.614522+00",
+   "ok_run_id": "e810c2d3-c725-4e4e-98f3-3a3ead8eba18",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000313927",
+   "latest_check": "2026-12-04 09:20:44.722316+00",
+   "latest_status": "succeeded",
+   "name": "CHURCH & DWIGHT CO INC /DE/",
+   "ok_check_time": "2026-12-04 09:20:44.722316+00",
+   "ok_run_id": "6ac54be7-6341-4254-a5d2-68973c0df455",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000717605",
+   "latest_check": "2026-12-04 09:21:57.750197+00",
+   "latest_status": "succeeded",
+   "name": "HEXCEL CORP /DE/",
+   "ok_check_time": "2026-12-04 09:21:57.750197+00",
+   "ok_run_id": "08b964d9-6668-4365-b1ed-a0ce2d81d941",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000738214",
+   "latest_check": "2026-12-04 09:23:14.756865+00",
+   "latest_status": "succeeded",
+   "name": "AEMETIS, INC",
+   "ok_check_time": "2026-12-04 09:23:14.756865+00",
+   "ok_run_id": "2b03ae0f-fabe-4174-a5d4-0602bfcccf51",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000744187",
+   "latest_check": "2026-12-04 09:24:29.192313+00",
+   "latest_status": "succeeded",
+   "name": "REX AMERICAN RESOURCES Corp",
+   "ok_check_time": "2026-12-04 09:24:29.192313+00",
+   "ok_run_id": "1cec8d92-f406-4e52-8664-25c1a6943428",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000778164",
+   "latest_check": "2026-12-04 09:27:16.969975+00",
+   "latest_status": "succeeded",
+   "name": "Alto Ingredients, Inc.",
+   "ok_check_time": "2026-12-04 09:27:16.969975+00",
+   "ok_run_id": "0dcd9057-be48-482f-9336-bfffdb49f29a",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000822663",
+   "latest_check": "2026-12-04 09:28:31.73272+00",
+   "latest_status": "succeeded",
+   "name": "INTERPARFUMS INC",
+   "ok_check_time": "2026-12-04 09:28:31.73272+00",
+   "ok_run_id": "84cffc68-0030-4fa4-a7d1-1d74e8cd6fc2",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000825542",
+   "latest_check": "2026-12-04 09:29:45.53095+00",
+   "latest_status": "succeeded",
+   "name": "SCOTTS MIRACLE-GRO CO",
+   "ok_check_time": "2026-12-04 09:29:45.53095+00",
+   "ok_run_id": "b52b8555-578e-4287-b9c8-0fc590fd25e8",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000844965",
+   "latest_check": "2026-12-04 09:30:54.009171+00",
+   "latest_status": "succeeded",
+   "name": "TETRA TECHNOLOGIES INC",
+   "ok_check_time": "2026-12-04 09:30:54.009171+00",
+   "ok_run_id": "18005b2f-c65e-46f0-9aa6-8b167df283b3",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000857949",
+   "latest_check": "2026-12-04 09:32:09.701468+00",
+   "latest_status": "succeeded",
+   "name": "Enlightify Inc.",
+   "ok_check_time": "2026-12-04 09:32:09.701468+00",
+   "ok_run_id": "46859a60-170a-4f63-9a8b-84797e014345",
+   "ok_tier": "C"
+  },
+  {
+   "cik": "0000875582",
+   "latest_check": "2026-12-04 09:32:58.623505+00",
+   "latest_status": "succeeded",
+   "name": "NORTHERN TECHNOLOGIES INTERNATIONAL CORP",
+   "ok_check_time": "2026-12-04 09:32:58.623505+00",
+   "ok_run_id": "ca472d62-95cf-4a12-af8a-b861b864ce22",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000880242",
+   "latest_check": "2026-12-04 09:35:52.866958+00",
+   "latest_status": "succeeded",
+   "name": "BIOLARGO, INC.",
+   "ok_check_time": "2026-12-04 09:35:52.866958+00",
+   "ok_run_id": "f911816c-11bf-4ecb-8991-7c8518ac097a",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000883107",
+   "latest_check": "2026-12-04 09:38:41.401186+00",
+   "latest_status": "succeeded",
+   "name": "SOLESENCE, INC.",
+   "ok_check_time": "2026-12-04 09:38:41.401186+00",
+   "ok_run_id": "a87812f1-546d-4c47-bae3-6c0d1318d6ea",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000885462",
+   "latest_check": "2026-12-04 09:41:35.124394+00",
+   "latest_status": "succeeded",
+   "name": "GULF RESOURCES, INC.",
+   "ok_check_time": "2026-12-04 09:41:35.124394+00",
+   "ok_run_id": "7e86c2c3-1014-4b5e-a4da-a177befb9693",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000891014",
+   "latest_check": "2026-12-04 09:42:51.780348+00",
+   "latest_status": "succeeded",
+   "name": "MINERALS TECHNOLOGIES INC",
+   "ok_check_time": "2026-12-04 09:42:51.780348+00",
+   "ok_run_id": "32b7f8b6-f24a-4df7-b370-593f480bc205",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000894556",
+   "latest_check": "2026-12-04 09:45:29.6316+00",
+   "latest_status": "succeeded",
+   "name": "CitroTech Inc.",
+   "ok_check_time": "2026-12-04 09:45:29.6316+00",
+   "ok_run_id": "b21bbe1e-46b9-466c-932d-5053a82eb93d",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000915389",
+   "latest_check": "2026-12-04 09:46:39.106633+00",
+   "latest_status": "succeeded",
+   "name": "EASTMAN CHEMICAL CO",
+   "ok_check_time": "2026-12-04 09:46:39.106633+00",
+   "ok_run_id": "1e4de16e-d8ff-445a-95a9-50a99807e53e",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000915913",
+   "latest_check": "2026-12-04 09:47:51.654771+00",
+   "latest_status": "succeeded",
+   "name": "ALBEMARLE CORP",
+   "ok_check_time": "2026-12-04 09:47:51.654771+00",
+   "ok_run_id": "87ec6675-85bd-416b-a472-92269e3e8b6a",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000925528",
+   "latest_check": "2026-12-04 09:49:04.204357+00",
+   "latest_status": "succeeded",
+   "name": "HUDSON TECHNOLOGIES INC /NY",
+   "ok_check_time": "2026-12-04 09:49:04.204357+00",
+   "ok_run_id": "2d1f463d-9044-4a5c-89b3-13664360aab9",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0000928054",
+   "latest_check": "2026-12-04 09:50:19.509874+00",
+   "latest_status": "succeeded",
+   "name": "FLOTEK INDUSTRIES INC/CN/",
+   "ok_check_time": "2026-12-04 09:50:19.509874+00",
+   "ok_run_id": "a008db85-7a82-4bcf-8624-5e006d932966",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001000623",
+   "latest_check": "2026-12-04 09:51:36.219821+00",
+   "latest_status": "succeeded",
+   "name": "Mativ Holdings, Inc.",
+   "ok_check_time": "2026-12-04 09:51:36.219821+00",
+   "ok_run_id": "e8326fef-d9c9-4e77-9b43-deda12484bb1",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001001250",
+   "latest_check": "2026-12-04 09:54:17.253145+00",
+   "latest_status": "succeeded",
+   "name": "ESTEE LAUDER COMPANIES INC",
+   "ok_check_time": "2026-12-04 09:54:17.253145+00",
+   "ok_run_id": "9f032490-7c91-49c0-a078-617e59954a85",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001006028",
+   "latest_check": "2026-12-04 09:55:31.751609+00",
+   "latest_status": "succeeded",
+   "name": "PURE BIOSCIENCE, INC.",
+   "ok_check_time": "2026-12-04 09:55:31.751609+00",
+   "ok_run_id": "9bf12cb2-775c-4cdb-b884-9400b0068a4e",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001024305",
+   "latest_check": "2026-12-04 09:56:43.530736+00",
+   "latest_status": "succeeded",
+   "name": "COTY INC.",
+   "ok_check_time": "2026-12-04 09:56:43.530736+00",
+   "ok_run_id": "fc74b8d6-8f95-4251-b2d9-51865f4a8de5",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001026655",
+   "latest_check": "2026-12-04 09:57:57.908708+00",
+   "latest_status": "succeeded",
+   "name": "CORE MOLDING TECHNOLOGIES INC",
+   "ok_check_time": "2026-12-04 09:57:57.908708+00",
+   "ok_run_id": "3ae1b0c9-e59e-471a-8e71-12661cd875db",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001054905",
+   "latest_check": "2026-12-04 09:59:11.16733+00",
+   "latest_status": "succeeded",
+   "name": "INNOSPEC INC.",
+   "ok_check_time": "2026-12-04 09:59:11.16733+00",
+   "ok_run_id": "be83882a-1a24-43be-ae16-2565c3acc58c",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001069394",
+   "latest_check": "2026-12-04 10:00:24.41571+00",
+   "latest_status": "succeeded",
+   "name": "FLEXIBLE SOLUTIONS INTERNATIONAL INC",
+   "ok_check_time": "2026-12-04 10:00:24.41571+00",
+   "ok_run_id": "00fe6a64-c8a3-49b3-8cf6-ec43a16a5165",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001089748",
+   "latest_check": "2026-12-04 10:01:37.215315+00",
+   "latest_status": "succeeded",
+   "name": "HUNTSMAN INTERNATIONAL LLC",
+   "ok_check_time": "2026-12-04 10:01:37.215315+00",
+   "ok_run_id": "3fe4a926-f696-4414-9b43-38536f0c7e88",
+   "ok_tier": "B"
+  },
+  {
+   "cik": "0001096752",
+   "latest_check": "2026-12-04 10:04:01.872353+00",
+   "latest_status": "succeeded",
+   "name": "EDGEWELL PERSONAL CARE Co",
+   "ok_check_time": "2026-12-04 10:04:01.872353+00",
+   "ok_run_id": "6d1becc8-ca29-498e-aae4-f913bd6ee7d5",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001101302",
+   "latest_check": "2026-12-04 10:06:49.404797+00",
+   "latest_status": "succeeded",
+   "name": "ENTEGRIS INC",
+   "ok_check_time": "2026-12-04 10:06:49.404797+00",
+   "ok_run_id": "980b3513-fc7a-41d0-a525-408f68fed2fc",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001122976",
+   "latest_check": "2026-12-04 10:07:57.547556+00",
+   "latest_status": "succeeded",
+   "name": "AVIENT CORP",
+   "ok_check_time": "2026-12-04 10:07:57.547556+00",
+   "ok_run_id": "f2ada790-eb91-4813-84e7-33d8e89c7f6e",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001145986",
+   "latest_check": "2026-12-04 10:09:08.535682+00",
+   "latest_status": "succeeded",
+   "name": "ASPEN AEROGELS INC",
+   "ok_check_time": "2026-12-04 10:09:08.535682+00",
+   "ok_run_id": "dcbd6d47-463e-40dc-bd51-c8ac8f5bbb45",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001227654",
+   "latest_check": "2026-12-04 10:10:21.545783+00",
+   "latest_status": "succeeded",
+   "name": "COMPASS MINERALS INTERNATIONAL INC",
+   "ok_check_time": "2026-12-04 10:10:21.545783+00",
+   "ok_run_id": "350006ee-884f-46bd-841b-71b57301ca5c",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001257640",
+   "latest_check": "2026-12-04 10:11:31.766946+00",
+   "latest_status": "succeeded",
+   "name": "KRONOS WORLDWIDE INC",
+   "ok_check_time": "2026-12-04 10:11:31.766946+00",
+   "ok_run_id": "3d875dae-ce2d-432b-b21c-3dbb7777e899",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001262823",
+   "latest_check": "2026-12-04 10:12:44.390472+00",
+   "latest_status": "succeeded",
+   "name": "WESTLAKE CORP",
+   "ok_check_time": "2026-12-04 10:12:44.390472+00",
+   "ok_run_id": "214efe36-c24c-44bc-93c3-7ff2c7121694",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001282637",
+   "latest_check": "2026-12-04 10:13:56.154294+00",
+   "latest_status": "succeeded",
+   "name": "NEWMARKET CORP",
+   "ok_check_time": "2026-12-04 10:13:56.154294+00",
+   "ok_run_id": "2369efbf-b5b8-4e02-a0be-abd34142485a",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001285785",
+   "latest_check": "2026-12-04 10:15:08.842323+00",
+   "latest_status": "succeeded",
+   "name": "MOSAIC CO",
+   "ok_check_time": "2026-12-04 10:15:08.842323+00",
+   "ok_run_id": "879130b0-fc06-43f1-8e90-346476172134",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001306830",
+   "latest_check": "2026-12-04 10:16:18.72136+00",
+   "latest_status": "succeeded",
+   "name": "Celanese Corp",
+   "ok_check_time": "2026-12-04 10:16:18.72136+00",
+   "ok_run_id": "0edb3840-a529-47ce-87f9-f98d936d074b",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001307954",
+   "latest_check": "2026-12-04 10:17:31.215902+00",
+   "latest_status": "succeeded",
+   "name": "Huntsman CORP",
+   "ok_check_time": "2026-12-04 10:17:31.215902+00",
+   "ok_run_id": "c2319eaf-04b6-4fce-a851-08e9aac8f3e4",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001309402",
+   "latest_check": "2026-12-04 10:18:48.074872+00",
+   "latest_status": "succeeded",
+   "name": "Green Plains Inc.",
+   "ok_check_time": "2026-12-04 10:18:48.074872+00",
+   "ok_run_id": "5005e8ab-86a0-4bcb-b834-2d4d144e6696",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001315257",
+   "latest_check": "2026-12-04 10:21:24.603186+00",
+   "latest_status": "succeeded",
+   "name": "Koppers Holdings Inc.",
+   "ok_check_time": "2026-12-04 10:21:24.603186+00",
+   "ok_run_id": "2c16f6cf-2d9b-462e-ad21-0218fa5bab99",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001324404",
+   "latest_check": "2026-12-04 10:22:36.295759+00",
+   "latest_status": "succeeded",
+   "name": "CF Industries Holdings, Inc.",
+   "ok_check_time": "2026-12-04 10:22:36.295759+00",
+   "ok_run_id": "0784f0e2-7d07-4552-bcdc-5865452b075f",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001337298",
+   "latest_check": "2026-12-04 10:23:52.654724+00",
+   "latest_status": "succeeded",
+   "name": "FutureFuel Corp.",
+   "ok_check_time": "2026-12-04 10:23:52.654724+00",
+   "ok_run_id": "e7d0f45f-bbb6-454f-9978-a3f5d16df90b",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001371451",
+   "latest_check": "2026-12-04 10:25:03.505281+00",
+   "latest_status": "succeeded",
+   "name": "HIGHWATER ETHANOL LLC",
+   "ok_check_time": "2026-12-04 10:25:03.505281+00",
+   "ok_run_id": "ae09e9a5-ee48-4d0e-a8af-5834109d295e",
+   "ok_tier": "B"
+  },
+  {
+   "cik": "0001392380",
+   "latest_check": "2026-12-04 10:26:17.696645+00",
+   "latest_status": "succeeded",
+   "name": "Gevo, Inc.",
+   "ok_check_time": "2026-12-04 10:26:17.696645+00",
+   "ok_run_id": "14a6bd59-e629-403a-98aa-1b8a3a589b89",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001421461",
+   "latest_check": "2026-12-04 10:27:31.609033+00",
+   "latest_status": "succeeded",
+   "name": "Intrepid Potash, Inc.",
+   "ok_check_time": "2026-12-04 10:27:31.609033+00",
+   "ok_run_id": "55dce412-346f-499b-9861-740a3bfdecfd",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001425292",
+   "latest_check": "2026-12-04 10:28:43.70621+00",
+   "latest_status": "succeeded",
+   "name": "CVR PARTNERS, LP",
+   "ok_check_time": "2026-12-04 10:28:43.70621+00",
+   "ok_run_id": "d7cf32e7-e47d-4774-8c0c-b6e464656994",
+   "ok_tier": "B"
+  },
+  {
+   "cik": "0001489393",
+   "latest_check": "2026-12-04 10:29:55.230604+00",
+   "latest_status": "succeeded",
+   "name": "LyondellBasell Industries N.V.",
+   "ok_check_time": "2026-12-04 10:29:55.230604+00",
+   "ok_run_id": "9d3c651d-05cd-45f6-9fe7-589e04f4081d",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001504678",
+   "latest_check": "2026-12-04 10:31:09.194727+00",
+   "latest_status": "succeeded",
+   "name": "Loop Industries, Inc.",
+   "ok_check_time": "2026-12-04 10:31:09.194727+00",
+   "ok_run_id": "b6565c26-4da6-4e15-a4b3-b2a1a3cf24bc",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001515156",
+   "latest_check": "2026-12-04 10:33:55.240282+00",
+   "latest_status": "succeeded",
+   "name": "Arq, Inc.",
+   "ok_check_time": "2026-12-04 10:33:55.240282+00",
+   "ok_run_id": "3504f57f-115b-41d6-8504-68aaa0877754",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001519061",
+   "latest_check": "2026-12-04 10:35:11.510877+00",
+   "latest_status": "succeeded",
+   "name": "Trinseo PLC",
+   "ok_check_time": "2026-12-04 10:35:11.510877+00",
+   "ok_run_id": "decb11fb-84d4-4cd5-b058-b3739612ed48",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001530804",
+   "latest_check": "2026-12-04 10:36:29.005739+00",
+   "latest_status": "succeeded",
+   "name": "Tronox Holdings plc",
+   "ok_check_time": "2026-12-04 10:36:29.005739+00",
+   "ok_run_id": "147f0e9f-8b08-4194-99cc-e9648e210876",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001575858",
+   "latest_check": "2026-12-04 10:37:42.976846+00",
+   "latest_status": "succeeded",
+   "name": "Purebase Corp",
+   "ok_check_time": "2026-12-04 10:37:42.976846+00",
+   "ok_run_id": "084ef6c0-5330-4280-9f71-5f1a618f65a5",
+   "ok_tier": "B"
+  },
+  {
+   "cik": "0001590714",
+   "latest_check": "2026-12-04 10:38:54.239399+00",
+   "latest_status": "succeeded",
+   "name": "Element Solutions Inc",
+   "ok_check_time": "2026-12-04 10:38:54.239399+00",
+   "ok_run_id": "2974a46d-be46-4a3a-a6cc-a444661ef72d",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001597672",
+   "latest_check": "2026-12-04 10:40:16.898722+00",
+   "latest_status": "succeeded",
+   "name": "RAYONIER ADVANCED MATERIALS INC.",
+   "ok_check_time": "2026-12-04 10:40:16.898722+00",
+   "ok_run_id": "4fc0067c-891e-4ed1-8768-a36042a0fdfa",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001600033",
+   "latest_check": "2026-12-04 10:42:44.216722+00",
+   "latest_status": "succeeded",
+   "name": "e.l.f. Beauty, Inc.",
+   "ok_check_time": "2026-12-04 10:42:44.216722+00",
+   "ok_run_id": "c684c532-6504-4153-aa6c-e6fadb60ad3e",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001604665",
+   "latest_check": "2026-12-04 10:43:58.823576+00",
+   "latest_status": "succeeded",
+   "name": "Westlake Chemical Partners LP",
+   "ok_check_time": "2026-12-04 10:43:58.823576+00",
+   "ok_run_id": "6b66975c-5b26-42b8-8601-689525817284",
+   "ok_tier": "B"
+  },
+  {
+   "cik": "0001609804",
+   "latest_check": "2026-12-04 10:45:10.828749+00",
+   "latest_status": "succeeded",
+   "name": "Orion S.A.",
+   "ok_check_time": "2026-12-04 10:45:10.828749+00",
+   "ok_run_id": "a159b936-d39f-4f73-b102-1742bd214771",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001616862",
+   "latest_check": "2026-12-04 10:47:12.783434+00",
+   "latest_status": "succeeded",
+   "name": "Axalta Coating Systems Ltd.",
+   "ok_check_time": "2026-12-04 10:47:12.783434+00",
+   "ok_run_id": "08a0af78-397a-42e6-8b10-714712fca2df",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001624794",
+   "latest_check": "2026-12-04 10:48:27.7837+00",
+   "latest_status": "succeeded",
+   "name": "CSW INDUSTRIALS, INC.",
+   "ok_check_time": "2026-12-04 10:48:27.7837+00",
+   "ok_run_id": "bcdb530f-f405-4f51-8f17-f5ecbd1c940b",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001627223",
+   "latest_check": "2026-12-04 10:49:39.689789+00",
+   "latest_status": "succeeded",
+   "name": "Chemours Co",
+   "ok_check_time": "2026-12-04 10:49:39.689789+00",
+   "ok_run_id": "ce2b10e8-719d-43ac-a8f2-ee71adc91e32",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001653477",
+   "latest_check": "2026-12-04 10:50:59.248495+00",
+   "latest_status": "succeeded",
+   "name": "Ingevity Corp",
+   "ok_check_time": "2026-12-04 10:50:59.248495+00",
+   "ok_run_id": "bd1915ee-faeb-4fb1-8bd2-6144a00f08de",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001666700",
+   "latest_check": "2026-12-04 10:52:11.342983+00",
+   "latest_status": "succeeded",
+   "name": "DuPont de Nemours, Inc.",
+   "ok_check_time": "2026-12-04 10:52:11.342983+00",
+   "ok_run_id": "81af58f3-bd3d-4153-afcb-8345d5215fda",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001673985",
+   "latest_check": "2026-12-04 10:53:24.11689+00",
+   "latest_status": "succeeded",
+   "name": "AdvanSix Inc.",
+   "ok_check_time": "2026-12-04 10:53:24.11689+00",
+   "ok_run_id": "10cdf654-8f6c-4706-8be1-b61b1a0872c4",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001674862",
+   "latest_check": "2026-12-04 10:54:36.168263+00",
+   "latest_status": "succeeded",
+   "name": "ASHLAND INC.",
+   "ok_check_time": "2026-12-04 10:54:36.168263+00",
+   "ok_run_id": "c12253c3-6e37-4a5c-ad7a-c0aa2f06e148",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001680378",
+   "latest_check": "2026-12-04 10:56:47.797627+00",
+   "latest_status": "succeeded",
+   "name": "SenesTech, Inc.",
+   "ok_check_time": "2026-12-04 10:56:47.797627+00",
+   "ok_run_id": "9aa8ea14-fb74-4d24-bfde-fe17f5a47775",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001707925",
+   "latest_check": "2026-12-04 10:57:59.057271+00",
+   "latest_status": "succeeded",
+   "name": "LINDE PLC",
+   "ok_check_time": "2026-12-04 10:57:59.057271+00",
+   "ok_run_id": "621215f8-08d4-4b19-ab7f-f5fde72a9260",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001708035",
+   "latest_check": "2026-12-04 11:00:02.788855+00",
+   "latest_status": "succeeded",
+   "name": "Ecovyst Inc.",
+   "ok_check_time": "2026-12-04 11:00:02.788855+00",
+   "ok_run_id": "f087cc1b-03d2-40ae-a9a4-502a659dd68c",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001751788",
+   "latest_check": "2026-12-04 11:01:17.794582+00",
+   "latest_status": "succeeded",
+   "name": "DOW INC.",
+   "ok_check_time": "2026-12-04 11:01:17.794582+00",
+   "ok_run_id": "95483c1a-9ec4-4fd5-ae20-222a4f29cf9b",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001755672",
+   "latest_check": "2026-12-04 11:02:30.951162+00",
+   "latest_status": "succeeded",
+   "name": "Corteva, Inc.",
+   "ok_check_time": "2026-12-04 11:02:30.951162+00",
+   "ok_run_id": "b6f56d33-fb91-4b5d-aec7-e9921b20f72a",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001830033",
+   "latest_check": "2026-12-04 11:03:43.610407+00",
+   "latest_status": "succeeded",
+   "name": "PureCycle Technologies, Inc.",
+   "ok_check_time": "2026-12-04 11:03:43.610407+00",
+   "ok_run_id": "15693d51-6ef1-43e1-81b5-283a8ef14566",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001842939",
+   "latest_check": "2026-12-04 11:04:55.008448+00",
+   "latest_status": "succeeded",
+   "name": "Longevity Health Holdings, Inc.",
+   "ok_check_time": "2026-12-04 11:04:55.008448+00",
+   "ok_run_id": "35d19eb9-5d34-49f4-b963-598cdc6f2bd1",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001880319",
+   "latest_check": "2026-12-04 11:06:03.456375+00",
+   "latest_status": "succeeded",
+   "name": "Perimeter Group Inc.",
+   "ok_check_time": "2026-12-04 11:06:03.456375+00",
+   "ok_run_id": "18a3f219-3db1-4361-b15a-753f77ade567",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0001921865",
+   "latest_check": "2026-12-04 11:07:14.576725+00",
+   "latest_status": "succeeded",
+   "name": "ASP Isotopes Inc.",
+   "ok_check_time": "2026-12-04 11:07:14.576725+00",
+   "ok_run_id": "dc476ebe-5cdb-4dfe-94e1-c35e99ae3d9c",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0002013745",
+   "latest_check": "2026-12-04 11:08:55.132275+00",
+   "latest_status": "succeeded",
+   "name": "Calumet, Inc. /DE",
+   "ok_check_time": "2026-12-04 11:08:55.132275+00",
+   "ok_run_id": "a3674122-aaed-4d6c-9723-a50eb7410b9b",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0002058873",
+   "latest_check": "2026-12-04 11:10:04.512184+00",
+   "latest_status": "succeeded",
+   "name": "Qnity Electronics, Inc.",
+   "ok_check_time": "2026-12-04 11:10:04.512184+00",
+   "ok_run_id": "fd415d5b-fd07-40b8-a4d4-aabf126c7a31",
+   "ok_tier": "A"
+  },
+  {
+   "cik": "0002064953",
+   "latest_check": "2026-12-04 11:11:14.426815+00",
+   "latest_status": "succeeded",
+   "name": "Solstice Advanced Materials Inc.",
+   "ok_check_time": "2026-12-04 11:11:14.426815+00",
+   "ok_run_id": "2b464667-4de2-4628-84cb-e6d10b5ea46b",
+   "ok_tier": "A"
+  }
+ ],
+ "financial_fact": {
+  "max_last_seen": "2026-12-04 11:49:59.902577+00",
+  "n": 328288,
+  "value_digest": "7ea057905827300f814d4d49c0062075"
+ },
+ "index_manifest": [
+  {
+   "coverage_measured_at": "2026-11-28 00:54:22.807517+00",
+   "index_id": "c2_v1_e1",
+   "is_serving_active": false,
+   "point_count": 3734,
+   "purpose": "serving",
+   "qdrant_collection": "cii_prod_c2_v1_e1",
+   "ready_at": "2026-11-28 00:54:22.807517+00",
+   "retired_at": null,
+   "status": "ready"
+  },
+  {
+   "coverage_measured_at": "2026-11-30 02:31:57.388242+00",
+   "index_id": "c2_v1_e2",
+   "is_serving_active": true,
+   "point_count": 17323,
+   "purpose": "serving",
+   "qdrant_collection": "cii_prod_c2_v1_e2",
+   "ready_at": "2026-11-30 02:14:26.240882+00",
+   "retired_at": null,
+   "status": "ready"
+  }
+ ],
+ "ingestion_jobs": [
+  {
+   "job_type": "availability_refresh",
+   "max_created": "2026-12-04 06:16:56.177645+00",
+   "n": 1,
+   "status": "dead_letter"
+  },
+  {
+   "job_type": "availability_refresh",
+   "max_created": "2026-12-04 11:19:12.021101+00",
+   "n": 1,
+   "status": "failed"
+  },
+  {
+   "job_type": "availability_refresh",
+   "max_created": "2026-12-04 11:49:11.101794+00",
+   "n": 4,
+   "status": "succeeded"
+  }
+ ],
+ "maxima": {
+  "availability_run.created_at": "2026-12-04 11:50:06.787612+00",
+  "discovery_run.started_at": "2026-11-29 23:28:45.951883+00",
+  "document_chunk.created_at": "2026-11-30 00:20:21.782667+00",
+  "financial_fact.last_seen_at": "2026-12-04 11:49:59.902577+00",
+  "ingestion_event.occurred_at": "2026-12-04 11:49:56.724259+00",
+  "ingestion_job.created_at": "2026-12-04 11:49:11.101794+00",
+  "issuer_eligibility_decision.decided_at": "2026-11-29 23:50:48.449277+00",
+  "issuer_relationship.recorded_at": null,
+  "late_filing_notice.assessed_at": null,
+  "query_run.created_at": "2026-12-04 11:43:46.393966+00",
+  "sec_request_log.requested_at": "2026-12-04 11:49:57.228713+00",
+  "source_artifact.created_at": "2026-12-04 11:10:56.318041+00",
+  "worker_heartbeat.last_beat_at": null
+ },
+ "schema_version": [
+  "0018"
+ ],
+ "snapshot_version": 1,
+ "source_artifacts_by_type": [
+  {
+   "artifact_type": "bulk_candidate_extract",
+   "max_created": "2026-11-29 23:50:42.612978+00",
+   "n": 1355
+  },
+  {
+   "artifact_type": "candidate_manifest",
+   "max_created": "2026-11-29 23:50:45.723235+00",
+   "n": 2
+  },
+  {
+   "artifact_type": "chunk_set",
+   "max_created": "2026-11-30 00:20:21.752987+00",
+   "n": 141
+  },
+  {
+   "artifact_type": "companyfacts_json",
+   "max_created": "2026-12-04 09:33:32.5073+00",
+   "n": 111
+  },
+  {
+   "artifact_type": "filing_header",
+   "max_created": "2026-11-30 00:15:24.885542+00",
+   "n": 211
+  },
+  {
+   "artifact_type": "normalized_document",
+   "max_created": "2026-11-30 00:20:20.661888+00",
+   "n": 105
+  },
+  {
+   "artifact_type": "primary_document",
+   "max_created": "2026-11-30 00:13:34.402852+00",
+   "n": 209
+  },
+  {
+   "artifact_type": "section_manifest",
+   "max_created": "2026-11-30 00:20:20.97202+00",
+   "n": 105
+  },
+  {
+   "artifact_type": "submissions_json",
+   "max_created": "2026-12-04 11:10:56.318041+00",
+   "n": 125
+  }
+ ],
+ "table_counts": {
+  "answer_evidence": 2120,
+  "availability_run": 271,
+  "calculation_input": 251,
+  "calculation_result": 180,
+  "chat_session": 244,
+  "chunk_index_entry": 21061,
+  "chunker_config": 3,
+  "corpus_document": 0,
+  "corpus_manifest": 0,
+  "dense_unit": 38009,
+  "dense_unit_plan": 21061,
+  "discovery_run": 2,
+  "document_chunk": 32367,
+  "document_section": 2538,
+  "evaluation_audit_log": 0,
+  "evaluation_binding": 0,
+  "evaluation_case": 0,
+  "evaluation_freeze": 0,
+  "evaluation_result": 0,
+  "evaluation_run": 0,
+  "evidence_pack": 0,
+  "filing": 27999,
+  "filing_header_filer": 215,
+  "filing_issuer": 28210,
+  "financial_fact": 328288,
+  "gold_annotation": 0,
+  "index_manifest": 2,
+  "ingestion_event": 3152,
+  "ingestion_job": 6,
+  "integration_preflight_run": 0,
+  "issuer": 1355,
+  "issuer_alias": 2043,
+  "issuer_eligibility_decision": 1527,
+  "issuer_relationship": 0,
+  "issuer_sic_observation": 1355,
+  "issuer_ticker_observation": 193,
+  "late_filing_notice": 0,
+  "model_usage_ledger": 0,
+  "query_run": 339,
+  "query_step": 2396,
+  "ref_edgar_location_code": 309,
+  "sec_request_log": 866,
+  "source_artifact": 2364,
+  "storage_location": 2364,
+  "worker_heartbeat": 0
+ }
+}

@@ -1,0 +1,8 @@
+........................................................................ [ 53%]
+..ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss           [100%]
+=========================== short test summary info ============================
+SKIPPED [4] tests/integration/test_daily_monitor_lock_pg.py: CII_TEST_DATABASE_URL is not set (see tests/integration/pg.py)
+SKIPPED [47] tests/unit/registry/conformance.py: CII_TEST_DATABASE_URL is not set (see tests/integration/pg.py)
+SKIPPED [5] tests/integration/test_sec_registry_pg.py: CII_TEST_DATABASE_URL is not set (see tests/integration/pg.py)
+SKIPPED [4] tests/integration/test_sec_registry_pg.py:103: CII_TEST_DATABASE_URL is not set (see tests/integration/pg.py)
+74 passed, 60 skipped in 121.49s (0:02:01)
