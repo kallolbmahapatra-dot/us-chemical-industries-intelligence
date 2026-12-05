@@ -47,7 +47,7 @@ This agrees with `SCHEDULE_EVENT_ADDENDUM_20261205.md`. GitHub's scheduler did c
 | Timing of run 47344067866 | Created 1 h 0 min 2 s after `638dfe0` reached `main` (12:28:10 UTC). The later push at 19:49 UTC was not followed by such a run. Cause unknown; recorded only as an observation |
 | GitHub status page | Not reachable from this container (proxy refusal), so incidents affecting Actions schedules could not be checked |
 
-## Status after this check
+## Status after the 01:16 UTC check
 
 | Category | Status |
 |---|---|
@@ -58,6 +58,34 @@ This agrees with `SCHEDULE_EVENT_ADDENDUM_20261205.md`. GitHub's scheduler did c
 
 A manual run was not dispatched to stand in for the scheduled one.
 
-## Follow-up
+## Follow-up check at 03:30 UTC (3 hours after the slot)
 
-Next read-only check: 5 December 03:30 UTC. If GitHub created the run late, that check records its id, head, timestamps and outcome. If the run has finished by then, it also records the lock, issuer and `daily_finished` events and the per-issuer times. This would be the first full run on code that includes PR #78.
+| Check | Result (03:30:38–03:30:50 UTC) |
+|---|---|
+| `GET actions/workflows/440004076/runs?event=schedule` | `total_count` 1: still only run 47344067866. Nothing created at or after 2026-12-05T00:00:00Z |
+| `GET actions/runs?event=schedule` (whole repository) | `total_count` 1 |
+| All runs of the workflow | Latest is still #10 |
+| Workflow state, `main` | `active`, `updated_at` unchanged (2026-12-03 21:29:25 UTC); `main` still at `9ca9ab4` |
+| Monitor lock rows | 6, none for 2026-12-05 |
+| `cii.availability_run` | 271 rows; latest `check_time` still 2026-12-04 11:49:35 UTC |
+
+**Result:** GitHub did not create a run for the 5 December 00:30 UTC slot, either on time or within the following 3 hours. Together with the 4 December slot, that makes two consecutive slots without a scheduled run.
+
+The workflow's trigger block was checked again. It has `schedule` with the single entry `cron: "30 0 * * *"`, and `workflow_dispatch`. It has no branch filter. The concurrency group is `daily-sec-monitor` with `cancel-in-progress: false`. A protected environment would leave a run waiting rather than prevent it from being created. None of these explains a run that was never created.
+
+Remaining explanations, none of them provable from here:
+- GitHub dropped the scheduled events. Its documentation says scheduled runs can be delayed, or dropped, at times of high load.
+- Something about how the schedule was registered. The cron line was written by the `claude` commit identity, although the one scheduled run acted as the owner.
+
+The repository audit log, which would show whether and when the workflow was disabled or re-enabled, cannot be read through the API available to this automation.
+
+## Status after the 03:30 UTC check
+
+| Category | Status |
+|---|---|
+| `schedule` event created by GitHub | Once, off-slot (run 47344067866, 4 December 13:28 UTC, `skipped`) |
+| Scheduled full sync | **Not evidenced.** No run for the 4 December slot or the 5 December slot |
+| Recurring reliability | **Not established** |
+| Data freshness | Unchanged. The 48-hour notice returns from about 08:46 UTC on 6 December unless a run checks the issuers again |
+
+A manual run was not dispatched to stand in for the scheduled one. The next scheduled slot is 6 December 00:30 UTC.
