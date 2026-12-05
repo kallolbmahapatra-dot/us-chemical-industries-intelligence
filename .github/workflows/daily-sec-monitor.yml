@@ -21,7 +21,7 @@ name: Daily SEC monitor
 
 on:
   schedule:
-    - cron: "30 0 * * *" # 06:00 Asia/Kolkata
+    - cron: "30 0 * * 0-6" # 06:00 Asia/Kolkata, every day (0-6 = Sunday to Saturday)
   workflow_dispatch:
     inputs:
       mode:
