@@ -1,0 +1,38 @@
+[
+ {
+  "run": "whole interval between the two snapshots (2026-12-04 14:08 -> 2026-12-05 13:02:26)",
+  "gh_run": "-",
+  "availability_run": 106,
+  "issuers_checked": 106,
+  "checks_succeeded": 106,
+  "sec_request_log": 214,
+  "sec_http_200": 214,
+  "ingestion_event": 423,
+  "source_artifact": 27,
+  "storage_location": 27,
+  "filing_inserted": 5,
+  "filing_issuer_inserted": 5,
+  "financial_fact_inserted": 47,
+  "ingestion_job_created": 1,
+  "eligibility_decisions": 0,
+  "document_chunk_inserted": 0
+ },
+ {
+  "run": "run:7 (full, schedule)",
+  "gh_run": "47497677445",
+  "availability_run": 106,
+  "issuers_checked": 106,
+  "checks_succeeded": 106,
+  "sec_request_log": 214,
+  "sec_http_200": 214,
+  "ingestion_event": 423,
+  "source_artifact": 27,
+  "storage_location": 27,
+  "filing_inserted": 5,
+  "filing_issuer_inserted": 5,
+  "financial_fact_inserted": 47,
+  "ingestion_job_created": 1,
+  "eligibility_decisions": 0,
+  "document_chunk_inserted": 0
+ }
+]
