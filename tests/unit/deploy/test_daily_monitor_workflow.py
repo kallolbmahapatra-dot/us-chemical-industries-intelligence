@@ -53,7 +53,9 @@ def _contexts(value: str) -> set[str]:
 
 
 def test_it_runs_every_day_at_six_in_the_morning_india_time() -> None:
-    assert _triggers()["schedule"] == [{"cron": "30 0 * * *"}]  # 00:30 UTC = 06:00 Asia/Kolkata
+    # 00:30 UTC = 06:00 Asia/Kolkata, every day. Day of week "0-6" (Sunday to Saturday) is the same schedule as "*";
+    # the expression was re-committed from the owner's account on 5 December 2026 so the schedule is registered to it.
+    assert _triggers()["schedule"] == [{"cron": "30 0 * * 0-6"}]
 
 
 def test_only_the_schedule_and_a_manual_dispatch_can_start_it() -> None:
