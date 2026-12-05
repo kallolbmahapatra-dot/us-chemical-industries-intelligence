@@ -150,3 +150,26 @@ Effect: the workflow was re-enabled by the owner's account. GitHub's documentati
 What this cannot fix: when GitHub starts a scheduled run. Runs were created 7 h 40 min late on 5 December, and no on-time run appeared on 4 December. GitHub documents that scheduled runs can be delayed or dropped under load, and no workflow setting guarantees punctuality. The monitor tolerates lateness: the day's lock makes any later or second run that day skip, and the 48-hour freshness window covers a run that starts late. Whether the 6 December run is created on time will be checked read-only after its slot.
 
 No manual run was dispatched. The day's full sync had already been completed by run 47497677445, so a manual `run` would only have skipped.
+
+## Cron line re-committed from the owner's account (5 December)
+
+The owner asked for the cron line to be registered to their account rather than to `claude`. The original line, `- cron: "30 0 * * *"`, was written in `4558010` by the `claude` commit identity. GitHub ties a schedule to the account that last changed the cron line, so the line had to change.
+
+The schedule itself stays the same. The expression is now `30 0 * * 0-6`: day of week 0–6 is Sunday to Saturday, the same as `*`, so the run is still 00:30 UTC (06:00 IST) every day.
+
+| Commit | Author and committer | Change |
+|---|---|---|
+| `06207c8` | Claude (this automation) | `tests/unit/deploy/test_daily_monitor_workflow.py`: the pinned expression becomes `"30 0 * * 0-6"`; the test still checks the exact expression |
+| `d2fcf2c` | `kallolbmahapatra-dot` (no-reply address `347570271+kallolbmahapatra-dot@users.noreply.github.com`; GitHub links author and committer to that account) | `.github/workflows/daily-sec-monitor.yml`: only the cron line and its comment |
+
+How it was made:
+- The contents API refused writes from this container, so `d2fcf2c` was made with git and pushed. Pushes from this container appear in the repository's events as `kallolbmahapatra-dot`.
+- The commit is unsigned, so GitHub shows it as "Unverified".
+- The pull request is merged through the API, which also acts as `kallolbmahapatra-dot`.
+
+Before pushing, the new workflow file was checked:
+- it parses as YAML;
+- the 15 workflow checks pass;
+- the triggers are still only `schedule` and `workflow_dispatch`, so the change cannot start a run by itself.
+
+Whether GitHub now registers the schedule to the owner shows on the next scheduled run: its `actor`, and notification delivery if it fails. Punctuality is a separate matter, and this change does not affect it.
