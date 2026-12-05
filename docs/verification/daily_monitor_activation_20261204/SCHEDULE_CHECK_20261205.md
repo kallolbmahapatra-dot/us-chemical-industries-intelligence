@@ -89,3 +89,64 @@ The repository audit log, which would show whether and when the workflow was dis
 | Data freshness | Unchanged. The 48-hour notice returns from about 08:46 UTC on 6 December unless a run checks the issuers again |
 
 A manual run was not dispatched to stand in for the scheduled one. The next scheduled slot is 6 December 00:30 UTC.
+
+## Later on 5 December: scheduled run 47497677445, a full sync (found at 13:00 UTC)
+
+GitHub created this run for the workflow's schedule 7 h 40 min after the 00:30 UTC slot. Found and checked read-only at 13:00–13:05 UTC. No run was dispatched to stand in for it, and none was needed: the run completed the day's full sync. A manual `run` afterwards would only have found the day complete and skipped (`already_done`), as run 47344067866 did on 4 December.
+
+| Field | Value |
+|---|---|
+| Event, run number | `schedule`, #11, attempt 1; `actor` and `triggering_actor` `kallolbmahapatra-dot` |
+| Head | `ffa6af14ddf57b45bb95f31b9f804cf1507636c7` on `main` (merge of PR #83; application code as at `b71d938`, so PR #78 included) |
+| Created, job | Created 2026-12-05 08:09:56 UTC. Job `monitor` 08:10:02–09:47:19, `success`; the "Run the daily monitor" step ran 08:10:12–09:47:15 |
+| Inputs | `INPUT_MODE: run`; all others empty (the schedule passes no inputs): every issuer, downstream on |
+| Lock | `daily-sec-monitor:run:7`, scope `full`, subject `daily-sec-monitor:2026-12-05`, job `3ff70eae-d497-4726-982c-95d5a7b78865`. Acquired 08:10:24.545, released `succeeded` at 09:47:14.211 |
+| Issuers | 106 `issuer` events (every eligible issuer), 106 `succeeded`, 0 failed. Changes: 24 issuers with a changed submissions snapshot, 5 with new filings (1 also with changed Company Facts, 1 with a new amendment). Decisions: 82 `no_change`, 19 `recorded`, 5 `project_companyfacts: new filings registered`. The 5 new filings needed no ingest ("corpus rule ingests only the latest original 10-K") |
+| Finish | `daily_finished` `succeeded`, run id `41274fd0-8a39-4f79-9187-2c73d364cac7` |
+| Duration | Lock to `daily_finished`: 96.8 min. Per issuer: mean 52.1 s, median 51.6 s, maximum 75.5 s. Full run 47299479987 on `d9add90`: 154.5 min, 83 s per issuer |
+| PR #78 at scale | The 5 issuers whose Company Facts were projected took 56.0–75.5 s (Air Products 62.2 s). Comparable projected issuers on `d9add90` took 159–162 s (`ACTIVATION_EVIDENCE.md` §8.4) |
+
+### Writes (read-only snapshots 2026-12-04 14:08 → 2026-12-05 13:02:26 UTC)
+
+The before-snapshot is `docs/verification/manual_sync_20261204/snapshot_closing_20261204T1408Z.json`, the last one taken before the run. The after-snapshot is `snapshot_after_scheduled_run11_20261205T1305Z.json`. The tool's comparison is `compare_1408Z_to_run11_1305Z.md`, unedited:
+- **Refresh:** `refresh_verdict COMPLETE`, 106 of 106 eligible issuers refreshed, 0 overdue after.
+- **Changed tables:**
+  - `availability_run` +106 (all `succeeded`)
+  - `sec_request_log` +214 (all HTTP 200)
+  - `ingestion_event` +423
+  - `source_artifact` and `storage_location` +27 each
+  - `filing` and `filing_issuer` +5 each
+  - `filing_header_filer` +1
+  - `financial_fact` +47 (the 5 projections)
+  - `ingestion_job` +1 (the lock row)
+- **Unchanged:** schema version (no migration); `index_manifest` rows identical (no index build or activation); 23 other must-not-change tables, including the chunk, corpus and evaluation tables.
+- **Safety verdict:** the tool reports `FAIL` only for `financial_fact` and `ingestion_job`, because it applies the availability-only rules. Both are in the monitor's declared write set.
+
+**Attribution by lock window** (`attribution_run11_lock_window.{sql,json}`): every row counted above has its timestamp inside run:7's lock window (08:10:24–09:47:14 UTC). The counts for the lock window and for the whole interval between the snapshots are identical, so nothing else wrote these tables in that interval. The window also contains 0 eligibility decisions and 0 new document chunks.
+
+### Status after run 47497677445
+
+| Category | Status |
+|---|---|
+| Scheduled full sync | **Evidenced once**: run 47497677445 on 5 December, 106 of 106 issuers, lock released `succeeded`, every write in the declared write set |
+| Punctuality | **Not met.** It was created 7 h 40 min after the 00:30 UTC (06:00 IST) slot. The 4 December slot produced no on-time run; the only `schedule` run that day came at 13:28 UTC |
+| PR #78 in a full run | **Exercised**: 5 projections at 56–75.5 s each; run 96.8 min against 154.5 min |
+| Recurring reliability | **Not established**: one scheduled full sync, created late |
+| Data freshness | **Current**: all 106 eligible issuers checked between 08:10:51 and 09:41:56 UTC on 5 December; 0 overdue. Without another run, the 48-hour notice would return from about 08:11 UTC on 7 December |
+| New 10-K ingest and index in production | Not exercised (no new latest original 10-K) |
+
+## Schedule re-registered from the owner's account (5 December, 13:06 UTC)
+
+Before this, the workflow's `updated_at` was still 2026-12-03 21:29:25 UTC. So it had not been disabled and re-enabled since it reached `main`. The owner asked this automation to fix the scheduler. It used the Actions REST API, whose token acts as `kallolbmahapatra-dot` (`GET /user`), at a time when no run was in progress, queued, waiting or pending:
+
+| Time (UTC) | Call | Response | Workflow state afterwards |
+|---|---|---|---|
+| 13:06:22 | `PUT actions/workflows/440004076/enable` (permission check on the active workflow) | 204 | `active`, `updated_at` 13:06:24 |
+| 13:06:35 | `PUT …/disable` | 204 | `disabled_manually` |
+| 13:06:36 | `PUT …/enable` | 204 | `active`, `updated_at` 13:06:36 |
+
+Effect: the workflow was re-enabled by the owner's account. GitHub's documentation says notifications for scheduled runs go to the account that last changed the cron line or, after a disable and re-enable, to the account that re-enabled the workflow. It could not be re-read here: docs.github.com does not resolve from this container. Failure e-mails are therefore expected to go to the owner from now on; the first failed scheduled run would confirm it. The cron line, the workflow file and the approved time (00:30 UTC, 06:00 IST) are unchanged.
+
+What this cannot fix: when GitHub starts a scheduled run. Runs were created 7 h 40 min late on 5 December, and no on-time run appeared on 4 December. GitHub documents that scheduled runs can be delayed or dropped under load, and no workflow setting guarantees punctuality. The monitor tolerates lateness: the day's lock makes any later or second run that day skip, and the 48-hour freshness window covers a run that starts late. Whether the 6 December run is created on time will be checked read-only after its slot.
+
+No manual run was dispatched. The day's full sync had already been completed by run 47497677445, so a manual `run` would only have skipped.
